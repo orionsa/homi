@@ -10,7 +10,7 @@ Every address the app answers in this spec. Anything not listed returns "page no
 | `/` | Member | All | Placeholder home: app name, house name, member name and avatar, links to Profile, Sign out. | AC-1.2 |
 | `/profile` | Member | All | Language (he / en) and theme (system / light / dark). Saves to the member; applies immediately. | AC-1.4, 1.9 |
 | `/no-house` | Signed in, no active member | All | "You're not part of a house yet" + Sign out. Every other route redirects here for such users. | AC-1.8 |
-| `/dev/ui` | Signed in or not | Local, test | Component gallery with language, theme and palette switches. `notFound()` in production. | AC-3.1–3.7, 3.5 |
+| `/dev/ui` | Signed in or not | Local, test | Component gallery with language, theme and palette switches. `notFound()` in production. (From T018 it shows the components built so far; T034 adds the switches.) | AC-3.1–3.7, 3.5 |
 | `/dev/error` | Signed in or not | Local, test | Fails on purpose to show the friendly, translated error page (used by the e2e test). `notFound()` in production. | AC-7.7 |
 | `/manifest.webmanifest` | Anyone | All | Name "Homi", standalone, icons, theme colours. | AC-4.1–4.3 |
 | `POST /api/jobs/[job]` | Supabase Cron | All | Requires the `Authorization: Bearer <JOB_SECRET>` header (constant-time compare); unknown job returns 404. Jobs in this spec: `heartbeat`. | FR-033 |

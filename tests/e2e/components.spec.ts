@@ -8,7 +8,7 @@ const MIRRORED = "-1 1";
 
 test("AC-3.2 directional icons point the reading way", async ({ page }, testInfo) => {
   const hebrew = testInfo.project.use.locale === "he-IL";
-  await page.goto("/");
+  await page.goto("/dev/ui");
   const backArrow = page.getByRole("button", { name: hebrew ? "חזרה" : "Back" }).locator("svg");
   const nextArrow = page.getByRole("button", { name: hebrew ? "הבא" : "Next" }).locator("svg");
   for (const arrow of [backArrow, nextArrow]) {
@@ -25,7 +25,7 @@ test("AC-3.2 directional icons point the reading way", async ({ page }, testInfo
 });
 
 test("AC-3.6 every button is reachable, named and at least 44 × 44", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/dev/ui");
   const buttons = page.getByRole("button");
   await expect(buttons).toHaveCount(6);
   for (const button of await buttons.all()) {
@@ -45,7 +45,7 @@ test("AC-3.6 every button is reachable, named and at least 44 × 44", async ({ p
 test("AC-3.7 avatars show initials on the member colour, in Hebrew and English", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/dev/ui");
   const dana = page.getByRole("img", { name: "דנה כהן" }).first();
   const sam = page.getByRole("img", { name: "Sam Lee" }).first();
   await expect(dana).toHaveText("דכ");
@@ -62,7 +62,7 @@ test("AC-3.6 the input is named by its label and described by its hint", async (
   page,
 }, testInfo) => {
   const hebrew = testInfo.project.use.locale === "he-IL";
-  await page.goto("/");
+  await page.goto("/dev/ui");
   const amount = page.getByLabel(hebrew ? "סכום" : "Amount");
   await expect(amount).toBeVisible();
   await expect(amount).toHaveAccessibleDescription(hebrew ? "בשקלים" : "In shekels");
