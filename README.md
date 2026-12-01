@@ -33,7 +33,7 @@ Next.js (React, TypeScript) on Vercel · Supabase (Postgres, Google sign-in, sto
 
 ## Local development
 
-Requirements: Node 24. (Docker Desktop and the Supabase CLI join in T007.)
+Requirements: Node 24 and gitleaks (`brew install gitleaks`, for the secret scan). Docker Desktop and the Supabase CLI join in T007.
 
 ```bash
 npm install
@@ -51,10 +51,20 @@ npm run dev
 
 Configuration comes only from the private `.env.local` file, which is never committed. If a setting is missing, the app stops and lists what's missing.
 
-Checks: `npm run check` runs everything CI runs (formatting, lint, types, unit tests, build). Each also runs on its own: `npm run lint`, `npm run typecheck`, `npm run test:unit`, `npm run format:check`.
+Checks: `npm run check` runs everything CI runs: secret scan, dependency audit, privileged-key check, formatting, lint, types, unit tests, security tests and build. Each also runs on its own: `npm run check:secrets`, `npm run check:audit`, `npm run check:privileged-key`, `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm run test:unit`, `npm run test:security`.
 
 Every pull request runs these checks on GitHub, plus a **Manual test checklist** check that stays red until every box in the pull request's "How to test" section is ticked.
 
+### Dependency updates
+
+Dependabot opens update pull requests every Sunday (small updates grouped together, major updates one at a time) and security fixes as soon as they're published. Their descriptions have no "How to test" section, so the checklist check stays red. Before merging one: let the checks pass, open the preview link, try the main screens, then edit the description and add:
+
+```markdown
+## How to test
+
+- [x] Checks pass and the preview link works
+```
+
 ## Security
 
-This repository is public. It contains no secrets: no passwords (not even for test users), keys or tokens. If you find one, treat it as leaked and report it to the maintainer. See the security baseline in [docs/architecture/architecture.md](docs/architecture/architecture.md#security-baseline).
+This repository is public. It contains no secrets: no passwords (not even for test users), keys or tokens. If you find one, treat it as leaked and report it to the maintainer; the steps are in [docs/runbooks/leaked-secret.md](docs/runbooks/leaked-secret.md). See the security baseline in [docs/architecture/architecture.md](docs/architecture/architecture.md#security-baseline).

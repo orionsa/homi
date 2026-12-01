@@ -1,7 +1,7 @@
 # Automated checks on every pull request and on main (spec 001, AC-2.1).
 # Each job is a separate check, so a failure says exactly what's wrong.
-# Later tasks add: secrets, audit, privileged-key-usage (T004), boundaries (T005),
-# db-and-integration and e2e (T008), branch-rules (T023), acceptance-coverage (T038).
+# Later tasks add: boundaries (T005), db-and-integration and e2e (T008),
+# branch-rules (T023), acceptance-coverage (T038).
 
 name: CI
 
@@ -20,6 +20,72 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # AC-7.1, AC-7.2: no secrets anywhere in the change or the repository's history.
+  secrets:
+    name: secrets
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      # Pinned gitleaks release. To upgrade, change both lines; the checksum is
+      # in gitleaks_<version>_checksums.txt on the release page.
+      GITLEAKS_VERSION: 8.30.1
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # the full history, not just the latest commit
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Install gitleaks (pinned version, checksum verified)
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/gitleaks.tar.gz" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/gitleaks.tar.gz" | sha256sum --check --strict
+          mkdir -p "$RUNNER_TEMP/bin"
+          tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP/bin" gitleaks
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: Scan every commit (values are redacted in the output)
+        run: npm run check:secrets
+      - name: Secret scanning tests
+        run: npx vitest run --config vitest.security.config.ts tests/security/secret-scan.test.ts
+
+  # AC-7.3: no dependency with a known high or critical vulnerability.
+  audit:
+    name: audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Audit dependencies
+        run: npm run check:audit
+      - name: Audit tests
+        run: npx vitest run --config vitest.security.config.ts tests/security/dependency-audit.test.ts
+
+  # FR-050: the full-access database key is used only by jobs and scripts.
+  privileged-key-usage:
+    name: privileged-key-usage
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      - run: npm run check:privileged-key
+
   lint:
     name: lint
     runs-on: ubuntu-latest
