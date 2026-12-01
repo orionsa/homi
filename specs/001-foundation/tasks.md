@@ -401,7 +401,7 @@ description: "Tasks for spec 001 — Foundation"
 - [ ] T035 [US4] Add the app manifest, icons and iOS metadata in src/app/manifest.ts and public/icons/
   - **Blocked by**: T021
   - **Covers**: AC-4.1, AC-4.2, AC-4.3
-  - **Files**: src/app/manifest.ts, public/icons/* (placeholder 192, 512, maskable, 180 Apple touch), src/app/layout.tsx (apple-mobile-web-app meta, theme-color per scheme), tests/e2e/manifest.spec.ts, (a minimal service worker only if Chrome's install criteria still require one, per research R7)
+  - **Files**: src/app/manifest.ts, public/icons/* (192, 512, maskable, 180 Apple touch, made from the Homi logo in docs/brand/: homi-icon.svg, and homi-icon-maskable.svg for maskable), src/app/layout.tsx (apple-mobile-web-app meta, theme-color per scheme), tests/e2e/manifest.spec.ts, (a minimal service worker only if Chrome's install criteria still require one, per research R7)
   - **Acceptance criteria**: manifest name and short name "Homi", `display: standalone`, icons of the required sizes, theme and background colours per theme.
   - **Tests**: e2e "AC-4.3 manifest is valid and opens standalone" (fields, icon URLs resolve, sizes correct, theme background); e2e "AC-4.1 iOS home-screen metadata present" (Apple touch icon 180 px resolves, `apple-mobile-web-app-capable`, title "Homi", status-bar style); e2e "AC-4.2 Android install criteria met" (manifest name, short name, start URL, standalone display, 192 and 512 px icons including maskable, served over HTTPS in the production build, service worker registered if Chrome requires one). Installing on real phones is the manual step.
   - **How to test manually**: iPhone Safari → Share → Add to Home Screen: "Homi" with its icon, opens full-screen. Android Chrome → Install app: same.

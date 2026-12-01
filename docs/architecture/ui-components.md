@@ -9,6 +9,7 @@ Every screen is built from one shared library in `src/ui/`. Screens never restyl
 - 2026-12-01: First components (T011): Text, Button, IconButton; how primitives are generated and adapted; directional icons.
 - 2026-12-01: Input, Avatar and AvatarStack, Card, Chip (T012); how initials are made; a removable Chip needs `removeLabel`.
 - 2026-12-01: `Button` takes an optional `href` (T021).
+- 2026-12-01: The Homi logo files and the browser-tab icon (decision #35).
 
 ## Foundation
 
@@ -43,6 +44,7 @@ Dark mode follows the phone by default, or the member's choice.
 - Fonts: Noto Sans and Noto Sans Hebrew, served from our own site by `next/font`.
 - Only these colours exist as classes: Tailwind's built-in colours (`bg-red-500` and so on) are switched off.
 - Each colour is `light-dark(<light>, <dark>)`. `<html>` gets a class (`system`, `light` or `dark`) and `data-palette`; `system` follows the phone without a reload. Both must be on `<html>`. `dark:` classes follow the same rule.
+- **Logo:** master SVGs in `docs/brand/` (see [ui-ux.md, Brand](../product/ui-ux.md#brand)). The browser-tab icon is `src/app/icon.svg`, Next.js's icon file convention, an exact copy of `docs/brand/homi-icon.svg`. `src/app/brand-icons.test.ts` fails if a copy drifts, the tile stops matching the teal accent, or the mark leaves Android's round safe zone.
 - `src/ui/contrast.test.ts` reads `tokens.css` and fails if any text and background pair drops below WCAG AA (4.5:1) in either mode.
 - Naming note for shadcn/ui: shadcn's own `accent` means a subtle hover background and `primary` means the brand colour. Here `accent` is the house brand colour, so generated primitives are mapped accordingly.
 

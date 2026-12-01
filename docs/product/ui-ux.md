@@ -7,6 +7,7 @@ The app is designed for a phone held in one hand, right-to-left in Hebrew first,
 - 2026-11-30: Created from the agreed product plan.
 - 2026-12-01: Exact money and date format, the same in both languages (spec 001, T009).
 - 2026-12-01: Signed in, the member's own language and look apply on every device (spec 001, T022).
+- 2026-12-01: The Homi logo: a check that becomes the roof, white on teal, with a Latin "Homi" wordmark (product owner).
 
 ## Navigation
 
@@ -39,6 +40,16 @@ The app is designed for a phone held in one hand, right-to-left in Hebrew first,
 - **House:** name, emoji or icon, cover photo at the top of Today, and an accent colour from a set of ready-made palettes that look good in both light and dark mode.
 - **Dark mode:** follows the phone by default, or set manually.
 - **Small celebrations:** a short animation when a task is done or the shopping is finished.
+
+## Brand
+
+The Homi logo is a check mark whose long stroke continues into a roof: a home where things get done. It was chosen by the product owner on 2026-12-01.
+
+- **App icon:** white mark on a teal tile (`#0f766e`, the default teal accent). The icon is always teal, whatever palette a house picks, because the home-screen icon is fixed when the app is installed.
+- **Inverted:** teal mark on white, for light surfaces inside the app (for example the sign-in screen).
+- **Wordmark:** the Latin word "Homi" in Noto Sans Bold, in teal, in both languages. There is no Hebrew wordmark.
+- **Sizes:** drawn to read at 16 px (browser tab) and to fit Android's round crop.
+- **Files:** master drawings in [`docs/brand/`](../brand/): `homi-icon.svg` (app icon), `homi-icon-inverted.svg`, `homi-icon-maskable.svg` (full-bleed, for Android), `homi-mark.svg` (the mark alone, in the colour of the text around it). The browser-tab icon is a copy of `homi-icon.svg`; the home-screen icon sizes are made from these files in spec 001, T035.
 
 ## Language and layout
 
