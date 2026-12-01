@@ -134,14 +134,14 @@ description: "Tasks for spec 001 — Foundation"
   - **Tests**: unit `format.test.ts` (money from agorot, dates across midnight in Asia/Jerusalem, mixed-direction strings); unit `locale.test.ts`; unit `messages.test.ts` (Hebrew and English have the same keys); e2e "AC-1.3 page language and direction follow the browser's language before sign-in", "AC-7.7 error page is friendly and translated", "AC-7.7 page-not-found is friendly and translated".
   - **How to test manually**: set the browser language to English and open the app: left-to-right English; switch back to Hebrew: right-to-left.
 
-- [ ] T010 [P] Add design tokens, 6 accent palettes, 12 member colours and theme application in src/ui/tokens.css
+- [x] T010 [P] Add design tokens, 6 accent palettes, 12 member colours and theme application in src/ui/tokens.css
   - **Blocked by**: T002
   - **Covers**: FR-014, FR-015, FR-016 (supports AC-3.3, AC-3.4, AC-1.9)
-  - **Files**: src/ui/tokens.css, src/ui/palettes.ts (ids: teal, indigo, rose, amber, emerald, slate — matching `identity.houses.accent_palette` in [data-model.md](data-model.md)), src/ui/member-colors.ts (1–12, matching `identity.members.color` in [data-model.md](data-model.md)), src/ui/theme.ts (server-side `<html>` class for system/light/dark), src/ui/contrast.test.ts, Tailwind setup, fonts (Noto Sans Hebrew + Noto Sans via next/font)
+  - **Files**: src/ui/tokens.css (colours as `light-dark()`), src/ui/palettes.ts (ids: teal, indigo, rose, amber, emerald, slate — matching `identity.houses.accent_palette` in [data-model.md](data-model.md)), src/ui/member-colors.ts (1–12, matching `identity.members.color` in [data-model.md](data-model.md)), src/ui/theme.ts (server-side `<html>` class for system/light/dark, plus `data-palette`; + test), src/ui/contrast.test.ts (reads tokens.css), src/ui/fonts.ts (Noto Sans Hebrew + Noto Sans via next/font), src/ui/index.ts, Tailwind setup (tailwindcss and @tailwindcss/postcss 4.3.5, postcss.config.mjs, src/app/globals.css: token classes, built-in colours off, `dark:` variant), src/app/layout.tsx, src/app/page.tsx (temporary page uses the tokens), tests/e2e/theme.spec.ts
   - **Acceptance criteria**:
     - Every palette × theme pair and every member colour × theme pair meets WCAG AA contrast (4.5:1) for its text.
     - Theme "system" follows `prefers-color-scheme` without reload; "light" and "dark" force it.
-  - **Tests**: unit "palettes and member colours meet AA contrast in light and dark"; unit for `theme.ts`.
+  - **Tests**: unit "palettes and member colours meet AA contrast in light and dark"; unit for `theme.ts`; e2e "FR-012 theme system follows the device without reload; light and dark force it", "FR-015 the accent palette on <html> changes the accent colour".
   - **How to test manually**: open the temporary page in light and dark OS modes; the background follows. Review the proposed palette colours listed in the pull request description.
 
 - [ ] T011 Add the first components — Text, Button, IconButton — on shadcn/ui with RTL in src/ui/

@@ -5,6 +5,7 @@ Every screen is built from one shared library in `src/ui/`. Screens never restyl
 ## Change log
 
 - 2026-11-30: First version.
+- 2026-12-01: Tokens built (T010): full token list, how the theme is applied, Tailwind's built-in colours switched off (decision #32).
 
 ## Foundation
 
@@ -27,6 +28,20 @@ All colours, radii, spacing and type sizes are CSS variables, so themes change w
 | Type scale | `display`, `title`, `subtitle`, `body`, `caption`, `label` | Fixed sizes and line heights, tuned for Hebrew |
 
 Dark mode follows the phone by default, or the member's choice.
+
+**As built (T010).** Values are in `src/ui/tokens.css`; `src/app/globals.css` turns them into Tailwind classes.
+
+- Surfaces and text: `background`, `foreground`, `card`, `card-foreground`, `muted`, `muted-foreground`, `border`, `input` (form field outlines, 3:1 against the page), `ring` (the house accent).
+- Status: `success`, `warning`, `danger`, `info`, each with a `-foreground` for text on top.
+- Accent: `accent`, `accent-foreground`; palettes `teal` (default), `indigo`, `rose`, `amber`, `emerald`, `slate`.
+- Member colours: `member-1` … `member-12`, with white `member-foreground` initials, the same in light and dark.
+- Type scale: `text-display`, `text-title`, `text-subtitle`, `text-body`, `text-caption`, `text-label` (size and line height together). Body text is 16px.
+- Radii `rounded-sm/md/lg/xl`; spacing in 4px steps (Tailwind's scale); `--tap-target` 44px.
+- Fonts: Noto Sans and Noto Sans Hebrew, served from our own site by `next/font`.
+- Only these colours exist as classes: Tailwind's built-in colours (`bg-red-500` and so on) are switched off.
+- Each colour is `light-dark(<light>, <dark>)`. `<html>` gets a class (`system`, `light` or `dark`) and `data-palette`; `system` follows the phone without a reload. Both must be on `<html>`. `dark:` classes follow the same rule.
+- `src/ui/contrast.test.ts` reads `tokens.css` and fails if any text and background pair drops below WCAG AA (4.5:1) in either mode.
+- Naming note for shadcn/ui (T011): shadcn's own `accent` means a subtle hover background and `primary` means the brand colour. Here `accent` is the house brand colour, so generated primitives are mapped accordingly.
 
 ## Components (first set)
 

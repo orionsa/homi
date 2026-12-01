@@ -12,6 +12,7 @@ Homi is one Next.js app on Vercel, backed by Supabase, organised as a modular mo
 - 2026-12-01: Database layer in `src/lib/db/` (`withUserTransaction`, `withSystemTransaction`); Supabase CLI installed as an npm dev dependency (T007, decision #30).
 - 2026-12-01: `db-and-integration` and `e2e` CI checks run against local Supabase inside the GitHub Actions runner; end-to-end tests at phone size in Hebrew and English (T008).
 - 2026-12-01: Languages with next-intl: `<html lang dir>` set on the server from the browser's language before sign-in; money and dates formatted the same in both languages (`src/lib/format.ts`, decision #31); friendly translated error and not-found pages; `/dev/error` (outside production) to see the error page (T009).
+- 2026-12-01: Design tokens, accent palettes, member colours, theme and fonts in `src/ui/` with Tailwind CSS 4 (T010, decision #32).
 
 ## At a glance
 

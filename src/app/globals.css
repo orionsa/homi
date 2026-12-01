@@ -1,0 +1,106 @@
+/*
+ * The app's one stylesheet: Tailwind CSS plus Homi's design tokens.
+ * The token values live in src/ui/tokens.css; this file only connects them to
+ * Tailwind's classes.
+ */
+@import "tailwindcss";
+@import "../ui/tokens.css";
+
+/*
+ * `dark:` classes apply when the theme is "dark", or when it is "system" and
+ * the device is in dark mode (see src/ui/theme.ts).
+ */
+@custom-variant dark {
+  &:where(.dark, .dark *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(.system, .system *) {
+      @slot;
+    }
+  }
+}
+
+/*
+ * Only our own colours exist as classes (bg-background, text-accent,
+ * bg-member-3 …). Tailwind's built-in colours (bg-red-500 …) are switched off,
+ * so screens can't use a colour that isn't a token.
+ */
+@theme {
+  --color-*: initial;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-danger: var(--danger);
+  --color-danger-foreground: var(--danger-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-member-foreground: var(--member-foreground);
+  --color-member-1: var(--member-1);
+  --color-member-2: var(--member-2);
+  --color-member-3: var(--member-3);
+  --color-member-4: var(--member-4);
+  --color-member-5: var(--member-5);
+  --color-member-6: var(--member-6);
+  --color-member-7: var(--member-7);
+  --color-member-8: var(--member-8);
+  --color-member-9: var(--member-9);
+  --color-member-10: var(--member-10);
+  --color-member-11: var(--member-11);
+  --color-member-12: var(--member-12);
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --text-display: var(--text-display-size);
+  --text-display--line-height: var(--text-display-line-height);
+  --text-title: var(--text-title-size);
+  --text-title--line-height: var(--text-title-line-height);
+  --text-subtitle: var(--text-subtitle-size);
+  --text-subtitle--line-height: var(--text-subtitle-line-height);
+  --text-body: var(--text-body-size);
+  --text-body--line-height: var(--text-body-line-height);
+  --text-caption: var(--text-caption-size);
+  --text-caption--line-height: var(--text-caption-line-height);
+  --text-label: var(--text-label-size);
+  --text-label--line-height: var(--text-label-line-height);
+
+  --radius-sm: var(--corner-sm);
+  --radius-md: var(--corner-md);
+  --radius-lg: var(--corner-lg);
+  --radius-xl: var(--corner-xl);
+  --spacing: var(--spacing-unit);
+
+  --font-sans: var(--font-latin), var(--font-hebrew), system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    background-color: var(--background);
+  }
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: var(--text-body-size);
+    line-height: var(--text-body-line-height);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
