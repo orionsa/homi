@@ -8,6 +8,7 @@ Every screen is built from one shared library in `src/ui/`. Screens never restyl
 - 2026-12-01: Tokens built (T010): full token list, how the theme is applied, Tailwind's built-in colours switched off (decision #32).
 - 2026-12-01: First components (T011): Text, Button, IconButton; how primitives are generated and adapted; directional icons.
 - 2026-12-01: Input, Avatar and AvatarStack, Card, Chip (T012); how initials are made; a removable Chip needs `removeLabel`.
+- 2026-12-01: `Button` takes an optional `href` (T021).
 
 ## Foundation
 
@@ -61,7 +62,7 @@ Dark mode follows the phone by default, or the member's choice.
 | Component | Key props | Used for |
 | --- | --- | --- |
 | `Text` | `variant` (display / title / subtitle / body / caption / label), `tone` (default / muted / danger / success / accent), `weight`, `as` | All text; no raw `<p>`/`<h1>` styling in screens |
-| `Button` | `variant` (primary / secondary / ghost / danger), `size` (sm / md / lg), `loading`, `icon` | Actions |
+| `Button` | `variant` (primary / secondary / ghost / danger), `size` (sm / md / lg), `loading`, `icon`, `href` (link styled as a button) | Actions, and links to other screens |
 | `IconButton` | `icon`, `label` (required, for screen readers), `variant`, `size` | Icon-only actions |
 | `Chip` | `tone` or `memberColor`, `icon`, `onRemove` | Statuses, member tags, filters, categories |
 | `Avatar` | `member` (photo or initials on member colour), `size`, `stack` | People everywhere |

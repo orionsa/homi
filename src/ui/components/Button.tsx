@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { MouseEventHandler, ReactNode } from "react";
 
 import { IconGlyph, Spinner, type Icon } from "../icons";
@@ -16,6 +17,8 @@ export type ButtonProps = {
   /** An icon before the text (at the start of the line). */
   icon?: Icon;
   fullWidth?: boolean;
+  /** Makes it a link to another page that looks like a button (for example "Profile"). */
+  href?: string;
   type?: "button" | "submit" | "reset";
   onClick?: MouseEventHandler<HTMLButtonElement>;
   form?: string;
@@ -43,10 +46,31 @@ export function Button({
   disabled = false,
   icon,
   fullWidth = false,
+  href,
   type = "button",
   children,
   ...rest
 }: ButtonProps) {
+  const content = (
+    <>
+      {loading ? <Spinner /> : icon ? <IconGlyph icon={icon} /> : null}
+      <span>{children}</span>
+    </>
+  );
+  if (href) {
+    return (
+      <ButtonPrimitive
+        asChild
+        variant={buttonVariantToPrimitive[variant]}
+        size={buttonSizeToPrimitive[size]}
+        className={cn(fullWidth && "w-full")}
+      >
+        <Link href={href} id={rest.id}>
+          {content}
+        </Link>
+      </ButtonPrimitive>
+    );
+  }
   return (
     <ButtonPrimitive
       {...rest}
@@ -57,8 +81,7 @@ export function Button({
       aria-busy={loading || undefined}
       className={cn(fullWidth && "w-full")}
     >
-      {loading ? <Spinner /> : icon ? <IconGlyph icon={icon} /> : null}
-      <span>{children}</span>
+      {content}
     </ButtonPrimitive>
   );
 }

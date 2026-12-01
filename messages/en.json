@@ -12,7 +12,8 @@
       "amountHint": "In shekels",
       "done": "Done",
       "card": "A card groups related content."
-    }
+    },
+    "profile": "Profile"
   },
   "errors": {
     "title": "Something went wrong",
