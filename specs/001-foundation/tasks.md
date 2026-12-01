@@ -232,12 +232,12 @@ description: "Tasks for spec 001 — Foundation"
 
 **Independent test**: quickstart Scenario 1.
 
-- [ ] T018 [US1] Add Supabase auth clients, session helpers and request-proxy redirects in src/lib/supabase/, src/lib/auth.ts and src/proxy.ts
+- [x] T018 [US1] Add Supabase auth clients, session helpers and request-proxy redirects in src/lib/supabase/, src/lib/auth.ts and src/proxy.ts
   - **Blocked by**: T009, T017
   - **Covers**: AC-1.1
-  - **Files**: src/lib/supabase/server.ts, src/lib/supabase/browser.ts, src/lib/auth.ts (`getSession`, `requireMember`), src/lib/safe-next.ts (+ test), src/lib/use-unsaved-changes.ts (+ test), src/proxy.ts
+  - **Files**: src/lib/supabase/server.ts, src/lib/supabase/browser.ts, src/lib/auth.ts (`getSession`, `requireUser`, `requireMember`, `userForAction`), src/lib/safe-next.ts (+ test), src/lib/use-unsaved-changes.ts (+ test of its link rule), src/lib/request-path.ts, src/proxy.ts, package.json (@supabase/ssr 0.12.7, @supabase/supabase-js 2.119.0), tests/e2e/auth.spec.ts. The temporary component demo moved from `/` to `/dev/ui` (local and test only), so it stays reachable signed out; `/` is now members-only until T021.
   - **Acceptance criteria**: signed-out requests to protected routes go to `/sign-in?next=<path>`; `next` accepts same-site paths only (no `//evil.com`, no absolute URLs); signed-in pages send `Cache-Control: no-store`. When a session expires, the next server action redirects to sign-in with `next` set; any form using `useUnsavedChanges` warns before navigating away with unsaved input (spec edge case "expired session").
-  - **Tests**: unit "safe-next rejects off-site targets"; e2e "AC-1.1 protected page redirects to sign-in and back"; e2e "expired session returns to the same page after sign-in and warns about unsaved input".
+  - **Tests**: unit "AC-1.1 safe-next rejects off-site targets"; e2e "AC-1.1 protected page redirects to sign-in". The "…and back" half and "expired session returns to the same page after sign-in and warns about unsaved input" need the sign-in screen, so they're in T019.
   - **How to test manually**: signed out, open `/profile` on the preview: you land on sign-in with `next=/profile`.
 
 - [ ] T019 [US1] Build the sign-in screen and Google callback in src/app/(auth)/sign-in/ and src/app/auth/callback/
@@ -245,7 +245,7 @@ description: "Tasks for spec 001 — Foundation"
   - **Covers**: AC-1.2 (sign-in part), AC-1.6, AC-1.7, FR-006
   - **Files**: src/app/(auth)/sign-in/page.tsx, src/app/(auth)/sign-in/actions.ts, src/app/auth/callback/route.ts, messages/*.json, tests/e2e/sign-in.spec.ts
   - **Acceptance criteria**: "Continue with Google" always shown where configured; email + password form only when `HOMI_ENV` ≠ production; wrong credentials show one generic translated message; success redirects to `next` or `/`.
-  - **Tests**: e2e "AC-1.7 test sign-in works outside production", "AC-1.6 production shows only Google" (production-mode build), "FR-006 error doesn't reveal account existence".
+  - **Tests**: e2e "AC-1.7 test sign-in works outside production", "AC-1.6 production shows only Google" (production-mode build), "FR-006 error doesn't reveal account existence"; moved here from T018: "AC-1.1 protected page redirects to sign-in and back", "expired session returns to the same page after sign-in and warns about unsaved input".
   - **How to test manually**: on the preview, sign in as `adult.a@example.com` with the test password from your password manager; try a wrong password and a non-existent email: same message.
 
 - [ ] T020 [US1] Add sign-out and the "not part of a house yet" screen in src/app/sign-out/ and src/app/no-house/

@@ -1,0 +1,96 @@
+import { createServerClient } from "@supabase/ssr";
+import { NextResponse, type NextRequest } from "next/server";
+
+import { parseEnv } from "@/lib/env";
+import { REQUEST_PATH_HEADER } from "@/lib/request-path";
+import { safeNext, signInUrl } from "@/lib/safe-next";
+
+/**
+ * The request proxy (Next.js 16's replacement for middleware; research R3).
+ * Runs before every page and API request:
+ *
+ * 1. Keeps the Supabase session fresh (renews its cookies when needed).
+ * 2. Sends signed-out visitors to /sign-in?next=<where they were going>
+ *    (AC-1.1), except on the public addresses below.
+ * 3. Sends signed-in visitors away from /sign-in, to `next` or home.
+ * 4. Marks signed-in pages "no-store", so the browser's Back button can't
+ *    show them after signing out (AC-1.5, FR-004).
+ * 5. Passes the address on to the page (REQUEST_PATH_HEADER).
+ */
+
+/** Reachable without signing in (contracts/routes.md). */
+const PUBLIC_PATHS = [
+  /^\/sign-in$/,
+  /^\/auth\/callback$/,
+  /^\/api\/health$/,
+  /^\/api\/jobs\//,
+  /^\/dev\//, // developer pages; page-not-found in production
+];
+
+export function isPublicPath(pathname: string): boolean {
+  return PUBLIC_PATHS.some((pattern) => pattern.test(pathname));
+}
+
+export async function proxy(request: NextRequest) {
+  const path = `${request.nextUrl.pathname}${request.nextUrl.search}`;
+  const env = parseEnv(process.env);
+
+  // Each time Supabase renews the session cookies, the request continues with
+  // the new ones and the response sends them to the browser.
+  const forward = () => {
+    const requestHeaders = new Headers(request.headers);
+    requestHeaders.set(REQUEST_PATH_HEADER, path);
+    return NextResponse.next({ request: { headers: requestHeaders } });
+  };
+  let response = forward();
+  const supabase = createServerClient(
+    env.NEXT_PUBLIC_SUPABASE_URL,
+    env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+    {
+      cookies: {
+        getAll: () => request.cookies.getAll(),
+        setAll: (cookiesToSet) => {
+          for (const { name, value } of cookiesToSet) request.cookies.set(name, value);
+          response = forward();
+          for (const { name, value, options } of cookiesToSet)
+            response.cookies.set(name, value, options);
+        },
+      },
+    },
+  );
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  const redirectTo = (target: string) => {
+    const redirect = NextResponse.redirect(new URL(target, request.url));
+    for (const cookie of response.cookies.getAll()) redirect.cookies.set(cookie);
+    redirect.headers.set("Cache-Control", "no-store");
+    return redirect;
+  };
+
+  const pathname = request.nextUrl.pathname;
+  // A server action posts to the page's own address. It isn't redirected
+  // here: the action itself answers "signed out", so the form can warn about
+  // unsaved input first (src/lib/auth.ts, userForAction).
+  const isServerAction = request.method === "POST" && request.headers.has("next-action");
+
+  if (!user) {
+    if (isPublicPath(pathname) || isServerAction) return response;
+    return redirectTo(signInUrl(path));
+  }
+
+  if (pathname === "/sign-in") {
+    return redirectTo(safeNext(request.nextUrl.searchParams.get("next")));
+  }
+
+  response.headers.set("Cache-Control", "private, no-store");
+  return response;
+}
+
+export const config = {
+  // Everything except Next.js's own files and static files (images, icons, the manifest).
+  matcher: [
+    "/((?!_next/static|_next/image|favicon\\.ico|.*\\.(?:png|jpg|jpeg|svg|ico|webp|webmanifest|txt)$).*)",
+  ],
+};

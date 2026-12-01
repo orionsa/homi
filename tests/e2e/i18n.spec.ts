@@ -27,7 +27,7 @@ test("AC-1.3 page language and direction follow the browser's language before si
   page,
 }, testInfo) => {
   const want = expected(testInfo.project.use.locale);
-  await page.goto("/");
+  await page.goto("/dev/ui");
   await expect(page.locator("html")).toHaveAttribute("lang", want.lang);
   await expect(page.locator("html")).toHaveAttribute("dir", want.dir);
 });
@@ -35,7 +35,7 @@ test("AC-1.3 page language and direction follow the browser's language before si
 test("AC-1.3 a browser in any other language gets Hebrew, right-to-left", async ({ browser }) => {
   const context = await browser.newContext({ locale: "fr-FR" });
   const page = await context.newPage();
-  await page.goto("/");
+  await page.goto("/dev/ui");
   await expect(page.locator("html")).toHaveAttribute("lang", "he");
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   await context.close();
@@ -54,7 +54,8 @@ test("AC-7.7 error page is friendly and translated", async ({ page }, testInfo) 
 
 test("AC-7.7 page-not-found is friendly and translated", async ({ page }, testInfo) => {
   const want = expected(testInfo.project.use.locale);
-  const response = await page.goto("/no-such-page");
+  // Under /dev/ (public), so it shows the page-not-found screen rather than sign-in.
+  const response = await page.goto("/dev/no-such-page");
   expect(response?.status()).toBe(404);
   await expect(page.getByRole("heading", { name: want.notFoundTitle })).toBeVisible();
   await expect(page.getByRole("link", { name: want.home })).toHaveAttribute("href", "/");
