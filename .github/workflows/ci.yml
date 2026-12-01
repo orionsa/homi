@@ -1,7 +1,6 @@
 # Automated checks on every pull request and on main (spec 001, AC-2.1).
 # Each job is a separate check, so a failure says exactly what's wrong.
-# Later tasks add: db-and-integration and e2e (T008),
-# branch-rules (T023), acceptance-coverage (T038).
+# Later tasks add: branch-rules (T023), acceptance-coverage (T038).
 
 name: CI
 
@@ -149,6 +148,61 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run test:unit
+
+  # AC-2.1: database tests (pgTAP) and integration tests, against a local
+  # Supabase database started inside the runner. Never a hosted project.
+  db-and-integration:
+    name: db-and-integration
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # Only Postgres: these tests need nothing else. The Supabase CLI comes
+      # from package-lock.json (decision #30).
+      - name: Start the local database
+        run: npx supabase db start
+      - name: Database tests (pgTAP)
+        run: npm run test:db
+      - name: Integration tests
+        run: npm run test:integration
+
+  # AC-2.1, FR-032: end-to-end tests on a production build, at phone size in
+  # Hebrew and English, against local Supabase inside the runner (research R14).
+  e2e:
+    name: e2e
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # Database, sign-in, API gateway and REST only; the rest isn't used yet.
+      # Supabase prints its local keys when it starts, so the output goes to a
+      # file and is shown only on failure, with key lines removed.
+      - name: Start local Supabase
+        run: |
+          npx supabase start \
+            -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor \
+            > "$RUNNER_TEMP/supabase-start.log" 2>&1 \
+            || { grep -v -i -E "key|secret|postgresql://" "$RUNNER_TEMP/supabase-start.log"; exit 1; }
+      - name: App settings from local Supabase
+        run: node scripts/ci-app-settings.ts
+      - name: Install browsers
+        run: npx playwright install --with-deps chromium webkit
+      - name: End-to-end tests
+        run: npm run test:e2e
 
   build:
     name: build

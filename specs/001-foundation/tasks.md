@@ -113,10 +113,10 @@ description: "Tasks for spec 001 — Foundation"
   - **Tests**: integration "rolls back all writes on error", "applies the user's identity only inside the transaction".
   - **How to test manually**: `npm run db:start`, then `npm run test:integration`: passes.
 
-- [ ] T008 [P] Set up Playwright and the end-to-end CI job in playwright.config.ts and ci.yml
+- [x] T008 [P] Set up Playwright and the end-to-end CI job in playwright.config.ts and ci.yml
   - **Blocked by**: T003, T007
   - **Covers**: AC-2.1 (e2e and integration jobs), FR-032
-  - **Files**: playwright.config.ts (projects: phone-ios × he/en, phone-android × he/en), tests/e2e/smoke.spec.ts, .github/workflows/ci.yml (jobs `db-and-integration`, `e2e`: start local Supabase in the runner, build, run), package.json (`test:e2e`, `test:db`)
+  - **Files**: playwright.config.ts (projects: phone-ios × he/en, phone-android × he/en; app on its own port 3100, never reusing a running server), tests/e2e/smoke.spec.ts, .github/workflows/ci.yml (jobs `db-and-integration`, `e2e`: start local Supabase in the runner, build, run), package.json (`test:e2e`, `test:db`, Playwright 1.65.1), scripts/ci-app-settings.ts (gives the app its settings from the runner's local Supabase, values masked), scripts/local-supabase.ts (+ test; status parsing shared with T007, `localAppSettings`), supabase/tests/database_ready.test.sql (first pgTAP test: the roles and `auth.uid()` the transaction layer relies on)
   - **Acceptance criteria**:
     - Given a pull request, then separate `db-and-integration` and `e2e` checks run against local Supabase inside CI.
     - End-to-end tests run in 4 projects: two phone sizes × Hebrew and English.
