@@ -46,7 +46,7 @@ description: "Tasks for spec 001 — Foundation"
     2. Copy `.env.example` to `.env.local`, fill dummy values, run again: the page shows "Homi"; `/api/health` returns ok.
     3. `git status` doesn't show `.env.local`.
 
-- [ ] T003 Add the CI pipeline and the manual-test checklist gate in .github/workflows/ci.yml and .github/workflows/pr-checklist.yml
+- [x] T003 Add the CI pipeline and the manual-test checklist gate in .github/workflows/ci.yml and .github/workflows/pr-checklist.yml
   - **Blocked by**: T002
   - **Covers**: AC-2.1 (lint, types, unit, build jobs)
   - **Files**: .github/workflows/ci.yml, .github/workflows/pr-checklist.yml, scripts/check-pr-checklist.ts, scripts/check-pr-checklist.test.ts, package.json scripts (`lint`, `typecheck`, `test:unit`, `check`)

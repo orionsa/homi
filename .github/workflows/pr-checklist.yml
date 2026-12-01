@@ -1,0 +1,36 @@
+# The "Manual test checklist" gate (constitution IV and VII; spec 001, AC-2.1).
+# Fails until every box in the pull request's "How to test" section is ticked.
+# Re-runs whenever the description is edited, so ticking the boxes and saving
+# turns it green. If new commits arrive after you've ticked, re-test and re-tick.
+
+name: Manual test checklist
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-checklist-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  checklist:
+    name: Manual test checklist
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      # The description is passed through an environment variable, never pasted
+      # into the command line, so its contents can't be run as shell commands.
+      - name: Check the How to test boxes
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: node scripts/check-pr-checklist.ts

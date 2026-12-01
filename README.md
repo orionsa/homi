@@ -51,7 +51,9 @@ npm run dev
 
 Configuration comes only from the private `.env.local` file, which is never committed. If a setting is missing, the app stops and lists what's missing.
 
-Checks: `npm run lint`, `npm run typecheck`, `npm run test:unit`, `npm run format:check`.
+Checks: `npm run check` runs everything CI runs (formatting, lint, types, unit tests, build). Each also runs on its own: `npm run lint`, `npm run typecheck`, `npm run test:unit`, `npm run format:check`.
+
+Every pull request runs these checks on GitHub, plus a **Manual test checklist** check that stays red until every box in the pull request's "How to test" section is ticked.
 
 ## Security
 
