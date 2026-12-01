@@ -7,6 +7,7 @@ Homi is one Next.js app on Vercel, backed by Supabase, organised as a modular mo
 - 2026-11-30: First version.
 - 2026-12-01: Public repository and no-secrets policy; security baseline; release switches; backups moved to the product owner's Google Drive with public-key encryption.
 - 2026-12-01: From spec 001's plan: data access through Kysely with one user-scoped transaction per request; backward-compatible migrations; release switches stored in `platform.release_switches`; manual-test-checklist check on pull requests.
+- 2026-12-01: Dependencies at least 14 days old (supply-chain protection); gitleaks optional locally, required in CI (T004).
 
 ## At a glance
 
@@ -193,7 +194,7 @@ Every change keeps the app production-ready:
 - **HTTP:** HTTPS only, HSTS, a Content Security Policy, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, frame-ancestors none.
 - **Sign-in:** rate limited (Supabase Auth limits); sessions in secure, HTTP-only cookies.
 - **Developer pages** (`/dev/*`) and test sign-in exist only outside production; job endpoints require the job secret.
-- **Dependencies:** Dependabot proposes updates; CI fails on known high-severity vulnerabilities.
+- **Dependencies:** Dependabot proposes updates; CI fails on known high-severity vulnerabilities. Only versions published at least 14 days ago are installed or proposed (`.npmrc` `min-release-age`, Dependabot `cooldown`).
 - **Previews:** preview links require Vercel sign-in (Vercel deployment protection), so only the product owner can open them. Confirmed available on the Hobby plan when setting up.
 
 ## Release switches

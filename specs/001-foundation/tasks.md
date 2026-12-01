@@ -59,10 +59,10 @@ description: "Tasks for spec 001 — Foundation"
     1. Open this pull request: four checks plus "Manual test checklist" appear.
     2. Leave a box unticked: the checklist check fails. Tick all: it passes.
 
-- [ ] T004 [P] Add secret scanning, dependency audit and Dependabot in .gitleaks.toml, .github/dependabot.yml and ci.yml
+- [x] T004 [P] Add secret scanning, dependency audit and Dependabot in .gitleaks.toml, .github/dependabot.yml and ci.yml
   - **Blocked by**: T003
   - **Covers**: AC-7.1, AC-7.3, AC-7.2 (no credentials in the repository), FR-050
-  - **Files**: .gitleaks.toml, .github/dependabot.yml, .github/workflows/ci.yml (jobs `secrets`, `audit`, `privileged-key-usage`), package.json (`check:secrets`, `check:audit`, `check:privileged-key`), scripts/check-privileged-key.ts, scripts/check-privileged-key.test.ts, docs/runbooks/leaked-secret.md, tests/fixtures/ (a test that runs gitleaks on a temporary file)
+  - **Files**: .gitleaks.toml, .github/dependabot.yml, .github/workflows/ci.yml (jobs `secrets`, `audit`, `privileged-key-usage`), package.json (`check:secrets`, `check:audit`, `check:privileged-key`, `test:security`), .npmrc (`min-release-age=14`), scripts/check-secrets.ts (+ test; gitleaks optional locally, required in CI), scripts/check-privileged-key.ts, scripts/check-privileged-key.test.ts, docs/runbooks/leaked-secret.md, tests/security/secret-scan.test.ts and tests/security/dependency-audit.test.ts (fake keys and the vulnerable project are generated in a temporary folder at test time, so nothing key-shaped or vulnerable is committed), vitest.security.config.ts
   - **Acceptance criteria**:
     - Given a change containing a key-shaped string, when CI runs, then `secrets` fails naming file and line, with the value redacted (AC-7.1). The job scans the full history.
     - Given a dependency with a known high-severity advisory, then `audit` fails (AC-7.3).

@@ -1,0 +1,37 @@
+# Secret scanning rules (spec 001, AC-7.1; constitution VIII).
+#
+# gitleaks' built-in rules already recognise the common key and token formats
+# (cloud providers, GitHub, Google, JWTs, private keys and so on). The rules
+# below add the formats this project uses that the built-in set doesn't cover.
+#
+# Run locally: npm run check:secrets (needs gitleaks: brew install gitleaks).
+# If something real is found, follow docs/runbooks/leaked-secret.md.
+
+title = "Homi secret scanning"
+
+[extend]
+useDefault = true
+
+# Supabase's newer secret keys (full database access).
+[[rules]]
+id = "supabase-secret-key"
+description = "Supabase secret key"
+regex = '''\b(sb_secret_[A-Za-z0-9_-]{20,})\b'''
+secretGroup = 1
+keywords = ["sb_secret_"]
+
+# A Postgres connection string with a password in it, such as a DATABASE_URL.
+[[rules]]
+id = "postgres-connection-string-password"
+description = "Postgres connection string containing a password"
+regex = '''postgres(?:ql)?://[^:\s/@'"]+:([^@\s'"]{4,})@'''
+secretGroup = 1
+keywords = ["postgres://", "postgresql://"]
+
+# A database on this computer (127.0.0.1 or localhost), such as the local
+# Supabase in Docker with its publicly documented password, or fake values in
+# tests. It can't be reached from anywhere else, so it's allowed.
+[[rules.allowlists]]
+description = "local-only database"
+regexTarget = "line"
+regexes = ['''postgres(?:ql)?://[^:\s/@'"]+:[^@\s'"]+@(?:127\.0\.0\.1|localhost)[:/]''']

@@ -1,0 +1,44 @@
+# Automatic dependency updates (spec 001, AC-7.3).
+# Each week Dependabot opens pull requests for outdated npm packages and GitHub
+# Actions. They go through the same checks and the same manual test as any
+# other change: add a "## How to test" section with the boxes you checked
+# (see README, "Dependency updates") before merging.
+# Security fixes arrive as soon as an advisory is published, once "Dependabot
+# security updates" is on (docs/runbooks/accounts-setup.md, part 1.3).
+
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: sunday
+      time: "06:00"
+      timezone: Asia/Jerusalem
+    open-pull-requests-limit: 5
+    # Propose only versions published at least 14 days ago (matches .npmrc).
+    # Security fixes are not delayed.
+    cooldown:
+      default-days: 14
+    commit-message:
+      prefix: deps
+    # Small (minor and patch) updates arrive together in one pull request.
+    # Major updates arrive one per pull request, because they can break things.
+    groups:
+      npm-minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: sunday
+      time: "06:00"
+      timezone: Asia/Jerusalem
+    cooldown:
+      default-days: 14
+    commit-message:
+      prefix: ci
+    groups:
+      github-actions:
+        patterns: ["*"]
