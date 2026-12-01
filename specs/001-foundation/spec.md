@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-01
 
-**Status**: Draft — awaiting product owner review
+**Status**: Approved by the product owner on 2026-12-01 (amended the same day after the consistency check)
 
 **Input**: User description: "Foundation (spec 001 of milestone 1). The technical and product groundwork every later Homi feature builds on; no household features yet. Scope: app skeleton running locally and on preview links; local test environment with seeded test users and a test house; sign-in (email + password test users locally and on previews, Google sign-in for production) and sign-out; Hebrew default with English per user and matching layout direction; the first shared UI components with house accent colour and dark mode, and a component gallery (local and preview only); installable as a home-screen app named Homi; platform data rules: soft delete, audit, house isolation; module boundary enforcement; automated checks on every change; test database updated for every change; nightly production backup."
 
@@ -125,28 +125,6 @@ Every piece of household data belongs to exactly one house. Members of one house
 
 ---
 
-### User Story 7 - Safe to publish, production-ready after every merge (Priority: P1)
-
-The repository is public. Nothing in it can give anyone access to the app, its data or its services. Every merge goes straight to production, so production must always be complete, secure and free of half-built features.
-
-**Why this priority**: A single leaked secret in a public repository, or a half-built screen in production, would undermine trust in the app. These guards must exist before any feature work starts.
-
-**Independent Test**: Try to commit a fake secret and see the checks fail; add a dependency with a known vulnerability and see the checks fail; open production and confirm security headers, no developer pages, no test sign-in, and no unfinished feature; open a preview link while signed out of the hosting account and be refused.
-
-**Acceptance Scenarios**:
-
-1. **AC-7.1** — **Given** a proposed change containing anything that looks like a secret (a key, token, password or connection string), **When** checks run, **Then** they fail and name the file and line, without printing the secret.
-2. **AC-7.2** — **Given** a fresh copy of the repository, **When** it is inspected, **Then** it contains no credentials of any kind; the example settings file lists only setting names with empty values, and the app refuses to start with a clear message naming any missing required setting.
-3. **AC-7.3** — **Given** a dependency with a known high-severity vulnerability, **When** checks run, **Then** they fail; and dependency updates are proposed automatically as changes for review.
-4. **AC-7.4** — **Given** the production app, **When** any page is requested, **Then** it is served only over a secure connection, with the recommended security headers, and plain-connection requests are redirected.
-5. **AC-7.5** — **Given** the production app, **When** someone tries developer pages, test sign-in or a seeded test account, **Then** none of them exist there.
-6. **AC-7.6** — **Given** a feature that is merged but not yet approved as finished, **When** someone uses production, **Then** the feature is invisible: no links to it, and its addresses return "page not found"; on preview links it is visible.
-7. **AC-7.7** — **Given** an unexpected server error, **When** it happens, **Then** the person sees a friendly, translated message with no technical detail, and the server log records the error without personal data.
-8. **AC-7.8** — **Given** repeated failed sign-in attempts for one account or from one source, **When** the attempts continue, **Then** further attempts are slowed or temporarily blocked.
-9. **AC-7.9** — **Given** a preview link, **When** someone who isn't signed in to the project's hosting account opens it, **Then** they are refused before reaching the app.
-
----
-
 ### User Story 6 - Production data is backed up every night (Priority: P3)
 
 Every night, a copy of all production data is encrypted so that only the product owner can read it, and saved in the product owner's private cloud drive, never in the repository or anywhere public. The last 30 copies are kept. A restore has been rehearsed. If a backup fails, the product owner is told.
@@ -164,10 +142,30 @@ Every night, a copy of all production data is encrypted so that only the product
 
 ---
 
+### User Story 7 - Safe to publish, production-ready after every merge (Priority: P1)
+
+The repository is public. Nothing in it can give anyone access to the app, its data or its services. Every merge goes straight to production, so production must always be complete, secure and free of half-built features.
+
+**Why this priority**: A single leaked secret in a public repository, or a half-built screen in production, would undermine trust in the app. These guards must exist before any feature work starts.
+
+**Independent Test**: Try to commit a fake secret and see the checks fail; add a dependency with a known vulnerability and see the checks fail; open production and confirm security headers, no developer pages, no test sign-in, and no unfinished feature; open a preview link while signed out of the hosting account and be refused.
+
+**Acceptance Scenarios**:
+
+1. **AC-7.1** — **Given** a proposed change containing anything that looks like a secret (a key, token, password or connection string), **When** checks run, **Then** they fail and name the file and line, without printing the secret.
+2. **AC-7.2** — **Given** a fresh copy of the repository, **When** it is inspected, **Then** it contains no credentials of any kind; the example settings file lists only setting names with empty values, and the app refuses to start with a clear message naming any missing required setting.
+3. **AC-7.3** — **Given** a dependency with a known high-severity vulnerability, **When** checks run, **Then** they fail; and dependency updates are proposed automatically as changes for review.
+4. **AC-7.4** — **Given** the production app, **When** any page is requested, **Then** it is served only over a secure connection, with the recommended security headers, and plain-connection requests are redirected.
+5. **AC-7.5** — **Given** the production app, **When** someone tries developer pages, test sign-in or a seeded test account, **Then** none of them exist there.
+6. **AC-7.6** — **Given** a feature that is merged but not yet approved as finished, **When** someone uses production, **Then** the feature is invisible: no links to it, and its addresses return "page not found"; on preview links it is visible.
+7. **AC-7.7** — **Given** an unexpected server error, **When** it happens, **Then** the person sees a friendly, translated message with no technical detail, and the server log records the error without personal data.
+8. **AC-7.8** — **Given** repeated failed sign-in attempts from one source, **When** they exceed the documented limit (the sign-in service's default limit, recorded in the setup guide), **Then** further attempts are refused for a while with a translated "too many attempts" message.
+9. **AC-7.9** — **Given** a preview link, **When** someone who isn't signed in to the project's hosting account opens it, **Then** they are refused before reaching the app.
+
 ### Edge Cases
 
 - **Wrong email or password**: the sign-in screen shows a clear message in the member's language and doesn't reveal whether the email exists.
-- **Expired session**: the next action takes the person to sign-in and back to where they were afterwards; no data they typed on a form is silently lost without warning.
+- **Expired session**: the next action takes the person to sign-in and back to where they were afterwards; leaving a form with unsaved changes (including through an expired-session redirect) first shows a warning, so typed data is never silently lost.
 - **Signed in, no house**: covered by AC-1.8; no screen other than the "not part of a house yet" screen is reachable.
 - **A login linked to a member who was removed** (soft-deleted): treated like "no house".
 - **Device language is English but member language is Hebrew**: the member's choice wins; before sign-in, the sign-in screen follows the device language, falling back to Hebrew.
@@ -247,7 +245,7 @@ Every night, a copy of all production data is encrypted so that only the product
 **Test data**
 
 - **FR-034**: Local and test environments MUST contain seeded data: two houses ("Test House A" and "Test House B"); in House A, an admin, an adult and a kid profile; in House B, one admin. Test-user passwords MUST come from each environment's private settings (generated locally; shared privately with the product owner for the test environment), never from the repository.
-- **FR-035**: Seeded test users and test sign-in MUST NOT exist in production.
+- **FR-035**: Seeded test users and test sign-in are local and test only; their absence from production is required by FR-045.
 
 **Backups**
 
@@ -268,7 +266,7 @@ Every night, a copy of all production data is encrypted so that only the product
 - **FR-047**: Errors shown to people MUST be friendly and translated, without technical detail; server logs MUST NOT contain personal data, passwords or tokens.
 - **FR-048**: Sign-in MUST be rate limited against repeated failed attempts.
 - **FR-049**: Preview links MUST be reachable only by people signed in to the project's hosting account.
-- **FR-050**: Keys with full database access MUST be used only by server-side scheduled jobs, never in the browser or in request handling for signed-in users.
+- **FR-050**: Keys with full database access MUST be used only by server-side scheduled jobs and by the test-data seed script (which never runs in production); never in the browser or in request handling for signed-in users. Automated checks MUST fail on any other use.
 - **FR-051**: `main` MUST accept changes only through reviewed pull requests with all checks passing.
 
 ### Key Entities *(minimal in this spec; full fields in spec 002)*

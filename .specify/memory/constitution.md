@@ -28,6 +28,7 @@ Homi (הומי) is a mobile-first web app where a household manages its tasks, e
 ### IV. Every acceptance criterion is tested
 
 - Each acceptance criterion in a spec maps to at least one automated test (unit, integration or end-to-end) and to a manual test step.
+- **Manual-only exception:** a criterion that genuinely cannot be automated (it depends on a real device or an outside service's behaviour, such as receiving an email) may be verified manually only, if its task states why automation is impossible and adds the closest automated check available. The acceptance-coverage check lists every such exception; any criterion neither tested nor listed fails it.
 - Tests are written as part of the task that implements the behaviour, not later.
 - Integration tests prove house isolation for every new table that holds house data.
 - A pull request merges only when CI is green **and** the product owner has run its manual test steps on the preview deployment.
@@ -84,9 +85,10 @@ Homi (הומי) is a mobile-first web app where a household manages its tasks, e
 - Amendments are made by pull request, with a version bump (major: a principle removed or redefined; minor: a principle or section added; patch: clarification) and a dated entry below.
 - Every plan includes a constitution check; any deviation must be justified in the plan and approved by the product owner.
 
-**Version**: 1.1.0 | **Ratified**: 2026-11-30 | **Last Amended**: 2026-12-01
+**Version**: 1.2.0 | **Ratified**: 2026-11-30 | **Last Amended**: 2026-12-01
 
 ### Amendment log
 
 - 1.0.0 (2026-11-30): First version.
 - 1.1.0 (2026-12-01): Added principle VIII (public repository, no secrets, production-ready at all times, security baseline, encrypted private backups).
+- 1.2.0 (2026-12-01): Principle IV: added the manual-only exception for criteria that cannot be automated, with a stated reason, a closest automated check, and listing in the coverage check.

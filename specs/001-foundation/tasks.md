@@ -6,7 +6,7 @@ description: "Tasks for spec 001 — Foundation"
 
 **Input**: [spec.md](spec.md), [plan.md](plan.md), [research.md](research.md), [data-model.md](data-model.md), [contracts/](contracts/environment.md), [quickstart.md](quickstart.md)
 
-**Tests**: REQUIRED (constitution IV). Every acceptance criterion (AC-x.y) appears in the name of at least one automated test, plus a manual step. Two criteria can only be fully confirmed by hand (installing on a real phone, receiving GitHub's failure email); their tasks add the closest automated check and say so.
+**Tests**: REQUIRED (constitution IV, 1.2.0). Every acceptance criterion (AC-x.y) appears in the name of at least one automated test, plus a manual step. One criterion is a **manual-only exception**: AC-6.4 (receiving GitHub's failure email), because it depends on GitHub's email delivery; T036 states this and adds the closest automated check. The coverage script (T038) lists it.
 
 **Organization**: One task = one pull request on branch `001-foundation/<task-id>` (for example `001-foundation/T007`). The phase order follows the plan's build order. US5 (data rules) comes before US1 because sign-in needs the member tables; US7 (security) comes before US3 and US4 because it's P1.
 
@@ -61,14 +61,15 @@ description: "Tasks for spec 001 — Foundation"
 
 - [ ] T004 [P] Add secret scanning, dependency audit and Dependabot in .gitleaks.toml, .github/dependabot.yml and ci.yml
   - **Blocked by**: T003
-  - **Covers**: AC-7.1, AC-7.3, AC-7.2 (no credentials in the repository)
-  - **Files**: .gitleaks.toml, .github/dependabot.yml, .github/workflows/ci.yml (jobs `secrets`, `audit`), package.json (`check:secrets`, `check:audit`), docs/runbooks/leaked-secret.md, tests/fixtures/ (a test that runs gitleaks on a temporary file)
+  - **Covers**: AC-7.1, AC-7.3, AC-7.2 (no credentials in the repository), FR-050
+  - **Files**: .gitleaks.toml, .github/dependabot.yml, .github/workflows/ci.yml (jobs `secrets`, `audit`, `privileged-key-usage`), package.json (`check:secrets`, `check:audit`, `check:privileged-key`), scripts/check-privileged-key.ts, scripts/check-privileged-key.test.ts, docs/runbooks/leaked-secret.md, tests/fixtures/ (a test that runs gitleaks on a temporary file)
   - **Acceptance criteria**:
     - Given a change containing a key-shaped string, when CI runs, then `secrets` fails naming file and line, with the value redacted (AC-7.1). The job scans the full history.
     - Given a dependency with a known high-severity advisory, then `audit` fails (AC-7.3).
     - Dependabot opens weekly update pull requests for npm and GitHub Actions.
     - `leaked-secret.md` explains: rotate at the provider the same day; history removal alone is not enough.
-  - **Tests**: integration test "AC-7.1 secret scan fails and redacts", which writes a fake key to a temp dir, runs gitleaks and asserts failure with no value in the output; "AC-7.2 repository contains no credentials" runs gitleaks on the whole repository and expects a clean result.
+    - Given any reference to `SUPABASE_SERVICE_ROLE_KEY` outside `src/lib/jobs/`, `src/lib/db/transaction.ts` (`withSystemTransaction`, used only by jobs) and `scripts/`, or any browser-visible (`NEXT_PUBLIC_`) variable holding it, then `privileged-key-usage` fails naming the file (FR-050).
+  - **Tests**: integration test "AC-7.1 secret scan fails and redacts", which writes a fake key to a temp dir, runs gitleaks and asserts failure with no value in the output; "AC-7.2 repository contains no credentials" runs gitleaks on the whole repository and expects a clean result; unit "FR-050 privileged key used only by jobs and scripts" (allowed and forbidden fixture paths); integration "AC-7.3 audit fails on a high-severity advisory" (runs the audit step against a fixture lockfile pinning a package version with a known high-severity advisory).
   - **How to test manually**:
     1. On a scratch branch, add `const k = "AKIA..."`-style text and push: `secrets` fails, the value isn't shown. Delete the branch.
     2. Check the repository's Dependabot tab shows the configuration.
@@ -174,10 +175,11 @@ description: "Tasks for spec 001 — Foundation"
   - **Covers**: AC-5.2, AC-5.3
   - **Files**: supabase/migrations/0001_platform.sql, supabase/tests/platform_triggers.test.sql (uses a throwaway fixture table created inside the test transaction)
   - **Acceptance criteria**:
-    - Tables per [data-model.md](data-model.md): `platform.audit_log` (fields as listed; `action` limited to insert/update/soft_delete/restore; append-only), `platform.release_switches` (`enabled_in_production` default false; no app-role writes), `platform.job_runs` (service role only).
+    - Tables per [data-model.md](data-model.md): `platform.audit_log` (all fields, including `platform.audit_log.action`; append-only), `platform.release_switches` (including `platform.release_switches.enabled_in_production`; no app-role writes), `platform.job_runs` (including `platform.job_runs.last_status`; service role only).
     - `enable_household_table(t)` enables RLS, adds select/insert/update policies via `is_member_of(house_id)`, adds no delete policy, revokes delete, attaches the three triggers.
-    - Client-supplied `created_by`/`updated_by` values are ignored; `DELETE` raises an error; setting/clearing `deleted_at` logs `soft_delete`/`restore` with before/after values.
-  - **Tests**: pgTAP "AC-5.2 delete is blocked and soft delete keeps the row", "AC-5.3 audit entry records action, before/after, actor, time".
+    - Client-supplied `created_by`/`updated_by` values are ignored; `DELETE` raises an error; setting/clearing `deleted_at` logs `soft_delete`/`restore` with before/after values (`platform.audit_log.action` per [data-model.md](data-model.md)).
+    - Restoring a row (clearing `deleted_at`) is refused while its house is soft-deleted (spec edge case "restoring a record whose house was soft-deleted").
+  - **Tests**: pgTAP "AC-5.2 delete is blocked and soft delete keeps the row", "AC-5.3 audit entry records action, before/after, actor, time", "restore is refused while the house is deleted".
   - **How to test manually**: `npm run test:db`: passes.
 
 - [ ] T014 [US5] Create the minimal identity tables in supabase/migrations/0002_identity.sql
@@ -185,8 +187,8 @@ description: "Tasks for spec 001 — Foundation"
   - **Covers**: AC-5.1 (schema part)
   - **Files**: supabase/migrations/0002_identity.sql, supabase/tests/identity.test.sql, src/lib/db/types.ts (regenerated)
   - **Acceptance criteria**:
-    - `identity.houses` with `name`, `time_zone`, `accent_palette` as in [data-model.md](data-model.md) (`Houses.name`, `Houses.time_zone`, `Houses.accent_palette`).
-    - `identity.members` with `user_id`, `display_name`, `photo_path`, `color`, `role`, `language`, `theme`, `removed_at` as in [data-model.md](data-model.md) (`Members.*`), including the one-active-house-per-login unique index and the kid-has-no-login check.
+    - `identity.houses` with fields as defined in [data-model.md](data-model.md): `identity.houses.name`, `identity.houses.time_zone`, `identity.houses.accent_palette`.
+    - `identity.members` with fields as defined in [data-model.md](data-model.md): `identity.members.user_id`, `identity.members.display_name`, `identity.members.photo_path`, `identity.members.color`, `identity.members.role`, `identity.members.language`, `identity.members.theme`, `identity.members.removed_at`; plus the one-active-house-per-login unique index and the kid-has-no-login check listed under its Constraints.
     - Both tables set up with `enable_household_table` (houses with its `id` exception); an extra policy lets a member update only their own `language` and `theme`.
   - **Tests**: pgTAP: length and enum constraints; second active membership for one login rejected; kid with login rejected; member can't update another member or their own role.
   - **How to test manually**: `npm run test:db`: passes.
@@ -213,7 +215,7 @@ description: "Tasks for spec 001 — Foundation"
 - [ ] T017 [US5] Create the identity module and the isolation, soft-delete and audit integration tests in src/modules/identity/ and tests/integration/
   - **Blocked by**: T016
   - **Covers**: AC-5.1, AC-5.2, AC-5.3
-  - **Files**: src/modules/identity/index.ts, queries/getCurrentMember.ts, commands/updateMyPreferences.ts, schemas.ts (Zod: `language` and `theme` per [data-model.md](data-model.md) `Members.language`, `Members.theme`), src/lib/db/soft-delete.ts (shared `softDelete`/`restore`/`notDeleted` helpers), tests/integration/isolation.test.ts, tests/integration/soft-delete.test.ts, tests/integration/audit.test.ts
+  - **Files**: src/modules/identity/index.ts, queries/getCurrentMember.ts, commands/updateMyPreferences.ts, schemas.ts (Zod for `identity.members.language` and `identity.members.theme` as defined in [data-model.md](data-model.md)), src/lib/db/soft-delete.ts (shared `softDelete`/`restore`/`notDeleted` helpers), tests/integration/isolation.test.ts, tests/integration/soft-delete.test.ts, tests/integration/audit.test.ts
   - **Acceptance criteria**:
     - A house A member gets nothing from house B through Kysely user transactions and through the Supabase REST API with their own token, for read, update, soft delete and restore (AC-5.1).
     - Soft delete hides from default queries and restore brings the row back intact (AC-5.2); each action writes an audit entry (AC-5.3).
@@ -233,9 +235,9 @@ description: "Tasks for spec 001 — Foundation"
 - [ ] T018 [US1] Add Supabase auth clients, session helpers and request-proxy redirects in src/lib/supabase/, src/lib/auth.ts and src/proxy.ts
   - **Blocked by**: T009, T017
   - **Covers**: AC-1.1
-  - **Files**: src/lib/supabase/server.ts, src/lib/supabase/browser.ts, src/lib/auth.ts (`getSession`, `requireMember`), src/lib/safe-next.ts (+ test), src/proxy.ts
-  - **Acceptance criteria**: signed-out requests to protected routes go to `/sign-in?next=<path>`; `next` accepts same-site paths only (no `//evil.com`, no absolute URLs); signed-in pages send `Cache-Control: no-store`.
-  - **Tests**: unit "safe-next rejects off-site targets"; e2e "AC-1.1 protected page redirects to sign-in and back".
+  - **Files**: src/lib/supabase/server.ts, src/lib/supabase/browser.ts, src/lib/auth.ts (`getSession`, `requireMember`), src/lib/safe-next.ts (+ test), src/lib/use-unsaved-changes.ts (+ test), src/proxy.ts
+  - **Acceptance criteria**: signed-out requests to protected routes go to `/sign-in?next=<path>`; `next` accepts same-site paths only (no `//evil.com`, no absolute URLs); signed-in pages send `Cache-Control: no-store`. When a session expires, the next server action redirects to sign-in with `next` set; any form using `useUnsavedChanges` warns before navigating away with unsaved input (spec edge case "expired session").
+  - **Tests**: unit "safe-next rejects off-site targets"; e2e "AC-1.1 protected page redirects to sign-in and back"; e2e "expired session returns to the same page after sign-in and warns about unsaved input".
   - **How to test manually**: signed out, open `/profile` on the preview: you land on sign-in with `next=/profile`.
 
 - [ ] T019 [US1] Build the sign-in screen and Google callback in src/app/(auth)/sign-in/ and src/app/auth/callback/
@@ -266,7 +268,7 @@ description: "Tasks for spec 001 — Foundation"
   - **Blocked by**: T021
   - **Covers**: AC-1.3, AC-1.4, AC-1.9
   - **Files**: src/app/(app)/profile/page.tsx, src/app/(app)/profile/actions.ts (calls `identity.updateMyPreferences`), src/i18n/request.ts (member language after sign-in), src/app/layout.tsx (member theme class), tests/e2e/profile.spec.ts
-  - **Acceptance criteria**: switching language changes all text and direction immediately and persists across sign-out and devices; theme system/light/dark applies immediately and persists; Hebrew is the default for a new member.
+  - **Acceptance criteria**: language (עברית / English) and theme (Follow device / Light / Dark) are each picked from a row of `Chip`s with `selected` (no new component needed); switching language changes all text and direction immediately and persists across sign-out and devices; theme applies immediately and persists; Hebrew is the default for a new member.
   - **Tests**: e2e "AC-1.3 Hebrew is right-to-left by default", "AC-1.4 language persists across sessions", "AC-1.9 theme persists and follows device".
   - **How to test manually**: quickstart Scenario 1, steps 3–5, on your phone.
 
@@ -282,10 +284,10 @@ description: "Tasks for spec 001 — Foundation"
 
 - [ ] T023 [US2] Wire Vercel environments and verify preview protection in .github/workflows/preview-protection.yml
   - **Blocked by**: T001 (owner completed the guide), T022
-  - **Covers**: AC-2.2, AC-7.9
-  - **Files**: .github/workflows/preview-protection.yml (on Vercel `deployment_status`: request the preview URL without credentials, expect a refusal), docs/runbooks/accounts-setup.md (Vercel env var checklist), vercel.json (only if needed)
-  - **Acceptance criteria**: each pull request gets a preview link using the `homi-test` settings (`HOMI_ENV=test`); an unauthenticated request to the preview is refused.
-  - **Tests**: workflow check "AC-7.9 preview refuses unauthenticated visitors"; e2e (existing) runs against local Supabase.
+  - **Covers**: AC-2.2, AC-7.9, FR-051
+  - **Files**: .github/workflows/preview-protection.yml (on Vercel `deployment_status`: request the preview URL without credentials, expect a refusal), .github/workflows/ci.yml (job `branch-rules`), scripts/check-branch-rules.ts (+ test), docs/runbooks/accounts-setup.md (Vercel env var checklist), vercel.json (only if needed)
+  - **Acceptance criteria**: each pull request gets a preview link using the `homi-test` settings (`HOMI_ENV=test`); an unauthenticated request to the preview is refused. A read-only check of `main`'s active rules through GitHub's API fails if pull requests, required checks or the force-push block are missing (FR-051).
+  - **Tests**: workflow check "AC-7.9 preview refuses unauthenticated visitors"; workflow check "AC-2.2 preview environment points at the test project" (scripts/check-vercel-env.ts reads the Preview variables' names and the non-secret ones' values through the Vercel API with a read-only token, and asserts `HOMI_ENV=test` and the `homi-test` Supabase URL); unit "FR-051 branch rules check fails when a rule is missing" (on recorded API responses).
   - **How to test manually**: open the preview link in a private window: Vercel asks you to sign in. Signed in to Vercel: the app opens.
 
 - [ ] T024 [US2] Apply migrations and seed to the test project on pull requests in .github/workflows/migrate-test.yml
@@ -293,7 +295,7 @@ description: "Tasks for spec 001 — Foundation"
   - **Covers**: AC-2.3, AC-2.4
   - **Files**: .github/workflows/migrate-test.yml, scripts/seed.ts (test-project mode, idempotent)
   - **Acceptance criteria**: on every pull request push, migrations are applied to `homi-test` (`supabase db push`), then the seed is applied idempotently; a failing migration fails the check.
-  - **Tests**: workflow run on this pull request; a scratch-branch migration with a syntax error fails "AC-2.3 migration failure fails the checks".
+  - **Tests**: workflow run on this pull request; a scratch-branch migration with a syntax error fails "AC-2.3 migration failure fails the checks"; workflow step "AC-2.4 test users can sign in to the test project", which after seeding signs in as each seeded login through Supabase Auth on `homi-test` and fails if any can't.
   - **How to test manually**: on the preview, sign in as Admin A and Adult A; both work.
 
 - [ ] T025 [US2] Apply migrations to production on merge in .github/workflows/migrate-prod.yml
@@ -308,7 +310,7 @@ description: "Tasks for spec 001 — Foundation"
   - **Blocked by**: T024
   - **Covers**: FR-033 (and keeps free projects from pausing)
   - **Files**: src/app/api/jobs/[job]/route.ts, src/lib/jobs/registry.ts, src/lib/jobs/heartbeat.ts, scripts/run-job.ts, supabase/migrations/0003_cron_heartbeat.sql (cron schedule reading URL and secret from Supabase Vault), tests/integration/jobs.test.ts, README.md (running jobs by hand)
-  - **Acceptance criteria**: wrong or missing secret → 401 (constant-time compare); unknown job → 404; `heartbeat` updates `platform.job_runs`; `npm run job -- heartbeat` works locally.
+  - **Acceptance criteria**: wrong or missing secret → 401 (constant-time compare); unknown job → 404; `heartbeat` updates `platform.job_runs`, setting `platform.job_runs.last_status` as defined in [data-model.md](data-model.md) (`error` with the run still recorded when it fails); `npm run job -- heartbeat` works locally.
   - **Tests**: integration "job endpoint rejects bad secrets", "heartbeat records a run".
   - **How to test manually**: in the Supabase dashboard for `homi-test`, `platform.job_runs` shows `heartbeat` updated within the last 10 minutes.
 
@@ -332,7 +334,7 @@ description: "Tasks for spec 001 — Foundation"
   - **Blocked by**: T017
   - **Covers**: AC-7.6
   - **Files**: src/lib/release.ts, src/lib/release.test.ts, supabase/migrations/0004_release_foundation.sql (row `foundation`, off), docs/runbooks/release-switches.md
-  - **Acceptance criteria**: `isReleased(feature)` is true in local and test; in production it reads `platform.release_switches` (per [data-model.md](data-model.md) `ReleaseSwitches.enabled_in_production`); gated pages return not found when off; flipping the row takes effect on the next request.
+  - **Acceptance criteria**: `isReleased(feature)` is true in local and test; in production it reads `platform.release_switches.enabled_in_production` (as defined in [data-model.md](data-model.md)); gated pages return not found when off; flipping the row takes effect on the next request.
   - **Tests**: unit "AC-7.6 unreleased feature is hidden in production" (mocked env and table); integration reading a real row.
   - **How to test manually**: read the runbook; it shows exactly where in the Supabase dashboard to flip a switch.
 
@@ -356,8 +358,8 @@ description: "Tasks for spec 001 — Foundation"
   - **Blocked by**: T019
   - **Covers**: AC-7.8, FR-048
   - **Files**: supabase/config.toml (auth rate limits), docs/runbooks/accounts-setup.md (same limits for test and production projects), tests/integration/rate-limit.test.ts
-  - **Acceptance criteria**: repeated failed sign-ins from one source are refused after the configured limit with a translated "too many attempts" message.
-  - **Tests**: integration "AC-7.8 repeated failed sign-ins are rate limited" against local Supabase.
+  - **Acceptance criteria**: the sign-in limit is Supabase Auth's default for sign-in attempts per source; its exact value is read from the Supabase docs at implementation time, written into `supabase/config.toml` explicitly (so local matches production) and recorded in the setup guide. Exceeding it shows a translated "too many attempts" message.
+  - **Tests**: integration "AC-7.8 repeated failed sign-ins are rate limited", which exceeds the recorded limit against local Supabase.
   - **How to test manually**: on the preview, enter a wrong password repeatedly: after the limit, you see "too many attempts, try again later".
 
 ---
@@ -401,7 +403,7 @@ description: "Tasks for spec 001 — Foundation"
   - **Covers**: AC-4.1, AC-4.2, AC-4.3
   - **Files**: src/app/manifest.ts, public/icons/* (placeholder 192, 512, maskable, 180 Apple touch), src/app/layout.tsx (apple-mobile-web-app meta, theme-color per scheme), tests/e2e/manifest.spec.ts, (a minimal service worker only if Chrome's install criteria still require one, per research R7)
   - **Acceptance criteria**: manifest name and short name "Homi", `display: standalone`, icons of the required sizes, theme and background colours per theme.
-  - **Tests**: e2e "AC-4.3 manifest is valid and installable" (fields, icon URLs resolve, sizes correct). AC-4.1 and AC-4.2 need a real phone: confirmed in the manual steps.
+  - **Tests**: e2e "AC-4.3 manifest is valid and opens standalone" (fields, icon URLs resolve, sizes correct, theme background); e2e "AC-4.1 iOS home-screen metadata present" (Apple touch icon 180 px resolves, `apple-mobile-web-app-capable`, title "Homi", status-bar style); e2e "AC-4.2 Android install criteria met" (manifest name, short name, start URL, standalone display, 192 and 512 px icons including maskable, served over HTTPS in the production build, service worker registered if Chrome requires one). Installing on real phones is the manual step.
   - **How to test manually**: iPhone Safari → Share → Add to Home Screen: "Homi" with its icon, opens full-screen. Android Chrome → Install app: same.
 
 ---
@@ -415,7 +417,8 @@ Must be merged and rehearsed **before the `foundation` switch is turned on and b
   - **Covers**: AC-6.1, AC-6.2, AC-6.4
   - **Files**: .github/workflows/backup.yml, scripts/backup/prune.sh, scripts/backup/prune.test.ts (pruning logic on a fake listing)
   - **Acceptance criteria**: nightly at 00:30 UTC and on manual run: `pg_dump` → `age -r $BACKUP_AGE_PUBLIC_KEY` → rclone upload; keeps the newest 30; no plain or encrypted data in logs or artifacts; a failure emails the owner (GitHub default).
-  - **Tests**: unit "AC-6.2 keeps the newest 30 copies"; workflow assertion "AC-6.1 no artifacts uploaded" (a step that fails if `upload-artifact` is used or the dump appears in the workspace after the run). AC-6.4 (email) is confirmed manually.
+  - **Tests**: unit "AC-6.2 keeps the newest 30 copies"; workflow assertion "AC-6.1 no artifacts uploaded" (a step that fails if `upload-artifact` is used or the dump appears in the workspace after the run); workflow lint "AC-6.4 backup failures are not suppressed" (no `continue-on-error`, every step fails the job on error, so GitHub's failure notification fires).
+  - **Manual-only exception (constitution IV)**: AC-6.4's actual email can't be automated, because it depends on GitHub's email delivery to the owner's inbox. Closest automated check: the workflow lint above. Listed in the coverage script's exceptions.
   - **How to test manually**: run the "Backup" workflow by hand: a new `.age` file appears in your Drive folder; the log shows only step names. Then temporarily break the Drive token secret, re-run, and check you receive GitHub's failure email; restore the secret.
 
 - [ ] T037 [US6] Write and rehearse the restore runbook in docs/runbooks/restore-backup.md
@@ -433,7 +436,7 @@ Must be merged and rehearsed **before the `foundation` switch is turned on and b
 - [ ] T038 Add acceptance-coverage checking and finish the docs in scripts/check-ac.ts and README.md
   - **Blocked by**: T034, T035, T037
   - **Covers**: SC-008
-  - **Files**: scripts/check-ac.ts (every AC id in spec.md appears in a test name or a documented manual-only exception), .github/workflows/ci.yml (job `acceptance-coverage`), README.md (local development, test users without passwords, jobs, release switches), docs/architecture/* (any drift fixed, change-log lines)
+  - **Files**: scripts/check-ac.ts (every AC id in spec.md appears in a test name, or is a manual-only exception declared in tasks.md with its reason, per constitution IV), .github/workflows/ci.yml (job `acceptance-coverage`), README.md (local development, test users without passwords, jobs, release switches), docs/architecture/* (any drift fixed, change-log lines)
   - **Acceptance criteria**: the check lists any uncovered AC id and fails; currently zero uncovered; README lets a newcomer run the app in under 15 minutes (SC-006).
   - **Tests**: unit tests for `check-ac.ts`.
   - **How to test manually**: on a fresh clone, follow the README with a timer.
@@ -495,5 +498,6 @@ The `foundation` release switch stays off in production until T039.
 ## Notes
 
 - **39 tasks**, each one pull request.
-- Field constraints are cited from [data-model.md](data-model.md) (T010, T013, T014, T017, T028), not repeated here.
+- Field constraints are cited from [data-model.md](data-model.md) by their exact names (T010, T013, T014, T017, T026, T028), not repeated here.
+- 2026-12-01: Amended after `/speckit-analyze`: manual-only exception for AC-6.4 only; new automated checks for AC-4.1, AC-4.2, FR-050 and FR-051; exact field citations; expired-session, house-restore and rate-limit details; Chip-based pickers on the profile screen.
 - If a task turns out larger than one sitting to review, it's split before starting, and this file is updated.
