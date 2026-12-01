@@ -1,0 +1,37 @@
+# Contract: environment variables
+
+Every setting the app and its workflows read. Values never appear in the repository; `.env.example` lists the names only. `src/lib/env.ts` validates them at startup and stops with a message naming anything missing (FR-041).
+
+## App (Next.js)
+
+| Variable | Browser? | Local | Test (Vercel Preview) | Production | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `HOMI_ENV` | No | `local` | `test` | `production` | Drives test sign-in, `/dev`, release switches |
+| `NEXT_PUBLIC_APP_URL` | Yes | `http://localhost:3000` | preview URL (from Vercel) | production URL | |
+| `NEXT_PUBLIC_SUPABASE_URL` | Yes | from `supabase status` | homi-test URL | homi-prod URL | Public by design |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Yes | from `supabase status` | homi-test key | homi-prod key | Public by design; safe because of RLS |
+| `DATABASE_URL` | No | local Postgres | homi-test pooler (transaction mode) | homi-prod pooler (transaction mode) | Secret |
+| `SUPABASE_SERVICE_ROLE_KEY` | No | from `supabase status` | homi-test | homi-prod | Secret; used only by jobs and the seed script |
+| `JOB_SECRET` | No | generated | random | random | Secret; checked by `/api/jobs/*` |
+| `TEST_USER_PASSWORD` | No | generated | random, shared privately with the owner | **must not be set** | Startup fails if set in production |
+
+## GitHub Actions secrets and variables
+
+| Name | Kind | Used by | Notes |
+| --- | --- | --- | --- |
+| `SUPABASE_ACCESS_TOKEN` | Secret | migrate jobs | Supabase CLI personal token |
+| `SUPABASE_TEST_PROJECT_REF`, `SUPABASE_PROD_PROJECT_REF` | Variable | migrate jobs | Project ids (not secret) |
+| `SUPABASE_TEST_DB_PASSWORD`, `SUPABASE_PROD_DB_PASSWORD` | Secret | migrate and backup jobs | |
+| `TEST_USER_PASSWORD` | Secret | seeding the test project | Same value as on Vercel Preview |
+| `BACKUP_AGE_PUBLIC_KEY` | Variable | backup | Public key; the private key never leaves the owner |
+| `BACKUP_RCLONE_CONFIG` | Secret | backup | rclone config with the Drive token (`drive.file` scope) |
+| `VERCEL_READ_TOKEN` | Secret | preview checks (T023) | Read-only Vercel token used to confirm Preview settings point at `homi-test`; never prints secret values |
+
+## Supabase project settings (not variables, configured once per project)
+
+| Setting | Local / Test | Production |
+| --- | --- | --- |
+| Email + password sign-in | On | **Off** |
+| Google sign-in | Optional on test | On |
+| Redirect URLs | localhost, `*.vercel.app` previews of this project | production URL only |
+| Cron jobs | `heartbeat` every 10 minutes (test) | `heartbeat` every 10 minutes |

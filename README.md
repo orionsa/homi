@@ -34,3 +34,9 @@ Next.js (React, TypeScript) on Vercel · Supabase (Postgres, Google sign-in, sto
 ## Local development
 
 Set up in milestone 1. Requirements: Node 24, Docker Desktop, the Supabase CLI. Instructions will be added here with the first code.
+
+Configuration comes from a private `.env.local` file created from `.env.example`. It is never committed.
+
+## Security
+
+This repository is public. It contains no secrets: no passwords (not even for test users), keys or tokens. If you find one, treat it as leaked and report it to the maintainer. See the security baseline in [docs/architecture/architecture.md](docs/architecture/architecture.md#security-baseline).

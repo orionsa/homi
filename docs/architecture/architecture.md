@@ -5,6 +5,8 @@ Homi is one Next.js app on Vercel, backed by Supabase, organised as a modular mo
 ## Change log
 
 - 2026-11-30: First version.
+- 2026-12-01: Public repository and no-secrets policy; security baseline; release switches; backups moved to the product owner's Google Drive with public-key encryption.
+- 2026-12-01: From spec 001's plan: data access through Kysely with one user-scoped transaction per request; backward-compatible migrations; release switches stored in `platform.release_switches`; manual-test-checklist check on pull requests.
 
 ## At a glance
 
@@ -16,7 +18,7 @@ Homi is one Next.js app on Vercel, backed by Supabase, organised as a modular mo
 | Supabase Storage | Supabase | Photos and document files, per-house paths, access rules |
 | Supabase Realtime | Supabase | Live updates of the current shopping list on every phone |
 | Supabase Cron (pg_cron + pg_net) | Supabase | Calls the app's protected job endpoints every minute / daily |
-| Nightly backup | GitHub Actions (free) | `pg_dump` of the production database to private storage |
+| Nightly backup | GitHub Actions (free) | `pg_dump` of the production database, encrypted with the product owner's public key, uploaded to a private folder in the product owner's Google Drive |
 
 ## Repository layout
 
@@ -76,7 +78,8 @@ src/modules/finance/
 - Screens are React Server Components where possible; changes go through **server actions** (or route handlers) that call module commands.
 - Every input is validated with the module's Zod schema before anything else runs.
 - Server code reads the signed-in user's session, resolves their member and house, and passes that context explicitly into module functions.
-- Database access from server code uses the user's session, so Row Level Security applies as a second line of defence. The service-role key (which bypasses RLS) is used only by scheduled jobs, and only server-side.
+- Database access from server code uses a direct Postgres connection (Supabase transaction pooler) with the Kysely query builder and generated types. Each request runs in one transaction that first takes on the signed-in user's identity (`role authenticated` plus their JWT claims), so Row Level Security applies as a second line of defence, and module commands share that transaction when a cross-module change must commit as one. The service-role key (which bypasses RLS) is used only by scheduled jobs and the seed script, and only server-side. `supabase-js` is used for sign-in, storage and realtime.
+- Migrations are backward compatible (expand, then contract), because new code and its migration go live seconds apart; a breaking change is split over two pull requests.
 - The browser talks to Supabase directly in exactly two places: sign-in, and the realtime subscription to the current shopping list. Both are protected by RLS.
 
 ## Notifications: the one queue
@@ -130,6 +133,8 @@ Phones viewing the current list subscribe to changes in `shopping.cycle_items` f
 | Preview / test | Vercel preview link per pull request | Supabase project "homi-test" | Email + password test users, and Google | Seed data |
 | Production | Vercel production | Supabase project "homi-prod" | Google only | Real data, nightly backup |
 
+Test-user passwords for the preview environment are stored only in the hosting providers' secret settings and shared with the product owner privately (password manager), never in the repository.
+
 Database changes are migrations in `supabase/migrations/`. They are applied to the test project when a pull request is opened and to production when it merges. Because work happens one task at a time, the shared test database is acceptable; if two open pull requests ever conflict, the older one is merged or rebased first.
 
 ## Testing
@@ -154,7 +159,46 @@ Because not every line can be reviewed, every pull request is tested by hand bef
 
 ## Backups
 
-A GitHub Actions workflow runs nightly, takes a `pg_dump` of the production database and stores it encrypted in private storage, keeping the last 30. Restoring from a backup is tested once before real data goes in. This is required before production launch (constitution, Technical Constraints).
+The repository is public, so backups never touch it (not even encrypted, and not as workflow artifacts, which any signed-in GitHub user can download from a public repository).
+
+1. A GitHub Actions workflow runs nightly and takes a `pg_dump` of the production database.
+2. It encrypts the dump with [age](https://age-encryption.org) using the product owner's **public** key. The matching private key never leaves the product owner (kept in their password manager), so neither the workflow, GitHub nor Google can read a backup.
+3. It uploads the encrypted file to a private folder in the product owner's Google Drive, using a credential limited to that one folder, stored as a GitHub Actions secret.
+4. It deletes all but the latest 30 copies.
+5. Nothing is written to the workflow log except success or failure. A failure emails the repository owner (GitHub's standard failure notification).
+
+Restoring from a backup is rehearsed once before real data goes in. This is required before production launch.
+
+## Configuration and secrets
+
+The repository is treated as public (constitution, principle VIII).
+
+| Where | How configuration is provided |
+| --- | --- |
+| Local | `.env.local` (never committed), created from `.env.example`, which lists variable names with empty values. Local Supabase keys come from `supabase start`. A setup script generates random local test-user passwords into `.env.local`. |
+| Preview / test | Vercel environment variables (Preview scope) and GitHub Actions secrets |
+| Production | Vercel environment variables (Production scope) and GitHub Actions secrets |
+
+- Only values meant to be public reach the browser: the app URL, and the Supabase URL and publishable (anon) key, which are designed to be public and are safe because every table is protected by Row Level Security.
+- The service-role key, job secret, Google client secret, backup credentials and test passwords exist only server-side.
+- CI runs a secret scanner (gitleaks) on every change and its full history; GitHub secret scanning with push protection is enabled on the repository.
+
+## Security baseline
+
+Every change keeps the app production-ready:
+
+- **Access:** sign-in required everywhere except the sign-in screen; house isolation enforced in server code and by RLS; least-privilege keys.
+- **Input:** every server input validated with Zod; uploads checked for type and size.
+- **Output:** errors shown to users are generic and translated; details go to server logs without personal data.
+- **HTTP:** HTTPS only, HSTS, a Content Security Policy, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, frame-ancestors none.
+- **Sign-in:** rate limited (Supabase Auth limits); sessions in secure, HTTP-only cookies.
+- **Developer pages** (`/dev/*`) and test sign-in exist only outside production; job endpoints require the job secret.
+- **Dependencies:** Dependabot proposes updates; CI fails on known high-severity vulnerabilities.
+- **Previews:** preview links require Vercel sign-in (Vercel deployment protection), so only the product owner can open them. Confirmed available on the Hobby plan when setting up.
+
+## Release switches
+
+`main` deploys to production on every merge, so unfinished work must be invisible there. Each feature (spec) has a release switch, off in production and on locally and in previews until the product owner approves the finished feature. Switches are rows in `platform.release_switches`, flipped by the product owner in the Supabase dashboard; they take effect on the next request with no code change or redeploy.
 
 ## Free-tier limits to watch
 

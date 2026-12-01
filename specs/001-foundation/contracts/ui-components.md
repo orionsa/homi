@@ -1,0 +1,25 @@
+# Contract: UI components (first set)
+
+The public API of `@/ui` in this spec. Screens import only these. Design rules and tokens: [docs/architecture/ui-components.md](../../../docs/architecture/ui-components.md).
+
+| Component | Props (all typed) | States shown in the gallery |
+| --- | --- | --- |
+| `Text` | `variant`: display, title, subtitle, body, caption, label · `tone`: default, muted, danger, success, accent · `weight`: regular, medium, bold · `as`: element · `truncate` | Every variant × tone; long text truncation; mixed Hebrew/English/number |
+| `Button` | `variant`: primary, secondary, ghost, danger · `size`: sm, md, lg · `loading` · `disabled` · `icon` (start) · `fullWidth` | Every variant × size; loading; disabled; with icon |
+| `IconButton` | `icon` · `label` (required) · `variant`: primary, secondary, ghost · `size` | Variants; directional icon flipping in RTL |
+| `Chip` | `tone`: neutral, accent, success, warning, danger · or `memberColor` (1–12) · `icon` · `selected` · `onRemove` | Tones; 12 member colours; selected; removable |
+| `Avatar` | `name` · `photoUrl` · `color` (1–12) · `size`: sm, md, lg · `AvatarStack` with `max` | Photo; initials on each colour; stack with overflow "+2" |
+| `Card` | `padding`: sm, md, lg · `onPress` (makes it a button) · `as` | Static; pressable with focus ring |
+| `Input` | `label` · `hint` · `error` · `type` · `disabled` · `startAdornment` / `endAdornment` | Empty; filled; error; disabled; Hebrew and English labels |
+| `Checkbox` | `checked` · `onCheckedChange` · `label` · `size`: md, lg · `disabled` | Unchecked; checked; large; disabled |
+| `BottomSheet` | `open` · `onOpenChange` · `title` · `children` | Open with content; keyboard focus trapped; direction-correct slide |
+| `Dialog` | `open` · `title` · `description` · `confirmLabel` · `cancelLabel` · `tone`: default, danger · `onConfirm` | Default; danger confirmation |
+| `Toast` | `toast({ message, tone, action? })` | Each tone; with "Undo" action |
+| `EmptyState` | `icon` · `title` · `description` · `action` | With and without action |
+
+**Rules (tested)**
+
+- Every interactive component has an accessible name and passes the axe accessibility checks in the gallery end-to-end test.
+- Tap targets are at least 44 × 44 CSS pixels (checked by the end-to-end test).
+- No component uses physical directions (lint rule); portals receive `dir`.
+- Accent colour applies only to: primary buttons, selected chips and checkboxes, focus rings, accent text tone.
