@@ -4,7 +4,7 @@ import { getLocale } from "next-intl/server";
 import type { ReactNode } from "react";
 
 import { directionOf } from "@/i18n/locale";
-import { fontVariables, htmlThemeAttributes } from "@/ui";
+import { DirectionProvider, fontVariables, htmlThemeAttributes } from "@/ui";
 
 import "./globals.css";
 
@@ -19,17 +19,20 @@ export const metadata: Metadata = {
 // T022; the house's palette with spec 002.
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const locale = await getLocale();
+  const dir = directionOf(locale);
   const theme = htmlThemeAttributes();
   return (
     <html
       lang={locale}
-      dir={directionOf(locale)}
+      dir={dir}
       className={`${fontVariables} ${theme.className}`}
       data-palette={theme["data-palette"]}
     >
       <body>
         {/* Gives client components (such as the error page) the same language and texts. */}
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <NextIntlClientProvider>
+          <DirectionProvider dir={dir}>{children}</DirectionProvider>
+        </NextIntlClientProvider>
       </body>
     </html>
   );

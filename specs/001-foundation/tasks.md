@@ -144,12 +144,12 @@ description: "Tasks for spec 001 — Foundation"
   - **Tests**: unit "palettes and member colours meet AA contrast in light and dark"; unit for `theme.ts`; e2e "FR-012 theme system follows the device without reload; light and dark force it", "FR-015 the accent palette on <html> changes the accent colour".
   - **How to test manually**: open the temporary page in light and dark OS modes; the background follows. Review the proposed palette colours listed in the pull request description.
 
-- [ ] T011 Add the first components — Text, Button, IconButton — on shadcn/ui with RTL in src/ui/
+- [x] T011 Add the first components — Text, Button, IconButton — on shadcn/ui with RTL in src/ui/
   - **Blocked by**: T006, T009, T010
   - **Covers**: AC-3.6 (for these components), AC-3.2 (directional icon flip)
-  - **Files**: components.json (`rtl: true`, radix-nova), src/ui/primitives/button.tsx (generated), src/ui/components/Text.tsx, Button.tsx, IconButton.tsx, their `*.test.tsx`, src/ui/index.ts, src/ui/direction.tsx (DirectionProvider)
+  - **Files**: components.json (`rtl: true`, radix-nova), src/ui/primitives/button.tsx (generated, then adapted to our tokens and 44px sizes), src/ui/lib/utils.ts (`cn`, tailwind-merge told about our type scale; + test), src/ui/icons.tsx (curated Lucide icons; directional ones mirror in RTL), src/ui/components/Text.tsx, Button.tsx, IconButton.tsx, their `*.test.tsx` (rendered to HTML with react-dom/server), src/ui/index.ts, src/ui/direction.tsx (DirectionProvider), src/app/layout.tsx, src/app/page.tsx and messages/*.json (temporary demo buttons), tests/e2e/components.spec.ts, package.json (radix-ui 1.8.1, class-variance-authority 0.7.1, clsx 2.1.1, tailwind-merge 3.7.0, lucide-react 1.74.0)
   - **Acceptance criteria**: props exactly as in [contracts/ui-components.md](contracts/ui-components.md); `IconButton` requires `label`; directional icons flip in RTL; tap area ≥ 44×44.
-  - **Tests**: component tests (render each variant; IconButton without label fails type-check via `@ts-expect-error`; accessible name present).
+  - **Tests**: component tests (render each variant; IconButton without label fails type-check via `@ts-expect-error`; accessible name present); e2e "AC-3.2 directional icons point the reading way", "AC-3.6 every button is reachable, named and at least 44 × 44".
   - **How to test manually**: the temporary page shows a Button of each variant in Hebrew and English; the arrow icon points the right way in both.
 
 - [ ] T012 Add Input, Avatar, Card and Chip in src/ui/components/
