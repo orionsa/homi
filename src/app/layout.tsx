@@ -4,6 +4,7 @@ import { getLocale } from "next-intl/server";
 import type { ReactNode } from "react";
 
 import { directionOf } from "@/i18n/locale";
+import { getMembership } from "@/lib/auth";
 import { DirectionProvider, fontVariables, htmlThemeAttributes } from "@/ui";
 
 import "./globals.css";
@@ -14,13 +15,14 @@ export const metadata: Metadata = {
 
 // Root layout. Language, direction, theme and accent palette are set on
 // <html> on the server, so the first paint is already right (AC-1.3); no
-// flash. Before sign-in: the browser's language, the device's light or dark
-// mode, and the default palette. The member's language and theme come in
-// T022; the house's palette with spec 002.
+// flash. Signed in: the member's language and theme and their house's
+// palette. Before sign-in: the browser's language, the device's light or
+// dark mode, and the default palette.
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const locale = await getLocale();
   const dir = directionOf(locale);
-  const theme = htmlThemeAttributes();
+  const membership = await getMembership();
+  const theme = htmlThemeAttributes(membership?.member.theme, membership?.house.accentPalette);
   return (
     <html
       lang={locale}

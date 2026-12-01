@@ -6,6 +6,7 @@ The app is designed for a phone held in one hand, right-to-left in Hebrew first,
 
 - 2026-11-30: Created from the agreed product plan.
 - 2026-12-01: Exact money and date format, the same in both languages (spec 001, T009).
+- 2026-12-01: Signed in, the member's own language and look apply on every device (spec 001, T022).
 
 ## Navigation
 
@@ -44,6 +45,7 @@ The app is designed for a phone held in one hand, right-to-left in Hebrew first,
 - Hebrew by default, right-to-left. English left-to-right, chosen per user.
 - Dates as day/month/year with slashes, for example 02/03/2026. Amounts as ₪ before the number with thousands separators and agorot, for example ₪1,250.00. Both look the same in Hebrew and English.
 - Before signing in, the app uses the browser's language: English if the browser prefers English, otherwise Hebrew.
+- After signing in, the member's own language and look (follow device, light or dark) apply, on every device; both are changed on the profile screen and take effect at once. New members start in Hebrew, following the device.
 
 ## Basics
 

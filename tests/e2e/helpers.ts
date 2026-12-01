@@ -12,9 +12,16 @@ export function isHebrew(locale: string | undefined): boolean {
 }
 
 /** Signs in through the sign-in screen's test form, from wherever the page is. */
-export async function signInWithForm(page: Page, email: string, hebrew: boolean): Promise<void> {
+export async function signInWithForm(
+  page: Page,
+  email: string,
+  hebrew: boolean,
+  password: string = testPassword(),
+): Promise<void> {
   await expect(page).toHaveURL(/\/sign-in/);
   await page.getByLabel(hebrew ? "אימייל" : "Email").fill(email);
-  await page.getByLabel(hebrew ? "סיסמה" : "Password").fill(testPassword());
+  await page.getByLabel(hebrew ? "סיסמה" : "Password").fill(password);
   await page.getByRole("button", { name: hebrew ? "כניסה" : "Sign in", exact: true }).click();
+  // Signed in once the browser has moved on from the sign-in page.
+  await page.waitForURL((url) => url.pathname !== "/sign-in");
 }

@@ -52,5 +52,20 @@
   "noHouse": {
     "title": "עדיין לא הצטרפת לבית",
     "signedInAs": "מחובר/ת בתור"
+  },
+  "profile": {
+    "title": "פרופיל",
+    "back": "חזרה",
+    "language": "שפה",
+    "theme": "מראה",
+    "languages": {
+      "he": "עברית",
+      "en": "English"
+    },
+    "themes": {
+      "system": "לפי המכשיר",
+      "light": "בהיר",
+      "dark": "כהה"
+    }
   }
 }

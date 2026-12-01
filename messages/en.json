@@ -52,5 +52,20 @@
   "noHouse": {
     "title": "You're not part of a house yet",
     "signedInAs": "Signed in as"
+  },
+  "profile": {
+    "title": "Profile",
+    "back": "Back",
+    "language": "Language",
+    "theme": "Appearance",
+    "languages": {
+      "he": "עברית",
+      "en": "English"
+    },
+    "themes": {
+      "system": "Follow device",
+      "light": "Light",
+      "dark": "Dark"
+    }
   }
 }
