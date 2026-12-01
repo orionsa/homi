@@ -11,6 +11,7 @@ Homi is one Next.js app on Vercel, backed by Supabase, organised as a modular mo
 - 2026-12-01: Dependencies at least 14 days old (supply-chain protection); gitleaks optional locally, required in CI (T004).
 - 2026-12-01: Database layer in `src/lib/db/` (`withUserTransaction`, `withSystemTransaction`); Supabase CLI installed as an npm dev dependency (T007, decision #30).
 - 2026-12-01: `db-and-integration` and `e2e` CI checks run against local Supabase inside the GitHub Actions runner; end-to-end tests at phone size in Hebrew and English (T008).
+- 2026-12-01: Languages with next-intl: `<html lang dir>` set on the server from the browser's language before sign-in; money and dates formatted the same in both languages (`src/lib/format.ts`, decision #31); friendly translated error and not-found pages; `/dev/error` (outside production) to see the error page (T009).
 
 ## At a glance
 
@@ -124,10 +125,12 @@ Phones viewing the current list subscribe to changes in `shopping.cycle_items` f
 
 ## Internationalisation
 
-- Hebrew (default, RTL) and English (LTR). The `<html>` `dir` and `lang` follow the member's language.
+- Hebrew (default, RTL) and English (LTR). The `<html>` `dir` and `lang` are set on the server: before sign-in from the browser's `Accept-Language` (Hebrew if it prefers neither), after sign-in from the member's language. Language choice is in `src/i18n/`.
 - All strings live in message files per language; no hard-coded text in components.
 - Layout uses logical CSS (start/end). Directional icons flip in RTL.
-- Money is formatted with `Intl.NumberFormat('he-IL', { style: 'currency', currency: 'ILS' })` from agorot; dates with the house time zone.
+- Money and dates look the same in both languages (decision #31), through `src/lib/format.ts`: `formatMoney(125000)` gives `₪1,250.00` from agorot, using integer arithmetic; `formatDate(utc, houseTimeZone)` gives `02/03/2026`. Hebrew's own `Intl` style (`1,250.00 ₪`, `2.3.2026`, with hidden direction marks) is deliberately not used.
+- An English word or an amount inside Hebrew text (or the reverse) is isolated so it keeps its own direction: `<bdi>` in components, `isolate()` from `src/lib/format.ts` in plain text.
+- Error pages (`error.tsx`, `global-error.tsx`, `not-found.tsx`) show only translated text, never the error's message.
 
 ## Environments
 

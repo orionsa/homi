@@ -1,0 +1,15 @@
+{
+  "home": {
+    "tagline": "One app where a household manages its tasks, events, shopping and money."
+  },
+  "errors": {
+    "title": "Something went wrong",
+    "body": "We couldn't finish that. Please try again in a moment.",
+    "retry": "Try again"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "The link may be wrong, or the page was removed.",
+    "home": "Back to home"
+  }
+}

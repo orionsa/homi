@@ -123,15 +123,15 @@ description: "Tasks for spec 001 — Foundation"
   - **Tests**: e2e smoke "AC-2.1 e2e runs at phone size in he and en" (loads `/api/health`).
   - **How to test manually**: on this pull request, the two new checks appear and pass.
 
-- [ ] T009 [P] Set up languages, direction and formatting in src/i18n/, messages/ and src/lib/format.ts
+- [x] T009 [P] Set up languages, direction and formatting in src/i18n/, messages/ and src/lib/format.ts
   - **Blocked by**: T002, T006
   - **Covers**: AC-1.3 (pre-sign-in part), AC-7.7 (friendly error pages), FR-011
-  - **Files**: src/i18n/request.ts, src/i18n/locale.ts (Accept-Language → he/en, fallback he), messages/he.json, messages/en.json, src/app/layout.tsx (`lang`, `dir`), src/app/error.tsx, src/app/global-error.tsx, src/app/not-found.tsx, src/lib/format.ts, src/lib/format.test.ts
+  - **Files**: src/i18n/request.ts, src/i18n/locale.ts (Accept-Language → he/en, fallback he; + test), src/i18n/global.d.ts (typed message keys), src/i18n/messages.test.ts, messages/he.json, messages/en.json, next.config.ts (next-intl plugin), package.json (next-intl 4.15.1), src/app/layout.tsx (`lang`, `dir`), src/app/page.tsx (translated tagline), src/app/error.tsx, src/app/global-error.tsx, src/app/not-found.tsx, src/app/dev/error/page.tsx (fails on purpose outside production; added to [contracts/routes.md](contracts/routes.md)), src/lib/format.ts, src/lib/format.test.ts, tests/e2e/i18n.spec.ts
   - **Acceptance criteria**:
     - Given a browser preferring English, then `<html lang="en" dir="ltr">`; any other or none, then `lang="he" dir="rtl"`.
-    - Given `125000` agorot, then formatting gives "₪1,250.00" (he-IL rules); given a UTC time, it shows day/month/year in the house time zone.
+    - Given `125000` agorot, then formatting gives "₪1,250.00" in both languages; given a UTC time, it shows day/month/year with slashes ("02/03/2026") in the house time zone (decision #31).
     - Given an unexpected error, then a translated friendly message is shown with no technical detail.
-  - **Tests**: unit `format.test.ts` (money from agorot, dates across midnight in Asia/Jerusalem, mixed-direction strings); unit `locale.test.ts`; e2e "AC-7.7 error page is friendly and translated".
+  - **Tests**: unit `format.test.ts` (money from agorot, dates across midnight in Asia/Jerusalem, mixed-direction strings); unit `locale.test.ts`; unit `messages.test.ts` (Hebrew and English have the same keys); e2e "AC-1.3 page language and direction follow the browser's language before sign-in", "AC-7.7 error page is friendly and translated", "AC-7.7 page-not-found is friendly and translated".
   - **How to test manually**: set the browser language to English and open the app: left-to-right English; switch back to Hebrew: right-to-left.
 
 - [ ] T010 [P] Add design tokens, 6 accent palettes, 12 member colours and theme application in src/ui/tokens.css

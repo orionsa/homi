@@ -30,6 +30,7 @@ Decisions behind [plan.md](plan.md). Versions checked on 2026-12-01 (npm registr
 - **Decision:** **next-intl** 4 without the locale in the URL. Before sign-in the locale comes from the `Accept-Language` header (falling back to Hebrew); after sign-in from the member's saved language. `<html lang dir>` is set server-side, so there's no flash. Messages in `messages/he.json` and `messages/en.json`. Money and dates are formatted with `Intl` in the house time zone.
 - **Rationale:** The most widely used App Router i18n library; works with Server Components; typed message keys; no URL prefix needed because language is a personal preference, not part of the address.
 - **Alternatives:** Locale in the URL (`/he/...`): wrong model for a per-member preference; react-i18next (more client-side setup).
+- **Pinned in T009 (2026-12-01):** next-intl 4.15.1. Its message-extraction tooling brings `@swc/core` and `@parcel/watcher`; their install scripts stay off (`allowScripts` in package.json) because both ship prebuilt per-platform binaries. Money and dates don't use Hebrew's `Intl` style (decision #31).
 
 ## R5. Styling and components
 
