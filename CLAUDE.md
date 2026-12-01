@@ -23,6 +23,26 @@ Homi is a household app (tasks, events, shopping, money). The product owner is a
 
 - Spec Kit skills: `/speckit-specify`, `/speckit-clarify`, `/speckit-plan`, `/speckit-tasks`, `/speckit-analyze`, `/speckit-implement`, `/speckit-converge`.
 - Stop for the product owner's approval after the spec and after the plan.
-- One task per branch and pull request. The pull request uses `.github/pull_request_template.md`: what changed, why, and a "How to test" checklist.
+- One task per branch and pull request, following the per-task routine below.
 - When behaviour or design changes, update the product or architecture document in the same pull request, with a change-log line. Record significant technical choices in `docs/architecture/decisions.md`.
 - Explain changes in plain language. Prefer explicit, boring code over clever code.
+
+## Per-task routine
+
+Follow this for every task in a spec's `tasks.md`, one task at a time.
+
+1. **Start only when the previous task is merged.** Check with `gh pr view <number> --json state` even if told it's merged. Never merge a pull request yourself unless the product owner says so for that pull request, and never work around the "Manual test checklist" check.
+2. **Branch from fresh `main`:** `git checkout main && git pull --ff-only && git checkout -b <spec>/<task>` (for example `001-foundation/T007`). Non-task changes use a short descriptive branch (for example `docs/...`).
+3. **Read the task's block in `tasks.md`** (Blocked by, Covers, Files, Acceptance criteria, Tests, How to test manually) and the spec, plan, research and contract sections it cites. If something it needs isn't decided anywhere, ask; don't invent it.
+4. **Implement with tests in the same change.** Every acceptance criterion the task covers gets a test whose name starts with its id (for example `"AC-2.5 boundary check names the offending file"`). If you deviate from the task's file list or approach, update the task block to match what was built.
+5. **New dependencies:** pin an exact version (`--save-exact`) published at least 14 days ago (`.npmrc` enforces `min-release-age=14`); prefer what the plan and research already chose. Pin GitHub Actions to a full commit SHA with the version in a comment. Run `npm audit --audit-level=high`.
+6. **Run `npm run check` before committing.** Locally the build needs settings; without a `.env.local`, use the placeholder values from the `build` job in `.github/workflows/ci.yml`. gitleaks is optional locally (the scan is skipped with a note when it's missing) and always runs in CI.
+7. **Tick the task** (`- [x]`) in `tasks.md`, and update docs in the same pull request: README for new commands, architecture with a change-log line, `decisions.md` for significant choices.
+8. **Commit** with a message that starts with the task id and explains what and why in plain language, ending with the attribution line.
+9. **Push and open the pull request** with `gh pr create`, using the template:
+   - **What changed and why**, in plain language, for someone who won't read every line.
+   - **How to test**: steps the product owner can actually do and tick (commands to run, what to see, how to undo). Every checkbox there must be tickable before merge; write optional or after-merge steps without a checkbox, or the checklist check can't pass. Say whether a preview link is needed.
+   - **Checklist**: tick what's true, with a short note for items that don't apply.
+10. **After opening it**, check its status once. Don't poll CI or schedule checks; report what's done, what's not verified, and what the product owner needs to do.
+
+Dependabot pull requests follow the same review: they need a "How to test" section added by hand before merging (see README, "Dependency updates"). Major updates we aren't ready for are closed and added to the `ignore` list in `.github/dependabot.yml`, with a decision-log entry.
