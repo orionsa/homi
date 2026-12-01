@@ -44,5 +44,12 @@
     "label": "Text to save",
     "save": "Save",
     "saved": "Saved."
+  },
+  "common": {
+    "signOut": "Sign out"
+  },
+  "noHouse": {
+    "title": "You're not part of a house yet",
+    "signedInAs": "Signed in as"
   }
 }
