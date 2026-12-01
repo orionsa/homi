@@ -11,6 +11,7 @@ import {
   Chip,
   IconButton,
   Input,
+  Loader,
   Text,
 } from "@/ui";
 
@@ -30,6 +31,7 @@ const sampleMembers = [
 export default async function ComponentGalleryPage() {
   if (process.env.HOMI_ENV === "production") notFound();
   const t = await getTranslations("home");
+  const common = await getTranslations("common");
   return (
     <main className="flex flex-col gap-4 p-4">
       <Text variant="display" tone="accent">
@@ -68,6 +70,7 @@ export default async function ComponentGalleryPage() {
       <Card>
         <Text>{t("demo.card")}</Text>
       </Card>
+      <Loader label={common("loading")} />
     </main>
   );
 }

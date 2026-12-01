@@ -16,6 +16,7 @@ export {
   type IconButtonVariant,
 } from "./components/IconButton";
 export { Input, type InputProps } from "./components/Input";
+export { Loader, type LoaderProps } from "./components/Loader";
 export {
   Text,
   type TextElement,

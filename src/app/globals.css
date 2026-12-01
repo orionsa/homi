@@ -30,6 +30,50 @@
   --color-*: initial;
 }
 
+/*
+ * The Homi loader (src/ui/components/Loader.tsx): in a 1.4 s loop the roof
+ * draws in, then the check, then each leaves from its starting end. Each path
+ * has pathLength 100, so a dash of 100 is exactly one whole line.
+ */
+@theme {
+  --animate-homi-roof: homi-roof 1.4s ease-in-out infinite;
+  --animate-homi-check: homi-check 1.4s ease-in-out infinite;
+
+  @keyframes homi-roof {
+    0% {
+      stroke-dasharray: 100 100;
+      stroke-dashoffset: 100;
+    }
+    22%,
+    58% {
+      stroke-dasharray: 100 100;
+      stroke-dashoffset: 0;
+    }
+    78%,
+    100% {
+      stroke-dasharray: 100 100;
+      stroke-dashoffset: -100;
+    }
+  }
+
+  @keyframes homi-check {
+    0%,
+    22% {
+      stroke-dasharray: 100 100;
+      stroke-dashoffset: 100;
+    }
+    44%,
+    78% {
+      stroke-dasharray: 100 100;
+      stroke-dashoffset: 0;
+    }
+    100% {
+      stroke-dasharray: 100 100;
+      stroke-dashoffset: -100;
+    }
+  }
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

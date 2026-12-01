@@ -47,7 +47,8 @@
     "saved": "Saved."
   },
   "common": {
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "loading": "Loading…"
   },
   "noHouse": {
     "title": "You're not part of a house yet",

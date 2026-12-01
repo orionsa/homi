@@ -47,7 +47,8 @@
     "saved": "נשמר."
   },
   "common": {
-    "signOut": "יציאה"
+    "signOut": "יציאה",
+    "loading": "בטעינה…"
   },
   "noHouse": {
     "title": "עדיין לא הצטרפת לבית",
