@@ -31,7 +31,7 @@ description: "Tasks for spec 001 — Foundation"
     1. Read the guide end to end; every step names the exact screen and setting.
     2. Confirm it never asks you to paste a secret into the repository or a chat.
 
-- [ ] T002 Create the Next.js skeleton with validated settings in package.json, src/lib/env.ts and .env.example
+- [x] T002 Create the Next.js skeleton with validated settings in package.json, src/lib/env.ts and .env.example
   - **Blocked by**: none
   - **Covers**: AC-7.2
   - **Files**: package.json, package-lock.json, tsconfig.json (strict), next.config.ts, .prettierrc, eslint.config.mjs (base rules), src/app/layout.tsx, src/app/page.tsx (temporary "Homi"), src/app/api/health/route.ts, src/lib/env.ts, src/lib/env.test.ts, .env.example, vitest.config.ts

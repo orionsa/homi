@@ -6,6 +6,7 @@ Decisions behind [plan.md](plan.md). Versions checked on 2026-12-01 (npm registr
 
 - **Decision:** Next.js 16 (App Router, React 19), TypeScript in strict mode, npm as package manager. TypeScript version: the newest one Next.js 16 officially supports at setup time (TypeScript 7.0 is current; it's pinned only if Next.js supports it, otherwise the latest 5.x).
 - **Rationale:** Already decided in [decisions.md](../../docs/architecture/decisions.md) #4. npm is already installed; nothing in this project needs pnpm.
+- **Pinned in T002 (2026-12-01):** Next.js 16.4.6, React 19.3.1, **TypeScript 5.9.3** (Next.js 16's type checking uses TypeScript's JavaScript API, which the 7.0 native compiler changes), Zod 4.6.7, Vitest 5.1.2. npm's install-script protection is kept on; `fsevents` (an optional macOS file watcher) is explicitly denied in `package.json` because it works without its script.
 - **Alternatives:** Vite + separate API (two things to host); pnpm (one more tool, no benefit at this size).
 
 ## R2. Database access and cross-module transactions
@@ -53,7 +54,7 @@ Decisions behind [plan.md](plan.md). Versions checked on 2026-12-01 (npm registr
 
 ## R9. Code style
 
-- **Decision:** ESLint 10 (flat config) with the Next.js, TypeScript and React rules, plus `jsx-a11y`; Prettier 3 for formatting. A lint rule bans string literals in JSX text (i18n, FR-009) and bans physical direction classes (`left-`, `right-`, `ml-`, `mr-`, `pl-`, `pr-`, `text-left`, `text-right`) outside `src/ui/primitives` (FR-010).
+- **Decision:** ESLint 9 (flat config; pinned 9.39.5 in T002 because the `import`, `jsx-a11y` and `react` plugins bundled with `eslint-config-next` 16 don't yet declare support for ESLint 10) with the Next.js, TypeScript and React rules, plus `jsx-a11y`; Prettier 3 for formatting. A lint rule bans string literals in JSX text (i18n, FR-009) and bans physical direction classes (`left-`, `right-`, `ml-`, `mr-`, `pl-`, `pr-`, `text-left`, `text-right`) outside `src/ui/primitives` (FR-010).
 
 ## R10. Data rules in the database (soft delete, audit, isolation)
 
