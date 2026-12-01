@@ -2,6 +2,9 @@ import { readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
 
+// The test imports the file directly: "@/ui" would also load the fonts, which need Next.js.
+import { homiMark } from "@/ui/brand";
+
 // The Homi logo (docs/brand/, see docs/product/ui-ux.md "Brand"). These
 // checks keep the copies from drifting apart: the browser-tab icon must be
 // the master icon, every file must draw the same mark, the tile colour must
@@ -33,6 +36,12 @@ describe("Homi logo files", () => {
     for (const file of brandFiles) {
       expect(markPaths(read(file)), file).toEqual(master);
     }
+  });
+
+  it("the mark in the code (src/ui/brand.ts) is the logo's mark", () => {
+    const svg = read("docs/brand/homi-mark.svg");
+    expect(markPaths(svg)).toEqual([homiMark.roof, homiMark.check]);
+    expect(svg).toContain(`stroke-width="${homiMark.strokeWidth}"`);
   });
 
   it("the icon tile is the default teal accent", () => {
