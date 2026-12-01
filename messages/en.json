@@ -7,7 +7,11 @@
       "ghost": "Cancel",
       "danger": "Delete",
       "back": "Back",
-      "next": "Next"
+      "next": "Next",
+      "amountLabel": "Amount",
+      "amountHint": "In shekels",
+      "done": "Done",
+      "card": "A card groups related content."
     }
   },
   "errors": {

@@ -1,11 +1,21 @@
 // The shared UI library (spec 001). Screens import UI only from "@/ui".
+export {
+  Avatar,
+  AvatarStack,
+  type AvatarProps,
+  type AvatarSize,
+  type AvatarStackProps,
+} from "./components/Avatar";
 export { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from "./components/Button";
+export { Card, type CardPadding, type CardProps } from "./components/Card";
+export { Chip, type ChipProps, type ChipTone } from "./components/Chip";
 export {
   IconButton,
   type IconButtonProps,
   type IconButtonSize,
   type IconButtonVariant,
 } from "./components/IconButton";
+export { Input, type InputProps } from "./components/Input";
 export {
   Text,
   type TextElement,
