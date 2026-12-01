@@ -18,7 +18,7 @@ description: "Tasks for spec 001 — Foundation"
 
 **Purpose**: An empty app that starts, refuses to run without its settings, and is checked by CI on every pull request.
 
-- [ ] T001 Write the one-time accounts and repository setup guide in docs/runbooks/accounts-setup.md
+- [x] T001 Write the one-time accounts and repository setup guide in docs/runbooks/accounts-setup.md
   - **Blocked by**: none
   - **Covers**: prepares AC-2.2, AC-2.4, AC-7.9 (executed by the owner before T023)
   - **Files**: docs/runbooks/accounts-setup.md

@@ -7,7 +7,7 @@ Every setting the app and its workflows read. Values never appear in the reposit
 | Variable | Browser? | Local | Test (Vercel Preview) | Production | Notes |
 | --- | --- | --- | --- | --- | --- |
 | `HOMI_ENV` | No | `local` | `test` | `production` | Drives test sign-in, `/dev`, release switches |
-| `NEXT_PUBLIC_APP_URL` | Yes | `http://localhost:3000` | preview URL (from Vercel) | production URL | |
+| `NEXT_PUBLIC_APP_URL` | Yes | `http://localhost:3000` | unset: derived from Vercel's `VERCEL_URL` | production URL | Required unless `VERCEL_URL` is present |
 | `NEXT_PUBLIC_SUPABASE_URL` | Yes | from `supabase status` | homi-test URL | homi-prod URL | Public by design |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Yes | from `supabase status` | homi-test key | homi-prod key | Public by design; safe because of RLS |
 | `DATABASE_URL` | No | local Postgres | homi-test pooler (transaction mode) | homi-prod pooler (transaction mode) | Secret |
@@ -25,7 +25,7 @@ Every setting the app and its workflows read. Values never appear in the reposit
 | `TEST_USER_PASSWORD` | Secret | seeding the test project | Same value as on Vercel Preview |
 | `BACKUP_AGE_PUBLIC_KEY` | Variable | backup | Public key; the private key never leaves the owner |
 | `BACKUP_RCLONE_CONFIG` | Secret | backup | rclone config with the Drive token (`drive.file` scope) |
-| `VERCEL_READ_TOKEN` | Secret | preview checks (T023) | Read-only Vercel token used to confirm Preview settings point at `homi-test`; never prints secret values |
+| `VERCEL_READ_TOKEN` | Secret | preview checks (T023) | Vercel token used only for read calls to confirm Preview settings point at `homi-test`; never prints secret values. Vercel tokens can't be restricted to read-only, so it's limited by account scope and expiry instead |
 
 ## Supabase project settings (not variables, configured once per project)
 
