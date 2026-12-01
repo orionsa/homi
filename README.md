@@ -33,9 +33,25 @@ Next.js (React, TypeScript) on Vercel · Supabase (Postgres, Google sign-in, sto
 
 ## Local development
 
-Set up in milestone 1. Requirements: Node 24, Docker Desktop, the Supabase CLI. Instructions will be added here with the first code.
+Requirements: Node 24. (Docker Desktop and the Supabase CLI join in T007.)
 
-Configuration comes from a private `.env.local` file created from `.env.example`. It is never committed.
+```bash
+npm install
+```
+
+```bash
+cp .env.example .env.local
+```
+
+Fill in `.env.local` (from T016, `npm run setup:local` does this for you), then:
+
+```bash
+npm run dev
+```
+
+Configuration comes only from the private `.env.local` file, which is never committed. If a setting is missing, the app stops and lists what's missing.
+
+Checks: `npm run lint`, `npm run typecheck`, `npm run test:unit`, `npm run format:check`.
 
 ## Security
 

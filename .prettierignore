@@ -1,0 +1,10 @@
+.next/
+node_modules/
+coverage/
+package-lock.json
+next-env.d.ts
+.specify/
+.claude/
+
+# Prose documents keep their own formatting
+*.md
