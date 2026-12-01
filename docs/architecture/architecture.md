@@ -16,6 +16,7 @@ Homi is one Next.js app on Vercel, backed by Supabase, organised as a modular mo
 - 2026-12-01: First shared components (Text, Button, IconButton) on adapted shadcn/ui primitives; Radix direction provider in the root layout (T011).
 - 2026-12-01: Input, Avatar, Card and Chip (T012).
 - 2026-12-01: `platform` schema: audit log, release switches, job runs, and `enable_household_table` with its triggers (T013). Truncate is blocked like delete; the audit log is append-only for every role.
+- 2026-12-01: `identity.houses` and `identity.members` (T014); members may change only their own language and theme.
 
 ## At a glance
 

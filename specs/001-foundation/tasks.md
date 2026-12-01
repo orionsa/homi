@@ -182,15 +182,15 @@ description: "Tasks for spec 001 — Foundation"
   - **Tests**: pgTAP "AC-5.2 delete is blocked and soft delete keeps the row", "AC-5.3 audit entry records action, before/after, actor, time", "restore is refused while the house is deleted".
   - **How to test manually**: `npm run test:db`: passes.
 
-- [ ] T014 [US5] Create the minimal identity tables in supabase/migrations/0002_identity.sql
+- [x] T014 [US5] Create the minimal identity tables in supabase/migrations/0002_identity.sql
   - **Blocked by**: T013
   - **Covers**: AC-5.1 (schema part)
   - **Files**: supabase/migrations/0002_identity.sql, supabase/tests/identity.test.sql, src/lib/db/types.ts (regenerated)
   - **Acceptance criteria**:
     - `identity.houses` with fields as defined in [data-model.md](data-model.md): `identity.houses.name`, `identity.houses.time_zone`, `identity.houses.accent_palette`.
     - `identity.members` with fields as defined in [data-model.md](data-model.md): `identity.members.user_id`, `identity.members.display_name`, `identity.members.photo_path`, `identity.members.color`, `identity.members.role`, `identity.members.language`, `identity.members.theme`, `identity.members.removed_at`; plus the one-active-house-per-login unique index and the kid-has-no-login check listed under its Constraints.
-    - Both tables set up with `enable_household_table` (houses with its `id` exception); an extra policy lets a member update only their own `language` and `theme`.
-  - **Tests**: pgTAP: length and enum constraints; second active membership for one login rejected; kid with login rejected; member can't update another member or their own role.
+    - Both tables set up with `enable_household_table` (houses with its `id` exception); an extra policy lets a member update only their own `language` and `theme` (built as a restrictive policy "own row only" plus column permissions on `language` and `theme`; the app role can't insert houses or members or change houses in this spec).
+  - **Tests**: pgTAP: length and enum constraints; second active membership for one login rejected; kid with login rejected; member can't update another member or their own role; the real `current_member_id`/`is_member_of` lookups from a login's token.
   - **How to test manually**: `npm run test:db`: passes.
 
 - [ ] T015 [US5] Add the household-table convention test in supabase/tests/conventions.test.sql
