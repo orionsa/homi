@@ -3,4 +3,90 @@
  * Please do not edit it manually.
  */
 
-export interface DB {}
+import type { ColumnType } from "kysely";
+
+export type Generated<T> =
+  T extends ColumnType<infer S, infer I, infer U>
+    ? ColumnType<S, I | undefined, U>
+    : ColumnType<T, T | undefined, T>;
+
+export type Int8 = ColumnType<string, bigint | number | string, bigint | number | string>;
+
+export type Json = JsonValue;
+
+export type JsonArray = JsonValue[];
+
+export type JsonObject = {
+  [x: string]: JsonValue | undefined;
+};
+
+export type JsonPrimitive = boolean | number | string | null;
+
+export type JsonValue = JsonArray | JsonObject | JsonPrimitive;
+
+export type Timestamp = ColumnType<Date, Date | string, Date | string>;
+
+export interface IdentityHouses {
+  accent_palette: Generated<string>;
+  created_at: Generated<Timestamp>;
+  created_by: string | null;
+  deleted_at: Timestamp | null;
+  deleted_by: string | null;
+  id: Generated<string>;
+  name: string;
+  time_zone: Generated<string>;
+  updated_at: Generated<Timestamp>;
+  updated_by: string | null;
+}
+
+export interface IdentityMembers {
+  color: number;
+  created_at: Generated<Timestamp>;
+  created_by: string | null;
+  deleted_at: Timestamp | null;
+  deleted_by: string | null;
+  display_name: string;
+  house_id: string;
+  id: Generated<string>;
+  language: Generated<string>;
+  photo_path: string | null;
+  removed_at: Timestamp | null;
+  role: string;
+  theme: Generated<string>;
+  updated_at: Generated<Timestamp>;
+  updated_by: string | null;
+  user_id: string | null;
+}
+
+export interface PlatformAuditLog {
+  action: string;
+  actor_member_id: string | null;
+  after: Json | null;
+  at: Generated<Timestamp>;
+  before: Json | null;
+  house_id: string;
+  id: Generated<Int8>;
+  row_id: string;
+  table_name: string;
+}
+
+export interface PlatformJobRuns {
+  job: string;
+  last_finished_at: Timestamp | null;
+  last_started_at: Timestamp | null;
+  last_status: string | null;
+}
+
+export interface PlatformReleaseSwitches {
+  enabled_in_production: Generated<boolean>;
+  feature: string;
+  updated_at: Generated<Timestamp>;
+}
+
+export interface DB {
+  "identity.houses": IdentityHouses;
+  "identity.members": IdentityMembers;
+  "platform.audit_log": PlatformAuditLog;
+  "platform.job_runs": PlatformJobRuns;
+  "platform.release_switches": PlatformReleaseSwitches;
+}

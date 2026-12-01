@@ -103,7 +103,7 @@ Written only by the service role (jobs). Not a household table.
 
 **Policies beyond the standard ones (this spec)**
 
-- A member may update only their own `language` and `theme`. All other member changes come in spec 002.
+- A member may update only their own `language` and `theme`. All other member changes come in spec 002. (Built as a restrictive "own row" update policy plus update permission on just those two columns.)
 - Inserting houses and members happens only through the seed script (service role) in this spec.
 
 ## Seed data (local and test only)
