@@ -16,6 +16,8 @@ Homi is a household app (tasks, events, shopping, money). The product owner is a
 - Zod for every server input; types derived from Zod and generated database types.
 - Every acceptance criterion has an automated test and a manual test step.
 - Free tiers only. No new paid dependency, no new service without a decision-log entry.
+- **The repository is public.** Never write a secret anywhere in it: no passwords (test ones included), keys, tokens, connection strings or personal data, in code, seeds, tests, docs, commit messages or PR text. Configuration comes from `.env.local` (never committed) and provider secret settings; `.env.example` holds names only.
+- **`main` is production-ready after every merge.** Unfinished features sit behind their release switch; follow the security baseline in `docs/architecture/architecture.md`.
 
 ## Workflow
 

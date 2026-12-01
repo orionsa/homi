@@ -110,6 +110,10 @@ A recurring list has exactly one active cycle. A quick list has a single cycle. 
 | Table | Key fields |
 | --- | --- |
 | `audit_log` | house, table name, row id, action (`insert` / `update` / `soft_delete` / `restore`), changed fields (before / after as JSON), actor member, at |
+| `release_switches` | feature, enabled in production (global, not per house) |
+| `job_runs` | job, last started, last finished, last status (global) |
+
+Every household table is set up by calling `platform.enable_household_table(table)` in its migration (RLS, policies, no hard delete, audit triggers); a database test fails if any household table misses these. Details: [specs/001-foundation/data-model.md](../../specs/001-foundation/data-model.md).
 
 ## Cross-schema references
 

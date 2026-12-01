@@ -51,11 +51,20 @@ Homi (הומי) is a mobile-first web app where a household manages its tasks, e
 - Every pull request explains what changed and why, in plain language, and includes a "How to test" checklist derived from the task's acceptance criteria.
 - Code favours clarity over cleverness: explicit names, no hidden magic, comments where intent is not obvious.
 
+### VIII. Public repository, production-ready at all times (NON-NEGOTIABLE)
+
+- The repository is treated as public. **No secret ever enters it**: no passwords (including test users'), keys, tokens, connection strings or personal data, in code, seed files, docs, tests or commit history.
+- Configuration comes from environment variables: `.env` files locally (never committed), and the hosting providers' secret settings for test and production. `.env.example` lists variable names with empty or obviously fake values only.
+- `main` is always releasable and deploys to production on every merge. Work that isn't finished and approved is hidden in production behind a release switch, so production never shows half-built features.
+- Every change meets the security baseline: least-privilege keys, house isolation, input validation, safe error messages (no internals exposed), secure HTTP headers, rate-limited sign-in, no debug or developer pages in production, and no personal data in logs.
+- Automated checks fail on any committed secret and on known-vulnerable dependencies; dependency updates are proposed automatically.
+- Backups are encrypted so that only the product owner can decrypt them, and are never stored in the repository or anywhere public.
+
 ## Technical Constraints
 
 - **Stack:** Next.js (App Router) with React and TypeScript (strict mode), hosted on Vercel. Supabase for Postgres, Google sign-in, storage, realtime and scheduled jobs.
 - **Validation:** every server input is validated with Zod; TypeScript types are derived from Zod schemas and from generated database types, never written twice.
-- **Secrets:** never committed. The Supabase service-role key is used only in server code.
+- **Secrets:** never committed (principle VIII). The Supabase service-role key is used only in server code and only where Row Level Security must be bypassed (scheduled jobs).
 - **Free-tier limits:** photos are resized on the device before upload (target under 300 KB); the database must have a nightly backup outside Supabase before real data is stored.
 - **Testing:** Vitest for unit and integration tests, Playwright for end-to-end tests at phone size. Local development runs Supabase in Docker with seeded test users.
 
@@ -67,7 +76,7 @@ Homi (הומי) is a mobile-first web app where a household manages its tasks, e
 4. **Implement** one task at a time on its own branch (`<feature-number>-<short-name>/<task-id>`), opened as a pull request against `main`.
 5. **Review:** CI must pass; the product owner runs the "How to test" checklist on the Vercel preview link, then approves. Only then is it merged.
 
-**Definition of done for a task:** code, tests and docs updated; CI green; manual test steps passed on the preview; product or architecture documents updated if behaviour or design changed.
+**Definition of done for a task:** code, tests and docs updated; CI green (including secret and dependency scans); manual test steps passed on the preview; product or architecture documents updated if behaviour or design changed; anything unfinished is behind a release switch, so merging is safe for production.
 
 ## Governance
 
@@ -75,8 +84,9 @@ Homi (הומי) is a mobile-first web app where a household manages its tasks, e
 - Amendments are made by pull request, with a version bump (major: a principle removed or redefined; minor: a principle or section added; patch: clarification) and a dated entry below.
 - Every plan includes a constitution check; any deviation must be justified in the plan and approved by the product owner.
 
-**Version**: 1.0.0 | **Ratified**: 2026-11-30 | **Last Amended**: 2026-11-30
+**Version**: 1.1.0 | **Ratified**: 2026-11-30 | **Last Amended**: 2026-12-01
 
 ### Amendment log
 
 - 1.0.0 (2026-11-30): First version.
+- 1.1.0 (2026-12-01): Added principle VIII (public repository, no secrets, production-ready at all times, security baseline, encrypted private backups).
