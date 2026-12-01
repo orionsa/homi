@@ -1,8 +1,8 @@
-# Homi (הומי)
+# Homi
 
-One app where a household manages its tasks, events, shopping and money. Mobile-first web app, Hebrew first, free to run.
+One app where a household manages its tasks, events, shopping and money. Mobile-first web app, free to run.
 
-> Status: planning complete, no app code yet. Milestone 1 (daily use) starts with its first spec.
+> Status: building the foundation (spec 001): project setup, checks and shared building blocks. No household features yet.
 
 ## Where things are
 

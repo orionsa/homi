@@ -86,10 +86,10 @@ description: "Tasks for spec 001 — Foundation"
     1. Run `npm run check:boundaries`: passes.
     2. Read `src/modules/README.md`: the rule is explained in two sentences.
 
-- [ ] T006 [P] Add lint rules for logical directions and translated text in eslint.config.mjs
+- [x] T006 [P] Add lint rules for logical directions and translated text in eslint.config.mjs
   - **Blocked by**: T003
   - **Covers**: FR-009, FR-010 (supports AC-1.3, AC-3.2)
-  - **Files**: eslint.config.mjs, eslint-rules/no-physical-direction.js, eslint-rules/no-literal-jsx-text.js, eslint-rules/*.test.js
+  - **Files**: eslint.config.mjs, eslint-rules/index.js, eslint-rules/no-physical-direction.js, eslint-rules/no-literal-jsx-text.js, eslint-rules/setup-rule-tester.js, eslint-rules/*.test.js, vitest.config.ts
   - **Acceptance criteria**:
     - Given a component using `ml-2`, `left-0`, `text-right` (and similar) outside `src/ui/primitives`, then lint fails.
     - Given JSX with literal text (other than punctuation or numbers), then lint fails.
