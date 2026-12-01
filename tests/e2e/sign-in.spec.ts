@@ -1,5 +1,4 @@
-import { expect, test } from "@playwright/test";
-
+import { expect, test } from "./fixtures";
 import { isHebrew, signInWithForm, testPassword } from "./helpers";
 
 // Spec 001, T019: the sign-in screen outside production, with the seeded test
@@ -51,10 +50,11 @@ test("FR-006 error doesn't reveal account existence", async ({ page }, testInfo)
 test("expired session returns to the same page after sign-in and warns about unsaved input", async ({
   page,
   context,
+  member,
 }, testInfo) => {
   const hebrew = isHebrew(testInfo.project.use.locale);
   await page.goto("/sign-in?next=%2Fdev%2Fsession-expiry");
-  await signInWithForm(page, "adult.a@example.com", hebrew);
+  await signInWithForm(page, member.email, hebrew, member.password);
   await expect(page).toHaveURL(/\/dev\/session-expiry$/);
 
   // The session ends (as if it expired), with text typed but not saved.
@@ -68,17 +68,18 @@ test("expired session returns to the same page after sign-in and warns about uns
   await warning.accept();
 
   await expect(page).toHaveURL(/\/sign-in\?next=%2Fdev%2Fsession-expiry$/);
-  await signInWithForm(page, "adult.a@example.com", hebrew);
+  await signInWithForm(page, member.email, hebrew, member.password);
   await expect(page).toHaveURL(/\/dev\/session-expiry$/);
 });
 
 test("staying on the page keeps the typed input when the warning is refused", async ({
   page,
   context,
+  member,
 }, testInfo) => {
   const hebrew = isHebrew(testInfo.project.use.locale);
   await page.goto("/sign-in?next=%2Fdev%2Fsession-expiry");
-  await signInWithForm(page, "adult.a@example.com", hebrew);
+  await signInWithForm(page, member.email, hebrew, member.password);
   await context.clearCookies();
   const field = page.getByLabel(hebrew ? "טקסט לשמירה" : "Text to save");
   await field.fill("keep me");

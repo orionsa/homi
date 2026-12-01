@@ -31,8 +31,17 @@ describe("messages", () => {
   });
 
   it("Hebrew texts are in Hebrew", () => {
-    for (const value of values(he)) {
-      expect(value as string).toMatch(/[֐-׿]/);
+    // Language names are written in their own language in both files ("English").
+    const ownLanguage = new Set(["profile.languages.en"]);
+    const entries = (messages: object, prefix = ""): [string, unknown][] =>
+      Object.entries(messages).flatMap(([key, value]) =>
+        typeof value === "object" && value !== null
+          ? entries(value, `${prefix}${key}.`)
+          : [[`${prefix}${key}`, value] as [string, unknown]],
+      );
+    for (const [key, value] of entries(he)) {
+      if (ownLanguage.has(key)) continue;
+      expect(value as string, key).toMatch(/[֐-׿]/);
     }
   });
 });

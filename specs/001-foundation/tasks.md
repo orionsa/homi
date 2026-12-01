@@ -264,10 +264,10 @@ description: "Tasks for spec 001 — Foundation"
   - **Tests**: e2e "AC-1.2 home shows house and member" in he and en.
   - **How to test manually**: sign in as Adult A: "Test House A", "Adult A" and the avatar are visible, laid out right-to-left.
 
-- [ ] T022 [US1] Build the profile screen with language and theme in src/app/(app)/profile/
+- [x] T022 [US1] Build the profile screen with language and theme in src/app/(app)/profile/
   - **Blocked by**: T021
   - **Covers**: AC-1.3, AC-1.4, AC-1.9
-  - **Files**: src/app/(app)/profile/page.tsx, src/app/(app)/profile/actions.ts (calls `identity.updateMyPreferences`), src/i18n/request.ts (member language after sign-in), src/app/layout.tsx (member theme class), tests/e2e/profile.spec.ts
+  - **Files**: src/app/(app)/profile/page.tsx, src/app/(app)/profile/actions.ts (calls `identity.updateMyPreferences`), src/i18n/request.ts (member language after sign-in), src/app/layout.tsx (member theme class and house palette), src/lib/auth.ts (`getMembership`, once per request), messages/*.json, tests/e2e/profile.spec.ts, tests/e2e/fixtures.ts (a throwaway member per test, in the project's language, removed afterwards; home and expired-session tests now use it, since signed-in screens follow the member's language)
   - **Acceptance criteria**: language (עברית / English) and theme (Follow device / Light / Dark) are each picked from a row of `Chip`s with `selected` (no new component needed); switching language changes all text and direction immediately and persists across sign-out and devices; theme applies immediately and persists; Hebrew is the default for a new member.
   - **Tests**: e2e "AC-1.3 Hebrew is right-to-left by default", "AC-1.4 language persists across sessions", "AC-1.9 theme persists and follows device".
   - **How to test manually**: quickstart Scenario 1, steps 3–5, on your phone.

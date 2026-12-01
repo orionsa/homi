@@ -24,6 +24,7 @@ Homi is one Next.js app on Vercel, backed by Supabase, organised as a modular mo
 - 2026-12-01: Sign-in screen and Google callback (T019). End-to-end tests also build a production-mode copy of the app (port 3101) to check what production hides; CI seeds the test logins before the end-to-end tests.
 - 2026-12-01: Sign-out (this device only, same-site posts only) and the "not part of a house yet" screen (T020). Members-only pages route people without an active membership there through `requireMember()`.
 - 2026-12-01: Placeholder home screen; members-only pages live in the `src/app/(app)/` route group, whose layout checks membership once (T021).
+- 2026-12-01: Profile screen (T022). Signed in, `<html>` takes the member's language, direction and theme and the house's palette from `getMembership()` (once per request); before sign-in, the browser's language and the device's mode. End-to-end tests that need a signed-in screen create a throwaway member per test.
 
 ## At a glance
 
@@ -137,7 +138,7 @@ Phones viewing the current list subscribe to changes in `shopping.cycle_items` f
 
 ## Internationalisation
 
-- Hebrew (default, RTL) and English (LTR). The `<html>` `dir` and `lang` are set on the server: before sign-in from the browser's `Accept-Language` (Hebrew if it prefers neither), after sign-in from the member's language. Language choice is in `src/i18n/`.
+- Hebrew (default, RTL) and English (LTR). The `<html>` `dir` and `lang` are set on the server: before sign-in from the browser's `Accept-Language` (Hebrew if it prefers neither), after sign-in from the member's saved language (`src/i18n/request.ts`). Language choice is in `src/i18n/`.
 - All strings live in message files per language; no hard-coded text in components.
 - Layout uses logical CSS (start/end). Directional icons flip in RTL.
 - Money and dates look the same in both languages (decision #31), through `src/lib/format.ts`: `formatMoney(125000)` gives `₪1,250.00` from agorot, using integer arithmetic; `formatDate(utc, houseTimeZone)` gives `02/03/2026`. Hebrew's own `Intl` style (`1,250.00 ₪`, `2.3.2026`, with hidden direction marks) is deliberately not used.

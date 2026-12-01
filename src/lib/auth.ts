@@ -36,13 +36,23 @@ export async function requireUser(): Promise<SignedInUser> {
   return user;
 }
 
+/**
+ * The signed-in person's member and house, or null (signed out, or no house).
+ * Once per request. Used for their language and theme on every page.
+ */
+export const getMembership = cache(async (): Promise<CurrentMember | null> => {
+  const user = await getSession();
+  if (!user) return null;
+  return withUserTransaction(user, getCurrentMember);
+});
+
 /** The signed-in person with their member and house; without a house, the no-house screen (AC-1.8). */
-export const requireMember = cache(async (): Promise<{ user: SignedInUser } & CurrentMember> => {
+export async function requireMember(): Promise<{ user: SignedInUser } & CurrentMember> {
   const user = await requireUser();
-  const current = await withUserTransaction(user, getCurrentMember);
+  const current = await getMembership();
   if (!current) redirect("/no-house");
   return { user, ...current };
-});
+}
 
 /**
  * What a server action returns when the session has ended. Forms show it
