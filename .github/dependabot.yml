@@ -27,6 +27,18 @@ updates:
     groups:
       npm-minor-and-patch:
         update-types: [minor, patch]
+    # Major versions we upgrade on purpose, not automatically. Remove a line
+    # when we decide to upgrade (decision #29).
+    ignore:
+      # Next.js's tooling doesn't support TypeScript 7 yet.
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
+      # Next.js's lint plugins don't support ESLint 10 yet.
+      - dependency-name: eslint
+        update-types: [version-update:semver-major]
+      # Node's type definitions must match the Node version we run (.nvmrc).
+      - dependency-name: "@types/node"
+        update-types: [version-update:semver-major]
 
   - package-ecosystem: github-actions
     directory: /

@@ -74,7 +74,7 @@ description: "Tasks for spec 001 — Foundation"
     1. On a scratch branch, add `const k = "AKIA..."`-style text and push: `secrets` fails, the value isn't shown. Delete the branch.
     2. Check the repository's Dependabot tab shows the configuration.
 
-- [ ] T005 [P] Enforce module boundaries with dependency-cruiser in .dependency-cruiser.cjs
+- [x] T005 [P] Enforce module boundaries with dependency-cruiser in .dependency-cruiser.cjs
   - **Blocked by**: T003
   - **Covers**: AC-2.5, AC-2.1 (boundaries job)
   - **Files**: .dependency-cruiser.cjs, .github/workflows/ci.yml (job `boundaries`), package.json (`check:boundaries`), src/modules/README.md, tests/boundaries/fixtures/ (a violating example outside `src/`), tests/boundaries/boundaries.test.ts
