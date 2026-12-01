@@ -152,12 +152,12 @@ description: "Tasks for spec 001 — Foundation"
   - **Tests**: component tests (render each variant; IconButton without label fails type-check via `@ts-expect-error`; accessible name present); e2e "AC-3.2 directional icons point the reading way", "AC-3.6 every button is reachable, named and at least 44 × 44".
   - **How to test manually**: the temporary page shows a Button of each variant in Hebrew and English; the arrow icon points the right way in both.
 
-- [ ] T012 Add Input, Avatar, Card and Chip in src/ui/components/
+- [x] T012 Add Input, Avatar, Card and Chip in src/ui/components/
   - **Blocked by**: T011
   - **Covers**: AC-3.7, AC-3.6 (for these components)
-  - **Files**: src/ui/primitives/* (generated), src/ui/components/Input.tsx, Avatar.tsx (incl. AvatarStack), Card.tsx, Chip.tsx, their tests, src/ui/index.ts
+  - **Files**: src/ui/primitives/input.tsx, avatar.tsx, card.tsx, badge.tsx (generated, then adapted to our tokens), src/ui/initials.ts (+ test), src/ui/components/Input.tsx, Avatar.tsx (incl. AvatarStack), Card.tsx, Chip.tsx, their tests, src/ui/index.ts, src/app/page.tsx and messages/*.json (temporary demo), tests/e2e/components.spec.ts
   - **Acceptance criteria**: props as in the contract; Avatar without photo shows initials on the member colour (AC-3.7); Hebrew and English initials work; Chip supports member colours 1–12.
-  - **Tests**: "AC-3.7 avatar shows initials on member colour"; label/error association test for Input.
+  - **Tests**: "AC-3.7 avatar shows initials on member colour"; label/error association test for Input; Chip and Card tests (member colours, selected accent, named remove button, pressable card); e2e "AC-3.7 avatars show initials on the member colour, in Hebrew and English", "AC-3.6 the input is named by its label and described by its hint".
   - **How to test manually**: the temporary page shows an avatar with Hebrew initials and one with English initials, each on a different colour.
 
 **Checkpoint**: local database, transactions, languages, theme and core components ready.

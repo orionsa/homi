@@ -14,6 +14,7 @@ Homi is one Next.js app on Vercel, backed by Supabase, organised as a modular mo
 - 2026-12-01: Languages with next-intl: `<html lang dir>` set on the server from the browser's language before sign-in; money and dates formatted the same in both languages (`src/lib/format.ts`, decision #31); friendly translated error and not-found pages; `/dev/error` (outside production) to see the error page (T009).
 - 2026-12-01: Design tokens, accent palettes, member colours, theme and fonts in `src/ui/` with Tailwind CSS 4 (T010, decision #32).
 - 2026-12-01: First shared components (Text, Button, IconButton) on adapted shadcn/ui primitives; Radix direction provider in the root layout (T011).
+- 2026-12-01: Input, Avatar, Card and Chip (T012).
 
 ## At a glance
 

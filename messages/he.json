@@ -7,7 +7,11 @@
       "ghost": "ביטול",
       "danger": "מחיקה",
       "back": "חזרה",
-      "next": "הבא"
+      "next": "הבא",
+      "amountLabel": "סכום",
+      "amountHint": "בשקלים",
+      "done": "בוצע",
+      "card": "כרטיס מקבץ תוכן קשור."
     }
   },
   "errors": {

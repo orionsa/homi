@@ -41,3 +41,31 @@ test("AC-3.6 every button is reachable, named and at least 44 × 44", async ({ p
   await expect(focused).toHaveCount(1);
   await expect(focused).not.toHaveCSS("outline-style", "none");
 });
+
+test("AC-3.7 avatars show initials on the member colour, in Hebrew and English", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const dana = page.getByRole("img", { name: "דנה כהן" }).first();
+  const sam = page.getByRole("img", { name: "Sam Lee" }).first();
+  await expect(dana).toHaveText("דכ");
+  await expect(sam).toHaveText("SL");
+  const background = (locator: typeof dana) =>
+    locator.evaluate((el) => getComputedStyle(el.firstElementChild ?? el).backgroundColor);
+  expect(await background(dana)).toBe("rgb(15, 118, 110)"); // member colour 6
+  expect(await background(sam)).toBe("rgb(79, 70, 229)"); // member colour 9
+  // The stack shows three and "+2", naming the other two for screen readers.
+  await expect(page.getByRole("img", { name: "Yossi Ben, Avi" })).toHaveText("+2");
+});
+
+test("AC-3.6 the input is named by its label and described by its hint", async ({
+  page,
+}, testInfo) => {
+  const hebrew = testInfo.project.use.locale === "he-IL";
+  await page.goto("/");
+  const amount = page.getByLabel(hebrew ? "סכום" : "Amount");
+  await expect(amount).toBeVisible();
+  await expect(amount).toHaveAccessibleDescription(hebrew ? "בשקלים" : "In shekels");
+  const box = await amount.boundingBox();
+  expect(box?.height).toBeGreaterThanOrEqual(44);
+});

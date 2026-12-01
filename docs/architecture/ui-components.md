@@ -7,6 +7,7 @@ Every screen is built from one shared library in `src/ui/`. Screens never restyl
 - 2026-11-30: First version.
 - 2026-12-01: Tokens built (T010): full token list, how the theme is applied, Tailwind's built-in colours switched off (decision #32).
 - 2026-12-01: First components (T011): Text, Button, IconButton; how primitives are generated and adapted; directional icons.
+- 2026-12-01: Input, Avatar and AvatarStack, Card, Chip (T012); how initials are made; a removable Chip needs `removeLabel`.
 
 ## Foundation
 
@@ -50,6 +51,9 @@ Dark mode follows the phone by default, or the member's choice.
 - **Known CLI problem (4.23.0):** `shadcn add` writes `import { cn } from "cn"` and installs an unrelated npm package named `cn`. After any `shadcn add`, change the import to `@/ui/lib/utils`, run `npm uninstall cn`, and check `package.json` for other surprises.
 - `cn()` in `src/ui/lib/utils.ts` joins classes with tailwind-merge, which is told about our type scale; otherwise it mistakes `text-title` for a colour and drops it.
 - Icons come from `@/ui` (a curated set from Lucide in `src/ui/icons.tsx`). Icons that point along the line of reading (arrows, chevrons, sign in/out) are listed there and mirror automatically in right-to-left. Icons are decorative (`aria-hidden`); the button's text or `label` is its name.
+- **Initials** (`src/ui/initials.ts`): the first letter of the first and the last word of the display name ("דנה כהן" → "דכ", "Sam Lee" → "SL"); one letter for a one-word name. An avatar is announced by the full name, never the initials. `AvatarStack` names the members hidden behind "+N".
+- **Chip** takes either a `tone` or a `memberColor`, never both (type-checked). With `onRemove` it also needs `removeLabel` ("Remove Dana"), the name of its 44 × 44 remove button.
+- **Input** always shows its `label`; `hint` and `error` are linked to the field (`aria-describedby`), and an error marks it invalid. Body-size text (16px) stops phones zooming in.
 - Component tests render to HTML with `react-dom/server` (no browser needed); behaviour in a real browser (mirroring, tap size, focus) is checked end to end.
 
 ## Components (first set)
