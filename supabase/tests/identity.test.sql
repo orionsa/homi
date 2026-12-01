@@ -1,5 +1,7 @@
 -- Spec 001, T014: the identity tables (AC-5.1 schema part; data-model.md
 -- "identity"). Also exercises the real member lookups from 0001_platform.sql.
+-- Rows are found by this test's own ids, so it passes with or without the
+-- seed data (npm run setup:local) in the database.
 begin;
 select plan(29);
 
@@ -35,11 +37,11 @@ select columns_are('identity', 'members',
         'created_at', 'updated_at', 'created_by', 'updated_by', 'deleted_at', 'deleted_by'],
   'members has exactly the documented columns');
 select results_eq(
-  $$ select time_zone, accent_palette from identity.houses where name = 'Test House A' $$,
+  $$ select time_zone, accent_palette from identity.houses where id = '11111111-0000-4000-8000-000000000001' $$,
   $$ values ('Asia/Jerusalem', 'teal') $$,
   'a house defaults to Asia/Jerusalem and the teal palette');
 select results_eq(
-  $$ select language, theme from identity.members where display_name = 'Admin A' $$,
+  $$ select language, theme from identity.members where id = 'aaaaaaaa-0000-4000-8000-000000000001' $$,
   $$ values ('he', 'system') $$,
   'a member defaults to Hebrew and following the device');
 
@@ -98,7 +100,8 @@ select lives_ok(
      values ('22222222-0000-4000-8000-000000000002', 'b0000000-0000-4000-8000-00000000000b', 'Adult in B', 5, 'adult') $$,
   'a removed member''s login can join another house');
 -- Put things back for the rest of the test.
-update identity.members set deleted_at = now() where display_name = 'Adult in B';
+update identity.members set deleted_at = now()
+where user_id = 'b0000000-0000-4000-8000-00000000000b' and display_name = 'Adult in B';
 update identity.members set removed_at = null where id = 'aaaaaaaa-0000-4000-8000-000000000002';
 
 -- ---- Data rules from enable_household_table ---------------------------------------
