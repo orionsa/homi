@@ -193,11 +193,11 @@ description: "Tasks for spec 001 — Foundation"
   - **Tests**: pgTAP: length and enum constraints; second active membership for one login rejected; kid with login rejected; member can't update another member or their own role; the real `current_member_id`/`is_member_of` lookups from a login's token.
   - **How to test manually**: `npm run test:db`: passes.
 
-- [ ] T015 [US5] Add the household-table convention test in supabase/tests/conventions.test.sql
+- [x] T015 [US5] Add the household-table convention test in supabase/tests/conventions.test.sql
   - **Blocked by**: T014
   - **Covers**: AC-5.4, FR-027
   - **Files**: supabase/tests/conventions.test.sql
-  - **Acceptance criteria**: for every table in schemas identity, tasks, finance, shopping, documents, notifications: fails if `house_id` (except houses), audit columns, soft-delete columns, RLS, policies or the three triggers are missing; fails on any `numeric`/`real`/`double precision` column; fails on a `*_agorot` column that isn't `bigint`.
+  - **Acceptance criteria**: for every table in schemas identity, tasks, finance, shopping, documents, notifications: fails if `house_id` (except houses), audit columns, soft-delete columns, RLS, policies or the three triggers are missing; fails on any `numeric`/`real`/`double precision` column; fails on a `*_agorot` column that isn't `bigint`. (Also fails on a delete policy, delete permission for the app role, or a missing truncate block. The failure lists "<table>: <problem>" lines.)
   - **Tests**: pgTAP "AC-5.4 every household table follows the conventions"; plus a self-test that creates a non-compliant table in a rolled-back transaction and asserts the check reports it.
   - **How to test manually**: follow quickstart Scenario 2 (add a bad migration, see the failure naming the table, remove it).
 
