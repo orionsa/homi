@@ -240,11 +240,11 @@ description: "Tasks for spec 001 — Foundation"
   - **Tests**: unit "AC-1.1 safe-next rejects off-site targets"; e2e "AC-1.1 protected page redirects to sign-in". The "…and back" half and "expired session returns to the same page after sign-in and warns about unsaved input" need the sign-in screen, so they're in T019.
   - **How to test manually**: signed out, open `/profile` on the preview: you land on sign-in with `next=/profile`.
 
-- [ ] T019 [US1] Build the sign-in screen and Google callback in src/app/(auth)/sign-in/ and src/app/auth/callback/
+- [x] T019 [US1] Build the sign-in screen and Google callback in src/app/(auth)/sign-in/ and src/app/auth/callback/
   - **Blocked by**: T012, T018
   - **Covers**: AC-1.2 (sign-in part), AC-1.6, AC-1.7, FR-006
-  - **Files**: src/app/(auth)/sign-in/page.tsx, src/app/(auth)/sign-in/actions.ts, src/app/auth/callback/route.ts, messages/*.json, tests/e2e/sign-in.spec.ts
-  - **Acceptance criteria**: "Continue with Google" always shown where configured; email + password form only when `HOMI_ENV` ≠ production; wrong credentials show one generic translated message; success redirects to `next` or `/`.
+  - **Files**: src/app/(auth)/sign-in/page.tsx, src/app/(auth)/sign-in/actions.ts, src/app/(auth)/sign-in/PasswordForm.tsx, src/app/auth/callback/route.ts, messages/*.json, tests/e2e/sign-in.spec.ts, tests/e2e/helpers.ts, tests/e2e/production/sign-in.spec.ts; for the moved T018 tests: src/app/dev/session-expiry/ (a form for checking the expired-session flow, local and test only); for the production check: playwright.config.ts (a second, production-mode build on port 3101), next.config.ts (`HOMI_DIST_DIR`); for seeded logins in CI: scripts/ci-app-settings.ts (generated `TEST_USER_PASSWORD`), .github/workflows/ci.yml (`npm run seed` before the e2e tests)
+  - **Acceptance criteria**: "Continue with Google" always shown where configured (always in production; elsewhere when the Supabase project's public settings say Google is on); email + password form only when `HOMI_ENV` ≠ production; wrong credentials show one generic translated message; success redirects to `next` or `/`.
   - **Tests**: e2e "AC-1.7 test sign-in works outside production", "AC-1.6 production shows only Google" (production-mode build), "FR-006 error doesn't reveal account existence"; moved here from T018: "AC-1.1 protected page redirects to sign-in and back", "expired session returns to the same page after sign-in and warns about unsaved input".
   - **How to test manually**: on the preview, sign in as `adult.a@example.com` with the test password from your password manager; try a wrong password and a non-existent email: same message.
 

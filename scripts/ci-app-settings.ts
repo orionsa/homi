@@ -36,7 +36,11 @@ function main(): void {
     console.error("GITHUB_ENV isn't set: this script only runs inside GitHub Actions.");
     process.exit(1);
   }
-  const settings = localAppSettings(localStatus(), randomBytes(32).toString("hex"));
+  const settings = {
+    ...localAppSettings(localStatus(), randomBytes(32).toString("hex")),
+    // For the seeded test logins (npm run seed) and the tests that sign in.
+    TEST_USER_PASSWORD: randomBytes(24).toString("base64url"),
+  };
   for (const [name, value] of Object.entries(settings)) {
     if (!PUBLIC_SETTINGS.has(name)) console.log(`::add-mask::${value}`);
   }

@@ -206,6 +206,8 @@ jobs:
             || { grep -v -i -E "key|secret|postgresql://" "$RUNNER_TEMP/supabase-start.log"; exit 1; }
       - name: App settings from local Supabase
         run: node scripts/ci-app-settings.ts
+      - name: Seed the test houses and logins
+        run: npm run seed
       - name: Install browsers
         run: npx playwright install --with-deps chromium webkit
       - name: End-to-end tests

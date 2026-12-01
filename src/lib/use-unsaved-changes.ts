@@ -42,10 +42,13 @@ export function useUnsavedChanges(isDirty: boolean, message: string) {
     };
   }, [isDirty, message]);
 
-  /** Goes to `url`, asking first if there's unsaved input. False if the person stays. */
+  /**
+   * Goes to `url`, asking first if there's unsaved input (with `question`,
+   * or the general message). False if the person stays.
+   */
   const leave = useCallback(
-    (url: string): boolean => {
-      if (dirty.current && !window.confirm(message)) return false;
+    (url: string, question: string = message): boolean => {
+      if (dirty.current && !window.confirm(question)) return false;
       dirty.current = false;
       window.location.assign(url);
       return true;

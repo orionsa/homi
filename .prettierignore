@@ -8,3 +8,4 @@ next-env.d.ts
 
 # Prose documents keep their own formatting
 *.md
+.next-production

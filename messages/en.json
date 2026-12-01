@@ -23,5 +23,26 @@
     "title": "Page not found",
     "body": "The link may be wrong, or the page was removed.",
     "home": "Back to home"
+  },
+  "signIn": {
+    "title": "Sign in",
+    "google": "Continue with Google",
+    "testOnly": "Sign in with email and password (test environments only)",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Sign in",
+    "invalid": "The email or password is incorrect.",
+    "tooMany": "Too many attempts. Please wait a few minutes and try again.",
+    "googleFailed": "Google sign-in didn't complete. Please try again."
+  },
+  "unsaved": {
+    "leave": "You have unsaved changes. Leave this page anyway?",
+    "sessionEnded": "Your session has ended. To save, you need to sign in again, and unsaved changes on this page will be lost. Go to sign-in?"
+  },
+  "devSessionExpiry": {
+    "title": "Expired session check",
+    "label": "Text to save",
+    "save": "Save",
+    "saved": "Saved."
   }
 }

@@ -31,3 +31,5 @@ test-results/
 
 # Vercel
 .vercel
+# Production-mode build used by the end-to-end tests (playwright.config.ts)
+/.next-production/
