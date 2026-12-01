@@ -42,6 +42,7 @@ Decisions behind [plan.md](plan.md). Versions checked on 2026-12-01 (npm registr
 
 - **Decision:** CSS variables in `src/ui/tokens.css` for surface, text, border, status, radius, spacing and type scale, with light and dark sets. **6 accent palettes** (working names: Teal, Indigo, Rose, Amber, Emerald, Slate), each as `--accent`/`--accent-foreground` pairs for light and dark, and **12 member colours**. An automated test checks the WCAG AA contrast ratio (4.5:1 for text) for every palette, member colour and theme pair (FR-015, FR-016). Exact colour values are proposed in the first UI task and approved in the gallery.
 - **Pinned in T010 (2026-12-01):** Tailwind CSS 4.3.5 (`tailwindcss`, `@tailwindcss/postcss`). Colour values proposed in `src/ui/tokens.css` (decision #32), pending approval in the gallery.
+- **Pinned in T011 (2026-12-01):** shadcn CLI 4.23.0 (run with npx, not installed), radix-ui 1.8.1, class-variance-authority 0.7.1, clsx 2.1.1, tailwind-merge 3.7.0, lucide-react 1.74.0. The CLI's generated `cn` import is wrong and installs an unrelated package; see the UI components doc.
 - **Alternatives:** User-picked arbitrary colours (can't guarantee readability).
 
 ## R7. Installable app

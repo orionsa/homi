@@ -6,6 +6,7 @@ Every screen is built from one shared library in `src/ui/`. Screens never restyl
 
 - 2026-11-30: First version.
 - 2026-12-01: Tokens built (T010): full token list, how the theme is applied, Tailwind's built-in colours switched off (decision #32).
+- 2026-12-01: First components (T011): Text, Button, IconButton; how primitives are generated and adapted; directional icons.
 
 ## Foundation
 
@@ -41,7 +42,15 @@ Dark mode follows the phone by default, or the member's choice.
 - Only these colours exist as classes: Tailwind's built-in colours (`bg-red-500` and so on) are switched off.
 - Each colour is `light-dark(<light>, <dark>)`. `<html>` gets a class (`system`, `light` or `dark`) and `data-palette`; `system` follows the phone without a reload. Both must be on `<html>`. `dark:` classes follow the same rule.
 - `src/ui/contrast.test.ts` reads `tokens.css` and fails if any text and background pair drops below WCAG AA (4.5:1) in either mode.
-- Naming note for shadcn/ui (T011): shadcn's own `accent` means a subtle hover background and `primary` means the brand colour. Here `accent` is the house brand colour, so generated primitives are mapped accordingly.
+- Naming note for shadcn/ui: shadcn's own `accent` means a subtle hover background and `primary` means the brand colour. Here `accent` is the house brand colour, so generated primitives are mapped accordingly.
+
+## Primitives and icons (as built, T011)
+
+- `components.json` configures the shadcn CLI (style radix-nova, `rtl: true`). Generated files go to `src/ui/primitives/` and are then **adapted to our tokens**: shadcn's `primary`/`destructive` become our `accent`/`danger`, every size is at least 44px, and the app-wide focus outline is kept. Each adapted file says so at the top.
+- **Known CLI problem (4.23.0):** `shadcn add` writes `import { cn } from "cn"` and installs an unrelated npm package named `cn`. After any `shadcn add`, change the import to `@/ui/lib/utils`, run `npm uninstall cn`, and check `package.json` for other surprises.
+- `cn()` in `src/ui/lib/utils.ts` joins classes with tailwind-merge, which is told about our type scale; otherwise it mistakes `text-title` for a colour and drops it.
+- Icons come from `@/ui` (a curated set from Lucide in `src/ui/icons.tsx`). Icons that point along the line of reading (arrows, chevrons, sign in/out) are listed there and mirror automatically in right-to-left. Icons are decorative (`aria-hidden`); the button's text or `label` is its name.
+- Component tests render to HTML with `react-dom/server` (no browser needed); behaviour in a real browser (mirroring, tap size, focus) is checked end to end.
 
 ## Components (first set)
 

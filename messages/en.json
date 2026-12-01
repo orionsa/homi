@@ -1,6 +1,14 @@
 {
   "home": {
-    "tagline": "One app where a household manages its tasks, events, shopping and money."
+    "tagline": "One app where a household manages its tasks, events, shopping and money.",
+    "demo": {
+      "primary": "Save",
+      "secondary": "Edit",
+      "ghost": "Cancel",
+      "danger": "Delete",
+      "back": "Back",
+      "next": "Next"
+    }
   },
   "errors": {
     "title": "Something went wrong",
