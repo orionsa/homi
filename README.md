@@ -83,7 +83,7 @@ npm run test:integration
 
 `npm run test:db` runs the database's own tests (pgTAP, in `supabase/tests/`) against the same local database.
 
-End-to-end tests build the app and run it on port 3100, then test it at phone size (an iPhone-size and an Android-size screen), each in Hebrew and English. They need local Supabase running and the app's settings in `.env.local`. The first time, download the browser engines:
+End-to-end tests build the app and run it on port 3100, then test it at phone size (an iPhone-size and an Android-size screen), each in Hebrew and English. They also build a production-mode copy on port 3101 to check that production hides test sign-in and developer pages. They need local Supabase running with the test data, and the app's settings in `.env.local` (both from `npm run setup:local`). The first time, download the browser engines:
 
 ```bash
 npx playwright install chromium webkit

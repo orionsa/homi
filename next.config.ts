@@ -18,6 +18,9 @@ try {
 }
 
 const nextConfig: NextConfig = {
+  // The end-to-end tests build a second, production-mode copy of the app into
+  // its own folder (playwright.config.ts); everything else uses .next.
+  distDir: process.env.HOMI_DIST_DIR || ".next",
   reactStrictMode: true,
   poweredByHeader: false,
 };

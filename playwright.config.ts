@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+
 import { defineConfig, devices } from "@playwright/test";
 
 /**
@@ -11,9 +13,17 @@ import { defineConfig, devices } from "@playwright/test";
  * Needs local Supabase (npm run db:start) and the app's settings in .env.local.
  */
 
+// The test logins' password (TEST_USER_PASSWORD) and the app's settings come
+// from .env.local locally (npm run setup:local) and from the runner in CI.
+if (existsSync(".env.local")) process.loadEnvFile(".env.local");
+
 // Its own port, so it never collides with `npm run dev` (3000) or another app.
 const PORT = 3100;
 const APP_URL = `http://localhost:${PORT}`;
+// A second copy of the app built as production (HOMI_ENV=production), for
+// checking what production hides: test sign-in, developer pages (AC-1.6, AC-3.5).
+const PRODUCTION_PORT = 3101;
+const PRODUCTION_URL = `http://localhost:${PRODUCTION_PORT}`;
 
 const phones = [
   { name: "phone-ios", device: devices["iPhone 15"] },
@@ -36,19 +46,42 @@ export default defineConfig({
     baseURL: APP_URL,
     trace: "retain-on-failure",
   },
-  projects: phones.flatMap((phone) =>
-    languages.map((language) => ({
-      name: `${phone.name}-${language.name}`,
-      use: { ...phone.device, locale: language.locale },
-    })),
-  ),
-  webServer: {
-    command: `npm run build && npm run start -- --port ${PORT}`,
-    url: `${APP_URL}/api/health`,
-    // Always build and start this code fresh. If something already answers on
-    // the port, Playwright stops with an error instead of testing that.
-    reuseExistingServer: false,
-    env: { NEXT_PUBLIC_APP_URL: APP_URL },
-    timeout: 240_000,
-  },
+  projects: [
+    ...phones.flatMap((phone) =>
+      languages.map((language) => ({
+        name: `${phone.name}-${language.name}`,
+        testIgnore: /production\//,
+        use: { ...phone.device, locale: language.locale },
+      })),
+    ),
+    {
+      name: "production-mode",
+      testMatch: /production\/.*\.spec\.ts/,
+      use: { ...devices["Pixel 7"], locale: "he-IL", baseURL: PRODUCTION_URL },
+    },
+  ],
+  webServer: [
+    {
+      command: `npm run build && npm run start -- --port ${PORT}`,
+      url: `${APP_URL}/api/health`,
+      // Always build and start this code fresh. If something already answers on
+      // the port, Playwright stops with an error instead of testing that.
+      reuseExistingServer: false,
+      env: { NEXT_PUBLIC_APP_URL: APP_URL },
+      timeout: 240_000,
+    },
+    {
+      command: `npm run build && npm run start -- --port ${PRODUCTION_PORT}`,
+      url: `${PRODUCTION_URL}/api/health`,
+      reuseExistingServer: false,
+      env: {
+        HOMI_ENV: "production",
+        HOMI_DIST_DIR: ".next-production",
+        NEXT_PUBLIC_APP_URL: PRODUCTION_URL,
+        // Production must never have a test password (src/lib/env.ts).
+        TEST_USER_PASSWORD: "",
+      },
+      timeout: 240_000,
+    },
+  ],
 });
