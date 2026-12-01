@@ -5,7 +5,7 @@ The public API of `@/ui` in this spec. Screens import only these. Design rules a
 | Component | Props (all typed) | States shown in the gallery |
 | --- | --- | --- |
 | `Text` | `variant`: display, title, subtitle, body, caption, label · `tone`: default, muted, danger, success, accent · `weight`: regular, medium, bold · `as`: element · `truncate` | Every variant × tone; long text truncation; mixed Hebrew/English/number |
-| `Button` | `variant`: primary, secondary, ghost, danger · `size`: sm, md, lg · `loading` · `disabled` · `icon` (start) · `fullWidth` | Every variant × size; loading; disabled; with icon |
+| `Button` | `variant`: primary, secondary, ghost, danger · `size`: sm, md, lg · `loading` · `disabled` · `icon` (start) · `fullWidth` · `href` (a link that looks like a button; added in T021) | Every variant × size; loading; disabled; with icon |
 | `IconButton` | `icon` · `label` (required) · `variant`: primary, secondary, ghost · `size` | Variants; directional icon flipping in RTL |
 | `Chip` | `tone`: neutral, accent, success, warning, danger · or `memberColor` (1–12) · `icon` · `selected` · `onRemove` | Tones; 12 member colours; selected; removable |
 | `Avatar` | `name` · `photoUrl` · `color` (1–12) · `size`: sm, md, lg · `AvatarStack` with `max` | Photo; initials on each colour; stack with overflow "+2" |

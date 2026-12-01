@@ -256,10 +256,10 @@ description: "Tasks for spec 001 — Foundation"
   - **Tests**: e2e "AC-1.5 sign out and Back", "FR-004 another site can't sign you out", "AC-1.8 user without a house sees only the no-house screen"; integration "AC-1.8 a removed or deleted member counts as having no house".
   - **How to test manually**: sign in as `nohouse@example.com`: only the no-house screen; try `/profile`: back to no-house. Sign out, press Back: sign-in screen.
 
-- [ ] T021 [US1] Build the placeholder home screen in src/app/(app)/page.tsx
+- [x] T021 [US1] Build the placeholder home screen in src/app/(app)/page.tsx
   - **Blocked by**: T020
   - **Covers**: AC-1.2
-  - **Files**: src/app/(app)/layout.tsx, src/app/(app)/page.tsx, messages/*.json, tests/e2e/home.spec.ts
+  - **Files**: src/app/(app)/layout.tsx (calls `requireMember()` for every members-only page), src/app/(app)/page.tsx, messages/*.json, tests/e2e/home.spec.ts; src/ui/components/Button.tsx (+ test) gains an optional `href`, so "Profile" is a link that looks like a button (contract updated).
   - **Acceptance criteria**: shows app name, house name, member name and avatar, links to Profile and Sign out; long names truncate.
   - **Tests**: e2e "AC-1.2 home shows house and member" in he and en.
   - **How to test manually**: sign in as Adult A: "Test House A", "Adult A" and the avatar are visible, laid out right-to-left.

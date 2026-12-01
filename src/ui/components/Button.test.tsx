@@ -65,4 +65,17 @@ describe("Button", () => {
     expect(html).toContain('type="submit"');
     expect(html).toContain("w-full");
   });
+
+  it("with href it's a link that looks like a button", () => {
+    const html = renderToStaticMarkup(
+      <Button href="/profile" variant="secondary" icon={ArrowLeft}>
+        Profile
+      </Button>,
+    );
+    expect(html).toMatch(/^<a /);
+    expect(html).toContain('href="/profile"');
+    expect(html).toContain("min-h-12");
+    expect(html).toContain("<span>Profile</span>");
+    expect(html).not.toContain("type=");
+  });
 });
