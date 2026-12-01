@@ -1,0 +1,131 @@
+/*
+ * Homi design tokens (spec 001, FR-014–FR-016, research R6).
+ *
+ * Every colour, type size, radius and spacing the app uses comes from here.
+ * Components and screens use them through Tailwind classes (bg-background,
+ * text-accent, text-title, rounded-lg …), wired up in src/app/globals.css.
+ *
+ * Light and dark: each colour is written as light-dark(<light>, <dark>). The
+ * browser picks one from the `color-scheme` set by the theme class on <html>:
+ *   .light  → always light
+ *   .dark   → always dark
+ *   .system → follows the device, and switches without a reload
+ * See src/ui/theme.ts. The theme class and data-palette must be on <html>:
+ * for older browsers Tailwind rewrites light-dark() into variables that are
+ * resolved on <html>, so a theme class on an inner element has no effect.
+ *
+ * Colours are proposals from T010, to be approved by the product owner in the
+ * component gallery. src/ui/contrast.test.ts checks every text and background
+ * pair below against WCAG AA in both themes, so a change that makes text hard
+ * to read fails the tests.
+ */
+
+.light {
+  color-scheme: light;
+}
+.dark {
+  color-scheme: dark;
+}
+.system {
+  color-scheme: light dark;
+}
+
+:root {
+  /* Surfaces and text */
+  --background: light-dark(#ffffff, #0f1115);
+  --foreground: light-dark(#111827, #f3f4f6);
+  --card: light-dark(#ffffff, #181b21);
+  --card-foreground: light-dark(#111827, #f3f4f6);
+  --muted: light-dark(#f3f4f6, #23272f);
+  --muted-foreground: light-dark(#4b5563, #a8afbb);
+  /* Lines: --border separates areas; --input outlines form fields, so it
+     must be visible (3:1) against the page. */
+  --border: light-dark(#e5e7eb, #2e333d);
+  --input: light-dark(#6b7280, #7c8493);
+  /* Focus rings use the house accent. */
+  --ring: var(--accent);
+
+  /* Status (fixed, the same in every house) */
+  --success: light-dark(#15803d, #4ade80);
+  --success-foreground: light-dark(#ffffff, #0f1115);
+  --warning: light-dark(#b45309, #fbbf24);
+  --warning-foreground: light-dark(#ffffff, #0f1115);
+  --danger: light-dark(#b91c1c, #f87171);
+  --danger-foreground: light-dark(#ffffff, #0f1115);
+  --info: light-dark(#1d4ed8, #60a5fa);
+  --info-foreground: light-dark(#ffffff, #0f1115);
+
+  /* Member colours 1–12 (identity.members.color). Each is a background for
+     white initials, so the same colours work in light and dark. */
+  --member-foreground: #ffffff;
+  --member-1: #b91c1c; /* red */
+  --member-2: #c2410c; /* orange */
+  --member-3: #a16207; /* mustard */
+  --member-4: #4d7c0f; /* olive */
+  --member-5: #15803d; /* green */
+  --member-6: #0f766e; /* teal */
+  --member-7: #0e7490; /* cyan */
+  --member-8: #1d4ed8; /* blue */
+  --member-9: #4f46e5; /* indigo */
+  --member-10: #7e22ce; /* purple */
+  --member-11: #a21caf; /* magenta */
+  --member-12: #be185d; /* pink */
+
+  /* Type scale: size / line height. Line heights are a little generous for
+     Hebrew. Body text is 16px, so phones don't zoom into form fields. */
+  --text-display-size: 2rem;
+  --text-display-line-height: 2.5rem;
+  --text-title-size: 1.5rem;
+  --text-title-line-height: 2rem;
+  --text-subtitle-size: 1.125rem;
+  --text-subtitle-line-height: 1.75rem;
+  --text-body-size: 1rem;
+  --text-body-line-height: 1.5rem;
+  --text-caption-size: 0.875rem;
+  --text-caption-line-height: 1.25rem;
+  --text-label-size: 0.875rem;
+  --text-label-line-height: 1.25rem;
+
+  /* Corner radii */
+  --corner-sm: 0.375rem;
+  --corner-md: 0.5rem;
+  --corner-lg: 0.75rem;
+  --corner-xl: 1rem;
+
+  /* Spacing: multiples of 4px (Tailwind's p-1 = 4px, p-4 = 16px). */
+  --spacing-unit: 0.25rem;
+  /* Smallest tap area for anything pressable (ui-components.md rule 4). */
+  --tap-target: 2.75rem;
+}
+
+/*
+ * House accent palettes (identity.houses.accent_palette; ids in
+ * src/ui/palettes.ts). Set with data-palette on <html>; teal is the default.
+ * --accent is used for primary buttons, selected chips, focus rings and accent
+ * text; --accent-foreground is text on top of it.
+ */
+:root,
+[data-palette="teal"] {
+  --accent: light-dark(#0f766e, #2dd4bf);
+  --accent-foreground: light-dark(#ffffff, #0f1115);
+}
+[data-palette="indigo"] {
+  --accent: light-dark(#4338ca, #a5b4fc);
+  --accent-foreground: light-dark(#ffffff, #0f1115);
+}
+[data-palette="rose"] {
+  --accent: light-dark(#be123c, #fda4af);
+  --accent-foreground: light-dark(#ffffff, #0f1115);
+}
+[data-palette="amber"] {
+  --accent: light-dark(#b45309, #fbbf24);
+  --accent-foreground: light-dark(#ffffff, #0f1115);
+}
+[data-palette="emerald"] {
+  --accent: light-dark(#047857, #34d399);
+  --accent-foreground: light-dark(#ffffff, #0f1115);
+}
+[data-palette="slate"] {
+  --accent: light-dark(#334155, #cbd5e1);
+  --accent-foreground: light-dark(#ffffff, #0f1115);
+}
