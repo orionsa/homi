@@ -7,6 +7,7 @@ Homi is one Next.js app on Vercel, backed by Supabase, organised as a modular mo
 - 2026-11-30: First version.
 - 2026-12-01: Public repository and no-secrets policy; security baseline; release switches; backups moved to the product owner's Google Drive with public-key encryption.
 - 2026-12-01: From spec 001's plan: data access through Kysely with one user-scoped transaction per request; backward-compatible migrations; release switches stored in `platform.release_switches`; manual-test-checklist check on pull requests.
+- 2026-12-01: Boundary rule enforced by the dependency-cruiser `boundaries` check (T005).
 - 2026-12-01: Dependencies at least 14 days old (supply-chain protection); gitleaks optional locally, required in CI (T004).
 
 ## At a glance
@@ -66,7 +67,7 @@ src/modules/finance/
 
 ### Boundary rules
 
-1. Other code imports only `src/modules/<module>/index.ts`. A lint rule fails the build on any deeper import across modules.
+1. Other code imports only `src/modules/<module>/index.ts`. The `boundaries` check (dependency-cruiser, `npm run check:boundaries`) fails on any deeper import across modules, on `src/ui` importing a module, and on circular imports.
 2. A module's SQL touches only its own schema. Foreign keys across schemas are allowed only to `identity.houses` and `identity.members` (every row belongs to a house and points to members).
 3. Cross-module effects are **direct calls** to public functions. When both sides must succeed together, the caller passes its transaction so they commit or roll back as one. Examples:
     - `shopping.finishCycle()` calls `finance.createShoppingExpenses()` in the same transaction.
