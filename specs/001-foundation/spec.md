@@ -308,7 +308,7 @@ The repository is public. Nothing in it can give anyone access to the app, its d
 - **Backup storage**: the product owner's own Google Drive (free, private, the same Google account used for sign-in). The product owner creates an encryption key pair; the private key stays in their password manager and never reaches any service. Alerts use GitHub's standard failure emails to the repository owner.
 - **Sharing test credentials**: the test-environment passwords are shared with the product owner through their password manager, not through chat, email or the repository.
 - **Accent palettes**: 6 ready-made palettes in phase 1; exact colours proposed in the plan and approved in the gallery.
-- **Icon**: a simple placeholder Homi icon is used until a final icon is designed; replacing it later is a one-file change.
+- **Icon**: the Homi logo in `docs/brand/` (decision #35), chosen before T035; no placeholder is needed.
 - **Placeholder home screen**: shows the app name, house name, member name and avatar, a link to the profile screen, and sign out. It is replaced by the Today screen in spec 007.
 - **Sign-in screen before sign-in** follows the device language, falling back to Hebrew.
 - **One house per user** (phase 1); a login is linked to at most one active member.
