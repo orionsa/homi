@@ -1,3 +1,4 @@
+import { sql } from "kysely";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { withUserTransaction } from "@/lib/db/transaction";
@@ -45,6 +46,20 @@ describe("identity module", () => {
   it("AC-1.8 getCurrentMember returns null for a login without a house", async () => {
     const login = await fixtures.loginWithoutHouse();
     expect(await withUserTransaction(login, getCurrentMember, fixtures.db)).toBeNull();
+  });
+
+  it("AC-1.8 a removed or deleted member counts as having no house", async () => {
+    const removed = await fixtures.houseWithMember("Identity removed");
+    await sql`update identity.members set removed_at = now() where id = ${removed.memberId}`.execute(
+      fixtures.db,
+    );
+    expect(await withUserTransaction(removed.user, getCurrentMember, fixtures.db)).toBeNull();
+
+    const deleted = await fixtures.houseWithMember("Identity deleted");
+    await sql`update identity.members set deleted_at = now() where id = ${deleted.memberId}`.execute(
+      fixtures.db,
+    );
+    expect(await withUserTransaction(deleted.user, getCurrentMember, fixtures.db)).toBeNull();
   });
 
   it("FR-012 updateMyPreferences changes only the signed-in member's language and theme", async () => {

@@ -248,12 +248,12 @@ description: "Tasks for spec 001 — Foundation"
   - **Tests**: e2e "AC-1.7 test sign-in works outside production", "AC-1.6 production shows only Google" (production-mode build), "FR-006 error doesn't reveal account existence"; moved here from T018: "AC-1.1 protected page redirects to sign-in and back", "expired session returns to the same page after sign-in and warns about unsaved input".
   - **How to test manually**: on the preview, sign in as `adult.a@example.com` with the test password from your password manager; try a wrong password and a non-existent email: same message.
 
-- [ ] T020 [US1] Add sign-out and the "not part of a house yet" screen in src/app/sign-out/ and src/app/no-house/
+- [x] T020 [US1] Add sign-out and the "not part of a house yet" screen in src/app/sign-out/ and src/app/no-house/
   - **Blocked by**: T019
   - **Covers**: AC-1.5, AC-1.8
-  - **Files**: src/app/sign-out/route.ts, src/app/no-house/page.tsx, src/proxy.ts (route no-house users), tests/e2e/sign-out.spec.ts, tests/e2e/no-house.spec.ts
+  - **Files**: src/app/sign-out/route.ts, src/app/no-house/page.tsx, src/app/SignOutButton.tsx, messages/*.json, tests/e2e/sign-out.spec.ts, tests/e2e/no-house.spec.ts, tests/integration/identity.test.ts (removed and deleted members count as no house). No-house users are routed by `requireMember()` (src/lib/auth.ts) on every members-only page rather than in src/proxy.ts, so the proxy doesn't query the database on every request; T021's `(app)` layout calls it once for all of them.
   - **Acceptance criteria**: sign-out ends the session and Back doesn't show signed-in pages; a login with no active member (including a removed or deleted member) reaches only `/no-house`.
-  - **Tests**: e2e "AC-1.5 sign out and Back", "AC-1.8 user without a house sees only the no-house screen".
+  - **Tests**: e2e "AC-1.5 sign out and Back", "FR-004 another site can't sign you out", "AC-1.8 user without a house sees only the no-house screen"; integration "AC-1.8 a removed or deleted member counts as having no house".
   - **How to test manually**: sign in as `nohouse@example.com`: only the no-house screen; try `/profile`: back to no-house. Sign out, press Back: sign-in screen.
 
 - [ ] T021 [US1] Build the placeholder home screen in src/app/(app)/page.tsx

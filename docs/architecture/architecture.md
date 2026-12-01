@@ -22,6 +22,7 @@ Homi is one Next.js app on Vercel, backed by Supabase, organised as a modular mo
 - 2026-12-01: Identity module (`getCurrentMember`, `updateMyPreferences`), shared soft-delete helpers in `src/lib/db/soft-delete.ts`, and the isolation, soft-delete and audit integration tests (T017). Household schemas stay off Supabase's REST API (decision #34).
 - 2026-12-01: Sign-in plumbing (T018): Supabase session cookies via `@supabase/ssr`; the request proxy (`src/proxy.ts`) renews sessions, sends signed-out visitors to `/sign-in?next=…` (same-site paths only, `src/lib/safe-next.ts`) and marks signed-in pages `no-store`; `src/lib/auth.ts` for pages and server actions; `useUnsavedChanges` for forms.
 - 2026-12-01: Sign-in screen and Google callback (T019). End-to-end tests also build a production-mode copy of the app (port 3101) to check what production hides; CI seeds the test logins before the end-to-end tests.
+- 2026-12-01: Sign-out (this device only, same-site posts only) and the "not part of a house yet" screen (T020). Members-only pages route people without an active membership there through `requireMember()`.
 
 ## At a glance
 
