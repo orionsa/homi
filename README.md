@@ -39,15 +39,31 @@ Requirements: Node 24 and Docker Desktop (for the local database). The Supabase 
 npm install
 ```
 
+With Docker Desktop open, set everything up in one go:
+
 ```bash
-cp .env.example .env.local
+npm run setup:local
 ```
 
-Fill in `.env.local` (from T016, `npm run setup:local` does this for you), then:
+It starts local Supabase, writes `.env.local` (local addresses and keys, plus a generated test password and job secret; never committed), applies the migrations and creates the test data. Running it again is safe: it keeps your password. Then:
 
 ```bash
 npm run dev
 ```
+
+### Test houses and logins
+
+Created by `npm run setup:local` (and by `npm run seed`), locally and on the test project only, never in production. Every login's password is the `TEST_USER_PASSWORD` setting (in `.env.local` locally).
+
+| House | Member | Role | Login |
+| --- | --- | --- | --- |
+| Test House A | Admin A | admin | `admin.a@example.com` |
+| Test House A | Adult A | adult | `adult.a@example.com` |
+| Test House A | Kid A | kid | none (kids don't sign in) |
+| Test House B | Admin B | admin | `admin.b@example.com` |
+| none | No-House User | — | `nohouse@example.com` |
+
+`npm run db:reset` wipes the local database back to the migrations plus this test data.
 
 ### Local database
 

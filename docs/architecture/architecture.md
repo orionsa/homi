@@ -18,6 +18,7 @@ Homi is one Next.js app on Vercel, backed by Supabase, organised as a modular mo
 - 2026-12-01: `platform` schema: audit log, release switches, job runs, and `enable_household_table` with its triggers (T013). Truncate is blocked like delete; the audit log is append-only for every role.
 - 2026-12-01: `identity.houses` and `identity.members` (T014); members may change only their own language and theme.
 - 2026-12-01: Convention check for household tables in `supabase/tests/conventions.test.sql` (T015): a failure names the table and each missing rule.
+- 2026-12-01: `npm run setup:local`, `npm run seed` and `npm run db:reset`; the seed creates logins through Supabase's admin API and refuses production (T016). The `db-and-integration` check now also starts Supabase's sign-in service and REST API.
 
 ## At a glance
 

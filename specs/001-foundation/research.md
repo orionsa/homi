@@ -109,6 +109,7 @@ Decisions behind [plan.md](plan.md). Versions checked on 2026-12-01 (npm registr
 ## R15. Seed data and test users
 
 - **Decision:** `scripts/seed.ts` (runs only when `HOMI_ENV` isn't `production`, and refuses otherwise) creates the test users through Supabase's admin API, with passwords read from the environment, then inserts Test House A (admin, adult, kid) and Test House B (admin). Emails use the reserved `example.com` domain, for example `admin.a@example.com`. The README lists names and roles only.
+- **Built in T016 (2026-12-01):** logins through the admin API with plain `fetch` (no client library needed); houses and members through the database with fixed ids, so re-running updates in place. Member colours chosen for the seed: Admin A 6, Adult A 9, Kid A 12, Admin B 2.
 
 ## R16. Scheduled jobs (plumbing only)
 

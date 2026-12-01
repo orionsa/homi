@@ -9,16 +9,21 @@
 import postgres from "postgres";
 import type { TestProject } from "vitest/node";
 
-import { isLocalDatabaseUrl, localDatabaseUrl } from "../../scripts/local-supabase.ts";
+import { isLocalDatabaseUrl, localStatus } from "../../scripts/local-supabase.ts";
 
 declare module "vitest" {
   export interface ProvidedContext {
     databaseUrl: string;
+    /** Local Supabase's API (sign-in and REST), when it's running; empty otherwise. */
+    supabaseUrl: string;
+    anonKey: string;
+    serviceRoleKey: string;
   }
 }
 
 export default async function setup(project: TestProject): Promise<void> {
-  const url = localDatabaseUrl();
+  const status = localStatus();
+  const url = status.DB_URL as string;
   if (!isLocalDatabaseUrl(url)) {
     throw new Error("Integration tests only run against local Supabase (127.0.0.1).");
   }
@@ -33,4 +38,12 @@ export default async function setup(project: TestProject): Promise<void> {
     await client.end();
   }
   project.provide("databaseUrl", url);
+  // Only ever the local API on this computer, like the database.
+  const apiUrl = status.API_URL ?? "";
+  if (apiUrl && !/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(apiUrl)) {
+    throw new Error("Integration tests only run against local Supabase (127.0.0.1).");
+  }
+  project.provide("supabaseUrl", apiUrl);
+  project.provide("anonKey", status.ANON_KEY ?? "");
+  project.provide("serviceRoleKey", status.SERVICE_ROLE_KEY ?? "");
 }

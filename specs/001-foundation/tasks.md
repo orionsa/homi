@@ -201,15 +201,15 @@ description: "Tasks for spec 001 — Foundation"
   - **Tests**: pgTAP "AC-5.4 every household table follows the conventions"; plus a self-test that creates a non-compliant table in a rolled-back transaction and asserts the check reports it.
   - **How to test manually**: follow quickstart Scenario 2 (add a bad migration, see the failure naming the table, remove it).
 
-- [ ] T016 [US5] Add the seed and local setup scripts in scripts/seed.ts and scripts/setup-local.ts
+- [x] T016 [US5] Add the seed and local setup scripts in scripts/seed.ts and scripts/setup-local.ts
   - **Blocked by**: T014
   - **Covers**: AC-2.6, FR-034, FR-035
-  - **Files**: scripts/seed.ts, scripts/setup-local.ts, scripts/seed.test.ts, package.json (`setup:local`, `db:reset`, `seed`), README.md (local setup section: names and roles only)
+  - **Files**: scripts/seed.ts, scripts/setup-local.ts, scripts/seed.test.ts, scripts/setup-local.test.ts, tests/integration/seed.test.ts, tests/integration/setup.ts (also hands the tests local Supabase's API address and keys), .github/workflows/ci.yml (`db-and-integration` now also starts sign-in, the API gateway and REST), package.json (`setup:local`, `db:reset`, `seed`), README.md (local setup section: names and roles only)
   - **Acceptance criteria**:
     - Seeds exactly the houses, members and logins in [data-model.md](data-model.md) "Seed data", with passwords from `TEST_USER_PASSWORD`.
     - `seed.ts` refuses to run when `HOMI_ENV=production`.
     - `setup:local` starts Supabase, writes `.env.local` (local keys, generated `TEST_USER_PASSWORD` and `JOB_SECRET`), applies migrations and seeds; `db:reset` restores the seed state.
-  - **Tests**: unit "seed refuses in production"; integration "AC-2.6 local setup seeds the documented users".
+  - **Tests**: unit "FR-035 seed refuses in production"; integration "AC-2.6 local setup seeds the documented users", "AC-2.6 every seeded login signs in with the test password". The integration test uses the password in `.env.local` when there is one, so running tests doesn't change your local password.
   - **How to test manually**: on a fresh clone, follow the README: the app runs; `npm run db:reset` works; the README shows no password.
 
 - [ ] T017 [US5] Create the identity module and the isolation, soft-delete and audit integration tests in src/modules/identity/ and tests/integration/

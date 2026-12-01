@@ -1,0 +1,200 @@
+/**
+ * Creates the test houses, members and logins (spec 001, FR-034, FR-035;
+ * research R15; data-model.md "Seed data").
+ *
+ * Local and test only: refuses to run when HOMI_ENV is "production". Safe to
+ * run again: existing logins get the current password, houses and members
+ * are put back as documented (members keep their language and theme).
+ * Passwords come from TEST_USER_PASSWORD and are never printed.
+ *
+ * Usage: npm run seed   (reads .env.local; `npm run setup:local` writes it)
+ * Written in plain TypeScript that Node 24 runs directly (no build step).
+ */
+import { fileURLToPath } from "node:url";
+import postgres from "postgres";
+
+/** The documented seed (data-model.md). Fixed ids so re-running updates in place. */
+export const SEED_HOUSES = [
+  { id: "5eed0000-0000-4000-8000-00000000000a", name: "Test House A" },
+  { id: "5eed0000-0000-4000-8000-00000000000b", name: "Test House B" },
+] as const;
+
+export const SEED_MEMBERS = [
+  {
+    id: "5eed0000-0000-4000-8000-0000000000a1",
+    house: "Test House A",
+    displayName: "Admin A",
+    role: "admin",
+    color: 6,
+    email: "admin.a@example.com",
+  },
+  {
+    id: "5eed0000-0000-4000-8000-0000000000a2",
+    house: "Test House A",
+    displayName: "Adult A",
+    role: "adult",
+    color: 9,
+    email: "adult.a@example.com",
+  },
+  {
+    id: "5eed0000-0000-4000-8000-0000000000a3",
+    house: "Test House A",
+    displayName: "Kid A",
+    role: "kid",
+    color: 12,
+    email: null,
+  },
+  {
+    id: "5eed0000-0000-4000-8000-0000000000b1",
+    house: "Test House B",
+    displayName: "Admin B",
+    role: "admin",
+    color: 2,
+    email: "admin.b@example.com",
+  },
+] as const;
+
+/** Logins without a house (AC-1.8). */
+export const SEED_LOGINS_WITHOUT_HOUSE = ["nohouse@example.com"] as const;
+
+export type SeedSettings = {
+  homiEnv: string;
+  supabaseUrl: string;
+  serviceRoleKey: string;
+  databaseUrl: string;
+  testUserPassword: string;
+};
+
+const REQUIRED = {
+  homiEnv: "HOMI_ENV",
+  supabaseUrl: "NEXT_PUBLIC_SUPABASE_URL",
+  serviceRoleKey: "SUPABASE_SERVICE_ROLE_KEY",
+  databaseUrl: "DATABASE_URL",
+  testUserPassword: "TEST_USER_PASSWORD",
+} as const;
+
+/** The seed's settings from the environment. Refuses production; names anything missing. */
+export function seedSettings(env: Record<string, string | undefined>): SeedSettings {
+  if (env.HOMI_ENV === "production") {
+    throw new Error("The seed refuses to run in production: test users must never exist there.");
+  }
+  const missing = Object.values(REQUIRED).filter((name) => !env[name]);
+  if (missing.length > 0) {
+    throw new Error(
+      `The seed needs these settings: ${missing.join(", ")}. Locally, run: npm run setup:local`,
+    );
+  }
+  if ((env.TEST_USER_PASSWORD ?? "").length < 12) {
+    throw new Error("TEST_USER_PASSWORD must be at least 12 characters.");
+  }
+  return Object.fromEntries(
+    Object.entries(REQUIRED).map(([key, name]) => [key, env[name] as string]),
+  ) as SeedSettings;
+}
+
+type AuthUser = { id: string; email?: string };
+
+/** Calls Supabase's sign-in service as an administrator (service role key). */
+async function authAdmin(
+  settings: SeedSettings,
+  method: "GET" | "POST" | "PUT",
+  path: string,
+  body?: unknown,
+): Promise<unknown> {
+  const response = await fetch(`${settings.supabaseUrl}/auth/v1/admin/${path}`, {
+    method,
+    headers: {
+      apikey: settings.serviceRoleKey,
+      Authorization: `Bearer ${settings.serviceRoleKey}`,
+      "Content-Type": "application/json",
+    },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  if (!response.ok) {
+    // The response may echo what was sent; report only the status.
+    throw new Error(
+      `Supabase sign-in service refused ${method} ${path} (HTTP ${response.status}).`,
+    );
+  }
+  return response.json();
+}
+
+/** Makes sure each login exists with the test password and a confirmed email. Returns email → user id. */
+async function ensureLogins(
+  settings: SeedSettings,
+  emails: string[],
+): Promise<Map<string, string>> {
+  const listed = (await authAdmin(settings, "GET", "users?page=1&per_page=1000")) as {
+    users: AuthUser[];
+  };
+  const existing = new Map(listed.users.map((user) => [user.email ?? "", user.id]));
+  const ids = new Map<string, string>();
+  for (const email of emails) {
+    const attributes = { password: settings.testUserPassword, email_confirm: true };
+    const id = existing.get(email);
+    if (id) {
+      await authAdmin(settings, "PUT", `users/${id}`, attributes);
+      ids.set(email, id);
+    } else {
+      const created = (await authAdmin(settings, "POST", "users", {
+        email,
+        ...attributes,
+      })) as AuthUser;
+      ids.set(email, created.id);
+    }
+  }
+  return ids;
+}
+
+/** Runs the whole seed. */
+export async function seed(settings: SeedSettings): Promise<void> {
+  const emails = [
+    ...SEED_MEMBERS.flatMap((member) => (member.email ? [member.email] : [])),
+    ...SEED_LOGINS_WITHOUT_HOUSE,
+  ];
+  const userIds = await ensureLogins(settings, emails);
+
+  const sql = postgres(settings.databaseUrl, { max: 1, prepare: false, onnotice: () => {} });
+  try {
+    await sql.begin(async (tx) => {
+      for (const house of SEED_HOUSES) {
+        await tx`
+          insert into identity.houses (id, name) values (${house.id}, ${house.name})
+          on conflict (id) do update set name = excluded.name, deleted_at = null`;
+      }
+      for (const member of SEED_MEMBERS) {
+        const houseId = SEED_HOUSES.find((house) => house.name === member.house)?.id;
+        const userId = member.email ? (userIds.get(member.email) ?? null) : null;
+        await tx`
+          insert into identity.members (id, house_id, user_id, display_name, color, role)
+          values (${member.id}, ${houseId ?? null}, ${userId}, ${member.displayName}, ${member.color}, ${member.role})
+          on conflict (id) do update set
+            house_id = excluded.house_id, user_id = excluded.user_id,
+            display_name = excluded.display_name, color = excluded.color, role = excluded.role,
+            removed_at = null, deleted_at = null`;
+      }
+    });
+  } finally {
+    await sql.end();
+  }
+}
+
+async function main(): Promise<void> {
+  const settings = seedSettings(process.env);
+  await seed(settings);
+  console.log("Seeded the test houses and logins:");
+  for (const member of SEED_MEMBERS) {
+    console.log(
+      `  ${member.house} · ${member.displayName} (${member.role}) · ${member.email ?? "no login"}`,
+    );
+  }
+  for (const email of SEED_LOGINS_WITHOUT_HOUSE) console.log(`  no house · ${email}`);
+  console.log("Password: the TEST_USER_PASSWORD setting (in .env.local locally).");
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  main().catch((error: unknown) => {
+    console.error(error instanceof Error ? error.message : error);
+    process.exitCode = 1;
+  });
+}
