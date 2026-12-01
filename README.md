@@ -33,7 +33,7 @@ Next.js (React, TypeScript) on Vercel · Supabase (Postgres, Google sign-in, sto
 
 ## Local development
 
-Requirements: Node 24 and gitleaks (`brew install gitleaks`, for the secret scan). Docker Desktop and the Supabase CLI join in T007.
+Requirements: Node 24. Docker Desktop and the Supabase CLI join in T007. Optional: gitleaks (`brew install gitleaks`) to run the secret scan before you push; without it `npm run check` skips that one step, and the `secrets` check on every pull request runs it anyway.
 
 ```bash
 npm install
@@ -57,7 +57,7 @@ Every pull request runs these checks on GitHub, plus a **Manual test checklist**
 
 ### Dependency updates
 
-Dependabot opens update pull requests every Sunday (small updates grouped together, major updates one at a time) and security fixes as soon as they're published. Their descriptions have no "How to test" section, so the checklist check stays red. Before merging one: let the checks pass, open the preview link, try the main screens, then edit the description and add:
+Dependabot opens update pull requests every Sunday (small updates grouped together, major updates one at a time) and security fixes as soon as they're published. Both npm (`.npmrc`) and Dependabot use only versions published at least 14 days ago, so a malicious release has time to be discovered and pulled before it reaches us. Their descriptions have no "How to test" section, so the checklist check stays red. Before merging one: let the checks pass, open the preview link, try the main screens, then edit the description and add:
 
 ```markdown
 ## How to test

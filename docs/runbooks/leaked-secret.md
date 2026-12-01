@@ -39,7 +39,7 @@ Use this when a password, key, token or connection string has ended up somewhere
 ## How leaks are caught
 
 - **On every pull request**, the `secrets` check scans every commit with gitleaks and fails, naming the file and line without printing the value. If it fails on your pull request, the secret is already pushed: follow the steps above, don't just remove the line.
-- **Before you push**, run `npm run check:secrets` (needs `brew install gitleaks`). It scans your committed history locally.
+- **Before you push** (optional), run `npm run check:secrets` with gitleaks installed (`brew install gitleaks`). It scans your committed history locally. Without gitleaks it's skipped, and the pull request check is what catches a leak, after the push.
 - **When the repository is public**, GitHub secret scanning and push protection also block known key formats on push ([accounts-setup.md, 1.3](accounts-setup.md#13-security-features-when-the-repository-is-public)).
 
 ## False alarms

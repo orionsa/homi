@@ -19,7 +19,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "npm run check:secrets && npm run check:audit && npm run check:privileged-key && npm run format:check && npm run lint && npm run typecheck && npm run test:unit && npm run test:security && npm run build",
-    "check:secrets": "gitleaks git . --config .gitleaks.toml --redact --no-banner --verbose",
+    "check:secrets": "node scripts/check-secrets.ts",
     "check:audit": "npm audit --audit-level=high",
     "check:privileged-key": "node scripts/check-privileged-key.ts"
   },

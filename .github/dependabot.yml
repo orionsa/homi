@@ -16,6 +16,10 @@ updates:
       time: "06:00"
       timezone: Asia/Jerusalem
     open-pull-requests-limit: 5
+    # Propose only versions published at least 14 days ago (matches .npmrc).
+    # Security fixes are not delayed.
+    cooldown:
+      default-days: 14
     commit-message:
       prefix: deps
     # Small (minor and patch) updates arrive together in one pull request.
@@ -31,6 +35,8 @@ updates:
       day: sunday
       time: "06:00"
       timezone: Asia/Jerusalem
+    cooldown:
+      default-days: 14
     commit-message:
       prefix: ci
     groups:
