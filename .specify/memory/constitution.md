@@ -1,0 +1,82 @@
+# Homi Constitution
+
+Homi (הומי) is a mobile-first web app where a household manages its tasks, events, shopping and money in one place. This constitution holds the rules every spec, plan, task and code change must follow. Product behaviour lives in `docs/product/`; technical design lives in `docs/architecture/`.
+
+## Core Principles
+
+### I. Product documents are the source of truth for behaviour
+
+- Every feature spec traces back to a section of `docs/product/`. A spec may refine product behaviour, never contradict it silently.
+- A change that alters agreed behaviour updates the relevant product document in the same pull request, with a line in that document's change log.
+- Each fact lives in exactly one document. Other documents link to it instead of repeating it.
+
+### II. Module boundaries (NON-NEGOTIABLE)
+
+- Business code lives in modules under `src/modules/<module>/`: `identity`, `tasks`, `finance`, `shopping`, `documents`, `notifications`.
+- Each module owns one Postgres schema. No module reads or writes another module's tables.
+- A module is used by other code only through its public entry file (`src/modules/<module>/index.ts`). Importing another module's internal files is forbidden and enforced by lint.
+- Cross-module effects are direct calls to public functions, inside one database transaction when they must succeed or fail together. No event bus, message broker or "events for their own sake": a queue is added only where there is a concrete technical need (today, only outgoing notifications).
+
+### III. Data safety
+
+- **Soft delete only.** Rows are never physically deleted. Deleting sets `deleted_at` and `deleted_by`; deleted items can be restored.
+- **Audit.** Every table carries `created_by` / `updated_by`, and changes are recorded in the shared audit log.
+- **House isolation.** Every business row carries `house_id`. Isolation is enforced twice: in module code, and by Row Level Security on every table.
+- **Money** is stored as integer agorot (₪12.50 → `1250`). Floating-point money is forbidden.
+- **Time** is stored in UTC and interpreted in the house's time zone (default `Asia/Jerusalem`). "This month" is a calendar month in that zone.
+
+### IV. Every acceptance criterion is tested
+
+- Each acceptance criterion in a spec maps to at least one automated test (unit, integration or end-to-end) and to a manual test step.
+- Tests are written as part of the task that implements the behaviour, not later.
+- Integration tests prove house isolation for every new table that holds house data.
+- A pull request merges only when CI is green **and** the product owner has run its manual test steps on the preview deployment.
+
+### V. Simplicity and zero cost
+
+- Phase 1 runs on free tiers only (Vercel Hobby, Supabase Free, GitHub). No change may introduce a paid dependency.
+- No infrastructure, abstraction or library without a present need. "We might need it later" is not a need.
+- Prefer boring, well-known tools. Every significant technical choice is recorded with its reason in `docs/architecture/decisions.md`.
+
+### VI. Mobile-first, Hebrew-first, one design system
+
+- Screens are designed for a phone held in one hand first, then scaled up.
+- Hebrew (right-to-left) is the default language; English (left-to-right) is supported per user. All user-facing text goes through i18n; no hard-coded strings.
+- Layout uses logical directions (start/end), never left/right.
+- All UI is built from the shared component library in `src/ui/`. Screens do not restyle primitives ad hoc; a missing variant is added to the library.
+
+### VII. Reviewable by a human
+
+- One task per pull request, kept small enough to review in one sitting.
+- Every pull request explains what changed and why, in plain language, and includes a "How to test" checklist derived from the task's acceptance criteria.
+- Code favours clarity over cleverness: explicit names, no hidden magic, comments where intent is not obvious.
+
+## Technical Constraints
+
+- **Stack:** Next.js (App Router) with React and TypeScript (strict mode), hosted on Vercel. Supabase for Postgres, Google sign-in, storage, realtime and scheduled jobs.
+- **Validation:** every server input is validated with Zod; TypeScript types are derived from Zod schemas and from generated database types, never written twice.
+- **Secrets:** never committed. The Supabase service-role key is used only in server code.
+- **Free-tier limits:** photos are resized on the device before upload (target under 300 KB); the database must have a nightly backup outside Supabase before real data is stored.
+- **Testing:** Vitest for unit and integration tests, Playwright for end-to-end tests at phone size. Local development runs Supabase in Docker with seeded test users.
+
+## Development Workflow
+
+1. **Spec** (`/speckit-specify`): what and why, user stories, acceptance criteria, out of scope. Approved by the product owner before planning.
+2. **Plan** (`/speckit-plan`): how — tables, functions, screens, risks — checked against this constitution. Approved before tasks.
+3. **Tasks** (`/speckit-tasks`): small ordered tasks; each lists what it is blocked by, the acceptance criteria it covers, its tests and its manual test steps.
+4. **Implement** one task at a time on its own branch (`<feature-number>-<short-name>/<task-id>`), opened as a pull request against `main`.
+5. **Review:** CI must pass; the product owner runs the "How to test" checklist on the Vercel preview link, then approves. Only then is it merged.
+
+**Definition of done for a task:** code, tests and docs updated; CI green; manual test steps passed on the preview; product or architecture documents updated if behaviour or design changed.
+
+## Governance
+
+- This constitution overrides any other practice. Product documents decide behaviour; this constitution decides how work is done.
+- Amendments are made by pull request, with a version bump (major: a principle removed or redefined; minor: a principle or section added; patch: clarification) and a dated entry below.
+- Every plan includes a constitution check; any deviation must be justified in the plan and approved by the product owner.
+
+**Version**: 1.0.0 | **Ratified**: 2026-11-30 | **Last Amended**: 2026-11-30
+
+### Amendment log
+
+- 1.0.0 (2026-11-30): First version.

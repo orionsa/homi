@@ -1,0 +1,39 @@
+# Events
+
+Events are things the household attends, such as a vacation, dinner at a parent's home or a holiday meal. Unlike tasks, they have participants instead of an owner, can span several days, and are never "done." Shared rules are in the [overview](00-overview.md#rules-shared-by-every-domain).
+
+## Change log
+
+- 2026-11-30: Created from the agreed product plan.
+
+## Events vs. appointments
+
+| | Appointment (a task) | Event |
+| --- | --- | --- |
+| Example | Take Noam to the dentist | Hotel vacation 3–7.12, dinner at a parent's on 12.12, holiday meal on 13.12 |
+| Owner | One assignee, who has to accept | None |
+| People | Assignee and "for whom" | Participants |
+| Length | A time slot | A time slot, all day, or several days |
+| Status | Moves through statuses to Done | No status; it just happens |
+
+## Event fields
+
+- Title
+- Date: a time slot, all day, or a range of days
+- Location
+- **Participants:** house members (kids included), plus optional guests from outside the house as plain names ("Mom", "Dana's family"). Guests have no account and get no notifications.
+- Note, photos and files (a hotel booking confirmation)
+- Reminder: the day before by default, editable, sent to the participating adults *(default assumed; confirm or change)*
+- **Linked tasks:** ordinary tasks shown inside the event ("Book the hotel", "Bring dessert"). They're assigned and confirmed like any task ([tasks.md](tasks.md)).
+
+## On the calendar
+
+One-time events show at their time. All-day and multi-day events show as a bar across their days. Today shows today's events, and upcoming ones a few days ahead *(default assumed; confirm or change)*.
+
+## Not in phase 1
+
+- Expenses linked to an event, with a total cost (phase 2)
+- Packing lists per event (phase 2)
+- Members confirming whether they're coming (later, if needed)
+- Yearly events such as birthdays and anniversaries (later, if needed)
+- Sharing an event with another house (later, if needed)

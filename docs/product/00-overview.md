@@ -1,0 +1,138 @@
+# Homi — Product Overview
+
+Homi (הומי) is one app where a household manages its tasks, events, shopping and money, replacing today's mix of Google Sheets, WhatsApp groups and Google Calendar.
+
+This is the main product document. It holds the vision, the rules shared by every domain, how the domains connect, and the phases. Each domain's details live in its own document (see [Domain documents](#domain-documents)); this document links to them instead of repeating them.
+
+## Change log
+
+- 2026-11-30: Created from the agreed product plan.
+
+## The problem
+
+Expenses live in a Google Sheet per month. Tasks and expense notes live in WhatsApp groups and are copied to the sheet by hand. Appointments are placeholders in the calendar. Nothing is connected, and the copying is manual.
+
+## Who it's for
+
+2–3 houses in the first phase. In each house, mainly two adults use the app. Kids are profiles without a login.
+
+## What success looks like
+
+After three months, the house uses Homi instead of Sheets, WhatsApp and the calendar for tasks, expenses and shopping.
+
+## Constraints
+
+- No money spent on technology or infrastructure in phase 1.
+- A web app designed for phones first, installable to the home screen (which is also what makes notifications work on iPhone).
+- Hebrew by default (right-to-left), English available per user.
+- One currency: ILS.
+- All money is entered by hand. No bank connections, no scraping.
+
+## Principles
+
+- **Faster than WhatsApp.** Adding an expense, a task or a shopping item takes a few seconds.
+- **One place, connected.** The domains feed each other (see [How the domains connect](#how-the-domains-connect)).
+- **Nothing silently wrong.** Estimates are labelled as estimates. Changing anything recurring asks "just this one" or "from now on."
+- **Personal.** Profile photos, a colour per member and a house theme.
+- **Your data is never trapped.** Export to Google Sheets is planned for phase 2 (see [Data portability](#data-portability)).
+
+## Rules shared by every domain
+
+These rules apply everywhere; domain documents do not repeat them.
+
+- **Soft delete only.** Nothing is ever permanently deleted. A deleted item is hidden from everyone but kept, with who deleted it and when, and can be restored. This includes deleting a whole house.
+- **Who changed what.** The app records every change: who, when, and what changed.
+- **Any adult can edit or delete** any task, event, expense or list item in their house.
+- **"Just this one" or "from now on."** Editing anything recurring (tasks, bills, income) asks which. Past occurrences are never changed automatically, but each can be edited on its own.
+- **Money** is shown as ₪ with thousands separators. A month is a calendar month (1st to last day).
+- **Dates** are shown as day/month/year.
+- **Language:** Hebrew by default, English per user.
+
+## Glossary
+
+| Term | Meaning |
+| --- | --- |
+| House | The container for everything: members, tasks, events, money, lists, documents, theme. |
+| Member | A person in a house: admin, adult or kid. Kids have no login in phase 1. |
+| Task | A job with one optional owner (assignee) and a status. Either an **appointment** (fixed time) or a **to-do** (optional due date). |
+| Open pool | Tasks with no assignee, waiting for someone to take them. |
+| Event | Something the household attends (vacation, dinner). Has participants, no owner, no status. |
+| Expense | Money spent, entered by hand or created from a shopping trip, task or recurring bill. |
+| Recurring expense | A bill set up once that repeats (mortgage, electricity, insurance). |
+| Estimate | The expected amount of a variable bill before the real bill arrives. |
+| Must / nice-to-have | Every expense is marked as essential or not. |
+| Regular items | The items a recurring shopping list always starts with. |
+| Cycle | One round of a recurring shopping list, from a fresh list to "Finish shopping". |
+| Renewal | A document's expiry turned into a task. |
+
+## How the domains connect
+
+| From | To | What happens | Details in |
+| --- | --- | --- | --- |
+| Task marked done | Finance | The app asks "Did this cost anything?" and opens a prefilled expense. | [tasks.md](tasks.md#from-task-to-expense) |
+| Shopping finished | Finance | The must and not-must amounts become expenses in the list's category. | [shopping.md](shopping.md#the-cycle-of-a-recurring-list) |
+| Document nearing expiry | Tasks | A renewal to-do appears in the open pool. | [documents.md](documents.md#turning-into-a-task) |
+| Event | Tasks | Ordinary tasks can be linked to an event. | [events.md](events.md#event-fields) |
+| Member removed | Tasks | Their open tasks return to the open pool. | [houses-and-members.md](houses-and-members.md#managing-members) |
+| Anything notable | Notifications | Push notification plus the in-app list. | [notifications.md](notifications.md#catalog) |
+
+## Domain documents
+
+- [Houses and members](houses-and-members.md) (including onboarding)
+- [Tasks](tasks.md) (including the calendar)
+- [Events](events.md)
+- [Finance](finance.md)
+- [Shopping](shopping.md)
+- [Documents and renewals](documents.md)
+- [Notifications](notifications.md)
+- [UI/UX and theme](ui-ux.md)
+
+## Phases
+
+Phase 1 covers everything needed to stop using Sheets, WhatsApp and the calendar, built in three milestones, everyday features first so the habit forms early.
+
+**Phase 1, milestone 1: daily use**
+
+- Onboarding, houses, members and roles
+- Tasks, events and in-app calendar (week and month view)
+- Shopping lists
+- Notifications and the Today home screen
+
+**Phase 1, milestone 2: money**
+
+- Expenses, recurring expenses and income
+- Categories (default list plus your own)
+- Shopping trip creates expenses; a finished task can create an expense
+
+**Phase 1, milestone 3: overview and polish**
+
+- Finance dashboard and monthly budgets
+- Documents and renewals
+- Weekly digest
+- House themes, celebrations, dark mode
+
+**Phase 2**
+
+- Google Calendar sync
+- Export to Google Sheets, and import of past months from Google Sheets
+- Kids log in with their own limited view
+- "For whom" on expenses shown in the app (the data is saved from phase 1)
+- A "what actually left the account" view of each month
+- Remaining balance on loans and mortgage
+- "Do the shopping" as a task linked to a list
+- Item prices and real store price comparison
+- Sub-categories
+- One person in more than one house
+- Receipt photos on expenses
+- Events: linked expenses with a total cost per event, and packing lists
+
+**Later, if needed:** more than one currency, confirming attendance at events, yearly events (birthdays, anniversaries), events shared with another house, quick add by typing a sentence ("Dentist for Noam Tuesday 16:00").
+
+**Not planned:** points or allowance for kids' chores.
+
+## Data portability
+
+Not in phase 1, but the goal is fixed: you can always leave with your data, and bring old data in.
+
+- **Export to Google Sheets (phase 2).** One sheet per month, laid out like the current sheets: expenses by category, income and totals. One-time, or an ongoing copy kept up to date as a working backup.
+- **Import from Google Sheets (phase 2).** A step-by-step matcher: pick the sheet, say which column is the amount, the category and the date, map old category names to the app's categories, preview before saving.

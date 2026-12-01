@@ -1,0 +1,69 @@
+# Houses and members
+
+The house is the container for everything: members, tasks, events, money, shopping lists, documents and theme. In phase 1, each user belongs to exactly one house. Shared rules (soft delete, audit, language) are in the [overview](00-overview.md#rules-shared-by-every-domain).
+
+## Change log
+
+- 2026-11-30: Created from the agreed product plan.
+
+## Roles
+
+**Member profile:** name, photo, colour, role and language. Kids can also have an optional birth date.
+
+| What they can do | Admin | Adult | Kid (phase 1) |
+| --- | --- | --- | --- |
+| Log in and use the app | Yes | Yes | No, profile only |
+| Create, take and complete tasks | Yes | Yes | No |
+| Be "for whom" on a task, or an event participant | Yes | Yes | Yes |
+| See and add expenses and income | Yes | Yes | No |
+| Use shopping lists | Yes | Yes | No |
+| Get budget alerts | Yes | Yes | No |
+| Manage members, roles and invites | Yes | No | No |
+| Change house settings, categories and theme | Yes | Yes | No |
+
+**Money is visible to all adults.** Income means each adult's contribution to the household, not their full salary (someone earning ₪20,000 who puts ₪15,000 into the household enters ₪15,000).
+
+## Onboarding
+
+A new house is usable within about two minutes. Every setup step can be skipped and finished later.
+
+**Signing in.** With a Google account: one tap, and the same account is used for Google Calendar sync in phase 2.
+
+**First screen after signing in:** "Create a house" or "Join a house" (with an invite link).
+
+**Creating a house: guided steps**
+
+1. **The house.** Name, emoji or icon, cover photo, accent colour.
+2. **You.** Display name, profile photo, member colour.
+3. **Members.**
+    - Invite adults with a link, shared over WhatsApp.
+    - Add kids as profiles: name, photo, colour, optional birth date.
+4. **Money basics.**
+    - Each adult's monthly contribution to the household.
+    - A checklist of common recurring bills (mortgage or rent, city tax, electricity, water, internet, insurance) to fill in amounts.
+    - Categories start from the default list ([finance.md](finance.md#categories)) and can be edited later.
+5. **Shopping.** Build the Supermarket regular items, starting from a suggested list of common items you tick.
+6. **Install and notifications.** Add the app to the home screen and allow notifications, with short instructions for iPhone and Android. Without this step, nobody gets notified.
+
+Skipped steps stay as a **setup checklist** card on the Today screen until done.
+
+**Joining a house.** Open the invite link, sign in, land in the house. Then set your photo and colour, and do the install and notifications step.
+
+**Invite links** expire after 7 days. An admin can cancel a link at any time. In phase 1, someone who already belongs to a house can't join another.
+
+## Managing members
+
+Admins only:
+
+- Invite adults and add kid profiles.
+- Change a member's role (admin or adult).
+- Remove a member. Their open tasks go back to the open pool. Their past expenses and history stay, shown as "former member."
+- A house always has at least one admin. An admin can hand over the role before leaving.
+
+## Settings
+
+**House settings (admins and adults):** name, emoji, cover photo, accent colour, categories, stores, shopping lists and their regular items, budgets, notification defaults.
+
+**Personal settings (everyone):** name, photo, colour, language (Hebrew or English), dark mode, which notifications to receive, quiet hours.
+
+**Deleting a house:** admins only, with a strong confirmation. It's a soft delete, so the house can be restored. Once export exists (phase 2), the app offers an export first.
