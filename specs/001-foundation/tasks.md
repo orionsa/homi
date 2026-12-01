@@ -102,10 +102,10 @@ description: "Tasks for spec 001 — Foundation"
 
 ## Phase 2: Foundational (blocks every user story)
 
-- [ ] T007 Set up local Supabase and the database layer (Kysely, user-scoped transactions) in supabase/config.toml and src/lib/db/
+- [x] T007 Set up local Supabase and the database layer (Kysely, user-scoped transactions) in supabase/config.toml and src/lib/db/
   - **Blocked by**: T002
   - **Covers**: groundwork for AC-5.x and AC-2.6 (research R2)
-  - **Files**: supabase/config.toml, src/lib/db/client.ts (postgres pool, `prepare: false`, max 3), src/lib/db/transaction.ts (`withUserTransaction(user, fn)`, `withSystemTransaction(fn)`), src/lib/db/types.ts (generated), scripts/db-types.ts, package.json (`db:start`, `db:stop`, `db:types`), tests/integration/setup.ts, tests/integration/transaction.test.ts, vitest.integration.config.ts
+  - **Files**: supabase/config.toml, supabase/.gitignore (both from `supabase init`), src/lib/db/client.ts (postgres pool, `prepare: false`, max 3), src/lib/db/transaction.ts (`withUserTransaction(user, fn)`, `withSystemTransaction(fn)`), src/lib/db/types.ts (generated), scripts/db-types.ts, scripts/local-supabase.ts (reads the local database address from `supabase status`, + test), package.json (`db:start`, `db:stop`, `db:types`, `test:integration`; Supabase CLI as a dev dependency, decision #30), tests/integration/setup.ts, tests/integration/transaction.test.ts, vitest.integration.config.ts, eslint.config.mjs (skips the generated types file), tsconfig.json (`allowImportingTsExtensions`, so scripts Node runs directly can import each other)
   - **Acceptance criteria**:
     - Given `npm run db:start`, then local Supabase runs in Docker.
     - Given `withUserTransaction`, when a function throws after two writes, then neither write persists (atomicity).

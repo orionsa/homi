@@ -4,7 +4,7 @@ How to prove this feature works, locally and on a preview link. Each scenario li
 
 ## Prerequisites
 
-- Node 24, Docker Desktop running, Supabase CLI (`brew install supabase/tap/supabase`), gitleaks and age (`brew install gitleaks age`).
+- Node 24, Docker Desktop running, gitleaks and age (`brew install gitleaks age`). The Supabase CLI is installed by `npm install` (decision #30).
 - A clone of the repository. No accounts are needed for local work.
 
 ## Local setup (AC-2.6, AC-7.2)

@@ -33,7 +33,7 @@ Next.js (React, TypeScript) on Vercel · Supabase (Postgres, Google sign-in, sto
 
 ## Local development
 
-Requirements: Node 24. Docker Desktop and the Supabase CLI join in T007. Optional: gitleaks (`brew install gitleaks`) to run the secret scan before you push; without it `npm run check` skips that one step, and the `secrets` check on every pull request runs it anyway.
+Requirements: Node 24 and Docker Desktop (for the local database). The Supabase CLI comes with `npm install`; there's nothing else to install. Optional: gitleaks (`brew install gitleaks`) to run the secret scan before you push; without it `npm run check` skips that one step, and the `secrets` check on every pull request runs it anyway.
 
 ```bash
 npm install
@@ -48,6 +48,24 @@ Fill in `.env.local` (from T016, `npm run setup:local` does this for you), then:
 ```bash
 npm run dev
 ```
+
+### Local database
+
+Local Supabase (database, sign-in, storage) runs in Docker. With Docker Desktop open:
+
+```bash
+npm run db:start
+```
+
+The first start downloads Supabase's images and takes a few minutes. `npm run db:stop` stops it (your local data is kept). After adding or changing a migration, `npm run db:types` regenerates the database types in `src/lib/db/types.ts`.
+
+Integration tests run against this local database (never a hosted one):
+
+```bash
+npm run test:integration
+```
+
+They aren't part of `npm run check`, because they need Docker; CI runs them in their own check from T008.
 
 Configuration comes only from the private `.env.local` file, which is never committed. If a setting is missing, the app stops and lists what's missing.
 
