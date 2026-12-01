@@ -212,14 +212,14 @@ description: "Tasks for spec 001 — Foundation"
   - **Tests**: unit "FR-035 seed refuses in production"; integration "AC-2.6 local setup seeds the documented users", "AC-2.6 every seeded login signs in with the test password". The integration test uses the password in `.env.local` when there is one, so running tests doesn't change your local password.
   - **How to test manually**: on a fresh clone, follow the README: the app runs; `npm run db:reset` works; the README shows no password.
 
-- [ ] T017 [US5] Create the identity module and the isolation, soft-delete and audit integration tests in src/modules/identity/ and tests/integration/
+- [x] T017 [US5] Create the identity module and the isolation, soft-delete and audit integration tests in src/modules/identity/ and tests/integration/
   - **Blocked by**: T016
   - **Covers**: AC-5.1, AC-5.2, AC-5.3
   - **Files**: src/modules/identity/index.ts, queries/getCurrentMember.ts, commands/updateMyPreferences.ts, schemas.ts (Zod for `identity.members.language` and `identity.members.theme` as defined in [data-model.md](data-model.md)), src/lib/db/soft-delete.ts (shared `softDelete`/`restore`/`notDeleted` helpers), tests/integration/isolation.test.ts, tests/integration/soft-delete.test.ts, tests/integration/audit.test.ts
   - **Acceptance criteria**:
-    - A house A member gets nothing from house B through Kysely user transactions and through the Supabase REST API with their own token, for read, update, soft delete and restore (AC-5.1).
+    - A house A member gets nothing from house B through Kysely user transactions and through the Supabase REST API with their own token, for read, update, soft delete and restore (AC-5.1). (Household schemas aren't exposed through the REST API, decision #34, so the REST part proves that surface is closed; the Kysely part proves the database's own rules, as the same role REST would use.)
     - Soft delete hides from default queries and restore brings the row back intact (AC-5.2); each action writes an audit entry (AC-5.3).
-  - **Tests**: "AC-5.1 house A cannot read or change house B (Kysely and REST)", "AC-5.2 soft delete and restore", "AC-5.3 audit trail for each action".
+  - **Tests**: "AC-5.1 house A cannot read or change house B (Kysely and REST)", "AC-5.2 soft delete and restore", "AC-5.3 audit trail for each action"; identity module tests (`tests/integration/identity.test.ts`) and `schemas.test.ts`. Shared fixtures in `tests/integration/fixtures.ts` make each file's own houses and logins and remove them afterwards.
   - **How to test manually**: `npm run test:integration`: passes; read the test names to see what's proven.
 
 **Checkpoint**: data rules enforced and proven; seeded houses exist.
