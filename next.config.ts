@@ -1,5 +1,6 @@
 import { loadEnvConfig } from "@next/env";
 import type { NextConfig } from "next";
+import createNextIntlPlugin from "next-intl/plugin";
 import { EnvError, parseEnv } from "./src/lib/env";
 
 // Refuse to start (dev, build or start) when settings are missing or invalid.
@@ -21,4 +22,7 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
 };
 
-export default nextConfig;
+// Languages (research R4): connects src/i18n/request.ts to the app.
+const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
+
+export default withNextIntl(nextConfig);
