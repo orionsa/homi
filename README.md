@@ -65,7 +65,21 @@ Integration tests run against this local database (never a hosted one):
 npm run test:integration
 ```
 
-They aren't part of `npm run check`, because they need Docker; CI runs them in their own check from T008.
+`npm run test:db` runs the database's own tests (pgTAP, in `supabase/tests/`) against the same local database.
+
+End-to-end tests build the app and run it on port 3100, then test it at phone size (an iPhone-size and an Android-size screen), each in Hebrew and English. They need local Supabase running and the app's settings in `.env.local`. The first time, download the browser engines:
+
+```bash
+npx playwright install chromium webkit
+```
+
+```bash
+npm run test:e2e
+```
+
+To run only the Android-size tests, add `-- --project=phone-android-he --project=phone-android-en`. (On macOS 26.0, Playwright's WebKit, used for the iPhone-size tests, crashes when it opens a page; CI runs them on Linux.)
+
+None of these are part of `npm run check`, because they need Docker. Every pull request runs them in the `db-and-integration` and `e2e` checks.
 
 Configuration comes only from the private `.env.local` file, which is never committed. If a setting is missing, the app stops and lists what's missing.
 

@@ -10,6 +10,7 @@ Homi is one Next.js app on Vercel, backed by Supabase, organised as a modular mo
 - 2026-12-01: Boundary rule enforced by the dependency-cruiser `boundaries` check (T005).
 - 2026-12-01: Dependencies at least 14 days old (supply-chain protection); gitleaks optional locally, required in CI (T004).
 - 2026-12-01: Database layer in `src/lib/db/` (`withUserTransaction`, `withSystemTransaction`); Supabase CLI installed as an npm dev dependency (T007, decision #30).
+- 2026-12-01: `db-and-integration` and `e2e` CI checks run against local Supabase inside the GitHub Actions runner; end-to-end tests at phone size in Hebrew and English (T008).
 
 ## At a glance
 

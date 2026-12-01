@@ -17,6 +17,8 @@
     "test:unit": "vitest run",
     "test:security": "vitest run --config vitest.security.config.ts",
     "test:integration": "vitest run --config vitest.integration.config.ts",
+    "test:db": "supabase test db",
+    "test:e2e": "playwright test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "npm run check:secrets && npm run check:audit && npm run check:privileged-key && npm run format:check && npm run lint && npm run check:boundaries && npm run typecheck && npm run test:unit && npm run test:security && npm run build",
@@ -39,6 +41,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.1",
     "@types/node": "24.19.4",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",

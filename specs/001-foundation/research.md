@@ -131,4 +131,5 @@ Decisions behind [plan.md](plan.md). Versions checked on 2026-12-01 (npm registr
   - **Vitest 5:** unit tests next to the code (`*.test.ts`); integration tests in `tests/integration/` against local Supabase, using the same transaction helper as the app.
   - **pgTAP** (`supabase test db`): database conventions and RLS isolation.
   - **Playwright 1.65:** end-to-end tests in `tests/e2e/` with two device profiles (iPhone-size, Android-size) × two languages.
+  - **Pinned in T008 (2026-12-01):** Playwright 1.65.1 with the "iPhone 15" (WebKit) and "Pixel 7" (Chromium) device profiles, locales `he-IL` and `en-US`. The `db-and-integration` check starts only Postgres (`supabase db start`); the `e2e` check starts Postgres, sign-in, the API gateway and REST.
   - **Every acceptance criterion id** (AC-x.y) appears in the name of at least one test, so coverage can be checked with a script (`npm run check:ac`). This makes SC-008 measurable.
