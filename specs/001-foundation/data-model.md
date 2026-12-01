@@ -69,6 +69,7 @@ Written only by the service role (jobs). Not a household table.
 | `platform.block_hard_delete()` | trigger, before delete | Raises an error; nothing is ever physically deleted |
 | `platform.write_audit_log()` | trigger, after insert/update | Writes the audit entry; classifies `deleted_at` null→value as `soft_delete` and value→null as `restore` |
 | `platform.enable_household_table(t regclass)` | function (migrations only) | Enables RLS; creates select / insert / update policies using `is_member_of(house_id)`; revokes `delete`; attaches the three triggers |
+| `platform.house_is_deleted(house uuid)` | function, `security definer`, stable | True if the house is soft-deleted; used to refuse restoring a row while its house is deleted (added in T013) |
 
 ## identity (minimal in this spec; spec 002 extends it)
 
