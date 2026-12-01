@@ -170,10 +170,10 @@ description: "Tasks for spec 001 — Foundation"
 
 **Independent test**: `npm run test:db && npm run test:integration` with two seeded houses proves isolation, soft delete, restore and audit.
 
-- [ ] T013 [US5] Create the platform schema (audit log, release switches, job runs, triggers, enable_household_table) in supabase/migrations/0001_platform.sql
+- [x] T013 [US5] Create the platform schema (audit log, release switches, job runs, triggers, enable_household_table) in supabase/migrations/0001_platform.sql
   - **Blocked by**: T007
   - **Covers**: AC-5.2, AC-5.3
-  - **Files**: supabase/migrations/0001_platform.sql, supabase/tests/platform_triggers.test.sql (uses a throwaway fixture table created inside the test transaction)
+  - **Files**: supabase/migrations/0001_platform.sql (also `platform.house_is_deleted(house)` and `platform.row_house_id(...)` helpers; truncate blocked like delete), supabase/tests/platform_triggers.test.sql (uses a throwaway fixture table created inside the test transaction, and swaps the member lookups for test versions inside that transaction because the identity tables come in T014)
   - **Acceptance criteria**:
     - Tables per [data-model.md](data-model.md): `platform.audit_log` (all fields, including `platform.audit_log.action`; append-only), `platform.release_switches` (including `platform.release_switches.enabled_in_production`; no app-role writes), `platform.job_runs` (including `platform.job_runs.last_status`; service role only).
     - `enable_household_table(t)` enables RLS, adds select/insert/update policies via `is_member_of(house_id)`, adds no delete policy, revokes delete, attaches the three triggers.
