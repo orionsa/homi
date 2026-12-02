@@ -16,8 +16,8 @@ export const metadata: Metadata = {
 // Root layout. Language, direction, theme and accent palette are set on
 // <html> on the server, so the first paint is already right (AC-1.3); no
 // flash. Signed in: the member's language and theme and their house's
-// palette. Before sign-in: the browser's language, the device's light or
-// dark mode, and the default palette.
+// palette. Before sign-in: Hebrew, the device's light or dark mode, and the
+// default palette.
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const locale = await getLocale();
   const dir = directionOf(locale);

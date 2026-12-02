@@ -1,8 +1,10 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
+import { openAsMember } from "./helpers";
 
 // Spec 001, T029: an unexpected server error (AC-7.7). /dev/error fails on
 // purpose; it exists only outside production. That the server log records the
-// error without personal data is checked in src/lib/log.test.ts.
+// error without personal data is checked in src/lib/log.test.ts. Signed in,
+// so the page is in the member's language (the project's: he or en).
 
 function texts(locale: string | undefined) {
   return locale === "en-US"
@@ -10,9 +12,9 @@ function texts(locale: string | undefined) {
     : { dir: "rtl", title: "משהו השתבש", retry: "לנסות שוב" };
 }
 
-test("AC-7.7 friendly error page", async ({ page }, testInfo) => {
+test("AC-7.7 friendly error page", async ({ page, member }, testInfo) => {
   const want = texts(testInfo.project.use.locale);
-  const response = await page.goto("/dev/error");
+  const response = await openAsMember(page, member, "/dev/error");
   expect(response?.status()).toBe(500);
   await expect(page.getByRole("heading", { name: want.title })).toBeVisible();
   await expect(page.getByRole("button", { name: want.retry })).toBeVisible();

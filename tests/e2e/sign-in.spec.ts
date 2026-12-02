@@ -1,23 +1,24 @@
 import { expect, test } from "./fixtures";
 import { isHebrew, signInWithForm, testPassword } from "./helpers";
 
+// The sign-in screen is always in Hebrew (docs/product/ui-ux.md); signed in,
+// pages use the member's language.
+
 // Spec 001, T019: the sign-in screen outside production, with the seeded test
 // logins (npm run seed). Production is checked in production/sign-in.spec.ts.
 
-test("AC-1.7 test sign-in works outside production", async ({ page }, testInfo) => {
-  const hebrew = isHebrew(testInfo.project.use.locale);
+test("AC-1.7 test sign-in works outside production", async ({ page }) => {
   await page.goto("/sign-in");
-  await expect(page.getByLabel(hebrew ? "אימייל" : "Email")).toBeVisible();
-  await signInWithForm(page, "adult.a@example.com", hebrew);
+  await expect(page.getByLabel("אימייל")).toBeVisible();
+  await signInWithForm(page, "adult.a@example.com");
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByRole("heading", { name: "Homi" })).toBeVisible();
 });
 
-test("AC-1.1 protected page redirects to sign-in and back", async ({ page }, testInfo) => {
-  const hebrew = isHebrew(testInfo.project.use.locale);
+test("AC-1.1 protected page redirects to sign-in and back", async ({ page }) => {
   await page.goto("/dev/session-expiry?draft=1");
   await expect(page).toHaveURL(/\/sign-in\?next=%2Fdev%2Fsession-expiry%3Fdraft%3D1$/);
-  await signInWithForm(page, "adult.a@example.com", hebrew);
+  await signInWithForm(page, "adult.a@example.com");
   await expect(page).toHaveURL(/\/dev\/session-expiry\?draft=1$/);
 
   // Signed in: the sign-in page sends you on, and pages aren't kept for Back.
@@ -27,14 +28,13 @@ test("AC-1.1 protected page redirects to sign-in and back", async ({ page }, tes
   expect(response?.headers()["cache-control"]).toContain("no-store");
 });
 
-test("FR-006 error doesn't reveal account existence", async ({ page }, testInfo) => {
-  const hebrew = isHebrew(testInfo.project.use.locale);
-  const message = hebrew ? "האימייל או הסיסמה שגויים." : "The email or password is incorrect.";
+test("FR-006 error doesn't reveal account existence", async ({ page }) => {
+  const message = "האימייל או הסיסמה שגויים.";
   const attempt = async (email: string) => {
     await page.goto("/sign-in");
-    await page.getByLabel(hebrew ? "אימייל" : "Email").fill(email);
-    await page.getByLabel(hebrew ? "סיסמה" : "Password").fill(`${testPassword()}-wrong`);
-    await page.getByRole("button", { name: hebrew ? "כניסה" : "Sign in", exact: true }).click();
+    await page.getByLabel("אימייל").fill(email);
+    await page.getByLabel("סיסמה").fill(`${testPassword()}-wrong`);
+    await page.getByRole("button", { name: "כניסה", exact: true }).click();
     // Not Next.js's own (empty) route announcer, which is also an alert.
     const alert = page.getByRole("alert").filter({ hasText: /\S/ });
     await expect(alert).toBeVisible();
@@ -54,7 +54,7 @@ test("expired session returns to the same page after sign-in and warns about uns
 }, testInfo) => {
   const hebrew = isHebrew(testInfo.project.use.locale);
   await page.goto("/sign-in?next=%2Fdev%2Fsession-expiry");
-  await signInWithForm(page, member.email, hebrew, member.password);
+  await signInWithForm(page, member.email, member.password);
   await expect(page).toHaveURL(/\/dev\/session-expiry$/);
 
   // The session ends (as if it expired), with text typed but not saved.
@@ -68,7 +68,7 @@ test("expired session returns to the same page after sign-in and warns about uns
   await warning.accept();
 
   await expect(page).toHaveURL(/\/sign-in\?next=%2Fdev%2Fsession-expiry$/);
-  await signInWithForm(page, member.email, hebrew, member.password);
+  await signInWithForm(page, member.email, member.password);
   await expect(page).toHaveURL(/\/dev\/session-expiry$/);
 });
 
@@ -79,7 +79,7 @@ test("staying on the page keeps the typed input when the warning is refused", as
 }, testInfo) => {
   const hebrew = isHebrew(testInfo.project.use.locale);
   await page.goto("/sign-in?next=%2Fdev%2Fsession-expiry");
-  await signInWithForm(page, member.email, hebrew, member.password);
+  await signInWithForm(page, member.email, member.password);
   await context.clearCookies();
   const field = page.getByLabel(hebrew ? "טקסט לשמירה" : "Text to save");
   await field.fill("keep me");

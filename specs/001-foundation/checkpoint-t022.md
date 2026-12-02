@@ -5,6 +5,7 @@ Manual testing of T011–T022 was deferred to one session after T022 (decision #
 ## Change log
 
 - 2026-12-01: First version, written with T022.
+- 2026-12-02: Signed out, the app is always in Hebrew now (product owner); section 2 updated.
 
 ## 1. Set up (about 15 minutes the first time)
 
@@ -34,8 +35,7 @@ Open `http://localhost:3000` in a browser window narrowed to phone width (or you
 
 ## 2. Signed out: language and direction (T009, T018)
 
-- [ ] Browser in English: `/` sends you to the sign-in screen, in English, left-to-right.
-- [ ] Browser in Hebrew: the sign-in screen is in Hebrew, right-to-left.
+- [ ] Browser in English, then in Hebrew: `/` sends you to the sign-in screen, in Hebrew, right-to-left, both times.
 - [ ] Open `/profile`: you land on `/sign-in?next=%2Fprofile`.
 
 ## 3. Sign in (T019)

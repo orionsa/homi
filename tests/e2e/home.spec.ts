@@ -7,7 +7,7 @@ import { isHebrew, signInWithForm } from "./helpers";
 test("AC-1.2 home shows house and member", async ({ page, member }, testInfo) => {
   const hebrew = isHebrew(testInfo.project.use.locale);
   await page.goto("/");
-  await signInWithForm(page, member.email, hebrew, member.password);
+  await signInWithForm(page, member.email, member.password);
   await expect(page).toHaveURL(/\/$/);
 
   await expect(page.getByRole("heading", { name: "Homi" })).toBeVisible();

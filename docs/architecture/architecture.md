@@ -29,6 +29,7 @@ Homi is one Next.js app on Vercel, backed by Supabase, organised as a modular mo
 - 2026-12-02: Security headers (T027, decision #36): the request proxy sets a Content Security Policy with a fresh nonce on every request; `next.config.ts` sets HSTS, `nosniff`, `Referrer-Policy`, `Permissions-Policy` and `X-Frame-Options` on every response. Both come from `src/lib/security-headers.ts`.
 - 2026-12-02: Release switches in use (T028): `isReleased` / `requireReleased` in `src/lib/release.ts`, read once per request as the signed-in person; the `foundation` switch added, off. How to flip one: `docs/runbooks/release-switches.md`.
 - 2026-12-02: Server log (T029, decision #37): `log` in `src/lib/log.ts` writes one JSON line per entry with emails, tokens, passwords and cookies removed; `src/instrumentation.ts` logs every unexpected server error and redacts everything else the server prints, Next.js's own error reports included.
+- 2026-12-02: Before sign-in the app is always in Hebrew (product owner); the `Accept-Language` reading is gone. End-to-end tests that check English sign in a member whose language is English (`openAsMember` in `tests/e2e/helpers.ts`).
 - 2026-12-03: Production guards (T030): `isProduction` in `src/lib/env.ts` is the one check for "is this production"; in production the request proxy answers the translated page-not-found for every `/dev/` address before anything else runs, and each developer page still checks for itself. Production still refuses to start with `TEST_USER_PASSWORD` set, and the seed refuses to run there.
 
 ## At a glance
@@ -143,7 +144,7 @@ Phones viewing the current list subscribe to changes in `shopping.cycle_items` f
 
 ## Internationalisation
 
-- Hebrew (default, RTL) and English (LTR). The `<html>` `dir` and `lang` are set on the server: before sign-in from the browser's `Accept-Language` (Hebrew if it prefers neither), after sign-in from the member's saved language (`src/i18n/request.ts`). Language choice is in `src/i18n/`.
+- Hebrew (default, RTL) and English (LTR). The `<html>` `dir` and `lang` are set on the server: before sign-in (or without a house) always Hebrew, after sign-in from the member's saved language (`src/i18n/request.ts`). Only the last-resort error screen (`src/app/global-error.tsx`), which can't know who is signed in, still uses the browser's language. Language choice is in `src/i18n/`.
 - All strings live in message files per language; no hard-coded text in components.
 - Layout uses logical CSS (start/end). Directional icons flip in RTL.
 - Money and dates look the same in both languages (decision #31), through `src/lib/format.ts`: `formatMoney(125000)` gives `₪1,250.00` from agorot, using integer arithmetic; `formatDate(utc, houseTimeZone)` gives `02/03/2026`. Hebrew's own `Intl` style (`1,250.00 ₪`, `2.3.2026`, with hidden direction marks) is deliberately not used.

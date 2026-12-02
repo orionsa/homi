@@ -1,14 +1,16 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
+import { openAsMember } from "./helpers";
 
-// Spec 001, T011: the first components on the temporary home page, in each
-// project's language (he → right-to-left, en → left-to-right).
+// Spec 001, T011: the first components in the /dev/ui gallery. Tests that
+// depend on the language sign in a member in the project's language
+// (he → right-to-left, en → left-to-right); signed out, the gallery is Hebrew.
 
 // Tailwind mirrors with the CSS `scale` property: "-1 1" is flipped left-to-right.
 const MIRRORED = "-1 1";
 
-test("AC-3.2 directional icons point the reading way", async ({ page }, testInfo) => {
+test("AC-3.2 directional icons point the reading way", async ({ page, member }, testInfo) => {
   const hebrew = testInfo.project.use.locale === "he-IL";
-  await page.goto("/dev/ui");
+  await openAsMember(page, member, "/dev/ui");
   const backArrow = page.getByRole("button", { name: hebrew ? "חזרה" : "Back" }).locator("svg");
   const nextArrow = page.getByRole("button", { name: hebrew ? "הבא" : "Next" }).locator("svg");
   for (const arrow of [backArrow, nextArrow]) {
@@ -60,9 +62,10 @@ test("AC-3.7 avatars show initials on the member colour, in Hebrew and English",
 
 test("AC-3.6 the input is named by its label and described by its hint", async ({
   page,
+  member,
 }, testInfo) => {
   const hebrew = testInfo.project.use.locale === "he-IL";
-  await page.goto("/dev/ui");
+  await openAsMember(page, member, "/dev/ui");
   const amount = page.getByLabel(hebrew ? "סכום" : "Amount");
   await expect(amount).toBeVisible();
   await expect(amount).toHaveAccessibleDescription(hebrew ? "בשקלים" : "In shekels");
