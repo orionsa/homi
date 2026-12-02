@@ -29,6 +29,9 @@ max_rows = 1000
 # `postgres` are reachable through the Data API roles (`anon`, `authenticated`, `service_role`)
 # without explicit GRANTs, matching the cloud default. Set to `false` to require explicit GRANTs
 # instead. Left unset, a fresh project falls back to `true`.
+# Homi note: hosted projects created from the dashboard in December 2026 default this to off
+# ("Grant API access to new tables automatically"). Homi keeps no tables in `public` (decision #34),
+# so the difference has no effect.
 # auto_expose_new_tables = true
 
 [api.tls]
