@@ -28,6 +28,7 @@ Homi is one Next.js app on Vercel, backed by Supabase, organised as a modular mo
 - 2026-12-02: The same-site check on form posts (sign-out) compares the `Origin` header with the request's host header (`src/lib/same-site.ts`), as Next.js does for server actions. It compared with `request.nextUrl`, which the development server always reports as `localhost`, so sign-out was refused when the app was opened at 127.0.0.1 or from a phone on the network.
 - 2026-12-02: Security headers (T027, decision #36): the request proxy sets a Content Security Policy with a fresh nonce on every request; `next.config.ts` sets HSTS, `nosniff`, `Referrer-Policy`, `Permissions-Policy` and `X-Frame-Options` on every response. Both come from `src/lib/security-headers.ts`.
 - 2026-12-02: Release switches in use (T028): `isReleased` / `requireReleased` in `src/lib/release.ts`, read once per request as the signed-in person; the `foundation` switch added, off. How to flip one: `docs/runbooks/release-switches.md`.
+- 2026-12-02: Server log (T029, decision #37): `log` in `src/lib/log.ts` writes one JSON line per entry with emails, tokens, passwords and cookies removed; `src/instrumentation.ts` logs every unexpected server error and redacts everything else the server prints, Next.js's own error reports included.
 
 ## At a glance
 
@@ -212,7 +213,7 @@ Every change keeps the app production-ready:
 
 - **Access:** sign-in required everywhere except the sign-in screen; house isolation enforced in server code and by RLS; least-privilege keys.
 - **Input:** every server input validated with Zod; uploads checked for type and size.
-- **Output:** errors shown to users are generic and translated; details go to server logs without personal data.
+- **Output:** errors shown to users are generic and translated; details go to server logs without personal data. Server code logs through `log` (`src/lib/log.ts`), never by printing values itself; `src/instrumentation.ts` logs unexpected errors and redacts everything the server prints.
 - **HTTP:** HTTPS only, HSTS, a Content Security Policy, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, frame-ancestors none. All defined in `src/lib/security-headers.ts`: the policy, with a per-request nonce, is set by the request proxy, and the fixed headers by `next.config.ts`. Scripts and styles run only with the nonce; the browser connects only to the app and Supabase. A new outside service (images, fonts, an API) needs its address added to the policy there.
 - **Sign-in:** rate limited (Supabase Auth limits); sessions in secure, HTTP-only cookies.
 - **Developer pages** (`/dev/*`) and test sign-in exist only outside production; job endpoints require the job secret.

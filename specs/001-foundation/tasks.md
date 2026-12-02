@@ -338,10 +338,10 @@ description: "Tasks for spec 001 — Foundation"
   - **Tests**: unit "AC-7.6 unreleased feature is hidden in production" (mocked env and table); integration reading a real row.
   - **How to test manually**: read the runbook; it shows exactly where in the Supabase dashboard to flip a switch.
 
-- [ ] T029 [P] [US7] Add the redacting logger and server error handling in src/lib/log.ts
+- [x] T029 [P] [US7] Add the redacting logger and server error handling in src/lib/log.ts
   - **Blocked by**: T009
   - **Covers**: AC-7.7
-  - **Files**: src/lib/log.ts, src/lib/log.test.ts, src/app/error.tsx (logs through `log`), tests/e2e/errors.spec.ts
+  - **Files**: src/lib/log.ts, src/lib/log.test.ts, src/instrumentation.ts, src/app/dev/error/page.tsx (a made-up email in its error), tests/e2e/errors.spec.ts (the friendly-page test moved here from i18n.spec.ts). Server errors are logged from `onRequestError` in src/instrumentation.ts, not from src/app/error.tsx: that page runs in the browser, so it can't write to the server log. Next.js also prints failed pages itself, so the whole server console is redacted (`redactConsole`, decision #37).
   - **Acceptance criteria**: emails, tokens, JWTs, passwords and cookies are redacted from log output; unexpected errors show the translated friendly page.
   - **Tests**: unit "AC-7.7 log redacts personal data and secrets"; e2e (forced error route available only outside production) "AC-7.7 friendly error page".
   - **How to test manually**: on the preview, open the forced-error test page: a friendly message, no stack trace.

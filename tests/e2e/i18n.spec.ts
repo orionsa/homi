@@ -8,16 +8,12 @@ function expected(locale: string | undefined) {
     ? {
         lang: "en",
         dir: "ltr",
-        errorTitle: "Something went wrong",
-        retry: "Try again",
         notFoundTitle: "Page not found",
         home: "Back to home",
       }
     : {
         lang: "he",
         dir: "rtl",
-        errorTitle: "משהו השתבש",
-        retry: "לנסות שוב",
         notFoundTitle: "הדף לא נמצא",
         home: "חזרה לדף הבית",
       };
@@ -39,17 +35,6 @@ test("AC-1.3 a browser in any other language gets Hebrew, right-to-left", async 
   await expect(page.locator("html")).toHaveAttribute("lang", "he");
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   await context.close();
-});
-
-test("AC-7.7 error page is friendly and translated", async ({ page }, testInfo) => {
-  const want = expected(testInfo.project.use.locale);
-  await page.goto("/dev/error");
-  await expect(page.getByRole("heading", { name: want.errorTitle })).toBeVisible();
-  await expect(page.getByRole("button", { name: want.retry })).toBeVisible();
-  await expect(page.locator("html")).toHaveAttribute("dir", want.dir);
-  // No technical detail reaches the person.
-  const text = await page.locator("body").innerText();
-  expect(text).not.toMatch(/Deliberate failure|technical detail|digest|Error:|at \w+ \(/i);
 });
 
 test("AC-7.7 page-not-found is friendly and translated", async ({ page }, testInfo) => {

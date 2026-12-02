@@ -9,5 +9,8 @@ export default async function DeliberateErrorPage(): Promise<never> {
   // Render on each request, never at build time.
   await connection();
   if (process.env.HOMI_ENV === "production") notFound();
-  throw new Error("Deliberate failure from /dev/error (technical detail that must stay hidden)");
+  // The made-up email shows the server log removing personal data (AC-7.7).
+  throw new Error(
+    "Deliberate failure from /dev/error for someone@example.com (technical detail that must stay hidden)",
+  );
 }
