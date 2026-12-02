@@ -2,6 +2,7 @@ import { loadEnvConfig } from "@next/env";
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 import { EnvError, parseEnv } from "./src/lib/env";
+import { STATIC_SECURITY_HEADERS } from "./src/lib/security-headers";
 
 // Refuse to start (dev, build or start) when settings are missing or invalid.
 // Next.js normally loads .env files itself; loading them here first makes sure
@@ -23,6 +24,11 @@ const nextConfig: NextConfig = {
   distDir: process.env.HOMI_DIST_DIR || ".next",
   reactStrictMode: true,
   poweredByHeader: false,
+  // Security headers that never change, on every response (AC-7.4). The
+  // Content Security Policy changes per request, so src/proxy.ts sets it.
+  async headers() {
+    return [{ source: "/:path*", headers: STATIC_SECURITY_HEADERS }];
+  },
 };
 
 // Languages (research R4): connects src/i18n/request.ts to the app.

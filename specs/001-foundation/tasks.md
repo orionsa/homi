@@ -322,10 +322,10 @@ description: "Tasks for spec 001 — Foundation"
 
 **Independent test**: quickstart Scenarios 4 and 5.
 
-- [ ] T027 [US7] Add security headers and a nonce-based Content Security Policy in src/proxy.ts and next.config.ts
+- [x] T027 [US7] Add security headers and a nonce-based Content Security Policy in src/proxy.ts and next.config.ts
   - **Blocked by**: T022
   - **Covers**: AC-7.4
-  - **Files**: src/proxy.ts (CSP nonce), next.config.ts (headers), src/app/layout.tsx (nonce on scripts), tests/e2e/headers.spec.ts
+  - **Files**: src/lib/security-headers.ts (the policy and fixed headers, with unit tests), src/proxy.ts (CSP nonce), next.config.ts (headers), tests/e2e/headers.spec.ts. src/app/layout.tsx needed no change: Next.js adds the nonce to its own scripts and styles, and the app has no other inline scripts. Under `next dev` only, styles may be unsigned (hot reloading adds them), as decided in decision #36.
   - **Acceptance criteria**: every page response has CSP (nonce scripts, `connect-src` limited to self and the Supabase URL, `frame-ancestors 'none'`), HSTS, nosniff, Referrer-Policy, Permissions-Policy; the app works with the CSP (no console violations).
   - **Tests**: e2e "AC-7.4 security headers present" on a production build; e2e asserts no CSP violations during sign-in.
   - **How to test manually**: on the preview, open browser dev tools → Network → any page: the headers are listed; the Console shows no CSP errors.

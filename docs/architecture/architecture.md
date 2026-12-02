@@ -26,6 +26,7 @@ Homi is one Next.js app on Vercel, backed by Supabase, organised as a modular mo
 - 2026-12-01: Placeholder home screen; members-only pages live in the `src/app/(app)/` route group, whose layout checks membership once (T021).
 - 2026-12-01: Profile screen (T022). Signed in, `<html>` takes the member's language, direction and theme and the house's palette from `getMembership()` (once per request); before sign-in, the browser's language and the device's mode. End-to-end tests that need a signed-in screen create a throwaway member per test.
 - 2026-12-02: The same-site check on form posts (sign-out) compares the `Origin` header with the request's host header (`src/lib/same-site.ts`), as Next.js does for server actions. It compared with `request.nextUrl`, which the development server always reports as `localhost`, so sign-out was refused when the app was opened at 127.0.0.1 or from a phone on the network.
+- 2026-12-02: Security headers (T027, decision #36): the request proxy sets a Content Security Policy with a fresh nonce on every request; `next.config.ts` sets HSTS, `nosniff`, `Referrer-Policy`, `Permissions-Policy` and `X-Frame-Options` on every response. Both come from `src/lib/security-headers.ts`.
 
 ## At a glance
 
@@ -211,7 +212,7 @@ Every change keeps the app production-ready:
 - **Access:** sign-in required everywhere except the sign-in screen; house isolation enforced in server code and by RLS; least-privilege keys.
 - **Input:** every server input validated with Zod; uploads checked for type and size.
 - **Output:** errors shown to users are generic and translated; details go to server logs without personal data.
-- **HTTP:** HTTPS only, HSTS, a Content Security Policy, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, frame-ancestors none.
+- **HTTP:** HTTPS only, HSTS, a Content Security Policy, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, frame-ancestors none. All defined in `src/lib/security-headers.ts`: the policy, with a per-request nonce, is set by the request proxy, and the fixed headers by `next.config.ts`. Scripts and styles run only with the nonce; the browser connects only to the app and Supabase. A new outside service (images, fonts, an API) needs its address added to the policy there.
 - **Sign-in:** rate limited (Supabase Auth limits); sessions in secure, HTTP-only cookies.
 - **Developer pages** (`/dev/*`) and test sign-in exist only outside production; job endpoints require the job secret.
 - **Dependencies:** Dependabot proposes updates; CI fails on known high-severity vulnerabilities. Only versions published at least 14 days ago are installed or proposed (`.npmrc` `min-release-age`, Dependabot `cooldown`).
