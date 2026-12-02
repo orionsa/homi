@@ -1,0 +1,70 @@
+/**
+ * Release switches against the real table (spec 001, T028; research R11).
+ *
+ * Reads `platform.release_switches` as a signed-in person would, through the
+ * same helper the app uses. Changes the `foundation` row inside its own
+ * transactions and puts it back afterwards.
+ */
+import { randomUUID } from "node:crypto";
+
+import { sql } from "kysely";
+import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
+
+import { createDb, type Database } from "@/lib/db/client";
+import { withUserTransaction } from "@/lib/db/transaction";
+import { readReleaseSwitch } from "@/lib/release";
+
+let db: Database;
+let original: boolean;
+const user = { id: randomUUID(), email: "member@example.com" };
+
+async function setFoundation(enabled: boolean): Promise<void> {
+  await sql`update platform.release_switches set enabled_in_production = ${enabled}
+    where feature = 'foundation'`.execute(db);
+}
+
+beforeAll(async () => {
+  db = createDb({ connectionString: inject("databaseUrl") });
+  const { rows } = await sql<{ enabled: boolean }>`
+    select enabled_in_production as enabled from platform.release_switches
+    where feature = 'foundation'`.execute(db);
+  original = rows[0]!.enabled;
+});
+
+afterAll(async () => {
+  await setFoundation(original);
+  await db.destroy();
+});
+
+describe("readReleaseSwitch", () => {
+  it("AC-7.6 the foundation switch exists and starts off", async () => {
+    const { rows } = await sql<{ enabled: boolean }>`
+      select enabled_in_production as enabled from platform.release_switches
+      where feature = 'foundation'`.execute(db);
+    expect(rows).toHaveLength(1);
+    // The migration's value: only the product owner turns it on, in production.
+    expect(original).toBe(false);
+  });
+
+  it("AC-7.6 reads a real row as a signed-in person, and sees a flip at once", async () => {
+    await setFoundation(false);
+    expect(await withUserTransaction(user, (tx) => readReleaseSwitch(tx, "foundation"), db)).toBe(
+      false,
+    );
+    await setFoundation(true);
+    expect(await withUserTransaction(user, (tx) => readReleaseSwitch(tx, "foundation"), db)).toBe(
+      true,
+    );
+  });
+
+  it("AC-7.6 signed-in people can't flip a switch", async () => {
+    const attempt = withUserTransaction(
+      user,
+      (tx) =>
+        sql`update platform.release_switches set enabled_in_production = true
+          where feature = 'foundation'`.execute(tx),
+      db,
+    );
+    await expect(attempt).rejects.toThrow(/permission denied/);
+  });
+});

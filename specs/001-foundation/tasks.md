@@ -309,7 +309,7 @@ description: "Tasks for spec 001 — Foundation"
 - [ ] T026 [US2] Add the job endpoint, heartbeat job and Supabase Cron schedule in src/app/api/jobs/[job]/route.ts
   - **Blocked by**: T024
   - **Covers**: FR-033 (and keeps free projects from pausing)
-  - **Files**: src/app/api/jobs/[job]/route.ts, src/lib/jobs/registry.ts, src/lib/jobs/heartbeat.ts, scripts/run-job.ts, supabase/migrations/0003_cron_heartbeat.sql (cron schedule reading URL and secret from Supabase Vault), tests/integration/jobs.test.ts, README.md (running jobs by hand)
+  - **Files**: src/app/api/jobs/[job]/route.ts, src/lib/jobs/registry.ts, src/lib/jobs/heartbeat.ts, scripts/run-job.ts, supabase/migrations/0004_cron_heartbeat.sql (cron schedule reading URL and secret from Supabase Vault), tests/integration/jobs.test.ts, README.md (running jobs by hand)
   - **Acceptance criteria**: wrong or missing secret → 401 (constant-time compare); unknown job → 404; `heartbeat` updates `platform.job_runs`, setting `platform.job_runs.last_status` as defined in [data-model.md](data-model.md) (`error` with the run still recorded when it fails); `npm run job -- heartbeat` works locally.
   - **Tests**: integration "job endpoint rejects bad secrets", "heartbeat records a run".
   - **How to test manually**: in the Supabase dashboard for `homi-test`, `platform.job_runs` shows `heartbeat` updated within the last 10 minutes.
@@ -330,10 +330,10 @@ description: "Tasks for spec 001 — Foundation"
   - **Tests**: e2e "AC-7.4 security headers present" on a production build; e2e asserts no CSP violations during sign-in.
   - **How to test manually**: on the preview, open browser dev tools → Network → any page: the headers are listed; the Console shows no CSP errors.
 
-- [ ] T028 [P] [US7] Add release switches in src/lib/release.ts
+- [x] T028 [P] [US7] Add release switches in src/lib/release.ts
   - **Blocked by**: T017
   - **Covers**: AC-7.6
-  - **Files**: src/lib/release.ts, src/lib/release.test.ts, supabase/migrations/0004_release_foundation.sql (row `foundation`, off), docs/runbooks/release-switches.md
+  - **Files**: src/lib/release.ts, src/lib/release.test.ts, supabase/migrations/0003_release_foundation.sql (row `foundation`, off), tests/integration/release.test.ts, docs/runbooks/release-switches.md. Numbered 0003, before T026's cron migration (now 0004), because T028 was built first, while T023–T026 wait for the cloud accounts; migrations must reach production in number order. The `foundation` switch gates no page: Home, Profile and the other Foundation screens show in production regardless (product owner, 2026-12-02).
   - **Acceptance criteria**: `isReleased(feature)` is true in local and test; in production it reads `platform.release_switches.enabled_in_production` (as defined in [data-model.md](data-model.md)); gated pages return not found when off; flipping the row takes effect on the next request.
   - **Tests**: unit "AC-7.6 unreleased feature is hidden in production" (mocked env and table); integration reading a real row.
   - **How to test manually**: read the runbook; it shows exactly where in the Supabase dashboard to flip a switch.
