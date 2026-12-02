@@ -4,6 +4,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { parseEnv } from "@/lib/env";
 import { REQUEST_PATH_HEADER } from "@/lib/request-path";
 import { safeNext, signInUrl } from "@/lib/safe-next";
+import { contentSecurityPolicy, createNonce } from "@/lib/security-headers";
 
 /**
  * The request proxy (Next.js 16's replacement for middleware; research R3).
@@ -16,6 +17,10 @@ import { safeNext, signInUrl } from "@/lib/safe-next";
  * 4. Marks signed-in pages "no-store", so the browser's Back button can't
  *    show them after signing out (AC-1.5, FR-004).
  * 5. Passes the address on to the page (REQUEST_PATH_HEADER).
+ * 6. Sets this request's Content Security Policy, with a fresh nonce, on the
+ *    request (Next.js reads the nonce from it and adds it to its own scripts
+ *    and styles) and on the response (AC-7.4). The other security headers are
+ *    in next.config.ts.
  */
 
 /** Reachable without signing in (contracts/routes.md). */
@@ -34,13 +39,22 @@ export function isPublicPath(pathname: string): boolean {
 export async function proxy(request: NextRequest) {
   const path = `${request.nextUrl.pathname}${request.nextUrl.search}`;
   const env = parseEnv(process.env);
+  const csp = contentSecurityPolicy({
+    nonce: createNonce(),
+    supabaseUrl: env.NEXT_PUBLIC_SUPABASE_URL,
+    appUrl: env.appUrl,
+    development: process.env.NODE_ENV === "development",
+  });
 
   // Each time Supabase renews the session cookies, the request continues with
   // the new ones and the response sends them to the browser.
   const forward = () => {
     const requestHeaders = new Headers(request.headers);
     requestHeaders.set(REQUEST_PATH_HEADER, path);
-    return NextResponse.next({ request: { headers: requestHeaders } });
+    requestHeaders.set("Content-Security-Policy", csp);
+    const next = NextResponse.next({ request: { headers: requestHeaders } });
+    next.headers.set("Content-Security-Policy", csp);
+    return next;
   };
   let response = forward();
   const supabase = createServerClient(
@@ -66,6 +80,7 @@ export async function proxy(request: NextRequest) {
     const redirect = NextResponse.redirect(new URL(target, request.url));
     for (const cookie of response.cookies.getAll()) redirect.cookies.set(cookie);
     redirect.headers.set("Cache-Control", "no-store");
+    redirect.headers.set("Content-Security-Policy", csp);
     return redirect;
   };
 
