@@ -39,3 +39,19 @@ test("FR-004 another site can't sign you out", async ({ page }, testInfo) => {
   await page.goto("/no-house");
   await expect(page).toHaveURL(/\/no-house$/);
 });
+
+test("AC-1.5 sign out works when the app is opened at another address", async ({
+  page,
+}, testInfo) => {
+  // Opening the app at 127.0.0.1 (or from a phone on the network) used to
+  // refuse sign-out: the check compared with "localhost".
+  const hebrew = isHebrew(testInfo.project.use.locale);
+  const other = new URL(testInfo.project.use.baseURL ?? "");
+  other.hostname = "127.0.0.1";
+  await page.goto(new URL("/sign-in?next=%2Fno-house", other).href);
+  await signInWithForm(page, "nohouse@example.com", hebrew);
+  await expect(page).toHaveURL(`${other.origin}/no-house`);
+
+  await page.getByRole("button", { name: hebrew ? "יציאה" : "Sign out" }).click();
+  await expect(page).toHaveURL(`${other.origin}/sign-in`);
+});

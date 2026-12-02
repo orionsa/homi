@@ -25,6 +25,7 @@ Homi is one Next.js app on Vercel, backed by Supabase, organised as a modular mo
 - 2026-12-01: Sign-out (this device only, same-site posts only) and the "not part of a house yet" screen (T020). Members-only pages route people without an active membership there through `requireMember()`.
 - 2026-12-01: Placeholder home screen; members-only pages live in the `src/app/(app)/` route group, whose layout checks membership once (T021).
 - 2026-12-01: Profile screen (T022). Signed in, `<html>` takes the member's language, direction and theme and the house's palette from `getMembership()` (once per request); before sign-in, the browser's language and the device's mode. End-to-end tests that need a signed-in screen create a throwaway member per test.
+- 2026-12-02: The same-site check on form posts (sign-out) compares the `Origin` header with the request's host header (`src/lib/same-site.ts`), as Next.js does for server actions. It compared with `request.nextUrl`, which the development server always reports as `localhost`, so sign-out was refused when the app was opened at 127.0.0.1 or from a phone on the network.
 
 ## At a glance
 
