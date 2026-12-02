@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+import { isSameSitePost } from "@/lib/same-site";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 /**
@@ -11,14 +12,16 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
  * anyone out.
  */
 export async function POST(request: NextRequest) {
-  const origin = request.headers.get("origin");
-  if (origin && origin !== request.nextUrl.origin) {
+  if (!isSameSitePost(request.headers)) {
     return new NextResponse(null, { status: 403 });
   }
   const supabase = await createSupabaseServerClient();
   await supabase.auth.signOut({ scope: "local" });
   // 303: the browser follows with a GET, so a refresh doesn't post again.
-  const response = NextResponse.redirect(new URL("/sign-in", request.url), 303);
-  response.headers.set("Cache-Control", "no-store");
-  return response;
+  // A relative address keeps the browser on the address it used (the
+  // development server reports "localhost" in request.url whatever it was).
+  return new NextResponse(null, {
+    status: 303,
+    headers: { Location: "/sign-in", "Cache-Control": "no-store" },
+  });
 }
