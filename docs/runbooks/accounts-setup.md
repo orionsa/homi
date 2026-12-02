@@ -7,6 +7,7 @@ The list of every setting and where it lives is the source of truth: [specs/001-
 ## Change log
 
 - 2026-12-01: First version (task T001).
+- 2026-12-02: Corrections from the first walkthrough: Supabase sign-in options, the new-project "Data access" choices, which API keys to use, the test project's Site URL, the redirect list's checkboxes, the hosted sign-in rate limit, using an existing Vercel account, and adding Vercel variables per environment.
 
 ## Ground rules
 
@@ -95,15 +96,21 @@ First needed by T023. Free plan: 2 active projects, which is exactly what we use
 
 ### 2.1 Account and organisation
 
-1. Go to supabase.com → **Start your project** → sign in (signing in with GitHub is fine).
-2. Create an **organisation** named `Homi` on the **Free** plan.
+1. Go to supabase.com → **Start your project** → sign in. GitHub, or email and password, both work; nothing in the setup depends on which. Supabase doesn't offer Google sign-in for its own dashboard. With email and password, generate the password in your password manager.
+2. Turn on two-factor authentication: your avatar → **Account preferences → Security**. This login controls both databases.
+3. Create an **organisation** named `Homi` on the **Free** plan.
 
 ### 2.2 Create `homi-test`
 
 1. **New project**:
     - **Name:** `homi-test`
     - **Region:** the closest to Israel (a Central EU region such as Frankfurt)
-    - **Database password:** click **Generate a password**, save it in your password manager as "Homi — homi-test database password".
+    - **Database password:** click **Generate a password**, save it in your password manager as "Homi — homi-test database password" before creating the project (it isn't shown again).
+    - **Data access** (under security options): keep the defaults.
+        - **Enable Data API:** on. The app doesn't read data through it (decision #21), and the household schemas are never exposed to it (decision #34).
+        - **Grant API access to new tables automatically:** off.
+        - **Enable RLS on new tables automatically:** off. The migrations turn on row-level security for every table themselves.
+    - Any other options: leave at their defaults.
 2. When it's ready, copy the **project reference**: the id in the project's URL (`supabase.com/dashboard/project/<project-ref>`), also shown under **Project Settings → General**.
 
 ### 2.3 Create `homi-prod`
@@ -124,10 +131,15 @@ In each project: **Authentication → Sign In / Providers**.
 
 | Setting | `homi-test` | `homi-prod` |
 | --- | --- | --- |
-| Site URL | your Vercel preview domain pattern's base (filled in after [4](#4-vercel)) | your production URL (after [4](#4-vercel)) |
-| Redirect URLs | `http://localhost:3000/**` and `https://homi-*-<your-vercel-scope>.vercel.app/**` | your production URL followed by `/**` only |
+| Site URL | `http://localhost:3000` | your production URL, without a trailing slash (after [4](#4-vercel)) |
+| Redirect URLs | `http://localhost:3000/**` and `https://homi-*-<your-vercel-scope>.vercel.app/**` (after [4](#4-vercel)) | your production URL followed by `/**` only |
 
-**Authentication → Rate Limits:** leave the defaults. Note down the sign-in limit shown there; task T031 records it in the repository so local development matches.
+- **Site URL** must be one exact address. Previews get a new address each time, so the test project uses localhost; the app always sends its own address when signing in, so previews still work.
+- **Your Vercel scope** is the part between the slashes in the project's dashboard address, `vercel.com/<your-vercel-scope>/homi`. The pattern covers both per-deployment (`homi-<hash>-<scope>.vercel.app`) and per-branch (`homi-git-<branch>-<scope>.vercel.app`) previews.
+- **Accepted risk:** someone else could in theory name a Vercel project so its address matches the test pattern. This is accepted because it applies only to `homi-test` (no real data), password sign-in there doesn't use the redirect, and Supabase's sign-in links only complete in the browser that started them. Production allows its exact address only.
+- **The checkbox next to each redirect URL** only selects entries for removal. Unticked entries are active.
+
+**Authentication → Rate Limits:** leave the defaults. When checked on 2026-12-02 they matched local `supabase/config.toml`: sign-ups and sign-ins 30 per 5 minutes per IP, token refreshes 150 per 5 minutes, token verifications 30 per 5 minutes, emails 2 per hour. Task T031 records the sign-in limit in the repository so local development matches.
 
 ### 2.5 Values to copy
 
@@ -136,11 +148,13 @@ For each project, open **Project Settings → API Keys** and **Connect**:
 | Value | Where it goes | Secret? |
 | --- | --- | --- |
 | Project URL (`https://<project-ref>.supabase.co`) | Vercel `NEXT_PUBLIC_SUPABASE_URL` | No |
-| Publishable / anon key | Vercel `NEXT_PUBLIC_SUPABASE_ANON_KEY` | No (public by design) |
-| Secret / service_role key | Password manager, then Vercel `SUPABASE_SERVICE_ROLE_KEY` | **Yes** |
-| Connection string, **Transaction pooler** (port 6543), with your database password filled in | Password manager, then Vercel `DATABASE_URL` | **Yes** |
+| Publishable key (starts `sb_publishable_`) | Vercel `NEXT_PUBLIC_SUPABASE_ANON_KEY` | No (public by design) |
+| Secret key (starts `sb_secret_`) | Password manager, then Vercel `SUPABASE_SERVICE_ROLE_KEY` | **Yes** |
+| Connection string: **Connect → Transaction pooler** (port 6543), with `[YOUR-PASSWORD]` replaced by the database password | Password manager, then Vercel `DATABASE_URL` | **Yes** |
 | Project reference | GitHub variable `SUPABASE_TEST_PROJECT_REF` or `SUPABASE_PROD_PROJECT_REF` | No |
 | Database password | GitHub secret `SUPABASE_TEST_DB_PASSWORD` or `SUPABASE_PROD_DB_PASSWORD` | **Yes** |
+
+Use the new publishable and secret keys. If the page also shows a "Legacy" tab with `anon` and `service_role` keys, ignore it: the app accepts either kind, and Supabase is moving away from the legacy ones. The variable names still say `ANON_KEY` and `SERVICE_ROLE_KEY` because local development uses the legacy-style keys `supabase status` prints.
 
 Test values go to Vercel's **Preview** environment; production values to **Production** (see [4.3](#43-environment-variables)).
 
@@ -191,10 +205,13 @@ First needed by T023. Do this after task T002 is merged, so there's an app to bu
 
 ### 4.1 Project
 
-1. vercel.com → sign up or log in **with GitHub** (Hobby plan).
-2. **Add New → Project → Import** `orionsa/homi`. Grant Vercel access to just this repository when GitHub asks.
-3. **Framework preset:** Next.js. Leave the other settings at their defaults.
-4. Before the first deploy succeeds, the app needs its environment variables (4.3). A failed first build is expected and harmless.
+1. vercel.com → sign up or log in **with GitHub** (Hobby plan). An existing Hobby account you use for other projects is fine; if it doesn't log in with GitHub, connect GitHub under **Account Settings → Authentication** first. See [4.4](#44-token-for-the-preview-check) for what sharing an account means for the CI token.
+2. **Add New… → Project**, then **Import** next to `homi`. If `homi` isn't listed, click **Adjust GitHub App Permissions**, keep **Only select repositories**, add `homi` and save.
+3. On **Configure Project**:
+    - **Project Name:** `homi`
+    - **Framework preset:** Next.js. Leave the root directory and build settings at their defaults.
+    - **Environment Variables:** leave empty. Anything added here goes to every environment, and test and production values must stay apart (4.3).
+4. **Deploy.** The app needs its environment variables (4.3) before a build can succeed, so this first build fails. That's expected and harmless.
 
 ### 4.2 Protect previews
 
@@ -205,7 +222,14 @@ Project → **Settings → Deployment Protection**:
 
 ### 4.3 Environment variables
 
-Project → **Settings → Environment Variables**. Add each name from the contract, choosing the right environment for each value:
+Project → **Settings → Environment Variables** (on the Homi project, never as a shared or account-wide variable). Add each name twice: once with only **Preview** ticked, once with only **Production** ticked. Leave **Development** unticked; local development uses `.env.local`.
+
+- Turn on **Sensitive** for the secret values (`DATABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `JOB_SECRET`, `TEST_USER_PASSWORD`). Leave the others readable: the preview check (T023) reads `NEXT_PUBLIC_SUPABASE_URL`.
+- The production URL is under **Settings → Domains**. Enter it without a trailing slash.
+- After adding or changing variables, **Deployments → ⋯ → Redeploy**. `NEXT_PUBLIC_` values are built into the app, so they only take effect in a new build.
+
+| Name | Preview (test) | Production |
+| --- | --- | --- |
 
 | Name | Preview (test) | Production |
 | --- | --- | --- |
@@ -224,8 +248,10 @@ Never put a production value in the Preview environment.
 
 Task T023 adds a check that previews really point at `homi-test`. It needs a Vercel token:
 
-- Vercel → your avatar → **Account Settings → Tokens → Create**, named `homi-ci-read`, scoped to your Hobby account, with the shortest expiration you're comfortable renewing (for example 1 year).
+- Vercel → your avatar → **Account Settings → Tokens** (vercel.com/account/settings/tokens) → **Create Token**, named `homi-ci-read`, scoped to your Hobby account, with the shortest expiration you're comfortable renewing (for example 1 year). Set a reminder to renew it.
+- Copy it straight away: Vercel shows it only once. If it's lost, delete it and create a new one.
 - Vercel tokens can't be limited to read-only. The check script only reads, and the token lives only in GitHub secrets. If Vercel offers a read-only option when you create it, choose it.
+- On a Hobby account the token reaches every project in the account, not just Homi, because separate teams need a paid plan. If the account also holds other projects, a leaked token would expose them too. Keep the expiry short, or use a separate Vercel account for Homi if that's not acceptable.
 - Save it in your password manager, then add it as the GitHub secret `VERCEL_READ_TOKEN`.
 
 ---
