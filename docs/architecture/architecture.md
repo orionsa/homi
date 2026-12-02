@@ -27,6 +27,7 @@ Homi is one Next.js app on Vercel, backed by Supabase, organised as a modular mo
 - 2026-12-01: Profile screen (T022). Signed in, `<html>` takes the member's language, direction and theme and the house's palette from `getMembership()` (once per request); before sign-in, the browser's language and the device's mode. End-to-end tests that need a signed-in screen create a throwaway member per test.
 - 2026-12-02: The same-site check on form posts (sign-out) compares the `Origin` header with the request's host header (`src/lib/same-site.ts`), as Next.js does for server actions. It compared with `request.nextUrl`, which the development server always reports as `localhost`, so sign-out was refused when the app was opened at 127.0.0.1 or from a phone on the network.
 - 2026-12-02: Security headers (T027, decision #36): the request proxy sets a Content Security Policy with a fresh nonce on every request; `next.config.ts` sets HSTS, `nosniff`, `Referrer-Policy`, `Permissions-Policy` and `X-Frame-Options` on every response. Both come from `src/lib/security-headers.ts`.
+- 2026-12-02: Release switches in use (T028): `isReleased` / `requireReleased` in `src/lib/release.ts`, read once per request as the signed-in person; the `foundation` switch added, off. How to flip one: `docs/runbooks/release-switches.md`.
 
 ## At a glance
 
@@ -220,7 +221,7 @@ Every change keeps the app production-ready:
 
 ## Release switches
 
-`main` deploys to production on every merge, so unfinished work must be invisible there. Each feature (spec) has a release switch, off in production and on locally and in previews until the product owner approves the finished feature. Switches are rows in `platform.release_switches`, flipped by the product owner in the Supabase dashboard; they take effect on the next request with no code change or redeploy.
+`main` deploys to production on every merge, so unfinished work must be invisible there. Each feature (spec) has a release switch, off in production and on locally and in previews until the product owner approves the finished feature. Switches are rows in `platform.release_switches`, flipped by the product owner in the Supabase dashboard; they take effect on the next request with no code change or redeploy. Pages call `requireReleased(feature)` and links check `isReleased(feature)` (`src/lib/release.ts`); the steps for flipping a switch are in [docs/runbooks/release-switches.md](../runbooks/release-switches.md).
 
 ## Free-tier limits to watch
 
