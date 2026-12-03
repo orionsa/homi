@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 
 import { requireUser } from "@/lib/auth";
+import { isProduction } from "@/lib/env";
 import { Text } from "@/ui";
 
 import { DraftForm } from "./DraftForm";
@@ -13,7 +14,7 @@ import { DraftForm } from "./DraftForm";
  * Local and test only.
  */
 export default async function SessionExpiryPage() {
-  if (process.env.HOMI_ENV === "production") notFound();
+  if (isProduction(process.env)) notFound();
   await requireUser();
   const t = await getTranslations("devSessionExpiry");
   return (

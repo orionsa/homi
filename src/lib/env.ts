@@ -39,7 +39,7 @@ function crossSettingProblems(source: Record<string, string | undefined>): strin
       "NEXT_PUBLIC_APP_URL: required (or VERCEL_URL, which Vercel sets on its deployments)",
     );
   }
-  if (source.HOMI_ENV === "production" && source.TEST_USER_PASSWORD) {
+  if (isProduction(source) && source.TEST_USER_PASSWORD) {
     problems.push(
       "TEST_USER_PASSWORD: must not be set in production (test sign-in must not exist there)",
     );
@@ -51,6 +51,16 @@ export type Env = z.infer<typeof envSchema> & {
   /** The app's own address, from NEXT_PUBLIC_APP_URL or Vercel's VERCEL_URL. */
   appUrl: string;
 };
+
+/**
+ * Whether this is the production app. Developer pages, test sign-in and test
+ * users don't exist there (spec 001, AC-7.5, FR-045). The one place that
+ * decides it, so every guard asks the same question. Takes validated
+ * settings (parseEnv) or raw ones, such as process.env.
+ */
+export function isProduction(env: Readonly<Record<string, unknown>>): boolean {
+  return env.HOMI_ENV === "production";
+}
 
 /** Thrown when settings are missing or invalid. Its message never contains a value. */
 export class EnvError extends Error {

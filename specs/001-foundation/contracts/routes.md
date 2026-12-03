@@ -20,5 +20,6 @@ Every address the app answers in this spec. Anything not listed returns "page no
 **Rules for all routes**
 
 - Authentication runs in the request proxy. Unauthenticated requests to protected routes redirect to `/sign-in?next=<path>`.
+- In production, the request proxy answers "page not found" for every `/dev/` address, listed here or not, before anything else runs; each developer page's own `notFound()` is a second check (AC-7.5).
 - Every page response carries the security headers from [research.md](../research.md) R13.
 - Pages of unreleased features call `notFound()` in production (release switches, R11).

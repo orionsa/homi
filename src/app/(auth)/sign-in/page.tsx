@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 
-import { parseEnv } from "@/lib/env";
+import { isProduction, parseEnv } from "@/lib/env";
 import { safeNext } from "@/lib/safe-next";
 import { Button, Text } from "@/ui";
 
@@ -35,7 +35,7 @@ export default async function SignInPage({
   const params = await searchParams;
   const next = safeNext(params.next);
   const env = parseEnv(process.env);
-  const production = env.HOMI_ENV === "production";
+  const production = isProduction(env);
   const showGoogle =
     production ||
     (await googleConfigured(env.NEXT_PUBLIC_SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE_ANON_KEY));

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EnvError, parseEnv } from "./env";
+import { EnvError, isProduction, parseEnv } from "./env";
 
 /** A complete, valid set of local settings. All values are fake. */
 const valid = {
@@ -93,5 +93,14 @@ describe("parseEnv", () => {
   it("rejects a job secret shorter than 32 characters", () => {
     const problems = problemsFor({ ...valid, JOB_SECRET: "too-short" });
     expect(problems).toEqual([expect.stringMatching(/^JOB_SECRET:/)]);
+  });
+});
+
+describe("isProduction", () => {
+  it("AC-7.5 only production counts as production", () => {
+    expect(isProduction({ HOMI_ENV: "production" })).toBe(true);
+    for (const HOMI_ENV of ["local", "test", undefined]) {
+      expect(isProduction({ HOMI_ENV }), String(HOMI_ENV)).toBe(false);
+    }
   });
 });
