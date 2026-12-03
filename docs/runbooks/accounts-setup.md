@@ -8,6 +8,7 @@ The list of every setting and where it lives is the source of truth: [specs/001-
 
 - 2026-12-01: First version (task T001).
 - 2026-12-02: Corrections from the first walkthrough: Supabase sign-in options, the new-project "Data access" choices, which API keys to use, the test project's Site URL, the redirect list's checkboxes, the hosted sign-in rate limit, using an existing Vercel account, and adding Vercel variables per environment.
+- 2026-12-03: The preview and branch-rules checks (task T023): what they check, the two new required checks, and the Vercel token also as a Dependabot secret.
 
 ## Ground rules
 
@@ -83,10 +84,11 @@ Repository → **Settings → Rules → Rulesets → New ruleset → New branch 
   - `secrets`, `audit`, `privileged-key-usage`, `boundaries`
   - `db-and-integration`, `e2e`
   - `acceptance-coverage`, `branch-rules`
+  - `preview-environment`, `preview-protection`
   - `Manual test checklist`
 - **Bypass list:** leave empty
 
-The `branch-rules` check (task T023) verifies these stay switched on.
+The `branch-rules` check (task T023) verifies that pull requests, required checks (including `Manual test checklist`) and the force-push block stay switched on. While the repository is private it passes with a note, because GitHub's free plan neither enforces nor shows rules there.
 
 ---
 
@@ -230,9 +232,6 @@ Project → **Settings → Environment Variables** (on the Homi project, never a
 
 | Name | Preview (test) | Production |
 | --- | --- | --- |
-
-| Name | Preview (test) | Production |
-| --- | --- | --- |
 | `HOMI_ENV` | `test` | `production` |
 | `NEXT_PUBLIC_APP_URL` | leave unset (the app uses the preview's own address) | your production URL |
 | `NEXT_PUBLIC_SUPABASE_URL` | `homi-test` URL | `homi-prod` URL |
@@ -244,6 +243,15 @@ Project → **Settings → Environment Variables** (on the Homi project, never a
 
 Never put a production value in the Preview environment.
 
+The `preview-environment` check (task T023) runs on every pull request and fails, naming what to fix, if:
+
+- a Preview setting above is missing, or `NEXT_PUBLIC_APP_URL` is set for Preview;
+- Preview's `HOMI_ENV` isn't `test`, or its `NEXT_PUBLIC_SUPABASE_URL` isn't the `homi-test` URL;
+- a variable is shared by Preview and Production, or has a value for one branch only;
+- a secret isn't marked **Sensitive**, or `TEST_USER_PASSWORD` is set for Production.
+
+It reads only the variables' names, plus the values of Preview's `HOMI_ENV` and `NEXT_PUBLIC_SUPABASE_URL`. The `preview-protection` check waits for the pull request's preview and opens it without signing in: it must be sent to Vercel's sign-in (4.2).
+
 ### 4.4 Token for the preview check
 
 Task T023 adds a check that previews really point at `homi-test`. It needs a Vercel token:
@@ -253,6 +261,8 @@ Task T023 adds a check that previews really point at `homi-test`. It needs a Ver
 - Vercel tokens can't be limited to read-only. The check script only reads, and the token lives only in GitHub secrets. If Vercel offers a read-only option when you create it, choose it.
 - On a Hobby account the token reaches every project in the account, not just Homi, because separate teams need a paid plan. If the account also holds other projects, a leaked token would expose them too. Keep the expiry short, or use a separate Vercel account for Homi if that's not acceptable.
 - Save it in your password manager, then add it as the GitHub secret `VERCEL_READ_TOKEN`.
+- Add the same value as a **Dependabot** secret named `VERCEL_READ_TOKEN`: Repository → **Settings → Secrets and variables → Dependabot → New repository secret**. Dependabot's pull requests can't read Actions secrets, so without it their preview checks fail.
+- When you renew the token, update both secrets.
 
 ---
 
@@ -352,7 +362,7 @@ Tick as you go (in your own notes, not in this file).
 | `SUPABASE_TEST_PROJECT_REF`, `SUPABASE_PROD_PROJECT_REF` | GitHub variables | T024 |
 | `SUPABASE_TEST_DB_PASSWORD`, `SUPABASE_PROD_DB_PASSWORD` | GitHub secrets | T024 |
 | `TEST_USER_PASSWORD` | GitHub secret + Vercel Preview | T023 |
-| `VERCEL_READ_TOKEN` | GitHub secret | T023 |
+| `VERCEL_READ_TOKEN` | GitHub secret + Dependabot secret | T023 |
 | Vercel project with Standard Protection | Vercel | T023 |
 | Vercel environment variables (4.3) | Vercel | T023 |
 | Supabase sign-in and URL settings (2.4) | Supabase | T023 |
