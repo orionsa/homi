@@ -1,0 +1,63 @@
+# Preview checks on every pull request (spec 001, T023: AC-2.2, AC-7.9).
+#
+# Vercel builds a preview of each pull request by itself. These checks confirm
+# the preview uses the test database and turns away anyone not signed in to
+# Vercel. They run on the pull request (not on Vercel's events), so they show
+# up as checks on it; the protection check waits for the preview to be ready.
+#
+# They need the VERCEL_READ_TOKEN secret (accounts-setup.md, part 4.4). For
+# Dependabot's pull requests it must also be a Dependabot secret.
+
+name: Preview
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+# Least privilege: the checks only read the code; Vercel is read with its own token.
+permissions:
+  contents: read
+
+concurrency:
+  group: preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  preview-environment:
+    name: preview-environment
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: AC-2.2 preview environment points at the test project
+        env:
+          VERCEL_READ_TOKEN: ${{ secrets.VERCEL_READ_TOKEN }}
+          SUPABASE_TEST_PROJECT_REF: ${{ vars.SUPABASE_TEST_PROJECT_REF }}
+        run: node scripts/check-vercel-env.ts
+
+  preview-protection:
+    name: preview-protection
+    runs-on: ubuntu-latest
+    # The script waits up to 15 minutes for Vercel to finish the preview.
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: AC-7.9 preview refuses unauthenticated visitors
+        env:
+          VERCEL_READ_TOKEN: ${{ secrets.VERCEL_READ_TOKEN }}
+          COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node scripts/check-preview-protection.ts

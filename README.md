@@ -101,7 +101,7 @@ Configuration comes only from the private `.env.local` file, which is never comm
 
 Checks: `npm run check` runs everything CI runs: secret scan, dependency audit, privileged-key check, formatting, lint, module boundaries, types, unit tests, security tests and build. Each also runs on its own: `npm run check:secrets`, `npm run check:audit`, `npm run check:privileged-key`, `npm run format:check`, `npm run lint`, `npm run check:boundaries`, `npm run typecheck`, `npm run test:unit`, `npm run test:security`.
 
-Every pull request runs these checks on GitHub, plus a **Manual test checklist** check that stays red until every box in the pull request's "How to test" section is ticked.
+Every pull request runs these checks on GitHub, plus a **Manual test checklist** check that stays red until every box in the pull request's "How to test" section is ticked. Three more run only on GitHub, because they read Vercel's and GitHub's settings: `preview-environment` (the preview uses the test database), `preview-protection` (the preview refuses visitors not signed in to Vercel; it waits for the preview to finish building) and `branch-rules` (`main` accepts only reviewed pull requests; skipped with a note while the repository is private).
 
 ### Dependency updates
 

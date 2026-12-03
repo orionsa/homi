@@ -31,6 +31,7 @@ Homi is one Next.js app on Vercel, backed by Supabase, organised as a modular mo
 - 2026-12-02: Server log (T029, decision #37): `log` in `src/lib/log.ts` writes one JSON line per entry with emails, tokens, passwords and cookies removed; `src/instrumentation.ts` logs every unexpected server error and redacts everything else the server prints, Next.js's own error reports included.
 - 2026-12-02: Before sign-in the app is always in Hebrew (product owner); the `Accept-Language` reading is gone. End-to-end tests that check English sign in a member whose language is English (`openAsMember` in `tests/e2e/helpers.ts`).
 - 2026-12-03: Production guards (T030): `isProduction` in `src/lib/env.ts` is the one check for "is this production"; in production the request proxy answers the translated page-not-found for every `/dev/` address before anything else runs, and each developer page still checks for itself. Production still refuses to start with `TEST_USER_PASSWORD` set, and the seed refuses to run there.
+- 2026-12-03: Preview and branch checks (T023, decision #38): every pull request checks that its Vercel preview uses the test database and refuses visitors who aren't signed in to Vercel (`preview-environment`, `preview-protection`), and that `main`'s rules are in place (`branch-rules`, skipped with a note while the repository is private).
 
 ## At a glance
 
@@ -220,7 +221,8 @@ Every change keeps the app production-ready:
 - **Sign-in:** rate limited (Supabase Auth limits); sessions in secure, HTTP-only cookies.
 - **Developer pages** (`/dev/*`) and test sign-in exist only outside production: in production the request proxy answers page-not-found for every `/dev/` address, each developer page checks again, the sign-in screen and its action refuse email and password, the app refuses to start with `TEST_USER_PASSWORD` set, and the seed refuses to run (AC-7.5, FR-045). Job endpoints require the job secret.
 - **Dependencies:** Dependabot proposes updates; CI fails on known high-severity vulnerabilities. Only versions published at least 14 days ago are installed or proposed (`.npmrc` `min-release-age`, Dependabot `cooldown`).
-- **Previews:** preview links require Vercel sign-in (Vercel deployment protection), so only the product owner can open them. Confirmed available on the Hobby plan when setting up.
+- **Previews:** preview links require Vercel sign-in (Vercel deployment protection), so only the product owner can open them. Confirmed available on the Hobby plan when setting up. Every pull request checks this, and that the preview's settings point at the test database (`preview-protection`, `preview-environment`).
+- **Branch rules:** `main` takes changes only through pull requests with every check passing and blocks force pushes; the `branch-rules` check confirms these rules are on (from going public; GitHub's free plan has no rules on private repositories).
 
 ## Release switches
 
