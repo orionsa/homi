@@ -1,0 +1,79 @@
+import { NextRequest } from "next/server";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const createServerClient = vi.fn();
+vi.mock("@supabase/ssr", () => ({ createServerClient }));
+
+const { isDeveloperPath, proxy } = await import("./proxy");
+
+/** A complete set of settings. All values are fake. */
+const settings = {
+  NEXT_PUBLIC_APP_URL: "http://localhost:3000",
+  NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:54321",
+  NEXT_PUBLIC_SUPABASE_ANON_KEY: "fake-anon-key",
+  DATABASE_URL: "postgresql://fake:fake@127.0.0.1:54322/postgres",
+  SUPABASE_SERVICE_ROLE_KEY: "fake-service-role-key",
+  JOB_SECRET: "fake-job-secret-that-is-at-least-32-chars",
+};
+
+function setEnvironment(homiEnv: string) {
+  for (const [name, value] of Object.entries({ ...settings, HOMI_ENV: homiEnv })) {
+    vi.stubEnv(name, value);
+  }
+}
+
+const request = (path: string) => new NextRequest(new URL(path, "http://localhost:3000"));
+
+beforeEach(() => {
+  // A signed-out visitor, for the requests that get as far as Supabase.
+  createServerClient.mockReturnValue({
+    auth: { getUser: async () => ({ data: { user: null } }) },
+  });
+});
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+  createServerClient.mockReset();
+});
+
+describe("isDeveloperPath", () => {
+  it("AC-7.5 matches /dev and everything under it, nothing else", () => {
+    for (const path of ["/dev", "/dev/", "/dev/ui", "/dev/error", "/dev/a/b"]) {
+      expect(isDeveloperPath(path), path).toBe(true);
+    }
+    for (const path of ["/", "/devices", "/developer", "/profile", "/api/dev"]) {
+      expect(isDeveloperPath(path), path).toBe(false);
+    }
+  });
+});
+
+describe("proxy", () => {
+  it("AC-7.5 production answers page-not-found for every developer address", async () => {
+    setEnvironment("production");
+    for (const path of ["/dev/ui", "/dev/error", "/dev/session-expiry", "/dev/new-page?x=1"]) {
+      const response = await proxy(request(path));
+      expect(response.headers.get("x-middleware-rewrite"), path).toBe(
+        "http://localhost:3000/_not-found",
+      );
+      expect(response.headers.get("Content-Security-Policy"), path).toContain("default-src");
+    }
+    // Answered before the session is even looked at.
+    expect(createServerClient).not.toHaveBeenCalled();
+  });
+
+  it("AC-7.5 developer pages stay open outside production", async () => {
+    for (const homiEnv of ["local", "test"]) {
+      setEnvironment(homiEnv);
+      const response = await proxy(request("/dev/ui"));
+      expect(response.headers.get("x-middleware-rewrite"), homiEnv).toBeNull();
+      expect(response.headers.get("location"), homiEnv).toBeNull();
+    }
+  });
+
+  it("AC-7.5 other pages are unaffected in production", async () => {
+    setEnvironment("production");
+    const response = await proxy(request("/profile"));
+    expect(response.headers.get("x-middleware-rewrite")).toBeNull();
+    expect(response.headers.get("location")).toBe("http://localhost:3000/sign-in?next=%2Fprofile");
+  });
+});

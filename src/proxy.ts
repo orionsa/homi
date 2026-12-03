@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-import { parseEnv } from "@/lib/env";
+import { isProduction, parseEnv } from "@/lib/env";
 import { REQUEST_PATH_HEADER } from "@/lib/request-path";
 import { safeNext, signInUrl } from "@/lib/safe-next";
 import { contentSecurityPolicy, createNonce } from "@/lib/security-headers";
@@ -21,6 +21,9 @@ import { contentSecurityPolicy, createNonce } from "@/lib/security-headers";
  *    request (Next.js reads the nonce from it and adds it to its own scripts
  *    and styles) and on the response (AC-7.4). The other security headers are
  *    in next.config.ts.
+ * 7. In production, answers "page not found" for every developer address,
+ *    before anything else runs (AC-7.5, FR-045). Each developer page also
+ *    checks for itself, so a page is hidden even if this list misses it.
  */
 
 /** Reachable without signing in (contracts/routes.md). */
@@ -29,11 +32,18 @@ const PUBLIC_PATHS = [
   /^\/auth\/callback$/,
   /^\/api\/health$/,
   /^\/api\/jobs\//,
-  /^\/dev\//, // developer pages; page-not-found in production
+  /^\/dev\//, // developer pages; page-not-found in production (below)
 ];
 
 export function isPublicPath(pathname: string): boolean {
   return PUBLIC_PATHS.some((pattern) => pattern.test(pathname));
+}
+
+/** Developer pages: local and test only (contracts/routes.md). */
+const DEVELOPER_PATHS = /^\/dev(\/|$)/;
+
+export function isDeveloperPath(pathname: string): boolean {
+  return DEVELOPER_PATHS.test(pathname);
 }
 
 export async function proxy(request: NextRequest) {
@@ -56,6 +66,18 @@ export async function proxy(request: NextRequest) {
     next.headers.set("Content-Security-Policy", csp);
     return next;
   };
+
+  if (isProduction(env) && isDeveloperPath(request.nextUrl.pathname)) {
+    // Shows the app's own translated "page not found", with a 404 status.
+    const requestHeaders = new Headers(request.headers);
+    requestHeaders.set("Content-Security-Policy", csp);
+    const notFound = NextResponse.rewrite(new URL("/_not-found", request.url), {
+      request: { headers: requestHeaders },
+    });
+    notFound.headers.set("Content-Security-Policy", csp);
+    return notFound;
+  }
+
   let response = forward();
   const supabase = createServerClient(
     env.NEXT_PUBLIC_SUPABASE_URL,

@@ -29,6 +29,7 @@ Homi is one Next.js app on Vercel, backed by Supabase, organised as a modular mo
 - 2026-12-02: Security headers (T027, decision #36): the request proxy sets a Content Security Policy with a fresh nonce on every request; `next.config.ts` sets HSTS, `nosniff`, `Referrer-Policy`, `Permissions-Policy` and `X-Frame-Options` on every response. Both come from `src/lib/security-headers.ts`.
 - 2026-12-02: Release switches in use (T028): `isReleased` / `requireReleased` in `src/lib/release.ts`, read once per request as the signed-in person; the `foundation` switch added, off. How to flip one: `docs/runbooks/release-switches.md`.
 - 2026-12-02: Server log (T029, decision #37): `log` in `src/lib/log.ts` writes one JSON line per entry with emails, tokens, passwords and cookies removed; `src/instrumentation.ts` logs every unexpected server error and redacts everything else the server prints, Next.js's own error reports included.
+- 2026-12-03: Production guards (T030): `isProduction` in `src/lib/env.ts` is the one check for "is this production"; in production the request proxy answers the translated page-not-found for every `/dev/` address before anything else runs, and each developer page still checks for itself. Production still refuses to start with `TEST_USER_PASSWORD` set, and the seed refuses to run there.
 
 ## At a glance
 
@@ -216,7 +217,7 @@ Every change keeps the app production-ready:
 - **Output:** errors shown to users are generic and translated; details go to server logs without personal data. Server code logs through `log` (`src/lib/log.ts`), never by printing values itself; `src/instrumentation.ts` logs unexpected errors and redacts everything the server prints.
 - **HTTP:** HTTPS only, HSTS, a Content Security Policy, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, frame-ancestors none. All defined in `src/lib/security-headers.ts`: the policy, with a per-request nonce, is set by the request proxy, and the fixed headers by `next.config.ts`. Scripts and styles run only with the nonce; the browser connects only to the app and Supabase. A new outside service (images, fonts, an API) needs its address added to the policy there.
 - **Sign-in:** rate limited (Supabase Auth limits); sessions in secure, HTTP-only cookies.
-- **Developer pages** (`/dev/*`) and test sign-in exist only outside production; job endpoints require the job secret.
+- **Developer pages** (`/dev/*`) and test sign-in exist only outside production: in production the request proxy answers page-not-found for every `/dev/` address, each developer page checks again, the sign-in screen and its action refuse email and password, the app refuses to start with `TEST_USER_PASSWORD` set, and the seed refuses to run (AC-7.5, FR-045). Job endpoints require the job secret.
 - **Dependencies:** Dependabot proposes updates; CI fails on known high-severity vulnerabilities. Only versions published at least 14 days ago are installed or proposed (`.npmrc` `min-release-age`, Dependabot `cooldown`).
 - **Previews:** preview links require Vercel sign-in (Vercel deployment protection), so only the product owner can open them. Confirmed available on the Hobby plan when setting up.
 

@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 
+import { isProduction } from "@/lib/env";
 import {
   ArrowLeft,
   ArrowRight,
@@ -29,7 +30,7 @@ const sampleMembers = [
 // dark mode and the accent colour. Local and test only. T034 turns it into
 // the full gallery with language, theme and palette switches.
 export default async function ComponentGalleryPage() {
-  if (process.env.HOMI_ENV === "production") notFound();
+  if (isProduction(process.env)) notFound();
   const t = await getTranslations("home");
   const common = await getTranslations("common");
   return (

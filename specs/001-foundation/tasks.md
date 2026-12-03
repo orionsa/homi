@@ -346,10 +346,10 @@ description: "Tasks for spec 001 — Foundation"
   - **Tests**: unit "AC-7.7 log redacts personal data and secrets"; e2e (forced error route available only outside production) "AC-7.7 friendly error page".
   - **How to test manually**: on the preview, open the forced-error test page: a friendly message, no stack trace.
 
-- [ ] T030 [US7] Guard production from developer and test features in src/lib/env.ts and src/proxy.ts
+- [x] T030 [US7] Guard production from developer and test features in src/lib/env.ts and src/proxy.ts
   - **Blocked by**: T019, T027
   - **Covers**: AC-7.5, FR-045
-  - **Files**: src/lib/env.ts (helpers `isProduction`), src/proxy.ts (`/dev/*` and test routes → not found in production), tests/e2e/production-guards.spec.ts
+  - **Files**: src/lib/env.ts (helper `isProduction`, used by the developer pages, the sign-in page and its password action), src/proxy.ts (`/dev` and everything under it → the translated page-not-found in production; the only test-only route is the deliberate-error page, `/dev/error`), src/proxy.test.ts, src/lib/env.test.ts, tests/e2e/production/guards.spec.ts (under `production/`, so it runs on the production-mode build)
   - **Acceptance criteria**: in production mode, `/dev/*` returns not found, the sign-in form has no email/password, the test-error route doesn't exist, and the app refuses to start with `TEST_USER_PASSWORD` set.
   - **Tests**: e2e on a production-mode build "AC-7.5 no developer pages or test sign-in in production".
   - **How to test manually**: quickstart Scenario 5.

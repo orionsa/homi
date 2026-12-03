@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
-import { parseEnv } from "@/lib/env";
+import { isProduction, parseEnv } from "@/lib/env";
 import { safeNext } from "@/lib/safe-next";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -30,7 +30,7 @@ export async function signInWithPassword(
   _previous: SignInState,
   formData: FormData,
 ): Promise<SignInState> {
-  if (parseEnv(process.env).HOMI_ENV === "production") return { error: "invalid" };
+  if (isProduction(parseEnv(process.env))) return { error: "invalid" };
   const parsed = passwordSignInSchema.safeParse({
     email: formData.get("email"),
     password: formData.get("password"),
