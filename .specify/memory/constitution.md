@@ -19,7 +19,8 @@ Homi (הומי) is a mobile-first web app where a household manages its tasks, e
 
 ### III. Data safety
 
-- **Soft delete only.** Rows are never physically deleted. Deleting sets `deleted_at` and `deleted_by`; deleted items can be restored.
+- **Soft delete.** Everyday deleting never removes rows. Deleting sets `deleted_at` and `deleted_by`; deleted items can be restored.
+- **Account erasure is the one exception.** When a person erases their account (`docs/product/privacy.md`), their personal data is removed for good: rows only they need are physically deleted, and shared rows and audit entries that stay are anonymised. Erasure runs only through one documented, tested path, never as an ordinary delete.
 - **Audit.** Every table carries `created_by` / `updated_by`, and changes are recorded in the shared audit log.
 - **House isolation.** Every business row carries `house_id`. Isolation is enforced twice: in module code, and by Row Level Security on every table.
 - **Money** is stored as integer agorot (₪12.50 → `1250`). Floating-point money is forbidden.
@@ -85,10 +86,11 @@ Homi (הומי) is a mobile-first web app where a household manages its tasks, e
 - Amendments are made by pull request, with a version bump (major: a principle removed or redefined; minor: a principle or section added; patch: clarification) and a dated entry below.
 - Every plan includes a constitution check; any deviation must be justified in the plan and approved by the product owner.
 
-**Version**: 1.2.0 | **Ratified**: 2026-11-30 | **Last Amended**: 2026-12-01
+**Version**: 2.0.0 | **Ratified**: 2026-11-30 | **Last Amended**: 2026-12-03
 
 ### Amendment log
 
 - 1.0.0 (2026-11-30): First version.
 - 1.1.0 (2026-12-01): Added principle VIII (public repository, no secrets, production-ready at all times, security baseline, encrypted private backups).
 - 1.2.0 (2026-12-01): Principle IV: added the manual-only exception for criteria that cannot be automated, with a stated reason, a closest automated check, and listing in the coverage check.
+- 2.0.0 (2026-12-03): Principle III redefined: soft delete for everyday deleting, with account erasure as the one exception (permanent removal of a person's data, anonymising what stays shared), run only through one documented, tested path. Product owner's decision; see decision #38.
