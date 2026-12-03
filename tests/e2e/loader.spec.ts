@@ -1,10 +1,12 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
+import { openAsMember } from "./helpers";
 
 // The Homi loader (src/ui/components/Loader.tsx), checked in the gallery.
 
-test("loader: is announced and draws the mark", async ({ page }, testInfo) => {
+test("loader: is announced and draws the mark", async ({ page, member }, testInfo) => {
+  // Signed in, so the gallery is in the member's (the project's) language.
   const hebrew = testInfo.project.use.locale === "he-IL";
-  await page.goto("/dev/ui");
+  await openAsMember(page, member, "/dev/ui");
   const loader = page.getByRole("status").filter({ hasText: hebrew ? "בטעינה…" : "Loading…" });
   await expect(loader).toHaveCount(1);
   const roof = loader.locator("path").first();

@@ -1,7 +1,10 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
+import { openAsMember } from "./helpers";
 
 // Spec 001, T009. Each project's browser language (he-IL or en-US) is sent as
-// the Accept-Language header, as a real phone would.
+// the Accept-Language header, as a real phone would. Before sign-in the app is
+// in Hebrew whatever that is (docs/product/ui-ux.md); signed in, the member's
+// language, which the `member` fixture sets from the project.
 
 function expected(locale: string | undefined) {
   return locale === "en-US"
@@ -19,28 +22,26 @@ function expected(locale: string | undefined) {
       };
 }
 
-test("AC-1.3 page language and direction follow the browser's language before sign-in", async ({
-  page,
-}, testInfo) => {
-  const want = expected(testInfo.project.use.locale);
-  await page.goto("/dev/ui");
-  await expect(page.locator("html")).toHaveAttribute("lang", want.lang);
-  await expect(page.locator("html")).toHaveAttribute("dir", want.dir);
+test("AC-1.3 before sign-in, pages are in Hebrew, right-to-left, whatever the browser's language", async ({
+  browser,
+}) => {
+  for (const locale of ["he-IL", "en-US", "fr-FR"]) {
+    const context = await browser.newContext({ locale });
+    const page = await context.newPage();
+    for (const path of ["/dev/ui", "/sign-in"]) {
+      await page.goto(path);
+      await expect(page.locator("html"), `${locale} ${path}`).toHaveAttribute("lang", "he");
+      await expect(page.locator("html"), `${locale} ${path}`).toHaveAttribute("dir", "rtl");
+    }
+    await expect(page.getByRole("button", { name: "כניסה", exact: true })).toBeVisible();
+    await context.close();
+  }
 });
 
-test("AC-1.3 a browser in any other language gets Hebrew, right-to-left", async ({ browser }) => {
-  const context = await browser.newContext({ locale: "fr-FR" });
-  const page = await context.newPage();
-  await page.goto("/dev/ui");
-  await expect(page.locator("html")).toHaveAttribute("lang", "he");
-  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
-  await context.close();
-});
-
-test("AC-7.7 page-not-found is friendly and translated", async ({ page }, testInfo) => {
+test("AC-7.7 page-not-found is friendly and translated", async ({ page, member }, testInfo) => {
   const want = expected(testInfo.project.use.locale);
   // Under /dev/ (public), so it shows the page-not-found screen rather than sign-in.
-  const response = await page.goto("/dev/no-such-page");
+  const response = await openAsMember(page, member, "/dev/no-such-page");
   expect(response?.status()).toBe(404);
   await expect(page.getByRole("heading", { name: want.notFoundTitle })).toBeVisible();
   await expect(page.getByRole("link", { name: want.home })).toHaveAttribute("href", "/");

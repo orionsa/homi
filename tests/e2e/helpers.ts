@@ -11,17 +11,35 @@ export function isHebrew(locale: string | undefined): boolean {
   return locale !== "en-US";
 }
 
-/** Signs in through the sign-in screen's test form, from wherever the page is. */
+/**
+ * Signs in through the sign-in screen's test form, from wherever the page is.
+ * The sign-in screen is always in Hebrew, whatever the browser's language.
+ */
 export async function signInWithForm(
   page: Page,
   email: string,
-  hebrew: boolean,
   password: string = testPassword(),
 ): Promise<void> {
   await expect(page).toHaveURL(/\/sign-in/);
-  await page.getByLabel(hebrew ? "אימייל" : "Email").fill(email);
-  await page.getByLabel(hebrew ? "סיסמה" : "Password").fill(password);
-  await page.getByRole("button", { name: hebrew ? "כניסה" : "Sign in", exact: true }).click();
+  await page.getByLabel("אימייל").fill(email);
+  await page.getByLabel("סיסמה").fill(password);
+  await page.getByRole("button", { name: "כניסה", exact: true }).click();
   // Signed in once the browser has moved on from the sign-in page.
   await page.waitForURL((url) => url.pathname !== "/sign-in");
+}
+
+/**
+ * Signs a throwaway member in (tests/e2e/fixtures.ts), then opens `path`.
+ * Pages then show the member's language, which the fixture sets from the
+ * project (he-IL or en-US): the way to see English, since signed-out pages
+ * are always Hebrew.
+ */
+export async function openAsMember(
+  page: Page,
+  member: { email: string; password: string },
+  path: string,
+) {
+  await page.goto("/sign-in");
+  await signInWithForm(page, member.email, member.password);
+  return page.goto(path);
 }

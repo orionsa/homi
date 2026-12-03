@@ -27,22 +27,17 @@ async function onAnotherDevice(
   });
   const page = await context.newPage();
   await page.goto("/");
-  await signInWithForm(page, email, locale === "he-IL", password);
+  await signInWithForm(page, email, password);
   await expect(page).toHaveURL(/\/$/);
   return { page, close: () => context.close() };
 }
 
-test("AC-1.3 Hebrew is right-to-left by default", async ({ page }, testInfo) => {
+test("AC-1.3 Hebrew is right-to-left by default", async ({ page }) => {
   // A new member, language not set: the database default applies.
   const member = await createMember();
   try {
     await page.goto("/");
-    await signInWithForm(
-      page,
-      member.email,
-      isHebrew(testInfo.project.use.locale),
-      member.password,
-    );
+    await signInWithForm(page, member.email, member.password);
     await expect(page).toHaveURL(/\/$/);
     // Even in an English browser, a new member sees Hebrew, right-to-left.
     await expect(page.locator("html")).toHaveAttribute("lang", "he");
@@ -56,7 +51,7 @@ test("AC-1.3 Hebrew is right-to-left by default", async ({ page }, testInfo) => 
 test("AC-1.4 language persists across sessions", async ({ page, member, browser }, testInfo) => {
   const hebrew = isHebrew(testInfo.project.use.locale);
   await page.goto("/");
-  await signInWithForm(page, member.email, hebrew, member.password);
+  await signInWithForm(page, member.email, member.password);
   await page.goto("/profile");
 
   // Switch to the other language: the whole page changes at once.
@@ -72,7 +67,8 @@ test("AC-1.4 language persists across sessions", async ({ page, member, browser 
     "true",
   );
 
-  // Sign out and back in on another device, whose browser prefers the first language.
+  // Sign out and back in on another device, whose browser prefers the first language:
+  // the member's language still wins.
   await page.goto("/");
   await page.getByRole("button", { name: other.signOut }).click();
   await expect(page).toHaveURL(/\/sign-in$/);
@@ -96,7 +92,7 @@ test("AC-1.9 theme persists and follows device", async ({ page, member, browser 
 
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/");
-  await signInWithForm(page, member.email, hebrew, member.password);
+  await signInWithForm(page, member.email, member.password);
   await page.goto("/profile");
   // New members follow the device: dark here.
   await expect(page.getByRole("button", { name: names.system })).toHaveAttribute(

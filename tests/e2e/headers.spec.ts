@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { isHebrew, signInWithForm } from "./helpers";
+import { signInWithForm } from "./helpers";
 
 // Spec 001, T027: security headers and the Content Security Policy (AC-7.4),
 // on the production build these tests run against (playwright.config.ts).
@@ -26,13 +26,12 @@ function watchCspViolations(page: Page): string[] {
   return violations;
 }
 
-test("AC-7.4 security headers present", async ({ page }, testInfo) => {
-  const hebrew = isHebrew(testInfo.project.use.locale);
+test("AC-7.4 security headers present", async ({ page }) => {
   const pages: string[] = [];
 
   const signInPage = await page.goto("/sign-in");
   pages.push("/sign-in");
-  await signInWithForm(page, "adult.a@example.com", hebrew);
+  await signInWithForm(page, "adult.a@example.com");
   const responses = [signInPage];
   for (const path of ["/", "/profile"]) {
     responses.push(await page.goto(path));
@@ -60,12 +59,11 @@ test("AC-7.4 security headers present", async ({ page }, testInfo) => {
   );
 });
 
-test("AC-7.4 no CSP violations during sign-in", async ({ page }, testInfo) => {
-  const hebrew = isHebrew(testInfo.project.use.locale);
+test("AC-7.4 no CSP violations during sign-in", async ({ page }) => {
   const violations = watchCspViolations(page);
 
   await page.goto("/profile");
-  await signInWithForm(page, "adult.a@example.com", hebrew);
+  await signInWithForm(page, "adult.a@example.com");
   await expect(page).toHaveURL(/\/profile$/);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   // Moving between screens in the app loads more scripts under the same policy.
