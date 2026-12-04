@@ -1,24 +1,30 @@
 # Keep the `test` branch identical to `main`, for the fixed test address
-# (decision #41; accounts-setup.md, part 4.5).
+# (decisions #41 and #42; accounts-setup.md, part 4.5).
 #
 # On each push to `main` (a merged pull request), move `test` to the same
-# commit, creating it the first time. Vercel deploys every push to `test` as a
-# preview with the Preview settings (the `homi-test` database), and its branch
-# address, `homi-git-test-<your-vercel-scope>.vercel.app`, always shows the
-# newest one. So that address always shows the latest `main`, with test data.
+# commit, creating it the first time, then ask Vercel to build it through the
+# `test` branch's deploy hook. Vercel builds it as a preview with the Preview
+# settings (the `homi-test` database), and its branch address,
+# `homi-git-test-<your-vercel-scope>.vercel.app`, always shows the newest
+# build. So that address always shows the latest `main`, with test data.
+#
+# Why the deploy hook: `test` always points at a commit Vercel has just built
+# for production, and on the first merge the push alone produced no `test`
+# deployment at all (decision #42). The hook always starts a build.
+# The hook address is a secret: anyone holding it can start builds.
 #
 # Nobody commits to `test` by hand: it's overwritten on the next merge. Work
-# goes through pull requests to `main` as usual.
-#
-# Pushes made with GITHUB_TOKEN don't start other workflows; Vercel's Git
-# integration still sees them and deploys. Touches only `test`, never `main`
-# (checked by scripts/sync-test-branch.test.ts).
+# goes through pull requests to `main` as usual. Can also be run by hand
+# (Actions -> Sync test branch -> Run workflow, on `main`), for example right
+# after adding the deploy hook. Touches only `test`, never `main` (checked by
+# scripts/sync-test-branch.test.ts).
 
 name: Sync test branch
 
 on:
   push:
     branches: [main]
+  workflow_dispatch:
 
 # Write access is needed to move the `test` branch.
 permissions:
@@ -41,3 +47,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Point test at the merged main commit
         run: git push --force origin "$GITHUB_SHA:refs/heads/test"
+      # Fails with a pointer to the setup guide if the secret isn't set, so a
+      # stale test address never goes unnoticed. GitHub hides the secret in
+      # the log; the response isn't printed.
+      - name: Ask Vercel to build test
+        env:
+          VERCEL_TEST_DEPLOY_HOOK: ${{ secrets.VERCEL_TEST_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$VERCEL_TEST_DEPLOY_HOOK" ]; then
+            echo "::error::The VERCEL_TEST_DEPLOY_HOOK secret is missing: see accounts-setup.md, part 4.5."
+            exit 1
+          fi
+          curl --fail --silent --show-error --output /dev/null -X POST "$VERCEL_TEST_DEPLOY_HOOK"
+          echo "Vercel is building test. The fixed test address shows it in a few minutes."
