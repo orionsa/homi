@@ -2,8 +2,9 @@
  * Which message a failed password sign-in shows (spec 001, AC-1.7, AC-7.8,
  * FR-006, FR-048).
  *
- * - `tooMany`: Supabase refused because of its sign-in limit (HTTP 429): too
- *   many attempts from this address in 5 minutes (setup guide, part 2.4).
+ * - `tooMany`: Supabase refused because of its own limit (HTTP 429). Homi's
+ *   own limit (src/lib/sign-in-limit.ts) gives the same answer before
+ *   Supabase is even asked.
  * - `invalid`: anything else. A wrong password and an unknown email get the
  *   same answer, so it never reveals who has an account.
  */

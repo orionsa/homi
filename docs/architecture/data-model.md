@@ -5,6 +5,7 @@ The tables behind Homi, one Postgres schema per module. This is the design-level
 ## Change log
 
 - 2026-11-30: First version.
+- 2026-12-04: platform: `sign_in_failures` (Homi's own sign-in limit, decision #44).
 - 2026-12-04: finance: `tags`, `expense_tags` and `refunds` (product: tags on expenses and refunds linked to an expense).
 
 ## Conventions (every table)
@@ -118,6 +119,7 @@ A recurring list has exactly one active cycle. A quick list has a single cycle. 
 | `audit_log` | house, table name, row id, action (`insert` / `update` / `soft_delete` / `restore`), changed fields (before / after as JSON), actor member, at |
 | `release_switches` | feature, enabled in production (global, not per house) |
 | `job_runs` | job, last started, last finished, last status (global) |
+| `sign_in_failures` | hashed email, failed at: Homi's limit on failed password sign-ins (global; decision #44) |
 
 Every household table is set up by calling `platform.enable_household_table(table)` in its migration (RLS, policies, no hard delete, audit triggers); a database test fails if any household table misses these. Details: [specs/001-foundation/data-model.md](../../specs/001-foundation/data-model.md).
 

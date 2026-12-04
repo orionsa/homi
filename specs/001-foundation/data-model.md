@@ -59,6 +59,16 @@ Not a household table (global). Readable by signed-in users; writable only from 
 
 Written only by the service role (jobs). Not a household table.
 
+### `platform.sign_in_failures`
+
+| Column | Type | Notes |
+| --- | --- | --- |
+| `id` | `bigint` identity | |
+| `email_hash` | `text not null` | SHA-256 of the trimmed, lower-cased email, 64 hex characters; never the email |
+| `failed_at` | `timestamptz not null default now()` | |
+
+One row per failed password sign-in (T031, AC-7.8). Not a household table and has no audit columns: it's written before anyone is signed in. No role can read or write it directly; a signed-out visitor (`anon`) can only call `platform.sign_in_blocked(email_hash)` (5 or more failures in the last 15 minutes) and `platform.record_sign_in_failure(email_hash)`. Rows are never updated or deleted; production has no password sign-in, so it only grows when test logins are mistyped.
+
 ### Functions and triggers
 
 | Name | Kind | Purpose |

@@ -83,10 +83,17 @@ export interface PlatformReleaseSwitches {
   updated_at: Generated<Timestamp>;
 }
 
+export interface PlatformSignInFailures {
+  email_hash: string;
+  failed_at: Generated<Timestamp>;
+  id: Generated<Int8>;
+}
+
 export interface DB {
   "identity.houses": IdentityHouses;
   "identity.members": IdentityMembers;
   "platform.audit_log": PlatformAuditLog;
   "platform.job_runs": PlatformJobRuns;
   "platform.release_switches": PlatformReleaseSwitches;
+  "platform.sign_in_failures": PlatformSignInFailures;
 }

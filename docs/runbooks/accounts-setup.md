@@ -13,7 +13,7 @@ The list of every setting and where it lives is the source of truth: [specs/001-
 - 2026-12-04: `migrate-test` added to the required checks (task T024).
 - 2026-12-04: Part 1.6: email for failed workflow runs, so a failed production migration reaches you (task T025).
 - 2026-12-04: Part 4.5: the fixed test address, which always shows the latest `main` with test data (decision #41).
-- 2026-12-04: Part 2.4: the sign-in limit is recorded in the repository and checked by a test; how to see it work on a preview (task T031, decision #44).
+- 2026-12-04: Part 2.4: Supabase's rate limits don't protect one account, because they count Homi's server's address; Homi's own limit (5 wrong passwords per email in 15 minutes) does, test logins included (task T031, decision #44).
 - 2026-12-04: Part 4.6: scheduled jobs: the app's address and job secret in each Supabase project's Vault, and Vercel's bypass secret so the test project's timer gets past the preview sign-in (task T026, decision #43).
 - 2026-12-04: Part 4.5: the fixed test address needs a Vercel deploy hook (`VERCEL_TEST_DEPLOY_HOOK`): the first merge produced no `test` deployment without one (decision #42).
 
@@ -159,7 +159,7 @@ In each project: **Authentication → Sign In / Providers**.
 - **Accepted risk:** someone else could in theory name a Vercel project so its address matches the test pattern. This is accepted because it applies only to `homi-test` (no real data), password sign-in there doesn't use the redirect, and Supabase's sign-in links only complete in the browser that started them. Production allows its exact address only.
 - **The checkbox next to each redirect URL** only selects entries for removal. Unticked entries are active.
 
-**Authentication → Rate Limits:** leave the defaults. When checked on 2026-12-02 they matched local `supabase/config.toml`: sign-ups and sign-ins 30 per 5 minutes per IP, token refreshes 150 per 5 minutes, token verifications 30 per 5 minutes, emails 2 per hour. The sign-in limit is also written in `supabase/config.toml`, and a test keeps that file and this sentence in step (task T031). Keep the same defaults in both projects. Local Supabase never enforces sign-in limits, so to see the limit work, use a preview: enter a wrong password more than 30 times within 5 minutes, and the sign-in screen (in Hebrew before signing in) says "יותר מדי ניסיונות" ("too many attempts"). Your address is then blocked from signing in to that project for up to 5 minutes.
+**Authentication → Rate Limits:** leave the defaults. When checked on 2026-12-02 they matched local `supabase/config.toml`: sign-ups and sign-ins 30 per 5 minutes per IP, token refreshes 150 per 5 minutes, token verifications 30 per 5 minutes, emails 2 per hour. Keep the same defaults in both projects. They aren't what protects sign-in: Supabase counts the address of the caller, and the caller is Homi's server, not the person. Homi has its own limit instead (task T031, decision #44): after 5 wrong passwords for one email within 15 minutes, that email can't sign in for a while, even with the right password, and the sign-in screen (in Hebrew before signing in) says "יותר מדי ניסיונות" ("too many attempts"). It applies to the test logins too: if you lock one out by mistyping, wait 15 minutes or use another login.
 
 ### 2.5 Values to copy
 
