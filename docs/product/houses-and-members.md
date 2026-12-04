@@ -5,6 +5,7 @@ The house is the container for everything: members, tasks, events, money, shoppi
 ## Change log
 
 - 2026-11-30: Created from the agreed product plan.
+- 2026-12-03: Homepage before signing in; "Delete my account" in personal settings; an only member's house is erased with their account (product owner).
 
 ## Roles
 
@@ -27,7 +28,7 @@ The house is the container for everything: members, tasks, events, money, shoppi
 
 A new house is usable within about two minutes. Every setup step can be skipped and finished later.
 
-**Signing in.** With a Google account: one tap, and the same account is used for Google Calendar sync in phase 2.
+**Signing in.** With a Google account: one tap, and the same account is used for Google Calendar sync in phase 2. Before signing in, visitors see the [homepage](privacy.md#public-pages).
 
 **First screen after signing in:** "Create a house" or "Join a house" (with an invite link).
 
@@ -64,6 +65,6 @@ Admins only:
 
 **House settings (admins and adults):** name, emoji, cover photo, accent colour, categories, stores, shopping lists and their regular items, budgets, notification defaults.
 
-**Personal settings (everyone):** name, photo, colour, language (Hebrew or English), dark mode, which notifications to receive, quiet hours.
+**Personal settings (everyone):** name, photo, colour, language (Hebrew or English), dark mode, which notifications to receive, quiet hours, and **Delete my account** ([privacy.md](privacy.md#erasing-your-account)).
 
-**Deleting a house:** admins only, with a strong confirmation. It's a soft delete, so the house can be restored. Once export exists (phase 2), the app offers an export first.
+**Deleting a house:** admins only, with a strong confirmation. It's a soft delete, so the house can be restored. Once export exists (phase 2), the app offers an export first. The exception: when a house's only member erases their account, the house is erased with it, for good.
