@@ -105,6 +105,16 @@ Every pull request runs these checks on GitHub, plus a **Manual test checklist**
 
 After each merge, the **Migrate production** workflow applies new migrations to the production database (never the test data). If it fails, GitHub emails whoever merged; fix the cause and re-run it from the Actions tab.
 
+### Scheduled jobs
+
+Jobs run on a timer: every 10 minutes Supabase Cron calls the app's job endpoint (`POST /api/jobs/<name>`) with the job secret. The only job so far is `heartbeat`, which records that the chain works in `platform.job_runs`. Locally nothing calls them on a timer; to run one by hand, with the app running (`npm run dev`):
+
+```bash
+npm run job -- heartbeat
+```
+
+It prints `heartbeat: done.`, or what went wrong. On the test project and production, the timer needs a one-time setting in each Supabase project (setup guide, part 4.6); `platform.job_runs` in the Supabase dashboard shows when each job last ran. To run one there by hand, open the Supabase SQL editor for that project and run `select platform.call_job('heartbeat');`.
+
 ### Fixed test address
 
 Besides each pull request's preview link, there's one test address that never changes and always shows the latest `main`, with test data: `https://homi-git-test-<your-vercel-scope>.vercel.app`. Use it to try merged features that aren't released yet. After each merge the **Sync test branch** workflow moves the `test` branch to `main` and asks Vercel to build it through a deploy hook; Vercel deploys it as a preview on the test database, behind the same Vercel sign-in. Nobody commits to `test` by hand. Setup and checks: [setup guide, part 4.5](docs/runbooks/accounts-setup.md#45-fixed-test-address).

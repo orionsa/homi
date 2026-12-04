@@ -35,6 +35,7 @@ Homi is one Next.js app on Vercel, backed by Supabase, organised as a modular mo
 - 2026-12-04: Migrations on the test project (T024, decision #40): every pull request applies its migrations to `homi-test`, seeds it and checks every test login can sign in (`migrate-test`). The settings come from Supabase's Management API at run time, so GitHub holds no copy of the test project's keys.
 - 2026-12-04: Migrations on production (T025): every merge to `main` applies new migrations to `homi-prod` (`migrate-prod`). A guard step first checks the job can't seed and targets the production project only; a failed run is emailed by GitHub to whoever merged.
 - 2026-12-04: Fixed test address (decision #41): after every merge the `sync-test-branch` workflow moves the `test` branch to `main`; Vercel deploys it as a preview on `homi-test`, at a branch address that always shows the latest `main`.
+- 2026-12-04: Scheduled jobs wired (T026, decision #43): Supabase Cron calls `platform.call_job`, which reads the app's address and the job secret from Supabase Vault and posts to `/api/jobs/<name>` through pg_net; on the test project it targets the fixed test address with Vercel's automation bypass secret. The `heartbeat` job runs every 10 minutes; `src/lib/jobs/` holds the registry, the runner that records `platform.job_runs`, and the secret check.
 - 2026-12-04: Fixed test address (decision #42): the workflow now also calls a Vercel deploy hook for `test` (secret `VERCEL_TEST_DEPLOY_HOOK`), because the push alone produced no `test` deployment; it can also be run by hand.
 
 ## At a glance
@@ -135,7 +136,16 @@ Vercel Hobby only allows daily cron jobs, so Supabase Cron calls the app's job e
 | Documents entering their 30-day renewal window | Daily | documents |
 | Weekly digest | Hourly check; sends at each house's Sunday-morning time | notifications |
 
-Every job is idempotent: running it twice produces the same result. Locally, each job can be triggered by hand with one command.
+Every job is idempotent: running it twice produces the same result. Locally, each job can be triggered by hand with one command (`npm run job -- <name>`).
+
+How a call travels (spec 001, T026, decision #43):
+
+1. A `cron.schedule` in a migration runs `select platform.call_job('<name>')` on its schedule.
+2. `platform.call_job` reads `homi_app_url` and `homi_job_secret` (and, on the test project only, `homi_vercel_bypass`) from Supabase Vault and sends `POST <app>/api/jobs/<name>` with `Authorization: Bearer <secret>` through pg_net, in the background. Without those Vault values (always, locally) it sends nothing. Only the database owner can run it.
+3. The endpoint (`src/app/api/jobs/[job]/route.ts` → `src/lib/jobs/handler.ts`) checks the secret in constant time (401), then finds the job in `src/lib/jobs/registry.ts` (404).
+4. The runner records the start in `platform.job_runs`, runs the job in its own `withSystemTransaction` (a failure undoes the job's changes), then records the finish and `ok` or `error`. Failures are logged, redacted; the answer says only `ok` or `error`.
+
+On the test project the address is the fixed test address, which is behind Vercel's sign-in; the call carries Vercel's Protection Bypass for Automation secret (`x-vercel-protection-bypass`). Production isn't behind the sign-in. Adding a job: a function in its module, an entry in the registry, and a `cron.schedule` line in that spec's migration. Setup: setup guide, part 4.6.
 
 ## Realtime shopping list
 

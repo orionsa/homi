@@ -13,6 +13,7 @@ The list of every setting and where it lives is the source of truth: [specs/001-
 - 2026-12-04: `migrate-test` added to the required checks (task T024).
 - 2026-12-04: Part 1.6: email for failed workflow runs, so a failed production migration reaches you (task T025).
 - 2026-12-04: Part 4.5: the fixed test address, which always shows the latest `main` with test data (decision #41).
+- 2026-12-04: Part 4.6: scheduled jobs: the app's address and job secret in each Supabase project's Vault, and Vercel's bypass secret so the test project's timer gets past the preview sign-in (task T026, decision #43).
 - 2026-12-04: Part 4.5: the fixed test address needs a Vercel deploy hook (`VERCEL_TEST_DEPLOY_HOOK`): the first merge produced no `test` deployment without one (decision #42).
 
 ## Ground rules
@@ -330,6 +331,40 @@ If the address shows an older version: Repository → **Actions → Sync test br
 
 Optional, a nicer name: Vercel → Homi → **Settings → Domains → Add Domain**, enter a free name such as `<something>.vercel.app` (if it's taken, try another), choose **Preview** and set **Git Branch** to `test`. Standard Protection covers it too; check that in a private window. It doesn't match the redirect pattern, so add `https://<something>.vercel.app/**` to `homi-test`'s redirect URLs (2.4).
 
+### 4.6 Scheduled jobs
+
+Needed once task T026 is merged. Every 10 minutes, each Supabase project calls the app's `heartbeat` job (`POST /api/jobs/heartbeat`). The schedule arrives with the migrations; it sends nothing until the project knows the app's address and the job secret, which you store in its **Vault** (Supabase's encrypted store for secrets). Later specs add more jobs that use the same settings.
+
+Every test address is behind Vercel's sign-in (4.2), so the test project's call also carries Vercel's **Protection Bypass for Automation** secret, which lets that one caller through. It's free on every plan.
+
+**1. Vercel bypass secret (test only).** Vercel → Homi → **Settings → Deployment Protection → Protection Bypass for Automation** → **Add Secret** (leave the value empty to let Vercel generate it) → **Save**. Copy the value into your password manager as "Homi — Vercel automation bypass". Anyone holding it can open your test addresses without signing in to Vercel, so treat it like a password.
+
+**2. Vault, in each project.** Supabase → the project → **Integrations → Vault** (or search for "Vault") → **Add new secret**. Use exactly these names; descriptions are optional.
+
+| Name | `homi-test` | `homi-prod` |
+| --- | --- | --- |
+| `homi_app_url` | the fixed test address (4.5), without a trailing slash | your production address, without a trailing slash |
+| `homi_job_secret` | the test job secret (5), the same value as Vercel Preview `JOB_SECRET` | the production job secret (5), the same value as Vercel Production `JOB_SECRET` |
+| `homi_vercel_bypass` | the bypass secret from step 1 | **don't add**: production isn't behind Vercel's sign-in |
+
+Add them in the dashboard, not by typing SQL, so the values don't end up in the SQL editor's history.
+
+**3. Check it.** Within 10 minutes: Supabase → the project → **Table Editor** → schema `platform` → table `job_runs` has a `heartbeat` row whose `last_finished_at` is recent and `last_status` is `ok`.
+
+If it doesn't appear, open **SQL Editor** and run:
+
+```sql
+select created, status_code, error_msg from net._http_response order by created desc limit 5;
+```
+
+- no rows: the Vault names are misspelled, or the schedule hasn't run yet
+- `401` with a short JSON answer: `homi_job_secret` doesn't match that environment's Vercel `JOB_SECRET`
+- `401` or a Vercel sign-in page (test): `homi_vercel_bypass` is missing or doesn't match Vercel's
+- `404`: `homi_app_url` is wrong, or the fixed test address isn't built yet (4.5)
+- `500`: the job ran and failed; Vercel → the deployment → **Logs** shows why
+
+**When something changes:** a new production address or a new job secret means updating the Vault value in the same project (Vault → the secret → **Edit**). If you regenerate the bypass secret in Vercel, update `homi_vercel_bypass` in `homi-test`.
+
 ---
 
 ## 5. Generated secrets
@@ -339,8 +374,8 @@ First needed by T023. Generate each with your password manager's generator (at l
 | Secret | Where it goes |
 | --- | --- |
 | Test-user password | Vercel Preview `TEST_USER_PASSWORD` **and** GitHub secret `TEST_USER_PASSWORD` (same value). It's the password for all test logins on preview links. |
-| Test job secret | Vercel Preview `JOB_SECRET`, and Supabase `homi-test` Vault (task T026 explains exactly where) |
-| Production job secret (a different value) | Vercel Production `JOB_SECRET`, and Supabase `homi-prod` Vault (T026) |
+| Test job secret | Vercel Preview `JOB_SECRET`, and Supabase `homi-test` Vault as `homi_job_secret` ([4.6](#46-scheduled-jobs)) |
+| Production job secret (a different value) | Vercel Production `JOB_SECRET`, and Supabase `homi-prod` Vault as `homi_job_secret` ([4.6](#46-scheduled-jobs)) |
 
 Local development doesn't use these: `npm run setup:local` generates its own into `.env.local`.
 
@@ -431,6 +466,8 @@ Tick as you go (in your own notes, not in this file).
 | `TEST_USER_PASSWORD` | GitHub secret + Vercel Preview | T023 |
 | `VERCEL_READ_TOKEN` | GitHub secret + Dependabot secret | T023 |
 | `VERCEL_TEST_DEPLOY_HOOK` (4.5) | GitHub secret | Fixed test address |
+| Vercel automation bypass secret (4.6) | Password manager, then `homi-test` Vault `homi_vercel_bypass` | T026 |
+| Vault `homi_app_url`, `homi_job_secret` (4.6) | `homi-test` and `homi-prod` Vault | T026 |
 | Vercel project with Standard Protection | Vercel | T023 |
 | Vercel environment variables (4.3) | Vercel | T023 |
 | Fixed test address checked and bookmarked (4.5) | Your browser | After the pull request that adds it merges |

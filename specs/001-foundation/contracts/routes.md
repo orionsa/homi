@@ -14,7 +14,7 @@ Every address the app answers in this spec. Anything not listed returns "page no
 | `/dev/error` | Signed in or not | Local, test | Fails on purpose to show the friendly, translated error page (used by the e2e test). `notFound()` in production. | AC-7.7 |
 | `/dev/session-expiry` | Signed in | Local, test | A form for checking the expired-session flow (warning, sign in again, back to the same page). Saves nothing. `notFound()` in production. | Edge case "expired session" |
 | `/manifest.webmanifest` | Anyone | All | Name "Homi", standalone, icons, theme colours. | AC-4.1–4.3 |
-| `POST /api/jobs/[job]` | Supabase Cron | All | Requires the `Authorization: Bearer <JOB_SECRET>` header (constant-time compare); unknown job returns 404. Jobs in this spec: `heartbeat`. | FR-033 |
+| `POST /api/jobs/[job]` | Supabase Cron | All | Requires the `Authorization: Bearer <JOB_SECRET>` header (constant-time compare), checked first: wrong or missing → 401, even for unknown jobs. Unknown job → 404. Otherwise runs it and records it in `platform.job_runs`: 200 `{job, status: "ok"}`, or 500 `{job, status: "error"}` (the reason only in the log). Never cached. Jobs in this spec: `heartbeat`. | FR-033 |
 | `GET /api/health` | Anyone | All | `200 {"status":"ok"}`, with no details. For uptime checks. | — |
 
 **Rules for all routes**
