@@ -371,13 +371,13 @@ description: "Tasks for spec 001 — Foundation"
 
 **Independent test**: quickstart Scenario 3.
 
-- [ ] T032 [US3] Add Checkbox and EmptyState in src/ui/components/
+- [x] T032 [US3] Add Checkbox and EmptyState in src/ui/components/
   - **Blocked by**: T012
   - **Covers**: AC-3.6 (for these components)
-  - **Files**: src/ui/components/Checkbox.tsx, EmptyState.tsx, their tests, src/ui/index.ts
+  - **Files**: src/ui/components/Checkbox.tsx, EmptyState.tsx, their tests, src/ui/index.ts, src/ui/primitives/checkbox.tsx (Radix checkbox in shadcn's style), src/ui/icons.tsx (`ListChecks`), src/app/dev/ui/page.tsx and CheckboxDemo.tsx (both in the gallery now), messages/*.json (demo text), tests/e2e/components.spec.ts, contracts/ui-components.md and docs/architecture/ui-components.md
   - **Acceptance criteria**: props as in the contract; large Checkbox has a 44×44 tap area; labels are clickable.
-  - **Tests**: component tests for states and accessible names.
-  - **How to test manually**: reviewed in the gallery (T034).
+  - **Tests**: component tests for states and accessible names; e2e "AC-3.6 checkboxes are named by their label, toggled by tap or Space, and at least 44 × 44" and an EmptyState check in the gallery.
+  - **How to test manually**: in the gallery (`/dev/ui`) on the preview: tap a checkbox and its label; the large one is easy to hit; the empty state reads well in Hebrew. Full review with the switches in T034.
 
 - [ ] T033 [US3] Add BottomSheet, Dialog and Toast in src/ui/components/
   - **Blocked by**: T032

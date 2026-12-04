@@ -11,7 +11,13 @@
       "amountLabel": "Amount",
       "amountHint": "In shekels",
       "done": "Done",
-      "card": "A card groups related content."
+      "card": "A card groups related content.",
+      "milk": "Milk",
+      "bread": "Bread",
+      "eggs": "Eggs",
+      "emptyTitle": "No tasks yet",
+      "emptyDescription": "Add the next doctor's appointment.",
+      "emptyAction": "Add task"
     },
     "profile": "Profile"
   },
