@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 import { expect, test } from "./fixtures";
 import { isHebrew, signInWithForm, testPassword } from "./helpers";
 
@@ -28,23 +30,46 @@ test("AC-1.1 protected page redirects to sign-in and back", async ({ page }) => 
   expect(response?.headers()["cache-control"]).toContain("no-store");
 });
 
-test("FR-006 error doesn't reveal account existence", async ({ page }) => {
+/** Submits the sign-in form and returns the error it shows. */
+async function failedAttempt(
+  page: import("@playwright/test").Page,
+  email: string,
+  password: string,
+): Promise<string> {
+  await page.goto("/sign-in");
+  await page.getByLabel("אימייל").fill(email);
+  await page.getByLabel("סיסמה").fill(password);
+  await page.getByRole("button", { name: "כניסה", exact: true }).click();
+  // Not Next.js's own (empty) route announcer, which is also an alert.
+  const alert = page.getByRole("alert").filter({ hasText: /\S/ });
+  await expect(alert).toBeVisible();
+  return alert.innerText();
+}
+
+// Wrong passwords count towards the sign-in limit (AC-7.8), so these tests
+// use a throwaway member or a random unknown email, never a seeded login.
+
+test("FR-006 error doesn't reveal account existence", async ({ page, member }) => {
   const message = "האימייל או הסיסמה שגויים.";
-  const attempt = async (email: string) => {
-    await page.goto("/sign-in");
-    await page.getByLabel("אימייל").fill(email);
-    await page.getByLabel("סיסמה").fill(`${testPassword()}-wrong`);
-    await page.getByRole("button", { name: "כניסה", exact: true }).click();
-    // Not Next.js's own (empty) route announcer, which is also an alert.
-    const alert = page.getByRole("alert").filter({ hasText: /\S/ });
-    await expect(alert).toBeVisible();
-    return alert.innerText();
-  };
-  const wrongPassword = await attempt("adult.a@example.com");
-  const unknownEmail = await attempt("nobody-here@example.com");
+  const attempt = (email: string) => failedAttempt(page, email, `${testPassword()}-wrong`);
+  const wrongPassword = await attempt(member.email);
+  const unknownEmail = await attempt(`nobody-${randomUUID()}@example.com`);
   expect(wrongPassword).toBe(message);
   expect(unknownEmail).toBe(wrongPassword);
   await expect(page).toHaveURL(/\/sign-in/);
+});
+
+test("AC-7.8 repeated failed sign-ins are rate limited", async ({ page, member }) => {
+  const wrong = "האימייל או הסיסמה שגויים.";
+  const tooMany = "יותר מדי ניסיונות. כדאי לחכות כמה דקות ולנסות שוב.";
+  for (let attempt = 1; attempt <= 5; attempt += 1) {
+    expect(await failedAttempt(page, member.email, `${member.password}-wrong`)).toBe(wrong);
+  }
+  // Now refused, even with the right password, and still on the sign-in page.
+  expect(await failedAttempt(page, member.email, member.password)).toBe(tooMany);
+  await expect(page).toHaveURL(/\/sign-in/);
+  // Other people can still sign in.
+  expect(await failedAttempt(page, `nobody-${randomUUID()}@example.com`, "x")).toBe(wrong);
 });
 
 test("expired session returns to the same page after sign-in and warns about unsaved input", async ({

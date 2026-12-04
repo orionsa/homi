@@ -34,7 +34,7 @@ export type SignedInUser = z.infer<typeof signedInUserSchema>;
 
 async function runAs<T>(
   db: Database,
-  role: "authenticated" | "service_role",
+  role: "anon" | "authenticated" | "service_role",
   claims: Record<string, unknown>,
   fn: (tx: Transaction) => Promise<T>,
 ): Promise<T> {
@@ -60,6 +60,19 @@ export async function withUserTransaction<T>(
   const { id, email } = signedInUserSchema.parse(user);
   const claims = { sub: id, email: email ?? null, role: "authenticated", aud: "authenticated" };
   return runAs(db, "authenticated", claims, fn);
+}
+
+/**
+ * Runs `fn` in one transaction as a signed-out visitor: database role `anon`,
+ * Supabase's least-privileged role. It can't read or write any Homi table;
+ * it can only call the few functions granted to it, such as the sign-in
+ * limit's (src/lib/sign-in-limit.ts). `db` is only passed by tests.
+ */
+export async function withVisitorTransaction<T>(
+  fn: (tx: Transaction) => Promise<T>,
+  db: Database = getDb(),
+): Promise<T> {
+  return runAs(db, "anon", { role: "anon" }, fn);
 }
 
 /**

@@ -354,13 +354,14 @@ description: "Tasks for spec 001 — Foundation"
   - **Tests**: e2e on a production-mode build "AC-7.5 no developer pages or test sign-in in production".
   - **How to test manually**: quickstart Scenario 5.
 
-- [ ] T031 [P] [US7] Configure and verify sign-in rate limiting in supabase/config.toml
+- [x] T031 [P] [US7] Limit failed password sign-ins per email in src/lib/sign-in-limit.ts
   - **Blocked by**: T019
   - **Covers**: AC-7.8, FR-048
-  - **Files**: supabase/config.toml (auth rate limits), docs/runbooks/accounts-setup.md (same limits for test and production projects), tests/integration/rate-limit.test.ts
-  - **Acceptance criteria**: the sign-in limit is Supabase Auth's default for sign-in attempts per source; its exact value is read from the Supabase docs at implementation time, written into `supabase/config.toml` explicitly (so local matches production) and recorded in the setup guide. Exceeding it shows a translated "too many attempts" message.
-  - **Tests**: integration "AC-7.8 repeated failed sign-ins are rate limited", which exceeds the recorded limit against local Supabase.
-  - **How to test manually**: on the preview, enter a wrong password repeatedly: after the limit, you see "too many attempts, try again later".
+  - **Files**: supabase/migrations/0005_sign_in_limit.sql (`platform.sign_in_failures`, hashed emails only; `platform.sign_in_blocked` and `platform.record_sign_in_failure`, the only things a signed-out visitor can use), src/lib/db/transaction.ts (`withVisitorTransaction`, role `anon`), src/lib/sign-in-limit.ts, src/app/(auth)/sign-in/actions.ts (checks before asking Supabase, records wrong passwords), src/app/(auth)/sign-in/sign-in-error.ts (+ test), supabase/config.toml (why Supabase's own limits aren't Homi's), tests/integration/sign-in-limit.test.ts, tests/e2e/sign-in.spec.ts (wrong-password tests use a throwaway member or a random email, so seeded logins never get locked), docs: setup guide 2.4, architecture, data model, routes contract, decisions.md (#44), spec AC-7.8.
+  - **Changed (product owner, 2026-12-04, decision #44)**: the task first relied on Supabase Auth's default limit. It can't protect one account: Supabase counts the caller's address, which is Homi's server on Vercel; password sign-in uses its token limit (a burst of 30, then one every 2 seconds), so nobody can see it by hand; and local Supabase enforces no limits at all.
+  - **Acceptance criteria**: after 5 failed password sign-ins for one email within 15 minutes, further attempts for that email are refused, even with the right password, until those failures are 15 minutes old, with the translated "too many attempts" message. Unknown emails are counted the same way. Only a hash of the email is stored.
+  - **Tests**: integration "AC-7.8 repeated failed sign-ins are rate limited", "AC-7.8 failures older than 15 minutes no longer count", "FR-006 only a hash of the email is stored", "FR-050 a signed-out visitor can't read or change the failures, only use the limit"; e2e "AC-7.8 repeated failed sign-ins are rate limited" (5 wrong passwords, then the right one is refused with the Hebrew message, and another email still gets the normal answer); unit "AC-7.8 Supabase's own refusal shows the translated message".
+  - **How to test manually**: on the preview, sign in as a test login with a wrong password 5 times: each time "the email or password is incorrect". The 6th attempt, even with the right password, says "too many attempts, try again later". Another test login still signs in. After 15 minutes, the first one signs in again.
 
 ---
 

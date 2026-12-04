@@ -159,7 +159,7 @@ The repository is public. Nothing in it can give anyone access to the app, its d
 5. **AC-7.5** — **Given** the production app, **When** someone tries developer pages, test sign-in or a seeded test account, **Then** none of them exist there.
 6. **AC-7.6** — **Given** a feature that is merged but not yet approved as finished, **When** someone uses production, **Then** the feature is invisible: no links to it, and its addresses return "page not found"; on preview links it is visible.
 7. **AC-7.7** — **Given** an unexpected server error, **When** it happens, **Then** the person sees a friendly, translated message with no technical detail, and the server log records the error without personal data.
-8. **AC-7.8** — **Given** repeated failed sign-in attempts from one source, **When** they exceed the documented limit (the sign-in service's default limit, recorded in the setup guide), **Then** further attempts are refused for a while with a translated "too many attempts" message.
+8. **AC-7.8** — **Given** repeated failed password sign-in attempts for one email, **When** there have been 5 within 15 minutes, **Then** further attempts for that email are refused, even with the right password, until those failures are 15 minutes old, with a translated "too many attempts" message. Unknown emails are treated the same. *(Changed 2026-12-04 by the product owner, decision #44: the sign-in service's own limit counts the server's address, not the person's.)*
 9. **AC-7.9** — **Given** a preview link, **When** someone who isn't signed in to the project's hosting account opens it, **Then** they are refused before reaching the app.
 
 ### Edge Cases
