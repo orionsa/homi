@@ -290,12 +290,12 @@ description: "Tasks for spec 001 — Foundation"
   - **Tests**: workflow check "AC-7.9 preview refuses unauthenticated visitors" (job `preview-protection`); workflow check "AC-2.2 preview environment points at the test project" (job `preview-environment`: scripts/check-vercel-env.ts lists the variables' names through the Vercel API with a read-only token, reads only Preview's `HOMI_ENV` and `NEXT_PUBLIC_SUPABASE_URL` values, and asserts `HOMI_ENV=test`, the `homi-test` Supabase URL, every Preview setting present, nothing shared with Production, secrets marked Sensitive, and no `TEST_USER_PASSWORD` in Production); unit tests of both scripts, including "AC-7.9" cases on a recorded refusal; unit "FR-051 branch rules check fails when a rule is missing" (on recorded API responses).
   - **How to test manually**: open the preview link in a private window: Vercel asks you to sign in. Signed in to Vercel: the app opens.
 
-- [ ] T024 [US2] Apply migrations and seed to the test project on pull requests in .github/workflows/migrate-test.yml
+- [x] T024 [US2] Apply migrations and seed to the test project on pull requests in .github/workflows/migrate-test.yml
   - **Blocked by**: T023
   - **Covers**: AC-2.3, AC-2.4
-  - **Files**: .github/workflows/migrate-test.yml, scripts/seed.ts (test-project mode, idempotent)
+  - **Files**: .github/workflows/migrate-test.yml (skipped for Dependabot and forks; one run at a time), scripts/test-project-settings.ts (+ test: the test project's keys and pooler address from Supabase's Management API, refuses the production project; decision #40), scripts/check-test-logins.ts (+ test). scripts/seed.ts needed no change: it already runs with `HOMI_ENV=test` and is safe to repeat.
   - **Acceptance criteria**: on every pull request push, migrations are applied to `homi-test` (`supabase db push`), then the seed is applied idempotently; a failing migration fails the check.
-  - **Tests**: workflow run on this pull request; a scratch-branch migration with a syntax error fails "AC-2.3 migration failure fails the checks"; workflow step "AC-2.4 test users can sign in to the test project", which after seeding signs in as each seeded login through Supabase Auth on `homi-test` and fails if any can't.
+  - **Tests**: workflow run on this pull request; a scratch-branch migration with a syntax error fails "AC-2.3 migration failure fails the checks" (step "AC-2.3 apply migrations to homi-test"); workflow step "AC-2.4 test users can sign in to the test project", which after seeding signs in as each seeded login through Supabase Auth on `homi-test` and fails if any can't; unit tests of both scripts.
   - **How to test manually**: on the preview, sign in as Admin A and Adult A; both work.
 
 - [ ] T025 [US2] Apply migrations to production on merge in .github/workflows/migrate-prod.yml
