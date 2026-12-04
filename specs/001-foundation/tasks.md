@@ -306,12 +306,12 @@ description: "Tasks for spec 001 — Foundation"
   - **Tests**: workflow guard step "AC-2.7 production migration never seeds" (scripts/check-migrate-prod.ts, before anything is applied: the workflow has no step that seeds, sets `HOMI_ENV=production`, pushes only to the production project and uses no test-project secret; the production project reference is set and isn't the test project's); unit tests of that script, including "AC-2.7" cases that add a seed step.
   - **How to test manually**: after merging, the "Migrate production" run is green; the production app still loads.
 
-- [ ] T026 [US2] Add the job endpoint, heartbeat job and Supabase Cron schedule in src/app/api/jobs/[job]/route.ts
+- [x] T026 [US2] Add the job endpoint, heartbeat job and Supabase Cron schedule in src/app/api/jobs/[job]/route.ts
   - **Blocked by**: T024
   - **Covers**: FR-033 (and keeps free projects from pausing)
-  - **Files**: src/app/api/jobs/[job]/route.ts, src/lib/jobs/registry.ts, src/lib/jobs/heartbeat.ts, scripts/run-job.ts, supabase/migrations/0004_cron_heartbeat.sql (cron schedule reading URL and secret from Supabase Vault), tests/integration/jobs.test.ts, README.md (running jobs by hand)
+  - **Files**: src/app/api/jobs/[job]/route.ts (thin: reads JOB_SECRET), src/lib/jobs/handler.ts (401 before 404, then runs the job), src/lib/jobs/secret.ts (constant-time compare), src/lib/jobs/registry.ts (registry and the runner that records `platform.job_runs`), src/lib/jobs/heartbeat.ts, scripts/run-job.ts (+ test; `npm run job -- <name>` calls the running app's endpoint), supabase/migrations/0004_cron_heartbeat.sql (pg_cron and pg_net; `platform.call_job` reads `homi_app_url`, `homi_job_secret` and, on test, `homi_vercel_bypass` from Supabase Vault and sends nothing without them; `heartbeat` scheduled every 10 minutes), tests/integration/jobs.test.ts, README.md (running jobs by hand), docs/runbooks/accounts-setup.md (part 4.6: Vault values and Vercel's automation bypass secret), contracts (routes, environment), architecture.md, decisions.md (#43: on test the schedule calls the fixed test address with Vercel's Protection Bypass for Automation secret, product owner)
   - **Acceptance criteria**: wrong or missing secret → 401 (constant-time compare); unknown job → 404; `heartbeat` updates `platform.job_runs`, setting `platform.job_runs.last_status` as defined in [data-model.md](data-model.md) (`error` with the run still recorded when it fails); `npm run job -- heartbeat` works locally.
-  - **Tests**: integration "job endpoint rejects bad secrets", "heartbeat records a run".
+  - **Tests**: integration "FR-033 job endpoint rejects bad secrets", "FR-033 unknown job returns 404", "FR-033 heartbeat records a run", "FR-033 a failing job is recorded as error, and its changes are undone", and checks of the schedule (every 10 minutes, nothing sent without Vault values, only the database owner can send calls); unit tests of scripts/run-job.ts.
   - **How to test manually**: in the Supabase dashboard for `homi-test`, `platform.job_runs` shows `heartbeat` updated within the last 10 minutes.
 
 ---

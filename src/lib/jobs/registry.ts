@@ -1,0 +1,68 @@
+import "server-only";
+
+import { sql } from "kysely";
+
+import { getDb, type Database } from "@/lib/db/client";
+import { withSystemTransaction, type Transaction } from "@/lib/db/transaction";
+import { log } from "@/lib/log";
+
+import { heartbeat } from "./heartbeat";
+
+/**
+ * Scheduled jobs (spec 001, T026; research R16; architecture.md "Scheduled
+ * jobs").
+ *
+ * Each job is a function that does its work inside one transaction with full
+ * access (`withSystemTransaction`), so a job that fails leaves no half-done
+ * changes. Later specs add their jobs here, calling their module's index.ts.
+ */
+export type Job = (tx: Transaction) => Promise<void>;
+
+/** Every job the endpoint can run, by the name in its address. */
+export const JOBS: Readonly<Record<string, Job>> = {
+  heartbeat,
+};
+
+/** The job with this name, or undefined. Only the registry's own names count. */
+export function findJob(
+  name: string,
+  registry: Readonly<Record<string, Job>> = JOBS,
+): Job | undefined {
+  return Object.hasOwn(registry, name) ? registry[name] : undefined;
+}
+
+export type JobStatus = "ok" | "error";
+
+/**
+ * Runs a job and records it in `platform.job_runs` (data-model.md): the start
+ * time first, then the finish time and `ok` or `error`. The record is written
+ * in its own transactions, so a failed run is still recorded even though the
+ * job's own changes are undone. Errors are logged (redacted), never thrown.
+ * `db` is only passed by tests.
+ */
+export async function runJob(name: string, job: Job, db: Database = getDb()): Promise<JobStatus> {
+  await withSystemTransaction(async (tx) => {
+    await tx
+      .insertInto("platform.job_runs")
+      .values({ job: name, last_started_at: sql`now()` })
+      .onConflict((conflict) => conflict.column("job").doUpdateSet({ last_started_at: sql`now()` }))
+      .execute();
+  }, db);
+
+  let status: JobStatus = "ok";
+  try {
+    await withSystemTransaction(job, db);
+  } catch (error) {
+    status = "error";
+    log.error("Scheduled job failed", { job: name, error });
+  }
+
+  await withSystemTransaction(async (tx) => {
+    await tx
+      .updateTable("platform.job_runs")
+      .set({ last_finished_at: sql`now()`, last_status: status })
+      .where("job", "=", name)
+      .execute();
+  }, db);
+  return status;
+}
