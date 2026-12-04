@@ -11,6 +11,7 @@ The list of every setting and where it lives is the source of truth: [specs/001-
 - 2026-12-03: The preview and branch-rules checks (task T023): what they check, the two new required checks, and the Vercel token also as a Dependabot secret.
 - 2026-12-03: Part 3 corrected: publishing the Google app needs a public homepage, a privacy policy page and an authorised domain, so it waits for those pages; until then the app stays in Testing with you as a test user. Google's consent screen names the Supabase address, not Homi.
 - 2026-12-04: `migrate-test` added to the required checks (task T024).
+- 2026-12-04: Part 1.6: email for failed workflow runs, so a failed production migration reaches you (task T025).
 
 ## Ground rules
 
@@ -22,7 +23,7 @@ The list of every setting and where it lives is the source of truth: [specs/001-
 
 | Part | What you end up with | First needed by |
 | --- | --- | --- |
-| [1. GitHub](#1-github) | Repository settings, Actions secrets, later public with protections | 1.1 now; 1.3 when going public; 1.4 as each task asks |
+| [1. GitHub](#1-github) | Repository settings, Actions secrets, later public with protections | 1.1 now; 1.3 when going public; 1.4 as each task asks; 1.6 before T025 merges |
 | [2. Supabase](#2-supabase-two-projects) | Projects `homi-test` and `homi-prod` | T023 |
 | [3. Google sign-in](#3-google-sign-in) | OAuth client for "Continue with Google"; the app published | Client: any time. Publishing: once the homepage and privacy page are live, before the backups (T036) |
 | [4. Vercel](#4-vercel) | The app hosted, with protected previews | T023 |
@@ -91,6 +92,17 @@ Repository → **Settings → Rules → Rulesets → New ruleset → New branch 
 - **Bypass list:** leave empty
 
 The `branch-rules` check (task T023) verifies that pull requests, required checks (including `Manual test checklist`) and the force-push block stay switched on. While the repository is private it passes with a note, because GitHub's free plan neither enforces nor shows rules there.
+
+### 1.6 Email when a workflow run fails (needed by T025)
+
+After a merge, the `Migrate production` workflow applies database changes to `homi-prod`. GitHub tells the person whose merge started a run when it fails, which is you, so turn on email for it:
+
+GitHub → your avatar → **Settings → Notifications → System → Actions**:
+
+- **Notify me:** tick **Email** (and **On GitHub** if you like)
+- **Only notify for failed workflows:** on
+
+Merges made by Claude with your GitHub login count as yours too.
 
 ---
 
@@ -376,6 +388,7 @@ Tick as you go (in your own notes, not in this file).
 | Item | Where it ends up | First needed by |
 | --- | --- | --- |
 | `SUPABASE_ACCESS_TOKEN` | GitHub secret | T024 |
+| Email for failed workflow runs (1.6) | Your GitHub notification settings | T025 |
 | `SUPABASE_TEST_PROJECT_REF`, `SUPABASE_PROD_PROJECT_REF` | GitHub variables | T024 |
 | `SUPABASE_TEST_DB_PASSWORD`, `SUPABASE_PROD_DB_PASSWORD` | GitHub secrets | T024 |
 | `TEST_USER_PASSWORD` | GitHub secret + Vercel Preview | T023 |

@@ -1,0 +1,66 @@
+# Apply database changes to production after every merge (spec 001, T025:
+# AC-2.7).
+#
+# On each push to `main` (a merged pull request): check this job can't seed,
+# then apply any new migrations to `homi-prod`. Vercel deploys the new code
+# at the same time; migrations are backward compatible, so the order doesn't
+# matter (architecture.md, "Migrations"). When there's nothing new, the push
+# does nothing.
+#
+# Test data never reaches production: this job has no step that seeds, and
+# the guard step below fails the run before anything is applied if one is
+# ever added. The seed itself also refuses HOMI_ENV=production.
+#
+# A failed run is emailed by GitHub to whoever merged (accounts-setup.md,
+# part 1.6). Re-run it from the Actions tab once the cause is fixed.
+#
+# Uses SUPABASE_ACCESS_TOKEN, SUPABASE_PROD_DB_PASSWORD and the
+# SUPABASE_PROD_PROJECT_REF variable (accounts-setup.md, part 8).
+
+name: Migrate production
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# One run at a time, in merge order. A newer merge waits for the running one
+# instead of cancelling it halfway.
+concurrency:
+  group: migrate-prod
+  cancel-in-progress: false
+
+jobs:
+  migrate-prod:
+    name: migrate-prod
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      HOMI_ENV: production
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROD_PROJECT_REF: ${{ vars.SUPABASE_PROD_PROJECT_REF }}
+      # Only compared with the production reference by the guard step.
+      SUPABASE_TEST_PROJECT_REF: ${{ vars.SUPABASE_TEST_PROJECT_REF }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # Runs before anything touches production.
+      - name: AC-2.7 production migration never seeds
+        run: node scripts/check-migrate-prod.ts
+      # The Supabase CLI comes from package-lock.json (decision #30). Each
+      # migration runs in its own transaction: one that fails leaves no trace,
+      # and the run fails.
+      - name: Apply migrations to homi-prod
+        env:
+          SUPABASE_PROD_DB_PASSWORD: ${{ secrets.SUPABASE_PROD_DB_PASSWORD }}
+        run: |
+          npx supabase db push --remote="$SUPABASE_PROD_PROJECT_REF" \
+            --password "$SUPABASE_PROD_DB_PASSWORD" --yes
