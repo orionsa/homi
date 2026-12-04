@@ -5,6 +5,7 @@ The tables behind Homi, one Postgres schema per module. This is the design-level
 ## Change log
 
 - 2026-11-30: First version.
+- 2026-12-04: finance: `tags`, `expense_tags` and `refunds` (product: tags on expenses and refunds linked to an expense).
 
 ## Conventions (every table)
 
@@ -66,6 +67,9 @@ How repeating tasks work:
 | `incomes` | member (nullable = household), name, starts on, ends on |
 | `income_versions` | income, effective from, monthly amount |
 | `income_entries` | member (nullable), month, amount, description, source (`recurring` / `one_off`), income (nullable) |
+| `tags` | name (unique in the house, ignoring case), archived at (nullable) |
+| `expense_tags` | expense, tag |
+| `refunds` | expense, amount, received on (date), description |
 | `budgets` | category, monthly amount, effective from |
 | `budget_alerts_sent` | budget, month, threshold (80 / 100) |
 
@@ -74,6 +78,8 @@ How repeating tasks work:
 - Counted in the month paid: one row.
 - Electricity of ₪900 covering January–February: two rows of ₪450.
 - Amounts that don't split evenly put the remainder agora in the first month, so rows always sum to the expense.
+
+**Refunds count in their expense's months, not the month they arrive.** A refund lowers the expense's month rows: all of it in the one month for an expense counted when paid, and in proportion for an expense spread over several months (the exact rounding is fixed in the finance plan). The refunds of an expense never add up to more than the expense. A refund has no category or tags of its own: it uses its expense's, so they can't disagree.
 
 The monthly dashboard sums `expense_months` plus estimate rows of `recurring_periods` that are not yet confirmed. Confirming a period creates the real expense and its month rows, and the estimate drops out.
 

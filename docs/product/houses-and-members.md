@@ -6,6 +6,7 @@ The house is the container for everything: members, tasks, events, money, shoppi
 
 - 2026-11-30: Created from the agreed product plan.
 - 2026-12-03: Homepage before signing in; "Delete my account" in personal settings; an only member's house is erased with their account (product owner).
+- 2026-12-04: Tags are part of house settings (product owner).
 
 ## Roles
 
@@ -63,7 +64,7 @@ Admins only:
 
 ## Settings
 
-**House settings (admins and adults):** name, emoji, cover photo, accent colour, categories, stores, shopping lists and their regular items, budgets, notification defaults.
+**House settings (admins and adults):** name, emoji, cover photo, accent colour, categories, stores, shopping lists and their regular items, budgets, tags, notification defaults.
 
 **Personal settings (everyone):** name, photo, colour, language (Hebrew or English), dark mode, which notifications to receive, quiet hours, and **Delete my account** ([privacy.md](privacy.md#erasing-your-account)).
 

@@ -5,6 +5,7 @@ Events are things the household attends, such as a vacation, dinner at a parent'
 ## Change log
 
 - 2026-11-30: Created from the agreed product plan.
+- 2026-12-04: An event's total cost comes from tags on expenses, in phase 1, instead of linking expenses to the event in phase 2 (product owner).
 
 ## Events vs. appointments
 
@@ -30,9 +31,12 @@ Events are things the household attends, such as a vacation, dinner at a parent'
 
 One-time events show at their time. All-day and multi-day events show as a bar across their days. Today shows today's events, and upcoming ones a few days ahead *(default assumed; confirm or change)*.
 
+## An event's cost
+
+An event's expenses are grouped with a tag, such as "Greece 2026" ([finance.md](finance.md#tags)). The tag's page shows what the event cost, including what was paid months in advance and any refunds. Expenses aren't linked to the event itself.
+
 ## Not in phase 1
 
-- Expenses linked to an event, with a total cost (phase 2)
 - Packing lists per event (phase 2)
 - Members confirming whether they're coming (later, if needed)
 - Yearly events such as birthdays and anniversaries (later, if needed)
