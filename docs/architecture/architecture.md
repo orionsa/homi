@@ -32,6 +32,7 @@ Homi is one Next.js app on Vercel, backed by Supabase, organised as a modular mo
 - 2026-12-02: Before sign-in the app is always in Hebrew (product owner); the `Accept-Language` reading is gone. End-to-end tests that check English sign in a member whose language is English (`openAsMember` in `tests/e2e/helpers.ts`).
 - 2026-12-03: Production guards (T030): `isProduction` in `src/lib/env.ts` is the one check for "is this production"; in production the request proxy answers the translated page-not-found for every `/dev/` address before anything else runs, and each developer page still checks for itself. Production still refuses to start with `TEST_USER_PASSWORD` set, and the seed refuses to run there.
 - 2026-12-03: Preview and branch checks (T023, decision #38): every pull request checks that its Vercel preview uses the test database and refuses visitors who aren't signed in to Vercel (`preview-environment`, `preview-protection`), and that `main`'s rules are in place (`branch-rules`, skipped with a note while the repository is private).
+- 2026-12-04: Migrations on the test project (T024, decision #39): every pull request applies its migrations to `homi-test`, seeds it and checks every test login can sign in (`migrate-test`). The settings come from Supabase's Management API at run time, so GitHub holds no copy of the test project's keys.
 
 ## At a glance
 
@@ -162,7 +163,7 @@ Phones viewing the current list subscribe to changes in `shopping.cycle_items` f
 
 Test-user passwords for the preview environment are stored only in the hosting providers' secret settings and shared with the product owner privately (password manager), never in the repository.
 
-Database changes are migrations in `supabase/migrations/`. They are applied to the test project when a pull request is opened and to production when it merges. Because work happens one task at a time, the shared test database is acceptable; if two open pull requests ever conflict, the older one is merged or rebased first.
+Database changes are migrations in `supabase/migrations/`. They are applied to the test project when a pull request is opened and to production when it merges. Because work happens one task at a time, the shared test database is acceptable; if two open pull requests ever conflict, the older one is merged or rebased first. The `migrate-test` check (`.github/workflows/migrate-test.yml`) applies migrations with `supabase db push`, then seeds the test houses and logins and checks they can sign in; runs from different pull requests wait for each other. If a pull request is closed without merging after its migration reached the test project, later runs fail because the test project has a migration the code doesn't: undo that migration's changes on `homi-test`, then mark it reverted with `npx supabase migration repair --status reverted <version> --remote=<homi-test ref>`.
 
 ## Testing
 

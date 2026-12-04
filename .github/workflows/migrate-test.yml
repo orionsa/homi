@@ -1,0 +1,72 @@
+# Apply database changes to the test project on every pull request
+# (spec 001, T024: AC-2.3, AC-2.4).
+#
+# On each push to a pull request: apply its migrations to `homi-test`, seed
+# the test houses and logins (safe to repeat), then confirm every test login
+# can sign in. A migration that doesn't apply fails this check. The preview
+# link uses this same database.
+#
+# Uses SUPABASE_ACCESS_TOKEN, SUPABASE_TEST_DB_PASSWORD, TEST_USER_PASSWORD and
+# the SUPABASE_TEST_PROJECT_REF variable (accounts-setup.md, part 8). Never
+# touches production: the settings script refuses the production project and
+# the seed refuses HOMI_ENV=production.
+
+name: Migrate test
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+# One run at a time across all pull requests: they share one test database.
+# A newer push waits for the running one instead of cancelling it halfway.
+concurrency:
+  group: migrate-test
+  cancel-in-progress: false
+
+jobs:
+  migrate-test:
+    name: migrate-test
+    # Skipped (which counts as passing) for Dependabot's pull requests and
+    # pull requests from forks: they never carry migrations, and must not get
+    # the Supabase secrets, which reach both projects.
+    if: >-
+      github.actor != 'dependabot[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_TEST_PROJECT_REF: ${{ vars.SUPABASE_TEST_PROJECT_REF }}
+      SUPABASE_PROD_PROJECT_REF: ${{ vars.SUPABASE_PROD_PROJECT_REF }}
+      SUPABASE_TEST_DB_PASSWORD: ${{ secrets.SUPABASE_TEST_DB_PASSWORD }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # Builds the seed's settings from the project (keys, pooler address) and
+      # hides every secret in the log. Runs first, so a wrong project
+      # reference stops the job before anything is applied.
+      - name: Test project settings
+        run: node scripts/test-project-settings.ts
+      # The Supabase CLI comes from package-lock.json (decision #30). Each
+      # migration runs in its own transaction: one that fails leaves no trace.
+      - name: AC-2.3 apply migrations to homi-test (a failing migration fails this check)
+        run: |
+          npx supabase db push --remote="$SUPABASE_TEST_PROJECT_REF" \
+            --password "$SUPABASE_TEST_DB_PASSWORD" --yes
+      - name: Seed the test houses and logins (idempotent)
+        env:
+          TEST_USER_PASSWORD: ${{ secrets.TEST_USER_PASSWORD }}
+        run: npm run seed
+      - name: AC-2.4 test users can sign in to the test project
+        env:
+          TEST_USER_PASSWORD: ${{ secrets.TEST_USER_PASSWORD }}
+        run: node scripts/check-test-logins.ts
