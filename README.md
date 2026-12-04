@@ -103,6 +103,8 @@ Checks: `npm run check` runs everything CI runs: secret scan, dependency audit, 
 
 Every pull request runs these checks on GitHub, plus a **Manual test checklist** check that stays red until every box in the pull request's "How to test" section is ticked. `migrate-test` applies the pull request's migrations to the test project, seeds it and checks every test login can sign in, so the preview has the same database structure as the code. Three more run only on GitHub, because they read Vercel's and GitHub's settings: `preview-environment` (the preview uses the test database), `preview-protection` (the preview refuses visitors not signed in to Vercel; it waits for the preview to finish building) and `branch-rules` (`main` accepts only reviewed pull requests; skipped with a note while the repository is private).
 
+After each merge, the **Migrate production** workflow applies new migrations to the production database (never the test data). If it fails, GitHub emails whoever merged; fix the cause and re-run it from the Actions tab.
+
 ### Dependency updates
 
 Dependabot opens update pull requests every Sunday (small updates grouped together, major updates one at a time) and security fixes as soon as they're published. Both npm (`.npmrc`) and Dependabot use only versions published at least 14 days ago, so a malicious release has time to be discovered and pulled before it reaches us. Their descriptions have no "How to test" section, so the checklist check stays red. Before merging one: let the checks pass, open the preview link, try the main screens, then edit the description and add:

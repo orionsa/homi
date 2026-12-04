@@ -298,12 +298,12 @@ description: "Tasks for spec 001 — Foundation"
   - **Tests**: workflow run on this pull request; a scratch-branch migration with a syntax error fails "AC-2.3 migration failure fails the checks" (step "AC-2.3 apply migrations to homi-test"); workflow step "AC-2.4 test users can sign in to the test project", which after seeding signs in as each seeded login through Supabase Auth on `homi-test` and fails if any can't; unit tests of both scripts.
   - **How to test manually**: on the preview, sign in as Admin A and Adult A; both work.
 
-- [ ] T025 [US2] Apply migrations to production on merge in .github/workflows/migrate-prod.yml
+- [x] T025 [US2] Apply migrations to production on merge in .github/workflows/migrate-prod.yml
   - **Blocked by**: T024
   - **Covers**: AC-2.7
-  - **Files**: .github/workflows/migrate-prod.yml, docs/architecture/architecture.md (migration rules paragraph, if wording changes)
+  - **Files**: .github/workflows/migrate-prod.yml (one run at a time, in merge order), scripts/check-migrate-prod.ts (+ test), docs/architecture/architecture.md (migration rules paragraph), docs/runbooks/accounts-setup.md (part 1.6: GitHub's own email for failed workflow runs, which reaches the owner because the owner's merge starts the run; no new service)
   - **Acceptance criteria**: on push to `main`, migrations are applied to `homi-prod`; the seed never runs against production; a failure emails the owner.
-  - **Tests**: workflow guard step "AC-2.7 production migration never seeds" (asserts no seed invocation and `HOMI_ENV=production`).
+  - **Tests**: workflow guard step "AC-2.7 production migration never seeds" (scripts/check-migrate-prod.ts, before anything is applied: the workflow has no step that seeds, sets `HOMI_ENV=production`, pushes only to the production project and uses no test-project secret; the production project reference is set and isn't the test project's); unit tests of that script, including "AC-2.7" cases that add a seed step.
   - **How to test manually**: after merging, the "Migrate production" run is green; the production app still loads.
 
 - [ ] T026 [US2] Add the job endpoint, heartbeat job and Supabase Cron schedule in src/app/api/jobs/[job]/route.ts
