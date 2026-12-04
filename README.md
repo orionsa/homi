@@ -105,6 +105,10 @@ Every pull request runs these checks on GitHub, plus a **Manual test checklist**
 
 After each merge, the **Migrate production** workflow applies new migrations to the production database (never the test data). If it fails, GitHub emails whoever merged; fix the cause and re-run it from the Actions tab.
 
+### Fixed test address
+
+Besides each pull request's preview link, there's one test address that never changes and always shows the latest `main`, with test data: `https://homi-git-test-<your-vercel-scope>.vercel.app`. Use it to try merged features that aren't released yet. After each merge the **Sync test branch** workflow moves the `test` branch to `main`, and Vercel deploys it as a preview on the test database, behind the same Vercel sign-in. Nobody commits to `test` by hand. Setup and checks: [setup guide, part 4.5](docs/runbooks/accounts-setup.md#45-fixed-test-address).
+
 ### Dependency updates
 
 Dependabot opens update pull requests every Sunday (small updates grouped together, major updates one at a time) and security fixes as soon as they're published. Both npm (`.npmrc`) and Dependabot use only versions published at least 14 days ago, so a malicious release has time to be discovered and pulled before it reaches us. Their descriptions have no "How to test" section, so the checklist check stays red. Before merging one: let the checks pass, open the preview link, try the main screens, then edit the description and add:
