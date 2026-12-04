@@ -5,10 +5,13 @@ Finance replaces the monthly Google Sheet: every expense and income takes second
 ## Change log
 
 - 2026-11-30: Created from the agreed product plan.
+- 2026-12-04: Tags on expenses, to see what a trip or project cost across categories and months; refunds linked to an expense instead of counted as income; amounts in other currencies are entered in shekels (product owner).
 
 ## Expenses
 
 **Quick add takes under 5 seconds:** amount, category, must or nice-to-have, save. Everything else has a default or is optional.
+
+**Amounts are always in shekels.** For a payment in another currency, enter the shekel amount that was charged; the original amount can go in the description.
 
 | Field | Required | Default or note |
 | --- | --- | --- |
@@ -18,7 +21,8 @@ Finance replaces the monthly Google Sheet: every expense and income takes second
 | Date | Yes | Today |
 | Paid by | Yes | Me |
 | Payment method | No | Credit card, cash, bank transfer, other *(default assumed; confirm or change)* |
-| Description | No | Free text |
+| Description | No | Free text. For a payment in another currency, also the original amount ("€420") |
+| Tags | No | Any number, from the house's tag list ([Tags](#tags)) |
 | Store | No | Filled in automatically from shopping trips |
 | For whom | No | Saved in phase 1, shown in the app in phase 2 |
 | Came from | Automatic | Manual, shopping trip, task or recurring bill, with a link back |
@@ -41,7 +45,30 @@ Mortgage, rent, city tax, bills, insurance and loans are set up once.
 ## Income
 
 - **Recurring income:** each adult's monthly contribution to the household, plus regular household income such as child allowance (קצבת ילדים). Added every month automatically; can be changed for "just this month" or "from now on."
-- **One-off income:** bonuses, gifts, refunds. Each has an amount, date, member and description.
+- **One-off income:** bonuses, gifts. Each has an amount, date, member and description.
+- Refunds aren't income: they belong to the expense they refund ([Refunds](#refunds)).
+
+## Refunds
+
+Money back for something already paid, such as a cancelled flight or a returned item. A refund always belongs to one expense; it isn't income.
+
+- **Added from the expense:** open the expense → **Refund**. Fields: amount, date received (default today) and an optional description.
+- **Takes the expense's category, must or nice-to-have and tags.** If those change on the expense, its refunds follow.
+- **Counted in the expense's month, not the month it arrives.** A ₪3,000 flight paid in February and refunded in April lowers February's spending, category total and budget by ₪3,000. So a past month can change when a refund arrives.
+- **Partial refunds:** an expense can have several refunds, but together they can't be more than the expense *(default assumed; confirm or change)*.
+- **Shown on the expense:** the amount paid, the amount refunded and what it finally cost. Lists and the dashboard use what it finally cost.
+
+## Tags
+
+Tags group expenses that belong together across categories and months, such as a trip ("Greece 2026"), a renovation or a celebration. Categories still say what kind of spending it was: the Greece flights are Leisure, and the tag shows what the whole trip cost, even when it was paid over several months.
+
+- **The house's tag list:** any adult can create a tag while adding or editing an expense, by typing a new name, or pick an existing one by typing a few letters. Names are unique in the house, ignoring upper and lower case *(default assumed; confirm or change)*.
+- **Any number per expense:** for example "Greece 2026" and "Gifts". Tags are optional and not part of quick add.
+- **Added any time:** to a new expense, or later to any expense, including ones created by a shopping trip, a task or a recurring bill. Each expense is tagged on its own; a recurring bill doesn't pass tags to its future expenses *(default assumed; confirm or change)*.
+- **Refunds count:** a refund takes its expense's tags, so a tag's total is what was finally paid.
+- **Archiving:** when the trip is over, archive the tag. It no longer appears when picking tags, but stays on its expenses and in the tag's page. A tag can be renamed. A tag that's on any expense can't be deleted, only archived, like a category.
+- **The tag's page:** what it finally cost in total; split by category, by month and by must or nice-to-have; and the list of its expenses with their refunds.
+- **Totals are per tag.** An expense with two tags is counted in both tags' totals, so tag totals are never added together.
 
 ## Categories
 
@@ -82,6 +109,7 @@ One screen per month, with a month picker:
 - **Trend** over the last 12 months: income, expenses, what's left.
 - **Budgets:** progress bar per category.
 - **Stores:** spending per store and average spend per trip.
+- **Tags:** the total of each tag that isn't archived, opening the tag's page.
 - **Upcoming large expenses**, such as "Car insurance, about ₪4,200, expected in March."
 
 Estimated amounts are drawn differently from real ones (for example hatched), so a month with estimates is easy to spot.

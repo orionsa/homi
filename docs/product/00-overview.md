@@ -8,6 +8,7 @@ This is the main product document. It holds the vision, the rules shared by ever
 
 - 2026-11-30: Created from the agreed product plan.
 - 2026-12-03: Erasing an account is the one exception to soft delete; new [privacy.md](privacy.md) (product owner).
+- 2026-12-04: Tags on expenses and refunds linked to an expense, both in phase 1, milestone 2 ([finance.md](finance.md#tags)) (product owner).
 
 ## The problem
 
@@ -64,6 +65,8 @@ These rules apply everywhere; domain documents do not repeat them.
 | Recurring expense | A bill set up once that repeats (mortgage, electricity, insurance). |
 | Estimate | The expected amount of a variable bill before the real bill arrives. |
 | Must / nice-to-have | Every expense is marked as essential or not. |
+| Tag | A name the house puts on expenses that belong together across categories and months ("Greece 2026"), to see what they cost in total. |
+| Refund | Money back for an expense. Belongs to that expense, takes its category and tags, and lowers its month's spending. Not income. |
 | Regular items | The items a recurring shopping list always starts with. |
 | Cycle | One round of a recurring shopping list, from a fresh list to "Finish shopping". |
 | Renewal | A document's expiry turned into a task. |
@@ -106,6 +109,7 @@ Phase 1 covers everything needed to stop using Sheets, WhatsApp and the calendar
 
 - Expenses, recurring expenses and income
 - Categories (default list plus your own)
+- Tags on expenses (what a trip or project cost) and refunds linked to an expense
 - Shopping trip creates expenses; a finished task can create an expense
 
 **Phase 1, milestone 3: overview and polish**
