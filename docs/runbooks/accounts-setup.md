@@ -8,9 +8,9 @@ The list of every setting and where it lives is the source of truth: [specs/001-
 
 - 2026-12-01: First version (task T001).
 - 2026-12-02: Corrections from the first walkthrough: Supabase sign-in options, the new-project "Data access" choices, which API keys to use, the test project's Site URL, the redirect list's checkboxes, the hosted sign-in rate limit, using an existing Vercel account, and adding Vercel variables per environment.
-- 2026-12-04: `migrate-test` added to the required checks (task T024).
 - 2026-12-03: The preview and branch-rules checks (task T023): what they check, the two new required checks, and the Vercel token also as a Dependabot secret.
 - 2026-12-03: Part 3 corrected: publishing the Google app needs a public homepage, a privacy policy page and an authorised domain, so it waits for those pages; until then the app stays in Testing with you as a test user. Google's consent screen names the Supabase address, not Homi.
+- 2026-12-04: `migrate-test` added to the required checks (task T024).
 
 ## Ground rules
 
