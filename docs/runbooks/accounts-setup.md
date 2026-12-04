@@ -10,6 +10,7 @@ The list of every setting and where it lives is the source of truth: [specs/001-
 - 2026-12-02: Corrections from the first walkthrough: Supabase sign-in options, the new-project "Data access" choices, which API keys to use, the test project's Site URL, the redirect list's checkboxes, the hosted sign-in rate limit, using an existing Vercel account, and adding Vercel variables per environment.
 - 2026-12-04: `migrate-test` added to the required checks (task T024).
 - 2026-12-03: The preview and branch-rules checks (task T023): what they check, the two new required checks, and the Vercel token also as a Dependabot secret.
+- 2026-12-03: Part 3 corrected: publishing the Google app needs a public homepage, a privacy policy page and an authorised domain, so it waits for those pages; until then the app stays in Testing with you as a test user. Google's consent screen names the Supabase address, not Homi.
 
 ## Ground rules
 
@@ -23,7 +24,7 @@ The list of every setting and where it lives is the source of truth: [specs/001-
 | --- | --- | --- |
 | [1. GitHub](#1-github) | Repository settings, Actions secrets, later public with protections | 1.1 now; 1.3 when going public; 1.4 as each task asks |
 | [2. Supabase](#2-supabase-two-projects) | Projects `homi-test` and `homi-prod` | T023 |
-| [3. Google sign-in](#3-google-sign-in) | OAuth client for "Continue with Google" | Production release (T039); optional on test |
+| [3. Google sign-in](#3-google-sign-in) | OAuth client for "Continue with Google"; the app published | Client: any time. Publishing: once the homepage and privacy page are live, before the backups (T036) |
 | [4. Vercel](#4-vercel) | The app hosted, with protected previews | T023 |
 | [5. Generated secrets](#5-generated-secrets) | Test-user password, job secrets | T023 |
 | [6. Backups](#6-backups) | Encryption keys and the Drive folder | T036 |
@@ -171,6 +172,8 @@ Supabase → your avatar → **Account preferences → Access Tokens → Generat
 
 Needed for the production release (T039). Optional on test, where email sign-in is used. No billing or credit card is required.
 
+Publishing the app (3.4) needs the app's public homepage and privacy page to be live ([privacy.md](../product/privacy.md#public-pages)). Until then the app stays in **Testing**: only listed test users can sign in with Google, and the backup job's Drive access (6.2) expires every 7 days. So publish before the backups (T036) go live.
+
 ### 3.1 Project
 
 1. Go to console.cloud.google.com → project picker → **New project**, named `Homi`.
@@ -183,10 +186,13 @@ Needed for the production release (T039). Optional on test, where email sign-in 
   - **User support email:** your address
   - **Developer contact:** your address
   - **No logo.** Adding a logo can trigger a brand review.
+  - Leave the homepage, privacy policy and authorised domain empty for now; 3.4 fills them in.
 - **Audience:**
   - **User type:** External
-  - **Publishing status:** click **Publish app** so it shows **In production**.
-  - Sign-in asks only for name, email and profile, so Google requires no verification. In "Testing" mode, sign-in would be limited to listed test users.
+  - **Publishing status:** leave it in **Testing** for now (**Publish app** stays greyed out until 3.4).
+  - **Test users:** add your own Google account, so you can try Google sign-in before publishing.
+
+Google's consent screen will say "continue to `<ref>.supabase.co`" rather than "Homi". Changing that needs a Supabase custom domain, which is a paid feature, so it stays as is.
 
 ### 3.3 Client
 
@@ -199,6 +205,16 @@ Needed for the production release (T039). Optional on test, where email sign-in 
   - `https://<homi-test-ref>.supabase.co/auth/v1/callback` (only if you want Google on test)
 
 Copy the **Client ID** and **Client secret** into your password manager. Then in Supabase, for each project using Google, go to **Authentication → Sign In / Providers → Google**: paste both and save. They aren't stored anywhere else.
+
+### 3.4 Publish the app (once the homepage and privacy page are live)
+
+1. **Branding:**
+    - **App homepage:** the production address, for example `https://homi-mu-green.vercel.app`
+    - **Privacy policy:** the privacy page on the same address
+    - **Authorised domains:** add the production host, for example `homi-mu-green.vercel.app`. `vercel.app` is a public suffix, so this subdomain counts as your own domain.
+    - If Google asks you to prove you own the domain, it does that through Google Search Console, with a verification tag or file on the homepage. Ask for it to be added to the app.
+2. **Audience → Publish app**, then check it shows **In production**. Sign-in asks only for name, email and profile (and the backup client for `drive.file`), all non-sensitive, so Google requires no verification review.
+3. If the production address ever changes (for example to a custom domain), update these three settings.
 
 ---
 
@@ -308,7 +324,7 @@ rm homi-backup.key
 The backup job uploads to your Drive through a dedicated OAuth client that can only see files it created (`drive.file` scope).
 
 1. In the Google Cloud project `Homi` (part 3): **APIs & Services → Library → Google Drive API → Enable**.
-2. **Google Auth Platform → Data Access → Add or remove scopes:** add `.../auth/drive.file`. This scope doesn't require Google verification, and the app is already **In production** (3.2), so the access won't expire after 7 days.
+2. **Google Auth Platform → Data Access → Add or remove scopes:** add `.../auth/drive.file`. This scope doesn't require Google verification, and once the app is **In production** (3.4) the access won't expire after 7 days. Do this part only after publishing, or the backup job stops working a week later.
 3. **Clients → Create client:**
     - **Application type:** Desktop app
     - **Name:** `Homi backup`
@@ -368,6 +384,7 @@ Tick as you go (in your own notes, not in this file).
 | Vercel environment variables (4.3) | Vercel | T023 |
 | Supabase sign-in and URL settings (2.4) | Supabase | T023 |
 | Google sign-in client (3) | Supabase Google provider | T039 (optional earlier on test) |
+| Google app published (3.4) | Google Auth Platform | Before T036 (needs the homepage and privacy page) |
 | `BACKUP_AGE_PUBLIC_KEY` | GitHub variable | T036 |
 | `BACKUP_RCLONE_CONFIG` | GitHub secret | T036 |
 | Backup private key | Password manager only | T036 |

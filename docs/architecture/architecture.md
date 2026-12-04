@@ -32,7 +32,7 @@ Homi is one Next.js app on Vercel, backed by Supabase, organised as a modular mo
 - 2026-12-02: Before sign-in the app is always in Hebrew (product owner); the `Accept-Language` reading is gone. End-to-end tests that check English sign in a member whose language is English (`openAsMember` in `tests/e2e/helpers.ts`).
 - 2026-12-03: Production guards (T030): `isProduction` in `src/lib/env.ts` is the one check for "is this production"; in production the request proxy answers the translated page-not-found for every `/dev/` address before anything else runs, and each developer page still checks for itself. Production still refuses to start with `TEST_USER_PASSWORD` set, and the seed refuses to run there.
 - 2026-12-03: Preview and branch checks (T023, decision #38): every pull request checks that its Vercel preview uses the test database and refuses visitors who aren't signed in to Vercel (`preview-environment`, `preview-protection`), and that `main`'s rules are in place (`branch-rules`, skipped with a note while the repository is private).
-- 2026-12-04: Migrations on the test project (T024, decision #39): every pull request applies its migrations to `homi-test`, seeds it and checks every test login can sign in (`migrate-test`). The settings come from Supabase's Management API at run time, so GitHub holds no copy of the test project's keys.
+- 2026-12-04: Migrations on the test project (T024, decision #40): every pull request applies its migrations to `homi-test`, seeds it and checks every test login can sign in (`migrate-test`). The settings come from Supabase's Management API at run time, so GitHub holds no copy of the test project's keys.
 
 ## At a glance
 

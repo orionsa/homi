@@ -11,7 +11,7 @@ Homi is a household app (tasks, events, shopping, money). The product owner is a
 ## Non-negotiables (summary; details in the constitution)
 
 - Modules in `src/modules/<module>/`; other code imports only `index.ts`. Each module touches only its own schema. Cross-module effects are direct calls, in one transaction when they must succeed together. No event bus.
-- Soft delete only; audit columns and audit log on every table; `house_id` + RLS on every house table; money in integer agorot; times in UTC, interpreted in the house time zone.
+- Soft delete (account erasure is the one exception); audit columns and audit log on every table; `house_id` + RLS on every house table; money in integer agorot; times in UTC, interpreted in the house time zone.
 - UI only from `@/ui`; logical start/end layout; all text through i18n (Hebrew default, English).
 - Zod for every server input; types derived from Zod and generated database types.
 - Every acceptance criterion has an automated test and a manual test step.

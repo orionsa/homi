@@ -7,6 +7,7 @@ This is the main product document. It holds the vision, the rules shared by ever
 ## Change log
 
 - 2026-11-30: Created from the agreed product plan.
+- 2026-12-03: Erasing an account is the one exception to soft delete; new [privacy.md](privacy.md) (product owner).
 
 ## The problem
 
@@ -40,7 +41,8 @@ After three months, the house uses Homi instead of Sheets, WhatsApp and the cale
 
 These rules apply everywhere; domain documents do not repeat them.
 
-- **Soft delete only.** Nothing is ever permanently deleted. A deleted item is hidden from everyone but kept, with who deleted it and when, and can be restored. This includes deleting a whole house.
+- **Soft delete.** Everyday deleting is never permanent. A deleted item is hidden from everyone but kept, with who deleted it and when, and can be restored. This includes deleting a whole house.
+- **The one exception: erasing an account.** Someone who deletes their account is erased for good, with their name and photo removed from what stays in the house ([privacy.md](privacy.md#erasing-your-account)).
 - **Who changed what.** The app records every change: who, when, and what changed.
 - **Any adult can edit or delete** any task, event, expense or list item in their house.
 - **"Just this one" or "from now on."** Editing anything recurring (tasks, bills, income) asks which. Past occurrences are never changed automatically, but each can be edited on its own.
@@ -54,6 +56,7 @@ These rules apply everywhere; domain documents do not repeat them.
 | --- | --- |
 | House | The container for everything: members, tasks, events, money, lists, documents, theme. |
 | Member | A person in a house: admin, adult or kid. Kids have no login in phase 1. |
+| Deleted member | How records stay in a house after the person who made them erased their account: no name, no photo. |
 | Task | A job with one optional owner (assignee) and a status. Either an **appointment** (fixed time) or a **to-do** (optional due date). |
 | Open pool | Tasks with no assignee, waiting for someone to take them. |
 | Event | Something the household attends (vacation, dinner). Has participants, no owner, no status. |
@@ -86,6 +89,7 @@ These rules apply everywhere; domain documents do not repeat them.
 - [Documents and renewals](documents.md)
 - [Notifications](notifications.md)
 - [UI/UX and theme](ui-ux.md)
+- [Privacy and your account](privacy.md) (public pages, privacy policy, erasing an account)
 
 ## Phases
 

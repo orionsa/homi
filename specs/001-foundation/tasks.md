@@ -293,7 +293,7 @@ description: "Tasks for spec 001 — Foundation"
 - [x] T024 [US2] Apply migrations and seed to the test project on pull requests in .github/workflows/migrate-test.yml
   - **Blocked by**: T023
   - **Covers**: AC-2.3, AC-2.4
-  - **Files**: .github/workflows/migrate-test.yml (skipped for Dependabot and forks; one run at a time), scripts/test-project-settings.ts (+ test: the test project's keys and pooler address from Supabase's Management API, refuses the production project; decision #39), scripts/check-test-logins.ts (+ test). scripts/seed.ts needed no change: it already runs with `HOMI_ENV=test` and is safe to repeat.
+  - **Files**: .github/workflows/migrate-test.yml (skipped for Dependabot and forks; one run at a time), scripts/test-project-settings.ts (+ test: the test project's keys and pooler address from Supabase's Management API, refuses the production project; decision #40), scripts/check-test-logins.ts (+ test). scripts/seed.ts needed no change: it already runs with `HOMI_ENV=test` and is safe to repeat.
   - **Acceptance criteria**: on every pull request push, migrations are applied to `homi-test` (`supabase db push`), then the seed is applied idempotently; a failing migration fails the check.
   - **Tests**: workflow run on this pull request; a scratch-branch migration with a syntax error fails "AC-2.3 migration failure fails the checks" (step "AC-2.3 apply migrations to homi-test"); workflow step "AC-2.4 test users can sign in to the test project", which after seeding signs in as each seeded login through Supabase Auth on `homi-test` and fails if any can't; unit tests of both scripts.
   - **How to test manually**: on the preview, sign in as Admin A and Adult A; both work.
