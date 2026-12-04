@@ -93,4 +93,4 @@ Homi (הומי) is a mobile-first web app where a household manages its tasks, e
 - 1.0.0 (2026-11-30): First version.
 - 1.1.0 (2026-12-01): Added principle VIII (public repository, no secrets, production-ready at all times, security baseline, encrypted private backups).
 - 1.2.0 (2026-12-01): Principle IV: added the manual-only exception for criteria that cannot be automated, with a stated reason, a closest automated check, and listing in the coverage check.
-- 2.0.0 (2026-12-03): Principle III redefined: soft delete for everyday deleting, with account erasure as the one exception (permanent removal of a person's data, anonymising what stays shared), run only through one documented, tested path. Product owner's decision; see decision #38.
+- 2.0.0 (2026-12-03): Principle III redefined: soft delete for everyday deleting, with account erasure as the one exception (permanent removal of a person's data, anonymising what stays shared), run only through one documented, tested path. Product owner's decision; see decision #39.

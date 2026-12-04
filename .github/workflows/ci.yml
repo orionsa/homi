@@ -1,6 +1,7 @@
 # Automated checks on every pull request and on main (spec 001, AC-2.1).
 # Each job is a separate check, so a failure says exactly what's wrong.
-# Later tasks add: branch-rules (T023), acceptance-coverage (T038).
+# Later tasks add: acceptance-coverage (T038).
+# The preview checks (T023) are in preview-protection.yml.
 
 name: CI
 
@@ -84,6 +85,27 @@ jobs:
         with:
           node-version-file: .nvmrc
       - run: npm run check:privileged-key
+
+  # FR-051: main accepts changes only through pull requests with every check
+  # passing. Reads main's active rules; passes with a note while the repository
+  # is private, where GitHub's free plan has no rules (decision #38).
+  branch-rules:
+    name: branch-rules
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: FR-051 main requires pull requests and passing checks
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/check-branch-rules.ts
 
   lint:
     name: lint
