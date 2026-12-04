@@ -12,6 +12,7 @@ The list of every setting and where it lives is the source of truth: [specs/001-
 - 2026-12-03: Part 3 corrected: publishing the Google app needs a public homepage, a privacy policy page and an authorised domain, so it waits for those pages; until then the app stays in Testing with you as a test user. Google's consent screen names the Supabase address, not Homi.
 - 2026-12-04: `migrate-test` added to the required checks (task T024).
 - 2026-12-04: Part 1.6: email for failed workflow runs, so a failed production migration reaches you (task T025).
+- 2026-12-04: Part 4.5: the fixed test address, which always shows the latest `main` with test data (decision #41).
 
 ## Ground rules
 
@@ -293,6 +294,32 @@ Task T023 adds a check that previews really point at `homi-test`. It needs a Ver
 - Add the same value as a **Dependabot** secret named `VERCEL_READ_TOKEN`: Repository → **Settings → Secrets and variables → Dependabot → New repository secret**. Dependabot's pull requests can't read Actions secrets, so without it their preview checks fail.
 - When you renew the token, update both secrets.
 
+### 4.5 Fixed test address
+
+Next to each pull request's own preview link, the test environment has one address that doesn't change and always shows the latest `main`: merged features that aren't released yet, with test data. It uses the same `homi-test` database and test logins as the previews, so your real house on production is never involved.
+
+```text
+https://homi-git-test-<your-vercel-scope>.vercel.app
+```
+
+How it works: after each merge, the **Sync test branch** workflow moves the `test` branch to the merged commit. Vercel deploys every push to a branch other than `main` as a preview with the Preview settings (4.3), and gives each branch an address that always points at its newest deployment. Release switches are read from the `homi-test` database, where they're on, so unreleased features show here and not in production.
+
+- **Nobody commits to `test` by hand.** The next merge overwrites it. Changes go through pull requests to `main` as usual.
+- **Don't give `test` its own environment variables** (Vercel lets you set a value for one branch only). It must use the same Preview settings as every preview, and the `preview-environment` check fails on a value set for one branch only.
+- Each merge now makes two deployments (production and `test`), well within the Hobby plan's limits.
+
+There's nothing to set up beforehand. After the first merge that includes the workflow:
+
+1. Repository → **Code → branches**: `test` exists and its latest commit is the same as `main`'s.
+2. Vercel → Homi → **Deployments**: there's a Preview deployment for the branch `test`. Open it: its details list the branch address among its domains. Check it has the form above and bookmark it. (Vercel shortens addresses longer than 63 characters before `.vercel.app`; if yours is shortened, the redirect check in step 5 matters more.)
+3. Open the address in a private window: Vercel asks you to sign in. Standard Protection (4.2) covers every address except production's.
+4. Sign in to Vercel, then to Homi with a test login (README, "Test houses and logins"; the password is in your password manager): you see the same test houses as on a pull request's preview.
+5. Supabase `homi-test` → **Authentication → URL Configuration**: the redirect pattern `https://homi-*-<your-vercel-scope>.vercel.app/**` (2.4) already covers this address, so there's nothing to add. (Password sign-in doesn't use it; Google sign-in on the test project does.)
+
+If the address shows an older version: Repository → **Actions → Sync test branch** → the latest run. If it failed, fix the cause and re-run it. If it passed but Vercel made no new deployment, Vercel → **Deployments** → the latest `test` deployment → **⋯ → Redeploy**.
+
+Optional, a nicer name: Vercel → Homi → **Settings → Domains → Add Domain**, enter a free name such as `<something>.vercel.app` (if it's taken, try another), choose **Preview** and set **Git Branch** to `test`. Standard Protection covers it too; check that in a private window. It doesn't match the redirect pattern, so add `https://<something>.vercel.app/**` to `homi-test`'s redirect URLs (2.4).
+
 ---
 
 ## 5. Generated secrets
@@ -395,6 +422,7 @@ Tick as you go (in your own notes, not in this file).
 | `VERCEL_READ_TOKEN` | GitHub secret + Dependabot secret | T023 |
 | Vercel project with Standard Protection | Vercel | T023 |
 | Vercel environment variables (4.3) | Vercel | T023 |
+| Fixed test address checked and bookmarked (4.5) | Your browser | After the pull request that adds it merges |
 | Supabase sign-in and URL settings (2.4) | Supabase | T023 |
 | Google sign-in client (3) | Supabase Google provider | T039 (optional earlier on test) |
 | Google app published (3.4) | Google Auth Platform | Before T036 (needs the homepage and privacy page) |

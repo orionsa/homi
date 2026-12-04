@@ -1,0 +1,43 @@
+# Keep the `test` branch identical to `main`, for the fixed test address
+# (decision #41; accounts-setup.md, part 4.5).
+#
+# On each push to `main` (a merged pull request), move `test` to the same
+# commit, creating it the first time. Vercel deploys every push to `test` as a
+# preview with the Preview settings (the `homi-test` database), and its branch
+# address, `homi-git-test-<your-vercel-scope>.vercel.app`, always shows the
+# newest one. So that address always shows the latest `main`, with test data.
+#
+# Nobody commits to `test` by hand: it's overwritten on the next merge. Work
+# goes through pull requests to `main` as usual.
+#
+# Pushes made with GITHUB_TOKEN don't start other workflows; Vercel's Git
+# integration still sees them and deploys. Touches only `test`, never `main`
+# (checked by scripts/sync-test-branch.test.ts).
+
+name: Sync test branch
+
+on:
+  push:
+    branches: [main]
+
+# Write access is needed to move the `test` branch.
+permissions:
+  contents: write
+
+# One run at a time, in merge order, so an older commit never overwrites a
+# newer one.
+concurrency:
+  group: sync-test-branch
+  cancel-in-progress: false
+
+jobs:
+  sync-test-branch:
+    name: sync-test-branch
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Keeps the token for the push below; the job runs no project code.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Point test at the merged main commit
+        run: git push --force origin "$GITHUB_SHA:refs/heads/test"
