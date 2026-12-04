@@ -354,12 +354,12 @@ description: "Tasks for spec 001 — Foundation"
   - **Tests**: e2e on a production-mode build "AC-7.5 no developer pages or test sign-in in production".
   - **How to test manually**: quickstart Scenario 5.
 
-- [ ] T031 [P] [US7] Configure and verify sign-in rate limiting in supabase/config.toml
+- [x] T031 [P] [US7] Configure and verify sign-in rate limiting in supabase/config.toml
   - **Blocked by**: T019
   - **Covers**: AC-7.8, FR-048
-  - **Files**: supabase/config.toml (auth rate limits), docs/runbooks/accounts-setup.md (same limits for test and production projects), tests/integration/rate-limit.test.ts
+  - **Files**: supabase/config.toml (auth rate limits, with why), docs/runbooks/accounts-setup.md (same limits for test and production projects; how to see it on a preview), src/app/(auth)/sign-in/sign-in-error.ts (+ test; which message a failed sign-in shows, moved out of actions.ts so it can be tested), tests/config/auth-rate-limit.test.ts (vitest.config.ts includes tests/config), architecture.md, decisions.md (#44). No tests/integration/rate-limit.test.ts: local Supabase never enforces sign-in limits (decision #44).
   - **Acceptance criteria**: the sign-in limit is Supabase Auth's default for sign-in attempts per source; its exact value is read from the Supabase docs at implementation time, written into `supabase/config.toml` explicitly (so local matches production) and recorded in the setup guide. Exceeding it shows a translated "too many attempts" message.
-  - **Tests**: integration "AC-7.8 repeated failed sign-ins are rate limited", which exceeds the recorded limit against local Supabase.
+  - **Tests**: unit "AC-7.8 repeated failed sign-ins are rate limited: Supabase's refusal shows the translated message", "AC-7.8 the local settings state the hosted sign-in limit explicitly", "AC-7.8 the setup guide records the same limit for the hosted projects". The planned local integration test can't work: local Supabase never enforces sign-in limits (35 wrong passwords in a row were all answered normally), so the limit itself is checked by hand (product owner, decision #44).
   - **How to test manually**: on the preview, enter a wrong password repeatedly: after the limit, you see "too many attempts, try again later".
 
 ---

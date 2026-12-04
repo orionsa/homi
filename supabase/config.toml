@@ -219,6 +219,12 @@ anonymous_users = 30
 # Number of sessions that can be refreshed in a 5 minute interval per IP address.
 token_refresh = 150
 # Number of sign up and sign-in requests that can be made in a 5 minute interval per IP address (excludes anonymous users).
+# Homi (T031, AC-7.8, FR-048): 30 is Supabase's hosted default, which homi-test
+# and homi-prod keep (setup guide, part 2.4); written here so local settings
+# match. Local Supabase doesn't enforce sign-in limits at all (its auth server
+# only does when told which header carries the caller's address, which the
+# CLI never sets), so the limit is checked by hand on a preview. A refusal
+# shows the translated "too many attempts" message (sign-in-error.ts).
 sign_in_sign_ups = 30
 # Number of OTP / Magic link verifications that can be made in a 5 minute interval per IP address.
 token_verifications = 30

@@ -12,6 +12,7 @@ export default defineConfig({
       "src/**/*.test.tsx",
       "scripts/**/*.test.ts",
       "tests/boundaries/**/*.test.ts",
+      "tests/config/**/*.test.ts",
       "eslint-rules/**/*.test.js",
     ],
   },

@@ -7,12 +7,14 @@ import { isProduction, parseEnv } from "@/lib/env";
 import { safeNext } from "@/lib/safe-next";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
+import { signInError, type SignInError } from "./sign-in-error";
+
 /**
  * Sign-in actions (spec 001, AC-1.6, AC-1.7, FR-006; research R3).
  * Every input is checked here; the browser is never trusted.
  */
 
-export type SignInState = { error: "invalid" | "tooMany" } | null;
+export type SignInState = { error: SignInError } | null;
 
 const passwordSignInSchema = z.object({
   email: z.email().max(320),
@@ -43,7 +45,7 @@ export async function signInWithPassword(
     email: parsed.data.email,
     password: parsed.data.password,
   });
-  if (error) return { error: error.status === 429 ? "tooMany" : "invalid" };
+  if (error) return { error: signInError(error) };
   redirect(safeNext(parsed.data.next));
 }
 
