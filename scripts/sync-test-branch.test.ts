@@ -1,8 +1,9 @@
 /**
- * The "Sync test branch" workflow (decision #41) moves `test` to each merged
- * `main` commit, for the fixed test address. It holds write access to the
- * repository, so these tests keep it narrow: it runs only after a merge, only
- * ever moves `test`, runs no project code and uses no other secret.
+ * The "Sync test branch" workflow (decisions #41 and #42) moves `test` to each
+ * merged `main` commit, then asks Vercel to build it through a deploy hook,
+ * for the fixed test address. It holds write access to the repository, so
+ * these tests keep it narrow: it runs only from `main`, only ever moves
+ * `test`, runs no project code and uses no secret but the deploy hook.
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -25,8 +26,8 @@ function block(key: string): string[] {
 }
 
 describe("sync-test-branch workflow", () => {
-  it("runs only after a push to main", () => {
-    expect(block("on")).toEqual(["push:", "branches: [main]"]);
+  it("runs after a push to main, or by hand, and only from main", () => {
+    expect(block("on")).toEqual(["push:", "branches: [main]", "workflow_dispatch:"]);
     expect(lines).toContain("    if: github.ref == 'refs/heads/main'");
   });
 
@@ -45,10 +46,25 @@ describe("sync-test-branch workflow", () => {
     expect(block("concurrency")).toEqual(["group: sync-test-branch", "cancel-in-progress: false"]);
   });
 
-  it("runs no project code and uses no secret", () => {
+  it("runs no project code and uses no secret but the deploy hook", () => {
     const code = lines.join("\n");
     expect(code).not.toMatch(/\bnpm\b|\bnpx\b|\bnode\b/);
-    expect(code).not.toMatch(/secrets\./);
+    expect([...code.matchAll(/secrets\.(\w+)/g)].map((match) => match[1])).toEqual([
+      "VERCEL_TEST_DEPLOY_HOOK",
+    ]);
+  });
+
+  it("asks Vercel to build test through the deploy hook, after moving the branch", () => {
+    const push = lines.findIndex((line) => /\bgit\s+push\b/.test(line));
+    const hook = lines.findIndex((line) => /curl .*-X POST "\$VERCEL_TEST_DEPLOY_HOOK"/.test(line));
+    expect(push).toBeGreaterThan(-1);
+    expect(hook).toBeGreaterThan(push);
+    expect(lines[hook]).toContain("--fail");
+  });
+
+  it("never prints the deploy hook address", () => {
+    const prints = lines.filter((line) => /\b(echo|printf)\b/.test(line));
+    for (const line of prints) expect(line).not.toContain("$VERCEL_TEST_DEPLOY_HOOK");
   });
 
   it("pins every action to a full commit SHA with its version in a comment", () => {
