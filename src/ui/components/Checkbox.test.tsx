@@ -19,7 +19,12 @@ describe("Checkbox", () => {
     const buttonId = /<button[^>]* id="([^"]+)"/.exec(html)?.[1];
     expect(buttonId).toBeTruthy();
     expect(html).toContain(`<label for="${buttonId}"`);
-    expect(html).toContain("cursor-pointer");
+    expect(html).toMatch(/<label[^>]*class="[^"]*cursor-pointer/);
+  });
+
+  it("AC-3.6 the box shows a pointer too, like its label", () => {
+    const html = render(<Checkbox checked={false} label="Bread" />);
+    expect(html).toMatch(/<button[^>]*class="[^"]*cursor-pointer/);
   });
 
   it("shows unchecked and checked states; checked uses the house accent colour", () => {

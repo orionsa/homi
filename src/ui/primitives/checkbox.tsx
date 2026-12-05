@@ -18,7 +18,7 @@ function Checkbox({ className, ...props }: React.ComponentProps<typeof CheckboxP
   return (
     <CheckboxPrimitive.Root
       data-slot="checkbox"
-      className={cn("group outline-none disabled:cursor-not-allowed", className)}
+      className={cn("group cursor-pointer outline-none disabled:cursor-not-allowed", className)}
       {...props}
     />
   );
