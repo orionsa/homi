@@ -37,6 +37,10 @@ test("AC-3.6 every button is reachable, named and at least 44 × 44", async ({ p
     expect(box?.width).toBeGreaterThanOrEqual(44);
     expect(box?.height).toBeGreaterThanOrEqual(44);
   }
+  // With a mouse, every button that can be pressed shows the hand cursor.
+  for (const button of await page.locator("button:not(:disabled):not([aria-busy='true'])").all()) {
+    await expect(button).toHaveCSS("cursor", "pointer");
+  }
   // Keyboard: Tab reaches the first button and it shows a focus ring.
   await page.keyboard.press("Tab");
   const focused = page.locator("button:focus-visible");
@@ -85,6 +89,13 @@ test("AC-3.6 checkboxes are named by their label, toggled by tap or Space, and a
   await expect(milk).toBeChecked();
   await expect(bread).not.toBeChecked();
   await expect(eggs).toBeDisabled();
+  // With a mouse, the box and its label show the hand; a disabled one doesn't.
+  await expect(milk).toHaveCSS("cursor", "pointer");
+  await expect(page.getByText(hebrew ? "חלב" : "Milk", { exact: true })).toHaveCSS(
+    "cursor",
+    "pointer",
+  );
+  await expect(eggs).toHaveCSS("cursor", "not-allowed");
 
   // Tapping the label toggles the box.
   await page.getByText(hebrew ? "לחם" : "Bread", { exact: true }).click();
