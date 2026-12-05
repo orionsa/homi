@@ -10,11 +10,16 @@ import {
   Button,
   Card,
   Chip,
+  EmptyState,
   IconButton,
   Input,
+  ListChecks,
   Loader,
+  Plus,
   Text,
 } from "@/ui";
+
+import { CheckboxDemo } from "./CheckboxDemo";
 
 // Sample people for the demo (not real data).
 const sampleMembers = [
@@ -68,8 +73,21 @@ export default async function ComponentGalleryPage() {
         startAdornment="₪"
         inputMode="decimal"
       />
+      <CheckboxDemo />
       <Card>
         <Text>{t("demo.card")}</Text>
+      </Card>
+      <Card>
+        <EmptyState
+          icon={ListChecks}
+          title={t("demo.emptyTitle")}
+          description={t("demo.emptyDescription")}
+          action={
+            <Button variant="primary" icon={Plus}>
+              {t("demo.emptyAction")}
+            </Button>
+          }
+        />
       </Card>
       <Loader label={common("loading")} />
     </main>

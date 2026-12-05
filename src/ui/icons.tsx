@@ -3,6 +3,7 @@ import {
   ArrowRight,
   ChevronLeft,
   ChevronRight,
+  ListChecks,
   Loader2,
   LogIn,
   LogOut,
@@ -17,7 +18,7 @@ import { cn } from "./lib/utils";
  * IconButton; they import them from "@/ui", like everything else.
  */
 export type Icon = LucideIcon;
-export { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, LogIn, LogOut, Plus };
+export { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, ListChecks, LogIn, LogOut, Plus };
 
 /**
  * Icons that point a way along the line of reading. They are mirrored in

@@ -5,6 +5,8 @@ Every screen is built from one shared library in `src/ui/`. Screens never restyl
 ## Change log
 
 - 2026-11-30: First version.
+- 2026-12-05: Anything pressable shows the hand cursor with a mouse (a base rule in `src/app/globals.css`); Tailwind leaves buttons with the plain arrow.
+- 2026-12-04: Checkbox and EmptyState built (T032). Checkbox is Radix's checkbox (written in shadcn's style; `src/ui/primitives/checkbox.tsx`) with a visible label that toggles it; its tap area is 44 × 44 (56 × 56 large) around a smaller drawn box. EmptyState takes a Lucide icon rather than an illustration, like the rest of the set.
 - 2026-12-01: Tokens built (T010): full token list, how the theme is applied, Tailwind's built-in colours switched off (decision #32).
 - 2026-12-01: First components (T011): Text, Button, IconButton; how primitives are generated and adapted; directional icons.
 - 2026-12-01: Input, Avatar and AvatarStack, Card, Chip (T012); how initials are made; a removable Chip needs `removeLabel`.
@@ -18,6 +20,7 @@ Every screen is built from one shared library in `src/ui/`. Screens never restyl
 - **shadcn/ui** as the starting point for interactive components. Its components are copied into the repository and built on Radix primitives, which handle keyboard use, focus and screen readers. We own and can read every line.
 - **Our wrappers** in `src/ui/` define the API screens actually use: a small set of components with typed `variant`, `size` and `tone` props. Screens import from `@/ui`, never from shadcn files directly.
 - **Icons:** Lucide. Directional icons (arrows, chevrons) flip automatically in RTL.
+- **Cursor:** with a mouse, every button that can be pressed shows the hand; disabled ones show "not allowed" or nothing. One base rule in `src/app/globals.css` does this, so components don't each add `cursor-pointer`.
 - RTL support in the chosen shadcn version is verified when the library is set up; anything missing is fixed in our wrapper.
 
 ## Design tokens
@@ -73,7 +76,7 @@ Dark mode follows the phone by default, or the member's choice.
 | `Card` | `padding`, `onPress` | Today screen blocks, list items |
 | `ListItem` | `leading`, `title`, `subtitle`, `trailing`, `onPress` | Task, expense and document lists |
 | `Table` | `columns`, `rows`, `emptyState` | Finance lists, history (stacks into cards on narrow screens) |
-| `Checkbox` | `checked`, `size` (md / lg for shopping mode) | Shopping mode, settings |
+| `Checkbox` | `checked`, `label`, `size` (md / lg for shopping mode) | Shopping mode, settings |
 | `Input`, `TextArea` | `label`, `hint`, `error` | Forms |
 | `Loader` | `label` (required, read out by screen readers) | While a screen loads (`src/app/(app)/loading.tsx`) |
 | `AmountInput` | value in agorot, ₪ formatting | Money entry; never handles floats |
@@ -82,7 +85,7 @@ Dark mode follows the phone by default, or the member's choice.
 | `BottomSheet` | `open`, `title` | Quick add and pickers on phones |
 | `Dialog` | `title`, `confirmLabel`, `tone` | Confirmations (strong confirm for deleting a house) |
 | `Tabs` | `items` | Views inside a section |
-| `EmptyState` | `illustration`, `title`, `action` | First-use screens |
+| `EmptyState` | `icon`, `title`, `description`, `action` | First-use screens |
 | `Toast` | `tone`, `action` (for example "Undo") | Feedback after actions |
 | `ProgressBar` | `value`, `tone`, `estimate` (hatched) | Budgets |
 

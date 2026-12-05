@@ -147,4 +147,11 @@
     outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
+  /* Tailwind leaves buttons with the plain arrow cursor. With a mouse,
+     anything that can be pressed shows the hand; disabled and busy buttons
+     keep their own cursor (a utility class wins over this base rule). */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
 }

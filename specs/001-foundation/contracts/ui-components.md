@@ -11,11 +11,11 @@ The public API of `@/ui` in this spec. Screens import only these. Design rules a
 | `Avatar` | `name` · `photoUrl` · `color` (1–12) · `size`: sm, md, lg · `AvatarStack` with `max` | Photo; initials on each colour; stack with overflow "+2" |
 | `Card` | `padding`: sm, md, lg · `onPress` (makes it a button) · `as` | Static; pressable with focus ring |
 | `Input` | `label` · `hint` · `error` · `type` · `disabled` · `startAdornment` / `endAdornment` | Empty; filled; error; disabled; Hebrew and English labels |
-| `Checkbox` | `checked` · `onCheckedChange` · `label` · `size`: md, lg · `disabled` | Unchecked; checked; large; disabled |
+| `Checkbox` | `checked` · `onCheckedChange` · `label` (required, visible; tapping it toggles) · `size`: md (44 × 44 tap area), lg (56 × 56, for shopping mode) · `disabled` · `name` (forms; added in T032) | Unchecked; checked; large; disabled |
 | `BottomSheet` | `open` · `onOpenChange` · `title` · `children` | Open with content; keyboard focus trapped; direction-correct slide |
 | `Dialog` | `open` · `title` · `description` · `confirmLabel` · `cancelLabel` · `tone`: default, danger · `onConfirm` | Default; danger confirmation |
 | `Toast` | `toast({ message, tone, action? })` | Each tone; with "Undo" action |
-| `EmptyState` | `icon` · `title` · `description` · `action` | With and without action |
+| `EmptyState` | `icon` · `title` · `description` (what to do first) · `action` (usually one `Button`) | With and without action |
 
 **Rules (tested)**
 

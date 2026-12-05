@@ -29,13 +29,17 @@ test("AC-3.2 directional icons point the reading way", async ({ page, member }, 
 test("AC-3.6 every button is reachable, named and at least 44 × 44", async ({ page }) => {
   await page.goto("/dev/ui");
   const buttons = page.getByRole("button");
-  await expect(buttons).toHaveCount(6);
+  await expect(buttons).toHaveCount(7);
   for (const button of await buttons.all()) {
     const name = (await button.getAttribute("aria-label")) ?? (await button.innerText());
     expect(name.trim()).not.toBe("");
     const box = await button.boundingBox();
     expect(box?.width).toBeGreaterThanOrEqual(44);
     expect(box?.height).toBeGreaterThanOrEqual(44);
+  }
+  // With a mouse, every button that can be pressed shows the hand cursor.
+  for (const button of await page.locator("button:not(:disabled):not([aria-busy='true'])").all()) {
+    await expect(button).toHaveCSS("cursor", "pointer");
   }
   // Keyboard: Tab reaches the first button and it shows a focus ring.
   await page.keyboard.press("Tab");
@@ -71,4 +75,54 @@ test("AC-3.6 the input is named by its label and described by its hint", async (
   await expect(amount).toHaveAccessibleDescription(hebrew ? "בשקלים" : "In shekels");
   const box = await amount.boundingBox();
   expect(box?.height).toBeGreaterThanOrEqual(44);
+});
+
+test("AC-3.6 checkboxes are named by their label, toggled by tap or Space, and at least 44 × 44", async ({
+  page,
+  member,
+}, testInfo) => {
+  const hebrew = testInfo.project.use.locale === "he-IL";
+  await openAsMember(page, member, "/dev/ui");
+  const milk = page.getByRole("checkbox", { name: hebrew ? "חלב" : "Milk" });
+  const bread = page.getByRole("checkbox", { name: hebrew ? "לחם" : "Bread" });
+  const eggs = page.getByRole("checkbox", { name: hebrew ? "ביצים" : "Eggs" });
+  await expect(milk).toBeChecked();
+  await expect(bread).not.toBeChecked();
+  await expect(eggs).toBeDisabled();
+  // With a mouse, the box and its label show the hand; a disabled one doesn't.
+  await expect(milk).toHaveCSS("cursor", "pointer");
+  await expect(page.getByText(hebrew ? "חלב" : "Milk", { exact: true })).toHaveCSS(
+    "cursor",
+    "pointer",
+  );
+  await expect(eggs).toHaveCSS("cursor", "not-allowed");
+
+  // Tapping the label toggles the box.
+  await page.getByText(hebrew ? "לחם" : "Bread", { exact: true }).click();
+  await expect(bread).toBeChecked();
+  // So does the box itself, and Space when it has keyboard focus.
+  await milk.click();
+  await expect(milk).not.toBeChecked();
+  await milk.focus();
+  await page.keyboard.press("Space");
+  await expect(milk).toBeChecked();
+
+  for (const [box, minimum] of [
+    [milk, 44],
+    [bread, 56],
+  ] as const) {
+    const size = await box.boundingBox();
+    expect(size?.width).toBeGreaterThanOrEqual(minimum);
+    expect(size?.height).toBeGreaterThanOrEqual(minimum);
+  }
+  // A checked box uses the house accent colour.
+  const drawn = milk.locator("span").first();
+  await expect(drawn).toHaveClass(/bg-accent/);
+});
+
+test("the empty state shows what to do first, with its action", async ({ page }) => {
+  await page.goto("/dev/ui");
+  await expect(page.getByRole("heading", { name: "אין עדיין משימות" })).toBeVisible();
+  await expect(page.getByText("אפשר להתחיל מהתור הבא לרופא.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "הוספת משימה" })).toBeVisible();
 });
