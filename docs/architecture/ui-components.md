@@ -5,6 +5,7 @@ Every screen is built from one shared library in `src/ui/`. Screens never restyl
 ## Change log
 
 - 2026-11-30: First version.
+- 2026-12-05: BottomSheet, Dialog and Toast built (T033), on Radix's Dialog, AlertDialog and Toast in shadcn's style; their own enter and leave animations (no animation library); the `overlay` colour for the dimmed layer; focus goes back to what opened a sheet or dialog; `Toaster` in the root layout; Radix's scroll-lock style gets the page's nonce (decision #45).
 - 2026-12-05: Anything pressable shows the hand cursor with a mouse (a base rule in `src/app/globals.css`); Tailwind leaves buttons with the plain arrow.
 - 2026-12-04: Checkbox and EmptyState built (T032). Checkbox is Radix's checkbox (written in shadcn's style; `src/ui/primitives/checkbox.tsx`) with a visible label that toggles it; its tap area is 44 × 44 (56 × 56 large) around a smaller drawn box. EmptyState takes a Lucide icon rather than an illustration, like the rest of the set.
 - 2026-12-01: Tokens built (T010): full token list, how the theme is applied, Tailwind's built-in colours switched off (decision #32).
@@ -82,14 +83,22 @@ Dark mode follows the phone by default, or the member's choice.
 | `AmountInput` | value in agorot, ₪ formatting | Money entry; never handles floats |
 | `DateInput`, `TimeInput` | house time zone, day/month/year | Dates |
 | `Select`, `SegmentedControl` | `options` | Choices (must / nice-to-have, type) |
-| `BottomSheet` | `open`, `title` | Quick add and pickers on phones |
+| `BottomSheet` | `open`, `title`, `closeLabel` | Quick add and pickers on phones |
 | `Dialog` | `title`, `confirmLabel`, `tone` | Confirmations (strong confirm for deleting a house) |
 | `Tabs` | `items` | Views inside a section |
 | `EmptyState` | `icon`, `title`, `description`, `action` | First-use screens |
-| `Toast` | `tone`, `action` (for example "Undo") | Feedback after actions |
+| `Toast` | `toast({ message, tone, action })`, `action` for example "Undo" | Feedback after actions |
 | `ProgressBar` | `value`, `tone`, `estimate` (hatched) | Budgets |
 
 Charts for the finance dashboard are added in milestone 3, with the same tokens.
+
+**Overlays (T033).** `BottomSheet`, `Dialog` and `toast()` share these rules:
+
+- **Direction.** Each gets the page's direction (`dir`) from Radix's direction provider, because it's drawn outside the page. A sheet rises from the bottom and a dialog grows in the middle, the same in both languages; the sheet's title sits at the start and its close button at the end; toasts swipe away towards the end side.
+- **Focus.** Keyboard focus stays inside an open sheet or dialog, Escape closes it, and focus goes back to whatever opened it (`src/ui/return-focus.ts`; Radix only does this for its own trigger buttons). A dialog starts on Cancel and doesn't close on a tap outside.
+- **Motion.** The enter and leave animations are keyframes in `src/app/globals.css`, only with `motion-safe`.
+- **Toasts.** `toast()` can be called from any client code; the `Toaster` in the root layout draws at most 3 at the bottom of the screen. A toast stays 5 seconds, or 8 with a button such as "Undo", and pauses while touched or focused. Problems (warning, danger) are announced straight away, other news politely. The Toaster draws nothing on the server, so no Radix inline styles reach the page's HTML.
+- **Content Security Policy.** While a sheet or dialog is open, Radix adds a small `<style>` tag that stops the page behind from scrolling. `src/ui/style-nonce.ts` gives it the page's nonce, read from the page's own signed scripts (decision #45).
 
 ## Gallery for manual review
 

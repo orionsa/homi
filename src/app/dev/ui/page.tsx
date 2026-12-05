@@ -20,6 +20,7 @@ import {
 } from "@/ui";
 
 import { CheckboxDemo } from "./CheckboxDemo";
+import { OverlaysDemo } from "./OverlaysDemo";
 
 // Sample people for the demo (not real data).
 const sampleMembers = [
@@ -74,6 +75,7 @@ export default async function ComponentGalleryPage() {
         inputMode="decimal"
       />
       <CheckboxDemo />
+      <OverlaysDemo />
       <Card>
         <Text>{t("demo.card")}</Text>
       </Card>

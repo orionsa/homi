@@ -1,5 +1,7 @@
+import type { Locator } from "@playwright/test";
+
 import { expect, test } from "./fixtures";
-import { openAsMember } from "./helpers";
+import { openAsMember, watchCspViolations } from "./helpers";
 
 // Spec 001, T011: the first components in the /dev/ui gallery. Tests that
 // depend on the language sign in a member in the project's language
@@ -29,7 +31,7 @@ test("AC-3.2 directional icons point the reading way", async ({ page, member }, 
 test("AC-3.6 every button is reachable, named and at least 44 × 44", async ({ page }) => {
   await page.goto("/dev/ui");
   const buttons = page.getByRole("button");
-  await expect(buttons).toHaveCount(7);
+  await expect(buttons).toHaveCount(14);
   for (const button of await buttons.all()) {
     const name = (await button.getAttribute("aria-label")) ?? (await button.innerText());
     expect(name.trim()).not.toBe("");
@@ -125,4 +127,156 @@ test("the empty state shows what to do first, with its action", async ({ page })
   await expect(page.getByRole("heading", { name: "אין עדיין משימות" })).toBeVisible();
   await expect(page.getByText("אפשר להתחיל מהתור הבא לרופא.")).toBeVisible();
   await expect(page.getByRole("button", { name: "הוספת משימה" })).toBeVisible();
+});
+
+/** Whether keyboard focus is somewhere inside this element. */
+async function holdsFocus(element: Locator): Promise<boolean> {
+  return element.evaluate((node) => node.contains(document.activeElement));
+}
+
+test("AC-3.6 the bottom sheet keeps focus inside, closes on Escape and gives focus back", async ({
+  page,
+  member,
+}, testInfo) => {
+  const hebrew = testInfo.project.use.locale === "he-IL";
+  const violations = watchCspViolations(page);
+  await openAsMember(page, member, "/dev/ui");
+  // Only what opening the overlays adds counts here.
+  await page.waitForLoadState("networkidle");
+  violations.length = 0;
+  const opener = page.getByRole("button", { name: hebrew ? "הוספה מהירה" : "Quick add" });
+  await opener.click();
+
+  const sheet = page.getByRole("dialog", { name: hebrew ? "משימה חדשה" : "New task" });
+  await expect(sheet).toBeVisible();
+  // AC-3.2: it reads the page's way, so the close button is at the end.
+  await expect(sheet).toHaveAttribute("dir", hebrew ? "rtl" : "ltr");
+  const title = await sheet.getByText(hebrew ? "משימה חדשה" : "New task").boundingBox();
+  const close = await sheet.getByRole("button", { name: hebrew ? "סגירה" : "Close" }).boundingBox();
+  if (hebrew) expect(close!.x).toBeLessThan(title!.x);
+  else expect(close!.x).toBeGreaterThan(title!.x);
+  // It rests on the bottom of the screen.
+  await expect
+    .poll(async () => {
+      const box = await sheet.boundingBox();
+      return Math.round(box!.y + box!.height);
+    })
+    .toBe(page.viewportSize()!.height);
+
+  for (let step = 0; step < 5; step += 1) {
+    await page.keyboard.press("Tab");
+    expect(await holdsFocus(sheet), `after Tab ${step + 1}`).toBe(true);
+  }
+  await page.keyboard.press("Escape");
+  await expect(sheet).toBeHidden();
+  await expect(opener).toBeFocused();
+
+  // The close button closes it too.
+  await opener.click();
+  await sheet.getByRole("button", { name: hebrew ? "סגירה" : "Close" }).click();
+  await expect(sheet).toBeHidden();
+  expect(violations).toEqual([]);
+});
+
+test("AC-3.6 dialogs start on Cancel, keep focus inside, close on Escape and give focus back", async ({
+  page,
+  member,
+}, testInfo) => {
+  const hebrew = testInfo.project.use.locale === "he-IL";
+  const violations = watchCspViolations(page);
+  await openAsMember(page, member, "/dev/ui");
+  // Only what opening the overlays adds counts here.
+  await page.waitForLoadState("networkidle");
+  violations.length = 0;
+
+  const leaveOpener = page.getByRole("button", {
+    name: hebrew ? "יציאה בלי לשמור" : "Leave without saving",
+  });
+  await leaveOpener.click();
+  const leave = page.getByRole("alertdialog", {
+    name: hebrew ? "לצאת בלי לשמור?" : "Leave without saving?",
+  });
+  await expect(leave).toBeVisible();
+  await expect(leave).toHaveAttribute("dir", hebrew ? "rtl" : "ltr");
+  await expect(leave).toHaveAccessibleDescription(
+    hebrew ? "השינויים שעשית כאן יאבדו." : "The changes you made here will be lost.",
+  );
+  await expect(leave.getByRole("button", { name: hebrew ? "להישאר" : "Stay" })).toBeFocused();
+  await expect(
+    leave.getByRole("button", { name: hebrew ? "יציאה" : "Leave", exact: true }),
+  ).toHaveAttribute("data-variant", "default");
+  for (let step = 0; step < 4; step += 1) {
+    await page.keyboard.press("Tab");
+    expect(await holdsFocus(leave), `after Tab ${step + 1}`).toBe(true);
+  }
+  await page.keyboard.press("Escape");
+  await expect(leave).toBeHidden();
+  await expect(leaveOpener).toBeFocused();
+
+  // The danger dialog's confirm button uses the danger tone.
+  const deleteOpener = page.getByRole("button", { name: hebrew ? "מחיקת משימה" : "Delete task" });
+  await deleteOpener.click();
+  const remove = page.getByRole("alertdialog", {
+    name: hebrew ? "למחוק את המשימה?" : "Delete this task?",
+  });
+  await expect(remove.getByRole("button", { name: hebrew ? "ביטול" : "Cancel" })).toBeFocused();
+  const confirm = remove.getByRole("button", { name: hebrew ? "מחיקה" : "Delete" });
+  await expect(confirm).toHaveAttribute("data-variant", "destructive");
+  const danger = await page.evaluate(() => {
+    const probe = document.createElement("div");
+    probe.className = "bg-danger";
+    document.body.append(probe);
+    const colour = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    return colour;
+  });
+  await expect(confirm).toHaveCSS("background-color", danger);
+  await page.keyboard.press("Escape");
+  await expect(remove).toBeHidden();
+  await expect(deleteOpener).toBeFocused();
+  expect(violations).toEqual([]);
+});
+
+test("AC-3.6 toasts show each tone, and Undo runs its action", async ({
+  page,
+  member,
+}, testInfo) => {
+  const hebrew = testInfo.project.use.locale === "he-IL";
+  const violations = watchCspViolations(page);
+  await openAsMember(page, member, "/dev/ui");
+  // Only what opening the overlays adds counts here.
+  await page.waitForLoadState("networkidle");
+  violations.length = 0;
+  const region = page.getByRole("region", { name: hebrew ? /התראות/ : /Notifications/ });
+  await expect(region.getByRole("list")).toHaveAttribute("dir", hebrew ? "rtl" : "ltr");
+
+  for (const [button, tone] of [
+    [hebrew ? "הודעה" : "Message", "neutral"],
+    [hebrew ? "הצלחה" : "Success", "success"],
+    [hebrew ? "אזהרה" : "Warning", "warning"],
+  ] as const) {
+    await page.getByRole("button", { name: button, exact: true }).click();
+    await expect(region.locator(`[data-tone="${tone}"]`)).toBeVisible();
+  }
+  // Only the toned ones carry an icon.
+  await expect(region.locator('[data-tone="neutral"] svg')).toHaveCount(0);
+  await expect(region.locator('[data-tone="success"] svg')).toHaveCount(1);
+
+  // Deleting shows "Task deleted" with Undo; Undo runs and closes it.
+  await page.getByRole("button", { name: hebrew ? "מחיקת משימה" : "Delete task" }).click();
+  await page
+    .getByRole("alertdialog")
+    .getByRole("button", { name: hebrew ? "מחיקה" : "Delete" })
+    .click();
+  const deleted = region.getByRole("listitem").filter({
+    hasText: hebrew ? "המשימה נמחקה" : "Task deleted",
+  });
+  await expect(deleted).toBeVisible();
+  const undo = deleted.getByRole("button", { name: hebrew ? "ביטול" : "Undo" });
+  const size = await undo.boundingBox();
+  expect(size!.height).toBeGreaterThanOrEqual(44);
+  await undo.click();
+  await expect(deleted).toBeHidden();
+  await expect(region.getByText(hebrew ? "המשימה הוחזרה" : "Task restored")).toBeVisible();
+  expect(violations).toEqual([]);
 });

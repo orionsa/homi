@@ -74,6 +74,64 @@
   }
 }
 
+/*
+ * Bottom sheets, dialogs and toasts (src/ui/components). Radix marks them
+ * data-state="open" or "closed" and waits for the closing animation before
+ * removing them. Only with motion-safe: with reduce motion on they appear
+ * and disappear at once. A sheet rises from the bottom and a dialog grows in
+ * place, the same in Hebrew and English; toasts swipe away towards the end
+ * side (Toast.tsx).
+ */
+@theme {
+  --animate-overlay-in: homi-fade-in 200ms ease-out;
+  --animate-overlay-out: homi-fade-out 150ms ease-in;
+  --animate-sheet-in: homi-sheet-in 250ms cubic-bezier(0.32, 0.72, 0, 1);
+  --animate-sheet-out: homi-sheet-out 200ms ease-in;
+  --animate-dialog-in: homi-dialog-in 200ms ease-out;
+  --animate-dialog-out: homi-dialog-out 150ms ease-in;
+  --animate-toast-in: homi-toast-in 250ms ease-out;
+  --animate-toast-out: homi-fade-out 150ms ease-in;
+
+  @keyframes homi-fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes homi-fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes homi-sheet-in {
+    from {
+      transform: translateY(100%);
+    }
+  }
+  @keyframes homi-sheet-out {
+    to {
+      transform: translateY(100%);
+    }
+  }
+  @keyframes homi-dialog-in {
+    from {
+      opacity: 0;
+      transform: scale(0.95);
+    }
+  }
+  @keyframes homi-dialog-out {
+    to {
+      opacity: 0;
+      transform: scale(0.95);
+    }
+  }
+  @keyframes homi-toast-in {
+    from {
+      opacity: 0;
+      transform: translateY(100%);
+    }
+  }
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -84,6 +142,7 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-overlay: var(--overlay);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-success: var(--success);

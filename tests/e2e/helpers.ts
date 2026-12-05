@@ -43,3 +43,24 @@ export async function openAsMember(
   await signInWithForm(page, member.email, member.password);
   return page.goto(path);
 }
+
+/**
+ * Collects every Content Security Policy violation on the page: the browser's
+ * own report event and its console message ("Refused to …"), so a blocked
+ * script or style can't slip by unnoticed.
+ */
+export function watchCspViolations(page: Page): string[] {
+  const violations: string[] = [];
+  page.on("console", (message) => {
+    if (/Content Security Policy|Refused to/i.test(message.text())) violations.push(message.text());
+  });
+  void page.exposeFunction("__reportCspViolation", (text: string) => violations.push(text));
+  void page.addInitScript(() => {
+    document.addEventListener("securitypolicyviolation", (event) => {
+      const report = (window as unknown as { __reportCspViolation: (text: string) => void })
+        .__reportCspViolation;
+      void report(`${event.violatedDirective}: ${event.blockedURI}`);
+    });
+  });
+  return violations;
+}

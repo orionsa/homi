@@ -17,7 +17,30 @@
       "eggs": "ביצים",
       "emptyTitle": "אין עדיין משימות",
       "emptyDescription": "אפשר להתחיל מהתור הבא לרופא.",
-      "emptyAction": "הוספת משימה"
+      "emptyAction": "הוספת משימה",
+      "openSheet": "הוספה מהירה",
+      "sheetTitle": "משימה חדשה",
+      "taskName": "שם המשימה",
+      "leave": "יציאה בלי לשמור",
+      "leaveTitle": "לצאת בלי לשמור?",
+      "leaveDescription": "השינויים שעשית כאן יאבדו.",
+      "leaveConfirm": "יציאה",
+      "stay": "להישאר",
+      "deleteTask": "מחיקת משימה",
+      "deleteTitle": "למחוק את המשימה?",
+      "deleteDescription": "היא תימחק לכל מי שבבית.",
+      "cancel": "ביטול",
+      "deleted": "המשימה נמחקה",
+      "undo": "ביטול",
+      "restored": "המשימה הוחזרה",
+      "saved": "נשמר",
+      "toastNeutral": "הודעה",
+      "toastSuccess": "הצלחה",
+      "toastWarning": "אזהרה",
+      "toastDanger": "בעיה",
+      "neutralMessage": "דנה הוסיפה חלב לרשימה",
+      "warningMessage": "אין חיבור. השינויים יישלחו כשהחיבור יחזור.",
+      "dangerMessage": "השמירה נכשלה. אפשר לנסות שוב."
     },
     "profile": "פרופיל"
   },
@@ -54,7 +77,10 @@
   },
   "common": {
     "signOut": "יציאה",
-    "loading": "בטעינה…"
+    "loading": "בטעינה…",
+    "notification": "התראה",
+    "notifications": "התראות",
+    "close": "סגירה"
   },
   "noHouse": {
     "title": "עדיין לא הצטרפת לבית",

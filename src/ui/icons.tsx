@@ -8,6 +8,7 @@ import {
   LogIn,
   LogOut,
   Plus,
+  Trash2,
   type LucideIcon,
 } from "lucide-react";
 
@@ -18,7 +19,17 @@ import { cn } from "./lib/utils";
  * IconButton; they import them from "@/ui", like everything else.
  */
 export type Icon = LucideIcon;
-export { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, ListChecks, LogIn, LogOut, Plus };
+export {
+  ArrowLeft,
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  ListChecks,
+  LogIn,
+  LogOut,
+  Plus,
+  Trash2,
+};
 
 /**
  * Icons that point a way along the line of reading. They are mirrored in

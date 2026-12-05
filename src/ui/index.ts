@@ -6,10 +6,12 @@ export {
   type AvatarSize,
   type AvatarStackProps,
 } from "./components/Avatar";
+export { BottomSheet, type BottomSheetProps } from "./components/BottomSheet";
 export { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from "./components/Button";
 export { Card, type CardPadding, type CardProps } from "./components/Card";
 export { Checkbox, type CheckboxProps, type CheckboxSize } from "./components/Checkbox";
 export { Chip, type ChipProps, type ChipTone } from "./components/Chip";
+export { Dialog, type DialogProps, type DialogTone } from "./components/Dialog";
 export { EmptyState, type EmptyStateProps } from "./components/EmptyState";
 export {
   IconButton,
@@ -19,6 +21,14 @@ export {
 } from "./components/IconButton";
 export { Input, type InputProps } from "./components/Input";
 export { Loader, type LoaderProps } from "./components/Loader";
+export {
+  Toaster,
+  toast,
+  type ToastAction,
+  type ToasterProps,
+  type ToastOptions,
+  type ToastTone,
+} from "./components/Toast";
 export {
   Text,
   type TextElement,
@@ -38,6 +48,7 @@ export {
   LogIn,
   LogOut,
   Plus,
+  Trash2,
   type Icon,
 } from "./icons";
 export {

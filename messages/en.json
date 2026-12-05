@@ -17,7 +17,30 @@
       "eggs": "Eggs",
       "emptyTitle": "No tasks yet",
       "emptyDescription": "Add the next doctor's appointment.",
-      "emptyAction": "Add task"
+      "emptyAction": "Add task",
+      "openSheet": "Quick add",
+      "sheetTitle": "New task",
+      "taskName": "Task name",
+      "leave": "Leave without saving",
+      "leaveTitle": "Leave without saving?",
+      "leaveDescription": "The changes you made here will be lost.",
+      "leaveConfirm": "Leave",
+      "stay": "Stay",
+      "deleteTask": "Delete task",
+      "deleteTitle": "Delete this task?",
+      "deleteDescription": "It will be removed for everyone in the house.",
+      "cancel": "Cancel",
+      "deleted": "Task deleted",
+      "undo": "Undo",
+      "restored": "Task restored",
+      "saved": "Saved",
+      "toastNeutral": "Message",
+      "toastSuccess": "Success",
+      "toastWarning": "Warning",
+      "toastDanger": "Problem",
+      "neutralMessage": "Dana added milk to the list",
+      "warningMessage": "No connection. Changes will be sent when you are back online.",
+      "dangerMessage": "Couldn't save. Try again."
     },
     "profile": "Profile"
   },
@@ -54,7 +77,10 @@
   },
   "common": {
     "signOut": "Sign out",
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "notification": "Notification",
+    "notifications": "Notifications",
+    "close": "Close"
   },
   "noHouse": {
     "title": "You're not part of a house yet",

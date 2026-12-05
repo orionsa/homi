@@ -379,13 +379,14 @@ description: "Tasks for spec 001 — Foundation"
   - **Tests**: component tests for states and accessible names; e2e "AC-3.6 checkboxes are named by their label, toggled by tap or Space, and at least 44 × 44" and an EmptyState check in the gallery.
   - **How to test manually**: in the gallery (`/dev/ui`) on the preview: tap a checkbox and its label; the large one is easy to hit; the empty state reads well in Hebrew. Full review with the switches in T034.
 
-- [ ] T033 [US3] Add BottomSheet, Dialog and Toast in src/ui/components/
+- [x] T033 [US3] Add BottomSheet, Dialog and Toast in src/ui/components/
   - **Blocked by**: T032
   - **Covers**: AC-3.2 (overlays), AC-3.6 (for these components)
-  - **Files**: src/ui/components/BottomSheet.tsx, Dialog.tsx, Toast.tsx (+ `toast()`), their tests, src/ui/index.ts
+  - **Files**: src/ui/components/BottomSheet.tsx, Dialog.tsx, Toast.tsx (`toast()` and `Toaster`), Overlays.test.tsx, src/ui/toast-store.ts (+ test), src/ui/primitives/sheet.tsx, alert-dialog.tsx, toast.tsx (Radix in shadcn's style), src/ui/return-focus.ts, src/ui/style-nonce.ts (`get-nonce` 1.0.1, decision #45), src/ui/index.ts, src/ui/icons.tsx (`Trash2`), src/ui/tokens.css (`--overlay`), src/app/globals.css (animations), src/app/layout.tsx (`Toaster`), src/app/dev/ui/OverlaysDemo.tsx and page.tsx, messages/*.json, tests/e2e/components.spec.ts, tests/e2e/helpers.ts (`watchCspViolations`, moved from headers.spec.ts), contracts/ui-components.md, docs/architecture/ui-components.md, architecture.md, decisions.md
   - **Acceptance criteria**: overlays receive `dir` (slide direction correct in RTL and LTR); focus is trapped and returned; Escape closes; the danger Dialog uses the danger tone; Toast supports an action.
-  - **Tests**: component tests for focus trap, Escape and `dir` passing.
-  - **How to test manually**: reviewed in the gallery (T034).
+  - **Tests**: focus trap, Escape, focus return, `dir` and the danger tone need a real browser, so they are end-to-end tests in the gallery: "AC-3.6 the bottom sheet keeps focus inside, closes on Escape and gives focus back", "AC-3.6 dialogs start on Cancel, keep focus inside, close on Escape and give focus back", "AC-3.6 toasts show each tone, and Undo runs its action" (each also checks that opening adds no Content Security Policy violation). Unit: the toast list ("AC-3.2 toasts swipe away towards the end of the line", "AC-3.6 a toast with a button stays longer") and that the Toaster sends no HTML from the server.
+  - **Changed (2026-12-05)**: `BottomSheet` takes `closeLabel` and `Dialog` takes `onOpenChange` (contract updated); the gallery shows them now rather than in T034, like T032's components.
+  - **How to test manually**: in the gallery (`/dev/ui`) on the preview: open the quick-add sheet, the two dialogs and each toast; full review with the switches in T034.
 
 - [ ] T034 [US3] Build the component gallery at src/app/dev/ui/page.tsx
   - **Blocked by**: T030, T033
