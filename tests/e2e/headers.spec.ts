@@ -51,3 +51,12 @@ test("AC-7.4 no CSP violations during sign-in", async ({ page }) => {
 
   expect(violations).toEqual([]);
 });
+
+test("AC-7.4 no CSP violations in the component gallery", async ({ page }) => {
+  const violations = watchCspViolations(page);
+  // The Checkbox's server HTML carries Radix's style attributes (decision #46).
+  await page.goto("/dev/ui");
+  await expect(page.getByRole("checkbox").first()).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  expect(violations).toEqual([]);
+});
