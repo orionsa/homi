@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
-import { getLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
 import { directionOf } from "@/i18n/locale";
 import { getMembership } from "@/lib/auth";
-import { DirectionProvider, fontVariables, htmlThemeAttributes } from "@/ui";
+import { DirectionProvider, fontVariables, htmlThemeAttributes, Toaster } from "@/ui";
 
 import "./globals.css";
 
@@ -23,6 +23,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const dir = directionOf(locale);
   const membership = await getMembership();
   const theme = htmlThemeAttributes(membership?.member.theme, membership?.house.accentPalette);
+  const common = await getTranslations("common");
   return (
     <html
       lang={locale}
@@ -33,7 +34,11 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       <body>
         {/* Gives client components (such as the error page) the same language and texts. */}
         <NextIntlClientProvider>
-          <DirectionProvider dir={dir}>{children}</DirectionProvider>
+          <DirectionProvider dir={dir}>
+            {children}
+            {/* Where messages from toast() appear, on every page. */}
+            <Toaster label={common("notification")} regionLabel={common("notifications")} />
+          </DirectionProvider>
         </NextIntlClientProvider>
       </body>
     </html>

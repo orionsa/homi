@@ -1,30 +1,9 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
-import { signInWithForm } from "./helpers";
+import { signInWithForm, watchCspViolations } from "./helpers";
 
 // Spec 001, T027: security headers and the Content Security Policy (AC-7.4),
 // on the production build these tests run against (playwright.config.ts).
-
-/**
- * Collects every Content Security Policy violation on the page: the browser's
- * own report event and its console message ("Refused to …"), so a blocked
- * script or style can't slip by unnoticed.
- */
-function watchCspViolations(page: Page): string[] {
-  const violations: string[] = [];
-  page.on("console", (message) => {
-    if (/Content Security Policy|Refused to/i.test(message.text())) violations.push(message.text());
-  });
-  void page.exposeFunction("__reportCspViolation", (text: string) => violations.push(text));
-  void page.addInitScript(() => {
-    document.addEventListener("securitypolicyviolation", (event) => {
-      const report = (window as unknown as { __reportCspViolation: (text: string) => void })
-        .__reportCspViolation;
-      void report(`${event.violatedDirective}: ${event.blockedURI}`);
-    });
-  });
-  return violations;
-}
 
 test("AC-7.4 security headers present", async ({ page }) => {
   const pages: string[] = [];
