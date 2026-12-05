@@ -38,6 +38,11 @@ export type CspOptions = {
  * - Scripts and styles run only when they carry this request's nonce, which
  *   Next.js adds to its own tags. `'strict-dynamic'` lets those scripts load
  *   the app's other script files.
+ * - The one exception: `style` attributes on elements (`style="…"`) are
+ *   allowed (decision #46). Radix writes some into the server's HTML (the
+ *   Checkbox, for one), and a nonce can't be put on an attribute. They can
+ *   only change how one element looks: they can't run code, load scripts or
+ *   add style rules, and images still come only from the app.
  * - The browser may talk only to the app itself and to Supabase (the https
  *   address and its wss twin for live updates).
  * - No page can be shown inside another site's frame.
@@ -55,6 +60,8 @@ export function contentSecurityPolicy({
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${development ? " 'unsafe-eval'" : ""}`,
     // `next dev` injects unsigned <style> tags for hot reloading; builds sign theirs.
     development ? "style-src 'self' 'unsafe-inline'" : `style-src 'self' 'nonce-${nonce}'`,
+    // Style attributes only; <style> tags still need the nonce (decision #46).
+    "style-src-attr 'unsafe-inline'",
     "img-src 'self' blob: data:",
     "font-src 'self'",
     `connect-src 'self' ${supabase} ${supabaseSocket}`,

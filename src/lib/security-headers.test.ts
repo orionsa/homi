@@ -49,8 +49,18 @@ describe("contentSecurityPolicy", () => {
     );
   });
 
+  it("AC-7.4 style attributes are allowed, but <style> tags still need the nonce", () => {
+    const policy = directives(contentSecurityPolicy(base));
+    expect(policy.get("style-src-attr")).toBe("'unsafe-inline'");
+    expect(policy.get("style-src")).toBe("'self' 'nonce-abc123'");
+    expect(policy.has("style-src-elem")).toBe(false);
+  });
+
   it("AC-7.4 allows eval and unsigned styles only in development", () => {
-    expect(contentSecurityPolicy(base)).not.toContain("unsafe-");
+    const production = directives(contentSecurityPolicy(base));
+    for (const [name, value] of production) {
+      if (name !== "style-src-attr") expect(value, name).not.toContain("unsafe-");
+    }
     const dev = directives(contentSecurityPolicy({ ...base, development: true }));
     expect(dev.get("script-src")).toBe("'self' 'nonce-abc123' 'strict-dynamic' 'unsafe-eval'");
     expect(dev.get("style-src")).toBe("'self' 'unsafe-inline'");
