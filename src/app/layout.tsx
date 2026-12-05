@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 
 import { directionOf } from "@/i18n/locale";
 import { getMembership } from "@/lib/auth";
+import { currentGalleryPreview } from "@/lib/gallery-preview";
 import { DirectionProvider, fontVariables, htmlThemeAttributes, Toaster } from "@/ui";
 
 import "./globals.css";
@@ -17,12 +18,17 @@ export const metadata: Metadata = {
 // <html> on the server, so the first paint is already right (AC-1.3); no
 // flash. Signed in: the member's language and theme and their house's
 // palette. Before sign-in: Hebrew, the device's light or dark mode, and the
-// default palette.
+// default palette. The component gallery's switches override all three,
+// outside production (src/lib/gallery-preview.ts).
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const locale = await getLocale();
   const dir = directionOf(locale);
   const membership = await getMembership();
-  const theme = htmlThemeAttributes(membership?.member.theme, membership?.house.accentPalette);
+  const preview = await currentGalleryPreview();
+  const theme = htmlThemeAttributes(
+    preview.theme ?? membership?.member.theme,
+    preview.palette ?? membership?.house.accentPalette,
+  );
   const common = await getTranslations("common");
   return (
     <html

@@ -5,6 +5,7 @@ Every screen is built from one shared library in `src/ui/`. Screens never restyl
 ## Change log
 
 - 2026-11-30: First version.
+- 2026-12-05: The full component gallery (T034): every component in every variant, size and state, with language, theme and palette switches in the address (decision #47); its end-to-end tests check direction, dark mode, the accent palettes, axe accessibility and tap sizes.
 - 2026-12-05: BottomSheet, Dialog and Toast built (T033), on Radix's Dialog, AlertDialog and Toast in shadcn's style; their own enter and leave animations (no animation library); the `overlay` colour for the dimmed layer; focus goes back to what opened a sheet or dialog; `Toaster` in the root layout; Radix's scroll-lock style gets the page's nonce (decision #45).
 - 2026-12-05: Anything pressable shows the hand cursor with a mouse (a base rule in `src/app/globals.css`); Tailwind leaves buttons with the plain arrow.
 - 2026-12-04: Checkbox and EmptyState built (T032). Checkbox is Radix's checkbox (written in shadcn's style; `src/ui/primitives/checkbox.tsx`) with a visible label that toggles it; its tap area is 44 × 44 (56 × 56 large) around a smaller drawn box. EmptyState takes a Lucide icon rather than an illustration, like the rest of the set.
@@ -102,7 +103,11 @@ Charts for the finance dashboard are added in milestone 3, with the same tokens.
 
 ## Gallery for manual review
 
-`/dev/ui` shows every component in every variant, in Hebrew and English, light and dark. It's available locally and on preview links, never in production. A pull request that adds or changes a component is reviewed there.
+`/dev/ui` shows every component in every variant, size and state, in Hebrew and English, light and dark, and with each of the six accent palettes. It's available locally and on preview links, never in production. A pull request that adds or changes a component is reviewed there.
+
+- **Switches.** Buttons at the top reload the page with the choice in its address, for example `/dev/ui?lang=en&theme=dark&palette=rose`; the root layout applies it to `<html>`, so overlays and toasts follow too (decision #47). Without them the gallery uses the visitor's own settings (Hebrew, the device's theme and teal when signed out). It works without signing in.
+- **Layout.** `src/app/dev/ui/page.tsx` holds the switches (`GallerySwitches.tsx`) and one file per component in `sections/`, each a `GallerySection` with captioned rows of examples. The sample people in `sections/sample-people.ts` are made up.
+- **Tests** (`tests/e2e/gallery.spec.ts`, on both phones in both languages): every component and state is there (AC-3.1); headings start at the start edge, directional icons flip, nothing is cut, overlaps or sticks out sideways (AC-3.2); dark and light pass axe's contrast check (AC-3.3); a palette changes the accent elements and no other colour on the page (AC-3.4); axe finds nothing, also with a sheet or dialog open, every control is at least 44 × 44, and Tab reaches each one with a focus ring (AC-3.6). `tests/e2e/production/gallery.spec.ts` checks it's "page not found" in production (AC-3.5).
 
 ## Rules
 

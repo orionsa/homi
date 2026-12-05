@@ -40,6 +40,7 @@ Homi is one Next.js app on Vercel, backed by Supabase, organised as a modular mo
 - 2026-12-04: Fixed test address (decision #42): the workflow now also calls a Vercel deploy hook for `test` (secret `VERCEL_TEST_DEPLOY_HOOK`), because the push alone produced no `test` deployment; it can also be run by hand.
 - 2026-12-05: Bottom sheets and dialogs pass the Content Security Policy (T033, decision #45): Radix's scroll-lock `<style>` tag is signed with the page's nonce, read in the browser from the page's own signed scripts.
 - 2026-12-05: The Content Security Policy allows `style` attributes (`style-src-attr 'unsafe-inline'`, decision #46, product owner): Radix writes some into the server's HTML, and the policy was blocking them on every page with a checkbox. `<style>` tags and scripts still need the nonce.
+- 2026-12-05: The component gallery's switches (T034, decision #47): on `/dev/ui` only, outside production, `?lang=`, `?theme=` and `?palette=` override the language, theme and palette the root layout puts on `<html>` (`src/lib/gallery-preview.ts`, read in `src/app/layout.tsx` and `src/i18n/request.ts`).
 
 ## At a glance
 
