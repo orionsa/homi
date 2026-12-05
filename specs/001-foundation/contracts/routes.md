@@ -13,7 +13,8 @@ Every address the app answers in this spec. Anything not listed returns "page no
 | `/dev/ui` | Signed in or not | Local, test | Component gallery: every component in every variant, size and state, with language, theme and palette switches. The switches are in the address, `?lang=he|en&theme=system|light|dark&palette=<id>` (any of them; unknown values are ignored), and override the visitor's own settings on this page only (decision #47). `notFound()` in production, where the switches do nothing. | AC-3.1–3.7, 3.5 |
 | `/dev/error` | Signed in or not | Local, test | Fails on purpose to show the friendly, translated error page (used by the e2e test). `notFound()` in production. | AC-7.7 |
 | `/dev/session-expiry` | Signed in | Local, test | A form for checking the expired-session flow (warning, sign in again, back to the same page). Saves nothing. `notFound()` in production. | Edge case "expired session" |
-| `/manifest.webmanifest` | Anyone | All | Name "Homi", standalone, icons, theme colours. | AC-4.1–4.3 |
+| `/manifest.webmanifest` | Anyone | All | Name "Homi", standalone, icons, theme colours. Start address `/` (sign-in when signed out). | AC-4.2, 4.3 |
+| `/icons/*.png`, `/apple-icon.png` | Anyone | All | Home-screen icons: 192 and 512 px, plain and maskable, for the manifest; 180 px for iPhone, linked from every page. | AC-4.1, 4.2 |
 | `POST /api/jobs/[job]` | Supabase Cron | All | Requires the `Authorization: Bearer <JOB_SECRET>` header (constant-time compare), checked first: wrong or missing → 401, even for unknown jobs. Unknown job → 404. Otherwise runs it and records it in `platform.job_runs`: 200 `{job, status: "ok"}`, or 500 `{job, status: "error"}` (the reason only in the log). Never cached. Jobs in this spec: `heartbeat`. | FR-033 |
 | `GET /api/health` | Anyone | All | `200 {"status":"ok"}`, with no details. For uptime checks. | — |
 

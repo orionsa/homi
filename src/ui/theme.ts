@@ -30,3 +30,23 @@ export function htmlThemeAttributes(
 ): { className: Theme; "data-palette": PaletteId } {
   return { className: parseTheme(theme), "data-palette": parsePalette(palette) };
 }
+
+/**
+ * The page background in light and dark (`--background` in src/ui/tokens.css;
+ * src/ui/theme.test.ts keeps them equal). The installed app's loading screen
+ * and the phone's status bar use these, so they match the page (AC-4.3).
+ */
+export const themeBackgrounds = { light: "#ffffff", dark: "#0f1115" } as const;
+
+/**
+ * The phone's bar colour (`<meta name="theme-color">`) for a theme: the page
+ * background, or one per device mode when the theme follows the device.
+ */
+export function themeColors(theme: unknown): { media?: string; color: string }[] {
+  const chosen = parseTheme(theme);
+  if (chosen !== "system") return [{ color: themeBackgrounds[chosen] }];
+  return [
+    { media: "(prefers-color-scheme: light)", color: themeBackgrounds.light },
+    { media: "(prefers-color-scheme: dark)", color: themeBackgrounds.dark },
+  ];
+}
