@@ -388,10 +388,11 @@ description: "Tasks for spec 001 — Foundation"
   - **Changed (2026-12-05)**: `BottomSheet` takes `closeLabel` and `Dialog` takes `onOpenChange` (contract updated); the gallery shows them now rather than in T034, like T032's components.
   - **How to test manually**: in the gallery (`/dev/ui`) on the preview: open the quick-add sheet, the two dialogs and each toast; full review with the switches in T034.
 
-- [ ] T034 [US3] Build the component gallery at src/app/dev/ui/page.tsx
+- [x] T034 [US3] Build the component gallery at src/app/dev/ui/page.tsx
   - **Blocked by**: T030, T033
   - **Covers**: AC-3.1, AC-3.2, AC-3.3, AC-3.4, AC-3.5, AC-3.6
-  - **Files**: src/app/dev/ui/page.tsx, src/app/dev/ui/sections/*.tsx, tests/e2e/gallery.spec.ts (axe checks, tap sizes, direction snapshots)
+  - **Files**: src/app/dev/ui/page.tsx, GallerySwitches.tsx, src/app/dev/ui/sections/*.tsx (one per component, plus GallerySection.tsx and sample-people.ts; CheckboxDemo and OverlaysDemo moved here), src/lib/gallery-preview.ts (+ test; read in src/app/layout.tsx and src/i18n/request.ts), messages/*.json (`gallery`), tests/e2e/gallery.spec.ts (axe checks, tap sizes, direction), tests/e2e/production/gallery.spec.ts, tests/e2e/components.spec.ts (its direction and every-button tests moved to gallery.spec.ts), `@axe-core/playwright` 4.14.0 (dev), contracts/routes.md, docs/architecture/ui-components.md, architecture.md, decisions.md (#47), quickstart Scenario 3
+  - **Changed (2026-12-05)**: the switches are in the address (`/dev/ui?lang=en&theme=dark&palette=rose`, decision #47), because language, theme and palette are set on `<html>` by the root layout. Direction is checked by measuring the page (headings at the start edge, icons flipped, nothing cut, overlapping or wider than the screen) rather than with screenshot snapshots, which differ between a Mac and the Linux CI runner and would need a stored image per phone and language.
   - **Acceptance criteria**: every component, variant, size and state from the contract; switches for language, theme and the 6 palettes; accent changes only accent elements; not found in production.
   - **Tests**: e2e "AC-3.1 gallery lists every component", "AC-3.2 mirrors in RTL", "AC-3.3 dark theme", "AC-3.4 accent palette switch", "AC-3.5 gallery not found in production", "AC-3.6 accessibility and tap targets" (axe, zero violations).
   - **How to test manually**: on your phone, open `/dev/ui` on the preview; switch language, theme and each palette; nothing is clipped, overlapping or wrongly mirrored.

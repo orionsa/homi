@@ -1,0 +1,457 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page, type TestInfo } from "@playwright/test";
+
+import { watchCspViolations } from "./helpers";
+
+// Spec 001, T034: the component gallery at /dev/ui (AC-3.1 to AC-3.6).
+// Its switches are in the address (/dev/ui?lang=en&theme=dark&palette=rose,
+// decision #47), so these tests need no sign-in. Each project opens the
+// gallery in its own language (he-IL → Hebrew, en-US → English).
+
+/** The first set of components (contracts/ui-components.md), by their names in code. */
+const COMPONENTS = [
+  "Text",
+  "Button",
+  "IconButton",
+  "Chip",
+  "Avatar",
+  "Card",
+  "Input",
+  "Checkbox",
+  "BottomSheet",
+  "Dialog",
+  "Toast",
+  "EmptyState",
+] as const;
+
+const PALETTES = ["teal", "indigo", "rose", "amber", "emerald", "slate"] as const;
+
+const LIGHT_BACKGROUND = "rgb(255, 255, 255)";
+const DARK_BACKGROUND = "rgb(15, 17, 21)";
+
+function languageOf(testInfo: TestInfo): "he" | "en" {
+  return testInfo.project.use.locale === "en-US" ? "en" : "he";
+}
+
+/** Opens the gallery with these switches. */
+async function openGallery(page: Page, switches: Record<string, string>) {
+  const response = await page.goto(`/dev/ui?${new URLSearchParams(switches)}`);
+  expect(response?.status()).toBe(200);
+  // The avatars' photos have loaded (they replace the initials when they do).
+  await expect(page.locator("main img")).toHaveCount(3);
+}
+
+const section = (page: Page, component: string) =>
+  page.locator(`section[aria-labelledby="gallery-${component}"]`);
+
+/** Runs the axe accessibility checks on the page; returns what failed, readably. */
+async function axeViolations(page: Page, rules?: string[]) {
+  // Wait for overlays to finish fading in: mid-animation colours are blends.
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .every(
+        (animation) =>
+          animation.playState !== "running" ||
+          animation.effect?.getTiming().iterations === Infinity,
+      ),
+  );
+  let builder = new AxeBuilder({ page });
+  if (rules) builder = builder.withRules(rules);
+  const { violations } = await builder.analyze();
+  return violations.map(
+    (violation) =>
+      `${violation.id}: ${violation.help} (${violation.nodes.map((node) => node.target.join(" ")).join(", ")})`,
+  );
+}
+
+test.describe("gallery", () => {
+  test("AC-3.1 gallery lists every component", async ({ page }, testInfo) => {
+    const lang = languageOf(testInfo);
+    const hebrew = lang === "he";
+    await openGallery(page, { lang });
+
+    for (const component of COMPONENTS) {
+      await expect(section(page, component), component).toBeVisible();
+      await expect(section(page, component).getByRole("heading", { level: 2 })).toBeVisible();
+    }
+
+    // Text: 6 variants × 5 tones, plus weights, a cut line and mixed text.
+    const text = section(page, "Text");
+    await expect(text.getByText(hebrew ? "שלום, בית" : "Hello, home", { exact: true })).toHaveCount(
+      33,
+    );
+    await expect(text.locator(".truncate")).toHaveCSS("text-overflow", "ellipsis");
+    await expect(text.getByText("Netflix", { exact: false })).toBeVisible();
+
+    // Button: 4 variants × 3 sizes, loading, disabled, with an icon, a link, full width.
+    const buttons = section(page, "Button");
+    for (const variant of ["default", "secondary", "ghost", "destructive"]) {
+      await expect(buttons.locator(`button[data-variant="${variant}"]:enabled`)).not.toHaveCount(0);
+    }
+    for (const size of ["sm", "default", "lg"]) {
+      await expect(buttons.locator(`[data-size="${size}"]`)).not.toHaveCount(0);
+    }
+    await expect(buttons.locator("[aria-busy=true]")).toHaveCount(2);
+    await expect(buttons.locator("button:disabled:not([aria-busy])")).toHaveCount(4);
+    await expect(
+      buttons.getByRole("link", { name: hebrew ? "לראש הדף" : "To the top" }),
+    ).toBeVisible();
+
+    // IconButton: variants, sizes, disabled, directional.
+    const iconButtons = section(page, "IconButton");
+    await expect(iconButtons.getByRole("button", { name: hebrew ? "הוספה" : "Add" })).toHaveCount(
+      8,
+    );
+    await expect(iconButtons.locator("button:disabled")).toHaveCount(2);
+
+    // Chip: 5 tones, selected, icon, removable, 12 member colours.
+    const chips = section(page, "Chip");
+    for (const colour of Array.from({ length: 12 }, (_, index) => index + 1)) {
+      await expect(chips.locator(`.bg-member-${colour}`).first()).toBeVisible();
+    }
+    await expect(
+      chips.getByRole("button", { name: hebrew ? "הסרת דנה כהן" : "Remove דנה כהן" }),
+    ).toBeVisible();
+
+    // Avatar: initials, photos, 12 colours, a stack with "+2".
+    const avatars = section(page, "Avatar");
+    await expect(avatars.locator("img")).toHaveCount(3);
+    await expect(avatars.getByText("+2")).toBeVisible();
+
+    // Card: static paddings and a pressable one.
+    await expect(section(page, "Card").getByRole("button")).toHaveCount(1);
+
+    // Input: empty, filled, with an error, disabled.
+    const inputs = section(page, "Input");
+    await expect(inputs.getByRole("textbox")).toHaveCount(4);
+    await expect(inputs.locator("input[aria-invalid=true]")).toHaveCount(1);
+    await expect(inputs.locator("input:disabled")).toHaveCount(1);
+
+    // Checkbox: ticked, not ticked, large, disabled.
+    const checkboxes = section(page, "Checkbox").getByRole("checkbox");
+    await expect(checkboxes).toHaveCount(3);
+    await expect(checkboxes.nth(0)).toBeChecked();
+    await expect(checkboxes.nth(1)).not.toBeChecked();
+    await expect(checkboxes.nth(2)).toBeDisabled();
+
+    // Overlays open from their sections; each toast tone and one with Undo.
+    await expect(section(page, "BottomSheet").getByRole("button")).toHaveCount(1);
+    await expect(section(page, "Dialog").getByRole("button")).toHaveCount(2);
+    await expect(section(page, "Toast").getByRole("button")).toHaveCount(5);
+
+    // EmptyState: with an action and without.
+    const empty = section(page, "EmptyState");
+    await expect(
+      empty.getByRole("heading", { name: hebrew ? "אין עדיין משימות" : "No tasks yet" }),
+    ).toBeVisible();
+    await expect(
+      empty.getByRole("heading", {
+        name: hebrew ? "אין הוצאות החודש" : "No expenses this month",
+      }),
+    ).toBeVisible();
+    await expect(empty.getByRole("button")).toHaveCount(1);
+  });
+
+  test("AC-3.2 mirrors in RTL", async ({ page }, testInfo) => {
+    const lang = languageOf(testInfo);
+    const hebrew = lang === "he";
+
+    // The language switch: start in the other language and switch.
+    await openGallery(page, { lang: hebrew ? "en" : "he" });
+    await page.getByRole("button", { name: hebrew ? "עברית" : "English", exact: true }).click();
+    await expect(page).toHaveURL(new RegExp(`lang=${lang}`));
+    await expect(page.locator("main img")).toHaveCount(3);
+    await expect(page.locator("html")).toHaveAttribute("lang", lang);
+    await expect(page.locator("html")).toHaveAttribute("dir", hebrew ? "rtl" : "ltr");
+
+    const layout = await page.evaluate(() => {
+      const startEdge = (rect: DOMRect) =>
+        document.dir === "rtl" ? Math.round(rect.right) : Math.round(rect.left);
+      // Each heading's text starts at its section's start edge.
+      const headings = [...document.querySelectorAll("main section > h2")].map((heading) => {
+        const range = document.createRange();
+        range.selectNodeContents(heading);
+        return {
+          text: heading.textContent,
+          textStart: startEdge(range.getBoundingClientRect()),
+          sectionStart: startEdge(heading.parentElement!.getBoundingClientRect()),
+        };
+      });
+      // Nothing sticks out sideways, and no text is cut (except on purpose, with "…").
+      const clipped = [
+        ...document.querySelectorAll("main :is(h1, h2, p, span, label, legend, button, a)"),
+      ]
+        .filter((element) => getComputedStyle(element).textOverflow !== "ellipsis")
+        // Text only for screen readers (sr-only) is a 1 × 1 box on purpose.
+        .filter((element) => element.clientWidth > 1)
+        .filter((element) => element.scrollWidth > element.clientWidth + 1)
+        .map((element) => element.textContent);
+      // Examples side by side never overlap each other.
+      const overlapping: string[] = [];
+      for (const row of document.querySelectorAll("main section div.flex-wrap")) {
+        const boxes = [...row.children].map((child) => child.getBoundingClientRect());
+        boxes.forEach((a, i) =>
+          boxes.slice(i + 1).forEach((b) => {
+            const overlap =
+              Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 &&
+              Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
+            if (overlap) overlapping.push(row.textContent ?? "");
+          }),
+        );
+      }
+      return {
+        headings,
+        clipped,
+        overlapping,
+        pageWidth: document.documentElement.scrollWidth,
+        screenWidth: document.documentElement.clientWidth,
+      };
+    });
+    expect(layout.headings).toHaveLength(13);
+    for (const heading of layout.headings) {
+      expect(Math.abs(heading.textStart - heading.sectionStart), heading.text!).toBeLessThanOrEqual(
+        1,
+      );
+    }
+    expect(layout.clipped).toEqual([]);
+    expect(layout.overlapping).toEqual([]);
+    expect(layout.pageWidth).toBeLessThanOrEqual(layout.screenWidth);
+
+    // Directional icons point the reading way (Tailwind mirrors with `scale: -1 1`).
+    for (const name of hebrew
+      ? ["חזרה", "הבא", "החודש הקודם", "החודש הבא"]
+      : ["Back", "Next", "Previous month", "Next month"]) {
+      const icon = page.getByRole("button", { name, exact: true }).locator("svg");
+      const scale = await icon.evaluate((element) => getComputedStyle(element).scale);
+      if (hebrew) expect(scale, name).toBe("-1 1");
+      else expect(scale, name).not.toBe("-1 1");
+    }
+    // A button's icon and an input's "₪" sit at the start of the line.
+    const centre = async (locator: ReturnType<Page["locator"]>) => {
+      const box = (await locator.boundingBox())!;
+      return box.x + box.width / 2;
+    };
+    const back = page.getByRole("button", { name: hebrew ? "חזרה" : "Back", exact: true });
+    const iconCentre = await centre(back.locator("svg"));
+    const backCentre = await centre(back);
+    expect(hebrew ? iconCentre > backCentre : iconCentre < backCentre).toBe(true);
+    const amount = page.getByLabel(hebrew ? "סכום" : "Amount");
+    const shekel = section(page, "Input").getByText("₪", { exact: true });
+    const amountCentre = await centre(amount);
+    const shekelCentre = await centre(shekel);
+    expect(hebrew ? shekelCentre > amountCentre : shekelCentre < amountCentre).toBe(true);
+  });
+
+  test("AC-3.3 dark theme", async ({ page }, testInfo) => {
+    const lang = languageOf(testInfo);
+    const hebrew = lang === "he";
+    const background = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    // The device is in light mode; the gallery's switch overrides it.
+    await page.emulateMedia({ colorScheme: "light" });
+
+    await openGallery(page, { lang, theme: "light" });
+    await expect(page.locator("html")).toHaveClass(/\blight\b/);
+    expect(await background()).toBe(LIGHT_BACKGROUND);
+    expect(await axeViolations(page, ["color-contrast"])).toEqual([]);
+    const lightCard = await section(page, "Card")
+      .locator("div")
+      .first()
+      .evaluate((element) => getComputedStyle(element).backgroundColor);
+
+    await page.getByRole("button", { name: hebrew ? "כהה" : "Dark", exact: true }).click();
+    await expect(page).toHaveURL(/theme=dark/);
+    await expect(page.locator("main img")).toHaveCount(3);
+    await expect(page.locator("html")).toHaveClass(/\bdark\b/);
+    expect(await background()).toBe(DARK_BACKGROUND);
+    // Every text is readable on its background (WCAG AA), in dark too.
+    expect(await axeViolations(page, ["color-contrast"])).toEqual([]);
+    const darkCard = await section(page, "Card")
+      .locator("div")
+      .first()
+      .evaluate((element) => getComputedStyle(element).backgroundColor);
+    expect(darkCard).not.toBe(lightCard);
+  });
+
+  test("AC-3.4 accent palette switch", async ({ page }, testInfo) => {
+    test.setTimeout(90_000);
+    const lang = languageOf(testInfo);
+    const hebrew = lang === "he";
+
+    /** The palette's accent colour and the text colour on top of it. */
+    const accentColours = () =>
+      page.evaluate(() => {
+        const probe = document.createElement("div");
+        probe.className = "bg-accent text-accent-foreground";
+        document.body.append(probe);
+        const style = getComputedStyle(probe);
+        const colours = { accent: style.backgroundColor, onAccent: style.color };
+        probe.remove();
+        return colours;
+      });
+
+    /** Every colour of every element in the component sections, in page order. */
+    const allColours = () =>
+      page.evaluate(() =>
+        [...document.querySelectorAll("main section, main section *")].map((element) => {
+          const style = getComputedStyle(element);
+          return {
+            element: `${element.tagName} ${(element.textContent ?? "").trim().slice(0, 30)}`,
+            colours: [
+              style.color,
+              style.backgroundColor,
+              style.borderTopColor,
+              style.borderBottomColor,
+              style.borderInlineStartColor,
+              style.borderInlineEndColor,
+              style.outlineColor,
+              style.fill,
+              style.stroke,
+            ],
+          };
+        }),
+      );
+
+    /** The colours of the elements that must follow the accent. */
+    const accentElements = async () => ({
+      primaryButton: await section(page, "Button")
+        .locator('button[data-variant="default"]:enabled')
+        .first()
+        .evaluate((element) => getComputedStyle(element).backgroundColor),
+      selectedChip: await section(page, "Chip")
+        .getByText(hebrew ? "השבוע" : "This week", { exact: true })
+        .evaluate(
+          (element) => getComputedStyle(element.closest("[class*=rounded]")!).backgroundColor,
+        ),
+      checkedCheckbox: await section(page, "Checkbox")
+        .getByRole("checkbox")
+        .first()
+        .locator("span")
+        .first()
+        .evaluate((element) => getComputedStyle(element).backgroundColor),
+      accentText: await section(page, "Text")
+        .locator(".text-accent")
+        .first()
+        .evaluate((element) => getComputedStyle(element).color),
+    });
+
+    await page.emulateMedia({ colorScheme: "light" });
+    await openGallery(page, { lang, theme: "light", palette: "teal" });
+    const teal = { accent: await accentColours(), all: await allColours() };
+
+    for (const palette of PALETTES.slice(1)) {
+      await openGallery(page, { lang, theme: "light", palette });
+      await expect(page.locator("html")).toHaveAttribute("data-palette", palette);
+      const accent = await accentColours();
+      expect(accent.accent, palette).not.toBe(teal.accent.accent);
+
+      // Primary buttons, selected chips, ticked checkboxes and accent text use it…
+      const elements = await accentElements();
+      expect(elements, palette).toEqual({
+        primaryButton: accent.accent,
+        selectedChip: accent.accent,
+        checkedCheckbox: accent.accent,
+        accentText: accent.accent,
+      });
+      // Nothing else changes: any colour that differs from teal's was teal's
+      // accent and is now this palette's.
+      const all = await allColours();
+      expect(all.length, palette).toBe(teal.all.length);
+      const tealAccent = [teal.accent.accent, teal.accent.onAccent];
+      const thisAccent = [accent.accent, accent.onAccent];
+      const unexpected = all.flatMap((now, index) =>
+        now.colours.flatMap((colour, property) => {
+          const before = teal.all[index]!.colours[property]!;
+          if (colour === before) return [];
+          return tealAccent.includes(before) && thisAccent.includes(colour)
+            ? []
+            : [`${now.element}: ${before} → ${colour}`];
+        }),
+      );
+      expect(unexpected, palette).toEqual([]);
+
+      // The focus ring follows the accent too, on any button.
+      await section(page, "Button").locator('button[data-variant="secondary"]').first().focus();
+      await page.keyboard.press("Shift+Tab");
+      await page.keyboard.press("Tab");
+      await expect(page.locator("button:focus-visible")).toHaveCSS("outline-color", accent.accent);
+    }
+
+    // The palette switch itself.
+    await page.getByRole("button", { name: hebrew ? "ורד" : "Rose", exact: true }).click();
+    await expect(page).toHaveURL(/palette=rose/);
+    await expect(page.locator("html")).toHaveAttribute("data-palette", "rose");
+    // The other switches are kept.
+    await expect(page.locator("html")).toHaveAttribute("lang", lang);
+    await expect(page.locator("html")).toHaveClass(/\blight\b/);
+  });
+
+  test("AC-3.6 accessibility and tap targets", async ({ page }, testInfo) => {
+    test.setTimeout(90_000);
+    const lang = languageOf(testInfo);
+    const hebrew = lang === "he";
+    const violations = watchCspViolations(page);
+    await openGallery(page, { lang });
+
+    // axe: zero violations on the whole gallery…
+    expect(await axeViolations(page)).toEqual([]);
+    // …and with the bottom sheet and a dialog open.
+    await page.getByRole("button", { name: hebrew ? "הוספה מהירה" : "Quick add" }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    expect(await axeViolations(page)).toEqual([]);
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: hebrew ? "מחיקת משימה" : "Delete task" }).click();
+    await expect(page.getByRole("alertdialog")).toBeVisible();
+    expect(await axeViolations(page)).toEqual([]);
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("alertdialog")).toBeHidden();
+
+    // Every control is at least 44 × 44 and has a name.
+    const controls = page.locator("main :is(button, a, input:not([type=hidden]), [role=checkbox])");
+    expect(await controls.count()).toBeGreaterThanOrEqual(60);
+    for (const control of await controls.all()) {
+      const box = (await control.boundingBox())!;
+      const label = await control.evaluate((element) => element.outerHTML.slice(0, 80));
+      expect(box.width, label).toBeGreaterThanOrEqual(44);
+      expect(box.height, label).toBeGreaterThanOrEqual(44);
+    }
+    // With a mouse, everything that can be pressed shows the hand.
+    for (const button of await page
+      .locator("main button:not(:disabled):not([aria-busy='true'])")
+      .all()) {
+      await expect(button).toHaveCSS("cursor", "pointer");
+    }
+
+    // Keyboard: Tab reaches every control that can be used, each with a focus ring.
+    const usable = await page
+      .locator("main :is(button:enabled, a[href], input:enabled:not([type=hidden]))")
+      .count();
+    const reached = new Set<string>();
+    await page.locator("body").focus();
+    for (let step = 0; step < usable + 5; step += 1) {
+      await page.keyboard.press("Tab");
+      const focused = await page.evaluate(() => {
+        const element = document.activeElement;
+        if (!element || !element.closest("main")) return null;
+        const index = [...document.querySelectorAll("main *")].indexOf(element);
+        // A text field's ring is drawn on its box (the field's parent), and a
+        // checkbox's on the box drawn inside its larger tap area.
+        const ringed = (node: Element | null) => {
+          if (!node) return false;
+          const style = getComputedStyle(node);
+          return style.outlineStyle !== "none" && style.outlineWidth !== "0px";
+        };
+        const ring =
+          ringed(element) ||
+          (element.tagName === "INPUT" && ringed(element.parentElement)) ||
+          (element.getAttribute("role") === "checkbox" && ringed(element.firstElementChild));
+        return { index, ring };
+      });
+      if (!focused) continue;
+      expect(focused.ring, `focus ring on control ${focused.index}`).toBe(true);
+      reached.add(String(focused.index));
+    }
+    expect(reached.size).toBe(usable);
+    expect(violations).toEqual([]);
+  });
+});

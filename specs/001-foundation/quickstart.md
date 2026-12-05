@@ -61,7 +61,7 @@ To see the convention test catch a mistake: add a migration creating a household
 
 ## Scenario 3: components and gallery (AC-3.1 to AC-3.7)
 
-Open `http://localhost:3000/dev/ui` on a phone-sized window. Switch language, theme and each of the 6 palettes. **Expect** every component in every state to render correctly, with no clipping or wrong mirroring.
+Open `http://localhost:3000/dev/ui` on a phone-sized window. Switch language, theme and each of the 6 palettes with the buttons at the top (each choice reloads the page with it in the address, for example `/dev/ui?lang=en&theme=dark&palette=rose`). **Expect** every component in every state to render correctly, with no clipping or wrong mirroring.
 
 ```bash
 npm run test:e2e -- --grep gallery
