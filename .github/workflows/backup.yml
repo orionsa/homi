@@ -123,7 +123,11 @@ jobs:
           }
           dump --role-only --file "$plain/roles.sql"
           dump --file "$plain/schema.sql"
-          dump --data-only --use-copy --file "$plain/data.sql"
+          # Two internal storage tables are left out, as in Supabase's restore
+          # guide: Supabase fills them itself, and a restore can't write them.
+          dump --data-only --use-copy \
+            --exclude storage.buckets_vectors --exclude storage.vector_indexes \
+            --file "$plain/data.sql"
           name="homi-prod-$(date -u +%Y-%m-%dT%H%M%SZ).tar.gz.age"
           tar -C "$plain" -czf - roles.sql schema.sql data.sql \
             | age --recipient "$BACKUP_AGE_PUBLIC_KEY" --output "$RUNNER_TEMP/$name"

@@ -43,6 +43,7 @@ Homi is one Next.js app on Vercel, backed by Supabase, organised as a modular mo
 - 2026-12-05: The component gallery's switches (T034, decision #47): on `/dev/ui` only, outside production, `?lang=`, `?theme=` and `?palette=` override the language, theme and palette the root layout puts on `<html>` (`src/lib/gallery-preview.ts`, read in `src/app/layout.tsx` and `src/i18n/request.ts`).
 - 2026-12-05: Installable app (T035, decision #48): `src/app/manifest.ts`, icons in `public/icons/` and `src/app/apple-icon.png` (made by `npm run icons`), iPhone home-screen tags and a theme colour per theme in the root layout. No service worker yet.
 - 2026-12-06: Nightly backup built (T036, decision #49): `.github/workflows/backup.yml` dumps production with the Supabase CLI in three parts (roles, schema, data), packs and encrypts them with age, uploads with rclone and keeps the newest 30 (`scripts/backup/prune.sh`). `scripts/check-backup.ts` fails the run if it could upload or log data or hide a failure. It also runs on pull requests that change it.
+- 2026-12-06: Restoring a backup (T037, decision #50): `docs/runbooks/restore-backup.md`; `npm run backup:verify` restores a copy into a throwaway local database (`homi-restore`) and compares every table's row count with the copy and the source.
 
 ## At a glance
 
@@ -217,7 +218,7 @@ The repository is public, so backups never touch it (not even encrypted, and not
 5. Nothing is written to the workflow log except step names and success or failure. A failure emails the repository owner (GitHub's standard failure notification). `scripts/check-backup.ts` fails the run if the workflow could upload or cache a build output, turn on detailed logging or hide a failure, and its last step fails if any copy was left on the runner.
 6. It also runs on a pull request that changes the backup, so changes are tried on a real backup before they're merged (not for Dependabot or forks, which don't get the secrets).
 
-Restoring from a backup is rehearsed once before real data goes in. This is required before production launch.
+Restoring from a backup is rehearsed once before real data goes in. This is required before production launch. The [restore runbook](../runbooks/restore-backup.md) covers opening a copy, the rehearsal (`npm run backup:verify` restores it into a throwaway local Supabase database and compares every table's row count with the copy and with production) and a real restore into a new Supabase project.
 
 ## Configuration and secrets
 

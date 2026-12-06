@@ -426,12 +426,13 @@ Must be merged and rehearsed **before the `foundation` switch is turned on and b
   - **Manual-only exception (constitution IV)**: AC-6.4's actual email can't be automated, because it depends on GitHub's email delivery to the owner's inbox. Closest automated check: the workflow lint above. Listed in the coverage script's exceptions.
   - **How to test manually**: run the "Backup" workflow by hand: a new `.age` file appears in your Drive folder; the log shows only step names. Then temporarily break the Drive token secret, re-run, and check you receive GitHub's failure email; restore the secret.
 
-- [ ] T037 [US6] Write and rehearse the restore runbook in docs/runbooks/restore-backup.md
+- [x] T037 [US6] Write and rehearse the restore runbook in docs/runbooks/restore-backup.md
   - **Blocked by**: T036
   - **Covers**: AC-6.3, FR-037
-  - **Files**: docs/runbooks/restore-backup.md, scripts/backup/verify-restore.sh (restores into local Supabase and compares row counts with the source)
+  - **Files**: docs/runbooks/restore-backup.md, scripts/backup/verify-restore.ts (`npm run backup:verify`; restores into a throwaway local Supabase database and compares row counts with the copy and the source; + test), README, architecture.md, decisions.md (#50), research.md (R17)
+  - **Changed (2026-12-06)**: built in the same pull request as T036, at the product owner's request (all backup work together). The script is TypeScript, not shell, so its counting and comparison are unit-tested. It restores into a second local Supabase database of its own (`homi-restore`, port 54432), so the development database is untouched, and runs psql inside that database's container, so nothing new needs installing (decision #50).
   - **Acceptance criteria**: following the runbook with the private key restores into an empty database with matching row counts; without the key the file can't be read.
-  - **Tests**: "AC-6.3 restore matches source row counts" (script run during the rehearsal; its output is attached to the pull request).
+  - **Tests**: unit "AC-6.3 restore matches source row counts" (and the failure cases) on the comparison; the script prints the same line when run during the rehearsal, and its report (names and counts only) is attached to the pull request. Rehearsed locally on the development database (43 tables, all matching).
   - **How to test manually**: together, run the rehearsal: download the latest copy, decrypt with your key, restore locally, compare counts.
 
 ---

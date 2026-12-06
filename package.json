@@ -33,7 +33,8 @@
     "seed": "node --env-file-if-exists=.env.local scripts/seed.ts",
     "job": "node --env-file-if-exists=.env.local scripts/run-job.ts",
     "db:reset": "supabase db reset && npm run seed",
-    "icons": "node scripts/make-icons.ts"
+    "icons": "node scripts/make-icons.ts",
+    "backup:verify": "node scripts/backup/verify-restore.ts"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",

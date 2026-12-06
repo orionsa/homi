@@ -109,7 +109,7 @@ After each merge, the **Migrate production** workflow applies new migrations to 
 
 ### Backups
 
-Every night at 00:30 UTC the **Backup** workflow copies the production database, encrypts it with the product owner's public key and saves it in their Google Drive (folder `homi-backups`), keeping the newest 30 copies. Nothing is kept on GitHub, and the log shows only step names. If it fails, GitHub emails the product owner. To take a backup now: **Actions → Backup → Run workflow**. It also runs on a pull request that changes the backup. Setup: [setup guide, part 6](docs/runbooks/accounts-setup.md#6-backups). Only the owner's private key can read a copy.
+Every night at 00:30 UTC the **Backup** workflow copies the production database, encrypts it with the product owner's public key and saves it in their Google Drive (folder `homi-backups`), keeping the newest 30 copies. Nothing is kept on GitHub, and the log shows only step names. If it fails, GitHub emails the product owner. To take a backup now: **Actions → Backup → Run workflow**. It also runs on a pull request that changes the backup. Setup: [setup guide, part 6](docs/runbooks/accounts-setup.md#6-backups). Only the owner's private key can read a copy. Opening a copy, checking it restores completely (`npm run backup:verify -- <folder>`, which restores it into a throwaway local database and compares row counts) and a real restore: [restore runbook](docs/runbooks/restore-backup.md).
 
 ### Scheduled jobs
 
