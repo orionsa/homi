@@ -140,7 +140,7 @@ Besides each pull request's preview link, there's one test address that never ch
 
 ### Dependency updates
 
-Dependabot opens update pull requests every Sunday (small updates grouped together, major updates one at a time) and security fixes as soon as they're published. Both npm (`.npmrc`) and Dependabot use only versions published at least 14 days ago, so a malicious release has time to be discovered and pulled before it reaches us. Their descriptions have no "How to test" section, so the checklist check stays red. Before merging one: let the checks pass, open the preview link, try the main screens, then edit the description and add:
+Dependabot opens a pull request only when a security fix is published for a package we use; routine updates are off (decision #52). We update dependencies on purpose instead, in a pull request of our own: `npm outdated` lists what's behind. npm (`.npmrc`) installs only versions published at least 14 days ago, so a malicious release has time to be discovered and pulled before it reaches us. Dependabot's descriptions have no "How to test" section, so the checklist check stays red. Before merging one: let the checks pass, open the preview link, try the main screens, then edit the description and add:
 
 ```markdown
 ## How to test

@@ -81,7 +81,7 @@ Decisions behind [plan.md](plan.md). Versions checked on 2026-12-01 (npm registr
 
 - **Decision:** `src/lib/env.ts` validates every environment variable with Zod at startup and stops the app with a message naming any missing or invalid variable (FR-041). `HOMI_ENV` is one of `local`, `test` or `production` and drives environment behaviour (test sign-in, `/dev`, release switches). Only `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` and `NEXT_PUBLIC_APP_URL` reach the browser. `scripts/setup-local.ts` writes `.env.local` from `supabase status` and generates random test-user passwords. The full list is in [contracts/environment.md](contracts/environment.md).
 - **Secret scanning:** the **gitleaks** 8.x binary in CI scans the change and full history, with output redacted (`--redact`). It's run as the plain binary, not the paid-for-organisations GitHub Action wrapper. GitHub secret scanning and push protection are also enabled on the public repository.
-- **Dependencies:** `npm audit --audit-level=high` in CI; Dependabot weekly for npm and GitHub Actions.
+- **Dependencies:** `npm audit --audit-level=high` in CI; Dependabot weekly for npm and GitHub Actions. *(Changed 2026-12-06, decision #52: Dependabot proposes security fixes only.)*
 
 ## R13. Security headers and errors
 
