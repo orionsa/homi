@@ -401,12 +401,13 @@ description: "Tasks for spec 001 — Foundation"
 
 ## Phase 8: User Story 4 — Install Homi to the home screen (P2)
 
-- [ ] T035 [US4] Add the app manifest, icons and iOS metadata in src/app/manifest.ts and public/icons/
+- [x] T035 [US4] Add the app manifest, icons and iOS metadata in src/app/manifest.ts and public/icons/
   - **Blocked by**: T021
   - **Covers**: AC-4.1, AC-4.2, AC-4.3
-  - **Files**: src/app/manifest.ts, public/icons/* (192, 512, maskable, 180 Apple touch, made from the Homi logo in docs/brand/: homi-icon.svg, and homi-icon-maskable.svg for maskable), src/app/layout.tsx (apple-mobile-web-app meta, theme-color per scheme), tests/e2e/manifest.spec.ts, (a minimal service worker only if Chrome's install criteria still require one, per research R7)
+  - **Files**: src/app/manifest.ts, public/icons/* (192, 512, maskable 192 and 512, made from the Homi logo in docs/brand/: homi-icon.svg, and homi-icon-maskable.svg for maskable), src/app/apple-icon.png (the 180 px Apple touch icon, from homi-icon-maskable.svg), src/ui/app-icons.ts (+ test: the list of icon files and sizes), scripts/make-icons.ts (`npm run icons`), src/ui/theme.ts (`themeBackgrounds`, `themeColors`, + test), src/app/layout.tsx (apple-mobile-web-app meta, theme-color per scheme or per the member's theme), tests/e2e/manifest.spec.ts, tests/e2e/production/install.spec.ts, README, ui-ux.md, routes contract, architecture.md, decisions.md (#48)
+  - **Changed (2026-12-05)**: no service worker: Chrome's install criteria no longer need one (decision #48). The Apple touch icon is Next.js's `apple-icon.png` file in src/app/, like `icon.svg`, because setting icons in the layout's metadata dropped the browser-tab icon. The manifest has one loading colour (the light background); the `theme-color` tags follow the theme.
   - **Acceptance criteria**: manifest name and short name "Homi", `display: standalone`, icons of the required sizes, theme and background colours per theme.
-  - **Tests**: e2e "AC-4.3 manifest is valid and opens standalone" (fields, icon URLs resolve, sizes correct, theme background); e2e "AC-4.1 iOS home-screen metadata present" (Apple touch icon 180 px resolves, `apple-mobile-web-app-capable`, title "Homi", status-bar style); e2e "AC-4.2 Android install criteria met" (manifest name, short name, start URL, standalone display, 192 and 512 px icons including maskable, served over HTTPS in the production build, service worker registered if Chrome requires one). Installing on real phones is the manual step.
+  - **Tests**: e2e "AC-4.3 manifest is valid and opens standalone" (fields, icon URLs resolve, sizes correct, theme background) and "AC-4.3 a member's chosen theme sets one bar colour"; e2e "AC-4.1 iOS home-screen metadata present" (Apple touch icon 180 px resolves, `apple-mobile-web-app-capable`, title "Homi", status-bar style); e2e "AC-4.2 Android install criteria met" (manifest name, short name, start URL, standalone display, 192 and 512 px icons including maskable, served over HTTPS in the production build, service worker registered if Chrome requires one). Installing on real phones is the manual step.
   - **How to test manually**: iPhone Safari → Share → Add to Home Screen: "Homi" with its icon, opens full-screen. Android Chrome → Install app: same.
 
 ---

@@ -1,5 +1,13 @@
 // The shared UI library (spec 001). Screens import UI only from "@/ui".
 export {
+  APP_ICONS,
+  APPLE_TOUCH_ICON,
+  iconUrl,
+  MANIFEST_ICONS,
+  pngSize,
+  type AppIcon,
+} from "./app-icons";
+export {
   Avatar,
   AvatarStack,
   type AvatarProps,
@@ -63,6 +71,8 @@ export {
   htmlThemeAttributes,
   isTheme,
   parseTheme,
+  themeBackgrounds,
+  themeColors,
   themes,
   type Theme,
 } from "./theme";

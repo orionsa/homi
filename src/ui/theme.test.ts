@@ -1,6 +1,8 @@
+import { readFileSync } from "node:fs";
+
 import { describe, expect, it } from "vitest";
 
-import { htmlThemeAttributes, parseTheme, themes } from "./theme";
+import { htmlThemeAttributes, parseTheme, themeBackgrounds, themeColors, themes } from "./theme";
 
 describe("theme", () => {
   it("FR-012 has exactly the three stored values: system, light, dark", () => {
@@ -29,5 +31,23 @@ describe("theme", () => {
       expect(parseTheme(bad), String(bad)).toBe("system");
     }
     expect(htmlThemeAttributes("light", "purple")["data-palette"]).toBe("teal");
+  });
+
+  it("AC-4.3 the loading and bar colours are the page background in each mode", () => {
+    const tokens = readFileSync("src/ui/tokens.css", "utf8");
+    const background = /--background:\s*light-dark\((#[0-9a-f]{6}),\s*(#[0-9a-f]{6})\)/i.exec(
+      tokens,
+    );
+    expect(background?.slice(1)).toEqual([themeBackgrounds.light, themeBackgrounds.dark]);
+  });
+
+  it("AC-4.3 the bar colour follows the member's theme, or the device's mode", () => {
+    expect(themeColors("light")).toEqual([{ color: "#ffffff" }]);
+    expect(themeColors("dark")).toEqual([{ color: "#0f1115" }]);
+    expect(themeColors("system")).toEqual([
+      { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+      { media: "(prefers-color-scheme: dark)", color: "#0f1115" },
+    ]);
+    expect(themeColors(undefined)).toEqual(themeColors("system"));
   });
 });

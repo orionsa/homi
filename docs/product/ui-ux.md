@@ -10,6 +10,7 @@ The app is designed for a phone held in one hand, right-to-left in Hebrew first,
 - 2026-12-01: The Homi logo: a check that becomes the roof, white on teal, with a Latin "Homi" wordmark (product owner).
 - 2026-12-01: The Homi loader while a screen loads (product owner).
 - 2026-12-02: Before signing in, the app is always in Hebrew, whatever the browser's language (product owner).
+- 2026-12-05: Home-screen icon files made from the logo (T035).
 
 ## Navigation
 
@@ -51,7 +52,7 @@ The Homi logo is a check mark whose long stroke continues into a roof: a home wh
 - **Inverted:** teal mark on white, for light surfaces inside the app (for example the sign-in screen).
 - **Wordmark:** the Latin word "Homi" in Noto Sans Bold, in teal, in both languages. There is no Hebrew wordmark.
 - **Sizes:** drawn to read at 16 px (browser tab) and to fit Android's round crop.
-- **Files:** master drawings in [`docs/brand/`](../brand/): `homi-icon.svg` (app icon), `homi-icon-inverted.svg`, `homi-icon-maskable.svg` (full-bleed, for Android), `homi-mark.svg` (the mark alone, in the colour of the text around it). The browser-tab icon is a copy of `homi-icon.svg`; the home-screen icon sizes are made from these files in spec 001, T035.
+- **Files:** master drawings in [`docs/brand/`](../brand/): `homi-icon.svg` (app icon), `homi-icon-inverted.svg`, `homi-icon-maskable.svg` (full-bleed, for Android), `homi-mark.svg` (the mark alone, in the colour of the text around it). The browser-tab icon is a copy of `homi-icon.svg`; the home-screen icons are made from them by `npm run icons`: the rounded tile at 192 and 512 px and the full-bleed drawing at 192 and 512 px for Android (`public/icons/`), and the full-bleed drawing at 180 px for iPhone, which rounds the corners itself (`src/app/apple-icon.png`).
 
 ## Loading
 

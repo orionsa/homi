@@ -97,6 +97,8 @@ To run only the Android-size tests, add `-- --project=phone-android-he --project
 
 None of these are part of `npm run check`, because they need Docker. Every pull request runs them in the `db-and-integration` and `e2e` checks.
 
+Home-screen icons: the PNG files in `public/icons/` and `src/app/apple-icon.png` are made from the logo drawings in `docs/brand/`. After changing the logo, run `npm run icons` (it uses the Playwright browser, so run `npx playwright install` first) and commit the new files.
+
 Configuration comes only from the private `.env.local` file, which is never committed. If a setting is missing, the app stops and lists what's missing.
 
 Checks: `npm run check` runs everything CI runs: secret scan, dependency audit, privileged-key check, formatting, lint, module boundaries, types, unit tests, security tests and build. Each also runs on its own: `npm run check:secrets`, `npm run check:audit`, `npm run check:privileged-key`, `npm run format:check`, `npm run lint`, `npm run check:boundaries`, `npm run typecheck`, `npm run test:unit`, `npm run test:security`.
