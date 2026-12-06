@@ -107,6 +107,10 @@ Every pull request runs these checks on GitHub, plus a **Manual test checklist**
 
 After each merge, the **Migrate production** workflow applies new migrations to the production database (never the test data). If it fails, GitHub emails whoever merged; fix the cause and re-run it from the Actions tab.
 
+### Backups
+
+Every night at 00:30 UTC the **Backup** workflow copies the production database, encrypts it with the product owner's public key and saves it in their Google Drive (folder `homi-backups`), keeping the newest 30 copies. Nothing is kept on GitHub, and the log shows only step names. If it fails, GitHub emails the product owner. To take a backup now: **Actions → Backup → Run workflow**. It also runs on a pull request that changes the backup. Setup: [setup guide, part 6](docs/runbooks/accounts-setup.md#6-backups). Only the owner's private key can read a copy. Opening a copy, checking it restores completely (`npm run backup:verify -- <folder>`, which restores it into a throwaway local database and compares row counts) and a real restore: [restore runbook](docs/runbooks/restore-backup.md).
+
 ### Scheduled jobs
 
 Jobs run on a timer: every 10 minutes Supabase Cron calls the app's job endpoint (`POST /api/jobs/<name>`) with the job secret. The only job so far is `heartbeat`, which records that the chain works in `platform.job_runs`. Locally nothing calls them on a timer; to run one by hand, with the app running (`npm run dev`):

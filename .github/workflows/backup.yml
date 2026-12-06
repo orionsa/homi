@@ -1,0 +1,156 @@
+# Nightly encrypted backup of production to the owner's Google Drive
+# (spec 001, T036: AC-6.1, AC-6.2, AC-6.4; architecture.md, "Backups";
+# decisions #18 and #49).
+#
+# Every night at 00:30 UTC, and when run by hand from the Actions tab:
+#   1. Dump the production database with the Supabase CLI, in three parts
+#      (roles, schema, data), as Supabase's own backup guide does.
+#   2. Pack and encrypt them with age to the owner's public key. Only the
+#      owner's private key, kept in their password manager, can read the copy.
+#   3. Upload the copy to the homi-backups folder in the owner's Drive, then
+#      delete the oldest copies so the newest 30 remain.
+#
+# The unencrypted dump exists only in a private temporary folder on the
+# runner, deleted as soon as it's encrypted (even if a step fails). Nothing is
+# uploaded as a GitHub artifact, nothing is cached, and the log shows only
+# step names and success or failure. The last step checks that no copy was
+# left behind.
+#
+# A failed run fails the workflow, and GitHub emails the owner (AC-6.4;
+# accounts-setup.md, part 1.6). Nothing here hides a failure;
+# scripts/check-backup.ts fails the run if anything ever does.
+#
+# It also runs on a pull request that changes the backup, so a change is
+# tried on a real backup before it's merged. Dependabot's pull requests and
+# forks are skipped: they don't get the production secrets.
+#
+# Uses SUPABASE_ACCESS_TOKEN, SUPABASE_PROD_DB_PASSWORD and
+# BACKUP_RCLONE_CONFIG (secrets), and BACKUP_AGE_PUBLIC_KEY,
+# SUPABASE_PROD_PROJECT_REF and SUPABASE_TEST_PROJECT_REF (variables);
+# accounts-setup.md, parts 6 and 8. Restoring: docs/runbooks/restore-backup.md.
+
+name: Backup
+
+on:
+  schedule:
+    - cron: "30 0 * * *"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/backup.yml
+      - scripts/backup/**
+      - scripts/check-backup.ts
+
+permissions:
+  contents: read
+
+# One backup at a time; a second one waits instead of cancelling the first.
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+# bash with "stop on any error, including inside a pipe" for every step.
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  backup:
+    name: backup
+    if: >-
+      github.event_name != 'pull_request' ||
+      (github.actor != 'dependabot[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROD_PROJECT_REF: ${{ vars.SUPABASE_PROD_PROJECT_REF }}
+      # Only compared with the production reference by the first check.
+      SUPABASE_TEST_PROJECT_REF: ${{ vars.SUPABASE_TEST_PROJECT_REF }}
+      BACKUP_AGE_PUBLIC_KEY: ${{ vars.BACKUP_AGE_PUBLIC_KEY }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci
+
+      # Runs before anything touches production.
+      - name: AC-6.1 AC-6.4 check the backup workflow and settings
+        env:
+          BACKUP_RCLONE_CONFIG: ${{ secrets.BACKUP_RCLONE_CONFIG }}
+        run: node scripts/check-backup.ts
+
+      # Pinned versions, checked against the SHA-256 sums GitHub recorded when
+      # each release was published (age 1.3.2: 2026-08-29; rclone 1.76.0:
+      # 2026-11-06).
+      - name: Install age and rclone
+        env:
+          AGE_VERSION: v1.3.2
+          AGE_SHA256: cbe24006683f8eb669266162894b9a522a1af52f2665fbc63a4bb032ed26ac10
+          RCLONE_VERSION: v1.76.0
+          RCLONE_SHA256: 9db7ee9b725bce7cdd195b9183449a4c6fb93cad3e6578e70b87c0bc7f6062e9
+        run: |
+          cd "$RUNNER_TEMP"
+          age_file="age-$AGE_VERSION-linux-amd64.tar.gz"
+          curl --fail --silent --show-error --location --remote-name \
+            "https://github.com/FiloSottile/age/releases/download/$AGE_VERSION/$age_file"
+          echo "$AGE_SHA256  $age_file" | sha256sum --check --quiet
+          tar -xzf "$age_file"
+          sudo install age/age /usr/local/bin/age
+          rclone_file="rclone-$RCLONE_VERSION-linux-amd64.deb"
+          curl --fail --silent --show-error --location --remote-name \
+            "https://github.com/rclone/rclone/releases/download/$RCLONE_VERSION/$rclone_file"
+          echo "$RCLONE_SHA256  $rclone_file" | sha256sum --check --quiet
+          sudo dpkg --install "$rclone_file" > /dev/null
+          rm -rf age "$age_file" "$rclone_file"
+
+      # The Supabase CLI comes from package-lock.json (decision #30) and runs
+      # the pg_dump that matches the production database's version.
+      - name: Dump and encrypt the production database
+        env:
+          SUPABASE_PROD_DB_PASSWORD: ${{ secrets.SUPABASE_PROD_DB_PASSWORD }}
+        run: |
+          umask 077
+          plain="$(mktemp -d "$RUNNER_TEMP/plain.XXXXXX")"
+          trap 'rm -rf "$plain"' EXIT
+          dump() {
+            npx supabase db dump --remote="$SUPABASE_PROD_PROJECT_REF" \
+              --password "$SUPABASE_PROD_DB_PASSWORD" "$@"
+          }
+          dump --role-only --file "$plain/roles.sql"
+          dump --file "$plain/schema.sql"
+          # Two internal storage tables are left out, as in Supabase's restore
+          # guide: Supabase fills them itself, and a restore can't write them.
+          dump --data-only --use-copy \
+            --exclude storage.buckets_vectors --exclude storage.vector_indexes \
+            --file "$plain/data.sql"
+          name="homi-prod-$(date -u +%Y-%m-%dT%H%M%SZ).tar.gz.age"
+          tar -C "$plain" -czf - roles.sql schema.sql data.sql \
+            | age --recipient "$BACKUP_AGE_PUBLIC_KEY" --output "$RUNNER_TEMP/$name"
+          echo "BACKUP_FILE=$name" >> "$GITHUB_ENV"
+
+      # The Drive connection only sees files this job created (drive.file).
+      # Deleted copies go to Drive's bin, which empties itself after 30 days.
+      - name: Upload to Google Drive and keep the newest 30
+        env:
+          BACKUP_RCLONE_CONFIG: ${{ secrets.BACKUP_RCLONE_CONFIG }}
+        run: |
+          umask 077
+          export RCLONE_CONFIG="$RUNNER_TEMP/rclone.conf"
+          trap 'rm -f "$RCLONE_CONFIG" "$RUNNER_TEMP/$BACKUP_FILE"' EXIT
+          printf '%s\n' "$BACKUP_RCLONE_CONFIG" > "$RCLONE_CONFIG"
+          folder="homi-drive:homi-backups"
+          rclone copyto "$RUNNER_TEMP/$BACKUP_FILE" "$folder/$BACKUP_FILE"
+          old_copies="$(rclone lsf --files-only "$folder" | bash scripts/backup/prune.sh)"
+          for old in $old_copies; do
+            rclone deletefile "$folder/$old"
+          done
+
+      # Runs even when an earlier step failed.
+      - name: AC-6.1 no copy left behind
+        if: always()
+        run: node scripts/check-backup.ts leftovers "$GITHUB_WORKSPACE" "$RUNNER_TEMP"

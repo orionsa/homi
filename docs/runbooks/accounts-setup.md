@@ -16,6 +16,8 @@ The list of every setting and where it lives is the source of truth: [specs/001-
 - 2026-12-04: Part 2.4: Supabase's rate limits don't protect one account, because they count Homi's server's address; Homi's own limit (5 wrong passwords per email in 15 minutes) does, test logins included (task T031, decision #44).
 - 2026-12-04: Part 4.6: scheduled jobs: the app's address and job secret in each Supabase project's Vault, and Vercel's bypass secret so the test project's timer gets past the preview sign-in (task T026, decision #43).
 - 2026-12-04: Part 4.5: the fixed test address needs a Vercel deploy hook (`VERCEL_TEST_DEPLOY_HOOK`): the first merge produced no `test` deployment without one (decision #42).
+- 2026-12-06: Part 6.1: the public key is a long `age1pq1...` line with today's age (post-quantum), and the key is made outside the repository folder.
+- 2026-12-06: Part 6: the backup's Drive access can be set up now, while the Google app is still in Testing; until it's published, reconnect it every 7 days (6.3). Part 1.6 also covers the nightly backup's failure emails (task T036, decision #49).
 
 ## Ground rules
 
@@ -29,7 +31,7 @@ The list of every setting and where it lives is the source of truth: [specs/001-
 | --- | --- | --- |
 | [1. GitHub](#1-github) | Repository settings, Actions secrets, later public with protections | 1.1 now; 1.3 when going public; 1.4 as each task asks; 1.6 before T025 merges |
 | [2. Supabase](#2-supabase-two-projects) | Projects `homi-test` and `homi-prod` | T023 |
-| [3. Google sign-in](#3-google-sign-in) | OAuth client for "Continue with Google"; the app published | Client: any time. Publishing: once the homepage and privacy page are live, before the backups (T036) |
+| [3. Google sign-in](#3-google-sign-in) | OAuth client for "Continue with Google"; the app published | Client: any time. Publishing: once the homepage and privacy page are live, before real data (until then the backup's Drive access lasts 7 days) |
 | [4. Vercel](#4-vercel) | The app hosted, with protected previews | T023 |
 | [5. Generated secrets](#5-generated-secrets) | Test-user password, job secrets | T023 |
 | [6. Backups](#6-backups) | Encryption keys and the Drive folder | T036 |
@@ -107,6 +109,8 @@ GitHub → your avatar → **Settings → Notifications → System → Actions**
 - **Only notify for failed workflows:** on
 
 Merges made by Claude with your GitHub login count as yours too.
+
+The nightly `Backup` workflow (task T036) runs on a timer, not after a merge. GitHub sends its failure emails to whoever last changed its schedule line in `.github/workflows/backup.yml`: you, when you merge the pull request that adds it. The same setting covers it.
 
 ---
 
@@ -188,7 +192,7 @@ Supabase → your avatar → **Account preferences → Access Tokens → Generat
 
 Needed for the production release (T039). Optional on test, where email sign-in is used. No billing or credit card is required.
 
-Publishing the app (3.4) needs the app's public homepage and privacy page to be live ([privacy.md](../product/privacy.md#public-pages)). Until then the app stays in **Testing**: only listed test users can sign in with Google, and the backup job's Drive access (6.2) expires every 7 days. So publish before the backups (T036) go live.
+Publishing the app (3.4) needs the app's public homepage and privacy page to be live ([privacy.md](../product/privacy.md#public-pages)). Until then the app stays in **Testing**: only listed test users can sign in with Google, and the backup job's Drive access (6.2) expires every 7 days, so you reconnect it weekly (6.3). Publish before any real house exists.
 
 ### 3.1 Project
 
@@ -392,16 +396,18 @@ First needed by T036. Backups are encrypted with a key only you hold and stored 
 brew install age
 ```
 
+Make the key in your home folder, not inside the repository folder, so the key file can't end up in a commit:
+
 ```bash
-age-keygen -o homi-backup.key
+cd ~ && age-keygen -o homi-backup.key
 ```
 
-1. The command prints a **public key** starting with `age1...`. Add it as the GitHub **variable** (not secret) `BACKUP_AGE_PUBLIC_KEY`. It's safe to be public.
+1. The command prints a **public key** starting with `age1pq1...`, a single long line of about 1,950 characters (a post-quantum key, the default since age 1.4; an older age prints a short `age1...` key, which also works). Add it as the GitHub **variable** (not secret) `BACKUP_AGE_PUBLIC_KEY`. It's safe to be public.
 2. Open `homi-backup.key` and copy its **entire contents** into your password manager as a secure note: "Homi — backup private key". This is the only way to read backups. If it's lost, backups can't be restored.
 3. Delete the file:
 
 ```bash
-rm homi-backup.key
+rm ~/homi-backup.key
 ```
 
 ### 6.2 Google Drive access for the backup job
@@ -409,7 +415,7 @@ rm homi-backup.key
 The backup job uploads to your Drive through a dedicated OAuth client that can only see files it created (`drive.file` scope).
 
 1. In the Google Cloud project `Homi` (part 3): **APIs & Services → Library → Google Drive API → Enable**.
-2. **Google Auth Platform → Data Access → Add or remove scopes:** add `.../auth/drive.file`. This scope doesn't require Google verification, and once the app is **In production** (3.4) the access won't expire after 7 days. Do this part only after publishing, or the backup job stops working a week later.
+2. **Google Auth Platform → Data Access → Add or remove scopes:** add `.../auth/drive.file`. This scope doesn't require Google verification. While the app is in **Testing**, the access this sets up expires after 7 days, so reconnect it weekly (6.3) until you publish (3.4); after that it doesn't expire.
 3. **Clients → Create client:**
     - **Application type:** Desktop app
     - **Name:** `Homi backup`
@@ -424,7 +430,7 @@ brew install rclone
 rclone config
 ```
 
-Answer: **n** (new remote), name `homi-drive`, storage **drive**, paste the `Homi backup` client ID and secret, scope **drive.file**, leave root folder and service account empty, **auto config: yes**. A browser opens: sign in with your Google account and allow.
+Answer: **n** (new remote), name `homi-drive`, storage **drive**, paste the `Homi backup` client ID and secret, scope **drive.file**, leave root folder and service account empty, **auto config: yes**. A browser opens: sign in with your Google account and allow. While the app is in Testing, Google first warns that it hasn't verified the app: it's your own, so choose **Continue**.
 
 5. Create the backup folder through rclone, so the job is allowed to see it:
 
@@ -439,6 +445,16 @@ rclone config show homi-drive
 ```
 
 7. Add that section as the GitHub secret `BACKUP_RCLONE_CONFIG`. Keep the local rclone setup: the restore runbook uses it.
+
+### 6.3 Reconnect Drive every 7 days (only while the Google app is in Testing)
+
+Google ends a Testing app's Drive access after 7 days. The next nightly backup then fails and GitHub emails you. Before that, or once the email arrives:
+
+```bash
+rclone config reconnect homi-drive:
+```
+
+A browser opens: sign in and allow, as before. Then show the section again (step 6 above) and replace the GitHub secret `BACKUP_RCLONE_CONFIG` with it. To check, run **Actions → Backup → Run workflow**. Once the app is **In production** (3.4), reconnect one last time; after that it isn't needed.
 
 ---
 
@@ -474,7 +490,7 @@ Tick as you go (in your own notes, not in this file).
 | Fixed test address checked and bookmarked (4.5) | Your browser | After the pull request that adds it merges |
 | Supabase sign-in and URL settings (2.4) | Supabase | T023 |
 | Google sign-in client (3) | Supabase Google provider | T039 (optional earlier on test) |
-| Google app published (3.4) | Google Auth Platform | Before T036 (needs the homepage and privacy page) |
+| Google app published (3.4) | Google Auth Platform | Before real data (needs the homepage and privacy page); until then, reconnect Drive weekly (6.3) |
 | `BACKUP_AGE_PUBLIC_KEY` | GitHub variable | T036 |
 | `BACKUP_RCLONE_CONFIG` | GitHub secret | T036 |
 | Backup private key | Password manager only | T036 |
