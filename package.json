@@ -21,7 +21,7 @@
     "test:e2e": "playwright test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "npm run check:secrets && npm run check:audit && npm run check:privileged-key && npm run format:check && npm run lint && npm run check:boundaries && npm run typecheck && npm run test:unit && npm run test:security && npm run build",
+    "check": "npm run check:secrets && npm run check:audit && npm run check:privileged-key && npm run format:check && npm run lint && npm run check:boundaries && npm run check:ac && npm run typecheck && npm run test:unit && npm run test:security && npm run build",
     "check:secrets": "node scripts/check-secrets.ts",
     "check:audit": "npm audit --audit-level=high",
     "check:privileged-key": "node scripts/check-privileged-key.ts",
@@ -34,7 +34,8 @@
     "job": "node --env-file-if-exists=.env.local scripts/run-job.ts",
     "db:reset": "supabase db reset && npm run seed",
     "icons": "node scripts/make-icons.ts",
-    "backup:verify": "node scripts/backup/verify-restore.ts"
+    "backup:verify": "node scripts/backup/verify-restore.ts",
+    "check:ac": "node scripts/check-ac.ts"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",

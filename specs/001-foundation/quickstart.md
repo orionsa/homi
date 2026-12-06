@@ -119,4 +119,4 @@ Production only, after the accounts are set up. Run the "Backup" workflow by han
 npm run check:ac
 ```
 
-**Expect** every AC id from `spec.md` to appear in at least one automated test name.
+**Expect** "Every criterion is covered.": every AC id from `spec.md` appears in at least one automated test name, and the one manual-only exception (AC-6.4, receiving GitHub's failure email) is listed with its reason.

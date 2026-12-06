@@ -43,6 +43,7 @@ Homi is one Next.js app on Vercel, backed by Supabase, organised as a modular mo
 - 2026-12-05: The component gallery's switches (T034, decision #47): on `/dev/ui` only, outside production, `?lang=`, `?theme=` and `?palette=` override the language, theme and palette the root layout puts on `<html>` (`src/lib/gallery-preview.ts`, read in `src/app/layout.tsx` and `src/i18n/request.ts`).
 - 2026-12-05: Installable app (T035, decision #48): `src/app/manifest.ts`, icons in `public/icons/` and `src/app/apple-icon.png` (made by `npm run icons`), iPhone home-screen tags and a theme colour per theme in the root layout. No service worker yet.
 - 2026-12-06: Nightly backup built (T036, decision #49): `.github/workflows/backup.yml` dumps production with the Supabase CLI in three parts (roles, schema, data), packs and encrypts them with age, uploads with rclone and keeps the newest 30 (`scripts/backup/prune.sh`). `scripts/check-backup.ts` fails the run if it could upload or log data or hide a failure. It also runs on pull requests that change it.
+- 2026-12-06: Acceptance coverage (T038, decision #51): the `acceptance-coverage` CI check (`scripts/check-ac.ts`) fails if a spec's acceptance criterion is in no test name and isn't a declared manual-only exception. Testing table gains the database tests; the backup row no longer says `pg_dump`.
 - 2026-12-06: Restoring a backup (T037, decision #50): `docs/runbooks/restore-backup.md`; `npm run backup:verify` restores a copy into a throwaway local database (`homi-restore`) and compares every table's row count with the copy and the source.
 
 ## At a glance
@@ -55,7 +56,7 @@ Homi is one Next.js app on Vercel, backed by Supabase, organised as a modular mo
 | Supabase Storage | Supabase | Photos and document files, per-house paths, access rules |
 | Supabase Realtime | Supabase | Live updates of the current shopping list on every phone |
 | Supabase Cron (pg_cron + pg_net) | Supabase | Calls the app's protected job endpoints every minute / daily |
-| Nightly backup | GitHub Actions (free) | `pg_dump` of the production database, encrypted with the product owner's public key, uploaded to a private folder in the product owner's Google Drive |
+| Nightly backup | GitHub Actions (free) | A dump of the production database (Supabase CLI), encrypted with the product owner's public key, uploaded to a private folder in the product owner's Google Drive |
 
 ## Repository layout
 
@@ -195,7 +196,9 @@ Database changes are migrations in `supabase/migrations/`. They are applied to t
 | Integration | Vitest + local Supabase | Module commands and queries against a real database, RLS and house isolation, soft delete, audit |
 | End-to-end | Playwright (phone viewport, Hebrew and English) | User journeys from each spec's acceptance criteria |
 
-CI (GitHub Actions) runs lint, type checks, all tests and a production build on every pull request.
+| Database | pgTAP (`supabase test db`) | Table conventions, RLS, the platform triggers |
+
+CI (GitHub Actions) runs lint, type checks, all tests and a production build on every pull request. Every acceptance criterion's id starts the name of at least one automated test (or a CI step that checks it), or the criterion is a manual-only exception declared in its task with the reason (constitution IV). The `acceptance-coverage` check (`npm run check:ac`, `scripts/check-ac.ts`) fails if a criterion is neither.
 
 ## Manual review before merge
 
