@@ -16,6 +16,7 @@ The list of every setting and where it lives is the source of truth: [specs/001-
 - 2026-12-04: Part 2.4: Supabase's rate limits don't protect one account, because they count Homi's server's address; Homi's own limit (5 wrong passwords per email in 15 minutes) does, test logins included (task T031, decision #44).
 - 2026-12-04: Part 4.6: scheduled jobs: the app's address and job secret in each Supabase project's Vault, and Vercel's bypass secret so the test project's timer gets past the preview sign-in (task T026, decision #43).
 - 2026-12-04: Part 4.5: the fixed test address needs a Vercel deploy hook (`VERCEL_TEST_DEPLOY_HOOK`): the first merge produced no `test` deployment without one (decision #42).
+- 2026-12-06: Part 6.1: the public key is a long `age1pq1...` line with today's age (post-quantum), and the key is made outside the repository folder.
 - 2026-12-06: Part 6: the backup's Drive access can be set up now, while the Google app is still in Testing; until it's published, reconnect it every 7 days (6.3). Part 1.6 also covers the nightly backup's failure emails (task T036, decision #49).
 
 ## Ground rules
@@ -395,16 +396,18 @@ First needed by T036. Backups are encrypted with a key only you hold and stored 
 brew install age
 ```
 
+Make the key in your home folder, not inside the repository folder, so the key file can't end up in a commit:
+
 ```bash
-age-keygen -o homi-backup.key
+cd ~ && age-keygen -o homi-backup.key
 ```
 
-1. The command prints a **public key** starting with `age1...`. Add it as the GitHub **variable** (not secret) `BACKUP_AGE_PUBLIC_KEY`. It's safe to be public.
+1. The command prints a **public key** starting with `age1pq1...`, a single long line of about 1,950 characters (a post-quantum key, the default since age 1.4; an older age prints a short `age1...` key, which also works). Add it as the GitHub **variable** (not secret) `BACKUP_AGE_PUBLIC_KEY`. It's safe to be public.
 2. Open `homi-backup.key` and copy its **entire contents** into your password manager as a secure note: "Homi — backup private key". This is the only way to read backups. If it's lost, backups can't be restored.
 3. Delete the file:
 
 ```bash
-rm homi-backup.key
+rm ~/homi-backup.key
 ```
 
 ### 6.2 Google Drive access for the backup job

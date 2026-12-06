@@ -90,8 +90,12 @@ export function checkWorkflow(workflow: string): string[] {
   return problems;
 }
 
-/** An age public key: "age1" and 58 more letters and digits (bech32). */
-const AGE_PUBLIC_KEY = /^age1[02-9ac-hj-np-z]{58}$/;
+/**
+ * An age public key, in bech32 letters and digits: a post-quantum one
+ * ("age1pq1" and 1952 more; what `age-keygen` makes since age 1.4), or a
+ * classic one ("age1" and 58 more). age 1.3 and later encrypt to both.
+ */
+const AGE_PUBLIC_KEY = /^age1(pq1[02-9ac-hj-np-z]{1952}|[02-9ac-hj-np-z]{58})$/;
 
 /** Problems with the job's settings; an empty list means they're right. */
 export function checkSettings(env: Record<string, string | undefined>): string[] {

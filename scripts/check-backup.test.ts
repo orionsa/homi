@@ -75,6 +75,7 @@ describe("checkWorkflow", () => {
 describe("checkSettings", () => {
   // A made-up key of the right shape, and a Drive section with fake values.
   const PUBLIC_KEY = `age1${"q".repeat(58)}`;
+  const POST_QUANTUM_KEY = `age1pq1${"q".repeat(1952)}`;
   const DRIVE = [
     "[homi-drive]",
     "type = drive",
@@ -102,9 +103,23 @@ describe("checkSettings", () => {
     ]);
   });
 
+  it("accepts a post-quantum public key, which age-keygen makes since age 1.4", () => {
+    expect(checkSettings({ ...GOOD, BACKUP_AGE_PUBLIC_KEY: POST_QUANTUM_KEY })).toEqual([]);
+    expect(checkSettings({ ...GOOD, BACKUP_AGE_PUBLIC_KEY: `${POST_QUANTUM_KEY}\n` })).toEqual([]);
+  });
+
   it("AC-6.1 refuses anything but an age public key, such as the private key", () => {
     const privateKey = `AGE-SECRET-KEY-1${"Q".repeat(58)}`;
-    for (const key of [privateKey, "age1short", `${PUBLIC_KEY}x`]) {
+    const postQuantumPrivateKey = `AGE-SECRET-KEY-PQ-1${"Q".repeat(100)}`;
+    const notKeys = [
+      privateKey,
+      postQuantumPrivateKey,
+      "age1short",
+      `${PUBLIC_KEY}x`,
+      `${POST_QUANTUM_KEY}x`,
+      `# public key: ${POST_QUANTUM_KEY}`,
+    ];
+    for (const key of notKeys) {
       expect(checkSettings({ ...GOOD, BACKUP_AGE_PUBLIC_KEY: key }), key).toHaveLength(1);
     }
   });
