@@ -9,6 +9,7 @@ Every night the **Backup** workflow saves an encrypted copy of the production da
 ## Change log
 
 - 2026-12-06: First version (task T037).
+- 2026-12-06: Part 1 picks the newest copy's name for you (`$name`), so no example name gets copied by mistake; age's exact refusal message (first rehearsal).
 
 ## Before you start
 
@@ -26,25 +27,27 @@ Every night the **Backup** workflow saves an encrypted copy of the production da
    mkdir -m 700 ~/homi-restore && cd ~/homi-restore
    ```
 
-2. Find the newest copy. Names start with the date and time in UTC, so the last one is the newest:
+2. Find the newest copy and remember its name as `$name`. Names start with the date and time in UTC, so the last one is the newest. It prints the name, for example `homi-prod-2026-12-07T003012Z.tar.gz.age`:
 
    ```bash
-   rclone lsf homi-drive:homi-backups | sort | tail -1
+   name=$(rclone lsf homi-drive:homi-backups | sort | tail -1) && echo "$name"
    ```
 
-3. Download it, using the name from step 2:
+   The following steps use `"$name"`, so run them in the same terminal window. (To open an older copy instead, set `name=` to its name.)
+
+3. Download it:
 
    ```bash
-   rclone copy homi-drive:homi-backups/homi-prod-2026-12-07T003012Z.tar.gz.age .
+   rclone copy "homi-drive:homi-backups/$name" .
    ```
 
-4. **Without the key it can't be read.** Try it without the key, using the same name:
+4. **Without the key it can't be read.** Try it without the key:
 
    ```bash
-   age --decrypt homi-prod-2026-12-07T003012Z.tar.gz.age
+   age --decrypt "$name"
    ```
 
-   age refuses, with an error saying it has no identity (key) to decrypt with. Nothing else can open the file either.
+   age refuses: "the file is not passphrase-encrypted, identities are required". Only the matching private key (an "identity") opens it. Nothing else can open the file either.
 
 5. In your password manager, copy the whole private-key note. Then put it in a file that only you can read:
 
@@ -55,7 +58,7 @@ Every night the **Backup** workflow saves an encrypted copy of the production da
 6. Decrypt and unpack the copy into the `copy` folder:
 
    ```bash
-   mkdir copy && age --decrypt --identity key.txt homi-prod-2026-12-07T003012Z.tar.gz.age | tar -xzf - -C copy
+   mkdir copy && age --decrypt --identity key.txt "$name" | tar -xzf - -C copy
    ```
 
 7. Delete the key file right away. Then copy any other text, so the key is no longer on the clipboard:
