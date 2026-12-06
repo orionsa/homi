@@ -439,10 +439,11 @@ Must be merged and rehearsed **before the `foundation` switch is turned on and b
 
 ## Phase 10: Polish and release
 
-- [ ] T038 Add acceptance-coverage checking and finish the docs in scripts/check-ac.ts and README.md
+- [x] T038 Add acceptance-coverage checking and finish the docs in scripts/check-ac.ts and README.md
   - **Blocked by**: T034, T035, T037
   - **Covers**: SC-008
-  - **Files**: scripts/check-ac.ts (every AC id in spec.md appears in a test name, or is a manual-only exception declared in tasks.md with its reason, per constitution IV), .github/workflows/ci.yml (job `acceptance-coverage`), README.md (local development, test users without passwords, jobs, release switches), docs/architecture/* (any drift fixed, change-log lines)
+  - **Files**: scripts/check-ac.ts (+ test; `npm run check:ac`, also part of `npm run check`; every AC id in spec.md appears in a test name, or is a manual-only exception declared in tasks.md with its reason, per constitution IV), .github/workflows/ci.yml (job `acceptance-coverage`), README.md (status, runbooks, signing in locally, acceptance coverage, component gallery, release switches), docs/architecture/* (Testing section, backup row, change-log lines, decision #51), quickstart.md (Scenario 9)
+  - **Changed (2026-12-06)**: built on top of the T036/T037 pull request before it merged, at the product owner's request, so it merges after that one. A test name is a unit, integration or end-to-end test's name, a database test's description, or a CI step's or job's name (decision #51); AC-2.3 is covered only by its `migrate-test` step. The README already covered local development, test users, jobs and backups; it gained the rest.
   - **Acceptance criteria**: the check lists any uncovered AC id and fails; currently zero uncovered; README lets a newcomer run the app in under 15 minutes (SC-006).
   - **Tests**: unit tests for `check-ac.ts`.
   - **How to test manually**: on a fresh clone, follow the README with a timer.

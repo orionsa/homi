@@ -1,6 +1,5 @@
 # Automated checks on every pull request and on main (spec 001, AC-2.1).
 # Each job is a separate check, so a failure says exactly what's wrong.
-# Later tasks add: acceptance-coverage (T038).
 # The preview checks (T023) are in preview-protection.yml.
 
 name: CI
@@ -140,6 +139,22 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check:boundaries
+
+  # SC-008, constitution IV: every acceptance criterion in a spec is named
+  # by an automated test, or is a manual-only exception declared in its
+  # tasks.md (scripts/check-ac.ts).
+  acceptance-coverage:
+    name: acceptance-coverage
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      - run: npm run check:ac
 
   typecheck:
     name: typecheck

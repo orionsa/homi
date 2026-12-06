@@ -2,7 +2,7 @@
 
 One app where a household manages its tasks, events, shopping and money. Mobile-first web app, free to run.
 
-> Status: building the foundation (spec 001): project setup, checks and shared building blocks. No household features yet.
+> Status: the foundation (spec 001) is built: project setup, checks, sign-in, languages, shared building blocks, home-screen install and backups. It's released to production once the product owner has checked it (task T039). No household features yet.
 
 ## Where things are
 
@@ -14,6 +14,7 @@ One app where a household manages its tasks, events, shopping and money. Mobile-
 | Decisions and their reasons | [docs/architecture/decisions.md](docs/architecture/decisions.md) |
 | UI component library | [docs/architecture/ui-components.md](docs/architecture/ui-components.md) |
 | Project rules (constitution) | [.specify/memory/constitution.md](.specify/memory/constitution.md) |
+| Runbooks: account setup, release switches, restoring a backup, a leaked secret | [docs/runbooks/](docs/runbooks/) |
 | Feature specs, plans and tasks | `specs/<number>-<feature>/` |
 | Our changes to Spec Kit (and what to do after upgrading it) | [.specify/customizations/README.md](.specify/customizations/README.md) |
 
@@ -50,6 +51,8 @@ It starts local Supabase, writes `.env.local` (local addresses and keys, plus a 
 ```bash
 npm run dev
 ```
+
+Open http://localhost:3000 and sign in with a test login below. The password is `TEST_USER_PASSWORD` in your `.env.local`. To see the app at phone size, use your browser's device mode.
 
 ### Test houses and logins
 
@@ -101,11 +104,21 @@ Home-screen icons: the PNG files in `public/icons/` and `src/app/apple-icon.png`
 
 Configuration comes only from the private `.env.local` file, which is never committed. If a setting is missing, the app stops and lists what's missing.
 
-Checks: `npm run check` runs everything CI runs: secret scan, dependency audit, privileged-key check, formatting, lint, module boundaries, types, unit tests, security tests and build. Each also runs on its own: `npm run check:secrets`, `npm run check:audit`, `npm run check:privileged-key`, `npm run format:check`, `npm run lint`, `npm run check:boundaries`, `npm run typecheck`, `npm run test:unit`, `npm run test:security`.
+Checks: `npm run check` runs everything CI runs: secret scan, dependency audit, privileged-key check, formatting, lint, module boundaries, acceptance coverage, types, unit tests, security tests and build. Each also runs on its own: `npm run check:secrets`, `npm run check:audit`, `npm run check:privileged-key`, `npm run format:check`, `npm run lint`, `npm run check:boundaries`, `npm run check:ac`, `npm run typecheck`, `npm run test:unit`, `npm run test:security`.
+
+Acceptance coverage (`npm run check:ac`): every acceptance criterion in a spec (`AC-x.y`) must start the name of at least one automated test, or be a manual-only exception that its task declares with the reason (constitution IV). It lists any criterion that's neither, and fails.
 
 Every pull request runs these checks on GitHub, plus a **Manual test checklist** check that stays red until every box in the pull request's "How to test" section is ticked. `migrate-test` applies the pull request's migrations to the test project, seeds it and checks every test login can sign in, so the preview has the same database structure as the code. Three more run only on GitHub, because they read Vercel's and GitHub's settings: `preview-environment` (the preview uses the test database), `preview-protection` (the preview refuses visitors not signed in to Vercel; it waits for the preview to finish building) and `branch-rules` (`main` accepts only reviewed pull requests; skipped with a note while the repository is private).
 
 After each merge, the **Migrate production** workflow applies new migrations to the production database (never the test data). If it fails, GitHub emails whoever merged; fix the cause and re-run it from the Actions tab.
+
+### Component gallery
+
+`/dev/ui` shows every shared UI component in each state, locally (http://localhost:3000/dev/ui) and on preview links, never in production. Its switches change the language, theme and accent palette for the whole page; they're in the address (for example `/dev/ui?lang=en&theme=dark&palette=rose`), so a link to any combination can be shared. It works without signing in.
+
+### Release switches
+
+Every merge goes to production, so an unfinished feature is hidden there by its release switch, a row in `platform.release_switches`. Locally and on previews every feature is on. Turning a finished feature on (or off again) in production takes one SQL statement and no redeploy: [release switches runbook](docs/runbooks/release-switches.md).
 
 ### Backups
 
