@@ -45,4 +45,4 @@ Follow this for every task in a spec's `tasks.md`, one task at a time.
    - **Checklist**: tick what's true, with a short note for items that don't apply.
 10. **After opening it**, check its status once. Don't poll CI or schedule checks; report what's done, what's not verified, and what the product owner needs to do.
 
-Dependabot pull requests follow the same review: they need a "How to test" section added by hand before merging (see README, "Dependency updates"). Major updates we aren't ready for are closed and added to the `ignore` list in `.github/dependabot.yml`, with a decision-log entry.
+Dependabot opens pull requests for security fixes only (decision #52). They follow the same review: they need a "How to test" section added by hand before merging (see README, "Dependency updates"). Major updates we aren't ready for are closed and added to the `ignore` list in `.github/dependabot.yml`, with a decision-log entry.

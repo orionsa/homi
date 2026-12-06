@@ -6,6 +6,8 @@
 
 **Status**: Approved by the product owner on 2026-12-01 (amended the same day after the consistency check)
 
+**Amended**: 2026-12-06: AC-7.3 and FR-043: only fixes for known vulnerabilities are proposed automatically; routine dependency updates are made on purpose (product owner, decision #52).
+
 **Input**: User description: "Foundation (spec 001 of milestone 1). The technical and product groundwork every later Homi feature builds on; no household features yet. Scope: app skeleton running locally and on preview links; local test environment with seeded test users and a test house; sign-in (email + password test users locally and on previews, Google sign-in for production) and sign-out; Hebrew default with English per user and matching layout direction; the first shared UI components with house accent colour and dark mode, and a component gallery (local and preview only); installable as a home-screen app named Homi; platform data rules: soft delete, audit, house isolation; module boundary enforcement; automated checks on every change; test database updated for every change; nightly production backup."
 
 **Sources**: [00-overview.md](../../docs/product/00-overview.md), [ui-ux.md](../../docs/product/ui-ux.md), [architecture.md](../../docs/architecture/architecture.md), [data-model.md](../../docs/architecture/data-model.md), [ui-components.md](../../docs/architecture/ui-components.md), [constitution](../../.specify/memory/constitution.md).
@@ -154,7 +156,7 @@ The repository is public. Nothing in it can give anyone access to the app, its d
 
 1. **AC-7.1** — **Given** a proposed change containing anything that looks like a secret (a key, token, password or connection string), **When** checks run, **Then** they fail and name the file and line, without printing the secret.
 2. **AC-7.2** — **Given** a fresh copy of the repository, **When** it is inspected, **Then** it contains no credentials of any kind; the example settings file lists only setting names with empty values, and the app refuses to start with a clear message naming any missing required setting.
-3. **AC-7.3** — **Given** a dependency with a known high-severity vulnerability, **When** checks run, **Then** they fail; and dependency updates are proposed automatically as changes for review.
+3. **AC-7.3** — **Given** a dependency with a known high-severity vulnerability, **When** checks run, **Then** they fail; and when a fix for a known vulnerability is published, it is proposed automatically as a change for review.
 4. **AC-7.4** — **Given** the production app, **When** any page is requested, **Then** it is served only over a secure connection, with the recommended security headers, and plain-connection requests are redirected.
 5. **AC-7.5** — **Given** the production app, **When** someone tries developer pages, test sign-in or a seeded test account, **Then** none of them exist there.
 6. **AC-7.6** — **Given** a feature that is merged but not yet approved as finished, **When** someone uses production, **Then** the feature is invisible: no links to it, and its addresses return "page not found"; on preview links it is visible.
@@ -259,7 +261,7 @@ The repository is public. Nothing in it can give anyone access to the app, its d
 - **FR-040**: All configuration MUST come from environment settings: a private, never-committed local settings file locally, and the hosting providers' secret settings for test and production. An example settings file MUST list setting names only.
 - **FR-041**: The app MUST refuse to start when a required setting is missing, naming the missing setting.
 - **FR-042**: Automated checks MUST fail on any committed secret, scanning the change and the repository history, without printing the secret.
-- **FR-043**: Automated checks MUST fail on dependencies with known high-severity vulnerabilities, and dependency updates MUST be proposed automatically.
+- **FR-043**: Automated checks MUST fail on dependencies with known high-severity vulnerabilities, and fixes for known vulnerabilities MUST be proposed automatically. Routine updates are made on purpose, not proposed automatically.
 - **FR-044**: Production MUST be served only over secure connections, with recommended security headers (strict transport security, content security policy, content-type and framing protection, referrer and permissions policies).
 - **FR-045**: Developer pages, test sign-in and seeded users MUST NOT exist in production.
 - **FR-046**: Each feature MUST have a release switch: off in production until the product owner approves the finished feature, on locally and on previews. While off, the feature MUST be invisible in production. Switching it off again MUST NOT require a code change.

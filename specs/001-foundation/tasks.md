@@ -66,7 +66,7 @@ description: "Tasks for spec 001 — Foundation"
   - **Acceptance criteria**:
     - Given a change containing a key-shaped string, when CI runs, then `secrets` fails naming file and line, with the value redacted (AC-7.1). The job scans the full history.
     - Given a dependency with a known high-severity advisory, then `audit` fails (AC-7.3).
-    - Dependabot opens weekly update pull requests for npm and GitHub Actions.
+    - Dependabot opens weekly update pull requests for npm and GitHub Actions. *(Changed 2026-12-06, decision #52: security fixes only; routine update pull requests are off.)*
     - `leaked-secret.md` explains: rotate at the provider the same day; history removal alone is not enough.
     - Given any reference to `SUPABASE_SERVICE_ROLE_KEY` outside `src/lib/jobs/`, `src/lib/db/transaction.ts` (`withSystemTransaction`, used only by jobs) and `scripts/`, or any browser-visible (`NEXT_PUBLIC_`) variable holding it, then `privileged-key-usage` fails naming the file (FR-050).
   - **Tests**: integration test "AC-7.1 secret scan fails and redacts", which writes a fake key to a temp dir, runs gitleaks and asserts failure with no value in the output; "AC-7.2 repository contains no credentials" runs gitleaks on the whole repository and expects a clean result; unit "FR-050 privileged key used only by jobs and scripts" (allowed and forbidden fixture paths); integration "AC-7.3 audit fails on a high-severity advisory" (runs the audit step against a fixture lockfile pinning a package version with a known high-severity advisory).
