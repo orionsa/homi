@@ -416,12 +416,13 @@ description: "Tasks for spec 001 — Foundation"
 
 Must be merged and rehearsed **before the `foundation` switch is turned on and before any real house exists**.
 
-- [ ] T036 [US6] Add the nightly encrypted backup to Google Drive in .github/workflows/backup.yml
+- [x] T036 [US6] Add the nightly encrypted backup to Google Drive in .github/workflows/backup.yml
   - **Blocked by**: T001 (age key and Drive token in place), T025
   - **Covers**: AC-6.1, AC-6.2, AC-6.4
-  - **Files**: .github/workflows/backup.yml, scripts/backup/prune.sh, scripts/backup/prune.test.ts (pruning logic on a fake listing)
-  - **Acceptance criteria**: nightly at 00:30 UTC and on manual run: `pg_dump` → `age -r $BACKUP_AGE_PUBLIC_KEY` → rclone upload; keeps the newest 30; no plain or encrypted data in logs or artifacts; a failure emails the owner (GitHub default).
-  - **Tests**: unit "AC-6.2 keeps the newest 30 copies"; workflow assertion "AC-6.1 no artifacts uploaded" (a step that fails if `upload-artifact` is used or the dump appears in the workspace after the run); workflow lint "AC-6.4 backup failures are not suppressed" (no `continue-on-error`, every step fails the job on error, so GitHub's failure notification fires).
+  - **Files**: .github/workflows/backup.yml, scripts/backup/prune.sh, scripts/backup/prune.test.ts (pruning logic on a fake listing), scripts/check-backup.ts (+ test: workflow lint, settings check, leftover check), accounts-setup.md (part 6.3, part 1.6), README, architecture.md, decisions.md (#49), research.md (R17 as built)
+  - **Changed (2026-12-06)**: the dump is the Supabase CLI's `db dump --remote` in three parts (roles, schema, data), packed and gzipped before age, instead of a custom-format `pg_dump`: the CLI already connects to production the way `Migrate production` does and runs the matching `pg_dump`. The workflow also runs on pull requests that change the backup, so the manual test can be done before merging. The product owner chose to set up Drive while the Google app is still in Testing and reconnect it weekly until it's published (decision #49).
+  - **Acceptance criteria**: nightly at 00:30 UTC and on manual run: dump → `age -r $BACKUP_AGE_PUBLIC_KEY` → rclone upload; keeps the newest 30; no plain or encrypted data in logs or artifacts; a failure emails the owner (GitHub default).
+  - **Tests**: unit "AC-6.2 keeps the newest 30 copies"; workflow assertion "AC-6.1 no artifacts uploaded" (the workflow lint fails if `upload-artifact` or a cache is used, and the last step, run even after a failure, fails if a dump, copy or Drive connection file is left in the workspace or the runner's temporary folder); workflow lint "AC-6.4 backup failures are not suppressed" (no `continue-on-error`, `|| true` or `set +e`, every step in bash that stops on error, so GitHub's failure notification fires).
   - **Manual-only exception (constitution IV)**: AC-6.4's actual email can't be automated, because it depends on GitHub's email delivery to the owner's inbox. Closest automated check: the workflow lint above. Listed in the coverage script's exceptions.
   - **How to test manually**: run the "Backup" workflow by hand: a new `.age` file appears in your Drive folder; the log shows only step names. Then temporarily break the Drive token secret, re-run, and check you receive GitHub's failure email; restore the secret.
 
