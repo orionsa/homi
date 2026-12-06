@@ -448,7 +448,7 @@ Must be merged and rehearsed **before the `foundation` switch is turned on and b
   - **Tests**: unit tests for `check-ac.ts`.
   - **How to test manually**: on a fresh clone, follow the README with a timer.
 
-- [ ] T039 Release Foundation to production and record the results in specs/001-foundation/release-notes.md (owner)
+- [x] T039 Release Foundation to production and record the results in specs/001-foundation/release-notes.md (owner)
   - **Blocked by**: T038
   - **Covers**: SC-001, SC-002, SC-003, SC-005, SC-007, SC-009, SC-010, SC-011
   - **Files**: specs/001-foundation/release-notes.md (results of the checks below)
