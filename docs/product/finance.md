@@ -6,6 +6,7 @@ Finance replaces the monthly Google Sheet: every expense and income takes second
 
 - 2026-11-30: Created from the agreed product plan.
 - 2026-12-04: Tags on expenses, to see what a trip or project cost across categories and months; refunds linked to an expense instead of counted as income; amounts in other currencies are entered in shekels (product owner).
+- 2026-12-07: Confirmed payment methods, the refund limit, tag names ignoring case and tags not passed on by recurring bills; a spread bill says which months it covers; a removed member's recurring income stops; fixed bills are confirmed with "Paid" (spec 003) (product owner).
 
 ## Expenses
 
@@ -20,7 +21,7 @@ Finance replaces the monthly Google Sheet: every expense and income takes second
 | Must or nice-to-have | Yes | Must |
 | Date | Yes | Today |
 | Paid by | Yes | Me |
-| Payment method | No | Credit card, cash, bank transfer, other *(default assumed; confirm or change)* |
+| Payment method | No | Credit card, cash, bank transfer, other; no default |
 | Description | No | Free text. For a payment in another currency, also the original amount ("€420") |
 | Tags | No | Any number, from the house's tag list ([Tags](#tags)) |
 | Store | No | Filled in automatically from shopping trips |
@@ -33,10 +34,10 @@ Mortgage, rent, city tax, bills, insurance and loans are set up once.
 
 - **Fields:** name, amount, category, must (default yes), payer, payment method, start date, optional end date (for loans).
 - **How often:** monthly, every 2 months, or yearly.
-- **Fixed or variable amount.** Fixed amounts (mortgage) are added every period automatically. Variable amounts (electricity) show an **estimate** based on the last bill until the real bill is entered.
+- **Fixed or variable amount.** Fixed amounts (mortgage) count in their month as "expected" from its first day, and become a real expense when an adult taps "Paid". Variable amounts (electricity) show an **estimate** based on the last bill until the real bill is entered.
 - **How it's counted (set per bill):**
     - **In the month paid** (default for yearly bills): car insurance shows as one expense in March.
-    - **Spread over the months it covers** (default for every-2-months bills): electricity is split across the months it covers.
+    - **Spread over the months it covers** (default for every-2-months bills): electricity is split across the months it covers. Each spread bill says which months those are: the months before the month it's paid in (default, for bills charged after use, like electricity) or the payment month and the following ones (for bills paid in advance).
 - **Entering the real bill:** enter the amount and which months it covers; it replaces the estimates. Example: the estimate was ₪420 for each of January and February. The bill paid in March is ₪900, so January and February each become ₪450.
 - **Changes** ask "just this one" or "from now on."
 - **Loans and mortgage** are recurring expenses with an end date. Remaining balance comes in phase 2.
@@ -44,7 +45,7 @@ Mortgage, rent, city tax, bills, insurance and loans are set up once.
 
 ## Income
 
-- **Recurring income:** each adult's monthly contribution to the household, plus regular household income such as child allowance (קצבת ילדים). Added every month automatically; can be changed for "just this month" or "from now on."
+- **Recurring income:** each adult's monthly contribution to the household, plus regular household income such as child allowance (קצבת ילדים). Added every month automatically; can be changed for "just this month" or "from now on." When an adult leaves or is removed from the house, their recurring income stops after that month; bills they paid keep running and ask for a new payer.
 - **One-off income:** bonuses, gifts. Each has an amount, date, member and description.
 - Refunds aren't income: they belong to the expense they refund ([Refunds](#refunds)).
 
@@ -55,16 +56,16 @@ Money back for something already paid, such as a cancelled flight or a returned 
 - **Added from the expense:** open the expense → **Refund**. Fields: amount, date received (default today) and an optional description.
 - **Takes the expense's category, must or nice-to-have and tags.** If those change on the expense, its refunds follow.
 - **Counted in the expense's month, not the month it arrives.** A ₪3,000 flight paid in February and refunded in April lowers February's spending, category total and budget by ₪3,000. So a past month can change when a refund arrives.
-- **Partial refunds:** an expense can have several refunds, but together they can't be more than the expense *(default assumed; confirm or change)*.
+- **Partial refunds:** an expense can have several refunds, but together they can't be more than the expense.
 - **Shown on the expense:** the amount paid, the amount refunded and what it finally cost. Lists and the dashboard use what it finally cost.
 
 ## Tags
 
 Tags group expenses that belong together across categories and months, such as a trip ("Greece 2026"), a renovation or a celebration. Categories still say what kind of spending it was: the Greece flights are Leisure, and the tag shows what the whole trip cost, even when it was paid over several months.
 
-- **The house's tag list:** any adult can create a tag while adding or editing an expense, by typing a new name, or pick an existing one by typing a few letters. Names are unique in the house, ignoring upper and lower case *(default assumed; confirm or change)*.
+- **The house's tag list:** any adult can create a tag while adding or editing an expense, by typing a new name, or pick an existing one by typing a few letters. Names are unique in the house, ignoring upper and lower case.
 - **Any number per expense:** for example "Greece 2026" and "Gifts". Tags are optional and not part of quick add.
-- **Added any time:** to a new expense, or later to any expense, including ones created by a shopping trip, a task or a recurring bill. Each expense is tagged on its own; a recurring bill doesn't pass tags to its future expenses *(default assumed; confirm or change)*.
+- **Added any time:** to a new expense, or later to any expense, including ones created by a shopping trip, a task or a recurring bill. Each expense is tagged on its own; a recurring bill doesn't pass tags to its future expenses.
 - **Refunds count:** a refund takes its expense's tags, so a tag's total is what was finally paid.
 - **Archiving:** when the trip is over, archive the tag. It no longer appears when picking tags, but stays on its expenses and in the tag's page. A tag can be renamed. A tag that's on any expense can't be deleted, only archived, like a category.
 - **The tag's page:** what it finally cost in total; split by category, by month and by must or nice-to-have; and the list of its expenses with their refunds.
