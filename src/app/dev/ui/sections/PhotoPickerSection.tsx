@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 
-import { ChecklistCard, PhotoPicker } from "@/ui";
+import { ChecklistCard, MemberRow, PhotoPicker } from "@/ui";
 
 import { GalleryRow, GallerySection } from "./GallerySection";
 import { photoPerson, sampleMembers, samplePhoto } from "./sample-people";
@@ -66,6 +66,29 @@ export function ChecklistCardSection() {
             ]}
           />
         </div>
+      </GalleryRow>
+    </GallerySection>
+  );
+}
+
+/** MemberRow: a members list, two rows that open a member and one plain row. */
+export function MemberRowSection() {
+  const t = useTranslations("gallery");
+  const [dana, sam, noa] = sampleMembers;
+  return (
+    <GallerySection code="MemberRow" name={t("components.memberRow")}>
+      <GalleryRow label={t("rows.memberList")}>
+        <ul className="flex w-full flex-col">
+          <li>
+            <MemberRow {...dana!} detail={t("samples.roleAdmin")} href="#gallery-top" />
+          </li>
+          <li>
+            <MemberRow {...noa!} detail={t("samples.roleKid")} href="#gallery-top" />
+          </li>
+          <li>
+            <MemberRow {...sam!} detail={t("samples.roleAdult")} />
+          </li>
+        </ul>
       </GalleryRow>
     </GallerySection>
   );

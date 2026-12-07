@@ -2,11 +2,16 @@
 // Other code imports only from here ("@/modules/identity").
 export { acceptInvite } from "./commands/acceptInvite";
 export { addKid } from "./commands/addKid";
+export { cancelInvite } from "./commands/cancelInvite";
+export { changeRole } from "./commands/changeRole";
 export { createHouse } from "./commands/createHouse";
 export { createInvite } from "./commands/createInvite";
 export { finishSetupStep } from "./commands/finishSetupStep";
+export { leaveHouse } from "./commands/leaveHouse";
+export { removeMember } from "./commands/removeMember";
 export { setHouseCover } from "./commands/setHouseCover";
 export { setMemberPhoto } from "./commands/setMemberPhoto";
+export { updateKid } from "./commands/updateKid";
 export { updateMyPreferences } from "./commands/updateMyPreferences";
 export { updateMyProfile, type MyProfile } from "./commands/updateMyProfile";
 export {
@@ -17,7 +22,10 @@ export {
 } from "./errors";
 export { isInviteTokenShape } from "./invite-token";
 export { getCurrentMember, type CurrentMember } from "./queries/getCurrentMember";
+export { getMemberLabels, type MemberLabel } from "./queries/getMemberLabels";
 export { getSetupChecklist } from "./queries/getSetupChecklist";
+export { listMembers, type HouseMember } from "./queries/listMembers";
+export { listPendingInvites, type PendingInvite } from "./queries/listPendingInvites";
 export { mayCreateHouse } from "./queries/mayCreateHouse";
 export { previewInvite, type InvitePreview } from "./queries/previewInvite";
 export { suggestColor } from "./queries/suggestColor";
@@ -30,11 +38,14 @@ export {
   displayNameSchema,
   houseEmojiSchema,
   houseNameSchema,
+  idSchema,
   languageSchema,
+  loginRoleSchema,
   memberColorSchema,
   roleSchema,
   setupStepSchema,
   themeSchema,
+  updateKidSchema,
   updateMyPreferencesSchema,
   updateMyProfileSchema,
   type AcceptInviteInput,
@@ -42,9 +53,11 @@ export {
   type AddKidInput,
   type CreateHouseInput,
   type Language,
+  type LoginRole,
   type Role,
   type SetupStep,
   type ThemePreference,
+  type UpdateKidInput,
   type UpdateMyPreferencesInput,
   type UpdateMyProfileInput,
 } from "./schemas";

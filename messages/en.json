@@ -42,7 +42,8 @@
       "warningMessage": "No connection. Changes will be sent when you are back online.",
       "dangerMessage": "Couldn't save. Try again."
     },
-    "profile": "Profile"
+    "profile": "Profile",
+    "members": "Members"
   },
   "errors": {
     "title": "Something went wrong",
@@ -121,7 +122,14 @@
       "system": "Follow device",
       "light": "Light",
       "dark": "Dark"
-    }
+    },
+    "leaveTitle": "Leave house",
+    "leaveText": "You'll stop being part of this house. Everything you did stays.",
+    "leaveButton": "Leave house",
+    "leaveDialogTitle": "Leave {house}?",
+    "leaveDialogText": "You'll lose access to the house at once. To come back, you'll need a new invite link.",
+    "leaveConfirm": "Leave",
+    "cancel": "Cancel"
   },
   "gallery": {
     "title": "Component gallery",
@@ -158,7 +166,8 @@
       "emojiPicker": "Emoji picker",
       "steps": "Steps",
       "photoPicker": "Photo picker",
-      "checklistCard": "Checklist card"
+      "checklistCard": "Checklist card",
+      "memberRow": "Member row"
     },
     "rows": {
       "weights": "Weights",
@@ -193,7 +202,8 @@
       "guided": "First, middle and last step",
       "memberPhoto": "A member's photo, without and with one",
       "coverPhoto": "A cover photo",
-      "checklist": "Steps left to do"
+      "checklist": "Steps left to do",
+      "memberList": "A members list"
     },
     "samples": {
       "text": "Hello, home",
@@ -242,7 +252,10 @@
       "unreadablePhoto": "That picture can't be opened. Try another one.",
       "checklistTitle": "Finish setting up",
       "checklistYou": "Add your photo and colour",
-      "checklistMembers": "Invite your family"
+      "checklistMembers": "Invite your family",
+      "roleAdmin": "Admin",
+      "roleAdult": "Adult",
+      "roleKid": "Kid"
     }
   },
   "palettes": {
@@ -324,5 +337,36 @@
     "title": "Finish setting up",
     "you": "Add your name, photo and colour",
     "members": "Invite the others in the house"
+  },
+  "members": {
+    "title": "Members",
+    "back": "Back",
+    "listLabel": "Members of the house",
+    "you": "{name} (you)",
+    "roles": {
+      "admin": "Admin",
+      "adult": "Adult",
+      "kid": "Kid"
+    },
+    "addKid": "Add a kid",
+    "inviteTitle": "Invite an adult",
+    "inviteText": "Each link lets one person join, within 7 days. Send it over WhatsApp.",
+    "pendingTitle": "Pending invite links",
+    "pendingNone": "No links are waiting to be used.",
+    "pendingBy": "Made by {name}",
+    "pendingByFormer": "Made by a former member",
+    "pendingExpires": "Works until {date}",
+    "cancelInvite": "Cancel link",
+    "roleTitle": "Role",
+    "roleAdminText": "{name} is an admin: they manage members, roles and invite links.",
+    "roleAdultText": "{name} is an adult. Admins also manage members, roles and invite links.",
+    "makeAdmin": "Make admin",
+    "makeAdult": "Make adult",
+    "remove": "Remove from the house",
+    "removeTitle": "Remove {name} from the house?",
+    "removeText": "They'll disappear from the house's lists. Everything they did stays, marked as a former member.",
+    "removeConfirm": "Remove",
+    "cancel": "Cancel",
+    "save": "Save"
   }
 }

@@ -1,7 +1,8 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useActionState, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useActionState, useCallback, useEffect, useState } from "react";
 
 import { Button, ColorPicker, Input, PhotoPicker, Plus, Text, toast, type MemberColor } from "@/ui";
 
@@ -9,17 +10,26 @@ import { addKidAction, type KidState } from "./actions";
 
 /**
  * Adding a kid (spec 002, AC-3.4, AC-1.5): name, optional birth date, colour
- * and photo. Kids never sign in. After each kid the form starts again empty.
+ * and photo. Kids never sign in. After each kid the form starts again empty,
+ * or, with `doneHref` (the members screen), goes there.
  */
-export function KidForm({ suggestedColor, today }: { suggestedColor: MemberColor; today: string }) {
+export function KidForm({
+  suggestedColor,
+  today,
+  doneHref,
+}: {
+  suggestedColor: MemberColor;
+  today: string;
+  doneHref?: string;
+}) {
   const [round, setRound] = useState(0);
+  const router = useRouter();
+  const onAdded = useCallback(() => {
+    if (doneHref) router.push(doneHref);
+    else setRound((value) => value + 1);
+  }, [doneHref, router]);
   return (
-    <KidFormRound
-      key={round}
-      suggestedColor={suggestedColor}
-      today={today}
-      onAdded={() => setRound((value) => value + 1)}
-    />
+    <KidFormRound key={round} suggestedColor={suggestedColor} today={today} onAdded={onAdded} />
   );
 }
 

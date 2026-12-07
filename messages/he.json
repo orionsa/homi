@@ -42,7 +42,8 @@
       "warningMessage": "אין חיבור. השינויים יישלחו כשהחיבור יחזור.",
       "dangerMessage": "השמירה נכשלה. אפשר לנסות שוב."
     },
-    "profile": "פרופיל"
+    "profile": "פרופיל",
+    "members": "בני הבית"
   },
   "errors": {
     "title": "משהו השתבש",
@@ -121,7 +122,14 @@
       "system": "לפי המכשיר",
       "light": "בהיר",
       "dark": "כהה"
-    }
+    },
+    "leaveTitle": "עזיבת הבית",
+    "leaveText": "לא תהיו עוד חלק מהבית הזה. כל מה שעשיתם יישאר.",
+    "leaveButton": "עזיבת הבית",
+    "leaveDialogTitle": "לעזוב את {house}?",
+    "leaveDialogText": "הגישה לבית תיפסק מיד. כדי לחזור תצטרכו קישור הזמנה חדש.",
+    "leaveConfirm": "עזיבה",
+    "cancel": "ביטול"
   },
   "gallery": {
     "title": "גלריית רכיבים",
@@ -158,7 +166,8 @@
       "emojiPicker": "בחירת אימוג׳י",
       "steps": "שלבים",
       "photoPicker": "בחירת תמונה",
-      "checklistCard": "כרטיס משימות הגדרה"
+      "checklistCard": "כרטיס משימות הגדרה",
+      "memberRow": "שורת חבר/ה"
     },
     "rows": {
       "weights": "עובי",
@@ -193,7 +202,8 @@
       "guided": "שלב ראשון, אמצעי ואחרון",
       "memberPhoto": "תמונה של חבר בית, בלי ועם",
       "coverPhoto": "תמונת שער",
-      "checklist": "שלבים שנשארו"
+      "checklist": "שלבים שנשארו",
+      "memberList": "רשימת בני בית"
     },
     "samples": {
       "text": "שלום, בית",
@@ -242,7 +252,10 @@
       "unreadablePhoto": "אי אפשר לפתוח את התמונה הזו. נסו תמונה אחרת.",
       "checklistTitle": "להשלים את ההגדרה",
       "checklistYou": "להוסיף תמונה וצבע",
-      "checklistMembers": "להזמין את בני הבית"
+      "checklistMembers": "להזמין את בני הבית",
+      "roleAdmin": "מנהל/ת",
+      "roleAdult": "מבוגר/ת",
+      "roleKid": "ילד/ה"
     }
   },
   "palettes": {
@@ -324,5 +337,36 @@
     "title": "להשלים את ההגדרה",
     "you": "להוסיף את השם, התמונה והצבע שלך",
     "members": "להזמין את שאר בני הבית"
+  },
+  "members": {
+    "title": "בני הבית",
+    "back": "חזרה",
+    "listLabel": "בני הבית",
+    "you": "{name} (את/ה)",
+    "roles": {
+      "admin": "מנהל/ת",
+      "adult": "מבוגר/ת",
+      "kid": "ילד/ה"
+    },
+    "addKid": "הוספת ילד/ה",
+    "inviteTitle": "הזמנת מבוגר/ת",
+    "inviteText": "כל קישור מאפשר לאדם אחד להצטרף, תוך 7 ימים. שלחו אותו בוואטסאפ.",
+    "pendingTitle": "קישורי הזמנה ממתינים",
+    "pendingNone": "אין קישורים שמחכים לשימוש.",
+    "pendingBy": "נוצר על ידי {name}",
+    "pendingByFormer": "נוצר על ידי חבר/ה לשעבר",
+    "pendingExpires": "בתוקף עד {date}",
+    "cancelInvite": "ביטול הקישור",
+    "roleTitle": "תפקיד",
+    "roleAdminText": "{name} מנהל/ת: מנהל/ת את בני הבית, התפקידים וקישורי ההזמנה.",
+    "roleAdultText": "{name} מבוגר/ת. מנהלים גם מנהלים את בני הבית, התפקידים וקישורי ההזמנה.",
+    "makeAdmin": "הפיכה למנהל/ת",
+    "makeAdult": "הפיכה למבוגר/ת",
+    "remove": "הסרה מהבית",
+    "removeTitle": "להסיר את {name} מהבית?",
+    "removeText": "הם ייעלמו מהרשימות של הבית. כל מה שעשו יישאר, ויסומן כחבר/ה לשעבר.",
+    "removeConfirm": "הסרה",
+    "cancel": "ביטול",
+    "save": "שמירה"
   }
 }

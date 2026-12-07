@@ -19,9 +19,8 @@ export default async function HomePage() {
   const t = await getTranslations("home");
   const checklist = await getTranslations("checklist");
   // Spec 002 (AC-1.7): the onboarding steps still to do, until none is left.
-  const steps: SetupStep[] = (await isReleased("houses"))
-    ? await withUserTransaction(user, getSetupChecklist)
-    : [];
+  const housesOn = await isReleased("houses");
+  const steps: SetupStep[] = housesOn ? await withUserTransaction(user, getSetupChecklist) : [];
   return (
     <main className="mx-auto flex w-full max-w-md flex-col gap-6 p-4">
       <Text variant="display" tone="accent">
@@ -52,6 +51,11 @@ export default async function HomePage() {
         steps={steps.map((step) => ({ key: step, label: checklist(step), href: `/setup/${step}` }))}
       />
       <div className="flex flex-wrap gap-2">
+        {housesOn ? (
+          <Button href="/members" variant="secondary">
+            {t("members")}
+          </Button>
+        ) : null}
         <Button href="/profile" variant="secondary">
           {t("profile")}
         </Button>

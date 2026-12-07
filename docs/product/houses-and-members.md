@@ -10,6 +10,7 @@ The house is the container for everything: members, tasks, events, money, shoppi
 - 2026-12-07: Only people on an allowlist can create a house; restoring a deleted house; single-use invite links; leaving a house (spec 002, product owner).
 - 2026-12-07: The allowlist is kept in the database settings, so a change takes effect at once and the database can check it (spec 002 plan, research R1).
 - 2026-12-07: Joining: the invite shows only the house's name and emoji and who sent it; the link can also be pasted on the "Join a house" screen; a joiner starts with a colour no one in the house uses yet (spec 002, T012–T013).
+- 2026-12-07: Managing members: a members screen for everyone, with the admin controls only for admins; nobody changes their own role, so the only admin hands over the role by making someone else admin (spec 002, T014–T015).
 
 ## Roles
 
