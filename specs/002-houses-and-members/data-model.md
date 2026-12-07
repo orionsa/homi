@@ -109,7 +109,7 @@ Row-level security on, with no policies and no grants to app roles: only the pro
 | `identity.is_admin_of(house)` | signed in | true when the caller is an active admin of the house |
 | `identity.create_house(name, emoji, accent_palette, display_name, color)` | signed in | allowlist + no house → inserts house and admin member; returns both ids |
 | `identity.invite_preview(token_hash)` | signed in | for a valid link: house name, emoji, inviter's name; otherwise no row |
-| `identity.accept_invite(token_hash, display_name, color)` | signed in | no house + valid link (locked) → inserts adult member, marks the link used; returns the member id |
+| `identity.accept_invite(token_hash, display_name, color)` | signed in | no house + valid link (locked) → inserts adult member, marks the link used; returns the member id. A null colour gets the lowest one no active member uses (migration 0011, T012) |
 | `identity.restorable_houses()` | signed in | houses deleted under 30 days ago where the caller was an admin removed with the house, while the caller has no house |
 | `identity.restore_house(house)` | signed in | the same checks, then restores (research R7) |
 | `identity.restore_house_by_owner(house)` | no app role (SQL editor) | restores without the 30-day and caller checks |

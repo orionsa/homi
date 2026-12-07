@@ -44,6 +44,15 @@ describe("redactText", () => {
     for (const [input, output] of cases) expect(redactText(input), input).toBe(output);
   });
 
+  it("never logs an invite link's token (spec 002)", () => {
+    const token = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJ_-01234";
+    expect(redactText(`Request failed /join/${token}`)).toBe(`Request failed /join/${REDACTED}`);
+    expect(redactText(`https://homi.example/join/${token}?x=1`)).toBe(
+      `https://homi.example/join/${REDACTED}?x=1`,
+    );
+    expect(redactText("/join")).toBe("/join");
+  });
+
   it("AC-7.7 leaves ordinary text alone", () => {
     const plain = "House 3f2a… saved 2 tasks at /profile (session expired: no)";
     expect(redactText(plain)).toBe(plain);

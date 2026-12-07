@@ -12,7 +12,7 @@ description: "Tasks for spec 002 — Houses and members"
 
 **Migrations**: the plan listed four new migrations (0006–0009); they're split into five (0006–0010) so each database task is one reviewable change.
 
-**Shipped together** (product owner, 2026-12-07): T002–T005 in one pull request (branch `002-houses-and-members/T002-T005`), T006–T008 in another, and T010–T011 (all of User Story 1) in a third, to save merge waits. Each task keeps its own block, tests and manual steps.
+**Shipped together** (product owner, 2026-12-07): T002–T005 in one pull request (branch `002-houses-and-members/T002-T005`), T006–T008 in another, T010–T011 (all of User Story 1) in a third, and T012–T013 (all of User Story 2) in a fourth, to save merge waits. Each task keeps its own block, tests and manual steps.
 
 **Release switch**: every new screen is behind `houses` from T011 on (FR-027). Locally and on previews it's always on.
 
@@ -186,18 +186,18 @@ description: "Tasks for spec 002 — Houses and members"
 
 **Independent test**: quickstart Scenario 2.
 
-- [ ] T012 [US2] Add invite preview and joining to the identity module
+- [x] T012 [US2] Add invite preview and joining to the identity module
   - **Blocked by**: T011
   - **Covers**: AC-2.3 (module part), AC-2.4 (module part), AC-2.5 (module part), AC-2.6
-  - **Files**: src/modules/identity/queries/previewInvite.ts, commands/acceptInvite.ts (+ tests), src/modules/identity/index.ts, tests/integration/invites.test.ts
+  - **Files**: src/modules/identity/queries/previewInvite.ts, commands/acceptInvite.ts, schemas.ts (`acceptInviteSchema`), src/modules/identity/index.ts, tests/integration/invites.test.ts; supabase/migrations/0011_join_colour.sql (+ supabase/tests/founding.test.sql): a joiner without a chosen colour gets the lowest one no active member uses, since they can't see the house's members before joining (R12)
   - **Acceptance criteria**: as in [contracts/identity-module.md](contracts/identity-module.md); every invalid case returns null or `invite-invalid`, never a reason.
   - **Tests**: integration "002 AC-2.3 joining makes an adult and uses the link", "002 AC-2.4 expired, cancelled, used, deleted-house and unknown links all look the same", "002 AC-2.5 a member can't join another house", "002 AC-2.6 two people joining with one link: only the first gets in".
   - **How to test manually**: `npm run test:integration`: passes.
 
-- [ ] T013 [US2] Build the join screens in src/app/join/
+- [x] T013 [US2] Build the join screens in src/app/join/
   - **Blocked by**: T012
   - **Covers**: AC-2.1, AC-2.2, AC-2.3, AC-2.4, AC-2.5, AC-2.7
-  - **Files**: src/app/join/page.tsx (paste), src/app/join/[token]/ (page, action), src/app/no-house/page.tsx (Join button), messages/*.json, tests/e2e/join.spec.ts (two browser contexts)
+  - **Files**: src/app/join/page.tsx (paste), PasteLinkForm.tsx, actions.ts, pasted-link.ts (+ test), src/app/join/[token]/ (page, JoinForm, action), src/app/no-house/page.tsx (Join button), src/lib/log.ts (+ test: tokens removed from logged addresses), messages/*.json, tests/e2e/join.spec.ts (two browser contexts), tests/e2e/fixtures.ts (`membershipOf`)
   - **Acceptance criteria**: routes `/join` and `/join/[token]` as in [contracts/routes.md](contracts/routes.md); after joining, the "you" step, then home; the app never logs the token.
   - **Tests**: e2e "002 AC-2.1 a signed-out visitor signs in and returns to the invite", "002 AC-2.2 the invite shows only house name, emoji and inviter", "002 AC-2.3 joining lands in the house as adult", "002 AC-2.4 an invalid link shows one message", "002 AC-2.5 a member opening a link is told one house only", "002 AC-2.7 pasting a link opens the invite".
   - **How to test manually**: quickstart Scenario 2, steps 1–6, on two phones or a phone and a private window.

@@ -101,3 +101,16 @@ export const addKidSchema = z
   })
   .strict();
 export type AddKidInput = z.input<typeof addKidSchema>;
+
+/**
+ * Joining with an invite link (spec 002, AC-2.3): the joiner's name, and a
+ * colour if they chose one; without one the database picks one no active
+ * member uses (migration 0011, research R12).
+ */
+export const acceptInviteSchema = z
+  .object({
+    displayName: displayNameSchema,
+    color: memberColorSchema.nullable().default(null),
+  })
+  .strict();
+export type AcceptInviteInput = z.input<typeof acceptInviteSchema>;

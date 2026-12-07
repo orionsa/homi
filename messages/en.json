@@ -90,7 +90,23 @@
     "createText": "Set up your household in a couple of minutes, then invite the others.",
     "createButton": "Create a house",
     "joinTitle": "Join a house",
-    "joinText": "To join, open the invite link that someone in the house sent you."
+    "joinText": "To join, open the invite link that someone in the house sent you.",
+    "joinButton": "I have an invite link"
+  },
+  "join": {
+    "pasteTitle": "Join a house",
+    "pasteText": "Open the invite link that someone in the house sent you, or paste it here.",
+    "pasteLabel": "Invite link",
+    "notALink": "That isn't an invite link. Copy the whole link and try again.",
+    "open": "Open the invite",
+    "back": "Back",
+    "invited": "You're invited to join",
+    "invitedBy": "Invited by {name}",
+    "join": "Join",
+    "notNow": "Not now",
+    "invalidTitle": "Invite link",
+    "oneHouseTitle": "One house at a time",
+    "goHome": "Go to your house"
   },
   "profile": {
     "title": "Profile",

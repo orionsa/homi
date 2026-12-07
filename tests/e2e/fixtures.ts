@@ -153,6 +153,23 @@ export async function removeNewcomer(newcomer: E2eNewcomer): Promise<void> {
   });
 }
 
+/** The house and role of a login's active member, or null (spec 002, joining). */
+export async function membershipOf(
+  userId: string,
+): Promise<{ houseName: string; role: string } | null> {
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    const rows = await sql<{ house_name: string; role: string }[]>`
+      select h.name as house_name, m.role from identity.members m
+      join identity.houses h on h.id = m.house_id
+      where m.user_id = ${userId} and m.removed_at is null and m.deleted_at is null`;
+    const row = rows[0];
+    return row ? { houseName: row.house_name, role: row.role } : null;
+  } finally {
+    await sql.end();
+  }
+}
+
 /**
  * `test` with:
  * - `member`: a throwaway member in the project's language, removed afterwards;
