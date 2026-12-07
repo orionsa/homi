@@ -12,7 +12,7 @@ description: "Tasks for spec 002 — Houses and members"
 
 **Migrations**: the plan listed four new migrations (0006–0009); they're split into five (0006–0010) so each database task is one reviewable change.
 
-**Shipped together** (product owner, 2026-12-07): T002–T005 in one pull request (branch `002-houses-and-members/T002-T005`) and T006–T008 in another, to save merge waits. Each task keeps its own block, tests and manual steps.
+**Shipped together** (product owner, 2026-12-07): T002–T005 in one pull request (branch `002-houses-and-members/T002-T005`), T006–T008 in another, and T010–T011 (all of User Story 1) in a third, to save merge waits. Each task keeps its own block, tests and manual steps.
 
 **Release switch**: every new screen is behind `houses` from T011 on (FR-027). Locally and on previews it's always on.
 
@@ -145,10 +145,10 @@ description: "Tasks for spec 002 — Houses and members"
   - **Tests**: integration "002 AC-1.2 creating a house makes the creator its only member and admin", "002 AC-1.9 a member can't create a second house", "002 AC-1.10 not on the allowlist is refused"; checklist per member and role; `suggestColor` skips used colours.
   - **How to test manually**: `npm run test:integration`: passes.
 
-- [ ] T010 [US1] Build the create-or-join screen and the house and "you" steps in src/app/no-house/, src/app/new-house/ and src/app/(app)/setup/you/
+- [x] T010 [US1] Build the create-or-join screen and the house and "you" steps in src/app/no-house/, src/app/new-house/ and src/app/(app)/setup/you/
   - **Blocked by**: T007, T008, T009
   - **Covers**: AC-1.1, AC-1.3, AC-1.4, AC-1.6, AC-1.9, AC-1.10
-  - **Files**: src/app/no-house/page.tsx, src/app/new-house/ (page, form, action), src/app/(app)/setup/you/ (page, form, action), messages/he.json, messages/en.json, tests/e2e/create-house.spec.ts, tests/e2e/no-house.spec.ts (spec 001's AC-1.8 test now expects the create-or-join screen), tests/e2e/production/ (switch off: spec 001's screen, `/new-house` not found)
+  - **Files**: src/app/no-house/page.tsx, src/app/new-house/ (page, form, action), src/app/(app)/setup/you/ (page, form, action), src/app/(app)/setup/next-step.ts (+ test), src/app/(app)/page.tsx (the member's photo in the avatar), src/lib/auth.ts (`getSignInProfile`: the Google name, else the email's start), src/lib/form-errors.ts (+ test), src/lib/photos/form.ts (+ test; what a photo picker sent), src/lib/photos/storage.ts (`fetchOwnGooglePicture`), src/modules/identity/commands/setHouseCover.ts (moved here from T016: the house step stores the cover), messages/he.json, messages/en.json, tests/e2e/create-house.spec.ts, tests/e2e/fixtures.ts (throwaway `newcomer` and `outsider` logins, removed with any house they made), tests/e2e/no-house.spec.ts (spec 001's AC-1.8 test now expects the create-or-join screen), .github/workflows/ci.yml (the e2e job starts Storage). Not built: a production-mode test of the switch-off screens, because production builds have no test sign-in; T018's release check covers it on production itself.
   - **Acceptance criteria**:
     - Routes `/no-house`, `/new-house`, `/setup/you` as in [contracts/routes.md](contracts/routes.md). "Join a house" explains that joining needs a link; its button arrives in T013.
     - The palette preview changes as you pick (research R11).
@@ -162,10 +162,10 @@ description: "Tasks for spec 002 — Houses and members"
     4. Sign in as `notallowed@example.com`: only the join explanation.
     5. Undo: `npm run db:reset` locally; on the preview, the test database is reset by the next migrate-test run, or delete the house after T017.
 
-- [ ] T011 [US1] Build the members step and the setup checklist in src/app/(app)/setup/members/ and src/app/(app)/page.tsx
+- [x] T011 [US1] Build the members step and the setup checklist in src/app/(app)/setup/members/ and src/app/(app)/page.tsx
   - **Blocked by**: T010
   - **Covers**: AC-1.5, AC-1.7, AC-1.8, AC-3.1 (creating a link), AC-3.4 (adding a kid)
-  - **Files**: src/modules/identity/commands/{createInvite,addKid}.ts, src/modules/identity/invite-token.ts (+ tests), src/app/(app)/setup/members/ (page, forms, actions), src/app/(app)/members/_forms/ (invite and kid forms, reused in T015), src/app/(app)/page.tsx (checklist card, links), messages/*.json, tests/e2e/setup-members.spec.ts, tests/integration/invites.test.ts
+  - **Files**: src/modules/identity/commands/{createInvite,addKid}.ts, src/modules/identity/invite-token.ts (+ test), src/modules/identity/schemas.ts (`addKidSchema`, `birthDateSchema`), src/app/(app)/setup/members/ (page, actions, InviteLink.tsx, KidForm.tsx; T015 reuses the two forms from here), src/app/(app)/page.tsx (checklist card), src/ui/components/Input.tsx (`date` type and `max`), src/ui/icons.tsx (Link2, Share2), src/ui/components/ChecklistCard.tsx (a section named by its title), messages/*.json, tests/e2e/setup-members.spec.ts, tests/e2e/gallery.spec.ts (counts only the gallery's own section headings), tests/integration/invites.test.ts (also the cover photo). Links to Members and House settings on the home screen come with those screens (T015, T016).
   - **Acceptance criteria**:
     - The admin creates any number of links (share sheet or Copy link; the link is shown once) and kids. Done marks the step; Skip doesn't.
     - The checklist card shows the caller's unfinished steps and opens each; it is gone when none is left.

@@ -182,7 +182,10 @@ test.describe("gallery", () => {
       const startEdge = (rect: DOMRect) =>
         document.dir === "rtl" ? Math.round(rect.right) : Math.round(rect.left);
       // Each heading's text starts at its section's start edge.
-      const headings = [...document.querySelectorAll("main section > h2")].map((heading) => {
+      // The gallery's own sections (a ChecklistCard has a titled section of its own inside).
+      const headings = [
+        ...document.querySelectorAll('main section[aria-labelledby^="gallery-"] > h2'),
+      ].map((heading) => {
         const range = document.createRange();
         range.selectNodeContents(heading);
         return {

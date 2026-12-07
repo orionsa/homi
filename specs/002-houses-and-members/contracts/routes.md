@@ -24,3 +24,4 @@ Addresses added or changed by spec 002. Spec 001's [routes.md](../../001-foundat
 - Every form posts to a server action that validates input with the identity module's Zod schemas, checks the role, and runs in one user transaction. Errors come back as translation keys, never raw database text.
 - Photos are uploaded as part of their form's action: at most 300 KB, WebP or JPEG, checked by Zod and by the bucket.
 - Invite tokens appear only in `/join/[token]`, and in the share text when a link is created. The app never logs them.
+- "Page not found" on a members-only page (under `src/app/(app)`, which has a loading screen) shows the app's not-found page with status 200: the response has started by the time the page decides. The person sees the same page; addresses outside that group (`/new-house`, `/join/...`, `/photos/...`) answer 404. (Found in T011.)

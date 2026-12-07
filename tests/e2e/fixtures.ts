@@ -84,12 +84,101 @@ export async function removeMember(member: E2eMember): Promise<void> {
   });
 }
 
-/** `test` with a `member`: a throwaway member in the project's language, removed afterwards. */
-export const test = base.extend<{ member: E2eMember }>({
+/** A login without a house (spec 002): on the allowlist of house creators, or not. */
+export type E2eNewcomer = { email: string; password: string; userId: string };
+
+export async function createNewcomer(mayCreateHouse: boolean): Promise<E2eNewcomer> {
+  const email = `e2e-new-${randomUUID()}@example.com`;
+  const password = randomBytes(18).toString("base64url");
+  const response = await fetch(`${setting("NEXT_PUBLIC_SUPABASE_URL")}/auth/v1/admin/users`, {
+    method: "POST",
+    headers: adminHeaders(),
+    body: JSON.stringify({ email, password, email_confirm: true }),
+  });
+  if (!response.ok) throw new Error(`Couldn't create a test login (HTTP ${response.status}).`);
+  const userId = ((await response.json()) as { id: string }).id;
+  if (mayCreateHouse) {
+    const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+    try {
+      await sql`insert into platform.house_creators (email) values (${email})`;
+    } finally {
+      await sql.end();
+    }
+  }
+  return { email, password, userId };
+}
+
+/**
+ * Removes a newcomer, every house they created or joined with everything in
+ * it (rows and stored photos), and their allowlist entry. Household rows can't
+ * be deleted otherwise, so triggers are off for this one connection.
+ */
+export async function removeNewcomer(newcomer: E2eNewcomer): Promise<void> {
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  let houses: string[] = [];
+  try {
+    houses = (
+      await sql<{ house_id: string }[]>`
+        select distinct house_id from identity.members where user_id = ${newcomer.userId}`
+    ).map((row) => row.house_id);
+    const photos = (
+      await sql<{ name: string }[]>`
+        select name from storage.objects
+        where bucket_id = 'photos' and split_part(name, '/', 1) = any(${houses.map(String)})`
+    ).map((row) => row.name);
+    if (photos.length > 0) {
+      await fetch(`${setting("NEXT_PUBLIC_SUPABASE_URL")}/storage/v1/object/photos`, {
+        method: "DELETE",
+        headers: adminHeaders(),
+        body: JSON.stringify({ prefixes: photos }),
+      });
+    }
+    await sql.begin(async (tx) => {
+      await tx`set local session_replication_role = replica`;
+      if (houses.length > 0) {
+        await tx`delete from platform.audit_log where house_id = any(${houses})`;
+        await tx`delete from identity.setup_steps where house_id = any(${houses})`;
+        await tx`delete from identity.invites where house_id = any(${houses})`;
+        await tx`delete from identity.members where house_id = any(${houses})`;
+        await tx`delete from identity.houses where id = any(${houses})`;
+      }
+      await tx`delete from platform.house_creators where email = ${newcomer.email}`;
+    });
+  } finally {
+    await sql.end();
+  }
+  await fetch(`${setting("NEXT_PUBLIC_SUPABASE_URL")}/auth/v1/admin/users/${newcomer.userId}`, {
+    method: "DELETE",
+    headers: adminHeaders(),
+  });
+}
+
+/**
+ * `test` with:
+ * - `member`: a throwaway member in the project's language, removed afterwards;
+ * - `newcomer`: a login without a house that may create one (spec 002);
+ * - `outsider`: a login without a house that may not.
+ * Each is made only for the tests that use it.
+ */
+export const test = base.extend<{
+  member: E2eMember;
+  newcomer: E2eNewcomer;
+  outsider: E2eNewcomer;
+}>({
   member: async ({}, provide, testInfo) => {
     const member = await createMember(isHebrew(testInfo.project.use.locale) ? "he" : "en");
     await provide(member);
     await removeMember(member);
+  },
+  newcomer: async ({}, provide) => {
+    const newcomer = await createNewcomer(true);
+    await provide(newcomer);
+    await removeNewcomer(newcomer);
+  },
+  outsider: async ({}, provide) => {
+    const outsider = await createNewcomer(false);
+    await provide(outsider);
+    await removeNewcomer(outsider);
   },
 });
 

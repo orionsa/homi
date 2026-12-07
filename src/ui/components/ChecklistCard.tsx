@@ -25,8 +25,8 @@ export function ChecklistCard({ title, steps }: ChecklistCardProps) {
   if (steps.length === 0) return null;
   const headingId = "setup-checklist-title";
   return (
-    <Card as="section" padding="md">
-      <div className="flex flex-col gap-2">
+    <Card padding="md">
+      <section aria-labelledby={headingId} className="flex flex-col gap-2">
         <h2
           id={headingId}
           className="flex items-center gap-2 text-start text-subtitle font-medium text-foreground"
@@ -51,7 +51,7 @@ export function ChecklistCard({ title, steps }: ChecklistCardProps) {
             </li>
           ))}
         </ul>
-      </div>
+      </section>
     </Card>
   );
 }

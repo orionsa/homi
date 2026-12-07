@@ -62,10 +62,12 @@ export {
   ArrowRight,
   ChevronLeft,
   ChevronRight,
+  Link2,
   ListChecks,
   LogIn,
   LogOut,
   Plus,
+  Share2,
   Trash2,
   type Icon,
 } from "./icons";

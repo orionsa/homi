@@ -3,11 +3,13 @@ import {
   ArrowRight,
   ChevronLeft,
   ChevronRight,
+  Link2,
   ListChecks,
   Loader2,
   LogIn,
   LogOut,
   Plus,
+  Share2,
   Trash2,
   type LucideIcon,
 } from "lucide-react";
@@ -24,10 +26,12 @@ export {
   ArrowRight,
   ChevronLeft,
   ChevronRight,
+  Link2,
   ListChecks,
   LogIn,
   LogOut,
   Plus,
+  Share2,
   Trash2,
 };
 

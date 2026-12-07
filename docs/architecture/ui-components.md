@@ -5,6 +5,7 @@ Every screen is built from one shared library in `src/ui/`. Screens never restyl
 ## Change log
 
 - 2026-11-30: First version.
+- 2026-12-07: Input gains the `date` type and `max`; Link2 and Share2 icons; ChecklistCard's list is a section named by its title (spec 002, T010, T011).
 - 2026-12-07: ColorPicker, PalettePicker, EmojiPicker, Steps, PhotoPicker and ChecklistCard (spec 002, T007, T008). The pickers are native radio buttons hidden inside a 44 × 44 label, so arrow keys move inside a group and forms send the choice; the gallery tests measure the label and count each group as one Tab stop. PhotoPicker shrinks the picture on the phone (`src/lib/photos/resize.ts`) and hands it to its form as a file.
 - 2026-12-05: The full component gallery (T034): every component in every variant, size and state, with language, theme and palette switches in the address (decision #47); its end-to-end tests check direction, dark mode, the accent palettes, axe accessibility and tap sizes.
 - 2026-12-05: BottomSheet, Dialog and Toast built (T033), on Radix's Dialog, AlertDialog and Toast in shadcn's style; their own enter and leave animations (no animation library); the `overlay` colour for the dimmed layer; focus goes back to what opened a sheet or dialog; `Toaster` in the root layout; Radix's scroll-lock style gets the page's nonce (decision #45).

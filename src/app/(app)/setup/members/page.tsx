@@ -1,0 +1,65 @@
+import { getTranslations } from "next-intl/server";
+import { notFound } from "next/navigation";
+
+import { requireMember } from "@/lib/auth";
+import { withUserTransaction } from "@/lib/db/transaction";
+import { requireReleased } from "@/lib/release";
+import { suggestColor } from "@/modules/identity";
+import { Button, Card, isMemberColor, Steps, Text } from "@/ui";
+
+import { finishMembersStepAction } from "./actions";
+import { InviteLink } from "./InviteLink";
+import { KidForm } from "./KidForm";
+
+/**
+ * The members step (spec 002, AC-1.5; contracts/routes.md `/setup/members`):
+ * invite adults with a link and add kids, any number of times. "Done"
+ * finishes the step; "Skip for now" leaves it on the checklist. Admins only.
+ */
+export default async function MembersStepPage() {
+  await requireReleased("houses");
+  const { user, member } = await requireMember();
+  if (member.role !== "admin") notFound();
+  const t = await getTranslations("setup");
+  const color = await withUserTransaction(user, suggestColor);
+  const today = new Date().toISOString().slice(0, 10);
+  return (
+    <main className="mx-auto flex w-full max-w-md flex-col gap-6 p-4">
+      <Steps current={3} total={3} label={t("steps", { current: 3, total: 3 })} />
+      <Text variant="title" as="h1">
+        {t("members.title")}
+      </Text>
+
+      <Card as="section">
+        <div className="flex flex-col gap-3">
+          <Text variant="subtitle" as="h2">
+            {t("members.inviteTitle")}
+          </Text>
+          <Text tone="muted">{t("members.inviteText")}</Text>
+          <InviteLink />
+        </div>
+      </Card>
+
+      <Card as="section">
+        <div className="flex flex-col gap-3">
+          <Text variant="subtitle" as="h2">
+            {t("members.kidsTitle")}
+          </Text>
+          <Text tone="muted">{t("members.kidsText")}</Text>
+          <KidForm suggestedColor={isMemberColor(color) ? color : 1} today={today} />
+        </div>
+      </Card>
+
+      <div className="flex flex-col gap-2">
+        <form action={finishMembersStepAction}>
+          <Button type="submit" fullWidth>
+            {t("members.done")}
+          </Button>
+        </form>
+        <Button href="/" variant="ghost" fullWidth>
+          {t("skip")}
+        </Button>
+      </div>
+    </main>
+  );
+}

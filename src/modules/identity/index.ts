@@ -1,7 +1,10 @@
 // The identity module: houses and the people in them (spec 001, spec 002).
 // Other code imports only from here ("@/modules/identity").
+export { addKid } from "./commands/addKid";
 export { createHouse } from "./commands/createHouse";
+export { createInvite } from "./commands/createInvite";
 export { finishSetupStep } from "./commands/finishSetupStep";
+export { setHouseCover } from "./commands/setHouseCover";
 export { setMemberPhoto } from "./commands/setMemberPhoto";
 export { updateMyPreferences } from "./commands/updateMyPreferences";
 export { updateMyProfile, type MyProfile } from "./commands/updateMyProfile";
@@ -17,6 +20,8 @@ export { mayCreateHouse } from "./queries/mayCreateHouse";
 export { suggestColor } from "./queries/suggestColor";
 export {
   accentPaletteSchema,
+  addKidSchema,
+  birthDateSchema,
   createHouseSchema,
   displayNameSchema,
   houseEmojiSchema,
@@ -29,6 +34,7 @@ export {
   updateMyPreferencesSchema,
   updateMyProfileSchema,
   type AccentPalette,
+  type AddKidInput,
   type CreateHouseInput,
   type Language,
   type Role,
