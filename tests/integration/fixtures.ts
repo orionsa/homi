@@ -69,6 +69,7 @@ export class Fixtures {
   private readonly houses: string[] = [];
   private readonly members: string[] = [];
   private readonly logins: string[] = [];
+  private readonly houseCreators: string[] = [];
 
   /** A new house with one adult member who can sign in. */
   async houseWithMember(name: string): Promise<TestMember> {
@@ -103,6 +104,19 @@ export class Fixtures {
       values (${memberId}, ${houseId}, ${userId}, ${name}, 2, ${role})`.execute(this.db);
     this.members.push(memberId);
     return { user: { id: userId, email }, memberId, houseId, email, password };
+  }
+
+  /** Puts an email on the allowlist of people who may create a house (spec 002). */
+  async allowHouseCreation(email: string): Promise<void> {
+    await sql`insert into platform.house_creators (email) values (${email.toLowerCase()})`.execute(
+      this.db,
+    );
+    this.houseCreators.push(email.toLowerCase());
+  }
+
+  /** A house the test made through the app (createHouse), to remove at clean-up. */
+  trackHouse(houseId: string): void {
+    this.houses.push(houseId);
   }
 
   /** A login that isn't in any house (AC-1.8). */
@@ -174,6 +188,11 @@ export class Fixtures {
         await sql`set session_replication_role = origin`.execute(connection);
       }
     });
+    if (this.houseCreators.length > 0) {
+      await sql`delete from platform.house_creators where email = any(${this.houseCreators})`.execute(
+        this.db,
+      );
+    }
     for (const id of this.logins) await deleteLogin(id);
     await this.db.destroy();
   }

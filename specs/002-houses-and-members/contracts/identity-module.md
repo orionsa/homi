@@ -19,7 +19,7 @@ Errors: functions throw `IdentityError` with a `code`, which pages and actions t
 
 | Function | Returns | Notes |
 | --- | --- | --- |
-| `getCurrentMember(tx)` | (existing) member and house, now with `emoji`, `coverPhotoPath`, `birthDate` | |
+| `getCurrentMember(tx)` | (existing) member and house, now with the house's `emoji` and `coverPhotoPath` | A signed-in member is never a kid, so no birth date |
 | `mayCreateHouse(tx)` | boolean | allowlist |
 | `listMembers(tx)` | active members of the caller's house: id, name, photo, colour, role, birth date (kids) | |
 | `getMemberLabels(tx, memberIds)` | map of id → `{ name, photoPath, color, former }` | for other modules showing history; includes removed members, flagged `former` |

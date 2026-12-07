@@ -1,0 +1,28 @@
+import { notDeleted } from "@/lib/db/soft-delete";
+import type { Transaction } from "@/lib/db/transaction";
+
+import type { SetupStep } from "../schemas";
+import { getCurrentMember } from "./getCurrentMember";
+
+/**
+ * The onboarding steps the signed-in member still has to finish (spec 002,
+ * FR-005, AC-1.7; research R10): their own "you" step, and the house's
+ * "members" step for admins. Empty for someone without a house.
+ */
+export async function getSetupChecklist(tx: Transaction): Promise<SetupStep[]> {
+  const current = await getCurrentMember(tx);
+  if (!current) return [];
+  const finished = await tx
+    .selectFrom("identity.setup_steps")
+    .select(["step", "member_id"])
+    .where("house_id", "=", current.house.id)
+    .where(notDeleted())
+    .execute();
+  const done = (step: SetupStep, memberId: string | null) =>
+    finished.some((row) => row.step === step && row.member_id === memberId);
+
+  const steps: SetupStep[] = [];
+  if (!done("you", current.member.id)) steps.push("you");
+  if (current.member.role === "admin" && !done("members", null)) steps.push("members");
+  return steps;
+}
