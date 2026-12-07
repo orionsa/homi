@@ -6,6 +6,8 @@
 
 **Status**: Draft, waiting for the product owner's approval
 
+**Amended**: 2026-12-07 (plan): the house step is finished by creating the house, so it never appears in the setup checklist (FR-005, AC-1.7; research R10).
+
 **Clarified**: 2026-12-07: who may create a house (an allowlist) and how a deleted house is restored (admins for 30 days, then the product owner) (product owner).
 
 **Input**: User description: "Houses and members (phase 1, milestone 1, first item), as described in docs/product/houses-and-members.md and related shared rules in docs/product/00-overview.md, privacy.md and ui-ux.md: after Google sign-in, the first screen offers "Create a house" or "Join a house"; guided house creation (house, you, members — invite adults by link and add kid profiles; money basics, shopping and install/notifications steps belong to later specs); joining by invite link (7-day expiry, admin can cancel, someone already in a house can't join another); roles admin/adult/kid with the permission table; managing members (invite, add kids, change role, remove member keeping history as "former member", always at least one admin, hand over admin before leaving); house settings (name, emoji, cover photo, accent colour) and personal settings (name, photo, colour, language, dark mode); deleting a house (admins only, strong confirmation, soft delete, restorable). Settings for categories, stores, lists, budgets, tags, notifications and quiet hours belong to the specs of those features."
@@ -50,7 +52,7 @@ A newcomer signs in and sees two choices: "Create a house" or "Join a house". Th
 4. **AC-1.4** — **Given** the "you" step, **When** it is shown, **Then** display name and photo are prefilled from their Google account, a member colour is preselected, and they can change or remove each (display name required, 1–40 characters).
 5. **AC-1.5** — **Given** the "members" step, **When** the admin creates an invite link or adds a kid, **Then** the link and the kid behave exactly as in User Story 3 (AC-3.1, AC-3.4).
 6. **AC-1.6** — **Given** a step other than the house name, **When** the person chooses Skip, **Then** they move to the next step with nothing saved for that step, and the step appears in the setup checklist.
-7. **AC-1.7** — **Given** a house with unfinished setup steps, **When** an admin opens the home screen, **Then** a setup checklist card lists those steps; choosing one opens it; finishing it removes it from the list; when no step is left the card disappears for good. The "you" step appears only for the member it belongs to.
+7. **AC-1.7** — **Given** a house with unfinished setup steps, **When** an admin opens the home screen, **Then** a setup checklist card lists those steps; choosing one opens it; finishing it removes it from the list; when no step is left the card disappears (a step added by a later spec brings it back, research R10). The "you" step appears only for the member it belongs to.
 8. **AC-1.8** — **Given** someone who quits in the middle of creating a house (closes the app after the house step), **When** they come back, **Then** the house exists and they are its admin, and the steps they didn't finish are in the setup checklist.
 9. **AC-1.9** — **Given** an active member of a house, **When** they try to open the create-a-house screen, **Then** they are sent to their house's home screen; a person can't create a second house while they belong to one.
 10. **AC-1.10** — **Given** a newcomer whose email is not on the allowlist, **When** they land in the app, **Then** they see only "Join a house" (with the same explanation) and sign out, and a direct attempt to create a house is refused. Adding their email to the allowlist lets them create one on their next visit, without a new release.
@@ -182,7 +184,7 @@ Whatever path someone uses (the app's screens or a direct request), the app and 
 - **FR-002**: Only people whose sign-in email is on the allowlist MAY create a house. The allowlist MUST live in each environment's private settings (never in the repository) and MUST be changeable without a code change. Joining by invite MUST stay open to anyone with a valid link.
 - **FR-003**: Creating a house MUST ask for a house name (required) and offer an emoji, cover photo and accent palette (optional, default teal), then a "you" step and a "members" step, each skippable.
 - **FR-004**: The house MUST exist from the moment the house step is finished, with its creator as its only member and admin, so leaving midway loses nothing.
-- **FR-005**: Skipped or unfinished steps MUST appear in a setup checklist card on the home screen until finished: house and members steps for admins, the "you" step for the member it belongs to. Later specs add their own steps (money basics, shopping, install and notifications).
+- **FR-005**: Skipped or unfinished steps MUST appear in a setup checklist card on the home screen until finished: the members step for admins, the "you" step for the member it belongs to. The house step is finished by creating the house, so it is never on the checklist. Later specs add their own steps (money basics, shopping, install and notifications).
 
 **Joining a house**
 

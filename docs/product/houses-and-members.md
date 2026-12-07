@@ -8,6 +8,7 @@ The house is the container for everything: members, tasks, events, money, shoppi
 - 2026-12-03: Homepage before signing in; "Delete my account" in personal settings; an only member's house is erased with their account (product owner).
 - 2026-12-04: Tags are part of house settings (product owner).
 - 2026-12-07: Only people on an allowlist can create a house; restoring a deleted house; single-use invite links; leaving a house (spec 002, product owner).
+- 2026-12-07: The allowlist is kept in the database settings, so a change takes effect at once and the database can check it (spec 002 plan, research R1).
 
 ## Roles
 
@@ -34,7 +35,7 @@ A new house is usable within about two minutes. Every setup step can be skipped 
 
 **First screen after signing in:** "Create a house" or "Join a house" (with an invite link).
 
-**Who can create a house:** only people whose email is on an allowlist the product owner keeps in the hosting settings (never in the repository). Anyone else sees only "Join a house". Anyone can join with a valid invite link.
+**Who can create a house:** only people whose email is on an allowlist the product owner keeps in the database settings, edited in the Supabase dashboard like release switches (never in the repository). Anyone else sees only "Join a house". Anyone can join with a valid invite link.
 
 **Creating a house: guided steps**
 
