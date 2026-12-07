@@ -43,7 +43,8 @@
       "dangerMessage": "השמירה נכשלה. אפשר לנסות שוב."
     },
     "profile": "פרופיל",
-    "members": "בני הבית"
+    "members": "בני הבית",
+    "houseSettings": "הגדרות הבית"
   },
   "errors": {
     "title": "משהו השתבש",
@@ -129,7 +130,9 @@
     "leaveDialogTitle": "לעזוב את {house}?",
     "leaveDialogText": "הגישה לבית תיפסק מיד. כדי לחזור תצטרכו קישור הזמנה חדש.",
     "leaveConfirm": "עזיבה",
-    "cancel": "ביטול"
+    "cancel": "ביטול",
+    "save": "שמירה",
+    "saved": "נשמר"
   },
   "gallery": {
     "title": "גלריית רכיבים",
@@ -167,7 +170,8 @@
       "steps": "שלבים",
       "photoPicker": "בחירת תמונה",
       "checklistCard": "כרטיס משימות הגדרה",
-      "memberRow": "שורת חבר/ה"
+      "memberRow": "שורת חבר/ה",
+      "coverPhoto": "תמונת שער"
     },
     "rows": {
       "weights": "עובי",
@@ -368,5 +372,11 @@
     "removeConfirm": "הסרה",
     "cancel": "ביטול",
     "save": "שמירה"
+  },
+  "houseSettings": {
+    "title": "הגדרות הבית",
+    "back": "חזרה",
+    "save": "שמירה",
+    "saved": "נשמר"
   }
 }

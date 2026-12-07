@@ -1,11 +1,13 @@
 import { getTranslations } from "next-intl/server";
 
 import { requireMember } from "@/lib/auth";
+import { photoUrl } from "@/lib/photos/paths";
 import { isReleased } from "@/lib/release";
-import { ArrowLeft, Button, Card, Chip, Text } from "@/ui";
+import { ArrowLeft, Button, Card, Chip, isMemberColor, Text } from "@/ui";
 
 import { savePreference } from "./actions";
 import { LeaveHouse } from "./LeaveHouse";
+import { ProfileForm } from "./ProfileForm";
 
 const LANGUAGES = ["he", "en"] as const;
 const THEMES = ["system", "light", "dark"] as const;
@@ -15,12 +17,14 @@ const THEMES = ["system", "light", "dark"] as const;
  * language and theme, each a row of chips. Pressing one saves it and the whole
  * app changes at once; the choice follows the member to every device.
  *
- * Spec 002 (AC-3.9), with the `houses` switch on: "Leave house", after a
- * confirmation. (T016 adds the name, photo and colour.)
+ * Spec 002, with the `houses` switch on: the member's name, photo and colour
+ * (AC-4.2), and "Leave house" after a confirmation (AC-3.9). With it off,
+ * spec 001's two settings only.
  */
 export default async function ProfilePage() {
   const { member, house } = await requireMember();
   const t = await getTranslations("profile");
+  const housesOn = await isReleased("houses");
   return (
     <main className="mx-auto flex w-full max-w-md flex-col gap-6 p-4">
       <div>
@@ -31,6 +35,16 @@ export default async function ProfilePage() {
       <Text variant="title" as="h1">
         {t("title")}
       </Text>
+
+      {housesOn ? (
+        <Card as="section">
+          <ProfileForm
+            displayName={member.displayName}
+            color={isMemberColor(member.color) ? member.color : 1}
+            photoUrl={photoUrl(member.photoPath)}
+          />
+        </Card>
+      ) : null}
 
       <ChoiceRow
         legend={t("language")}
@@ -45,7 +59,7 @@ export default async function ProfilePage() {
         selected={member.theme}
       />
 
-      {(await isReleased("houses")) ? (
+      {housesOn ? (
         <Card as="section">
           <div className="flex flex-col gap-3">
             <Text variant="subtitle" as="h2">

@@ -236,10 +236,10 @@ description: "Tasks for spec 002 — Houses and members"
 
 **Independent test**: quickstart Scenario 4.
 
-- [ ] T016 [US4] Build house settings and the full profile in src/app/(app)/settings/house/ and src/app/(app)/profile/
+- [x] T016 [US4] Build house settings and the full profile in src/app/(app)/settings/house/ and src/app/(app)/profile/
   - **Blocked by**: T015
   - **Covers**: AC-4.1, AC-4.2, AC-4.3, AC-4.4, AC-4.5
-  - **Files**: src/modules/identity/commands/{updateHouse,setHouseCover}.ts (+ tests), src/app/(app)/settings/house/, src/app/(app)/profile/, src/app/(app)/page.tsx (cover photo and emoji), messages/*.json, tests/e2e/house-settings.spec.ts, tests/e2e/profile.spec.ts (extended), tests/integration/houses.test.ts
+  - **Files**: src/modules/identity/commands/updateHouse.ts and schemas.ts (`updateHouseSchema`; `setHouseCover` already existed from T009), src/app/(app)/settings/house/, src/app/(app)/profile/ (ProfileForm), src/app/(app)/page.tsx (cover photo, emoji, a "House settings" link), src/ui/components/CoverPhoto.tsx (+ test, gallery entry), messages/*.json, tests/e2e/house-settings.spec.ts, tests/e2e/profile.spec.ts (extended), tests/e2e/fixtures.ts (`addKidTo`, `storedPhotoBytes`), tests/e2e/helpers.ts (`bigPicture`, moved from pickers.spec.ts), tests/integration/houses.test.ts
   - **Acceptance criteria**:
     - Routes `/settings/house` (without "Delete house"; that's T017) and `/profile` as in [contracts/routes.md](contracts/routes.md).
     - The home screen shows the cover photo and emoji.

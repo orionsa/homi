@@ -11,6 +11,7 @@ export { leaveHouse } from "./commands/leaveHouse";
 export { removeMember } from "./commands/removeMember";
 export { setHouseCover } from "./commands/setHouseCover";
 export { setMemberPhoto } from "./commands/setMemberPhoto";
+export { updateHouse } from "./commands/updateHouse";
 export { updateKid } from "./commands/updateKid";
 export { updateMyPreferences } from "./commands/updateMyPreferences";
 export { updateMyProfile, type MyProfile } from "./commands/updateMyProfile";
@@ -45,6 +46,7 @@ export {
   roleSchema,
   setupStepSchema,
   themeSchema,
+  updateHouseSchema,
   updateKidSchema,
   updateMyPreferencesSchema,
   updateMyProfileSchema,
@@ -57,6 +59,7 @@ export {
   type Role,
   type SetupStep,
   type ThemePreference,
+  type UpdateHouseInput,
   type UpdateKidInput,
   type UpdateMyPreferencesInput,
   type UpdateMyProfileInput,

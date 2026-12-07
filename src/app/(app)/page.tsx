@@ -5,7 +5,7 @@ import { photoUrl } from "@/lib/photos/paths";
 import { withUserTransaction } from "@/lib/db/transaction";
 import { isReleased } from "@/lib/release";
 import { getSetupChecklist, type SetupStep } from "@/modules/identity";
-import { Avatar, Button, Card, ChecklistCard, isMemberColor, Text } from "@/ui";
+import { Avatar, Button, Card, ChecklistCard, CoverPhoto, isMemberColor, Text } from "@/ui";
 
 import { SignOutButton } from "../SignOutButton";
 
@@ -13,6 +13,10 @@ import { SignOutButton } from "../SignOutButton";
  * The placeholder home screen (contracts/routes.md "/"; AC-1.2): the app
  * name, the member's house, their name and avatar, and the way to their
  * profile and out. Real home content (Today) comes with later specs.
+ *
+ * Spec 002, with the `houses` switch on: the house's cover photo and emoji
+ * (AC-4.1), the setup checklist (AC-1.7), and links to Members and House
+ * settings.
  */
 export default async function HomePage() {
   const { user, member, house } = await requireMember();
@@ -21,12 +25,18 @@ export default async function HomePage() {
   // Spec 002 (AC-1.7): the onboarding steps still to do, until none is left.
   const housesOn = await isReleased("houses");
   const steps: SetupStep[] = housesOn ? await withUserTransaction(user, getSetupChecklist) : [];
+  const cover = housesOn ? photoUrl(house.coverPhotoPath) : undefined;
   return (
     <main className="mx-auto flex w-full max-w-md flex-col gap-6 p-4">
       <Text variant="display" tone="accent">
         Homi
       </Text>
       <Card>
+        {cover ? (
+          <div className="mb-3">
+            <CoverPhoto src={cover} />
+          </div>
+        ) : null}
         <div className="flex min-w-0 items-center gap-3">
           {isMemberColor(member.color) ? (
             <Avatar
@@ -40,9 +50,14 @@ export default async function HomePage() {
             <Text variant="subtitle" as="p" truncate>
               {member.displayName}
             </Text>
-            <Text tone="muted" truncate>
-              {house.name}
-            </Text>
+            <div className="flex min-w-0 items-center gap-1">
+              {housesOn && house.emoji ? (
+                <span data-testid="house-emoji">{house.emoji}</span>
+              ) : null}
+              <Text tone="muted" truncate>
+                {house.name}
+              </Text>
+            </div>
           </div>
         </div>
       </Card>
@@ -52,9 +67,14 @@ export default async function HomePage() {
       />
       <div className="flex flex-wrap gap-2">
         {housesOn ? (
-          <Button href="/members" variant="secondary">
-            {t("members")}
-          </Button>
+          <>
+            <Button href="/members" variant="secondary">
+              {t("members")}
+            </Button>
+            <Button href="/settings/house" variant="secondary">
+              {t("houseSettings")}
+            </Button>
+          </>
         ) : null}
         <Button href="/profile" variant="secondary">
           {t("profile")}

@@ -21,6 +21,7 @@ import { InputSection } from "./sections/InputSection";
 import { LoaderSection } from "./sections/LoaderSection";
 import {
   ChecklistCardSection,
+  CoverPhotoSection,
   MemberRowSection,
   PhotoPickerSection,
 } from "./sections/PhotoPickerSection";
@@ -92,6 +93,7 @@ export default async function ComponentGalleryPage() {
       <StepsSection />
       <ChecklistCardSection />
       <MemberRowSection />
+      <CoverPhotoSection />
     </main>
   );
 }

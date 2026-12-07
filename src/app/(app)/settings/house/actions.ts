@@ -1,0 +1,71 @@
+"use server";
+
+import { randomUUID } from "node:crypto";
+
+import { revalidatePath } from "next/cache";
+import { notFound, redirect } from "next/navigation";
+
+import { getSession } from "@/lib/auth";
+import { withUserTransaction } from "@/lib/db/transaction";
+import { formErrorOf, type FormError } from "@/lib/form-errors";
+import { log } from "@/lib/log";
+import { photoChoice, type PhotoChoice } from "@/lib/photos/form";
+import { houseCoverPath, isPhotoType } from "@/lib/photos/paths";
+import { uploadPhoto } from "@/lib/photos/storage";
+import { isReleased } from "@/lib/release";
+import { signInUrl } from "@/lib/safe-next";
+import { getCurrentMember, setHouseCover, updateHouse } from "@/modules/identity";
+
+export type HouseSettingsState =
+  { saved: true; palette: string } | { error: FormError | "nameRequired" } | null;
+
+/**
+ * Saves the house's name, emoji, accent palette and cover photo (spec 002,
+ * AC-4.1; contracts/routes.md `/settings/house`). Admins and adults. Every
+ * member sees the change on their next screen; the whole app redraws for the
+ * person who saved it.
+ */
+export async function saveHouseAction(
+  _previous: HouseSettingsState,
+  formData: FormData,
+): Promise<HouseSettingsState> {
+  if (!(await isReleased("houses"))) notFound();
+  const user = await getSession();
+  if (!user) redirect(signInUrl("/settings/house"));
+
+  const name = String(formData.get("name") ?? "");
+  if (name.trim() === "") return { error: "nameRequired" };
+  const emoji = String(formData.get("emoji") ?? "");
+  const palette = String(formData.get("accentPalette") ?? "");
+  let cover: PhotoChoice;
+  try {
+    cover = photoChoice(formData, "cover");
+  } catch {
+    return { error: "invalid" };
+  }
+
+  let houseId: string;
+  try {
+    houseId = await withUserTransaction(user, async (tx) => {
+      await updateHouse(tx, { name, emoji: emoji === "" ? null : emoji, accentPalette: palette });
+      if (cover.kind === "remove") await setHouseCover(tx, null);
+      return (await getCurrentMember(tx))!.house.id;
+    });
+  } catch (error) {
+    return { error: formErrorOf(error) };
+  }
+
+  if (cover.kind === "new" && isPhotoType(cover.file.type)) {
+    try {
+      const path = houseCoverPath(houseId, cover.file.type, randomUUID());
+      await uploadPhoto(path, cover.file);
+      await withUserTransaction(user, (tx) => setHouseCover(tx, path));
+    } catch (error) {
+      log.error("A house's cover photo couldn't be stored.", { houseId, error });
+      revalidatePath("/", "layout");
+      return { error: "photo" };
+    }
+  }
+  revalidatePath("/", "layout");
+  return { saved: true, palette };
+}

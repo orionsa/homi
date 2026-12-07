@@ -7,6 +7,7 @@ import type { SignedInUser } from "@/lib/db/transaction";
 import { withUserTransaction } from "@/lib/db/transaction";
 import { memberPhotoPath } from "@/lib/photos/paths";
 import {
+  addKid,
   createHouse,
   finishSetupStep,
   getCurrentMember,
@@ -15,13 +16,16 @@ import {
   mayCreateHouse,
   setMemberPhoto,
   suggestColor,
+  updateHouse,
+  updateKid,
   updateMyProfile,
 } from "@/modules/identity";
 
 import { Fixtures, requireSupabaseApi, type TestMember } from "./fixtures";
 
 // Spec 002, T009: creating a house and the setup steps, through the identity
-// module as the app calls it (inside a user transaction).
+// module as the app calls it (inside a user transaction). T016: house
+// settings and the profile.
 
 const fixtures = new Fixtures();
 let creator: SignedInUser;
@@ -168,5 +172,66 @@ describe("my profile and photo", () => {
     await expect(
       as(adult.user, (tx) => setMemberPhoto(tx, adult.memberId, admins)),
     ).rejects.toEqual(refusal("invalid"));
+  });
+});
+
+describe("house settings (spec 002, T016)", () => {
+  it("002 AC-4.1 an adult or admin changes the house, and every member sees it", async () => {
+    await as(adult.user, (tx) =>
+      updateHouse(tx, { name: " Beach house ", emoji: "🌊", accentPalette: "rose" }),
+    );
+    const seen = (await as(creator, getCurrentMember))?.house;
+    expect(seen).toMatchObject({ name: "Beach house", emoji: "🌊", accentPalette: "rose" });
+
+    await as(creator, (tx) => updateHouse(tx, { emoji: null, accentPalette: "teal" }));
+    expect((await as(adult.user, getCurrentMember))?.house).toMatchObject({
+      name: "Beach house",
+      emoji: null,
+      accentPalette: "teal",
+    });
+  });
+
+  it("refuses an empty name, a made-up palette, two emoji or nothing at all", async () => {
+    for (const input of [
+      { name: "  " },
+      { accentPalette: "purple" },
+      { emoji: "🌊🌊" },
+      {},
+      { name: "x".repeat(61) },
+    ]) {
+      await expect(as(adult.user, (tx) => updateHouse(tx, input))).rejects.toThrow();
+    }
+    expect((await as(creator, getCurrentMember))?.house.name).toBe("Beach house");
+  });
+
+  it("a member of another house changes only their own house", async () => {
+    const other = await fixtures.houseWithMember("Someone else's house");
+    await as(other.user, (tx) => updateHouse(tx, { name: "Renamed" }));
+    expect((await as(creator, getCurrentMember))?.house.name).toBe("Beach house");
+    expect((await as(other.user, getCurrentMember))?.house.name).toBe("Renamed");
+  });
+
+  it("a newcomer without a house is refused", async () => {
+    const newcomer = await fixtures.loginWithoutHouse();
+    await expect(as(newcomer, (tx) => updateHouse(tx, { name: "Mine" }))).rejects.toEqual(
+      refusal("not-allowed"),
+    );
+  });
+
+  it("002 AC-4.5 an adult can't change a kid's or another adult's profile", async () => {
+    const { memberId: kidId } = await as(creator, (tx) =>
+      addKid(tx, { displayName: "Kid", color: 4, birthDate: null }),
+    );
+    await expect(
+      as(adult.user, (tx) => updateKid(tx, kidId, { displayName: "Renamed" })),
+    ).rejects.toEqual(refusal("not-allowed"));
+    // Changing "my profile" only ever changes the caller's own row.
+    await as(adult.user, (tx) => updateMyProfile(tx, { displayName: "Only me" }));
+    expect((await as(creator, getCurrentMember))?.member.displayName).not.toBe("Only me");
+    // Or another member's photo.
+    const path = memberPhotoPath(created.houseId, kidId, "image/webp", randomUUID());
+    await expect(as(adult.user, (tx) => setMemberPhoto(tx, kidId, path))).rejects.toEqual(
+      refusal("not-allowed"),
+    );
   });
 });

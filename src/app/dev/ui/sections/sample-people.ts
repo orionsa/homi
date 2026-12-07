@@ -41,5 +41,15 @@ export const samplePhoto = `data:image/svg+xml,${encodeURIComponent(
     `</svg>`,
 )}`;
 
+/** A drawn stand-in for a house's cover photo: hills under a sky. */
+export const sampleCover = `data:image/svg+xml,${encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 100">` +
+    `<rect width="300" height="100" fill="#bfe3f5"/>` +
+    `<circle cx="250" cy="25" r="12" fill="#ffd66b"/>` +
+    `<ellipse cx="80" cy="110" rx="140" ry="50" fill="#7cbf7a"/>` +
+    `<ellipse cx="230" cy="115" rx="120" ry="45" fill="#5aa35c"/>` +
+    `</svg>`,
+)}`;
+
 /** The person with the photo. */
 export const photoPerson: { name: string; color: MemberColor } = { name: "מאיה לוי", color: 10 };

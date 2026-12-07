@@ -124,3 +124,53 @@ test("AC-1.9 theme persists and follows device", async ({ page, member, browser 
   await page.emulateMedia({ colorScheme: "light" });
   await expect.poll(() => background(page)).toBe(LIGHT);
 });
+
+// Spec 002, T016: the full profile (name, photo, colour) next to language and look.
+
+test("002 AC-4.2 my name, photo and colour show in members", async ({ page, member }, testInfo) => {
+  const hebrew = isHebrew(testInfo.project.use.locale);
+  const text = hebrew
+    ? { name: "השם שלך", colour: "צבע 11", save: "שמירה", saved: "נשמר", members: "בני הבית" }
+    : { name: "Your name", colour: "Colour 11", save: "Save", saved: "Saved", members: "Members" };
+  const newName = `${member.displayName} ${member.memberId.slice(0, 6)}`;
+  await page.goto("/");
+  await signInWithForm(page, member.email, member.password);
+  await page.goto("/profile");
+  await page.waitForLoadState("networkidle");
+
+  await page.getByLabel(text.name).fill(newName);
+  await page
+    .locator("label", { has: page.getByRole("radio", { name: text.colour, exact: true }) })
+    .click();
+  await page.getByRole("button", { name: text.save, exact: true }).click();
+  await expect(page.getByText(text.saved, { exact: true })).toBeVisible();
+
+  // Kept after a reload, and shown on home and in Members.
+  await page.reload();
+  await expect(page.getByLabel(text.name)).toHaveValue(newName);
+  await expect(page.getByRole("radio", { name: text.colour, exact: true })).toBeChecked();
+  await page.goto("/");
+  await expect(page.getByText(newName, { exact: true })).toBeVisible();
+  await page.goto("/members");
+  const row = page
+    .getByRole("list", { name: text.members })
+    .getByTestId("member-row")
+    .filter({ hasText: newName });
+  await expect(row).toHaveCount(1);
+  await expect(row.locator('[class*="bg-member-11"]')).toHaveCount(1);
+});
+
+test("002 AC-4.3 language and look still work", async ({ page, member }, testInfo) => {
+  const hebrew = isHebrew(testInfo.project.use.locale);
+  await page.goto("/");
+  await signInWithForm(page, member.email, member.password);
+  await page.goto("/profile");
+  // The new profile fields are there, in the member's language…
+  await expect(page.getByLabel(hebrew ? "השם שלך" : "Your name")).toHaveValue(member.displayName);
+  // …and the language and look choices still save at once (spec 001, AC-1.4, AC-1.9).
+  await page.getByRole("button", { name: hebrew ? "English" : "עברית" }).click();
+  await expect(page.locator("html")).toHaveAttribute("lang", hebrew ? "en" : "he");
+  await expect(page.getByLabel(hebrew ? "Your name" : "השם שלך")).toHaveValue(member.displayName);
+  await page.getByRole("button", { name: hebrew ? "Dark" : "כהה" }).click();
+  await expect.poll(() => background(page)).toBe(DARK);
+});
