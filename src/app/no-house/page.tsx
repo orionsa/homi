@@ -5,7 +5,7 @@ import { getMembership, requireUser } from "@/lib/auth";
 import { withUserTransaction } from "@/lib/db/transaction";
 import { isReleased } from "@/lib/release";
 import { mayCreateHouse } from "@/modules/identity";
-import { Button, Card, Plus, Text } from "@/ui";
+import { Button, Card, Link2, Plus, Text } from "@/ui";
 
 import { SignOutButton } from "../SignOutButton";
 
@@ -16,8 +16,9 @@ import { SignOutButton } from "../SignOutButton";
  *
  * - Spec 001 (AC-1.8), and in production while the `houses` switch is off
  *   (FR-027): "You're not part of a house yet" and sign out.
- * - Spec 002 (AC-1.1, AC-1.10): "Create a house" for people on the allowlist,
- *   and how to join one. Hebrew, as everything before a house is.
+ * - Spec 002 (AC-1.1, AC-1.10, AC-2.7): "Create a house" for people on the
+ *   allowlist, and how to join one (open the link, or paste it at /join).
+ *   Hebrew, as everything before a house is.
  */
 export default async function NoHousePage() {
   const user = await requireUser();
@@ -65,6 +66,9 @@ export default async function NoHousePage() {
             {t("joinTitle")}
           </Text>
           <Text tone="muted">{t("joinText")}</Text>
+          <Button href="/join" icon={Link2} variant={mayCreate ? "secondary" : "primary"} fullWidth>
+            {t("joinButton")}
+          </Button>
         </div>
       </Card>
       <SignedInAs email={user.email} label={t("signedInAs")} />

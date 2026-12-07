@@ -9,6 +9,7 @@ The house is the container for everything: members, tasks, events, money, shoppi
 - 2026-12-04: Tags are part of house settings (product owner).
 - 2026-12-07: Only people on an allowlist can create a house; restoring a deleted house; single-use invite links; leaving a house (spec 002, product owner).
 - 2026-12-07: The allowlist is kept in the database settings, so a change takes effect at once and the database can check it (spec 002 plan, research R1).
+- 2026-12-07: Joining: the invite shows only the house's name and emoji and who sent it; the link can also be pasted on the "Join a house" screen; a joiner starts with a colour no one in the house uses yet (spec 002, T012–T013).
 
 ## Roles
 
@@ -53,7 +54,7 @@ A new house is usable within about two minutes. Every setup step can be skipped 
 
 Skipped steps stay as a **setup checklist** card on the Today screen until done.
 
-**Joining a house.** Open the invite link, sign in, land in the house. Then set your photo and colour, and do the install and notifications step.
+**Joining a house.** Open the invite link (or paste it on the "Join a house" screen), sign in, see the house's name and emoji and who invited you, join, land in the house. Then set your photo and colour, and do the install and notifications step.
 
 **Invite links** are single-use, one per invited adult, and expire after 7 days. An admin can cancel a link at any time. Someone who joins is an adult; an admin can make them admin. In phase 1, someone who already belongs to a house can't join or create another.
 

@@ -34,6 +34,9 @@ const SENSITIVE_TEXT: [RegExp, string][] = [
   ],
   // Email addresses.
   [/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, REDACTED],
+  // An invite link's token, in an address such as "/join/<token>" (spec 002,
+  // contracts/routes.md: the app never logs it).
+  [/(\/join\/)[^/?#\s"']+/g, `$1${REDACTED}`],
 ];
 
 /** Removes personal data and secrets from a piece of text. */

@@ -8,6 +8,7 @@ The tables behind Homi, one Postgres schema per module. This is the design-level
 - 2026-12-04: platform: `sign_in_failures` (Homi's own sign-in limit, decision #44).
 - 2026-12-04: finance: `tags`, `expense_tags` and `refunds` (product: tags on expenses and refunds linked to an expense).
 - 2026-12-07: identity for spec 002: house emoji and cover photo; member birth date, who removed them and why; `invites` stores only the token's hash; new `setup_steps`; `platform.house_creators` (the allowlist). Exact rules: [spec 002 data-model.md](../../specs/002-houses-and-members/data-model.md).
+- 2026-12-07: `identity.accept_invite` gives a joiner who chose no colour the lowest one no active member of the house uses (migration 0011, spec 002 T012).
 
 ## Conventions (every table)
 

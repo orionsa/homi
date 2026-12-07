@@ -1,7 +1,7 @@
 -- Spec 002, T004: creating a house and joining one with an invite link
 -- (data-model.md "Functions"; research R2, R5, R8).
 begin;
-select plan(27);
+select plan(29);
 
 insert into auth.users (id, email) values
   ('a0000000-0000-4000-8000-00000000004a', 'fd-admin-a@example.com'),
@@ -23,7 +23,8 @@ select set_config('request.jwt.claims',
 insert into identity.invites (house_id, token_hash) values
   ('11111111-0000-4000-8000-000000000041', sha256('fd-valid')),
   ('11111111-0000-4000-8000-000000000041', sha256('fd-expired')),
-  ('11111111-0000-4000-8000-000000000041', sha256('fd-cancelled'));
+  ('11111111-0000-4000-8000-000000000041', sha256('fd-cancelled')),
+  ('11111111-0000-4000-8000-000000000041', sha256('fd-second'));
 update identity.invites set cancelled_at = now() where token_hash = sha256('fd-cancelled');
 reset role;
 update identity.invites set expires_at = now() - interval '1 day' where token_hash = sha256('fd-expired');
@@ -122,6 +123,14 @@ select set_config('request.jwt.claims',
 select is_empty($$ select * from identity.invite_preview(sha256('fd-valid')) $$, 'a used link shows nothing');
 select throws_like($$ select identity.accept_invite(sha256('fd-valid'), 'Late', 3::smallint) $$,
   'HOMI_INVITE_INVALID%', '002 AC-2.6 a used link can''t be used twice');
+
+-- Joining without a colour gets the lowest one nobody uses (Admin A has 1, Joiner 3).
+select lives_ok($$ select identity.accept_invite(sha256('fd-second'), 'Late', null) $$,
+  'joining without choosing a colour works');
+reset role;
+select is((select color::int from identity.members where user_id = 'c0000000-0000-4000-8000-00000000004e'), 2,
+  'a joiner gets the lowest colour no active member uses');
+set local role authenticated;
 
 -- ---- Changes by members are logged with who did them ------------------------------
 

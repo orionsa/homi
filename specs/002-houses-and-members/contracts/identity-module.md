@@ -24,7 +24,7 @@ Errors: functions throw `IdentityError` with a `code`, which pages and actions t
 | `listMembers(tx)` | active members of the caller's house: id, name, photo, colour, role, birth date (kids) | |
 | `getMemberLabels(tx, memberIds)` | map of id → `{ name, photoPath, color, former }` | for other modules showing history; includes removed members, flagged `former` |
 | `listPendingInvites(tx)` | id, created by (name), created at, expires at | admins only |
-| `previewInvite(tx, token)` | `{ houseName, emoji, inviterName }` or null | hashes the token first |
+| `previewInvite(tx, token)` | `{ houseName, emoji, inviterName }` or null | hashes the token first; `inviterName` is null if that member is gone |
 | `getSetupChecklist(tx)` | unfinished steps for the caller: `you`, and `members` for admins | |
 | `listRestorableHouses(tx)` | id, name, emoji, deleted at | |
 | `suggestColor(tx)` | 1–12 | the lowest colour no active member uses; 1 if all are used |
@@ -36,7 +36,7 @@ Errors: functions throw `IdentityError` with a `code`, which pages and actions t
 | `createHouse(tx, input)` | name, emoji?, accentPalette, displayName, color | newcomer on the allowlist | house + admin member | AC-1.2, 1.10 |
 | `createInvite(tx)` | — | admin | returns the link once; stores its hash | AC-3.1 |
 | `cancelInvite(tx, inviteId)` | | admin | sets cancelled | AC-3.2 |
-| `acceptInvite(tx, token, input)` | displayName, color | newcomer | adult member; link used | AC-2.3, 2.5, 2.6 |
+| `acceptInvite(tx, token, input)` | displayName, color? (none: the lowest colour no active member uses, chosen by the database) | newcomer | adult member; link used; returns house and member ids | AC-2.3, 2.5, 2.6 |
 | `finishSetupStep(tx, step)` | `you` or `members` | self / admin | marks the step finished | AC-1.6, 1.7 |
 | `addKid(tx, input)` | name, color, birthDate? | admin | kid member | AC-3.4 |
 | `updateKid(tx, memberId, input)` | name?, color?, birthDate? | admin | | AC-3.4, 4.5 |

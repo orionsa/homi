@@ -49,6 +49,7 @@ Homi is one Next.js app on Vercel, backed by Supabase, organised as a modular mo
 - 2026-12-07: Test names start with the spec number from spec 002 on, and acceptance coverage is required task by task (decision #54).
 - 2026-12-07: Photos (spec 002, T006, decision #57): the private `photos` bucket, made smaller on the phone (512 px for members, 1600 px for covers), served through the app's own `/photos/…` address instead of signed links; not in the nightly backup.
 - 2026-12-06: Restoring a backup (T037, decision #50): `docs/runbooks/restore-backup.md`; `npm run backup:verify` restores a copy into a throwaway local database (`homi-restore`) and compares every table's row count with the copy and the source.
+- 2026-12-07: The server log also removes invite tokens: whatever follows `/join/` in a logged address (spec 002, T013).
 - 2026-12-07: In production the request proxy sends developer addresses to `/_page-not-found`, an address that can never be a page, instead of Next.js's own `/_not-found`: Vercel answered that one with status 200 (found in the T039 release check). The translated "page not found" now comes with a 404 there too.
 
 ## At a glance

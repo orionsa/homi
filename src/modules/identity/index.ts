@@ -1,5 +1,6 @@
 // The identity module: houses and the people in them (spec 001, spec 002).
 // Other code imports only from here ("@/modules/identity").
+export { acceptInvite } from "./commands/acceptInvite";
 export { addKid } from "./commands/addKid";
 export { createHouse } from "./commands/createHouse";
 export { createInvite } from "./commands/createInvite";
@@ -14,11 +15,14 @@ export {
   isIdentityError,
   type IdentityErrorCode,
 } from "./errors";
+export { isInviteTokenShape } from "./invite-token";
 export { getCurrentMember, type CurrentMember } from "./queries/getCurrentMember";
 export { getSetupChecklist } from "./queries/getSetupChecklist";
 export { mayCreateHouse } from "./queries/mayCreateHouse";
+export { previewInvite, type InvitePreview } from "./queries/previewInvite";
 export { suggestColor } from "./queries/suggestColor";
 export {
+  acceptInviteSchema,
   accentPaletteSchema,
   addKidSchema,
   birthDateSchema,
@@ -33,6 +37,7 @@ export {
   themeSchema,
   updateMyPreferencesSchema,
   updateMyProfileSchema,
+  type AcceptInviteInput,
   type AccentPalette,
   type AddKidInput,
   type CreateHouseInput,

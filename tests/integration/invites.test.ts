@@ -6,17 +6,19 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { withUserTransaction, type SignedInUser } from "@/lib/db/transaction";
 import { houseCoverPath } from "@/lib/photos/paths";
 import {
+  acceptInvite,
   addKid,
   createInvite,
   getCurrentMember,
   IdentityError,
+  previewInvite,
   setHouseCover,
 } from "@/modules/identity";
 
 import { Fixtures, requireSupabaseApi, type TestMember } from "./fixtures";
 
-// Spec 002, T011 (and T010's cover photo): invite links, kids and the cover,
-// through the identity module as the app calls it.
+// Spec 002, T011 (and T010's cover photo) and T012 (joining): invite links,
+// kids and the cover, through the identity module as the app calls it.
 
 const fixtures = new Fixtures();
 let admin: TestMember;
@@ -62,6 +64,102 @@ describe("invite links", () => {
 
   it("an adult can't make a link", async () => {
     await expect(as(adult.user, createInvite)).rejects.toEqual(new IdentityError("not-allowed"));
+  });
+});
+
+describe("joining with a link", () => {
+  const invalid = new IdentityError("invite-invalid");
+
+  it("002 AC-2.3 joining makes an adult and uses the link", async () => {
+    const { token } = await as(admin.user, createInvite);
+    const newcomer = await fixtures.loginWithoutHouse();
+
+    expect(await as(newcomer, (tx) => previewInvite(tx, token))).toEqual({
+      houseName: "Invites house",
+      emoji: null,
+      inviterName: "Invites admin",
+    });
+
+    const joined = await as(newcomer, (tx) => acceptInvite(tx, token, { displayName: " Dana " }));
+    expect(joined.houseId).toBe(adult.houseId);
+    const current = await as(newcomer, getCurrentMember);
+    expect(current?.house.id).toBe(adult.houseId);
+    expect(current?.member).toMatchObject({
+      id: joined.memberId,
+      role: "adult",
+      displayName: "Dana",
+    });
+    // The house's adult has colour 1 and its admin 2: the joiner gets 3.
+    expect(current?.member.color).toBe(3);
+
+    const link = await sql<{ used_by: string | null }>`
+      select used_by from identity.invites where token_hash = sha256(convert_to(${token}, 'utf8'))`.execute(
+      fixtures.db,
+    );
+    expect(link.rows[0]?.used_by).toBe(joined.memberId);
+    // Used up: it shows nothing now, even to the person who used it.
+    const someoneElse = await fixtures.loginWithoutHouse();
+    expect(await as(someoneElse, (tx) => previewInvite(tx, token))).toBeNull();
+  });
+
+  it("002 AC-2.4 expired, cancelled, used, deleted-house and unknown links all look the same", async () => {
+    const expired = (await as(admin.user, createInvite)).token;
+    const cancelled = (await as(admin.user, createInvite)).token;
+    const used = (await as(admin.user, createInvite)).token;
+    await sql`update identity.invites set expires_at = now() - interval '1 second'
+      where token_hash = sha256(convert_to(${expired}, 'utf8'))`.execute(fixtures.db);
+    // Cancelled the way an admin does it (who cancelled is stamped).
+    await as(admin.user, (tx) =>
+      sql`update identity.invites set cancelled_at = now()
+        where token_hash = sha256(convert_to(${cancelled}, 'utf8'))`.execute(tx),
+    );
+    await as(await fixtures.loginWithoutHouse(), (tx) =>
+      acceptInvite(tx, used, { displayName: "First" }),
+    );
+
+    const doomed = await fixtures.houseWithMember("Doomed house");
+    const doomedAdmin = await fixtures.memberWithLogin(doomed.houseId, "admin", "Doomed admin");
+    const ofDeletedHouse = (await as(doomedAdmin.user, createInvite)).token;
+    await sql`update identity.houses set deleted_at = now() where id = ${doomed.houseId}`.execute(
+      fixtures.db,
+    );
+
+    const unknown = "A".repeat(43);
+    const malformed = "not a token";
+    const newcomer = await fixtures.loginWithoutHouse();
+    for (const token of [expired, cancelled, used, ofDeletedHouse, unknown, malformed]) {
+      expect(await as(newcomer, (tx) => previewInvite(tx, token))).toBeNull();
+      await expect(
+        as(newcomer, (tx) => acceptInvite(tx, token, { displayName: "Late" })),
+      ).rejects.toEqual(invalid);
+    }
+    expect(await as(newcomer, getCurrentMember)).toBeNull();
+  });
+
+  it("002 AC-2.5 a member can't join another house", async () => {
+    const { token } = await as(admin.user, createInvite);
+    await expect(
+      as(otherHouse.user, (tx) => acceptInvite(tx, token, { displayName: "Other" })),
+    ).rejects.toEqual(new IdentityError("already-in-house"));
+    expect((await as(otherHouse.user, getCurrentMember))?.house.id).toBe(otherHouse.houseId);
+    // The link still works for someone without a house.
+    const newcomer = await fixtures.loginWithoutHouse();
+    expect(await as(newcomer, (tx) => previewInvite(tx, token))).not.toBeNull();
+  });
+
+  it("002 AC-2.6 two people joining with one link: only the first gets in", async () => {
+    const { token } = await as(admin.user, createInvite);
+    const [first, second] = await Promise.all([
+      fixtures.loginWithoutHouse(),
+      fixtures.loginWithoutHouse(),
+    ]);
+    const results = await Promise.allSettled([
+      as(first, (tx) => acceptInvite(tx, token, { displayName: "First" })),
+      as(second, (tx) => acceptInvite(tx, token, { displayName: "Second" })),
+    ]);
+    expect(results.filter((result) => result.status === "fulfilled")).toHaveLength(1);
+    const refused = results.find((result) => result.status === "rejected");
+    expect(refused?.reason).toEqual(invalid);
   });
 });
 
