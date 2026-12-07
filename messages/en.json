@@ -84,7 +84,13 @@
   },
   "noHouse": {
     "title": "You're not part of a house yet",
-    "signedInAs": "Signed in as"
+    "signedInAs": "Signed in as",
+    "welcome": "Welcome to Homi",
+    "createTitle": "Start your house",
+    "createText": "Set up your household in a couple of minutes, then invite the others.",
+    "createButton": "Create a house",
+    "joinTitle": "Join a house",
+    "joinText": "To join, open the invite link that someone in the house sent you."
   },
   "profile": {
     "title": "Profile",
@@ -222,5 +228,85 @@
       "checklistYou": "Add your photo and colour",
       "checklistMembers": "Invite your family"
     }
+  },
+  "palettes": {
+    "teal": "Teal",
+    "indigo": "Indigo",
+    "rose": "Rose",
+    "amber": "Amber",
+    "emerald": "Emerald",
+    "slate": "Slate"
+  },
+  "photoPicker": {
+    "choose": "Choose a photo",
+    "change": "Change photo",
+    "remove": "Remove",
+    "unreadable": "That picture can't be opened. Try another one."
+  },
+  "colorPicker": {
+    "colourN": "Colour {n}"
+  },
+  "identityErrors": {
+    "not-allowed": "You can't do that.",
+    "not-on-allowlist": "Creating a house isn't open to you yet. You can join one with an invite link.",
+    "already-in-house": "You're already in a house. In Homi you belong to one house at a time.",
+    "invite-invalid": "This invite link no longer works. Ask for a new one.",
+    "last-admin": "Make another adult admin first.",
+    "only-login": "You're the only one in the house who signs in, so you can't leave. You can delete the house instead.",
+    "name-mismatch": "The name doesn't match.",
+    "not-restorable": "This house can't be restored here.",
+    "invalid": "Something here isn't right. Check it and try again.",
+    "photo": "The photo couldn't be saved. The rest was saved; try the photo again later."
+  },
+  "newHouse": {
+    "title": "A new house",
+    "steps": "Step {current} of {total}",
+    "name": "The house's name",
+    "nameHint": "For example, \"The Cohens\" or \"Home\"",
+    "nameRequired": "Give the house a name.",
+    "emoji": "An emoji for the house",
+    "noEmoji": "None",
+    "otherEmoji": "Or type any emoji",
+    "oneEmoji": "Type one emoji",
+    "palette": "The house's colour",
+    "cover": "Cover photo",
+    "submit": "Continue"
+  },
+  "setup": {
+    "steps": "Step {current} of {total}",
+    "skip": "Skip for now",
+    "you": {
+      "title": "About you",
+      "intro": "How the others in the house will see you.",
+      "name": "Your name",
+      "photo": "Your photo",
+      "color": "Your colour",
+      "save": "Save and continue"
+    },
+    "members": {
+      "title": "Who else lives here?",
+      "inviteTitle": "Invite adults",
+      "inviteText": "Each link lets one person join, within 7 days. Send it over WhatsApp.",
+      "createInvite": "Create an invite link",
+      "share": "Share",
+      "copy": "Copy link",
+      "copied": "Link copied",
+      "shareText": "Join our house on Homi: {link}",
+      "linkLabel": "Invite link",
+      "kidsTitle": "Add kids",
+      "kidsText": "Kids appear in the house without signing in.",
+      "kidName": "Name",
+      "kidBirthDate": "Birth date (optional)",
+      "kidColor": "Colour",
+      "kidPhoto": "Photo",
+      "addKid": "Add",
+      "kidAdded": "{name} was added to the house",
+      "done": "Done"
+    }
+  },
+  "checklist": {
+    "title": "Finish setting up",
+    "you": "Add your name, photo and colour",
+    "members": "Invite the others in the house"
   }
 }

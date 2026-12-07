@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { cache } from "react";
 
 import { withUserTransaction, type SignedInUser } from "@/lib/db/transaction";
+import { googlePictureUrl } from "@/lib/photos/storage";
 import { REQUEST_PATH_HEADER } from "@/lib/request-path";
 import { safeNext, signInUrl } from "@/lib/safe-next";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -23,6 +24,26 @@ export const getSession = cache(async (): Promise<SignedInUser | null> => {
   if (error || !data.user) return null;
   return { id: data.user.id, email: data.user.email ?? null };
 });
+
+/**
+ * What the sign-in account says about the person, to prefill their profile
+ * (spec 002, AC-1.4): the name Google gave, else the part of the email before
+ * "@", at most 40 characters; and whether Google has a picture of them
+ * (src/app/photos/google). Test logins have no Google name or picture.
+ */
+export const getSignInProfile = cache(
+  async (): Promise<{ name: string; hasGooglePicture: boolean } | null> => {
+    const supabase = await createSupabaseServerClient();
+    const { data, error } = await supabase.auth.getUser();
+    if (error || !data.user) return null;
+    const metadata = data.user.user_metadata as Record<string, unknown>;
+    const given = [metadata.full_name, metadata.name].find(
+      (value): value is string => typeof value === "string" && value.trim() !== "",
+    );
+    const name = (given ?? (data.user.email ?? "").split("@")[0] ?? "").trim().slice(0, 40);
+    return { name: name || "?", hasGooglePicture: googlePictureUrl(metadata) !== null };
+  },
+);
 
 /** The address being visited, as passed on by the request proxy. */
 export async function currentPath(): Promise<string> {

@@ -84,3 +84,20 @@ export const updateMyProfileSchema = z
     message: "Nothing to change.",
   });
 export type UpdateMyProfileInput = z.input<typeof updateMyProfileSchema>;
+
+/** A kid's birth date, as YYYY-MM-DD, not in the future (identity.members.birth_date). */
+export const birthDateSchema = z.iso
+  .date()
+  .refine((date) => date <= new Date().toISOString().slice(0, 10), {
+    message: "A birth date can't be in the future.",
+  });
+
+/** Adding a kid (spec 002, AC-3.4). */
+export const addKidSchema = z
+  .object({
+    displayName: displayNameSchema,
+    color: memberColorSchema,
+    birthDate: birthDateSchema.nullable().default(null),
+  })
+  .strict();
+export type AddKidInput = z.input<typeof addKidSchema>;

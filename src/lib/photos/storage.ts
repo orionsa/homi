@@ -89,3 +89,16 @@ export async function fetchGooglePicture(
     return null;
   }
 }
+
+/**
+ * The signed-in person's own Google picture, fetched from Google, or null
+ * (no Google account picture, or it can't be fetched). Used when the "you"
+ * step keeps the picture it offered.
+ */
+export async function fetchOwnGooglePicture(): Promise<Blob | null> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.auth.getUser();
+  if (error || !data.user) return null;
+  const url = googlePictureUrl(data.user.user_metadata);
+  return url ? fetchGooglePicture(url) : null;
+}

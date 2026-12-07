@@ -10,7 +10,7 @@ export type InputProps = {
   hint?: string;
   /** What's wrong; shown in red under the field and announced with it. */
   error?: string;
-  type?: "text" | "email" | "password" | "tel" | "url" | "search" | "number";
+  type?: "text" | "email" | "password" | "tel" | "url" | "search" | "number" | "date";
   disabled?: boolean;
   /** Something inside the box at the start of the line, such as "₪". */
   startAdornment?: ReactNode;
@@ -24,6 +24,8 @@ export type InputProps = {
   autoComplete?: string;
   inputMode?: "text" | "email" | "tel" | "url" | "search" | "numeric" | "decimal";
   maxLength?: number;
+  /** For a date field: the latest date allowed, as YYYY-MM-DD. */
+  max?: string;
   id?: string;
   onChange?: ChangeEventHandler<HTMLInputElement>;
   onBlur?: FocusEventHandler<HTMLInputElement>;
