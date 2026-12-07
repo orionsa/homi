@@ -11,7 +11,8 @@
  *   name given to `it(…)`, `test(…)`, `describe(…)`, `test.describe(…)` and
  *   `it.each(…)(…)`; skipped tests (`.skip`, `.todo`, `.fixme`) don't count;
  * - database tests (supabase/tests/*.sql): descriptions starting with an id,
- *   such as 'AC-5.4 every household table follows the conventions';
+ *   such as 'AC-5.4 every household table follows the conventions' or
+ *   '002 AC-6.1 an adult can't change a role';
  * - CI checks: the `name:` of a step or job in .github/workflows/.
  * Comments don't count, so mentioning an id in the code isn't enough.
  *
@@ -20,18 +21,22 @@
  * and says why it can't be automated. An exception naming a criterion that
  * isn't in the spec fails the check, so stale ones get noticed.
  *
- * A spec is checked only once it has a tasks.md: before that nothing of it is
- * built, so there's nothing to test yet (spec 002's spec pull request).
+ * Criterion ids are numbered within each spec, so spec 002 has its own AC-1.1.
+ * Test names tell them apart with the spec number first: "002 AC-1.1 …"
+ * counts for spec 002 only, and a bare "AC-1.1 …" for spec 001 only (spec 002,
+ * research R13; decision #54).
  *
- * Criterion ids are numbered within each spec, so a second spec reuses AC-1.1.
- * How tests tell specs apart is for spec 002's plan to decide, before its
- * tasks.md exists.
+ * Coverage grows task by task. A spec is checked only once it has a tasks.md
+ * (decision #53). Then a criterion must have a test once a ticked task
+ * (`- [x] T…`) lists it on its **Covers** line, and every criterion once all
+ * the spec's tasks are ticked. Criteria no ticked task covers yet are reported
+ * as "not built yet" without failing.
  *
  * Usage: npm run check:ac
  * Written in plain TypeScript that Node 24 runs directly (no build step).
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { join, relative } from "node:path";
+import { basename, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const AC_ID = /AC-\d+\.\d+/g;
@@ -46,6 +51,49 @@ export const TEST_FOLDERS = [
   "supabase/tests",
   ".github/workflows",
 ];
+
+/** An id with an optional spec number before it: "002 AC-1.1" or "AC-1.1". */
+const SPEC_AND_ID = /(?:\b(\d{3}) )?(AC-\d+\.\d+)/g;
+
+/** The spec a test name's bare ids belong to: the first spec, written before numbers were added. */
+export const FIRST_SPEC = "001";
+
+/**
+ * The test names, keeping only the ids that belong to `spec` (for example
+ * "002"): each name becomes those ids, separated by spaces.
+ */
+export function namesForSpec(names: string[], spec: string): string[] {
+  return names.map((name) =>
+    [...name.matchAll(SPEC_AND_ID)]
+      .filter((match) => (match[1] ?? FIRST_SPEC) === spec)
+      .map((match) => match[2])
+      .join(" "),
+  );
+}
+
+/**
+ * Which criteria must have a test so far, from a spec's tasks.md: the ids on
+ * the **Covers** line of every ticked task, or `"all"` once every task is ticked.
+ */
+export function requiredCriteria(tasks: string): Set<string> | "all" {
+  const covered = new Set<string>();
+  let ticked = 0;
+  let total = 0;
+  let inTickedTask = false;
+  for (const line of tasks.split("\n")) {
+    const task = /^- \[([ xX])\] T\d+/.exec(line);
+    if (task) {
+      total += 1;
+      inTickedTask = task[1] !== " ";
+      if (inTickedTask) ticked += 1;
+      continue;
+    }
+    if (inTickedTask && /^\s+- \*\*Covers\*\*:/.test(line)) {
+      for (const id of line.match(AC_ID) ?? []) covered.add(id);
+    }
+  }
+  return total > 0 && ticked === total ? "all" : covered;
+}
 
 /** The criteria a spec defines, in order: every `**AC-x.y**`. */
 export function specCriteria(spec: string): string[] {
@@ -73,7 +121,9 @@ export function testNames(path: string, text: string): string[] {
     );
   }
   if (/supabase\/tests\/.*\.sql$/.test(path)) {
-    return [...text.matchAll(/'(AC-\d+\.\d+(?:[^']|'')*)'/g)].map((match) => match[1] ?? "");
+    return [...text.matchAll(/'((?:\d{3} )?AC-\d+\.\d+(?:[^']|'')*)'/g)].map(
+      (match) => match[1] ?? "",
+    );
   }
   if (/\.github\/workflows\/.*\.ya?ml$/.test(path)) {
     return [...text.matchAll(/^\s*(?:-\s+)?name:\s*(.+)$/gm)].map((match) => match[1] ?? "");
@@ -98,25 +148,34 @@ export type Coverage = {
   tested: string[];
   /** Exceptions, and whether the criterion also has a test. */
   exceptions: { id: string; reason: string; alsoTested: boolean }[];
-  /** Criteria neither tested nor an exception: these fail the check. */
+  /** Required criteria neither tested nor an exception: these fail the check. */
   uncovered: string[];
+  /** Criteria neither tested nor an exception that no ticked task covers yet. */
+  notBuilt: string[];
   /** Exceptions for criteria the spec doesn't have: these fail the check too. */
   unknownExceptions: string[];
 };
 
-/** Which criteria are covered, given the test names and the exceptions. */
+/**
+ * Which criteria are covered, given the test names (already narrowed to this
+ * spec), the exceptions, and which criteria must be covered so far.
+ */
 export function coverage(
   criteria: string[],
   names: string[],
   exceptions: Map<string, string>,
+  required: Set<string> | "all" = "all",
 ): Coverage {
   const named = new Set(names.flatMap((name) => name.match(AC_ID) ?? []));
+  const isRequired = (id: string) => required === "all" || required.has(id);
+  const missing = criteria.filter((id) => !named.has(id) && !exceptions.has(id));
   return {
     tested: criteria.filter((id) => named.has(id)),
     exceptions: criteria
       .filter((id) => exceptions.has(id))
       .map((id) => ({ id, reason: exceptions.get(id) ?? "", alsoTested: named.has(id) })),
-    uncovered: criteria.filter((id) => !named.has(id) && !exceptions.has(id)),
+    uncovered: missing.filter(isRequired),
+    notBuilt: missing.filter((id) => !isRequired(id)),
     unknownExceptions: [...exceptions.keys()].filter((id) => !criteria.includes(id)),
   };
 }
@@ -137,12 +196,21 @@ export function report(
   for (const id of result.uncovered) {
     lines.push(`  Not covered: ${id} is in no test name and isn't a manual-only exception.`);
   }
+  if (result.notBuilt.length > 0) {
+    lines.push(
+      `  Not built yet (no ticked task covers them, so not required): ${result.notBuilt.join(", ")}.`,
+    );
+  }
   for (const id of result.unknownExceptions) {
     lines.push(`  Unknown exception: ${id} is declared in tasks.md but isn't in the spec.`);
   }
   const ok = result.uncovered.length === 0 && result.unknownExceptions.length === 0;
   lines.push(
-    ok ? "  Every criterion is covered." : "  Add a test whose name starts with each id above.",
+    !ok
+      ? "  Add a test whose name starts with each id above."
+      : result.notBuilt.length > 0
+        ? "  Every criterion built so far is covered."
+        : "  Every criterion is covered.",
   );
   return { ok, text: lines.join("\n") };
 }
@@ -185,11 +253,17 @@ function main(): void {
       continue;
     }
     const criteria = specCriteria(readFileSync(join(folder, "spec.md"), "utf8"));
-    const exceptions = manualExceptions(readFileSync(join(folder, "tasks.md"), "utf8"));
+    const tasks = readFileSync(join(folder, "tasks.md"), "utf8");
+    const spec = basename(folder).slice(0, 3);
     const result = report(
       relative(".", join(folder, "spec.md")),
       criteria,
-      coverage(criteria, names, exceptions),
+      coverage(
+        criteria,
+        namesForSpec(names, spec),
+        manualExceptions(tasks),
+        requiredCriteria(tasks),
+      ),
     );
     console.log(result.text);
     ok &&= result.ok;
