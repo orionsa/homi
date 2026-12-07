@@ -4,10 +4,11 @@ import { redirect } from "next/navigation";
 import { getMembership, requireUser } from "@/lib/auth";
 import { withUserTransaction } from "@/lib/db/transaction";
 import { isReleased } from "@/lib/release";
-import { mayCreateHouse } from "@/modules/identity";
+import { listRestorableHouses, mayCreateHouse } from "@/modules/identity";
 import { Button, Card, Link2, Plus, Text } from "@/ui";
 
 import { SignOutButton } from "../SignOutButton";
+import { RestoreHouse } from "./RestoreHouse";
 
 /**
  * For someone signed in who isn't an active member of any house, including a
@@ -18,6 +19,7 @@ import { SignOutButton } from "../SignOutButton";
  *   (FR-027): "You're not part of a house yet" and sign out.
  * - Spec 002 (AC-1.1, AC-1.10, AC-2.7): "Create a house" for people on the
  *   allowlist, and how to join one (open the link, or paste it at /join).
+ *   AC-5.3: "Restore ‹house›" for each house they may restore.
  *   Hebrew, as everything before a house is.
  */
 export default async function NoHousePage() {
@@ -38,7 +40,10 @@ export default async function NoHousePage() {
     );
   }
 
-  const mayCreate = await withUserTransaction(user, mayCreateHouse);
+  const [mayCreate, restorable] = await withUserTransaction(user, async (tx) => [
+    await mayCreateHouse(tx),
+    await listRestorableHouses(tx),
+  ]);
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-sm flex-col justify-center gap-6 p-4">
       <Text variant="display" tone="accent">
@@ -47,6 +52,18 @@ export default async function NoHousePage() {
       <Text variant="title" as="h1">
         {t("welcome")}
       </Text>
+      {restorable.map((house) => (
+        <Card as="section" key={house.id}>
+          <div className="flex flex-col gap-3">
+            <Text variant="subtitle" as="h2">
+              {house.emoji ? `${house.emoji} ` : ""}
+              {house.name}
+            </Text>
+            <Text tone="muted">{t("restoreText")}</Text>
+            <RestoreHouse houseId={house.id} houseName={house.name} />
+          </div>
+        </Card>
+      ))}
       {mayCreate ? (
         <Card as="section">
           <div className="flex flex-col gap-3">

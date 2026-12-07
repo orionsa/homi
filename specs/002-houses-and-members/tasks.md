@@ -255,10 +255,10 @@ description: "Tasks for spec 002 — Houses and members"
 
 **Independent test**: quickstart Scenario 5.
 
-- [ ] T017 [US5] Build deleting and restoring a house in src/app/(app)/settings/house/ and src/app/no-house/
+- [x] T017 [US5] Build deleting and restoring a house in src/app/(app)/settings/house/ and src/app/no-house/
   - **Blocked by**: T005, T016
   - **Covers**: AC-5.1, AC-5.2, AC-5.3, AC-5.4, AC-5.5, AC-5.6
-  - **Files**: src/modules/identity/commands/{deleteHouse,restoreHouse}.ts, queries/listRestorableHouses.ts (+ tests), src/app/(app)/settings/house/ (Delete house), src/app/no-house/page.tsx (Restore), messages/*.json, tests/e2e/delete-house.spec.ts, tests/integration/houses.test.ts
+  - **Files**: src/modules/identity/commands/{deleteHouse,restoreHouse}.ts, queries/listRestorableHouses.ts (tested in tests/integration/houses.test.ts, against the database), src/app/(app)/settings/house/ (DeleteHouse), src/app/no-house/ (page, RestoreHouse, actions), src/ui/components/Card.tsx (`labelledBy`, so a card section is a named region), messages/*.json, tests/e2e/delete-house.spec.ts, tests/integration/houses.test.ts. No migration: the database side was built in T005 (0009).
   - **Acceptance criteria**: as in spec User Story 5 and [contracts/routes.md](contracts/routes.md); the delete button is disabled until the typed name matches exactly.
   - **Tests**: e2e "002 AC-5.1 delete stays disabled until the name matches", "002 AC-5.2 after deleting, members see create or join", "002 AC-5.3 a former admin restores the house", "002 AC-5.6 adults don't see Delete house"; integration "002 AC-5.4 restoring brings back members without a house", "002 AC-5.5 no restore offered after 30 days".
   - **How to test manually**: quickstart Scenario 5.

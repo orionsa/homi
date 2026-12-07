@@ -7,13 +7,20 @@ import type { SignedInUser } from "@/lib/db/transaction";
 import { withUserTransaction } from "@/lib/db/transaction";
 import { memberPhotoPath } from "@/lib/photos/paths";
 import {
+  acceptInvite,
   addKid,
   createHouse,
+  createInvite,
+  deleteHouse,
   finishSetupStep,
   getCurrentMember,
   getSetupChecklist,
   IdentityError,
+  listMembers,
+  listRestorableHouses,
   mayCreateHouse,
+  previewInvite,
+  restoreHouse,
   setMemberPhoto,
   suggestColor,
   updateHouse,
@@ -25,7 +32,7 @@ import { Fixtures, requireSupabaseApi, type TestMember } from "./fixtures";
 
 // Spec 002, T009: creating a house and the setup steps, through the identity
 // module as the app calls it (inside a user transaction). T016: house
-// settings and the profile.
+// settings and the profile. T017: deleting and restoring a house.
 
 const fixtures = new Fixtures();
 let creator: SignedInUser;
@@ -233,5 +240,138 @@ describe("house settings (spec 002, T016)", () => {
     await expect(as(adult.user, (tx) => setMemberPhoto(tx, kidId, path))).rejects.toEqual(
       refusal("not-allowed"),
     );
+  });
+});
+
+describe("deleting and restoring a house (spec 002, T017)", () => {
+  /** A house with an admin and an adult who sign in, and a kid. */
+  async function houseToDelete(name: string) {
+    const admin = await fixtures.houseWithMember(name);
+    await sql`update identity.members set role = 'admin' where id = ${admin.memberId}`.execute(
+      fixtures.db,
+    );
+    const member = await fixtures.memberWithLogin(admin.houseId, "adult", `${name} second`);
+    const { memberId: kidId } = await as(admin.user, (tx) =>
+      addKid(tx, { displayName: `${name} kid`, color: 3, birthDate: null }),
+    );
+    return { admin, adult: member, kidId, name };
+  }
+
+  it("002 AC-5.1 deleting needs the house's exact name", async () => {
+    const house = await houseToDelete("Exact name house");
+    for (const typed of ["exact name house", "Exact name", "", "Exact name house!"]) {
+      await expect(as(house.admin.user, (tx) => deleteHouse(tx, typed))).rejects.toEqual(
+        refusal("name-mismatch"),
+      );
+    }
+    expect(await as(house.admin.user, getCurrentMember)).not.toBeNull();
+  });
+
+  it("002 AC-5.6 an adult, another house or a newcomer can't delete the house", async () => {
+    const house = await houseToDelete("Guarded house");
+    await expect(as(house.adult.user, (tx) => deleteHouse(tx, "Guarded house"))).rejects.toEqual(
+      refusal("not-allowed"),
+    );
+    const newcomer = await fixtures.loginWithoutHouse();
+    await expect(as(newcomer, (tx) => deleteHouse(tx, "Guarded house"))).rejects.toEqual(
+      refusal("not-allowed"),
+    );
+    // Even through the table itself, an adult is refused by the database.
+    await expect(
+      as(house.adult.user, (tx) =>
+        sql`update identity.houses set deleted_at = now() where id = ${house.admin.houseId}`.execute(
+          tx,
+        ),
+      ),
+    ).rejects.toThrow();
+    expect((await as(house.admin.user, getCurrentMember))?.house.name).toBe("Guarded house");
+  });
+
+  it("002 AC-5.2 deleting hides the house, frees its members and stops its links", async () => {
+    const house = await houseToDelete("Deleted house");
+    const { token } = await as(house.admin.user, createInvite);
+    await as(house.admin.user, (tx) => deleteHouse(tx, " Deleted house "));
+
+    expect(await as(house.admin.user, getCurrentMember)).toBeNull();
+    expect(await as(house.adult.user, getCurrentMember)).toBeNull();
+    expect(await as(house.adult.user, listMembers)).toEqual([]);
+    const newcomer = await fixtures.loginWithoutHouse();
+    expect(await as(newcomer, (tx) => previewInvite(tx, token))).toBeNull();
+    // Nothing is erased: the house and its members are kept, marked.
+    const kept = await sql<{ n: number }>`
+      select count(*)::int as n from identity.members
+      where house_id = ${house.admin.houseId} and removed_reason = 'house_deleted'`.execute(
+      fixtures.db,
+    );
+    expect(kept.rows[0]?.n).toBe(3);
+  });
+
+  it("002 AC-5.3 a former admin restores the house as it was", async () => {
+    const house = await houseToDelete("Restored house");
+    await as(house.admin.user, (tx) => deleteHouse(tx, "Restored house"));
+
+    // Offered to the admin, not to the adult.
+    expect((await as(house.admin.user, listRestorableHouses)).map((h) => h.name)).toEqual([
+      "Restored house",
+    ]);
+    expect(await as(house.adult.user, listRestorableHouses)).toEqual([]);
+    await expect(
+      as(house.adult.user, (tx) => restoreHouse(tx, house.admin.houseId)),
+    ).rejects.toEqual(refusal("not-restorable"));
+
+    await as(house.admin.user, (tx) => restoreHouse(tx, house.admin.houseId));
+    const back = await as(house.admin.user, getCurrentMember);
+    expect(back).toMatchObject({ member: { role: "admin" }, house: { name: "Restored house" } });
+    expect((await as(house.admin.user, listMembers)).map((m) => [m.displayName, m.role])).toEqual([
+      ["Restored house adult", "admin"],
+      ["Restored house second", "adult"],
+      ["Restored house kid", "kid"],
+    ]);
+    // Restoring again changes nothing; the offer is gone.
+    await as(house.admin.user, (tx) => restoreHouse(tx, house.admin.houseId));
+    expect(await as(house.admin.user, listRestorableHouses)).toEqual([]);
+  });
+
+  it("002 AC-5.4 restoring brings back members without a house; the others stay former", async () => {
+    const house = await houseToDelete("Moved on house");
+    const stayer = await fixtures.memberWithLogin(house.admin.houseId, "adult", "Stayer");
+    await as(house.admin.user, (tx) => deleteHouse(tx, "Moved on house"));
+
+    // The adult joins another house meanwhile.
+    const other = await fixtures.houseWithMember("Their new house");
+    await sql`update identity.members set role = 'admin' where id = ${other.memberId}`.execute(
+      fixtures.db,
+    );
+    const { token } = await as(other.user, createInvite);
+    await as(house.adult.user, (tx) => acceptInvite(tx, token, { displayName: "Moved" }));
+
+    await as(house.admin.user, (tx) => restoreHouse(tx, house.admin.houseId));
+    const names = (await as(house.admin.user, listMembers)).map((m) => m.displayName);
+    expect(names).toContain("Stayer");
+    expect(names).toContain("Moved on house kid");
+    expect(names).not.toContain("Moved on house second");
+    expect((await as(stayer.user, getCurrentMember))?.house.name).toBe("Moved on house");
+    expect((await as(house.adult.user, getCurrentMember))?.house.name).toBe("Their new house");
+  });
+
+  it("002 AC-5.5 no restore offered after 30 days", async () => {
+    const house = await houseToDelete("Old house");
+    await as(house.admin.user, (tx) => deleteHouse(tx, "Old house"));
+    // As if it was deleted 31 days ago (the house and its members, together).
+    await sql`
+      with old as (select now() - interval '31 days' as at)
+      update identity.houses set deleted_at = (select at from old) where id = ${house.admin.houseId}`.execute(
+      fixtures.db,
+    );
+    await sql`
+      update identity.members m set removed_at = h.deleted_at
+      from identity.houses h
+      where h.id = m.house_id and m.house_id = ${house.admin.houseId}`.execute(fixtures.db);
+
+    expect(await as(house.admin.user, listRestorableHouses)).toEqual([]);
+    await expect(
+      as(house.admin.user, (tx) => restoreHouse(tx, house.admin.houseId)),
+    ).rejects.toEqual(refusal("not-restorable"));
+    expect(await as(house.admin.user, getCurrentMember)).toBeNull();
   });
 });

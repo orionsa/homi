@@ -93,7 +93,13 @@
     "createButton": "Create a house",
     "joinTitle": "Join a house",
     "joinText": "To join, open the invite link that someone in the house sent you.",
-    "joinButton": "I have an invite link"
+    "joinButton": "I have an invite link",
+    "restoreText": "This house was deleted. As one of its admins, you can bring it back as it was, within 30 days.",
+    "restoreButton": "Restore {name}",
+    "restoreTitle": "Restore {name}?",
+    "restoreDialogText": "The house and everything in it come back as they were, with you as an admin. Members who haven't joined another house come back too.",
+    "restoreConfirm": "Restore",
+    "cancel": "Cancel"
   },
   "join": {
     "pasteTitle": "Join a house",
@@ -377,6 +383,11 @@
     "title": "House settings",
     "back": "Back",
     "save": "Save",
-    "saved": "Saved"
+    "saved": "Saved",
+    "deleteTitle": "Delete house",
+    "deleteText": "The house and everything in it will be hidden from everyone at once, and its invite links will stop working. Nothing is erased: for 30 days, any of its admins can restore it.",
+    "deleteLabel": "Type the house's name",
+    "deleteHint": "To confirm, type \"{name}\" exactly.",
+    "deleteButton": "Delete house"
   }
 }
