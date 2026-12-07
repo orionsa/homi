@@ -54,8 +54,15 @@ export const SEED_MEMBERS = [
   },
 ] as const;
 
-/** Logins without a house (AC-1.8). */
-export const SEED_LOGINS_WITHOUT_HOUSE = ["nohouse@example.com"] as const;
+/** Logins without a house (spec 001 AC-1.8; spec 002 creating and joining houses). */
+export const SEED_LOGINS_WITHOUT_HOUSE = ["nohouse@example.com", "notallowed@example.com"] as const;
+
+/**
+ * Logins on the allowlist of people who may create a house (spec 002,
+ * research R1): only the first login without a house. The second one is the
+ * "not on the list" case (AC-1.10).
+ */
+export const SEED_HOUSE_CREATORS = ["nohouse@example.com"] as const;
 
 export type SeedSettings = {
   homiEnv: string;
@@ -173,6 +180,9 @@ export async function seed(settings: SeedSettings): Promise<void> {
             display_name = excluded.display_name, color = excluded.color, role = excluded.role,
             removed_at = null, deleted_at = null`;
       }
+      for (const email of SEED_HOUSE_CREATORS) {
+        await tx`insert into platform.house_creators (email) values (${email}) on conflict do nothing`;
+      }
     });
   } finally {
     await sql.end();
@@ -188,7 +198,10 @@ async function main(): Promise<void> {
       `  ${member.house} · ${member.displayName} (${member.role}) · ${member.email ?? "no login"}`,
     );
   }
-  for (const email of SEED_LOGINS_WITHOUT_HOUSE) console.log(`  no house · ${email}`);
+  for (const email of SEED_LOGINS_WITHOUT_HOUSE) {
+    const creator = (SEED_HOUSE_CREATORS as readonly string[]).includes(email);
+    console.log(`  no house · ${email}${creator ? " (may create a house)" : ""}`);
+  }
   console.log("Password: the TEST_USER_PASSWORD setting (in .env.local locally).");
 }
 

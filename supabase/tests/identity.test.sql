@@ -1,5 +1,8 @@
 -- Spec 001, T014: the identity tables (AC-5.1 schema part; data-model.md
 -- "identity"). Also exercises the real member lookups from 0001_platform.sql.
+-- Updated in spec 002 (T002, T003): the new columns and triggers, and the
+-- member rules that replaced spec 001's interim ones (members_rules.test.sql
+-- has the full table).
 -- Rows are found by this test's own ids, so it passes with or without the
 -- seed data (npm run setup:local) in the database.
 begin;
@@ -28,12 +31,12 @@ reset role;
 -- ---- Columns and defaults ---------------------------------------------------
 
 select columns_are('identity', 'houses',
-  array['id', 'name', 'time_zone', 'accent_palette',
+  array['id', 'name', 'time_zone', 'accent_palette', 'emoji', 'cover_photo_path',
         'created_at', 'updated_at', 'created_by', 'updated_by', 'deleted_at', 'deleted_by'],
   'houses has exactly the documented columns');
 select columns_are('identity', 'members',
   array['id', 'house_id', 'user_id', 'display_name', 'photo_path', 'color', 'role', 'language',
-        'theme', 'removed_at',
+        'theme', 'removed_at', 'birth_date', 'removed_by', 'removed_reason',
         'created_at', 'updated_at', 'created_by', 'updated_by', 'deleted_at', 'deleted_by'],
   'members has exactly the documented columns');
 select results_eq(
@@ -107,11 +110,13 @@ update identity.members set removed_at = null where id = 'aaaaaaaa-0000-4000-800
 -- ---- Data rules from enable_household_table ---------------------------------------
 
 select triggers_are('identity', 'houses',
-  array['stamp_audit_columns', 'block_hard_delete', 'block_truncate', 'write_audit_log'],
-  'houses has the standard triggers');
+  array['stamp_audit_columns', 'block_hard_delete', 'block_truncate', 'write_audit_log',
+        'check_house_change', 'remove_members_with_house'],
+  'houses has the standard triggers, plus spec 002''s house rules');
 select triggers_are('identity', 'members',
-  array['stamp_audit_columns', 'block_hard_delete', 'block_truncate', 'write_audit_log'],
-  'members has the standard triggers');
+  array['stamp_audit_columns', 'block_hard_delete', 'block_truncate', 'write_audit_log',
+        'check_member_change', 'stamp_removed', 'keep_an_admin'],
+  'members has the standard triggers, plus spec 002''s member rules');
 
 -- ---- As a signed-in member (real lookups, from the login's token) ------------------
 
@@ -134,22 +139,20 @@ select results_eq(
   $$ values ('en', 'dark', 'aaaaaaaa-0000-4000-8000-000000000001'::uuid) $$,
   'a member can change their own language and theme');
 
-update identity.members set language = 'en' where id = 'aaaaaaaa-0000-4000-8000-000000000002';
-reset role;
-select is((select language from identity.members where id = 'aaaaaaaa-0000-4000-8000-000000000002'), 'he',
-  'a member can''t change another member''s language');
-set local role authenticated;
+select throws_ok(
+  $$ update identity.members set language = 'en' where id = 'aaaaaaaa-0000-4000-8000-000000000002' $$,
+  '42501', null, 'a member can''t change another member''s language');
 
 select throws_ok(
   $$ update identity.members set role = 'kid' where id = 'aaaaaaaa-0000-4000-8000-000000000001' $$,
   '42501', null, 'a member can''t change their own role');
 select throws_ok(
-  $$ update identity.houses set name = 'Renamed' $$,
-  '42501', null, 'a member can''t change the house in this spec');
+  $$ update identity.houses set time_zone = 'Europe/London' $$,
+  '42501', null, 'a member can''t change the house''s time zone');
 select throws_ok(
   $$ insert into identity.members (house_id, display_name, color, role)
      values ('11111111-0000-4000-8000-000000000001', 'New', 6, 'adult') $$,
-  '42501', null, 'a member can''t add members in this spec');
+  '42501', null, 'an admin can''t add an adult directly (adults join with a link)');
 
 select set_config('request.jwt.claims',
   '{"sub": "c0000000-0000-4000-8000-00000000000c", "role": "authenticated"}', true);

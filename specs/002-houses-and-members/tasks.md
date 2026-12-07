@@ -12,6 +12,8 @@ description: "Tasks for spec 002 — Houses and members"
 
 **Migrations**: the plan listed four new migrations (0006–0009); they're split into five (0006–0010) so each database task is one reviewable change.
 
+**Shipped together** (product owner, 2026-12-07): T002–T005 in one pull request (branch `002-houses-and-members/T002-T005`) and T006–T008 in another, to save merge waits. Each task keeps its own block, tests and manual steps.
+
 **Release switch**: every new screen is behind `houses` from T011 on (FR-027). Locally and on previews it's always on.
 
 **How to read a task**: the checklist line says what and where; the indented block says what must be merged first (**Blocked by**), which acceptance criteria it covers, the files, its own acceptance criteria, its tests, and the steps you run before ticking the pull request's checklist.
@@ -41,48 +43,51 @@ description: "Tasks for spec 002 — Houses and members"
 
 **Independent test**: `npm run test:db && npm run test:integration` pass, including the new `002 AC-6.x` tests.
 
-- [ ] T002 Add the new house and member fields, invites, setup steps, the allowlist and the `houses` switch row in supabase/migrations/0006_houses_and_members.sql
+- [x] T002 Add the new house and member fields, invites, setup steps, the allowlist and the `houses` switch row in supabase/migrations/0006_houses_and_members.sql
   - **Blocked by**: T001
   - **Covers**: AC-6.2 (database part: new tables isolated)
-  - **Files**: supabase/migrations/0006_houses_and_members.sql, supabase/tests/houses_members.test.sql, src/lib/db/types.ts (regenerated), scripts/seed.ts (+ its test), tests/integration/isolation.test.ts, README.md (test logins), docs/architecture/data-model.md (identity section, change log), docs/architecture/decisions.md (#55 allowlist in the database, research R1)
+  - **Files**: supabase/migrations/0006_houses_and_members.sql, supabase/tests/houses_members.test.sql, src/lib/db/types.ts (regenerated), scripts/seed.ts (+ scripts/seed.test.ts, tests/integration/seed.test.ts), src/lib/release.ts, tests/integration/isolation.test.ts, tests/integration/fixtures.ts (clean-up of the new tables; `memberWithLogin`), supabase/tests/identity.test.sql (spec 001's test: new columns and triggers), README.md (test logins), docs/architecture/data-model.md (identity section, change log), docs/architecture/decisions.md (#55 allowlist in the database, research R1), docs/runbooks/house-creators.md (moved here from T010: the allowlist exists from this task on)
   - **Acceptance criteria**:
     - New columns as defined in [data-model.md](data-model.md): `identity.houses.emoji`, `identity.houses.cover_photo_path`, `identity.members.birth_date`, `identity.members.removed_by`, `identity.members.removed_reason`.
     - New household tables via `enable_household_table`: `identity.invites` (fields per [data-model.md](data-model.md): `invites.token_hash`, `invites.expires_at`, `invites.cancelled_at`/`cancelled_by`, `invites.used_at`/`used_by`) and `identity.setup_steps` (`setup_steps.step`, `setup_steps.member_id`, `setup_steps.finished_at`, unique per house, step and member).
-    - `identity.is_admin_of(house)`; restrictive policies on invites (admins only) and setup steps (own `you` row; admins for `members`).
+    - `identity.is_admin_of(house)`; restrictive policies on invites (admins only; separate rules for reading, adding and cancelling, because spec 001's convention test counts an "all commands" rule as a delete rule) and setup steps (own `you` row; admins for `members`).
+    - Invites: admins choose only the house and token hash (the expiry is always 7 days); cancelling records who cancelled, and a cancelled link stays cancelled (trigger `stamp_invite_cancel`).
     - `platform.house_creators` (`house_creators.email` lower case; no app-role access) and `platform.may_create_house()`.
     - `platform.release_switches` row `houses`, off; `FEATURES` gains `houses` in src/lib/release.ts.
     - Seed: `nohouse@example.com` on the allowlist; new login `notallowed@example.com`, no house, not on it.
   - **Tests**: pgTAP: column and check constraints; invite and setup-step policies per role; `may_create_house` true/false; allowlist unreadable by app roles. Integration "002 AC-6.2 a member of House A can't read House B's invites or setup steps". The convention test passes for both new tables.
   - **How to test manually**: `npm run db:reset && npm run test:db`: passes. Supabase Studio (local): `platform.house_creators` has one row; the switch `houses` is off.
 
-- [ ] T003 Enforce who may change members and houses, and that a house always has an admin, in supabase/migrations/0007_member_rules.sql
+- [x] T003 Enforce who may change members and houses, and that a house always has an admin, in supabase/migrations/0007_member_rules.sql
   - **Blocked by**: T002
   - **Covers**: AC-3.6 (database part), AC-4.5 (database part), AC-6.1 (database part)
-  - **Files**: supabase/migrations/0007_member_rules.sql, supabase/tests/member_rules.test.sql, tests/integration/admin-race.test.ts
+  - **Files**: supabase/migrations/0007_member_rules.sql, supabase/tests/member_rules.test.sql, supabase/tests/identity.test.sql (spec 001's interim rules replaced: refusals now raise errors), tests/integration/admin-race.test.ts
   - **Acceptance criteria**:
     - Triggers `check_member_change`, `stamp_removed`, `keep_an_admin` and `check_house_change` (deleting only, restore comes in T005), exactly per the "Who may change what" table and the Triggers table in [data-model.md](data-model.md) (`identity.members.role`, `identity.members.removed_reason`).
     - Spec 001's `members_update_own_row` policy is dropped and the column grants widened in the same migration; spec 001's tests still pass.
-    - Refusals raise the named errors listed in [data-model.md](data-model.md).
+    - Refusals raise the named errors listed in [data-model.md](data-model.md). Column permissions refuse some changes before the trigger runs (a member's login, soft-deleting a member, the time zone, choosing a new member's id), with Postgres' own "permission denied"; rows of another house are invisible, so changing them finds nothing.
   - **Tests**: pgTAP: one test per row of the "Who may change what" table, named "002 AC-6.1 …" for refusals; "002 AC-4.5 an adult can't edit another adult or a kid"; "002 AC-3.6 the last admin can't be demoted or removed". Integration "002 AC-3.6 two admins demoting each other at once leaves one admin" (two connections at once, SC-005).
   - **How to test manually**: `npm run test:db && npm run test:integration`: pass.
 
-- [ ] T004 Create houses and accept invites through founding functions in supabase/migrations/0008_founding_functions.sql
+- [x] T004 Create houses and accept invites through founding functions in supabase/migrations/0008_founding_functions.sql
   - **Blocked by**: T003
   - **Covers**: AC-1.10 (database part), AC-2.6 (database part), AC-6.3, AC-6.4
   - **Files**: supabase/migrations/0008_founding_functions.sql, supabase/tests/founding.test.sql, docs/architecture/decisions.md (#56 founding functions and the acting member, research R2, R8)
   - **Acceptance criteria**:
     - `identity.create_house`, `identity.invite_preview`, `identity.accept_invite` and the `platform.current_member_id()` fallback, as in [data-model.md](data-model.md) (Functions) and research R2, R5, R8.
     - Every invalid link gets the same empty answer; joining locks the invite; the founding audit entries name the new member.
+    - A house's `created_by` and `updated_by` references are checked at commit (deferred), because the house is stamped with its first member, who is added right after it.
   - **Tests**: pgTAP "002 AC-1.10 someone not on the allowlist can't create a house", "002 AC-2.6 a used link can't be used twice", "002 AC-6.3 a newcomer sees nothing of a house except through a valid link", "002 AC-6.4 creating, joining and changing members are in the audit log with who did it"; already-in-a-house refused for both functions.
   - **How to test manually**: `npm run test:db`: passes.
 
-- [ ] T005 Delete and restore houses in supabase/migrations/0009_house_deletion.sql
+- [x] T005 Delete and restore houses in supabase/migrations/0009_house_deletion.sql
   - **Blocked by**: T004
   - **Covers**: AC-5.2 (database part), AC-5.3 (database part), AC-5.4, AC-5.5 (database part)
   - **Files**: supabase/migrations/0009_house_deletion.sql, supabase/tests/house_deletion.test.sql, docs/runbooks/restore-house.md
   - **Acceptance criteria**:
     - Trigger `remove_members_with_house`; functions `identity.restorable_houses`, `identity.restore_house`, `identity.restore_house_by_owner`, per research R7 and [data-model.md](data-model.md) (`identity.members.removed_reason` = `house_deleted`).
     - The runbook explains, step by step, how the product owner restores a house deleted 30 or more days ago in the Supabase SQL editor, and how to find its id by name.
+    - The deleting admin is recorded as the remover of every member and as the actor of the house's deletion in the audit log, even though their own membership ends in the same change (the acting-member setting, research R8).
   - **Tests**: pgTAP "002 AC-5.2 deleting a house removes its members and kills its links", "002 AC-5.3 a former admin restores it within 30 days", "002 AC-5.4 members who joined another house come back as former members", "002 AC-5.5 after 30 days only the owner's function restores it"; two admins restoring at once restore once.
   - **How to test manually**: `npm run test:db`: passes. Read `docs/runbooks/restore-house.md`: you could follow it.
 
@@ -143,13 +148,12 @@ description: "Tasks for spec 002 — Houses and members"
 - [ ] T010 [US1] Build the create-or-join screen and the house and "you" steps in src/app/no-house/, src/app/new-house/ and src/app/(app)/setup/you/
   - **Blocked by**: T007, T008, T009
   - **Covers**: AC-1.1, AC-1.3, AC-1.4, AC-1.6, AC-1.9, AC-1.10
-  - **Files**: src/app/no-house/page.tsx, src/app/new-house/ (page, form, action), src/app/(app)/setup/you/ (page, form, action), messages/he.json, messages/en.json, docs/runbooks/house-creators.md, tests/e2e/create-house.spec.ts, tests/e2e/no-house.spec.ts (spec 001's AC-1.8 test now expects the create-or-join screen), tests/e2e/production/ (switch off: spec 001's screen, `/new-house` not found)
+  - **Files**: src/app/no-house/page.tsx, src/app/new-house/ (page, form, action), src/app/(app)/setup/you/ (page, form, action), messages/he.json, messages/en.json, tests/e2e/create-house.spec.ts, tests/e2e/no-house.spec.ts (spec 001's AC-1.8 test now expects the create-or-join screen), tests/e2e/production/ (switch off: spec 001's screen, `/new-house` not found)
   - **Acceptance criteria**:
     - Routes `/no-house`, `/new-house`, `/setup/you` as in [contracts/routes.md](contracts/routes.md). "Join a house" explains that joining needs a link; its button arrives in T013.
     - The palette preview changes as you pick (research R11).
     - Prefilled Google name and picture; test logins without them get the email's start and initials.
     - Hebrew for people without a house.
-    - The runbook shows how to add or remove an address on the allowlist in the Supabase dashboard.
   - **Tests**: e2e "002 AC-1.1 a newcomer sees create or join and nothing else", "002 AC-1.3 the house step previews the palette", "002 AC-1.4 the you step is prefilled", "002 AC-1.6 skipping a step saves nothing", "002 AC-1.9 a member opening /new-house goes home", "002 AC-1.10 someone not on the allowlist sees only join", on both phone profiles; production-build test: switch off keeps spec 001's screen.
   - **How to test manually** (preview):
     1. Sign in as `nohouse@example.com`: create or join, in Hebrew.

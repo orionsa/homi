@@ -72,12 +72,20 @@ describe("seed", () => {
     expect(noHouse?.memberships).toBe(0);
   });
 
+  it("002 AC-1.10 the seed allows only the first login without a house to create a house", async () => {
+    const creators = await sql`
+      select email from platform.house_creators where email like '%@example.com' order by email`;
+    expect(creators.map((row) => row.email)).toContain("nohouse@example.com");
+    expect(creators.map((row) => row.email)).not.toContain("notallowed@example.com");
+  });
+
   it("AC-2.6 every seeded login signs in with the test password", async () => {
     for (const email of [
       "admin.a@example.com",
       "adult.a@example.com",
       "admin.b@example.com",
       "nohouse@example.com",
+      "notallowed@example.com",
     ]) {
       expect(await signIn(email, settings.testUserPassword), email).toBe(200);
     }
@@ -89,7 +97,9 @@ describe("seed", () => {
       select
         (select count(*)::int from identity.houses where name like 'Test House _') as houses,
         (select count(*)::int from auth.users where email like '%@example.com'
-           and email in ('admin.a@example.com','adult.a@example.com','admin.b@example.com','nohouse@example.com')) as logins`;
-    expect(counts).toEqual({ houses: 2, logins: 4 });
+           and email in ('admin.a@example.com','adult.a@example.com','admin.b@example.com',
+                         'nohouse@example.com','notallowed@example.com')) as logins,
+        (select count(*)::int from platform.house_creators where email = 'nohouse@example.com') as creators`;
+    expect(counts).toEqual({ houses: 2, logins: 5, creators: 1 });
   });
 });

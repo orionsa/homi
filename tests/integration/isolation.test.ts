@@ -146,3 +146,64 @@ describe("house isolation", () => {
     expect(b?.name).toBe("Isolation B adult");
   });
 });
+
+// Spec 002, T002 (AC-6.2): the new household tables are isolated too. An admin
+// of house A sees none of house B's invite links or setup steps and can't add
+// to them. (Spec 002's database tests check the same rules row by row.)
+describe("house isolation: invites and setup steps (spec 002)", () => {
+  let adminA: TestMember;
+
+  beforeAll(async () => {
+    adminA = await fixtures.memberWithLogin(memberA.houseId, "admin", "Isolation A admin");
+    await sql`
+      insert into identity.invites (house_id, token_hash)
+      values (${memberB.houseId}, sha256(${`it-${memberB.houseId}`}::bytea))`.execute(fixtures.db);
+    await sql`
+      insert into identity.setup_steps (house_id, step) values (${memberB.houseId}, 'members')`.execute(
+      fixtures.db,
+    );
+  });
+
+  it("002 AC-6.2 a member of house A can't read house B's invites or setup steps", async () => {
+    await withUserTransaction(
+      adminA.user,
+      async (tx) => {
+        const invites = await tx
+          .selectFrom("identity.invites")
+          .select("id")
+          .where("house_id", "=", memberB.houseId)
+          .execute();
+        expect(invites).toEqual([]);
+        const steps = await tx
+          .selectFrom("identity.setup_steps")
+          .select("id")
+          .where("house_id", "=", memberB.houseId)
+          .execute();
+        expect(steps).toEqual([]);
+      },
+      fixtures.db,
+    );
+  });
+
+  it("002 AC-6.2 a member of house A can't add invites or setup steps to house B", async () => {
+    await expect(
+      withUserTransaction(
+        adminA.user,
+        (tx) =>
+          sql`insert into identity.invites (house_id, token_hash)
+              values (${memberB.houseId}, sha256('it-intruder'::bytea))`.execute(tx),
+        fixtures.db,
+      ),
+    ).rejects.toThrow(/row-level security/);
+    await expect(
+      withUserTransaction(
+        adminA.user,
+        (tx) =>
+          sql`insert into identity.setup_steps (house_id, step) values (${memberB.houseId}, 'members')`.execute(
+            tx,
+          ),
+        fixtures.db,
+      ),
+    ).rejects.toThrow(/row-level security/);
+  });
+});

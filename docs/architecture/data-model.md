@@ -7,6 +7,7 @@ The tables behind Homi, one Postgres schema per module. This is the design-level
 - 2026-11-30: First version.
 - 2026-12-04: platform: `sign_in_failures` (Homi's own sign-in limit, decision #44).
 - 2026-12-04: finance: `tags`, `expense_tags` and `refunds` (product: tags on expenses and refunds linked to an expense).
+- 2026-12-07: identity for spec 002: house emoji and cover photo; member birth date, who removed them and why; `invites` stores only the token's hash; new `setup_steps`; `platform.house_creators` (the allowlist). Exact rules: [spec 002 data-model.md](../../specs/002-houses-and-members/data-model.md).
 
 ## Conventions (every table)
 
@@ -27,10 +28,13 @@ The tables behind Homi, one Postgres schema per module. This is the design-level
 | Table | Key fields |
 | --- | --- |
 | `houses` | name, emoji, cover photo path, accent colour, time zone (default `Asia/Jerusalem`), digest day and time |
-| `members` | house, `user_id` (Supabase auth user; null for kids), display name, photo path, colour, role (`admin` / `adult` / `kid`), birth date, language (`he` / `en`), theme preference, removed at |
-| `invites` | house, token, created by, expires at (7 days), cancelled at, used by, used at |
+| `members` | house, `user_id` (Supabase auth user; null for kids), display name, photo path, colour, role (`admin` / `adult` / `kid`), birth date (kids only), language (`he` / `en`), theme preference, removed at, removed by, removed reason (`removed` / `left` / `house_deleted`) |
+| `invites` | house, token hash (SHA-256; the token itself is never stored), created by, expires at (7 days), cancelled at and by, used at and by |
+| `setup_steps` | house, step (`you` / `members`; later specs add theirs), member (for personal steps), finished at |
 
-Rules: a login user belongs to at most one non-removed member (one house per user in phase 1). A house always has at least one admin.
+Rules: a login user belongs to at most one non-removed member (one house per user in phase 1). A house always has at least one admin, checked by the database under a lock on the house (`keep_an_admin`). Who may change which member is a database trigger (`check_member_change`). Creating a house, joining one and restoring one go through database functions, because the person isn't a member yet (spec 002, research R2).
+
+`platform.house_creators` (not a household table): the email addresses allowed to create a house, edited by the product owner in the Supabase dashboard ([house-creators runbook](../runbooks/house-creators.md)).
 
 ## tasks
 

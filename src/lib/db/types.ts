@@ -28,10 +28,12 @@ export type Timestamp = ColumnType<Date, Date | string, Date | string>;
 
 export interface IdentityHouses {
   accent_palette: Generated<string>;
+  cover_photo_path: string | null;
   created_at: Generated<Timestamp>;
   created_by: string | null;
   deleted_at: Timestamp | null;
   deleted_by: string | null;
+  emoji: string | null;
   id: Generated<string>;
   name: string;
   time_zone: Generated<string>;
@@ -39,7 +41,25 @@ export interface IdentityHouses {
   updated_by: string | null;
 }
 
+export interface IdentityInvites {
+  cancelled_at: Timestamp | null;
+  cancelled_by: string | null;
+  created_at: Generated<Timestamp>;
+  created_by: string | null;
+  deleted_at: Timestamp | null;
+  deleted_by: string | null;
+  expires_at: Generated<Timestamp>;
+  house_id: string;
+  id: Generated<string>;
+  token_hash: Buffer;
+  updated_at: Generated<Timestamp>;
+  updated_by: string | null;
+  used_at: Timestamp | null;
+  used_by: string | null;
+}
+
 export interface IdentityMembers {
+  birth_date: Timestamp | null;
   color: number;
   created_at: Generated<Timestamp>;
   created_by: string | null;
@@ -51,11 +71,27 @@ export interface IdentityMembers {
   language: Generated<string>;
   photo_path: string | null;
   removed_at: Timestamp | null;
+  removed_by: string | null;
+  removed_reason: string | null;
   role: string;
   theme: Generated<string>;
   updated_at: Generated<Timestamp>;
   updated_by: string | null;
   user_id: string | null;
+}
+
+export interface IdentitySetupSteps {
+  created_at: Generated<Timestamp>;
+  created_by: string | null;
+  deleted_at: Timestamp | null;
+  deleted_by: string | null;
+  finished_at: Generated<Timestamp>;
+  house_id: string;
+  id: Generated<string>;
+  member_id: string | null;
+  step: string;
+  updated_at: Generated<Timestamp>;
+  updated_by: string | null;
 }
 
 export interface PlatformAuditLog {
@@ -68,6 +104,11 @@ export interface PlatformAuditLog {
   id: Generated<Int8>;
   row_id: string;
   table_name: string;
+}
+
+export interface PlatformHouseCreators {
+  added_at: Generated<Timestamp>;
+  email: string;
 }
 
 export interface PlatformJobRuns {
@@ -91,8 +132,11 @@ export interface PlatformSignInFailures {
 
 export interface DB {
   "identity.houses": IdentityHouses;
+  "identity.invites": IdentityInvites;
   "identity.members": IdentityMembers;
+  "identity.setup_steps": IdentitySetupSteps;
   "platform.audit_log": PlatformAuditLog;
+  "platform.house_creators": PlatformHouseCreators;
   "platform.job_runs": PlatformJobRuns;
   "platform.release_switches": PlatformReleaseSwitches;
   "platform.sign_in_failures": PlatformSignInFailures;
