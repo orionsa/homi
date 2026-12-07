@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { SEED_HOUSES, SEED_LOGINS_WITHOUT_HOUSE, SEED_MEMBERS, seedSettings } from "./seed.ts";
+import {
+  SEED_HOUSE_CREATORS,
+  SEED_HOUSES,
+  SEED_LOGINS_WITHOUT_HOUSE,
+  SEED_MEMBERS,
+  seedSettings,
+} from "./seed.ts";
 
 const complete = {
   HOMI_ENV: "local",
@@ -43,7 +49,12 @@ describe("seed", () => {
       ["Test House A", "Kid A", "kid", null],
       ["Test House B", "Admin B", "admin", "admin.b@example.com"],
     ]);
-    expect([...SEED_LOGINS_WITHOUT_HOUSE]).toEqual(["nohouse@example.com"]);
+    expect([...SEED_LOGINS_WITHOUT_HOUSE]).toEqual([
+      "nohouse@example.com",
+      "notallowed@example.com",
+    ]);
+    // Spec 002: one may create a house, the other may not.
+    expect([...SEED_HOUSE_CREATORS]).toEqual(["nohouse@example.com"]);
     // Reserved example.com addresses only: never a real person's.
     for (const member of SEED_MEMBERS) {
       if (member.email) expect(member.email).toMatch(/@example\.com$/);

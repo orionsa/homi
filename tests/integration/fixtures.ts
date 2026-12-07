@@ -87,6 +87,24 @@ export class Fixtures {
     return { user: { id: userId, email }, memberId, houseId, email, password };
   }
 
+  /** Another member who can sign in, in an existing house (spec 002). */
+  async memberWithLogin(
+    houseId: string,
+    role: "admin" | "adult",
+    name: string,
+  ): Promise<TestMember> {
+    const memberId = randomUUID();
+    const email = `it-${randomUUID()}@example.com`;
+    const password = randomBytes(18).toString("base64url");
+    const userId = await createLogin(email, password);
+    this.logins.push(userId);
+    await sql`
+      insert into identity.members (id, house_id, user_id, display_name, color, role)
+      values (${memberId}, ${houseId}, ${userId}, ${name}, 2, ${role})`.execute(this.db);
+    this.members.push(memberId);
+    return { user: { id: userId, email }, memberId, houseId, email, password };
+  }
+
   /** A login that isn't in any house (AC-1.8). */
   async loginWithoutHouse(): Promise<SignedInUser> {
     const email = `it-${randomUUID()}@example.com`;
@@ -139,6 +157,12 @@ export class Fixtures {
           await sql`delete from integration_household.household_notes where house_id = any(${this.houses}::uuid[])`
             .execute(connection)
             .catch(() => undefined);
+          await sql`delete from identity.invites where house_id = any(${this.houses}::uuid[])`.execute(
+            connection,
+          );
+          await sql`delete from identity.setup_steps where house_id = any(${this.houses}::uuid[])`.execute(
+            connection,
+          );
           await sql`delete from identity.members where house_id = any(${this.houses}::uuid[])`.execute(
             connection,
           );

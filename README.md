@@ -64,7 +64,8 @@ Created by `npm run setup:local` (and by `npm run seed`), locally and on the tes
 | Test House A | Adult A | adult | `adult.a@example.com` |
 | Test House A | Kid A | kid | none (kids don't sign in) |
 | Test House B | Admin B | admin | `admin.b@example.com` |
-| none | No-House User | — | `nohouse@example.com` |
+| none | No-House User (may create a house) | — | `nohouse@example.com` |
+| none | Not-Allowed User (may only join) | — | `notallowed@example.com` |
 
 `npm run db:reset` wipes the local database back to the migrations plus this test data.
 
