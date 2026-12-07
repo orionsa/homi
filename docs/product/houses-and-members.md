@@ -7,6 +7,7 @@ The house is the container for everything: members, tasks, events, money, shoppi
 - 2026-11-30: Created from the agreed product plan.
 - 2026-12-03: Homepage before signing in; "Delete my account" in personal settings; an only member's house is erased with their account (product owner).
 - 2026-12-04: Tags are part of house settings (product owner).
+- 2026-12-07: Only people on an allowlist can create a house; restoring a deleted house; single-use invite links; leaving a house (spec 002, product owner).
 
 ## Roles
 
@@ -33,6 +34,8 @@ A new house is usable within about two minutes. Every setup step can be skipped 
 
 **First screen after signing in:** "Create a house" or "Join a house" (with an invite link).
 
+**Who can create a house:** only people whose email is on an allowlist the product owner keeps in the hosting settings (never in the repository). Anyone else sees only "Join a house". Anyone can join with a valid invite link.
+
 **Creating a house: guided steps**
 
 1. **The house.** Name, emoji or icon, cover photo, accent colour.
@@ -51,7 +54,7 @@ Skipped steps stay as a **setup checklist** card on the Today screen until done.
 
 **Joining a house.** Open the invite link, sign in, land in the house. Then set your photo and colour, and do the install and notifications step.
 
-**Invite links** expire after 7 days. An admin can cancel a link at any time. In phase 1, someone who already belongs to a house can't join another.
+**Invite links** are single-use, one per invited adult, and expire after 7 days. An admin can cancel a link at any time. Someone who joins is an adult; an admin can make them admin. In phase 1, someone who already belongs to a house can't join or create another.
 
 ## Managing members
 
@@ -62,10 +65,12 @@ Admins only:
 - Remove a member. Their open tasks go back to the open pool. Their past expenses and history stay, shown as "former member."
 - A house always has at least one admin. An admin can hand over the role before leaving.
 
+**Leaving a house:** any adult or admin can leave from personal settings. The only admin hands over the role first. The only member with a login can't leave; they can delete the house instead.
+
 ## Settings
 
 **House settings (admins and adults):** name, emoji, cover photo, accent colour, categories, stores, shopping lists and their regular items, budgets, tags, notification defaults.
 
 **Personal settings (everyone):** name, photo, colour, language (Hebrew or English), dark mode, which notifications to receive, quiet hours, and **Delete my account** ([privacy.md](privacy.md#erasing-your-account)).
 
-**Deleting a house:** admins only, with a strong confirmation. It's a soft delete, so the house can be restored. Once export exists (phase 2), the app offers an export first. The exception: when a house's only member erases their account, the house is erased with it, for good.
+**Deleting a house:** admins only, with a strong confirmation (typing the house name). It's a soft delete, so the house can be restored: for 30 days by any of its admins at the time, from the screen they see without a house; after that by the product owner, on request. Members who joined or created another house in the meantime come back as "former member". Once export exists (phase 2), the app offers an export first. The exception: when a house's only member erases their account, the house is erased with it, for good.
