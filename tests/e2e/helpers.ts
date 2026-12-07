@@ -45,6 +45,25 @@ export async function openAsMember(
 }
 
 /**
+ * Signs a login in through the sign-in screen, going straight on to `path`
+ * (the sign-in screen's `next`), and waits until the page it lands on is
+ * `landsOn` (by default `path`). Unlike openAsMember, it never starts a page
+ * load while a redirect is still under way: someone without a house is sent
+ * on from "/" to /no-house, and Safari lets that second hop cancel a page load
+ * started too early (spec 002, T010).
+ */
+export async function signInTo(
+  page: Page,
+  login: { email: string; password: string },
+  path: string,
+  landsOn: string = path,
+): Promise<void> {
+  await page.goto(`/sign-in?next=${encodeURIComponent(path)}`);
+  await signInWithForm(page, login.email, login.password);
+  await page.waitForURL((url) => url.pathname === landsOn);
+}
+
+/**
  * Collects every Content Security Policy violation on the page: the browser's
  * own report event and its console message ("Refused to …"), so a blocked
  * script or style can't slip by unnoticed.

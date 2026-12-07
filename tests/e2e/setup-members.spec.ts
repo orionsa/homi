@@ -1,13 +1,13 @@
 import type { Page } from "@playwright/test";
 
 import { expect, test, type E2eNewcomer } from "./fixtures";
-import { openAsMember } from "./helpers";
+import { signInTo } from "./helpers";
 
 // Spec 002, T011: the members step and the setup checklist (US1). In Hebrew
 // on both language projects, as a new member starts in Hebrew.
 
 async function createHouse(page: Page, newcomer: E2eNewcomer, name: string) {
-  await openAsMember(page, newcomer, "/new-house");
+  await signInTo(page, newcomer, "/new-house");
   await page.getByLabel("שם הבית").fill(name);
   await page.getByRole("button", { name: "המשך", exact: true }).click();
   await page.waitForURL("**/setup/you");
@@ -81,7 +81,7 @@ test("002 AC-1.8 leaving after the house step keeps the house and the checklist"
 test("an adult can't open the members step", async ({ page, member }) => {
   // The app's "page not found". (Pages under the loading screen have already
   // started answering by then, so the status stays 200; the page is the same.)
-  await openAsMember(page, member, "/setup/members");
+  await signInTo(page, member, "/setup/members");
   await expect(page.getByRole("heading", { name: /הדף לא נמצא|Page not found/ })).toBeVisible();
   await expect(
     page.getByRole("button", { name: /יצירת קישור הזמנה|Create an invite link/ }),
