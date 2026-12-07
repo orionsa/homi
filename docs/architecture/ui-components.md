@@ -5,6 +5,7 @@ Every screen is built from one shared library in `src/ui/`. Screens never restyl
 ## Change log
 
 - 2026-11-30: First version.
+- 2026-12-07: Card gains `labelledBy` (the id of its heading), so a card section is a named region for screen readers (spec 002, T017).
 - 2026-12-07: CoverPhoto: the house's cover across the top of a card, decorative (spec 002, T016).
 - 2026-12-07: MemberRow: one member in a list, the whole row a link when it opens something (spec 002, T015).
 - 2026-12-07: Input gains the `date` type and `max`; Link2 and Share2 icons; ChecklistCard's list is a section named by its title (spec 002, T010, T011).
@@ -79,7 +80,7 @@ Dark mode follows the phone by default, or the member's choice.
 | `IconButton` | `icon`, `label` (required, for screen readers), `variant`, `size` | Icon-only actions |
 | `Chip` | `tone` or `memberColor`, `icon`, `onRemove` | Statuses, member tags, filters, categories |
 | `Avatar` | `member` (photo or initials on member colour), `size`, `stack` | People everywhere |
-| `Card` | `padding`, `onPress` | Today screen blocks, list items |
+| `Card` | `padding`, `onPress`, `as`, `labelledBy` | Today screen blocks, list items |
 | `ListItem` | `leading`, `title`, `subtitle`, `trailing`, `onPress` | Task, expense and document lists |
 | `Table` | `columns`, `rows`, `emptyState` | Finance lists, history (stacks into cards on narrow screens) |
 | `Checkbox` | `checked`, `label`, `size` (md / lg for shopping mode) | Shopping mode, settings |

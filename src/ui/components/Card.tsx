@@ -11,13 +11,15 @@ export type CardProps = {
   onPress?: () => void;
   /** The element for a static card: a list item, a section … */
   as?: "div" | "section" | "article" | "li";
+  /** The id of the card's heading: a section then becomes a named region for screen readers. */
+  labelledBy?: string;
   children: ReactNode;
 };
 
 const paddingClass: Record<CardPadding, string> = { sm: "p-3", md: "p-4", lg: "p-6" };
 
 /** A surface for a block of content (contracts/ui-components.md). */
-export function Card({ padding = "md", onPress, as = "div", children }: CardProps) {
+export function Card({ padding = "md", onPress, as = "div", labelledBy, children }: CardProps) {
   if (onPress) {
     return (
       <CardPrimitive
@@ -33,7 +35,7 @@ export function Card({ padding = "md", onPress, as = "div", children }: CardProp
   const Element = as;
   return (
     <CardPrimitive asChild className={paddingClass[padding]}>
-      <Element>{children}</Element>
+      <Element aria-labelledby={labelledBy}>{children}</Element>
     </CardPrimitive>
   );
 }

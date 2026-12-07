@@ -18,6 +18,15 @@ describe("Card", () => {
     expect(renderToStaticMarkup(<Card as="li">x</Card>)).toMatch(/^<li /);
   });
 
+  it("a section named by its heading is a region for screen readers", () => {
+    const html = renderToStaticMarkup(
+      <Card as="section" labelledBy="title">
+        <h2 id="title">Delete house</h2>
+      </Card>,
+    );
+    expect(html).toMatch(/^<section [^>]*aria-labelledby="title"/);
+  });
+
   it("AC-3.6 with onPress it is one button, named by its content, at least 44px tall", () => {
     const html = renderToStaticMarkup(<Card onPress={() => {}}>Buy milk</Card>);
     expect(html).toMatch(/^<button /);

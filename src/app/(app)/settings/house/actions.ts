@@ -14,7 +14,7 @@ import { houseCoverPath, isPhotoType } from "@/lib/photos/paths";
 import { uploadPhoto } from "@/lib/photos/storage";
 import { isReleased } from "@/lib/release";
 import { signInUrl } from "@/lib/safe-next";
-import { getCurrentMember, setHouseCover, updateHouse } from "@/modules/identity";
+import { deleteHouse, getCurrentMember, setHouseCover, updateHouse } from "@/modules/identity";
 
 export type HouseSettingsState =
   { saved: true; palette: string } | { error: FormError | "nameRequired" } | null;
@@ -68,4 +68,29 @@ export async function saveHouseAction(
   }
   revalidatePath("/", "layout");
   return { saved: true, palette };
+}
+
+export type DeleteHouseState = { error: FormError } | null;
+
+/**
+ * Deletes the house after the admin typed its name (spec 002, AC-5.1,
+ * AC-5.2); then the create-or-join screen, where they can restore it for 30
+ * days. Refused for anyone but an admin (AC-5.6) or a name that doesn't match.
+ */
+export async function deleteHouseAction(
+  _previous: DeleteHouseState,
+  formData: FormData,
+): Promise<DeleteHouseState> {
+  if (!(await isReleased("houses"))) notFound();
+  const user = await getSession();
+  if (!user) redirect(signInUrl("/settings/house"));
+  try {
+    await withUserTransaction(user, (tx) =>
+      deleteHouse(tx, String(formData.get("typedName") ?? "")),
+    );
+  } catch (error) {
+    return { error: formErrorOf(error) };
+  }
+  revalidatePath("/", "layout");
+  redirect("/no-house");
 }
