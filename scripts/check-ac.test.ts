@@ -7,7 +7,9 @@ import { describe, expect, it } from "vitest";
 import {
   coverage,
   manualExceptions,
+  namesForSpec,
   report,
+  requiredCriteria,
   specCriteria,
   specFolders,
   testNames,
@@ -115,6 +117,7 @@ describe("coverage and report", () => {
       tested: ["AC-91.1", "AC-92.1"],
       exceptions: [{ id: "AC-91.2", reason: "needs a real phone", alsoTested: false }],
       uncovered: [],
+      notBuilt: [],
       unknownExceptions: [],
     });
     const { ok, text } = report("specs/x/spec.md", criteria, result);
@@ -161,5 +164,68 @@ describe("specFolders", () => {
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
+  });
+});
+
+describe("namesForSpec", () => {
+  const names = [
+    "AC-1.1 spec 001's sign-in",
+    "002 AC-1.1 creates a house",
+    "002 AC-2.4 an invalid link, and AC-1.5 of spec 001",
+    "003 AC-1.1 a later spec",
+  ];
+
+  it("SC-007 counts a numbered id only for its spec", () => {
+    expect(namesForSpec(names, "002")).toEqual(["", "AC-1.1", "AC-2.4", ""]);
+  });
+
+  it("SC-007 counts a bare id only for spec 001", () => {
+    expect(namesForSpec(names, "001")).toEqual(["AC-1.1", "", "AC-1.5", ""]);
+  });
+
+  it("reads database test descriptions that start with a spec number", () => {
+    const sql = "select ok(true, '002 AC-6.1 an adult can''t change a role');";
+    expect(testNames("supabase/tests/x.test.sql", sql)).toEqual([
+      "002 AC-6.1 an adult can''t change a role",
+    ]);
+  });
+});
+
+describe("requiredCriteria", () => {
+  const tasks = [
+    "- [x] T001 Build the check",
+    "  - **Covers**: none of this spec's criteria",
+    "- [x] T002 Add the tables",
+    "  - **Covers**: AC-6.2 (database part)",
+    "  - **Acceptance criteria**: mentions AC-9.9, which isn't a Covers line",
+    "- [ ] T003 Add the rules",
+    "  - **Covers**: AC-3.6, AC-6.1",
+  ].join("\n");
+
+  it("SC-007 requires what ticked tasks cover, and nothing else yet", () => {
+    expect(requiredCriteria(tasks)).toEqual(new Set(["AC-6.2"]));
+  });
+
+  it("SC-007 requires every criterion once every task is ticked", () => {
+    expect(requiredCriteria(tasks.replace("- [ ] T003", "- [x] T003"))).toBe("all");
+  });
+
+  it("SC-007 reports criteria not built yet without failing", () => {
+    const criteria = ["AC-3.6", "AC-6.1", "AC-6.2"];
+    const result = coverage(criteria, ["AC-6.2"], new Map(), requiredCriteria(tasks));
+    expect(result.uncovered).toEqual([]);
+    expect(result.notBuilt).toEqual(["AC-3.6", "AC-6.1"]);
+    const { ok, text } = report("specs/002-x/spec.md", criteria, result);
+    expect(ok).toBe(true);
+    expect(text).toContain(
+      "Not built yet (no ticked task covers them, so not required): AC-3.6, AC-6.1.",
+    );
+    expect(text).toContain("Every criterion built so far is covered.");
+  });
+
+  it("SC-007 fails when a ticked task's criterion has no test", () => {
+    const result = coverage(["AC-6.2"], [""], new Map(), requiredCriteria(tasks));
+    expect(result.uncovered).toEqual(["AC-6.2"]);
+    expect(report("specs/002-x/spec.md", ["AC-6.2"], result).ok).toBe(false);
   });
 });
