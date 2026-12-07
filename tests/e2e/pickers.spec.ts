@@ -8,9 +8,16 @@ import { watchCspViolations } from "./helpers";
 // gallery.spec.ts.
 
 const hebrewOf = (testInfo: TestInfo) => testInfo.project.use.locale !== "en-US";
-/** Opens the gallery in the project's language (signed out, pages are Hebrew unless the switch says otherwise). */
-const openGallery = (page: Page, testInfo: TestInfo) =>
-  page.goto(`/dev/ui?lang=${hebrewOf(testInfo) ? "he" : "en"}`);
+/**
+ * Opens the gallery in the project's language (signed out, pages are Hebrew
+ * unless the switch says otherwise), and waits until its scripts run: the
+ * sample photos appear only then (as in gallery.spec.ts), so no tap or typing
+ * happens before the pickers can react to it.
+ */
+const openGallery = async (page: Page, testInfo: TestInfo) => {
+  await page.goto(`/dev/ui?lang=${hebrewOf(testInfo) ? "he" : "en"}`);
+  await expect(page.locator("main img")).toHaveCount(4);
+};
 const section = (page: Page, component: string) =>
   page.locator(`section[aria-labelledby="gallery-${component}"]`);
 /** The tap area (label) around a radio button, as a finger presses it. */
@@ -134,8 +141,9 @@ test("the colour and palette pickers work with the arrow keys", async ({ page },
   await openGallery(page, testInfo);
   const colours = section(page, "ColorPicker");
   await colours.getByRole("radio", { name: hebrew ? "צבע 6" : "Colour 6" }).focus();
-  // The next colour in reading order: right in English, left in Hebrew.
-  await page.keyboard.press(hebrew ? "ArrowLeft" : "ArrowRight");
+  // Down is "next" in every browser and both directions (left and right
+  // differ between Safari and Chrome in right-to-left).
+  await page.keyboard.press("ArrowDown");
   await expect(colours.getByRole("radio", { name: hebrew ? "צבע 7" : "Colour 7" })).toBeChecked();
 
   const palettes = section(page, "PalettePicker");

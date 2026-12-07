@@ -73,7 +73,10 @@ export function EmojiPicker({
   };
 
   return (
-    <fieldset disabled={disabled} className={cn("flex flex-col gap-3", disabled && "opacity-50")}>
+    <fieldset
+      disabled={disabled}
+      className={cn("flex w-full flex-col gap-3", disabled && "opacity-50")}
+    >
       <legend className="mb-2 text-start text-label font-medium text-foreground">{legend}</legend>
       {name ? <input type="hidden" name={name} value={value ?? ""} /> : null}
       <div className="grid grid-cols-6 justify-items-center gap-1">

@@ -34,7 +34,10 @@ export function PalettePicker({
 }: PalettePickerProps) {
   const groupName = useId();
   return (
-    <fieldset disabled={disabled} className={cn("flex flex-col gap-2", disabled && "opacity-50")}>
+    <fieldset
+      disabled={disabled}
+      className={cn("flex w-full flex-col gap-2", disabled && "opacity-50")}
+    >
       <legend className="mb-2 text-start text-label font-medium text-foreground">{legend}</legend>
       <div className="grid grid-cols-3 gap-2">
         {palettes.map((palette) => {
@@ -42,7 +45,7 @@ export function PalettePicker({
           return (
             <label
               key={palette}
-              className="flex min-h-11 cursor-pointer flex-col items-center gap-1 py-1"
+              className="flex min-h-11 min-w-11 cursor-pointer flex-col items-center gap-1 py-1"
             >
               <input
                 type="radio"

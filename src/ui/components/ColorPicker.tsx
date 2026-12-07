@@ -33,7 +33,10 @@ export function ColorPicker({
 }: ColorPickerProps) {
   const groupName = useId();
   return (
-    <fieldset disabled={disabled} className={cn("flex flex-col gap-2", disabled && "opacity-50")}>
+    <fieldset
+      disabled={disabled}
+      className={cn("flex w-full flex-col gap-2", disabled && "opacity-50")}
+    >
       <legend className="mb-2 text-start text-label font-medium text-foreground">{legend}</legend>
       <div className="grid grid-cols-6 justify-items-center gap-1">
         {memberColors.map((color) => {
