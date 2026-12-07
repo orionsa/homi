@@ -1,10 +1,12 @@
+import { existsSync } from "node:fs";
+
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const createServerClient = vi.fn();
 vi.mock("@supabase/ssr", () => ({ createServerClient }));
 
-const { isDeveloperPath, proxy } = await import("./proxy");
+const { isDeveloperPath, NOT_FOUND_ADDRESS, proxy } = await import("./proxy");
 
 /** A complete set of settings. All values are fake. */
 const settings = {
@@ -53,12 +55,20 @@ describe("proxy", () => {
     for (const path of ["/dev/ui", "/dev/error", "/dev/session-expiry", "/dev/new-page?x=1"]) {
       const response = await proxy(request(path));
       expect(response.headers.get("x-middleware-rewrite"), path).toBe(
-        "http://localhost:3000/_not-found",
+        `http://localhost:3000${NOT_FOUND_ADDRESS}`,
       );
       expect(response.headers.get("Content-Security-Policy"), path).toContain("default-src");
     }
     // Answered before the session is even looked at.
     expect(createServerClient).not.toHaveBeenCalled();
+  });
+
+  it("AC-7.5 the page-not-found address can never be a page", () => {
+    // A folder starting with "_" is private in Next.js: never a page. Not
+    // Next.js's own /_not-found, which Vercel answers with status 200.
+    expect(NOT_FOUND_ADDRESS).toMatch(/^\/_[^/]+$/);
+    expect(NOT_FOUND_ADDRESS).not.toBe("/_not-found");
+    expect(existsSync(`src/app${NOT_FOUND_ADDRESS}`)).toBe(false);
   });
 
   it("AC-7.5 developer pages stay open outside production", async () => {

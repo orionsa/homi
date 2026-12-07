@@ -46,6 +46,17 @@ export function isDeveloperPath(pathname: string): boolean {
   return DEVELOPER_PATHS.test(pathname);
 }
 
+/**
+ * Where production sends developer addresses: an address that can never be a
+ * page, because Next.js never makes a page from a folder whose name starts
+ * with "_". Next.js then answers its usual translated "page not found", with
+ * a 404 status, locally and on Vercel alike.
+ *
+ * Not Next.js's own `/_not-found`: Vercel serves that address as an ordinary
+ * page, with status 200 (found in the T039 release check).
+ */
+export const NOT_FOUND_ADDRESS = "/_page-not-found";
+
 export async function proxy(request: NextRequest) {
   const path = `${request.nextUrl.pathname}${request.nextUrl.search}`;
   const env = parseEnv(process.env);
@@ -71,7 +82,7 @@ export async function proxy(request: NextRequest) {
     // Shows the app's own translated "page not found", with a 404 status.
     const requestHeaders = new Headers(request.headers);
     requestHeaders.set("Content-Security-Policy", csp);
-    const notFound = NextResponse.rewrite(new URL("/_not-found", request.url), {
+    const notFound = NextResponse.rewrite(new URL(NOT_FOUND_ADDRESS, request.url), {
       request: { headers: requestHeaders },
     });
     notFound.headers.set("Content-Security-Policy", csp);
