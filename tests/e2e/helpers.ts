@@ -83,3 +83,31 @@ export function watchCspViolations(page: Page): string[] {
   });
   return violations;
 }
+
+/**
+ * A photo-like picture made in the browser, as PNG: a colour gradient with
+ * a little grain, like a camera's, so the PNG is well over 300 KB.
+ */
+export async function bigPicture(page: Page, width: number, height: number): Promise<Buffer> {
+  const base64 = await page.evaluate(
+    ([w, h]) => {
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      const context = canvas.getContext("2d")!;
+      const pixels = context.createImageData(w, h);
+      for (let i = 0; i < pixels.data.length; i += 1) {
+        const pixel = i / 4;
+        const x = pixel % w;
+        const y = Math.floor(pixel / w);
+        const channel = i % 4;
+        const base = channel === 0 ? (x / w) * 255 : channel === 1 ? (y / h) * 255 : 128;
+        pixels.data[i] = channel === 3 ? 255 : base + Math.random() * 16 - 8;
+      }
+      context.putImageData(pixels, 0, 0);
+      return canvas.toDataURL("image/png").split(",")[1]!;
+    },
+    [width, height] as const,
+  );
+  return Buffer.from(base64, "base64");
+}

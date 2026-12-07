@@ -134,3 +134,16 @@ export type LoginRole = z.infer<typeof loginRoleSchema>;
 
 /** A member's or an invite's id. */
 export const idSchema = z.uuid();
+
+/** What an adult or admin changes about the house (spec 002, FR-017, AC-4.1). */
+export const updateHouseSchema = z
+  .object({
+    name: houseNameSchema.optional(),
+    emoji: houseEmojiSchema.optional(),
+    accentPalette: accentPaletteSchema.optional(),
+  })
+  .strict()
+  .refine((input) => Object.values(input).some((value) => value !== undefined), {
+    message: "Nothing to change.",
+  });
+export type UpdateHouseInput = z.input<typeof updateHouseSchema>;

@@ -25,6 +25,7 @@ export {
 export { Checkbox, type CheckboxProps, type CheckboxSize } from "./components/Checkbox";
 export { ColorPicker, type ColorPickerProps } from "./components/ColorPicker";
 export { Chip, type ChipProps, type ChipTone } from "./components/Chip";
+export { CoverPhoto } from "./components/CoverPhoto";
 export { Dialog, type DialogProps, type DialogTone } from "./components/Dialog";
 export { EmojiPicker, type EmojiPickerProps } from "./components/EmojiPicker";
 export { EmptyState, type EmptyStateProps } from "./components/EmptyState";

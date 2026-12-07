@@ -209,6 +209,34 @@ export async function houseOfTwo(
   return house;
 }
 
+/** A kid in a house, added straight in the database (spec 002, T016). */
+export async function addKidTo(houseId: string, name: string): Promise<string> {
+  const id = randomUUID();
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    await sql`
+      insert into identity.members (id, house_id, display_name, color, role)
+      values (${id}, ${houseId}, ${name}, 5, 'kid')`;
+  } finally {
+    await sql.end();
+  }
+  return id;
+}
+
+/** The size in bytes of a stored photo, from its address in the app ("/photos/…"), or null. */
+export async function storedPhotoBytes(address: string): Promise<number | null> {
+  const name = address.replace(/^\/photos\//, "");
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    const rows = await sql<{ size: number }[]>`
+      select (metadata->>'size')::int as size from storage.objects
+      where bucket_id = 'photos' and name = ${name}`;
+    return rows[0]?.size ?? null;
+  } finally {
+    await sql.end();
+  }
+}
+
 /**
  * `test` with:
  * - `member`: a throwaway member in the project's language, removed afterwards;

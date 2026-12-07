@@ -30,12 +30,16 @@ const COMPONENTS = [
   "Steps",
   "ChecklistCard",
   "MemberRow",
+  "CoverPhoto",
 ] as const;
 
 const PALETTES = ["teal", "indigo", "rose", "amber", "emerald", "slate"] as const;
 
-/** Photos in the gallery: three avatars with a photo, and the photo picker's sample (spec 002). */
-const PHOTOS_IN_GALLERY = 4;
+/**
+ * Photos in the gallery: three avatars with a photo, the photo picker's
+ * sample, and the cover photo (spec 002).
+ */
+const PHOTOS_IN_GALLERY = 5;
 
 const LIGHT_BACKGROUND = "rgb(255, 255, 255)";
 const DARK_BACKGROUND = "rgb(15, 17, 21)";

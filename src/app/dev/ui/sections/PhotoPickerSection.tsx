@@ -2,10 +2,10 @@
 
 import { useTranslations } from "next-intl";
 
-import { ChecklistCard, MemberRow, PhotoPicker } from "@/ui";
+import { ChecklistCard, CoverPhoto, MemberRow, PhotoPicker } from "@/ui";
 
 import { GalleryRow, GallerySection } from "./GallerySection";
-import { photoPerson, sampleMembers, samplePhoto } from "./sample-people";
+import { photoPerson, sampleCover, sampleMembers, samplePhoto } from "./sample-people";
 
 /** PhotoPicker: a member's photo (without and with one) and a cover photo. */
 export function PhotoPickerSection() {
@@ -89,6 +89,20 @@ export function MemberRowSection() {
             <MemberRow {...sam!} detail={t("samples.roleAdult")} />
           </li>
         </ul>
+      </GalleryRow>
+    </GallerySection>
+  );
+}
+
+/** CoverPhoto: a house's cover across the top of a card. */
+export function CoverPhotoSection() {
+  const t = useTranslations("gallery");
+  return (
+    <GallerySection code="CoverPhoto" name={t("components.coverPhoto")}>
+      <GalleryRow label={t("rows.coverPhoto")}>
+        <div className="w-full max-w-sm">
+          <CoverPhoto src={sampleCover} />
+        </div>
       </GalleryRow>
     </GallerySection>
   );

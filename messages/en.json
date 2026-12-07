@@ -43,7 +43,8 @@
       "dangerMessage": "Couldn't save. Try again."
     },
     "profile": "Profile",
-    "members": "Members"
+    "members": "Members",
+    "houseSettings": "House settings"
   },
   "errors": {
     "title": "Something went wrong",
@@ -129,7 +130,9 @@
     "leaveDialogTitle": "Leave {house}?",
     "leaveDialogText": "You'll lose access to the house at once. To come back, you'll need a new invite link.",
     "leaveConfirm": "Leave",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "save": "Save",
+    "saved": "Saved"
   },
   "gallery": {
     "title": "Component gallery",
@@ -167,7 +170,8 @@
       "steps": "Steps",
       "photoPicker": "Photo picker",
       "checklistCard": "Checklist card",
-      "memberRow": "Member row"
+      "memberRow": "Member row",
+      "coverPhoto": "Cover photo"
     },
     "rows": {
       "weights": "Weights",
@@ -368,5 +372,11 @@
     "removeConfirm": "Remove",
     "cancel": "Cancel",
     "save": "Save"
+  },
+  "houseSettings": {
+    "title": "House settings",
+    "back": "Back",
+    "save": "Save",
+    "saved": "Saved"
   }
 }

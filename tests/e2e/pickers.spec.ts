@@ -1,6 +1,6 @@
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
 
-import { watchCspViolations } from "./helpers";
+import { bigPicture, watchCspViolations } from "./helpers";
 
 // Spec 002, T007 and T008: using the new pickers in the gallery (/dev/ui),
 // on both phone profiles and in both languages. Their look, accessibility,
@@ -16,41 +16,13 @@ const hebrewOf = (testInfo: TestInfo) => testInfo.project.use.locale !== "en-US"
  */
 const openGallery = async (page: Page, testInfo: TestInfo) => {
   await page.goto(`/dev/ui?lang=${hebrewOf(testInfo) ? "he" : "en"}`);
-  await expect(page.locator("main img")).toHaveCount(4);
+  await expect(page.locator("main img")).toHaveCount(5);
 };
 const section = (page: Page, component: string) =>
   page.locator(`section[aria-labelledby="gallery-${component}"]`);
 /** The tap area (label) around a radio button, as a finger presses it. */
 const tapAreaOf = (page: Page, area: ReturnType<Page["locator"]>, name: string) =>
   area.locator("label", { has: page.getByRole("radio", { name, exact: true }) });
-
-/**
- * A photo-like picture made in the browser, as PNG: a colour gradient with
- * a little grain, like a camera's, so the PNG is well over 300 KB.
- */
-async function bigPicture(page: Page, width: number, height: number): Promise<Buffer> {
-  const base64 = await page.evaluate(
-    ([w, h]) => {
-      const canvas = document.createElement("canvas");
-      canvas.width = w;
-      canvas.height = h;
-      const context = canvas.getContext("2d")!;
-      const pixels = context.createImageData(w, h);
-      for (let i = 0; i < pixels.data.length; i += 1) {
-        const pixel = i / 4;
-        const x = pixel % w;
-        const y = Math.floor(pixel / w);
-        const channel = i % 4;
-        const base = channel === 0 ? (x / w) * 255 : channel === 1 ? (y / h) * 255 : 128;
-        pixels.data[i] = channel === 3 ? 255 : base + Math.random() * 16 - 8;
-      }
-      context.putImageData(pixels, 0, 0);
-      return canvas.toDataURL("image/png").split(",")[1]!;
-    },
-    [width, height] as const,
-  );
-  return Buffer.from(base64, "base64");
-}
 
 /**
  * The shrunk picture a photo picker hands its form (the file in its form
