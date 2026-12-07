@@ -130,7 +130,13 @@
       "dialog": "חלון אישור",
       "toast": "הודעה קופצת",
       "emptyState": "מצב ריק",
-      "loader": "טעינה"
+      "loader": "טעינה",
+      "colorPicker": "בחירת צבע",
+      "palettePicker": "בחירת ערכת צבעים",
+      "emojiPicker": "בחירת אימוג׳י",
+      "steps": "שלבים",
+      "photoPicker": "בחירת תמונה",
+      "checklistCard": "כרטיס משימות הגדרה"
     },
     "rows": {
       "weights": "עובי",
@@ -160,7 +166,12 @@
       "withAction": "עם פעולה",
       "withoutAction": "בלי פעולה",
       "openers": "פתיחה",
-      "checkboxes": "לא מסומן, מסומן, גדול, לא זמין"
+      "checkboxes": "לא מסומן, מסומן, גדול, לא זמין",
+      "choose": "בחירה אחת",
+      "guided": "שלב ראשון, אמצעי ואחרון",
+      "memberPhoto": "תמונה של חבר בית, בלי ועם",
+      "coverPhoto": "תמונת שער",
+      "checklist": "שלבים שנשארו"
     },
     "samples": {
       "text": "שלום, בית",
@@ -192,7 +203,24 @@
       "houseValue": "בית בדיקה א׳",
       "noExpensesTitle": "אין הוצאות החודש",
       "noExpensesDescription": "הוצאות שיתווספו יופיעו כאן.",
-      "toastWithUndo": "הודעה עם ביטול"
+      "toastWithUndo": "הודעה עם ביטול",
+      "yourColour": "הצבע שלך",
+      "colourN": "צבע {n}",
+      "houseColour": "צבע הבית",
+      "houseEmoji": "אימוג׳י לבית",
+      "noEmoji": "בלי אימוג׳י",
+      "otherEmoji": "או הקלידו אימוג׳י אחר",
+      "oneEmoji": "הקלידו אימוג׳י אחד",
+      "stepOf": "שלב {current} מתוך {total}",
+      "yourPhoto": "התמונה שלך",
+      "coverPhoto": "תמונת שער",
+      "choosePhoto": "בחירת תמונה",
+      "changePhoto": "החלפת תמונה",
+      "removePhoto": "הסרה",
+      "unreadablePhoto": "אי אפשר לפתוח את התמונה הזו. נסו תמונה אחרת.",
+      "checklistTitle": "להשלים את ההגדרה",
+      "checklistYou": "להוסיף תמונה וצבע",
+      "checklistMembers": "להזמין את בני הבית"
     }
   }
 }

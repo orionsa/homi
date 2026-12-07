@@ -22,9 +22,19 @@ const COMPONENTS = [
   "Dialog",
   "Toast",
   "EmptyState",
+  // Spec 002, T007 and T008.
+  "ColorPicker",
+  "PalettePicker",
+  "EmojiPicker",
+  "PhotoPicker",
+  "Steps",
+  "ChecklistCard",
 ] as const;
 
 const PALETTES = ["teal", "indigo", "rose", "amber", "emerald", "slate"] as const;
+
+/** Photos in the gallery: three avatars with a photo, and the photo picker's sample (spec 002). */
+const PHOTOS_IN_GALLERY = 4;
 
 const LIGHT_BACKGROUND = "rgb(255, 255, 255)";
 const DARK_BACKGROUND = "rgb(15, 17, 21)";
@@ -38,7 +48,7 @@ async function openGallery(page: Page, switches: Record<string, string>) {
   const response = await page.goto(`/dev/ui?${new URLSearchParams(switches)}`);
   expect(response?.status()).toBe(200);
   // The avatars' photos have loaded (they replace the initials when they do).
-  await expect(page.locator("main img")).toHaveCount(3);
+  await expect(page.locator("main img")).toHaveCount(PHOTOS_IN_GALLERY);
 }
 
 const section = (page: Page, component: string) =>
@@ -73,7 +83,10 @@ test.describe("gallery", () => {
 
     for (const component of COMPONENTS) {
       await expect(section(page, component), component).toBeVisible();
-      await expect(section(page, component).getByRole("heading", { level: 2 })).toBeVisible();
+      // The section's own heading (ChecklistCard has a heading of its own inside).
+      await expect(
+        section(page, component).getByRole("heading", { level: 2 }).first(),
+      ).toBeVisible();
     }
 
     // Text: 6 variants × 5 tones, plus weights, a cut line and mixed text.
@@ -161,7 +174,7 @@ test.describe("gallery", () => {
     await openGallery(page, { lang: hebrew ? "en" : "he" });
     await page.getByRole("button", { name: hebrew ? "עברית" : "English", exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`lang=${lang}`));
-    await expect(page.locator("main img")).toHaveCount(3);
+    await expect(page.locator("main img")).toHaveCount(PHOTOS_IN_GALLERY);
     await expect(page.locator("html")).toHaveAttribute("lang", lang);
     await expect(page.locator("html")).toHaveAttribute("dir", hebrew ? "rtl" : "ltr");
 
@@ -208,7 +221,8 @@ test.describe("gallery", () => {
         screenWidth: document.documentElement.clientWidth,
       };
     });
-    expect(layout.headings).toHaveLength(13);
+    // One heading per component, plus the Loader's.
+    expect(layout.headings).toHaveLength(COMPONENTS.length + 1);
     for (const heading of layout.headings) {
       expect(Math.abs(heading.textStart - heading.sectionStart), heading.text!).toBeLessThanOrEqual(
         1,
@@ -261,7 +275,7 @@ test.describe("gallery", () => {
 
     await page.getByRole("button", { name: hebrew ? "כהה" : "Dark", exact: true }).click();
     await expect(page).toHaveURL(/theme=dark/);
-    await expect(page.locator("main img")).toHaveCount(3);
+    await expect(page.locator("main img")).toHaveCount(PHOTOS_IN_GALLERY);
     await expect(page.locator("html")).toHaveClass(/\bdark\b/);
     expect(await background()).toBe(DARK_BACKGROUND);
     // Every text is readable on its background (WCAG AA), in dark too.
@@ -406,8 +420,12 @@ test.describe("gallery", () => {
     await page.keyboard.press("Escape");
     await expect(page.getByRole("alertdialog")).toBeHidden();
 
-    // Every control is at least 44 × 44 and has a name.
-    const controls = page.locator("main :is(button, a, input:not([type=hidden]), [role=checkbox])");
+    // Every control is at least 44 × 44 and has a name. A radio button is
+    // hidden (sr-only) inside its label, which is the tap area; a photo
+    // picker's file fields are hidden and opened by its button (spec 002).
+    const controls = page.locator(
+      "main :is(button, a, input:not([type=hidden]):not([type=radio]):not([type=file]), [role=checkbox], label:has(> input[type=radio]))",
+    );
     expect(await controls.count()).toBeGreaterThanOrEqual(60);
     for (const control of await controls.all()) {
       const box = (await control.boundingBox())!;
@@ -422,10 +440,23 @@ test.describe("gallery", () => {
       await expect(button).toHaveCSS("cursor", "pointer");
     }
 
-    // Keyboard: Tab reaches every control that can be used, each with a focus ring.
-    const usable = await page
-      .locator("main :is(button:enabled, a[href], input:enabled:not([type=hidden]))")
-      .count();
+    // Keyboard: Tab reaches every control that can be used, each with a focus
+    // ring. Tab stops once in a group of radio buttons (the arrow keys move
+    // inside it), so each group counts once.
+    const radioGroups = await page.evaluate(
+      () =>
+        new Set(
+          [...document.querySelectorAll("main input[type=radio]:enabled")].map(
+            (r) => (r as HTMLInputElement).name,
+          ),
+        ).size,
+    );
+    const usable =
+      (await page
+        .locator(
+          "main :is(button:enabled, a[href], input:enabled:not([type=hidden]):not([type=radio]):not([type=file]))",
+        )
+        .count()) + radioGroups;
     const reached = new Set<string>();
     await page.locator("body").focus();
     for (let step = 0; step < usable + 5; step += 1) {
@@ -434,8 +465,9 @@ test.describe("gallery", () => {
         const element = document.activeElement;
         if (!element || !element.closest("main")) return null;
         const index = [...document.querySelectorAll("main *")].indexOf(element);
-        // A text field's ring is drawn on its box (the field's parent), and a
-        // checkbox's on the box drawn inside its larger tap area.
+        // A text field's ring is drawn on its box (the field's parent), a
+        // checkbox's on the box drawn inside its larger tap area, and a radio
+        // button's on the swatch next to it.
         const ringed = (node: Element | null) => {
           if (!node) return false;
           const style = getComputedStyle(node);
@@ -444,7 +476,8 @@ test.describe("gallery", () => {
         const ring =
           ringed(element) ||
           (element.tagName === "INPUT" && ringed(element.parentElement)) ||
-          (element.getAttribute("role") === "checkbox" && ringed(element.firstElementChild));
+          (element.getAttribute("role") === "checkbox" && ringed(element.firstElementChild)) ||
+          ((element as HTMLInputElement).type === "radio" && ringed(element.nextElementSibling));
         return { index, ring };
       });
       if (!focused) continue;

@@ -1,0 +1,92 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import { useState } from "react";
+
+import {
+  ColorPicker,
+  EmojiPicker,
+  PalettePicker,
+  Steps,
+  type MemberColor,
+  type PaletteId,
+} from "@/ui";
+
+import { GalleryRow, GallerySection } from "./GallerySection";
+
+/** ColorPicker: the 12 member colours. */
+export function ColorPickerSection() {
+  const t = useTranslations("gallery");
+  const [color, setColor] = useState<MemberColor>(6);
+  return (
+    <GallerySection code="ColorPicker" name={t("components.colorPicker")}>
+      <GalleryRow label={t("rows.choose")}>
+        <ColorPicker
+          legend={t("samples.yourColour")}
+          value={color}
+          onChange={setColor}
+          colorName={(n) => t("samples.colourN", { n })}
+        />
+      </GalleryRow>
+    </GallerySection>
+  );
+}
+
+/** PalettePicker: the 6 accent palettes, each in its own colour. */
+export function PalettePickerSection() {
+  const t = useTranslations("gallery");
+  const [palette, setPalette] = useState<PaletteId>("teal");
+  return (
+    <GallerySection code="PalettePicker" name={t("components.palettePicker")}>
+      <GalleryRow label={t("rows.choose")}>
+        <PalettePicker
+          legend={t("samples.houseColour")}
+          value={palette}
+          onChange={setPalette}
+          paletteName={(id) => t(`switches.palettes.${id}`)}
+        />
+      </GalleryRow>
+    </GallerySection>
+  );
+}
+
+/** EmojiPicker: none, the suggestions, or any emoji typed. */
+export function EmojiPickerSection() {
+  const t = useTranslations("gallery");
+  const [emoji, setEmoji] = useState<string | null>("🏡");
+  return (
+    <GallerySection code="EmojiPicker" name={t("components.emojiPicker")}>
+      <GalleryRow label={t("rows.choose")}>
+        <EmojiPicker
+          legend={t("samples.houseEmoji")}
+          value={emoji}
+          onChange={setEmoji}
+          noneLabel={t("samples.noEmoji")}
+          otherLabel={t("samples.otherEmoji")}
+          invalidMessage={t("samples.oneEmoji")}
+        />
+      </GalleryRow>
+    </GallerySection>
+  );
+}
+
+/** Steps: first, middle and last of three. */
+export function StepsSection() {
+  const t = useTranslations("gallery");
+  return (
+    <GallerySection code="Steps" name={t("components.steps")}>
+      <GalleryRow label={t("rows.guided")}>
+        <div className="flex w-full flex-col gap-4">
+          {[1, 2, 3].map((current) => (
+            <Steps
+              key={current}
+              current={current}
+              total={3}
+              label={t("samples.stepOf", { current, total: 3 })}
+            />
+          ))}
+        </div>
+      </GalleryRow>
+    </GallerySection>
+  );
+}

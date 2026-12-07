@@ -17,9 +17,16 @@ export {
 export { BottomSheet, type BottomSheetProps } from "./components/BottomSheet";
 export { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from "./components/Button";
 export { Card, type CardPadding, type CardProps } from "./components/Card";
+export {
+  ChecklistCard,
+  type ChecklistCardProps,
+  type ChecklistStep,
+} from "./components/ChecklistCard";
 export { Checkbox, type CheckboxProps, type CheckboxSize } from "./components/Checkbox";
+export { ColorPicker, type ColorPickerProps } from "./components/ColorPicker";
 export { Chip, type ChipProps, type ChipTone } from "./components/Chip";
 export { Dialog, type DialogProps, type DialogTone } from "./components/Dialog";
+export { EmojiPicker, type EmojiPickerProps } from "./components/EmojiPicker";
 export { EmptyState, type EmptyStateProps } from "./components/EmptyState";
 export {
   IconButton,
@@ -29,6 +36,9 @@ export {
 } from "./components/IconButton";
 export { Input, type InputProps } from "./components/Input";
 export { Loader, type LoaderProps } from "./components/Loader";
+export { PalettePicker, type PalettePickerProps } from "./components/PalettePicker";
+export { PhotoPicker, type PhotoPickerProps } from "./components/PhotoPicker";
+export { Steps, type StepsProps } from "./components/Steps";
 export {
   Toaster,
   toast,

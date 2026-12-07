@@ -91,40 +91,40 @@ description: "Tasks for spec 002 — Houses and members"
   - **Tests**: pgTAP "002 AC-5.2 deleting a house removes its members and kills its links", "002 AC-5.3 a former admin restores it within 30 days", "002 AC-5.4 members who joined another house come back as former members", "002 AC-5.5 after 30 days only the owner's function restores it"; two admins restoring at once restore once.
   - **How to test manually**: `npm run test:db`: passes. Read `docs/runbooks/restore-house.md`: you could follow it.
 
-- [ ] T006 [P] Store, read and shrink photos in supabase/migrations/0010_photos_bucket.sql and src/lib/photos/
+- [x] T006 [P] Store, read and shrink photos in supabase/migrations/0010_photos_bucket.sql and src/lib/photos/
   - **Blocked by**: T002
   - **Covers**: AC-4.4 (storage part), AC-6.2 (photos part)
-  - **Files**: supabase/migrations/0010_photos_bucket.sql, supabase/config.toml (local bucket settings if needed), src/lib/photos/resize.ts (+ test), src/lib/photos/storage.ts (+ test), src/app/photos/[...path]/route.ts, src/app/photos/google/route.ts, tests/integration/photos.test.ts, docs/architecture/architecture.md (Storage, change log), docs/architecture/decisions.md (#57 photos in Storage served through our own address, not in the nightly backup; research R9)
+  - **Files**: supabase/migrations/0010_photos_bucket.sql (also `identity.photo_house`, `may_read_photo`, `may_upload_photo`, which read a path safely for the storage rules), src/lib/photos/paths.ts (+ test; limits and paths, shared with the browser), src/lib/photos/resize.ts (+ test), src/lib/photos/storage.ts (+ test), src/app/photos/[...path]/route.ts (+ test), src/app/photos/google/route.ts (+ test), tests/integration/photos.test.ts, .github/workflows/ci.yml (the db-and-integration job now starts Storage), docs/architecture/architecture.md (Files and Backups, change log), docs/architecture/decisions.md (#57 photos in Storage served through our own address, not in the nightly backup; research R9). No change to supabase/config.toml: the bucket's limits are set by the migration.
   - **Acceptance criteria**:
     - Bucket `photos` and its policies exactly as in [data-model.md](data-model.md) (Storage).
-    - `resize.ts` returns WebP (or JPEG where WebP can't be made) at most 512 or 1600 px on the longest side and under 300 KB.
+    - `resize.ts` returns WebP (or JPEG where WebP can't be made) at most 512 or 1600 px on the longest side and under 300 KB. A very detailed picture that's still too big at the lowest quality is tried again at ¾ and ½ of that size.
     - `/photos/[...path]` serves a file only to members of its house (otherwise 404), with the private immutable cache header; `/photos/google` serves only the caller's own Google picture, only from `https://*.googleusercontent.com`.
-    - Both routes answer 404 in production while `houses` is off.
-  - **Tests**: integration "002 AC-6.2 a member of House B can't read or upload House A's photos", "002 AC-4.4 the bucket refuses files over 300 KB and other types"; unit: size and type choice in `resize.ts` (with a canvas stand-in), path builders, the Google-host check.
+    - Both routes answer 404 in production while `houses` is off. (Tested as unit tests of the routes: production builds have no test sign-in, so an end-to-end test there could only see the sign-in redirect.)
+  - **Tests**: integration "002 AC-6.2 a member of House B can't read or upload House A's photos", "002 AC-4.4 the bucket refuses files over 300 KB and other types", only admins store kids' photos, nothing is replaced or deleted; unit: size and type choice in `resize.ts` (with a canvas stand-in), path builders, the Google-host check, both routes (access, switch off).
   - **How to test manually**: `npm run test:integration`: passes.
 
-- [ ] T007 [P] Add ColorPicker, PalettePicker, EmojiPicker and Steps to src/ui/components/
+- [x] T007 [P] Add ColorPicker, PalettePicker, EmojiPicker and Steps to src/ui/components/
   - **Blocked by**: T001
   - **Covers**: none (components for the screens in later tasks)
-  - **Files**: src/ui/components/{ColorPicker,PalettePicker,EmojiPicker,Steps}.tsx (+ tests), src/ui/index.ts, src/app/dev/ui/ (gallery entries), messages/he.json, messages/en.json, docs/architecture/ui-components.md (change log)
+  - **Files**: src/ui/components/{ColorPicker,PalettePicker,EmojiPicker,Steps}.tsx (tests in src/ui/components/Pickers.test.tsx), src/lib/emoji.ts (+ test; the single-emoji check and the 24 suggestions, shared with the module's checks later), src/ui/index.ts, src/app/dev/ui/ (gallery entries in sections/PickersSection.tsx), messages/he.json, messages/en.json, tests/e2e/gallery.spec.ts (the new components; radio buttons are measured by their label and count as one Tab stop per group), tests/e2e/pickers.spec.ts, docs/architecture/ui-components.md (change log, components table)
   - **Acceptance criteria**:
     - **ColorPicker:** the 12 member colours as a radio group, with accessible names.
     - **PalettePicker:** the 6 palettes, calling back on change so a page can preview.
     - **EmojiPicker:** 24 suggested house emojis plus typing any single emoji (research R12).
     - **Steps:** "step 2 of 3".
     - All are keyboard-operable with 44 × 44 point tap areas, mirror correctly right-to-left, and appear in the gallery in every state.
-  - **Tests**: unit per component (choice, keyboard, the emoji validation); the existing gallery e2e and axe checks cover the new entries.
+  - **Tests**: unit per component and for the emoji check; e2e (tests/e2e/pickers.spec.ts) arrow keys between colours, choosing a palette, typing an emoji; the existing gallery e2e and axe checks cover the new entries.
   - **How to test manually**: preview `/dev/ui?lang=he` and `?lang=en&theme=dark`: the four components look right and mirror correctly.
 
-- [ ] T008 [P] Add PhotoPicker and ChecklistCard to src/ui/components/
+- [x] T008 [P] Add PhotoPicker and ChecklistCard to src/ui/components/
   - **Blocked by**: T006, T007
   - **Covers**: none (components for the screens in later tasks)
-  - **Files**: src/ui/components/{PhotoPicker,ChecklistCard}.tsx (+ tests), src/ui/index.ts, src/app/dev/ui/, messages/he.json, messages/en.json, docs/architecture/ui-components.md
+  - **Files**: src/ui/components/{PhotoPicker,ChecklistCard}.tsx (tests in src/ui/components/PhotoPicker.test.tsx), src/ui/index.ts, src/app/dev/ui/sections/PhotoPickerSection.tsx, messages/he.json, messages/en.json, tests/e2e/pickers.spec.ts, docs/architecture/ui-components.md
   - **Acceptance criteria**:
-    - **PhotoPicker:** shows the current photo or initials, lets you choose a picture (`accept="image/*"`), shrinks it with `resize.ts`, shows the result, and can remove it. It hands the form a file under 300 KB, and shows a translated message if the picture can't be read.
+    - **PhotoPicker:** shows the current photo or initials, lets you choose a picture (`accept="image/*"`), shrinks it with `resize.ts`, shows the result, and can remove it. It hands the form a file under 300 KB (and `<name>_remove` = "1" when removed), and shows a translated message if the picture can't be read. Each picker is a group named by its label.
     - **ChecklistCard:** a titled list of steps, each a link, that renders nothing when the list is empty.
     - Both are in the gallery.
-  - **Tests**: unit per component; e2e on the gallery picks an image file on both phone profiles and checks the preview appears.
+  - **Tests**: unit per component ("002 AC-1.7 …" for the checklist card); e2e "002 AC-4.4 the photo picker shrinks a big picture on the phone, under 300 KB" (member 512 px, cover 1600 px, read from the form field because the page's security policy doesn't let it fetch its own `blob:` pictures) and a file that isn't a picture.
   - **How to test manually**: on the preview's gallery, pick a large photo from your phone: a preview appears quickly.
 
 **Checkpoint**: database, photos and components ready; nothing visible yet.
