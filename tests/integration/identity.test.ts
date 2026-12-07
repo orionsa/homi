@@ -39,6 +39,8 @@ describe("identity module", () => {
         name: "Identity A",
         timeZone: "Asia/Jerusalem",
         accentPalette: "teal",
+        emoji: null,
+        coverPhotoPath: null,
       },
     });
   });

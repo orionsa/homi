@@ -137,10 +137,10 @@ description: "Tasks for spec 002 — Houses and members"
 
 **Independent test**: quickstart Scenario 1.
 
-- [ ] T009 [US1] Add house creation and setup steps to the identity module in src/modules/identity/
+- [x] T009 [US1] Add house creation and setup steps to the identity module in src/modules/identity/
   - **Blocked by**: T004, T006
   - **Covers**: AC-1.2, AC-1.9 (module part), AC-1.10 (module part)
-  - **Files**: src/modules/identity/{index.ts,errors.ts,schemas.ts}, commands/{createHouse,finishSetupStep,updateMyProfile,setMemberPhoto}.ts, queries/{mayCreateHouse,getSetupChecklist,suggestColor,getCurrentMember}.ts (+ tests), tests/integration/houses.test.ts
+  - **Files**: src/modules/identity/{index.ts,errors.ts (+ test),schemas.ts (+ test)}, commands/{createHouse,finishSetupStep,updateMyProfile,setMemberPhoto}.ts, commands/updateMyPreferences.ts (now the language-and-look part of updateMyProfile), queries/{mayCreateHouse,getSetupChecklist,suggestColor,getCurrentMember}.ts, tests/integration/houses.test.ts, tests/integration/identity.test.ts (getCurrentMember's new fields), tests/integration/fixtures.ts (`allowHouseCreation`, `trackHouse`). The commands are tested through the database in the integration test rather than with unit tests of their own.
   - **Acceptance criteria**: the functions listed in [contracts/identity-module.md](contracts/identity-module.md) for these names, with Zod input checks matching `identity.houses.name`, `identity.houses.emoji`, `identity.members.display_name`, `identity.members.color` in [data-model.md](data-model.md); `IdentityError` codes as in the contract; `updateMyPreferences` stays as an alias of `updateMyProfile`.
   - **Tests**: integration "002 AC-1.2 creating a house makes the creator its only member and admin", "002 AC-1.9 a member can't create a second house", "002 AC-1.10 not on the allowlist is refused"; checklist per member and role; `suggestColor` skips used colours.
   - **How to test manually**: `npm run test:integration`: passes.

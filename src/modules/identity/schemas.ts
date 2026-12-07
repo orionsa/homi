@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { isSingleEmoji } from "@/lib/emoji";
+
 /**
  * Inputs and values of the identity module (data-model.md "identity").
  * Every value coming from a request is checked with these before use.
@@ -28,3 +30,57 @@ export const updateMyPreferencesSchema = z
     message: "Nothing to change: give a language, a theme or both.",
   });
 export type UpdateMyPreferencesInput = z.infer<typeof updateMyPreferencesSchema>;
+
+// ---- Spec 002: houses and members (specs/002-houses-and-members/data-model.md) ----
+
+/** identity.members.display_name: 1–40 characters, spaces around it removed. */
+export const displayNameSchema = z.string().trim().min(1).max(40);
+
+/** identity.houses.name: 1–60 characters, spaces around it removed. */
+export const houseNameSchema = z.string().trim().min(1).max(60);
+
+/** identity.houses.emoji: one emoji (research R12), or none. */
+export const houseEmojiSchema = z
+  .string()
+  .refine(isSingleEmoji, { message: "One emoji only." })
+  .nullable();
+
+/**
+ * identity.houses.accent_palette: the six palettes (the same list as
+ * src/ui/palettes.ts; a unit test keeps them equal).
+ */
+export const accentPaletteSchema = z.enum(["teal", "indigo", "rose", "amber", "emerald", "slate"]);
+export type AccentPalette = z.infer<typeof accentPaletteSchema>;
+
+/** identity.members.color: one of the 12 member colours. */
+export const memberColorSchema = z.number().int().min(1).max(12);
+
+/** Creating a house: the house step plus the creator's name and colour (FR-003). */
+export const createHouseSchema = z
+  .object({
+    name: houseNameSchema,
+    emoji: houseEmojiSchema.default(null),
+    accentPalette: accentPaletteSchema.default("teal"),
+    displayName: displayNameSchema,
+    color: memberColorSchema,
+  })
+  .strict();
+export type CreateHouseInput = z.input<typeof createHouseSchema>;
+
+/** identity.setup_steps.step: the onboarding steps of this spec (research R10). */
+export const setupStepSchema = z.enum(["you", "members"]);
+export type SetupStep = z.infer<typeof setupStepSchema>;
+
+/** What a member changes about themselves (FR-016, AC-4.2, AC-4.3). */
+export const updateMyProfileSchema = z
+  .object({
+    displayName: displayNameSchema.optional(),
+    color: memberColorSchema.optional(),
+    language: languageSchema.optional(),
+    theme: themeSchema.optional(),
+  })
+  .strict()
+  .refine((input) => Object.values(input).some((value) => value !== undefined), {
+    message: "Nothing to change.",
+  });
+export type UpdateMyProfileInput = z.input<typeof updateMyProfileSchema>;
