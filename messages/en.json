@@ -130,7 +130,13 @@
       "dialog": "Dialog",
       "toast": "Toast",
       "emptyState": "Empty state",
-      "loader": "Loader"
+      "loader": "Loader",
+      "colorPicker": "Colour picker",
+      "palettePicker": "Palette picker",
+      "emojiPicker": "Emoji picker",
+      "steps": "Steps",
+      "photoPicker": "Photo picker",
+      "checklistCard": "Checklist card"
     },
     "rows": {
       "weights": "Weights",
@@ -160,7 +166,12 @@
       "withAction": "With an action",
       "withoutAction": "Without an action",
       "openers": "Open it",
-      "checkboxes": "Not ticked, ticked, large, disabled"
+      "checkboxes": "Not ticked, ticked, large, disabled",
+      "choose": "Choose one",
+      "guided": "First, middle and last step",
+      "memberPhoto": "A member's photo, without and with one",
+      "coverPhoto": "A cover photo",
+      "checklist": "Steps left to do"
     },
     "samples": {
       "text": "Hello, home",
@@ -192,7 +203,24 @@
       "houseValue": "Test House A",
       "noExpensesTitle": "No expenses this month",
       "noExpensesDescription": "Expenses you add will show here.",
-      "toastWithUndo": "Message with Undo"
+      "toastWithUndo": "Message with Undo",
+      "yourColour": "Your colour",
+      "colourN": "Colour {n}",
+      "houseColour": "House colour",
+      "houseEmoji": "House emoji",
+      "noEmoji": "No emoji",
+      "otherEmoji": "Or type any emoji",
+      "oneEmoji": "Type one emoji",
+      "stepOf": "Step {current} of {total}",
+      "yourPhoto": "Your photo",
+      "coverPhoto": "Cover photo",
+      "choosePhoto": "Choose a photo",
+      "changePhoto": "Change photo",
+      "removePhoto": "Remove",
+      "unreadablePhoto": "That picture can't be opened. Try another one.",
+      "checklistTitle": "Finish setting up",
+      "checklistYou": "Add your photo and colour",
+      "checklistMembers": "Invite your family"
     }
   }
 }

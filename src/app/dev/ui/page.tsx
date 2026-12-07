@@ -19,6 +19,13 @@ import { EmptyStateSection } from "./sections/EmptyStateSection";
 import { IconButtonSection } from "./sections/IconButtonSection";
 import { InputSection } from "./sections/InputSection";
 import { LoaderSection } from "./sections/LoaderSection";
+import { ChecklistCardSection, PhotoPickerSection } from "./sections/PhotoPickerSection";
+import {
+  ColorPickerSection,
+  EmojiPickerSection,
+  PalettePickerSection,
+  StepsSection,
+} from "./sections/PickersSection";
 import { TextSection } from "./sections/TextSection";
 import { ToastSection } from "./sections/ToastSection";
 
@@ -69,11 +76,17 @@ export default async function ComponentGalleryPage() {
       <CardSection />
       <InputSection />
       <CheckboxSection />
+      <ColorPickerSection />
+      <PalettePickerSection />
+      <EmojiPickerSection />
+      <PhotoPickerSection />
       <BottomSheetSection />
       <DialogSection />
       <ToastSection />
       <EmptyStateSection />
       <LoaderSection />
+      <StepsSection />
+      <ChecklistCardSection />
     </main>
   );
 }

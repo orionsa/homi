@@ -201,15 +201,16 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      # Database, sign-in, API gateway and REST: the seed test signs in, and
-      # isolation tests use the REST API. The Supabase CLI comes from
-      # package-lock.json (decision #30). Supabase prints its local keys when it
-      # starts, so the output goes to a file and is shown only on failure, with
-      # key lines removed.
+      # Database, sign-in, API gateway, REST and Storage: the seed test signs
+      # in, isolation tests use the REST API, and the photo tests use Storage
+      # (spec 002, T006). The Supabase CLI comes from package-lock.json
+      # (decision #30). Supabase prints its local keys when it starts, so the
+      # output goes to a file and is shown only on failure, with key lines
+      # removed.
       - name: Start local Supabase
         run: |
           npx supabase start \
-            -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor \
+            -x realtime,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor \
             > "$RUNNER_TEMP/supabase-start.log" 2>&1 \
             || { grep -v -i -E "key|secret|postgresql://" "$RUNNER_TEMP/supabase-start.log"; exit 1; }
       - name: Database tests (pgTAP)

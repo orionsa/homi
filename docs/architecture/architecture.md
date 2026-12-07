@@ -47,6 +47,7 @@ Homi is one Next.js app on Vercel, backed by Supabase, organised as a modular mo
 - 2026-12-06: Acceptance coverage (T038, decision #51): the `acceptance-coverage` CI check (`scripts/check-ac.ts`) fails if a spec's acceptance criterion is in no test name and isn't a declared manual-only exception. Testing table gains the database tests; the backup row no longer says `pg_dump`.
 - 2026-12-07: Acceptance coverage checks a spec only once it has a `tasks.md` (decision #53).
 - 2026-12-07: Test names start with the spec number from spec 002 on, and acceptance coverage is required task by task (decision #54).
+- 2026-12-07: Photos (spec 002, T006, decision #57): the private `photos` bucket, made smaller on the phone (512 px for members, 1600 px for covers), served through the app's own `/photos/…` address instead of signed links; not in the nightly backup.
 - 2026-12-06: Restoring a backup (T037, decision #50): `docs/runbooks/restore-backup.md`; `npm run backup:verify` restores a copy into a throwaway local database (`homi-restore`) and compares every table's row count with the copy and the source.
 - 2026-12-07: In production the request proxy sends developer addresses to `/_page-not-found`, an address that can never be a page, instead of Next.js's own `/_not-found`: Vercel answered that one with status 200 (found in the T039 release check). The translated "page not found" now comes with a 404 there too.
 
@@ -165,8 +166,9 @@ Phones viewing the current list subscribe to changes in `shopping.cycle_items` f
 
 ## Files
 
-- Photos are resized on the device before upload (longest side about 1600 px, JPEG/WebP, target under 300 KB) to stay within the 1 GB storage and 5 GB monthly traffic limits.
-- Files live in private buckets under `<house_id>/<module>/<id>/...`. Access rules allow only members of that house. The app shows files through short-lived signed URLs.
+- Photos are resized on the device before upload (`src/lib/photos/resize.ts`: longest side 512 px for a member's photo, 1600 px for a cover; WebP, or JPEG where the browser can't make WebP; under 300 KB) to stay within the 1 GB storage and 5 GB monthly traffic limits. The `photos` bucket itself refuses anything over 300 KB or of another type.
+- Files live in private buckets under `<house_id>/<module>/<id>/...`. Photos: `<house_id>/members/<member_id>/<random>.webp` and `<house_id>/house/<random>.webp`. Access rules allow only members of that house; who may upload which photo is checked by `identity.may_upload_photo`. Files are only ever added, never replaced or deleted.
+- The app shows photos through its own address, `/photos/<path>`, which reads the file with the person's own session and lets the browser keep it privately (each upload has a new name). So pages load images only from Homi itself (content security policy `img-src 'self'`) (decision #57).
 - ID documents store no file at all (product rule).
 
 ## Internationalisation
@@ -224,6 +226,8 @@ The repository is public, so backups never touch it (not even encrypted, and not
 4. It deletes all but the latest 30 copies (`scripts/backup/prune.sh`); deleted copies spend 30 days in Drive's bin.
 5. Nothing is written to the workflow log except step names and success or failure. A failure emails the repository owner (GitHub's standard failure notification). `scripts/check-backup.ts` fails the run if the workflow could upload or cache a build output, turn on detailed logging or hide a failure, and its last step fails if any copy was left on the runner.
 6. It also runs on a pull request that changes the backup, so changes are tried on a real backup before they're merged (not for Dependabot or forks, which don't get the secrets).
+
+**Not in the backup:** files in Supabase Storage (photos). The product owner accepted this for phase 1 (decision #57): after a restore, a member or house whose photo file is missing shows initials or no cover.
 
 Restoring from a backup is rehearsed once before real data goes in. This is required before production launch. The [restore runbook](../runbooks/restore-backup.md) covers opening a copy, the rehearsal (`npm run backup:verify` restores it into a throwaway local Supabase database and compares every table's row count with the copy and with production) and a real restore into a new Supabase project.
 
