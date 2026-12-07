@@ -45,6 +45,7 @@ Homi is one Next.js app on Vercel, backed by Supabase, organised as a modular mo
 - 2026-12-06: Nightly backup built (T036, decision #49): `.github/workflows/backup.yml` dumps production with the Supabase CLI in three parts (roles, schema, data), packs and encrypts them with age, uploads with rclone and keeps the newest 30 (`scripts/backup/prune.sh`). `scripts/check-backup.ts` fails the run if it could upload or log data or hide a failure. It also runs on pull requests that change it.
 - 2026-12-06: Dependabot proposes security fixes only; routine dependency updates are made on purpose (decision #52, product owner).
 - 2026-12-06: Acceptance coverage (T038, decision #51): the `acceptance-coverage` CI check (`scripts/check-ac.ts`) fails if a spec's acceptance criterion is in no test name and isn't a declared manual-only exception. Testing table gains the database tests; the backup row no longer says `pg_dump`.
+- 2026-12-07: Acceptance coverage checks a spec only once it has a `tasks.md` (decision #53).
 - 2026-12-06: Restoring a backup (T037, decision #50): `docs/runbooks/restore-backup.md`; `npm run backup:verify` restores a copy into a throwaway local database (`homi-restore`) and compares every table's row count with the copy and the source.
 - 2026-12-07: In production the request proxy sends developer addresses to `/_page-not-found`, an address that can never be a page, instead of Next.js's own `/_not-found`: Vercel answered that one with status 200 (found in the T039 release check). The translated "page not found" now comes with a 404 there too.
 
@@ -200,7 +201,7 @@ Database changes are migrations in `supabase/migrations/`. They are applied to t
 
 | Database | pgTAP (`supabase test db`) | Table conventions, RLS, the platform triggers |
 
-CI (GitHub Actions) runs lint, type checks, all tests and a production build on every pull request. Every acceptance criterion's id starts the name of at least one automated test (or a CI step that checks it), or the criterion is a manual-only exception declared in its task with the reason (constitution IV). The `acceptance-coverage` check (`npm run check:ac`, `scripts/check-ac.ts`) fails if a criterion is neither.
+CI (GitHub Actions) runs lint, type checks, all tests and a production build on every pull request. Every acceptance criterion's id starts the name of at least one automated test (or a CI step that checks it), or the criterion is a manual-only exception declared in its task with the reason (constitution IV). The `acceptance-coverage` check (`npm run check:ac`, `scripts/check-ac.ts`) fails if a criterion is neither. A spec is checked once it has a `tasks.md` (decision #53).
 
 ## Manual review before merge
 

@@ -20,9 +20,12 @@
  * and says why it can't be automated. An exception naming a criterion that
  * isn't in the spec fails the check, so stale ones get noticed.
  *
- * Criterion ids are numbered within each spec, so a second spec would reuse
- * AC-1.1. Today there's one spec; how tests tell specs apart is for the next
- * spec's plan to decide.
+ * A spec is checked only once it has a tasks.md: before that nothing of it is
+ * built, so there's nothing to test yet (spec 002's spec pull request).
+ *
+ * Criterion ids are numbered within each spec, so a second spec reuses AC-1.1.
+ * How tests tell specs apart is for spec 002's plan to decide, before its
+ * tasks.md exists.
  *
  * Usage: npm run check:ac
  * Written in plain TypeScript that Node 24 runs directly (no build step).
@@ -144,6 +147,18 @@ export function report(
   return { ok, text: lines.join("\n") };
 }
 
+/**
+ * The spec folders under `root` (each with a spec.md), and whether each is
+ * checked: only once it has a tasks.md, because before that nothing is built.
+ */
+export function specFolders(root: string): { folder: string; checked: boolean }[] {
+  return readdirSync(root, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && existsSync(join(root, entry.name, "spec.md")))
+    .map((entry) => join(root, entry.name))
+    .sort()
+    .map((folder) => ({ folder, checked: existsSync(join(folder, "tasks.md")) }));
+}
+
 /** Every test file's path under the test folders. */
 function testFiles(): string[] {
   const files: string[] = [];
@@ -163,17 +178,14 @@ function testFiles(): string[] {
 
 function main(): void {
   const names = testFiles().flatMap((path) => testNames(path, readFileSync(path, "utf8")));
-  const specs = readdirSync("specs", { withFileTypes: true })
-    .filter((entry) => entry.isDirectory() && existsSync(join("specs", entry.name, "spec.md")))
-    .map((entry) => join("specs", entry.name));
-
   let ok = true;
-  for (const folder of specs) {
+  for (const { folder, checked } of specFolders("specs")) {
+    if (!checked) {
+      console.log(`${join(folder, "spec.md")}: no tasks.md yet, so nothing is built; not checked.`);
+      continue;
+    }
     const criteria = specCriteria(readFileSync(join(folder, "spec.md"), "utf8"));
-    const tasksPath = join(folder, "tasks.md");
-    const exceptions = manualExceptions(
-      existsSync(tasksPath) ? readFileSync(tasksPath, "utf8") : "",
-    );
+    const exceptions = manualExceptions(readFileSync(join(folder, "tasks.md"), "utf8"));
     const result = report(
       relative(".", join(folder, "spec.md")),
       criteria,

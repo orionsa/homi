@@ -1,6 +1,17 @@
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
 import { describe, expect, it } from "vitest";
 
-import { coverage, manualExceptions, report, specCriteria, testNames } from "./check-ac.ts";
+import {
+  coverage,
+  manualExceptions,
+  report,
+  specCriteria,
+  specFolders,
+  testNames,
+} from "./check-ac.ts";
 
 const SPEC = `
 1. **AC-91.1** — **Given** a signed-out visitor, **When** …
@@ -129,5 +140,26 @@ describe("coverage and report", () => {
     );
     expect(result.unknownExceptions).toEqual(["AC-97.7"]);
     expect(report("specs/x/spec.md", criteria, result).ok).toBe(false);
+  });
+});
+
+describe("specFolders", () => {
+  it("SC-008 checks a spec only once it has a tasks.md", () => {
+    const root = mkdtempSync(join(tmpdir(), "check-ac-"));
+    try {
+      const make = (name: string, files: string[]) => {
+        mkdirSync(join(root, name));
+        for (const file of files) writeFileSync(join(root, name, file), "");
+      };
+      make("001-built", ["spec.md", "tasks.md"]);
+      make("002-specified", ["spec.md"]);
+      make("003-no-spec", ["notes.md"]);
+      expect(specFolders(root)).toEqual([
+        { folder: join(root, "001-built"), checked: true },
+        { folder: join(root, "002-specified"), checked: false },
+      ]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 });
