@@ -1,9 +1,11 @@
 import { getTranslations } from "next-intl/server";
 
 import { requireMember } from "@/lib/auth";
-import { ArrowLeft, Button, Chip, Text } from "@/ui";
+import { isReleased } from "@/lib/release";
+import { ArrowLeft, Button, Card, Chip, Text } from "@/ui";
 
 import { savePreference } from "./actions";
+import { LeaveHouse } from "./LeaveHouse";
 
 const LANGUAGES = ["he", "en"] as const;
 const THEMES = ["system", "light", "dark"] as const;
@@ -12,9 +14,12 @@ const THEMES = ["system", "light", "dark"] as const;
  * The profile screen (contracts/routes.md "/profile"; FR-012): the member's
  * language and theme, each a row of chips. Pressing one saves it and the whole
  * app changes at once; the choice follows the member to every device.
+ *
+ * Spec 002 (AC-3.9), with the `houses` switch on: "Leave house", after a
+ * confirmation. (T016 adds the name, photo and colour.)
  */
 export default async function ProfilePage() {
-  const { member } = await requireMember();
+  const { member, house } = await requireMember();
   const t = await getTranslations("profile");
   return (
     <main className="mx-auto flex w-full max-w-md flex-col gap-6 p-4">
@@ -39,6 +44,18 @@ export default async function ProfilePage() {
         options={THEMES.map((value) => ({ value, label: t(`themes.${value}`) }))}
         selected={member.theme}
       />
+
+      {(await isReleased("houses")) ? (
+        <Card as="section">
+          <div className="flex flex-col gap-3">
+            <Text variant="subtitle" as="h2">
+              {t("leaveTitle")}
+            </Text>
+            <Text tone="muted">{t("leaveText")}</Text>
+            <LeaveHouse houseName={house.name} />
+          </div>
+        </Card>
+      ) : null}
     </main>
   );
 }

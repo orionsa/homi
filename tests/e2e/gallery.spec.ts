@@ -29,6 +29,7 @@ const COMPONENTS = [
   "PhotoPicker",
   "Steps",
   "ChecklistCard",
+  "MemberRow",
 ] as const;
 
 const PALETTES = ["teal", "indigo", "rose", "amber", "emerald", "slate"] as const;

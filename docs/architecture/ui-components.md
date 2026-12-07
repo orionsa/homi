@@ -5,6 +5,7 @@ Every screen is built from one shared library in `src/ui/`. Screens never restyl
 ## Change log
 
 - 2026-11-30: First version.
+- 2026-12-07: MemberRow: one member in a list, the whole row a link when it opens something (spec 002, T015).
 - 2026-12-07: Input gains the `date` type and `max`; Link2 and Share2 icons; ChecklistCard's list is a section named by its title (spec 002, T010, T011).
 - 2026-12-07: ColorPicker, PalettePicker, EmojiPicker, Steps, PhotoPicker and ChecklistCard (spec 002, T007, T008). The pickers are native radio buttons hidden inside a 44 × 44 label, so arrow keys move inside a group and forms send the choice; the gallery tests measure the label and count each group as one Tab stop. PhotoPicker shrinks the picture on the phone (`src/lib/photos/resize.ts`) and hands it to its form as a file.
 - 2026-12-05: The full component gallery (T034): every component in every variant, size and state, with language, theme and palette switches in the address (decision #47); its end-to-end tests check direction, dark mode, the accent palettes, axe accessibility and tap sizes.
@@ -87,6 +88,7 @@ Dark mode follows the phone by default, or the member's choice.
 | `PhotoPicker` | `label`, `kind` (member / cover), `photoUrl`, `member` (for initials), `name` (the form gets the shrunk file, and `<name>_remove` = "1" when removed), labels | Member photos and the house cover |
 | `Steps` | `current`, `total`, `label` ("Step 2 of 3") | Guided steps such as creating a house |
 | `ChecklistCard` | `title`, `steps` (`key`, `label`, `href`); nothing when empty | The setup checklist on the home screen |
+| `MemberRow` | `name`, `color`, `photoUrl`, `detail` (for example the role), `href` (the whole row becomes a link) | The members screen |
 | `Input`, `TextArea` | `label`, `hint`, `error` | Forms |
 | `Loader` | `label` (required, read out by screen readers) | While a screen loads (`src/app/(app)/loading.tsx`) |
 | `AmountInput` | value in agorot, ₪ formatting | Money entry; never handles floats |

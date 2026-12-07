@@ -52,7 +52,7 @@ Undo: `npm run db:reset` locally; on the preview, Admin A removes the joined mem
 1. As **Admin A**, create an invite and cancel it from pending invites. **Expect:** the link shows the "no longer works" message.
 2. Add a kid with a birth date and a photo. Edit the kid's colour. **Expect:** both show in Members.
 3. Make **Adult A** admin; as Adult A, refresh. **Expect:** admin controls appear without signing out. Make them adult again.
-4. As **Admin A**, try to make yourself adult. **Expect:** "make another adult admin first".
+4. As **Admin A**, the only admin, open Profile → Leave house. **Expect:** "make another adult admin first". (Your own row in Members opens your profile: nobody changes their own role.)
 5. Remove the kid. **Expect:** gone from Members.
 6. As **Adult A**, Profile → Leave house. **Expect:** the create-or-join screen.
 

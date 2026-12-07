@@ -114,3 +114,23 @@ export const acceptInviteSchema = z
   })
   .strict();
 export type AcceptInviteInput = z.input<typeof acceptInviteSchema>;
+
+/** Editing a kid (spec 002, AC-3.4, AC-4.5): any of name, colour and birth date. */
+export const updateKidSchema = z
+  .object({
+    displayName: displayNameSchema.optional(),
+    color: memberColorSchema.optional(),
+    birthDate: birthDateSchema.nullable().optional(),
+  })
+  .strict()
+  .refine((input) => Object.values(input).some((value) => value !== undefined), {
+    message: "Nothing to change.",
+  });
+export type UpdateKidInput = z.input<typeof updateKidSchema>;
+
+/** The roles an admin gives a member with a login (FR-012): kids stay kids. */
+export const loginRoleSchema = z.enum(["admin", "adult"]);
+export type LoginRole = z.infer<typeof loginRoleSchema>;
+
+/** A member's or an invite's id. */
+export const idSchema = z.uuid();

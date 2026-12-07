@@ -12,7 +12,7 @@ description: "Tasks for spec 002 — Houses and members"
 
 **Migrations**: the plan listed four new migrations (0006–0009); they're split into five (0006–0010) so each database task is one reviewable change.
 
-**Shipped together** (product owner, 2026-12-07): T002–T005 in one pull request (branch `002-houses-and-members/T002-T005`), T006–T008 in another, T010–T011 (all of User Story 1) in a third, and T012–T013 (all of User Story 2) in a fourth, to save merge waits. Each task keeps its own block, tests and manual steps.
+**Shipped together** (product owner, 2026-12-07): T002–T005 in one pull request (branch `002-houses-and-members/T002-T005`), T006–T008 in another, T010–T011 (all of User Story 1) in a third, T012–T013 (all of User Story 2) in a fourth, and T014–T015 (all of User Story 3) in a fifth, to save merge waits. Each task keeps its own block, tests and manual steps.
 
 **Release switch**: every new screen is behind `houses` from T011 on (FR-027). Locally and on previews it's always on.
 
@@ -212,20 +212,20 @@ description: "Tasks for spec 002 — Houses and members"
 
 **Independent test**: quickstart Scenario 3.
 
-- [ ] T014 [US3] Add member management to the identity module
+- [x] T014 [US3] Add member management to the identity module
   - **Blocked by**: T012
   - **Covers**: AC-3.2 (module part), AC-3.5, AC-3.6, AC-3.7, AC-3.9 (module part), AC-6.1
-  - **Files**: src/modules/identity/queries/{listMembers,listPendingInvites,getMemberLabels}.ts, commands/{cancelInvite,updateKid,changeRole,removeMember,leaveHouse}.ts (+ tests), index.ts, tests/integration/members.test.ts
+  - **Files**: src/modules/identity/queries/{listMembers,listPendingInvites,getMemberLabels}.ts, commands/{cancelInvite,updateKid,changeRole,removeMember,leaveHouse}.ts, schemas.ts (`updateKidSchema`, `loginRoleSchema`, `idSchema`), index.ts, tests/integration/members.test.ts (the commands are tested there, against the database, rather than in unit tests: their checks are the database's). No migration: the rules were built in T003 (0007).
   - **Acceptance criteria**: as in [contracts/identity-module.md](contracts/identity-module.md); `identity.members.birth_date` checked per [data-model.md](data-model.md) (kids only, not in the future).
   - **Tests**: integration "002 AC-3.2 cancelling a link stops it", "002 AC-3.5 a role change applies on the next request", "002 AC-3.6 the last admin is kept", "002 AC-3.7 a removed member's records stay and show as former", "002 AC-3.9 the only member with a login can't leave", "002 AC-6.1 an adult is refused every admin action" (each command as admin, adult, another house's member and a newcomer: SC-004).
   - **How to test manually**: `npm run test:integration`: passes.
 
-- [ ] T015 [US3] Build the members screens in src/app/(app)/members/ and Leave house on the profile
+- [x] T015 [US3] Build the members screens in src/app/(app)/members/ and Leave house on the profile
   - **Blocked by**: T014
   - **Covers**: AC-3.1, AC-3.2, AC-3.3, AC-3.4, AC-3.5, AC-3.6, AC-3.7, AC-3.8, AC-3.9
-  - **Files**: src/app/(app)/members/ (list, kids/new, [id]), src/app/(app)/profile/ (Leave house), messages/*.json, tests/e2e/members.spec.ts
+  - **Files**: src/app/(app)/members/ (list, kids/new, [id]), src/app/(app)/profile/ (Leave house), src/app/(app)/page.tsx (a "Members" link), src/app/(app)/setup/members/{InviteLink,KidForm}.tsx (shared with the members screen), src/ui/components/MemberRow.tsx (+ test, gallery entry), messages/*.json, tests/e2e/members.spec.ts, tests/e2e/fixtures.ts (`houseOfTwo`)
   - **Acceptance criteria**: routes `/members`, `/members/kids/new`, `/members/[id]` as in [contracts/routes.md](contracts/routes.md); remove and leave ask for confirmation; database refusals show translated messages.
-  - **Tests**: e2e "002 AC-3.1 an admin shares a link from members", "002 AC-3.2 pending links can be cancelled", "002 AC-3.3 adults see members without admin controls", "002 AC-3.4 an admin adds and edits a kid", "002 AC-3.5 making an adult admin shows admin controls", "002 AC-3.6 the last admin can't step down", "002 AC-3.7 a removed member leaves the list", "002 AC-3.8 a removed member sees create or join", "002 AC-3.9 leaving the house".
+  - **Tests**: e2e "002 AC-3.1 an admin shares a link from members", "002 AC-3.2 pending links can be cancelled", "002 AC-3.3 adults see members without admin controls", "002 AC-3.4 an admin adds and edits a kid", "002 AC-3.5 making an adult admin shows admin controls", "002 AC-3.6 the last admin can't step down" (by leaving: nobody changes their own role, data-model.md "Who may change what"), "002 AC-3.7 a removed member leaves the list", "002 AC-3.8 a removed member sees create or join", "002 AC-3.9 leaving the house".
   - **How to test manually**: quickstart Scenario 3.
 
 ---

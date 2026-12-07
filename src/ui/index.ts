@@ -36,6 +36,7 @@ export {
 } from "./components/IconButton";
 export { Input, type InputProps } from "./components/Input";
 export { Loader, type LoaderProps } from "./components/Loader";
+export { MemberRow, type MemberRowProps } from "./components/MemberRow";
 export { PalettePicker, type PalettePickerProps } from "./components/PalettePicker";
 export { PhotoPicker, type PhotoPickerProps } from "./components/PhotoPicker";
 export { Steps, type StepsProps } from "./components/Steps";

@@ -170,6 +170,45 @@ export async function membershipOf(
   }
 }
 
+/** A house made straight in the database for the members tests (spec 002, T015). */
+export type E2eHouse = {
+  houseId: string;
+  adminId: string;
+  adultId: string;
+  adminName: string;
+  adultName: string;
+};
+
+/**
+ * A house with `admin` as its admin and `adult` as an adult, both in
+ * `language`. Removed with everything in it by removeNewcomer(admin).
+ */
+export async function houseOfTwo(
+  name: string,
+  admin: E2eNewcomer,
+  adult: E2eNewcomer,
+  language: "he" | "en",
+): Promise<E2eHouse> {
+  const house: E2eHouse = {
+    houseId: randomUUID(),
+    adminId: randomUUID(),
+    adultId: randomUUID(),
+    adminName: language === "en" ? "Dana Admin" : "דנה מנהלת",
+    adultName: language === "en" ? "Sam Adult" : "סמי מבוגר",
+  };
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    await sql`insert into identity.houses (id, name) values (${house.houseId}, ${name})`;
+    await sql`
+      insert into identity.members (id, house_id, user_id, display_name, color, role, language)
+      values (${house.adminId}, ${house.houseId}, ${admin.userId}, ${house.adminName}, 1, 'admin', ${language}),
+             (${house.adultId}, ${house.houseId}, ${adult.userId}, ${house.adultName}, 2, 'adult', ${language})`;
+  } finally {
+    await sql.end();
+  }
+  return house;
+}
+
 /**
  * `test` with:
  * - `member`: a throwaway member in the project's language, removed afterwards;
