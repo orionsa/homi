@@ -9,6 +9,7 @@ The tables behind Homi, one Postgres schema per module. This is the design-level
 - 2026-12-04: finance: `tags`, `expense_tags` and `refunds` (product: tags on expenses and refunds linked to an expense).
 - 2026-12-07: identity for spec 002: house emoji and cover photo; member birth date, who removed them and why; `invites` stores only the token's hash; new `setup_steps`; `platform.house_creators` (the allowlist). Exact rules: [spec 002 data-model.md](../../specs/002-houses-and-members/data-model.md).
 - 2026-12-07: `identity.accept_invite` gives a joiner who chose no colour the lowest one no active member of the house uses (migration 0011, spec 002 T012).
+- 2026-12-08: finance fixed for spec 003 (plan): categories by default key; `expense_months.refunded` and the commit-time check; bill periods worked out instead of stored ahead; covered months on expenses; `resumes_on` for restored bills and income; composite keys inside the house; setup step `money`. Exact rules: [spec 003 data-model.md](../../specs/003-money/data-model.md).
 
 ## Conventions (every table)
 
@@ -31,7 +32,7 @@ The tables behind Homi, one Postgres schema per module. This is the design-level
 | `houses` | name, emoji, cover photo path, accent colour, time zone (default `Asia/Jerusalem`), digest day and time |
 | `members` | house, `user_id` (Supabase auth user; null for kids), display name, photo path, colour, role (`admin` / `adult` / `kid`), birth date (kids only), language (`he` / `en`), theme preference, removed at, removed by, removed reason (`removed` / `left` / `house_deleted`) |
 | `invites` | house, token hash (SHA-256; the token itself is never stored), created by, expires at (7 days), cancelled at and by, used at and by |
-| `setup_steps` | house, step (`you` / `members`; later specs add theirs), member (for personal steps), finished at |
+| `setup_steps` | house, step (`you` / `members` / `money`; later specs add theirs), member (for personal steps), finished at |
 
 Rules: a login user belongs to at most one non-removed member (one house per user in phase 1). A house always has at least one admin, checked by the database under a lock on the house (`keep_an_admin`). Who may change which member is a database trigger (`check_member_change`). Creating a house, joining one and restoring one go through database functions, because the person isn't a member yet (spec 002, research R2).
 
@@ -62,17 +63,17 @@ How repeating tasks work:
 
 | Table | Key fields |
 | --- | --- |
-| `categories` | name (he), name (en), icon, colour, sort order, hidden. Seeded per house from the default list |
-| `stores` | name |
-| `expenses` | amount, category, is must, paid on (date), paid by, payment method, description, store (nullable), source (`manual` / `shopping` / `task` / `recurring`) + source id, recurring period (nullable) |
-| `expense_months` | expense, month (first day), amount, is estimate |
+| `categories` | default key (nullable; its name is translated) or the house's own name, emoji, colour, sort order, hidden. Seeded per house from the default list by `finance.add_default_categories` |
+| `stores` | name (unique in the house, ignoring case), hidden |
+| `expenses` | amount, category, is must, paid on (date), paid by, payment method, description, store (nullable), source (`manual` / `shopping` / `task` / `recurring`) + source id (a recurring period for `recurring`), covers from + covers months (nullable, for an expense spread over months) |
+| `expense_months` | expense, month (first day), amount, refunded (this month's share of the expense's refunds) |
 | `expense_for_whom` | expense, member (saved in phase 1, shown in phase 2) |
-| `recurring_expenses` | name, frequency (`monthly` / `bimonthly` / `yearly`), counting mode (`paid_month` / `spread`), fixed amount (bool), starts on, ends on (nullable) |
-| `recurring_expense_versions` | recurring expense, effective from, amount, category, is must, payer, payment method |
-| `recurring_periods` | recurring expense, period start month, period end month, expected amount, is estimate, status (`expected` / `confirmed`), expense (nullable, set when confirmed) |
-| `incomes` | member (nullable = household), name, starts on, ends on |
-| `income_versions` | income, effective from, monthly amount |
-| `income_entries` | member (nullable), month, amount, description, source (`recurring` / `one_off`), income (nullable) |
+| `recurring_expenses` | name, frequency (`monthly` / `bimonthly` / `yearly`), counting mode (`paid_month` / `spread`), spread side (`before` / `from_payment`), fixed amount (bool), first due on, ends on (nullable), resumes on (nullable, set on restore) |
+| `recurring_expense_versions` | recurring expense, effective from (a due month), amount per payment, category, is must, payer, payment method |
+| `recurring_periods` | recurring expense, due month (unique per bill), status (`expected` / `confirmed`), expense (set when confirmed), "just this one" amount, category, is must, payer, payment method. Only periods that differ from the bill; soft-deleted = skipped |
+| `incomes` | member (nullable = household), name, starts month, ends month, resumes month |
+| `income_versions` | income, effective month, monthly amount |
+| `income_entries` | member (nullable), month, received on, amount, description, source (`recurring` / `one_off`), income (nullable; unique with month) |
 | `tags` | name (unique in the house, ignoring case), archived at (nullable) |
 | `expense_tags` | expense, tag |
 | `refunds` | expense, amount, received on (date), description |
@@ -85,9 +86,15 @@ How repeating tasks work:
 - Electricity of ₪900 covering January–February: two rows of ₪450.
 - Amounts that don't split evenly put the remainder agora in the first month, so rows always sum to the expense.
 
-**Refunds count in their expense's months, not the month they arrive.** A refund lowers the expense's month rows: all of it in the one month for an expense counted when paid, and in proportion for an expense spread over several months (the exact rounding is fixed in the finance plan). The refunds of an expense never add up to more than the expense. A refund has no category or tags of its own: it uses its expense's, so they can't disagree.
+**Refunds count in their expense's months, not the month they arrive.** A refund lowers the expense's month rows (`refunded`): all of it in the one month for an expense counted when paid, and in proportion for an expense spread over several months. Each month's share is rounded down, and the agorot left over go one each to the months that were rounded down, earliest first, so no month goes below zero ([spec 003 research R3](../../specs/003-money/research.md)). The refunds of an expense never add up to more than the expense. A refund has no category or tags of its own: it uses its expense's, so they can't disagree.
 
-The monthly dashboard sums `expense_months` plus estimate rows of `recurring_periods` that are not yet confirmed. Confirming a period creates the real expense and its month rows, and the estimate drops out.
+**Checked at commit:** a deferred constraint trigger, `finance.check_expense_months`, refuses any transaction that leaves an expense whose month rows don't add up to its amount, or whose `refunded` values don't add up to its refunds.
+
+**Bill periods are worked out, not stored ahead.** A bill's periods (due dates, months covered, expected amount or estimate) are computed from the bill and its versions whenever they're needed. A period gets a `recurring_periods` row only when it is confirmed, skipped or changed "just this one" (spec 003 research R5, decision #58).
+
+A month's total is `expense_months` (amount minus refunded) plus the parts of unconfirmed, not-skipped periods that cover the month, once the month has begun. Fixed bills' parts are marked "expected", variable bills' "estimate". Confirming a period creates the real expense and its month rows, and the expected or estimated part drops out.
+
+**References stay inside the house:** every reference from a finance row to another house row (category, store, tag, expense, bill, income, members) is a composite foreign key on `(house_id, id)`; `identity.members` has a unique `(house_id, id)` for this (decision #61).
 
 ## shopping
 

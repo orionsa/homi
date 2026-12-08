@@ -51,6 +51,7 @@ Homi is one Next.js app on Vercel, backed by Supabase, organised as a modular mo
 - 2026-12-06: Restoring a backup (T037, decision #50): `docs/runbooks/restore-backup.md`; `npm run backup:verify` restores a copy into a throwaway local database (`homi-restore`) and compares every table's row count with the copy and the source.
 - 2026-12-07: The server log also removes invite tokens: whatever follows `/join/` in a logged address (spec 002, T013).
 - 2026-12-07: In production the request proxy sends developer addresses to `/_page-not-found`, an address that can never be a page, instead of Next.js's own `/_not-found`: Vercel answered that one with status 200 (found in the T039 release check). The translated "page not found" now comes with a 404 there too.
+- 2026-12-08: Money's plan (spec 003): bill periods are worked out from the bill when needed, so no job creates them (decision #58); the income job runs hourly and fills missing months; the remove and leave actions call `finance.endIncomeOf` before identity's change, in the same transaction (decision #60); the module structure gains `arithmetic/` for finance's pure functions.
 
 ## At a glance
 
@@ -146,7 +147,7 @@ Vercel Hobby only allows daily cron jobs, so Supabase Cron calls the app's job e
 | Due task and event reminders | Every 5 minutes | tasks |
 | Unassigned tasks due within 2 days | Hourly | tasks |
 | Create upcoming occurrences of repeating tasks (60 days ahead) | Daily | tasks |
-| Create recurring bill periods and monthly income entries | Daily | finance |
+| Add monthly income entries (`finance-income`; fills every missing month, so it runs hourly) | Hourly | finance |
 | Documents entering their 30-day renewal window | Daily | documents |
 | Weekly digest | Hourly check; sends at each house's Sunday-morning time | notifications |
 

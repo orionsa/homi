@@ -7,6 +7,7 @@ Finance replaces the monthly Google Sheet: every expense and income takes second
 - 2026-11-30: Created from the agreed product plan.
 - 2026-12-04: Tags on expenses, to see what a trip or project cost across categories and months; refunds linked to an expense instead of counted as income; amounts in other currencies are entered in shekels (product owner).
 - 2026-12-07: Confirmed payment methods, the refund limit, tag names ignoring case and tags not passed on by recurring bills; a spread bill says which months it covers; a removed member's recurring income stops; fixed bills are confirmed with "Paid" (spec 003) (product owner).
+- 2026-12-08: A bill's amount is per payment; a real bill sets the amount for later estimates; deleting the expense of a paid bill puts the payment back to waiting (spec 003 plan, for the product owner to confirm).
 
 ## Expenses
 
@@ -38,7 +39,9 @@ Mortgage, rent, city tax, bills, insurance and loans are set up once.
 - **How it's counted (set per bill):**
     - **In the month paid** (default for yearly bills): car insurance shows as one expense in March.
     - **Spread over the months it covers** (default for every-2-months bills): electricity is split across the months it covers. Each spread bill says which months those are: the months before the month it's paid in (default, for bills charged after use, like electricity) or the payment month and the following ones (for bills paid in advance).
-- **Entering the real bill:** enter the amount and which months it covers; it replaces the estimates. Example: the estimate was ₪420 for each of January and February. The bill paid in March is ₪900, so January and February each become ₪450.
+- **The amount is per payment,** also for a spread bill: electricity is "₪840 every 2 months", which the app also shows as ₪420 a month.
+- **Entering the real bill:** enter the amount and which months it covers; it replaces the estimates. Example: the estimate was ₪420 for each of January and February. The bill paid in March is ₪900, so January and February each become ₪450. The bill's amount becomes ₪900 from the next payment on, so later estimates are ₪450 a month.
+- **"Paid" by mistake:** deleting the expense a bill payment became puts that payment back on "Bills waiting for you". Restoring the expense marks it paid again, unless it was paid again in the meantime.
 - **Changes** ask "just this one" or "from now on."
 - **Loans and mortgage** are recurring expenses with an end date. Remaining balance comes in phase 2.
 - Estimates are always marked as estimates, in lists and on the dashboard.
