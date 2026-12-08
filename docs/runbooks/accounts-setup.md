@@ -270,7 +270,7 @@ Project → **Settings → Environment Variables** (on the Homi project, never a
 | Name | Preview (test) | Production |
 | --- | --- | --- |
 | `HOMI_ENV` | `test` | `production` |
-| `NEXT_PUBLIC_APP_URL` | leave unset (the app uses the preview's own address) | your production URL |
+| `NEXT_PUBLIC_APP_URL` | leave unset (the app uses the branch's address, so links made on the fixed test address point to it) | your production URL |
 | `NEXT_PUBLIC_SUPABASE_URL` | `homi-test` URL | `homi-prod` URL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | `homi-test` publishable key | `homi-prod` publishable key |
 | `DATABASE_URL` | `homi-test` transaction pooler | `homi-prod` transaction pooler |

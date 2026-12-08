@@ -15,7 +15,12 @@ const envSchema = z.object({
     error: "required, one of: local, test, production",
   }),
   NEXT_PUBLIC_APP_URL: z.url({ error: "must be a full URL" }).optional(),
-  /** Set by Vercel on its deployments; used when NEXT_PUBLIC_APP_URL is unset. */
+  /**
+   * Set by Vercel: the branch's fixed address (for the `test` branch, the
+   * fixed test address). Preferred when NEXT_PUBLIC_APP_URL is unset.
+   */
+  VERCEL_BRANCH_URL: z.string().optional(),
+  /** Set by Vercel: this one deployment's own address. The last fallback. */
   VERCEL_URL: z.string().optional(),
   NEXT_PUBLIC_SUPABASE_URL: z.url({ error: "required, a full URL" }),
   NEXT_PUBLIC_SUPABASE_ANON_KEY: nonEmpty,
@@ -48,7 +53,11 @@ function crossSettingProblems(source: Record<string, string | undefined>): strin
 }
 
 export type Env = z.infer<typeof envSchema> & {
-  /** The app's own address, from NEXT_PUBLIC_APP_URL or Vercel's VERCEL_URL. */
+  /**
+   * The app's own address, used in links the app sends out (invites, the
+   * Google sign-in return address): NEXT_PUBLIC_APP_URL, else Vercel's branch
+   * address, else Vercel's deployment address.
+   */
   appUrl: string;
 };
 
@@ -95,6 +104,7 @@ export function parseEnv(source: Record<string, string | undefined>): Env {
     throw new EnvError(problems);
   }
   const env = result.data;
-  const appUrl = env.NEXT_PUBLIC_APP_URL ?? `https://${env.VERCEL_URL ?? ""}`;
+  const appUrl =
+    env.NEXT_PUBLIC_APP_URL ?? `https://${env.VERCEL_BRANCH_URL || env.VERCEL_URL || ""}`;
   return { ...env, appUrl };
 }
