@@ -9,6 +9,7 @@ import {
   type E2eNewcomer,
 } from "./fixtures";
 import { signInTo, signInWithForm } from "./helpers";
+import { isolate } from "../../src/lib/format.ts";
 
 // Spec 002, T013: joining a house with an invite link (US2). Two browsers:
 // the admin makes the link in a browser of their own, and the person who
@@ -88,7 +89,7 @@ test("002 AC-2.2 the invite shows only house name, emoji and inviter", async ({
   await expect(main.getByText("🏠")).toBeVisible();
   // The admin is named from their sign-in account: test logins use the start of the email.
   const adminName = newcomer.email.split("@")[0]!.slice(0, 40);
-  await expect(main.getByText(`הזמנה מאת ${adminName}`, { exact: true })).toBeVisible();
+  await expect(main.getByText(`הזמנה מאת ${isolate(adminName)}`, { exact: true })).toBeVisible();
   await expect(main.getByRole("button", { name: "הצטרפות" })).toBeVisible();
   // Nothing else about the house: no members, photos or other links.
   await expect(main.getByRole("link")).toHaveText(["לא עכשיו"]);
