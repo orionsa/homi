@@ -182,6 +182,7 @@
     "rows": {
       "weights": "Weights",
       "truncated": "Long text, cut to one line",
+      "userText": "Typed text, in Hebrew and English, cut",
       "mixed": "Mixed languages and numbers",
       "small": "Small",
       "medium": "Medium",

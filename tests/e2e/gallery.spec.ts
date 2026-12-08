@@ -94,12 +94,14 @@ test.describe("gallery", () => {
       ).toBeVisible();
     }
 
-    // Text: 6 variants × 5 tones, plus weights, a cut line and mixed text.
+    // Text: 6 variants × 5 tones, plus weights, a cut line, typed names and mixed text.
     const text = section(page, "Text");
     await expect(text.getByText(hebrew ? "שלום, בית" : "Hello, home", { exact: true })).toHaveCount(
       33,
     );
-    await expect(text.locator(".truncate")).toHaveCSS("text-overflow", "ellipsis");
+    await expect(text.locator(".truncate").first()).toHaveCSS("text-overflow", "ellipsis");
+    // Typed names keep their own direction whatever the page's language.
+    await expect(text.locator('span[dir="auto"]')).toHaveCount(2);
     await expect(text.getByText("Netflix", { exact: false })).toBeVisible();
 
     // Button: 4 variants × 3 sizes, loading, disabled, with an icon, a link, full width.

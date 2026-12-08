@@ -2,6 +2,7 @@ import type { Browser, Page, TestInfo } from "@playwright/test";
 
 import { expect, houseOfTwo, membershipOf, test, type E2eNewcomer } from "./fixtures";
 import { isHebrew, signInTo } from "./helpers";
+import { isolate } from "../../src/lib/format.ts";
 
 // Spec 002, T017: deleting a house and restoring it (US5). Each test has a
 // house of its own: `newcomer` is its admin and `outsider` its adult, both in
@@ -109,7 +110,7 @@ test("002 AC-5.3 a former admin restores the house", async ({
   await signInTo(page, newcomer, "/settings/house");
   await deleteTheHouse(page, text);
 
-  await page.getByRole("button", { name: `שחזור ${HOUSE}` }).click();
+  await page.getByRole("button", { name: `שחזור ${isolate(HOUSE)}` }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "שחזור", exact: true }).click();
   await page.waitForURL((url) => url.pathname === "/");
   await expect(page.getByText(HOUSE, { exact: true })).toBeVisible();

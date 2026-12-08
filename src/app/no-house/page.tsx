@@ -5,7 +5,7 @@ import { getMembership, requireUser } from "@/lib/auth";
 import { withUserTransaction } from "@/lib/db/transaction";
 import { isReleased } from "@/lib/release";
 import { listRestorableHouses, mayCreateHouse } from "@/modules/identity";
-import { Button, Card, Link2, Plus, Text } from "@/ui";
+import { Button, Card, Link2, Plus, Text, UserText } from "@/ui";
 
 import { SignOutButton } from "../SignOutButton";
 import { RestoreHouse } from "./RestoreHouse";
@@ -57,7 +57,7 @@ export default async function NoHousePage() {
           <div className="flex flex-col gap-3">
             <Text variant="subtitle" as="h2">
               {house.emoji ? `${house.emoji} ` : ""}
-              {house.name}
+              <UserText>{house.name}</UserText>
             </Text>
             <Text tone="muted">{t("restoreText")}</Text>
             <RestoreHouse houseId={house.id} houseName={house.name} />

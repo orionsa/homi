@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 
+import { isolate } from "@/lib/format";
 import { Button, Dialog, Text } from "@/ui";
 
 import { restoreHouseAction, type RestoreState } from "./actions";
@@ -22,12 +23,12 @@ export function RestoreHouse({ houseId, houseName }: { houseId: string; houseNam
         </div>
       ) : null}
       <Button loading={pending} onClick={() => setOpen(true)} fullWidth>
-        {t("restoreButton", { name: houseName })}
+        {t("restoreButton", { name: isolate(houseName) })}
       </Button>
       <Dialog
         open={open}
         onOpenChange={setOpen}
-        title={t("restoreTitle", { name: houseName })}
+        title={t("restoreTitle", { name: isolate(houseName) })}
         description={t("restoreDialogText")}
         confirmLabel={t("restoreConfirm")}
         cancelLabel={t("cancel")}

@@ -18,4 +18,11 @@ describe("MemberRow", () => {
     expect(html).toContain("min-h-11");
     expect(html).toContain("rtl:-scale-x-100");
   });
+
+  it("keeps a typed name in its own direction", () => {
+    const html = renderToStaticMarkup(<MemberRow name="דנה" color={3} />);
+    expect(html).toContain(
+      '<span dir="auto" class="inline-block max-w-full truncate align-top">דנה</span>',
+    );
+  });
 });

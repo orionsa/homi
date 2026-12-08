@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { cn } from "../lib/utils";
+import { UserText } from "./UserText";
 
 export type TextVariant = "display" | "title" | "subtitle" | "body" | "caption" | "label";
 export type TextTone = "default" | "muted" | "danger" | "success" | "accent";
@@ -16,6 +17,11 @@ export type TextProps = {
   as?: TextElement;
   /** One line, cut with "…" when too long. */
   truncate?: boolean;
+  /**
+   * The text is something a person typed, such as a name: it keeps its own
+   * direction on a screen in the other language (see UserText).
+   */
+  userText?: boolean;
   /** For `as="label"`: the id of the field it names. */
   htmlFor?: string;
   id?: string;
@@ -70,6 +76,7 @@ export function Text({
   weight,
   as,
   truncate = false,
+  userText = false,
   htmlFor,
   id,
   children,
@@ -87,7 +94,7 @@ export function Text({
         truncate && "truncate",
       )}
     >
-      {children}
+      {userText ? <UserText truncate={truncate}>{children}</UserText> : children}
     </Element>
   );
 }

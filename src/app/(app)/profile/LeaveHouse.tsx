@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 
+import { isolate } from "@/lib/format";
 import { Button, Dialog, LogOut, Text } from "@/ui";
 
 import { leaveHouseAction, type LeaveState } from "./actions";
@@ -36,7 +37,7 @@ export function LeaveHouse({ houseName }: { houseName: string }) {
       <Dialog
         open={open}
         onOpenChange={setOpen}
-        title={t("leaveDialogTitle", { house: houseName })}
+        title={t("leaveDialogTitle", { house: isolate(houseName) })}
         description={t("leaveDialogText")}
         confirmLabel={t("leaveConfirm")}
         cancelLabel={t("cancel")}
