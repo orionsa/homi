@@ -7,7 +7,7 @@ Every setting the app and its workflows read. Values never appear in the reposit
 | Variable | Browser? | Local | Test (Vercel Preview) | Production | Notes |
 | --- | --- | --- | --- | --- | --- |
 | `HOMI_ENV` | No | `local` | `test` | `production` | Drives test sign-in, `/dev`, release switches |
-| `NEXT_PUBLIC_APP_URL` | Yes | `http://localhost:3000` | unset: derived from Vercel's `VERCEL_URL` | production URL | Required unless `VERCEL_URL` is present |
+| `NEXT_PUBLIC_APP_URL` | Yes | `http://localhost:3000` | unset: Vercel's branch address `VERCEL_BRANCH_URL` (on `test`, the fixed test address), else `VERCEL_URL` | production URL | Required unless `VERCEL_BRANCH_URL` or `VERCEL_URL` is present. Used in links the app sends out (invites, Google sign-in) |
 | `NEXT_PUBLIC_SUPABASE_URL` | Yes | from `supabase status` | homi-test URL | homi-prod URL | Public by design |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Yes | from `supabase status` | homi-test key | homi-prod key | Public by design; safe because of RLS |
 | `DATABASE_URL` | No | local Postgres | homi-test pooler (transaction mode) | homi-prod pooler (transaction mode) | Secret |

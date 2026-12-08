@@ -52,6 +52,7 @@ Homi is one Next.js app on Vercel, backed by Supabase, organised as a modular mo
 - 2026-12-07: The server log also removes invite tokens: whatever follows `/join/` in a logged address (spec 002, T013).
 - 2026-12-07: In production the request proxy sends developer addresses to `/_page-not-found`, an address that can never be a page, instead of Next.js's own `/_not-found`: Vercel answered that one with status 200 (found in the T039 release check). The translated "page not found" now comes with a 404 there too.
 - 2026-12-08: Money's plan (spec 003): bill periods are worked out from the bill when needed, so no job creates them (decision #58); the income job runs hourly and fills missing months; the remove and leave actions call `finance.endIncomeOf` before identity's change, in the same transaction (decision #60); the module structure gains `arithmetic/` for finance's pure functions.
+- 2026-12-08: Without `NEXT_PUBLIC_APP_URL`, the app's own address is Vercel's branch address (`VERCEL_BRANCH_URL`), falling back to the deployment's address. Invite links made on the fixed test address now point to it, not to the one-off deployment address (manual test D1).
 
 ## At a glance
 

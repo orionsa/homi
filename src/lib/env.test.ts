@@ -80,6 +80,28 @@ describe("parseEnv", () => {
     expect(env.appUrl).toBe("https://homi-abc123.vercel.app");
   });
 
+  it("prefers Vercel's branch address over the deployment's own address", () => {
+    // The fixed test address is the `test` branch's address. Invite links must
+    // use it, not the one-off deployment address (manual test D1, 2026-12-08).
+    const env = parseEnv({
+      ...valid,
+      NEXT_PUBLIC_APP_URL: undefined,
+      VERCEL_URL: "homi-abc123.vercel.app",
+      VERCEL_BRANCH_URL: "homi-git-test-scope.vercel.app",
+    });
+    expect(env.appUrl).toBe("https://homi-git-test-scope.vercel.app");
+  });
+
+  it("keeps NEXT_PUBLIC_APP_URL first when Vercel's addresses are also set", () => {
+    const env = parseEnv({
+      ...valid,
+      NEXT_PUBLIC_APP_URL: "https://homi.example.com",
+      VERCEL_URL: "homi-abc123.vercel.app",
+      VERCEL_BRANCH_URL: "homi-git-main-scope.vercel.app",
+    });
+    expect(env.appUrl).toBe("https://homi.example.com");
+  });
+
   it("requires an app address when neither NEXT_PUBLIC_APP_URL nor VERCEL_URL is set", () => {
     const problems = problemsFor({ ...valid, NEXT_PUBLIC_APP_URL: undefined });
     expect(problems).toEqual([expect.stringMatching(/^NEXT_PUBLIC_APP_URL:/)]);
