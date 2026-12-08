@@ -32,16 +32,27 @@ export type ParsedAmount = { ok: true; agorot: number } | { ok: false; error: Am
  * followed by exactly three digits ("1,250") is read as a thousands
  * separator, the way Homi itself writes ₪1,250.00.
  *
+ * Direction marks and a leading ₪ (both come along when an amount is pasted)
+ * are ignored.
+ *
  * Refused: empty, a minus sign, anything but digits, dots and commas, more
- * than two decimal digits, zero, and more than ₪9,999,999.99.
+ * than two decimal digits ("0,500" too: it can only mean decimals), zero, and
+ * more than ₪9,999,999.99.
  */
 export function parseShekels(typed: string): ParsedAmount {
-  const text = typed.trim();
+  // Direction marks come along when text is pasted from a Hebrew screen
+  // (Homi's own amounts are wrapped in them), and so does the ₪ sign.
+  const text = typed
+    .replace(/[\u200e\u200f\u061c\u2066-\u2069]/g, "")
+    .trim()
+    .replace(/^₪/, "")
+    .trim();
   if (text === "") return refuse("empty");
-  if (/^[-−‐–]/.test(text)) return refuse("negative");
+  if (/^[-−‐–—－]/.test(text)) return refuse("negative");
   if (!/^[0-9.,]+$/.test(text)) return refuse("not-a-number");
 
   const split = splitWholeAndDecimals(text);
+  if (split === "ambiguous") return refuse("too-many-decimals");
   if (split === null) return refuse("not-a-number");
   const { whole, decimals } = split;
 
@@ -54,6 +65,9 @@ export function parseShekels(typed: string): ParsedAmount {
   // At most 7 whole digits and 2 decimal digits: both are small whole numbers,
   // exact in JavaScript, and so is their sum.
   const agorot = Number(significant || "0") * 100 + Number(decimals.padEnd(2, "0"));
+  // Both parts are checked to be digits above; this is the last guard that
+  // nothing but a whole number is ever saved.
+  if (!Number.isSafeInteger(agorot)) return refuse("not-a-number");
   if (agorot === 0) return refuse("zero");
   if (agorot > MAX_AGOROT) return refuse("too-large");
   return { ok: true, agorot };
@@ -64,10 +78,14 @@ function refuse(error: AmountError): ParsedAmount {
 }
 
 /**
- * Splits digits, dots and commas into whole shekels and decimal digits, or
- * returns null when they don't form a number.
+ * Splits digits, dots and commas into whole shekels and decimal digits.
+ * Returns null when they don't form a number, and "ambiguous" for a comma
+ * group that starts at zero ("0,500"), which can only have been meant as
+ * decimals: three of them, so it's refused rather than read as ₪500.
  */
-function splitWholeAndDecimals(text: string): { whole: string; decimals: string } | null {
+function splitWholeAndDecimals(
+  text: string,
+): { whole: string; decimals: string } | null | "ambiguous" {
   const dots = text.split(".").length - 1;
   const commas = text.split(",").length - 1;
   if (dots > 1) return null;
@@ -90,7 +108,10 @@ function splitWholeAndDecimals(text: string): { whole: string; decimals: string 
   }
 
   if (wholeWithCommas === "" && decimals === "") return null;
-  const wholeIsValid = /^\d*$/.test(wholeWithCommas) || /^\d{1,3}(,\d{3})+$/.test(wholeWithCommas);
+  if (!/^\d*$/.test(decimals)) return null;
+  const grouped = /^\d{1,3}(,\d{3})+$/.test(wholeWithCommas);
+  if (grouped && wholeWithCommas.startsWith("0")) return "ambiguous";
+  const wholeIsValid = /^\d*$/.test(wholeWithCommas) || grouped;
   if (!wholeIsValid) return null;
   return { whole: wholeWithCommas.replaceAll(",", ""), decimals };
 }

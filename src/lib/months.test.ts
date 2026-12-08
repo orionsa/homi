@@ -105,5 +105,10 @@ describe("month arithmetic", () => {
     expect(isMonth("2027-13")).toBe(false);
     expect(isMonth("2027-00")).toBe(false);
     expect(isMonth("2027-1")).toBe(false);
+    // Year 0000 doesn't exist (Postgres refuses it), and ?month= comes from the address.
+    expect(isMonth("0000-01")).toBe(false);
+    expect(isDay("0000-01-01")).toBe(false);
+    expect(isMonth("0001-01")).toBe(true);
+    expect(() => firstDayOf("0000-01")).toThrow(RangeError);
   });
 });

@@ -22,6 +22,10 @@ describe("parseShekels", () => {
       ["  42.5  ", 4250],
       ["9999999.99", MAX_AGOROT],
       ["9,999,999.99", MAX_AGOROT],
+      // Pasted from a Hebrew screen: direction marks and the ₪ sign.
+      ["\u200f42.50", 4250],
+      ["\u2068₪1,250.00\u2069", 125000],
+      ["₪42", 4200],
     ];
     for (const [typed, agorot] of accepted) {
       expect(parseShekels(typed), typed).toEqual({ ok: true, agorot });
@@ -43,7 +47,9 @@ describe("parseShekels", () => {
       ["12345678901234567890", "too-large"],
       ["abc", "not-a-number"],
       ["4 2", "not-a-number"],
-      ["₪42", "not-a-number"],
+      ["—5", "negative"],
+      ["－5", "negative"],
+      ["₪-5", "negative"],
       ["1e3", "not-a-number"],
       ["+5", "not-a-number"],
       [".", "not-a-number"],
@@ -52,6 +58,16 @@ describe("parseShekels", () => {
       ["1,2345", "not-a-number"],
       ["12,345,67", "not-a-number"],
       ["1,25.00", "not-a-number"],
+      // A dot followed by anything but digits (found in review: these gave NaN).
+      ["1.,", "not-a-number"],
+      ["12.5,", "not-a-number"],
+      ["1,250.5,", "not-a-number"],
+      [".,", "not-a-number"],
+      ["1.000,50", "not-a-number"],
+      // A comma group starting at zero can only mean decimals: three of them.
+      ["0,001", "too-many-decimals"],
+      ["0,500", "too-many-decimals"],
+      ["٤٢", "not-a-number"],
     ];
     for (const [typed, error] of refused) {
       expect(parseShekels(typed), typed).toEqual({ ok: false, error });

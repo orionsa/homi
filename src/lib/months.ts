@@ -27,15 +27,16 @@ export function isDay(text: string): boolean {
   const match = DAY.exec(text);
   if (!match) return false;
   const [, year, month, day] = match.map(Number) as [number, number, number, number];
-  return month >= 1 && month <= 12 && day >= 1 && day <= daysIn(year, month);
+  return year >= 1 && month >= 1 && month <= 12 && day >= 1 && day <= daysIn(year, month);
 }
 
-/** Whether `text` is a month ("2027-13" isn't). */
+/** Whether `text` is a month ("2027-13" isn't, nor is year 0000, which Postgres refuses). */
 export function isMonth(text: string): boolean {
   const match = MONTH.exec(text);
   if (!match) return false;
+  const year = Number(match[1]);
   const month = Number(match[2]);
-  return month >= 1 && month <= 12;
+  return year >= 1 && month >= 1 && month <= 12;
 }
 
 /**

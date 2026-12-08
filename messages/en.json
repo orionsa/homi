@@ -302,7 +302,7 @@
     "empty": "Enter an amount.",
     "negative": "Enter the amount without a minus sign.",
     "not-a-number": "Enter numbers only, for example 42.50.",
-    "too-many-decimals": "At most two digits after the point (agorot).",
+    "too-many-decimals": "At most two digits after the point or comma (agorot).",
     "zero": "The amount must be more than ₪0.",
     "too-large": "The amount can be at most ₪9,999,999.99."
   },
