@@ -24,7 +24,7 @@ description: "Tasks for spec 003 — Money"
 
 **Purpose**: the two helpers every amount and every month goes through.
 
-- [ ] T001 Add the money and month helpers in src/lib/money.ts and src/lib/months.ts
+- [x] T001 Add the money and month helpers in src/lib/money.ts and src/lib/months.ts
   - **Blocked by**: none (ships with this tasks.md)
   - **Covers**: AC-1.3 (parsing part)
   - **Files**: src/lib/money.ts (+ money.test.ts), src/lib/months.ts (+ months.test.ts), eslint.config.mjs (no `getMonth`, `getDate`, `getFullYear`, `getDay` or their UTC forms in `src/modules/finance/`), messages/he.json, messages/en.json (amount error messages), docs/architecture/architecture.md (change log: the two helpers), README.md only if a command changes (none expected)
