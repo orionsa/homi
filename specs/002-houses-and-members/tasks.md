@@ -267,7 +267,7 @@ description: "Tasks for spec 002 — Houses and members"
 
 ## Phase 8: Release
 
-- [ ] T018 Release Houses and members: run the quickstart and write the release notes in specs/002-houses-and-members/release-notes.md
+- [x] T018 Release Houses and members: run the quickstart and write the release notes in specs/002-houses-and-members/release-notes.md
   - **Blocked by**: T017
   - **Covers**: none (checks SC-001, SC-002, SC-007 on the real thing)
   - **Files**: specs/002-houses-and-members/release-notes.md, specs/002-houses-and-members/tasks.md
