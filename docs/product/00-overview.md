@@ -9,6 +9,7 @@ This is the main product document. It holds the vision, the rules shared by ever
 - 2026-11-30: Created from the agreed product plan.
 - 2026-12-03: Erasing an account is the one exception to soft delete; new [privacy.md](privacy.md) (product owner).
 - 2026-12-04: Tags on expenses and refunds linked to an expense, both in phase 1, milestone 2 ([finance.md](finance.md#tags)) (product owner).
+- 2026-12-07: Money moved ahead of the everyday features: milestone 1 is now houses and money, milestone 2 daily use (spec 003) (product owner).
 
 ## The problem
 
@@ -80,6 +81,7 @@ These rules apply everywhere; domain documents do not repeat them.
 | Document nearing expiry | Tasks | A renewal to-do appears in the open pool. | [documents.md](documents.md#turning-into-a-task) |
 | Event | Tasks | Ordinary tasks can be linked to an event. | [events.md](events.md#event-fields) |
 | Member removed | Tasks | Their open tasks return to the open pool. | [houses-and-members.md](houses-and-members.md#managing-members) |
+| Member removed | Finance | Their recurring income stops; bills they paid ask for a new payer. | [finance.md](finance.md#income) |
 | Anything notable | Notifications | Push notification plus the in-app list. | [notifications.md](notifications.md#catalog) |
 
 ## Domain documents
@@ -96,20 +98,20 @@ These rules apply everywhere; domain documents do not repeat them.
 
 ## Phases
 
-Phase 1 covers everything needed to stop using Sheets, WhatsApp and the calendar, built in three milestones, everyday features first so the habit forms early.
+Phase 1 covers everything needed to stop using Sheets, WhatsApp and the calendar, built in three milestones. Money comes first after houses, because the monthly Sheet is the biggest manual chore; the everyday features follow.
 
-**Phase 1, milestone 1: daily use**
+**Phase 1, milestone 1: houses and money**
 
 - Onboarding, houses, members and roles
+- Expenses, recurring expenses and income, with simple month totals
+- Categories (default list plus your own) and stores
+- Tags on expenses (what a trip or project cost) and refunds linked to an expense
+
+**Phase 1, milestone 2: daily use**
+
 - Tasks, events and in-app calendar (week and month view)
 - Shopping lists
 - Notifications and the Today home screen
-
-**Phase 1, milestone 2: money**
-
-- Expenses, recurring expenses and income
-- Categories (default list plus your own)
-- Tags on expenses (what a trip or project cost) and refunds linked to an expense
 - Shopping trip creates expenses; a finished task can create an expense
 
 **Phase 1, milestone 3: overview and polish**
