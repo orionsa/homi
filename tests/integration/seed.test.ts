@@ -4,7 +4,13 @@ import postgres from "postgres";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 
 import { generateSecret } from "../../scripts/setup-local.ts";
-import { seed, type SeedSettings } from "../../scripts/seed.ts";
+import {
+  SEED_HOUSES,
+  SEED_LOGINS_WITHOUT_HOUSE,
+  SEED_MEMBERS,
+  seed,
+  type SeedSettings,
+} from "../../scripts/seed.ts";
 
 // Spec 001, T016 (AC-2.6): the seed creates exactly the documented houses,
 // members and logins, and the logins work. Runs against local Supabase.
@@ -67,7 +73,8 @@ describe("seed", () => {
     ]);
     const [noHouse] = await sql`
       select count(m.id)::int as memberships from auth.users u
-      left join identity.members m on m.user_id = u.id
+      left join identity.members m
+        on m.user_id = u.id and m.removed_at is null and m.deleted_at is null
       where u.email = 'nohouse@example.com'`;
     expect(noHouse?.memberships).toBe(0);
   });
@@ -101,5 +108,44 @@ describe("seed", () => {
                          'nohouse@example.com','notallowed@example.com')) as logins,
         (select count(*)::int from platform.house_creators where email = 'nohouse@example.com') as creators`;
     expect(counts).toEqual({ houses: 2, logins: 5, creators: 1 });
+  });
+
+  it("puts the logins back after manual testing moved them around", async () => {
+    // The test database after manual testing (2026-12-08): Newcomer made a
+    // house, Not allowed joined Test House A, and Adult A left and joined
+    // again as a new member. Re-seeding failed on "one active house per login".
+    const login = async (email: string) =>
+      (await sql`select id from auth.users where email = ${email}`)[0]!.id as string;
+    const houseA = SEED_HOUSES[0].id;
+    const [made] = await sql`
+      insert into identity.houses (name) values ('Made while testing') returning id`;
+    await sql`
+      insert into identity.members (house_id, user_id, display_name, color, role)
+      values (${made!.id}, ${await login("nohouse@example.com")}, 'Newcomer', 1, 'admin'),
+             (${houseA}, ${await login("notallowed@example.com")}, 'Not allowed', 2, 'adult')`;
+    await sql`
+      update identity.members set removed_at = now(), removed_reason = 'left'
+      where id = ${SEED_MEMBERS.find((m) => m.email === "adult.a@example.com")!.id}`;
+    await sql`
+      insert into identity.members (house_id, user_id, display_name, color, role)
+      values (${houseA}, ${await login("adult.a@example.com")}, 'Adult A again', 3, 'adult')`;
+
+    await seed(settings);
+
+    const active = await sql`
+      select u.email, m.id from identity.members m join auth.users u on u.id = m.user_id
+      where u.email = any(${[
+        ...SEED_MEMBERS.flatMap((m) => (m.email ? [m.email] : [])),
+        ...SEED_LOGINS_WITHOUT_HOUSE,
+      ]})
+        and m.removed_at is null and m.deleted_at is null
+      order by u.email`;
+    expect(active.map((row) => [row.email, row.id])).toEqual(
+      SEED_MEMBERS.flatMap((m) => (m.email ? [[m.email, m.id]] : [])).sort(([a], [b]) =>
+        a!.localeCompare(b!),
+      ),
+    );
+    const [house] = await sql`select deleted_at from identity.houses where id = ${made!.id}`;
+    expect(house!.deleted_at).not.toBeNull();
   });
 });

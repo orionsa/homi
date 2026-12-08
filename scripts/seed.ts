@@ -4,7 +4,8 @@
  *
  * Local and test only: refuses to run when HOMI_ENV is "production". Safe to
  * run again: existing logins get the current password, houses and members
- * are put back as documented (members keep their language and theme).
+ * are put back as documented (members keep their language and theme), even
+ * after manual testing moved the logins around (see putLoginsBack).
  * Passwords come from TEST_USER_PASSWORD and are never printed.
  *
  * Usage: npm run seed   (reads .env.local; `npm run setup:local` writes it)
@@ -153,6 +154,41 @@ async function ensureLogins(
   return ids;
 }
 
+/**
+ * Undoes where manual testing took the seeded logins, so the documented
+ * members can be put back (a login has at most one active member):
+ *
+ * - a house someone made while testing, whose people with a login are all
+ *   seeded logins (for example the one Newcomer created), is deleted the way
+ *   an admin deletes it, which also removes its members;
+ * - any other active membership of a seeded login that isn't its documented
+ *   one (Adult A after leaving and joining again, Not allowed after joining
+ *   Test House A) ends as "left".
+ *
+ * Houses with someone else's login in them stay; only the seeded logins leave.
+ */
+async function putLoginsBack(tx: postgres.TransactionSql, loginIds: string[]): Promise<void> {
+  const seedHouseIds = SEED_HOUSES.map((house) => house.id);
+  const seedMemberIds = SEED_MEMBERS.map((member) => member.id);
+  await tx`
+    update identity.houses h set deleted_at = now()
+    where h.deleted_at is null
+      and h.id <> all(${seedHouseIds}::uuid[])
+      and exists (
+        select 1 from identity.members m
+        where m.house_id = h.id and m.removed_at is null and m.deleted_at is null
+          and m.user_id = any(${loginIds}::uuid[]))
+      and not exists (
+        select 1 from identity.members m
+        where m.house_id = h.id and m.removed_at is null and m.deleted_at is null
+          and m.user_id is not null and m.user_id <> all(${loginIds}::uuid[]))`;
+  await tx`
+    update identity.members set removed_at = now(), removed_reason = 'left'
+    where removed_at is null and deleted_at is null
+      and user_id = any(${loginIds}::uuid[])
+      and id <> all(${seedMemberIds}::uuid[])`;
+}
+
 /** Runs the whole seed. */
 export async function seed(settings: SeedSettings): Promise<void> {
   const emails = [
@@ -164,6 +200,7 @@ export async function seed(settings: SeedSettings): Promise<void> {
   const sql = postgres(settings.databaseUrl, { max: 1, prepare: false, onnotice: () => {} });
   try {
     await sql.begin(async (tx) => {
+      await putLoginsBack(tx, [...userIds.values()]);
       for (const house of SEED_HOUSES) {
         await tx`
           insert into identity.houses (id, name) values (${house.id}, ${house.name})

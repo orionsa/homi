@@ -126,4 +126,6 @@ One row per failed password sign-in (T031, AC-7.8). Not a household table and ha
 | Test House B | Admin B | admin | `admin.b@example.com` |
 | none | No-House User | — | `nohouse@example.com` (for AC-1.8) |
 
+Running the seed again puts this back, also after manual testing on the test address moved the logins around: a house made while testing whose people with a login are all seed logins is deleted, and a seed login's other memberships end as "left", before the members above are restored (`putLoginsBack` in `scripts/seed.ts`). Houses with someone else's login in them stay.
+
 Passwords come from `TEST_USER_PASSWORD` in each environment's private settings (see [contracts/environment.md](contracts/environment.md)), never from the repository.
