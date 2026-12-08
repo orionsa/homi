@@ -48,7 +48,7 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
           />
         </span>
         <div className="flex min-w-0 flex-col">
-          <Text variant="title" as="h1" truncate>
+          <Text variant="title" as="h1" truncate userText>
             {member.displayName}
           </Text>
           <Text tone="muted">{t(`roles.${member.role}`)}</Text>

@@ -51,4 +51,21 @@ describe("Text", () => {
     expect(html).toContain("font-bold");
     expect(html).toContain("truncate");
   });
+
+  it("userText keeps typed text in its own direction, without changing other text", () => {
+    // Manual test 2026-12-08: a Hebrew name on the English home screen was cut
+    // and ordered as if it were English.
+    const cut = renderToStaticMarkup(
+      <Text truncate userText>
+        שם בית ארוך
+      </Text>,
+    );
+    expect(cut).toContain(
+      '<span dir="auto" class="inline-block max-w-full truncate align-top">שם בית ארוך</span>',
+    );
+    expect(renderToStaticMarkup(<Text userText>Dana</Text>)).toContain("<bdi>Dana</bdi>");
+    const plain = renderToStaticMarkup(<Text truncate>Dana</Text>);
+    expect(plain).not.toContain("dir=");
+    expect(plain).not.toContain("<bdi>");
+  });
 });

@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import type { MemberColor } from "../member-colors";
 import { Avatar } from "./Avatar";
+import { UserText } from "./UserText";
 
 export type MemberRowProps = {
   name: string;
@@ -27,7 +28,9 @@ export function MemberRow({ name, color, photoUrl, detail, href }: MemberRowProp
         <Avatar name={name} color={color} photoUrl={photoUrl} />
       </span>
       <span className="flex min-w-0 flex-1 flex-col text-start">
-        <span className="truncate text-body text-foreground">{name}</span>
+        <span className="truncate text-body text-foreground">
+          <UserText truncate>{name}</UserText>
+        </span>
         {detail ? (
           <span className="truncate text-caption text-muted-foreground">{detail}</span>
         ) : null}

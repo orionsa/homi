@@ -10,7 +10,16 @@ const variants: TextVariant[] = ["display", "title", "subtitle", "body", "captio
 const tones: TextTone[] = ["default", "muted", "danger", "success", "accent"];
 const weights: TextWeight[] = ["regular", "medium", "bold"];
 
-/** Text: every variant in every tone, weights, a cut line and mixed languages. */
+/**
+ * Names as a person might type them, in both languages whatever the page's
+ * language: sample data, like sample-people.ts, so not in the message files.
+ */
+const typedNames = [
+  "שם בית ארוך למדי שהוקלד בעברית, כדי לבדוק שהוא נחתך בסוף שלו",
+  "A rather long house name typed in English, to check it is cut at its own end",
+];
+
+/** Text: every variant in every tone, weights, a cut line, typed text in the other language and mixed languages. */
 export function TextSection() {
   const t = useTranslations("gallery");
   return (
@@ -36,6 +45,17 @@ export function TextSection() {
       <GalleryRow label={t("rows.truncated")}>
         <div className="w-full min-w-0">
           <Text truncate>{t("samples.long")}</Text>
+        </div>
+      </GalleryRow>
+      {/* Typed names in both languages: each keeps its own word order and is
+          cut at its own end, while still starting at the line's start. */}
+      <GalleryRow label={t("rows.userText")}>
+        <div className="w-full min-w-0">
+          {typedNames.map((name) => (
+            <Text key={name} truncate userText>
+              {name}
+            </Text>
+          ))}
         </div>
       </GalleryRow>
       <GalleryRow label={t("rows.mixed")}>

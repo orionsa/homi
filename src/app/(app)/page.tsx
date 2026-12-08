@@ -47,14 +47,14 @@ export default async function HomePage() {
             />
           ) : null}
           <div className="flex min-w-0 flex-1 flex-col">
-            <Text variant="subtitle" as="p" truncate>
+            <Text variant="subtitle" as="p" truncate userText>
               {member.displayName}
             </Text>
             <div className="flex min-w-0 items-center gap-1">
               {housesOn && house.emoji ? (
                 <span data-testid="house-emoji">{house.emoji}</span>
               ) : null}
-              <Text tone="muted" truncate>
+              <Text tone="muted" truncate userText>
                 {house.name}
               </Text>
             </div>

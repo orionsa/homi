@@ -57,6 +57,7 @@ export {
   type TextVariant,
   type TextWeight,
 } from "./components/Text";
+export { UserText, type UserTextProps } from "./components/UserText";
 export { DirectionProvider } from "./direction";
 export { fontVariables } from "./fonts";
 export {

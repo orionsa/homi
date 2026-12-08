@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
 import { getMembership, requireUser } from "@/lib/auth";
+import { isolate } from "@/lib/format";
 import { withUserTransaction } from "@/lib/db/transaction";
 import { requireReleased } from "@/lib/release";
 import { previewInvite } from "@/modules/identity";
@@ -71,11 +72,11 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
               {invite.emoji}
             </span>
           ) : null}
-          <Text variant="title" as="h1">
+          <Text variant="title" as="h1" userText>
             {invite.houseName}
           </Text>
           {invite.inviterName ? (
-            <Text tone="muted">{t("invitedBy", { name: invite.inviterName })}</Text>
+            <Text tone="muted">{t("invitedBy", { name: isolate(invite.inviterName) })}</Text>
           ) : null}
         </div>
       </Card>

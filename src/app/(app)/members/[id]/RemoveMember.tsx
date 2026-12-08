@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { startTransition, useActionState, useState } from "react";
 
+import { isolate } from "@/lib/format";
 import { Button, Dialog, Text, Trash2 } from "@/ui";
 
 import { removeMemberAction, type MemberFormState } from "../actions";
@@ -43,7 +44,7 @@ export function RemoveMember({ memberId, name }: { memberId: string; name: strin
       <Dialog
         open={open}
         onOpenChange={setOpen}
-        title={t("removeTitle", { name })}
+        title={t("removeTitle", { name: isolate(name) })}
         description={t("removeText")}
         confirmLabel={t("removeConfirm")}
         cancelLabel={t("cancel")}

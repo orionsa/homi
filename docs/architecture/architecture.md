@@ -53,6 +53,7 @@ Homi is one Next.js app on Vercel, backed by Supabase, organised as a modular mo
 - 2026-12-07: In production the request proxy sends developer addresses to `/_page-not-found`, an address that can never be a page, instead of Next.js's own `/_not-found`: Vercel answered that one with status 200 (found in the T039 release check). The translated "page not found" now comes with a 404 there too.
 - 2026-12-08: Money's plan (spec 003): bill periods are worked out from the bill when needed, so no job creates them (decision #58); the income job runs hourly and fills missing months; the remove and leave actions call `finance.endIncomeOf` before identity's change, in the same transaction (decision #60); the module structure gains `arithmetic/` for finance's pure functions.
 - 2026-12-08: Without `NEXT_PUBLIC_APP_URL`, the app's own address is Vercel's branch address (`VERCEL_BRANCH_URL`), falling back to the deployment's address. Invite links made on the fixed test address now point to it, not to the one-off deployment address (manual test D1).
+- 2026-12-08: Typed text (names, house names) keeps its own direction on a screen in the other language: `Text`'s `userText` and `UserText`, and `isolate()` for names inside translated sentences (manual test, spec 002).
 
 ## At a glance
 
@@ -181,6 +182,7 @@ Phones viewing the current list subscribe to changes in `shopping.cycle_items` f
 - Layout uses logical CSS (start/end). Directional icons flip in RTL.
 - Money and dates look the same in both languages (decision #31), through `src/lib/format.ts`: `formatMoney(125000)` gives `₪1,250.00` from agorot, using integer arithmetic; `formatDate(utc, houseTimeZone)` gives `02/03/2026`. Hebrew's own `Intl` style (`1,250.00 ₪`, `2.3.2026`, with hidden direction marks) is deliberately not used.
 - An English word or an amount inside Hebrew text (or the reverse) is isolated so it keeps its own direction: `<bdi>` in components, `isolate()` from `src/lib/format.ts` in plain text.
+- Text a person typed (names, house names, later descriptions) can be in either language, whatever the screen's language: it is shown with `Text`'s `userText` or `UserText` (direction from its own first letters), and passed into translated sentences through `isolate()`.
 - Error pages (`error.tsx`, `global-error.tsx`, `not-found.tsx`) show only translated text, never the error's message.
 
 ## Environments

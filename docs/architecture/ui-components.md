@@ -5,6 +5,7 @@ Every screen is built from one shared library in `src/ui/`. Screens never restyl
 ## Change log
 
 - 2026-11-30: First version.
+- 2026-12-08: `UserText`, and `Text`'s `userText`: text a person typed (names, house names) keeps its own direction, so a Hebrew name on an English screen keeps its word order and is cut at its own end. `MemberRow` uses it for the name (found in manual testing of spec 002).
 - 2026-12-07: Card gains `labelledBy` (the id of its heading), so a card section is a named region for screen readers (spec 002, T017).
 - 2026-12-07: CoverPhoto: the house's cover across the top of a card, decorative (spec 002, T016).
 - 2026-12-07: MemberRow: one member in a list, the whole row a link when it opens something (spec 002, T015).
@@ -75,7 +76,8 @@ Dark mode follows the phone by default, or the member's choice.
 
 | Component | Key props | Used for |
 | --- | --- | --- |
-| `Text` | `variant` (display / title / subtitle / body / caption / label), `tone` (default / muted / danger / success / accent), `weight`, `as` | All text; no raw `<p>`/`<h1>` styling in screens |
+| `Text` | `variant` (display / title / subtitle / body / caption / label), `tone` (default / muted / danger / success / accent), `weight`, `as`, `truncate`, `userText` | All text; no raw `<p>`/`<h1>` styling in screens. `userText` for anything a person typed |
+| `UserText` | `truncate` | Typed text inside another component or next to other text; keeps its own direction |
 | `Button` | `variant` (primary / secondary / ghost / danger), `size` (sm / md / lg), `loading`, `icon`, `href` (link styled as a button) | Actions, and links to other screens |
 | `IconButton` | `icon`, `label` (required, for screen readers), `variant`, `size` | Icon-only actions |
 | `Chip` | `tone` or `memberColor`, `icon`, `onRemove` | Statuses, member tags, filters, categories |
