@@ -8,6 +8,7 @@ import {
   restoreExpense,
   restoreIncomeEntry,
   restoreRecurringIncome,
+  restoreRefund,
   type DeletedKind,
 } from "@/modules/finance";
 
@@ -20,6 +21,7 @@ const RESTORE: Record<DeletedKind, (tx: Transaction, id: string) => Promise<void
   bill: restoreBill,
   income: restoreRecurringIncome,
   incomeEntry: restoreIncomeEntry,
+  refund: restoreRefund,
   // A skipped payment's id is "<billId>/<YYYY-MM>".
   period: (tx, id) => {
     const [billId = "", dueMonth = ""] = id.split("/");

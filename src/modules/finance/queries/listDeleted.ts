@@ -13,7 +13,14 @@ import { requireMember } from "../current";
  * `incomeEntry` one month's or one-off income. Later tasks add refunds, tags
  * and categories.
  */
-export const DELETED_KINDS = ["expense", "bill", "period", "income", "incomeEntry"] as const;
+export const DELETED_KINDS = [
+  "expense",
+  "bill",
+  "period",
+  "income",
+  "incomeEntry",
+  "refund",
+] as const;
 export type DeletedKind = (typeof DELETED_KINDS)[number];
 
 export type DeletedRecord = {
@@ -165,6 +172,39 @@ export async function listDeleted(tx: Transaction): Promise<DeletedRecord[]> {
       id: row.id,
       label: row.name ?? row.description,
       categoryId: null,
+      amount: toAgorot(row.amount),
+      date: row.received_on,
+      deletedAt: row.deleted_at!,
+      deletedById: row.deleted_by,
+    });
+  }
+
+  // Refunds of expenses that aren't deleted themselves (those come back with their expense).
+  const refunds = await tx
+    .selectFrom("finance.refunds as r")
+    .innerJoin("finance.expenses as e", "e.id", "r.expense_id")
+    .select([
+      "r.id",
+      "r.description",
+      "e.description as expense_description",
+      "e.category_id",
+      "r.amount",
+      sql<string>`r.received_on::text`.as("received_on"),
+      "r.deleted_at",
+      "r.deleted_by",
+    ])
+    .where("r.house_id", "=", house.id)
+    .where("r.deleted_at", "is not", null)
+    .where("e.deleted_at", "is", null)
+    .orderBy("r.deleted_at", "desc")
+    .limit(200)
+    .execute();
+  for (const row of refunds) {
+    rows.push({
+      kind: "refund",
+      id: row.id,
+      label: row.description ?? row.expense_description,
+      categoryId: row.category_id,
       amount: toAgorot(row.amount),
       date: row.received_on,
       deletedAt: row.deleted_at!,

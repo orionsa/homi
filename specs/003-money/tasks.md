@@ -280,10 +280,11 @@ description: "Tasks for spec 003 — Money"
 
 **Independent test**: quickstart Scenario 5.
 
-- [ ] T018 [US5] Add refunds to the finance module
+- [x] T018 [US5] Add refunds to the finance module
   - **Blocked by**: T010
   - **Covers**: AC-5.1 (module part), AC-5.2 (module part), AC-5.3, AC-5.4, AC-5.5 (module part), AC-5.6 (module part), AC-5.7 (module part)
   - **Files**: src/modules/finance/commands/{addRefund,updateRefund,deleteRefund,restoreRefund}.ts, commands/updateExpense.ts (`below-refunds`), src/modules/finance/expense-months.ts (refund shares), queries/{getExpense,listDeleted}.ts, schemas.ts, index.ts, tests/integration/finance-refunds.test.ts
+  - **As built**: the four commands are in commands/refunds.ts; `getRefund` (with how much this refund may be at most) is queries/getRefund.ts; `getExpense` gains `refunds`. `updateExpense`'s `below-refunds` was already there from T008. "Deleted" lists refunds of expenses that aren't deleted (`refund`).
   - **Acceptance criteria**: as in the contract and research R3, with `data-model.md` `refunds.amount`, `refunds.description`; the expense's row is locked before any refund or amount change; `refund-too-large` carries what's left; refunds of a deleted expense count nowhere and come back with it.
   - **Tests**: integration "003 AC-5.1 a refund is saved with amount, date and description", "003 AC-5.2 a refund over what's left is refused with the remaining amount" (also two refunds at once), "003 AC-5.3 a refund lowers its expense's months, not its own", "003 AC-5.4 a refund follows its expense's category, must and tags", "003 AC-5.5 paid, refunded and final cost", "003 AC-5.6 the amount can't go below the refunds", "003 AC-5.7 editing, deleting and restoring a refund recount the months".
   - **How to test manually**: `npm run test:integration`: passes.

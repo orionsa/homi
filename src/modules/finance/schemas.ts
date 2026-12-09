@@ -243,3 +243,12 @@ export type OneOffIncomeInput = z.input<typeof oneOffIncomeSchema>;
 
 /** Changing one income entry (AC-4.4, AC-4.5); a recurring month's entry keeps its month and owner. */
 export const updateIncomeEntrySchema = oneOffIncomeSchema.partial();
+
+/** A refund (spec 003, AC-5.1; data-model.md finance.refunds): amount, date received, description. */
+export const refundSchema = z.object({
+  amount: amountSchema,
+  receivedOn: daySchema.optional(),
+  description: descriptionSchema.optional(),
+});
+export type RefundInput = z.input<typeof refundSchema>;
+export const updateRefundSchema = refundSchema.partial();

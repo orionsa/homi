@@ -42,6 +42,7 @@ export {
 } from "./commands/incomeEntries";
 export { deleteBill, restoreBill } from "./commands/deleteBill";
 export { deleteExpense } from "./commands/deleteExpense";
+export { addRefund, deleteRefund, restoreRefund, updateRefund } from "./commands/refunds";
 export { restoreExpense } from "./commands/restoreExpense";
 export { setUpHouseMoney } from "./commands/setUpHouseMoney";
 export { restoreBillPeriod, skipBillPeriod, updateBill } from "./commands/updateBill";
@@ -64,6 +65,7 @@ export {
   type IncomeEntry,
   type RecurringIncome,
 } from "./queries/income";
+export { getRefund, type RefundDetails } from "./queries/getRefund";
 export { listBills } from "./queries/listBills";
 export { listBillsNeedingPayer } from "./queries/listBillsNeedingPayer";
 export { listWaitingBills, type WaitingBill } from "./queries/listWaitingBills";
@@ -88,6 +90,9 @@ export {
   confirmPeriodSchema,
   countingSchema,
   createBillSchema,
+  refundSchema,
+  updateRefundSchema,
+  type RefundInput,
   createRecurringIncomeSchema,
   oneOffIncomeSchema,
   updateIncomeEntrySchema,

@@ -462,7 +462,8 @@
         "bill": "Recurring bill",
         "period": "Skipped payment",
         "income": "Recurring income",
-        "incomeEntry": "Income"
+        "incomeEntry": "Income",
+        "refund": "Refund"
       }
     },
     "byCategory": "By category",
@@ -591,6 +592,27 @@
       "stopped": "End month saved",
       "sourceRecurring": "Every month",
       "sourceOneOff": "One-off"
+    },
+    "refunds": {
+      "add": "Refund",
+      "newTitle": "Refund",
+      "title": "Refund",
+      "amount": "Amount refunded",
+      "receivedOn": "Date received",
+      "description": "Description",
+      "remaining": "Up to {amount} can still be refunded.",
+      "save": "Save refund",
+      "added": "Refund added",
+      "saved": "Refund saved",
+      "delete": "Delete refund",
+      "deleted": "Refund deleted",
+      "restored": "Refund restored",
+      "listTitle": "Refunds",
+      "rowLabel": "Refund, {date}",
+      "paid": "Paid",
+      "refunded": "Refunded",
+      "finalCost": "Final cost",
+      "countsIn": "Lowers the expense's month, not the month it arrived."
     }
   },
   "newHouse": {

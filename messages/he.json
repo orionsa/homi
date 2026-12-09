@@ -462,7 +462,8 @@
         "bill": "תשלום קבוע",
         "period": "תשלום שדולג",
         "income": "הכנסה קבועה",
-        "incomeEntry": "הכנסה"
+        "incomeEntry": "הכנסה",
+        "refund": "החזר"
       }
     },
     "byCategory": "לפי קטגוריה",
@@ -591,6 +592,27 @@
       "stopped": "חודש הסיום נשמר",
       "sourceRecurring": "כל חודש",
       "sourceOneOff": "חד־פעמית"
+    },
+    "refunds": {
+      "add": "החזר",
+      "newTitle": "החזר",
+      "title": "החזר",
+      "amount": "הסכום שהוחזר",
+      "receivedOn": "תאריך הקבלה",
+      "description": "תיאור",
+      "remaining": "אפשר להחזיר עוד עד {amount}.",
+      "save": "שמירת ההחזר",
+      "added": "ההחזר נוסף",
+      "saved": "ההחזר נשמר",
+      "delete": "מחיקת ההחזר",
+      "deleted": "ההחזר נמחק",
+      "restored": "ההחזר הוחזר",
+      "listTitle": "החזרים",
+      "rowLabel": "החזר, {date}",
+      "paid": "שולם",
+      "refunded": "הוחזר",
+      "finalCost": "עלות סופית",
+      "countsIn": "מוריד מהחודש של ההוצאה, לא מהחודש שבו התקבל."
     }
   },
   "newHouse": {

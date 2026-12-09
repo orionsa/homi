@@ -33,6 +33,8 @@ export type ExpenseDetails = {
   months: { month: Month; amount: number }[];
   /** Who it was for (FR-005: never in a total). */
   forWhom: string[];
+  /** Its refunds that aren't deleted, oldest first (AC-5.5). */
+  refunds: { id: string; amount: number; receivedOn: Day; description: string | null }[];
 };
 
 /**
@@ -101,6 +103,15 @@ export async function getExpense(tx: Transaction, id: string): Promise<ExpenseDe
           .executeTakeFirst()
       : undefined;
 
+  const refunds = await tx
+    .selectFrom("finance.refunds")
+    .select(["id", "amount", sql<string>`received_on::text`.as("received_on"), "description"])
+    .where("expense_id", "=", expenseId)
+    .where("deleted_at", "is", null)
+    .orderBy("received_on")
+    .orderBy("created_at")
+    .execute();
+
   const amount = toAgorot(row.amount);
   const refunded = months.reduce((sum, month) => sum + toAgorot(month.refunded), 0);
   const labels = await getMemberLabels(tx, [row.paid_by]);
@@ -128,5 +139,11 @@ export async function getExpense(tx: Transaction, id: string): Promise<ExpenseDe
       : null,
     months: months.map((month) => ({ month: month.month, amount: toAgorot(month.amount) })),
     forWhom: forWhom.map((each) => each.member_id),
+    refunds: refunds.map((refund) => ({
+      id: refund.id,
+      amount: toAgorot(refund.amount),
+      receivedOn: refund.received_on,
+      description: refund.description,
+    })),
   };
 }
