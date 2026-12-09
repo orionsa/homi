@@ -214,10 +214,11 @@ description: "Tasks for spec 003 — Money"
   - **Tests**: e2e "003 AC-3.1 setting up a bill with frequency defaults", "003 AC-3.3 Paid from the waiting card", "003 AC-3.4 a spread bill's months add up to the bill", "003 AC-3.6 the waiting card on home and money", "003 AC-3.7 enter amount replaces the estimates", "003 AC-3.11 the bills list", "003 AC-1.9 an expense from a bill links to it".
   - **How to test manually**: quickstart Scenario 3, steps 1–4.
 
-- [ ] T013 [US3] Add "just this one", "from now on", skipping, stopping, deleting and past periods to the finance module
+- [x] T013 [US3] Add "just this one", "from now on", skipping, stopping, deleting and past periods to the finance module
   - **Blocked by**: T011
   - **Covers**: AC-1.8 (module part), AC-3.8 (module part), AC-3.9, AC-3.10 (module part)
   - **Files**: src/modules/finance/commands/{updateBill,skipBillPeriod,restoreBillPeriod,confirmPastBillPeriods,deleteBill,restoreBill}.ts, commands/updateExpense.ts (`scope` for an expense from a bill), commands/{deleteExpense,restoreExpense}.ts (a bill's period back to waiting, or `paid-again`), queries/listDeleted.ts (bills and skipped periods), index.ts, tests/integration/finance-bill-changes.test.ts
+  - **As built**: `updateBill`, `skipBillPeriod` and `restoreBillPeriod` share commands/updateBill.ts; `deleteBill` and `restoreBill` share commands/deleteBill.ts; commands/bill-expense.ts puts a payment back to waiting when its expense is deleted and confirms it again on restore (`paid-again` if paid meanwhile). `updateBill` needs a payment's month only for amount, category, must, payer or method; a name or end date ("stop") changes the bill itself. "Deleted" lists bills and skipped payments (kind `period`, id `<billId>/<YYYY-MM>`); its restore action knows both.
   - **Acceptance criteria**:
     - As in the contract and research R5, R7, R10, with `data-model.md` `recurring_periods.payment_method` (`none` for "no method this time").
     - "From now on" adds or updates a version from that due month; earlier periods never change. "Just this one" writes only the period's row.

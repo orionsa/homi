@@ -1,10 +1,14 @@
+import { sql } from "kysely";
+
 import type { Transaction } from "@/lib/db/transaction";
 
 import { requireMember } from "../current";
 import { refusalsAsFinanceErrors } from "../errors";
 import { writeExpenseMonths } from "../expense-months";
 import { assertActiveAdult, assertActiveMembers } from "../members";
-import { idSchema, updateExpenseSchema } from "../schemas";
+import { loadBills } from "../queries/loadBills";
+import { idSchema, scopeSchema, updateExpenseSchema } from "../schemas";
+import { setBillVersionFrom } from "./bill-versions";
 import { assertCategoryInHouse } from "./category-check";
 import { writeForWhom } from "./for-whom";
 import { lockExpense } from "./load-expense";
@@ -16,11 +20,22 @@ import { lockExpense } from "./load-expense";
  * month. The amount can't go below what was already refunded (AC-5.6,
  * `below-refunds`). A payer who is a former member stays when the payer
  * isn't changed; a newly chosen payer must be an active adult or admin.
+ *
+ * For an expense a recurring bill's payment became (AC-1.8): with `scope`
+ * "from-now-on", a change to its amount, category, must, payer or payment
+ * method also changes the bill from that payment's due month on. "this"
+ * (the default) changes the expense only.
  */
-export async function updateExpense(tx: Transaction, id: string, input: unknown): Promise<void> {
+export async function updateExpense(
+  tx: Transaction,
+  id: string,
+  input: unknown,
+  scope: string = "this",
+): Promise<void> {
   const { house } = await requireMember(tx);
   const expenseId = idSchema.parse(id);
   const change = updateExpenseSchema.parse(input);
+  const which = scopeSchema.parse(scope);
   const current = await lockExpense(tx, house.id, expenseId);
 
   if (change.categoryId !== undefined && change.categoryId !== current.categoryId) {
@@ -60,4 +75,37 @@ export async function updateExpense(tx: Transaction, id: string, input: unknown)
       await writeForWhom(tx, house.id, expenseId, change.forWhom);
     }
   });
+
+  if (which === "from-now-on" && current.source === "recurring" && current.sourceId !== null) {
+    await changeBillFromHere(tx, house.id, current.sourceId, {
+      ...(change.amount !== undefined ? { amount: change.amount } : {}),
+      ...(change.categoryId !== undefined ? { categoryId: change.categoryId } : {}),
+      ...(change.isMust !== undefined ? { isMust: change.isMust } : {}),
+      ...(change.paidBy !== undefined ? { payerId: change.paidBy } : {}),
+      ...(change.paymentMethod !== undefined ? { paymentMethod: change.paymentMethod } : {}),
+    });
+  }
+}
+
+/** "From now on" on a bill's expense: the bill changes from that payment's due month on. */
+async function changeBillFromHere(
+  tx: Transaction,
+  houseId: string,
+  periodId: string,
+  change: Parameters<typeof setBillVersionFrom>[4],
+): Promise<void> {
+  if (Object.keys(change).length === 0) return;
+  const period = await tx
+    .selectFrom("finance.recurring_periods")
+    .select(["recurring_expense_id", sql<string>`to_char(due_month, 'YYYY-MM')`.as("due_month")])
+    .where("id", "=", periodId)
+    .where("house_id", "=", houseId)
+    .executeTakeFirst();
+  if (!period) return;
+  const [loaded] = await loadBills(tx, houseId, {
+    billId: period.recurring_expense_id,
+    forUpdate: true,
+  });
+  if (!loaded) return;
+  await setBillVersionFrom(tx, houseId, loaded, period.due_month, change);
 }

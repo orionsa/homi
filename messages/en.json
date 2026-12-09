@@ -442,7 +442,8 @@
         "shopping": "From a shopping trip",
         "task": "From a task"
       },
-      "formerPayer": "{name} (former member)"
+      "formerPayer": "{name} (former member)",
+      "scopeHint": "This expense came from a recurring bill. Change the bill too?"
     },
     "settingsPage": {
       "title": "Money settings",
@@ -457,7 +458,9 @@
       "by": "Deleted by {name}, {date}",
       "byUnknown": "Deleted {date}",
       "kinds": {
-        "expense": "Expense"
+        "expense": "Expense",
+        "bill": "Recurring bill",
+        "period": "Skipped payment"
       }
     },
     "byCategory": "By category",
@@ -523,7 +526,25 @@
       "seeExpense": "See the expense",
       "fromBill": "From the bill {name}",
       "waitingTitle": "Bills waiting for you",
-      "waitingDue": "Due {date}"
+      "waitingDue": "Due {date}",
+      "changeTitle": "Change the bill",
+      "changeText": "The change applies to the payment you choose, or from it on. Earlier payments never change.",
+      "payment": "Payment",
+      "changeSave": "Save changes",
+      "changed": "Bill changed",
+      "stopTitle": "Stop the bill",
+      "stopText": "No payment after the end date is counted or waits. Expenses already added stay.",
+      "stopSave": "Save end date",
+      "stopped": "End date saved",
+      "delete": "Delete bill",
+      "deleted": "Bill deleted",
+      "restored": "Bill restored",
+      "skip": "Skip this payment",
+      "skipped": "Payment skipped",
+      "justThisTitle": "Change just this payment",
+      "pastPeriods": "{count, plural, one {The first payment date is in the past: this adds # payment that is already due.} other {The first payment date is in the past: this adds # payments that are already due.}}",
+      "markAllPaid": "Mark them all as paid",
+      "allPaid": "{count, plural, one {# payment marked as paid} other {# payments marked as paid}}"
     }
   },
   "newHouse": {

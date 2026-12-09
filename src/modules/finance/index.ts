@@ -24,10 +24,13 @@ export {
 } from "./arithmetic/summarizeMonth";
 export { confirmBillPeriod, type ConfirmResult } from "./commands/confirmBillPeriod";
 export { createBill } from "./commands/createBill";
+export { confirmPastBillPeriods } from "./commands/confirmPastBillPeriods";
 export { createExpense } from "./commands/createExpense";
+export { deleteBill, restoreBill } from "./commands/deleteBill";
 export { deleteExpense } from "./commands/deleteExpense";
 export { restoreExpense } from "./commands/restoreExpense";
 export { setUpHouseMoney } from "./commands/setUpHouseMoney";
+export { restoreBillPeriod, skipBillPeriod, updateBill } from "./commands/updateBill";
 export { updateExpense } from "./commands/updateExpense";
 export { FINANCE_ERROR_CODES, FinanceError, isFinanceError, type FinanceErrorCode } from "./errors";
 export type { BillSummary } from "./queries/billSummary";
@@ -42,7 +45,12 @@ export { getExpense, type ExpenseDetails } from "./queries/getExpense";
 export { listBills } from "./queries/listBills";
 export { listWaitingBills, type WaitingBill } from "./queries/listWaitingBills";
 export { listCategories, type Category } from "./queries/listCategories";
-export { listDeleted, type DeletedKind, type DeletedRecord } from "./queries/listDeleted";
+export {
+  DELETED_KINDS,
+  listDeleted,
+  type DeletedKind,
+  type DeletedRecord,
+} from "./queries/listDeleted";
 export { getMonthSummary } from "./queries/getMonthSummary";
 export {
   listMonthExpenses,
@@ -59,6 +67,10 @@ export {
   createBillSchema,
   createExpenseSchema,
   frequencySchema,
+  scopeSchema,
+  updateBillSchema,
+  type Scope,
+  type UpdateBillInput,
   spreadSideSchema,
   type ConfirmPeriodInput,
   type CreateBillInput,

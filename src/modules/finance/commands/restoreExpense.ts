@@ -2,6 +2,7 @@ import type { Transaction } from "@/lib/db/transaction";
 
 import { requireMember } from "../current";
 import { idSchema } from "../schemas";
+import { reclaimBillPayment } from "./bill-expense";
 import { lockExpense } from "./load-expense";
 
 /**
@@ -12,7 +13,9 @@ import { lockExpense } from "./load-expense";
 export async function restoreExpense(tx: Transaction, id: string): Promise<void> {
   const { house } = await requireMember(tx);
   const expenseId = idSchema.parse(id);
-  await lockExpense(tx, house.id, expenseId, { deleted: true });
+  const expense = await lockExpense(tx, house.id, expenseId, { deleted: true });
+  // From a bill: its payment is confirmed by it again, unless paid again meanwhile.
+  await reclaimBillPayment(tx, expense);
   await tx
     .updateTable("finance.expenses")
     .set({ deleted_at: null })

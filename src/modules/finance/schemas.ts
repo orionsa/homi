@@ -176,3 +176,24 @@ export const confirmPeriodSchema = z.object({
   coversMonths: z.number().int().min(1).max(12).optional(),
 });
 export type ConfirmPeriodInput = z.input<typeof confirmPeriodSchema>;
+
+/** "Just this one" or "from now on" (FR-016, AC-1.8, AC-3.8, AC-4.4). */
+export const scopeSchema = z.enum(["this", "from-now-on"]);
+export type Scope = z.infer<typeof scopeSchema>;
+
+/**
+ * Changing a recurring bill (spec 003, AC-3.8, AC-3.9, AC-4.8): its amount,
+ * category, must, payer and payment method change for one payment or from
+ * one payment on; its name and end date change the bill itself. An end date
+ * of null means it never ends.
+ */
+export const updateBillSchema = z.object({
+  name: billNameSchema.optional(),
+  endsOn: daySchema.nullable().optional(),
+  amount: amountSchema.optional(),
+  categoryId: idSchema.optional(),
+  isMust: z.boolean().optional(),
+  payerId: idSchema.optional(),
+  paymentMethod: optionalPaymentMethodSchema.optional(),
+});
+export type UpdateBillInput = z.input<typeof updateBillSchema>;
