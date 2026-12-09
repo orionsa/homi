@@ -7,6 +7,7 @@ Claude ran the checks that need no phone, no Google account and no password (sec
 ## Change log
 
 - 2026-12-06: First version, with Claude's results (task T039).
+- 2026-12-09: The product owner's results from the manual test rounds of 2026-12-08 and 2026-12-09; follow-up 3.1 done (#57); `foundation` turned on in production.
 
 ## What "release" means for Foundation
 
@@ -32,61 +33,68 @@ Production address: the repository's homepage link on GitHub.
 
 Write the date and **Pass** or what went wrong. Use a phone for anything on a phone.
 
+The owner ran these in three rounds on 2026-12-08 and 2026-12-09, together with spec 002's checks, on the fixed test address (the `test` branch) rather than a pull request's preview link. The round checks are named in brackets (A1, H3…); what failed along the way and was fixed is in section 3.
+
 ### 2.1 CI on `main`
 
-- [ ] GitHub → Actions → "CI", filter by branch `main`: the newest run is green.
-  - Result:
+- [x] GitHub → Actions → "CI", filter by branch `main`: the newest run is green.
+  - Result: 2026-12-09, **Pass** (checked by Claude): the runs for the merges of #73, #74 and #75 are all green.
 
 ### 2.2 Scenario 1 on the preview link: sign in, language, theme, sign out (SC-001)
 
 On this pull request's preview link, on a phone, following [quickstart.md](quickstart.md) Scenario 1 (test password from your password manager).
 
-- [ ] From opening the link to the signed-in home screen takes under 30 seconds (SC-001).
-- [ ] Steps 1–7 of Scenario 1 behave as written.
-  - Result:
+- [x] From opening the link to the signed-in home screen takes under 30 seconds (SC-001).
+- [x] Steps 1–7 of Scenario 1 behave as written.
+  - Result: 2026-12-08, **Pass** (A1–A6), on the test address.
 
 ### 2.3 Scenario 3: the gallery (SC-002)
 
 On the preview link, `/dev/ui`, on a phone. Hebrew and English, light and dark (4 combinations), and each of the 6 palettes.
 
-- [ ] No clipped, overlapping or wrongly mirrored element anywhere.
-  - Result:
+- [x] No clipped, overlapping or wrongly mirrored element anywhere.
+  - Result: 2026-12-08, **Pass** (A7). Typed names in the other language's direction were found later on Home and fixed in #73 (section 3.2).
 
 ### 2.4 Scenario 7: install (SC-007)
 
 Using the preview link.
 
-- [ ] iPhone, Safari → Share → Add to Home Screen: Homi's name and icon; opens full screen.
-- [ ] Android, Chrome → Install app: Homi's name and icon; opens full screen.
-  - Result:
+- [x] Installed on the owner's phone: Homi's name and icon; opens full screen.
+  - Result: 2026-12-08, **Pass** on production (A8, second round). The first try was on the test address, where the phone was sent to Vercel's sign-in, because preview addresses are protected by Vercel Authentication. That's expected, not a bug. Only one phone was tried, so iPhone and Android weren't both checked.
 
 ### 2.5 Scenario 8: backup and restore (SC-005)
 
 Production. The nightly backup's first scheduled run is tonight (it was merged 2026-12-06).
 
-- [ ] GitHub → Actions → "Backup" → Run workflow on `main`: green, and a new `.age` file appears in the Drive folder.
-- [ ] Following [restore-backup.md](../../docs/runbooks/restore-backup.md) with that copy, `npm run backup:verify` reports matching row counts (100% of records, copy under 24 hours old).
-- [ ] The failure-email rehearsal (AC-6.4) was done: a broken Drive credential made a run fail and GitHub emailed you. (Done during the #53 rehearsal? Then write when.)
-  - Result:
+- [x] GitHub → Actions → "Backup" → Run workflow on `main`: green, and a new `.age` file appears in the Drive folder.
+- [x] Following [restore-backup.md](../../docs/runbooks/restore-backup.md) with that copy, `npm run backup:verify` reports matching row counts (100% of records, copy under 24 hours old).
+- [x] The failure-email rehearsal (AC-6.4) was done: a broken Drive credential made a run fail and GitHub emailed you.
+  - Result: 2026-12-08, **Pass** (I1, I2). The failure email was rehearsed on #53 (ticked in its checklist, merged 2026-12-06).
 
 ### 2.6 Independent header check (SC-010)
 
-- [ ] Open [securityheaders.com](https://securityheaders.com), paste the production address, tick "Hide results", scan. No header listed under "Missing Headers".
-  - Grade and result:
+- [x] Open [securityheaders.com](https://securityheaders.com), paste the production address, tick "Hide results", scan. No header listed under "Missing Headers".
+  - Grade and result: 2026-12-09, **Pass** (H3): nothing under "Missing Headers".
 
 ### 2.7 Turn Foundation on
 
 Only when everything above passes (or its failure has a follow-up pull request you're happy to ship after).
 
-- [ ] Follow the [release-switches runbook](../../docs/runbooks/release-switches.md) on `homi-prod` with `foundation` and `true`. One row back, `enabled_in_production` = `true`.
-  - Date:
+- [x] Follow the [release-switches runbook](../../docs/runbooks/release-switches.md) on `homi-prod` with `foundation` and `true`. One row back, `enabled_in_production` = `true`.
+  - Date: 2026-12-09. **Foundation is released.**
 
 ## 3. Follow-ups
 
-### 3.1 Developer pages answer 200 instead of 404 on production
+### 3.1 Developer pages answer 200 instead of 404 on production (done)
 
-**Found:** 2026-12-06, section 1.
+**Found:** 2026-12-06, section 1. **Fixed:** #57, merged 2026-12-07; production `/dev/ui` answers 404 (checked in spec 002's release notes, and by the owner on 2026-12-09, H2).
 
 **What happens:** on Vercel, the request proxy's rewrite to the "page not found" page keeps status 200. Visitors see the right page and nothing is exposed; search engines and link checkers would treat the address as a real page. The local production build answers 404, so `tests/e2e/production/guards.spec.ts` doesn't catch it.
 
 **Next step:** a small fix pull request that makes the proxy answer 404 on Vercel too, checked on production with `curl -I` after merge. Not a release blocker in Claude's view (the owner decides).
+
+### 3.2 Names typed in the other language read in the wrong direction (done)
+
+**Found:** 2026-12-08, by the owner: on the English screen, a Hebrew name on Home started at the wrong side and was cut on the wrong end.
+
+**Fixed:** #73, merged 2026-12-08. Text people type (names, house names) keeps its own direction on either language's screen, and names inside sentences are kept apart from the words around them. Checked by the owner on the test address on 2026-12-09 (K2, K3).

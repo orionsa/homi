@@ -1,6 +1,6 @@
 # Contract: routes
 
-Addresses added or changed by spec 002. Spec 001's [routes.md](../../001-foundation/contracts/routes.md) still holds for everything else. "Gated" means: when the `houses` release switch is off in production, the address answers "page not found" (FR-027). "Member" means signed in with an active membership; others are sent to `/no-house`, as in spec 001. "Admin" pages show "page not found" to adults, and their actions are refused (AC-6.1).
+Addresses added or changed by spec 002. Spec 001's [routes.md](../../001-foundation/contracts/routes.md) still holds for everything else. "Gated" means: when the `houses` release switch is off in production, the address answers "page not found" (FR-027). A gated page for members sends someone without a house to `/no-house` first, so on production (where nobody can have a house while the switch is off) `/members` shows spec 001's "no house" screen rather than "page not found" (found in the release check, 2026-12-09). "Member" means signed in with an active membership; others are sent to `/no-house`, as in spec 001. "Admin" pages show "page not found" to adults, and their actions are refused (AC-6.1).
 
 | Route | Who | Gated | Behaviour | Covers |
 | --- | --- | --- | --- | --- |
