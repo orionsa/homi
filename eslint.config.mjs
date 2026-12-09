@@ -3,6 +3,18 @@ import nextTypescript from "eslint-config-next/typescript";
 import prettier from "eslint-config-prettier/flat";
 import homi from "./eslint-rules/index.js";
 
+/** Date methods the finance module may not use (spec 003, research R4). */
+export const FINANCE_DATE_METHODS = [
+  "getFullYear",
+  "getMonth",
+  "getDate",
+  "getDay",
+  "getUTCFullYear",
+  "getUTCMonth",
+  "getUTCDate",
+  "getUTCDay",
+];
+
 // Lint rules: Next.js, TypeScript and React, plus Homi's own rules (eslint-rules/).
 const config = [
   {
@@ -30,6 +42,23 @@ const config = [
       "homi/no-physical-direction": "error", // FR-010
       // FR-009. "Homi" is the app's name, the same in every language.
       "homi/no-literal-jsx-text": ["error", { allowedText: ["Homi"] }],
+    },
+  },
+  // Spec 003, research R4: in money, a date's parts come from the house's
+  // calendar (src/lib/months.ts), never from a Date object, whose parts follow
+  // the server's time zone (or UTC) and put an expense at 00:30 in the
+  // previous month.
+  {
+    files: ["src/modules/finance/**/*.{js,jsx,ts,tsx}"],
+    rules: {
+      "no-restricted-properties": [
+        "error",
+        ...FINANCE_DATE_METHODS.map((property) => ({
+          property,
+          message:
+            "Money uses days and months in the house's calendar: use todayIn, monthOf and the other helpers in src/lib/months.ts.",
+        })),
+      ],
     },
   },
 ];

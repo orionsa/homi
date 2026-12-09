@@ -55,6 +55,7 @@ Homi is one Next.js app on Vercel, backed by Supabase, organised as a modular mo
 - 2026-12-08: The seed puts the test logins back even after manual testing on the test address moved them (a house made while testing is deleted, other memberships end as "left"); `migrate-test` failed on re-seeding before this.
 - 2026-12-08: Without `NEXT_PUBLIC_APP_URL`, the app's own address is Vercel's branch address (`VERCEL_BRANCH_URL`), falling back to the deployment's address. Invite links made on the fixed test address now point to it, not to the one-off deployment address (manual test D1).
 - 2026-12-08: Typed text (names, house names) keeps its own direction on a screen in the other language: `Text`'s `userText` and `UserText`, and `isolate()` for names inside translated sentences (manual test, spec 002).
+- 2026-12-09: Money's two shared helpers (spec 003, T001): `src/lib/money.ts` reads typed amounts as text into agorot (`parseShekels`, dot or comma as the decimal mark, at most two decimals, ₪0.01 to ₪9,999,999.99) and checks every amount read from the database (`toAgorot`); `src/lib/months.ts` holds days and months as `YYYY-MM-DD` and `YYYY-MM` strings, with `todayIn(timeZone)` the only place a time zone enters. Lint refuses `getMonth`, `getDate`, `getFullYear` and `getDay` (and their UTC forms) in `src/modules/finance/`.
 
 ## At a glance
 

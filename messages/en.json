@@ -298,6 +298,14 @@
     "invalid": "Something here isn't right. Check it and try again.",
     "photo": "The photo couldn't be saved. The rest was saved; try the photo again later."
   },
+  "amountErrors": {
+    "empty": "Enter an amount.",
+    "negative": "Enter the amount without a minus sign.",
+    "not-a-number": "Enter numbers only, for example 42.50.",
+    "too-many-decimals": "At most two digits after the point or comma (agorot).",
+    "zero": "The amount must be more than ₪0.",
+    "too-large": "The amount can be at most ₪9,999,999.99."
+  },
   "newHouse": {
     "title": "A new house",
     "steps": "Step {current} of {total}",
