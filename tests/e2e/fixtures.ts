@@ -246,6 +246,53 @@ export async function addKidTo(houseId: string, name: string): Promise<string> {
   return id;
 }
 
+/** The default money categories for a house made straight in the database (spec 003). */
+export async function addDefaultCategories(houseId: string): Promise<void> {
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    await sql`select finance.add_default_categories(${houseId}::uuid)`;
+  } finally {
+    await sql.end();
+  }
+}
+
+/**
+ * An expense counted in its date's month, written straight in the database
+ * the way the finance module writes it (the expense and its month row in one
+ * transaction, so the commit-time check passes). Returns its id.
+ */
+export async function addExpenseTo(
+  houseId: string,
+  expense: {
+    paidBy: string;
+    category: string;
+    amount: number;
+    paidOn: string;
+    description?: string;
+    isMust?: boolean;
+  },
+): Promise<string> {
+  const id = randomUUID();
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    await sql.begin(async (tx) => {
+      await tx`
+        insert into finance.expenses
+          (id, house_id, amount, category_id, is_must, paid_on, paid_by, description)
+        select ${id}, ${houseId}, ${expense.amount}, c.id, ${expense.isMust ?? true},
+               ${expense.paidOn}, ${expense.paidBy}, ${expense.description ?? null}
+        from finance.categories c
+        where c.house_id = ${houseId} and c.default_key = ${expense.category}`;
+      await tx`
+        insert into finance.expense_months (house_id, expense_id, month, amount)
+        values (${houseId}, ${id}, date_trunc('month', ${expense.paidOn}::date)::date, ${expense.amount})`;
+    });
+  } finally {
+    await sql.end();
+  }
+  return id;
+}
+
 /** The size in bytes of a stored photo, from its address in the app ("/photos/…"), or null. */
 export async function storedPhotoBytes(address: string): Promise<number | null> {
   const name = address.replace(/^\/photos\//, "");

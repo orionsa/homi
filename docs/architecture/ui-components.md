@@ -5,6 +5,7 @@ Every screen is built from one shared library in `src/ui/`. Screens never restyl
 ## Change log
 
 - 2026-11-30: First version.
+- 2026-12-09: `Select` (spec 003, T009): a labelled choice from a list on the phone's own picker, for "paid by" and the payment method; it looks like Input. Button gains `expanded` and `controls` for a button that shows or hides part of the page ("More details"); the `Banknote` icon for empty money lists.
 - 2026-12-09: The money components (spec 003, T006, T007): AmountInput, CategoryPicker, SegmentedControl, MonthSwitcher, Combobox, MoneyRow and SummaryTiles. Chip gains the `info` and `estimate` tones and `userText` (a typed name, cut with "…"); BottomSheet's Escape closes only a combobox's open suggestions; Input gains `dir="ltr"` (numbers typed left to right, lined up with the page's start) and `autoFocus`. Shared money words are in the `money` messages namespace.
 - 2026-12-08: `UserText`, and `Text`'s `userText`: text a person typed (names, house names) keeps its own direction, so a Hebrew name on an English screen keeps its word order and is cut at its own end. `MemberRow` uses it for the name (found in manual testing of spec 002).
 - 2026-12-07: Card gains `labelledBy` (the id of its heading), so a card section is a named region for screen readers (spec 002, T017).
@@ -105,7 +106,7 @@ Dark mode follows the phone by default, or the member's choice.
 | `MoneyRow` | `amount` (agorot), `label`, `detail`, `emoji`, `person`, `statuses` (chips), `href` | One expense, bill or income in a list; the whole row is a link |
 | `SummaryTiles` | `income`, `expenses`, `left` (agorot), `labels`, `expensesNote`, `estimatesMark` | The month at a glance; a negative "what's left" keeps its sign, in the danger colour |
 | `DateInput`, `TimeInput` | house time zone, day/month/year | Dates |
-| `Select` | `options` | Choices |
+| `Select` | `label`, `options` (`value`, `label`; "" for none), `defaultValue`, `name`, `hint`, `error` | A choice from a list (who paid, the payment method), on the phone's own picker |
 | `SegmentedControl` | `legend`, `options` (two or three: `value`, `label`), `value`, `onChange`, `name` | Must / nice-to-have, "just this one" / "from now on"; radio buttons, the chosen one filled with the accent |
 | `BottomSheet` | `open`, `title`, `closeLabel` | Quick add and pickers on phones |
 | `Dialog` | `title`, `confirmLabel`, `tone` | Confirmations (strong confirm for deleting a house) |

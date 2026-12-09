@@ -5,7 +5,7 @@ import { photoUrl } from "@/lib/photos/paths";
 import { withUserTransaction } from "@/lib/db/transaction";
 import { isReleased } from "@/lib/release";
 import { getSetupChecklist, type SetupStep } from "@/modules/identity";
-import { Avatar, Button, Card, ChecklistCard, CoverPhoto, isMemberColor, Text } from "@/ui";
+import { Avatar, Button, Card, ChecklistCard, CoverPhoto, isMemberColor, Plus, Text } from "@/ui";
 
 import { SignOutButton } from "../SignOutButton";
 
@@ -17,6 +17,9 @@ import { SignOutButton } from "../SignOutButton";
  * Spec 002, with the `houses` switch on: the house's cover photo and emoji
  * (AC-4.1), the setup checklist (AC-1.7), and links to Members and House
  * settings.
+ *
+ * Spec 003, with the `finance` switch on: "+ Expense" and a "Money" link
+ * (AC-1.1; contracts/routes.md "/").
  */
 export default async function HomePage() {
   const { user, member, house } = await requireMember();
@@ -26,6 +29,7 @@ export default async function HomePage() {
   const housesOn = await isReleased("houses");
   const steps: SetupStep[] = housesOn ? await withUserTransaction(user, getSetupChecklist) : [];
   const cover = housesOn ? photoUrl(house.coverPhotoPath) : undefined;
+  const financeOn = await isReleased("finance");
   return (
     <main className="mx-auto flex w-full max-w-md flex-col gap-6 p-4">
       <Text variant="display" tone="accent">
@@ -61,6 +65,16 @@ export default async function HomePage() {
           </div>
         </div>
       </Card>
+      {financeOn ? (
+        <div className="flex flex-wrap gap-2">
+          <Button href="/money/expenses/new?back=%2F" icon={Plus}>
+            {t("addExpense")}
+          </Button>
+          <Button href="/money" variant="secondary">
+            {t("money")}
+          </Button>
+        </div>
+      ) : null}
       <ChecklistCard
         title={checklist("title")}
         steps={steps.map((step) => ({ key: step, label: checklist(step), href: `/setup/${step}` }))}

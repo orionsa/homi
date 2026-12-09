@@ -44,7 +44,9 @@
     },
     "profile": "Profile",
     "members": "Members",
-    "houseSettings": "House settings"
+    "houseSettings": "House settings",
+    "money": "Money",
+    "addExpense": "Expense"
   },
   "errors": {
     "title": "Something went wrong",
@@ -184,7 +186,8 @@
       "monthSwitcher": "Month switcher",
       "combobox": "Suggest or create",
       "moneyRow": "Money row",
-      "summaryTiles": "Summary tiles"
+      "summaryTiles": "Summary tiles",
+      "select": "Select"
     },
     "rows": {
       "weights": "Weights",
@@ -229,7 +232,8 @@
       "several": "Several (tags)",
       "one": "One (a store)",
       "moneyRows": "An expense, an estimate, a refund, a former member's",
-      "summary": "Money left, overspent with estimates"
+      "summary": "Money left, overspent with estimates",
+      "selectStates": "Chosen, with an error, disabled"
     },
     "samples": {
       "text": "Hello, home",
@@ -396,6 +400,66 @@
       "left": "What's left",
       "notYetReal": "{amount} of it estimated or expected",
       "includesEstimates": "Includes estimates"
+    },
+    "title": "Money",
+    "back": "Back",
+    "addExpense": "Expense",
+    "settings": "Money settings",
+    "listTitle": "Expenses",
+    "listEmpty": "No expenses in this month yet.",
+    "listEmptyFiltered": "No expenses in this category this month.",
+    "filterLabel": "Show one category",
+    "allCategories": "All",
+    "paymentMethods": {
+      "none": "None",
+      "credit_card": "Credit card",
+      "cash": "Cash",
+      "bank_transfer": "Bank transfer",
+      "other": "Other"
+    },
+    "expense": {
+      "newTitle": "New expense",
+      "title": "Expense",
+      "save": "Save",
+      "moreDetails": "More details",
+      "fewerDetails": "Fewer details",
+      "date": "Date",
+      "paidBy": "Paid by",
+      "paymentMethod": "Payment method",
+      "description": "Description",
+      "descriptionHint": "Up to 200 characters.",
+      "forWhom": "For whom",
+      "forWhomHint": "Optional. Not counted in any total.",
+      "chooseCategory": "Choose a category.",
+      "added": "Expense added",
+      "saved": "Expense saved",
+      "delete": "Delete expense",
+      "deleted": "Expense deleted",
+      "undo": "Undo",
+      "restored": "Expense restored",
+      "source": {
+        "manual": "Added by hand",
+        "recurring": "From a recurring bill",
+        "shopping": "From a shopping trip",
+        "task": "From a task"
+      },
+      "formerPayer": "{name} (former member)"
+    },
+    "settingsPage": {
+      "title": "Money settings",
+      "deleted": "Deleted",
+      "deletedText": "Deleted money records, which anyone in the house can restore."
+    },
+    "deletedPage": {
+      "title": "Deleted",
+      "empty": "Nothing has been deleted.",
+      "restore": "Restore",
+      "restored": "Restored",
+      "by": "Deleted by {name}, {date}",
+      "byUnknown": "Deleted {date}",
+      "kinds": {
+        "expense": "Expense"
+      }
     }
   },
   "newHouse": {

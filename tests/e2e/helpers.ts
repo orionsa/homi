@@ -111,3 +111,12 @@ export async function bigPicture(page: Page, width: number, height: number): Pro
   );
   return Buffer.from(base64, "base64");
 }
+
+/**
+ * Waits until the page's scripts run, so a tap or a choice isn't lost before
+ * React takes over the page (hydration). The same wait as house-settings.spec.ts.
+ */
+export async function hydrated(page: Page): Promise<void> {
+  await page.waitForFunction(() => document.readyState === "complete");
+  await page.waitForLoadState("networkidle");
+}

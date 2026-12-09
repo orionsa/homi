@@ -25,6 +25,12 @@ export type ButtonProps = {
   name?: string;
   value?: string;
   id?: string;
+  /**
+   * For a button that shows or hides part of the page ("More details"):
+   * whether that part is shown, and its id. Screen readers announce both.
+   */
+  expanded?: boolean;
+  controls?: string;
   /** The button's text; also its name for screen readers. */
   children: ReactNode;
 };
@@ -48,6 +54,8 @@ export function Button({
   fullWidth = false,
   href,
   type = "button",
+  expanded,
+  controls,
   children,
   ...rest
 }: ButtonProps) {
@@ -79,6 +87,8 @@ export function Button({
       size={buttonSizeToPrimitive[size]}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
+      aria-expanded={expanded}
+      aria-controls={controls}
       className={cn(fullWidth && "w-full")}
     >
       {content}

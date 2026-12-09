@@ -78,4 +78,14 @@ describe("Button", () => {
     expect(html).toContain("<span>Profile</span>");
     expect(html).not.toContain("type=");
   });
+
+  it("a show-and-hide button says whether its part is shown", () => {
+    const html = renderToStaticMarkup(
+      <Button variant="ghost" expanded={false} controls="details">
+        More details
+      </Button>,
+    );
+    expect(html).toContain('aria-expanded="false"');
+    expect(html).toContain('aria-controls="details"');
+  });
 });

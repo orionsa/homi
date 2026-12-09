@@ -133,10 +133,11 @@ description: "Tasks for spec 003 — Money"
 
 **Independent test**: quickstart Scenario 1.
 
-- [ ] T008 [US1] Add expenses to the finance module
+- [x] T008 [US1] Add expenses to the finance module
   - **Blocked by**: T003, T004
   - **Covers**: AC-1.2 (module part), AC-1.3, AC-1.6 (module part), AC-1.7 (module part), AC-9.3 (expenses part)
   - **Files**: src/modules/finance/commands/{createExpense,updateExpense,deleteExpense,restoreExpense}.ts, queries/{getExpense,listMonthExpenses,listDeleted}.ts, src/modules/finance/expense-months.ts (writes an expense's month rows from `splitOverMonths` and `refundShares`, the one place that does), schemas.ts, index.ts, tests/integration/finance-expenses.test.ts
+  - **As built**: also src/modules/finance/members.ts (payer and "for whom" checks, through `identity.listMembers`) and commands/{category-check,for-whom,load-expense}.ts (shared steps; `lockExpense` locks the expense's row). `updateExpense` already refuses `below-refunds`, since it recounts refund shares. tests/integration/fixtures.ts gains `moneyHouse` (a house with the default categories) and `kidIn`.
   - **Acceptance criteria**:
     - As in [contracts/finance-module.md](contracts/finance-module.md) for these names, with Zod checks for `data-model.md` `expenses.amount`, `expenses.description`, `expenses.payment_method`, and a payer and "for whom" who are active members (`invalid-member`).
     - Defaults: must, today in the house's time zone (`todayIn`), the caller as payer, no payment method, source `manual`.
@@ -146,10 +147,11 @@ description: "Tasks for spec 003 — Money"
   - **Tests**: integration "003 AC-1.2 an expense saved with amount and category gets today, the caller, must and manual", "003 AC-1.3 amounts are stored and added exactly to the agora" (₪0.01, the maximum, three expenses summing exactly), "003 AC-1.6 changing the date moves the expense to its new month", "003 AC-1.7 a deleted expense leaves the month and comes back unchanged", "003 AC-9.3 an adult and an admin can do every expense action"; a payer from another house or a kid as payer is refused.
   - **How to test manually**: `npm run test:integration`: passes.
 
-- [ ] T009 [US1] Build quick add, the month's list, the expense page and "Deleted" in src/app/(app)/money/
+- [x] T009 [US1] Build quick add, the month's list, the expense page and "Deleted" in src/app/(app)/money/
   - **Blocked by**: T006, T007, T008
   - **Covers**: AC-1.1, AC-1.2, AC-1.4 (date, payer, method, description and for-whom part), AC-1.5, AC-1.6, AC-1.7, AC-1.9 (manual part), AC-9.5 (screens part)
   - **Files**: src/app/(app)/money/page.tsx (the month: MonthSwitcher, the list, the category filter; the summary arrives in T010), src/app/(app)/money/expenses/new/ (page, form, action), src/app/(app)/money/expenses/[id]/ (page, form, actions), src/app/(app)/money/settings/page.tsx, src/app/(app)/money/settings/deleted/ (page, action), src/app/(app)/money/revalidate.ts (the money pages to refresh after a change), src/app/(app)/page.tsx ("Money" link and "+ Expense", only when released), messages/*.json, tests/e2e/money-expenses.spec.ts, tests/e2e/fixtures.ts (a house with a few expenses, removed afterwards), src/app/(app)/money/*.test.ts (pages and actions answer "page not found" with the switch off in production)
+  - **As built**: `src/app/(app)/money/money-server.ts` holds `moneyPage()`, `moneyAction()`, `revalidateMoney()`, `moneyErrorOf()` and `categoryNamer()` (instead of a separate revalidate.ts); `release-gate.test.ts` checks every money page and action goes through them. The expense form is one component for adding and editing (`expenses/ExpenseForm.tsx`); the category filter is `&category=<id>` in the address. New in `@/ui`: `Select` (paid by, payment method; in the gallery) and Button's `expanded`/`controls`; `formatDay` in src/lib/format.ts. tests/e2e/fixtures.ts gains `addDefaultCategories` and `addExpenseTo`; tests/e2e/helpers.ts gains `hydrated`.
   - **Acceptance criteria**:
     - Routes `/money`, `/money/expenses/new`, `/money/expenses/[id]`, `/money/settings`, `/money/settings/deleted` as in [contracts/routes.md](contracts/routes.md).
     - Quick add as in research R13: amount focused with the decimal keypad, the category grid, must selected, Save; "More details" on the same page without losing what was typed; back to where you came from (`?back=`, same-site only) with a toast.

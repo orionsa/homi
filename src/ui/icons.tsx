@@ -1,6 +1,7 @@
 import {
   ArrowLeft,
   ArrowRight,
+  Banknote,
   ChevronLeft,
   ChevronRight,
   Link2,
@@ -24,6 +25,7 @@ export type Icon = LucideIcon;
 export {
   ArrowLeft,
   ArrowRight,
+  Banknote,
   ChevronLeft,
   ChevronRight,
   Link2,

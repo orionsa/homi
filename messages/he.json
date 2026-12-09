@@ -44,7 +44,9 @@
     },
     "profile": "פרופיל",
     "members": "בני הבית",
-    "houseSettings": "הגדרות הבית"
+    "houseSettings": "הגדרות הבית",
+    "money": "כסף",
+    "addExpense": "הוצאה"
   },
   "errors": {
     "title": "משהו השתבש",
@@ -184,7 +186,8 @@
       "monthSwitcher": "מעבר בין חודשים",
       "combobox": "הצעה או יצירה",
       "moneyRow": "שורת כסף",
-      "summaryTiles": "סיכום החודש"
+      "summaryTiles": "סיכום החודש",
+      "select": "בחירה מרשימה"
     },
     "rows": {
       "weights": "עובי",
@@ -229,7 +232,8 @@
       "several": "כמה (תגיות)",
       "one": "אחת (חנות)",
       "moneyRows": "הוצאה, הערכה, החזר, ושל מי שכבר לא בבית",
-      "summary": "נשאר כסף, וחריגה עם הערכות"
+      "summary": "נשאר כסף, וחריגה עם הערכות",
+      "selectStates": "נבחר, עם שגיאה, מושבת"
     },
     "samples": {
       "text": "שלום, בית",
@@ -396,6 +400,66 @@
       "left": "נשאר",
       "notYetReal": "מזה {amount} משוער או צפוי",
       "includesEstimates": "כולל הערכות"
+    },
+    "title": "כסף",
+    "back": "חזרה",
+    "addExpense": "הוצאה",
+    "settings": "הגדרות כסף",
+    "listTitle": "הוצאות",
+    "listEmpty": "אין עדיין הוצאות בחודש הזה.",
+    "listEmptyFiltered": "אין הוצאות בקטגוריה הזו החודש.",
+    "filterLabel": "הצגת קטגוריה אחת",
+    "allCategories": "הכול",
+    "paymentMethods": {
+      "none": "ללא",
+      "credit_card": "כרטיס אשראי",
+      "cash": "מזומן",
+      "bank_transfer": "העברה בנקאית",
+      "other": "אחר"
+    },
+    "expense": {
+      "newTitle": "הוצאה חדשה",
+      "title": "הוצאה",
+      "save": "שמירה",
+      "moreDetails": "פרטים נוספים",
+      "fewerDetails": "פחות פרטים",
+      "date": "תאריך",
+      "paidBy": "מי שילם/ה",
+      "paymentMethod": "אמצעי תשלום",
+      "description": "תיאור",
+      "descriptionHint": "עד 200 תווים.",
+      "forWhom": "בשביל מי",
+      "forWhomHint": "לא חובה. לא נספר באף סכום.",
+      "chooseCategory": "בחרו קטגוריה.",
+      "added": "ההוצאה נוספה",
+      "saved": "ההוצאה נשמרה",
+      "delete": "מחיקת ההוצאה",
+      "deleted": "ההוצאה נמחקה",
+      "undo": "ביטול",
+      "restored": "ההוצאה הוחזרה",
+      "source": {
+        "manual": "נוספה ידנית",
+        "recurring": "מתשלום קבוע",
+        "shopping": "מקנייה",
+        "task": "ממשימה"
+      },
+      "formerPayer": "{name} (כבר לא בבית)"
+    },
+    "settingsPage": {
+      "title": "הגדרות כסף",
+      "deleted": "נמחקו",
+      "deletedText": "רשומות כסף שנמחקו. כל מי שבבית יכול/ה לשחזר אותן."
+    },
+    "deletedPage": {
+      "title": "נמחקו",
+      "empty": "לא נמחק כלום.",
+      "restore": "שחזור",
+      "restored": "שוחזר",
+      "by": "נמחק על ידי {name}, {date}",
+      "byUnknown": "נמחק {date}",
+      "kinds": {
+        "expense": "הוצאה"
+      }
     }
   },
   "newHouse": {

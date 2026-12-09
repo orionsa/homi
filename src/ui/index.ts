@@ -54,6 +54,7 @@ export {
   type SegmentedControlProps,
   type SegmentedOption,
 } from "./components/SegmentedControl";
+export { Select, type SelectOption, type SelectProps } from "./components/Select";
 export { Steps, type StepsProps } from "./components/Steps";
 export { SummaryTiles, type SummaryTilesProps } from "./components/SummaryTiles";
 export {
@@ -78,6 +79,7 @@ export { fontVariables } from "./fonts";
 export {
   ArrowLeft,
   ArrowRight,
+  Banknote,
   ChevronLeft,
   ChevronRight,
   Link2,
