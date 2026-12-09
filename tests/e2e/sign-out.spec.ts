@@ -18,8 +18,10 @@ test("AC-1.5 sign out and Back", async ({ page }) => {
   await expect(page).toHaveURL(/\/sign-in/);
   await expect(page.getByText("עדיין לא הצטרפת לבית")).toHaveCount(0);
 
+  // "/" shows the public homepage since spec 004, not anything of the house.
   await page.goto("/");
-  await expect(page).toHaveURL(/\/sign-in$/);
+  await expect(page.getByRole("link", { name: "כניסה", exact: true })).toBeVisible();
+  await expect(page.getByText("עדיין לא הצטרפת לבית")).toHaveCount(0);
 });
 
 test("FR-004 another site can't sign you out", async ({ page }) => {

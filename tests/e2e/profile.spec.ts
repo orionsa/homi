@@ -26,7 +26,7 @@ async function onAnotherDevice(
     viewport: { width: 390, height: 844 },
   });
   const page = await context.newPage();
-  await page.goto("/");
+  await page.goto("/sign-in");
   await signInWithForm(page, email, password);
   await expect(page).toHaveURL(/\/$/);
   return { page, close: () => context.close() };
@@ -36,7 +36,7 @@ test("AC-1.3 Hebrew is right-to-left by default", async ({ page }) => {
   // A new member, language not set: the database default applies.
   const member = await createMember();
   try {
-    await page.goto("/");
+    await page.goto("/sign-in");
     await signInWithForm(page, member.email, member.password);
     await expect(page).toHaveURL(/\/$/);
     // Even in an English browser, a new member sees Hebrew, right-to-left.
@@ -50,7 +50,7 @@ test("AC-1.3 Hebrew is right-to-left by default", async ({ page }) => {
 
 test("AC-1.4 language persists across sessions", async ({ page, member, browser }, testInfo) => {
   const hebrew = isHebrew(testInfo.project.use.locale);
-  await page.goto("/");
+  await page.goto("/sign-in");
   await signInWithForm(page, member.email, member.password);
   await page.goto("/profile");
 
@@ -91,7 +91,7 @@ test("AC-1.9 theme persists and follows device", async ({ page, member, browser 
     : { light: "Light", system: "Follow device" };
 
   await page.emulateMedia({ colorScheme: "dark" });
-  await page.goto("/");
+  await page.goto("/sign-in");
   await signInWithForm(page, member.email, member.password);
   await page.goto("/profile");
   // New members follow the device: dark here.
@@ -133,7 +133,7 @@ test("002 AC-4.2 my name, photo and colour show in members", async ({ page, memb
     ? { name: "השם שלך", colour: "צבע 11", save: "שמירה", saved: "נשמר", members: "בני הבית" }
     : { name: "Your name", colour: "Colour 11", save: "Save", saved: "Saved", members: "Members" };
   const newName = `${member.displayName} ${member.memberId.slice(0, 6)}`;
-  await page.goto("/");
+  await page.goto("/sign-in");
   await signInWithForm(page, member.email, member.password);
   await page.goto("/profile");
   await page.waitForLoadState("networkidle");
@@ -162,7 +162,7 @@ test("002 AC-4.2 my name, photo and colour show in members", async ({ page, memb
 
 test("002 AC-4.3 language and look still work", async ({ page, member }, testInfo) => {
   const hebrew = isHebrew(testInfo.project.use.locale);
-  await page.goto("/");
+  await page.goto("/sign-in");
   await signInWithForm(page, member.email, member.password);
   await page.goto("/profile");
   // The new profile fields are there, in the member's language…

@@ -30,6 +30,8 @@ const envSchema = z.object({
     .string({ error: "required, at least 32 characters" })
     .min(32, "required, at least 32 characters"),
   TEST_USER_PASSWORD: z.string().optional(),
+  /** Shown on the privacy page (spec 004). Personal data: never in the repository. */
+  HOMI_CONTACT_EMAIL: z.email({ error: "must be an email address" }).optional(),
 });
 
 /**

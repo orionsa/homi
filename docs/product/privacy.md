@@ -4,6 +4,7 @@ Anyone with a Google account can sign in to Homi. This document covers the two p
 
 ## Change log
 
+- 2026-12-09: The homepage and privacy page are built (spec 004). Erasing an account by email has a written procedure ([account-erasure runbook](../runbooks/account-erasure.md)); for now it covers accounts without a house.
 - 2026-12-03: Created: public homepage and privacy page, and erasing an account (product owner).
 
 ## Public pages

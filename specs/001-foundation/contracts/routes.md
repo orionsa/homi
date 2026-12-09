@@ -4,6 +4,8 @@ Every address the app answers in this spec. Anything not listed returns "page no
 
 | Route | Who | Environments | Behaviour | Covers |
 | --- | --- | --- | --- | --- |
+| `/` (signed out) | Anyone | All | Since spec 004: the public homepage (`/welcome`, shown without a redirect). Signed in, `/` is the app's home as before, and `/welcome` redirects there. | 004 AC-1.1, 1.2 |
+| `/privacy` | Anyone | All | Since spec 004: the privacy policy; Hebrew before sign-in, the member's language after. Contact address from `HOMI_CONTACT_EMAIL`. | 004 AC-2.1–2.3 |
 | `/sign-in` | Signed out | All | Google button (all envs where configured); email + password form only when `HOMI_ENV` ≠ `production`. Accepts `?next=` (same-site paths only). Signed-in visitors are redirected to `/`. After 5 wrong passwords for one email within 15 minutes, that email is refused with "too many attempts" until they're 15 minutes old. | AC-1.1, 1.2, 1.6, 1.7, 7.5, 7.8 |
 | `/auth/callback` | Signed out | All | Completes Google sign-in, then redirects to `next` or `/`. | AC-1.6 |
 | `/sign-out` (POST) | Signed in | All | Ends the session on this device; redirects to `/sign-in`; pages send `Cache-Control: no-store`, so Back doesn't show them. Refuses a post from another site: the `Origin` header must name the host the request was sent to (`src/lib/same-site.ts`), so it works at any address the app is opened at. | AC-1.5 |

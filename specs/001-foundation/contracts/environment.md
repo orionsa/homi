@@ -13,6 +13,7 @@ Every setting the app and its workflows read. Values never appear in the reposit
 | `DATABASE_URL` | No | local Postgres | homi-test pooler (transaction mode) | homi-prod pooler (transaction mode) | Secret |
 | `SUPABASE_SERVICE_ROLE_KEY` | No | from `supabase status` | homi-test | homi-prod | Secret; used only by jobs and the seed script |
 | `JOB_SECRET` | No | generated | random | random | Secret; checked by `/api/jobs/*` |
+| `HOMI_CONTACT_EMAIL` | No | optional | optional | the Homi contact address | Shown on the privacy page (spec 004). Personal data, so never in the repository. Without it the page says no address is set |
 | `TEST_USER_PASSWORD` | No | generated | random, shared privately with the owner | **must not be set** | Startup fails if set in production |
 
 ## GitHub Actions secrets and variables

@@ -1,0 +1,41 @@
+# Erasing an account on request
+
+Until erasing exists in the app, someone asks by email to the contact address on the privacy page, and you erase the account by hand **within 30 days** of the request ([privacy.md](../product/privacy.md#until-erasing-in-the-app-exists)). Erasing is permanent: it can't be restored.
+
+## Change log
+
+- 2026-12-09: First version (spec 004, AC-3.1): confirming the request, and erasing an account without a house.
+
+## 1. Confirm the request is from the account's owner
+
+- The email must come **from the address the account signs in with**. If it comes from anywhere else, reply asking them to write from that address.
+- Reply to that address asking them to confirm, and wait for the confirmation. This shows they can read mail sent there, and that the request wasn't faked.
+- Note the date of the original request: the 30 days start then.
+
+## 2. Find the account and whether it's in a house
+
+In [supabase.com/dashboard](https://supabase.com/dashboard), open **`homi-prod`** → **SQL Editor** → **New query**, put their address in place of the example, and **Run**:
+
+```sql
+select u.id as user_id, m.id as member_id, m.house_id, m.removed_at
+from auth.users u
+left join identity.members m on m.user_id = u.id
+where u.email = lower('Someone@Example.com');
+```
+
+- **No rows:** there's no account with that address. Reply saying so.
+- **One row with an empty `member_id`:** the account has no house. Go on to step 3.
+- **Any row with a `member_id`:** they are, or were, a member of a house. Don't delete anything yet: go to step 4.
+
+## 3. Erase an account without a house
+
+1. **Authentication → Users**, search for the address, open the user, **Delete user**, and confirm.
+2. If they were on the list of people who may create a house, remove them too ([house-creators runbook](house-creators.md#remove-someone)).
+3. Add the `user_id` from step 2 to the "Homi: erased accounts" note in your password manager, with the date. If a backup is ever restored, delete these users again ([restore-backup runbook](restore-backup.md)).
+4. Reply that the account is erased. Their data leaves the nightly backups within 30 days, as old copies are replaced.
+
+## 4. A member of a house
+
+Erasing a member keeps their records in the house, shown as "Deleted member", and removes their name, email and photo from the change history ([what erasing removes](../product/privacy.md#what-erasing-removes)). There isn't a safe procedure for that yet. It comes with the next privacy spec, erasing in the app.
+
+Until then, start a Claude Code session in this repository the same day, and ask it to write and test that procedure. The 30 days leave time for a normal pull request. Today only people you invited are members, so you'll usually know them.

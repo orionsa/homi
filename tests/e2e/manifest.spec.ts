@@ -59,9 +59,10 @@ test("AC-4.3 manifest is valid and opens standalone", async ({ page, request }) 
     await expectPng(request, icon.src, Number(icon.sizes.split("x")[0]));
   }
 
-  // Opening from the home screen starts at "/", which shows sign-in when signed out.
+  // Opening from the home screen starts at "/", which shows the public
+  // homepage, with its Sign in button, when signed out (spec 004).
   await page.goto(manifest.start_url);
-  await expect(page).toHaveURL(/\/sign-in/);
+  await expect(page.getByRole("link", { name: "כניסה", exact: true })).toBeVisible();
 
   // While loading, and in the phone's bar, the colour is the page's
   // background, in light and in dark.
