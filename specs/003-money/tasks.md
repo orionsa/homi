@@ -289,10 +289,11 @@ description: "Tasks for spec 003 — Money"
   - **Tests**: integration "003 AC-5.1 a refund is saved with amount, date and description", "003 AC-5.2 a refund over what's left is refused with the remaining amount" (also two refunds at once), "003 AC-5.3 a refund lowers its expense's months, not its own", "003 AC-5.4 a refund follows its expense's category, must and tags", "003 AC-5.5 paid, refunded and final cost", "003 AC-5.6 the amount can't go below the refunds", "003 AC-5.7 editing, deleting and restoring a refund recount the months".
   - **How to test manually**: `npm run test:integration`: passes.
 
-- [ ] T019 [US5] Build the refund screens in src/app/(app)/money/expenses/[id]/refund/ and src/app/(app)/money/refunds/
+- [x] T019 [US5] Build the refund screens in src/app/(app)/money/expenses/[id]/refund/ and src/app/(app)/money/refunds/
   - **Blocked by**: T018
   - **Covers**: AC-5.1, AC-5.2, AC-5.5, AC-5.6, AC-5.7
   - **Files**: src/app/(app)/money/expenses/[id]/refund/ (page, form, action), src/app/(app)/money/refunds/[id]/, src/app/(app)/money/expenses/[id]/page.tsx (paid, refunded, final cost; its refunds; "Refund"), src/app/(app)/money/settings/deleted/ (refunds), messages/*.json, tests/e2e/money-refunds.spec.ts
+  - **As built**: one form for adding and changing a refund (money/refunds/RefundForm.tsx, with how much can still be refunded under the amount); deleting uses money/UndoDelete.tsx. The expense page's "Refunds" card shows paid, refunded and final cost, its refunds, and "Refund" while something is left to refund.
   - **Acceptance criteria**: routes as in [contracts/routes.md](contracts/routes.md); the refund form shows how much can still be refunded.
   - **Tests**: e2e "003 AC-5.1 adding a refund", "003 AC-5.2 too large a refund is refused with what's left", "003 AC-5.5 the expense shows paid, refunded and final cost", "003 AC-5.6 lowering below the refunds is refused", "003 AC-5.7 deleting and restoring a refund".
   - **How to test manually**: quickstart Scenario 5.

@@ -2,9 +2,10 @@ import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 
 import { withUserTransaction } from "@/lib/db/transaction";
+import { formatDay, formatMoney } from "@/lib/format";
 import { monthOf } from "@/lib/months";
 import { getExpense, isFinanceError, type ExpenseDetails } from "@/modules/finance";
-import { ArrowLeft, Button, Card, Text } from "@/ui";
+import { ArrowLeft, Button, Card, MoneyRow, Text } from "@/ui";
 
 import { moneyPage } from "../../money-server";
 import { ExpenseForm } from "../ExpenseForm";
@@ -61,6 +62,57 @@ export default async function ExpensePage({ params }: { params: Promise<{ id: st
           </div>
         ) : null}
       </div>
+      <Card as="section" labelledBy="expense-cost">
+        <div className="flex flex-col gap-3">
+          <Text variant="subtitle" as="h2" id="expense-cost">
+            {t("refunds.listTitle")}
+          </Text>
+          <dl className="flex flex-col gap-1">
+            {(
+              [
+                ["refunds.paid", expense.amount],
+                ["refunds.refunded", expense.refunded],
+                ["refunds.finalCost", expense.finalCost],
+              ] as const
+            ).map(([label, amount]) => (
+              <div key={label} className="flex items-center justify-between gap-3">
+                <dt>
+                  <Text tone="muted">{t(label)}</Text>
+                </dt>
+                <dd>
+                  <Text weight="medium">
+                    <bdi dir="ltr">{formatMoney(amount)}</bdi>
+                  </Text>
+                </dd>
+              </div>
+            ))}
+          </dl>
+          {expense.refunds.length > 0 ? (
+            <ul className="flex flex-col">
+              {expense.refunds.map((refund) => (
+                <li key={refund.id}>
+                  <MoneyRow
+                    amount={refund.amount}
+                    label={
+                      refund.description ??
+                      t("refunds.rowLabel", { date: formatDay(refund.receivedOn) })
+                    }
+                    detail={formatDay(refund.receivedOn)}
+                    href={`/money/refunds/${refund.id}`}
+                  />
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          {expense.finalCost > 0 ? (
+            <div>
+              <Button href={`/money/expenses/${expense.id}/refund`} variant="secondary">
+                {t("refunds.add")}
+              </Button>
+            </div>
+          ) : null}
+        </div>
+      </Card>
       <Card as="section">
         <ExpenseForm
           {...data}
