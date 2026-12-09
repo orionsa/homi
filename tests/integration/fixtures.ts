@@ -129,6 +129,34 @@ export class Fixtures {
     return { user: { id: userId, email }, memberId, houseId, email, password };
   }
 
+  /**
+   * A house with one adult and the default money categories (spec 003), as a
+   * house created through the app has them. `categories` maps each default
+   * key ("supermarket", "housing" …) to its id.
+   */
+  async moneyHouse(name: string): Promise<TestMember & { categories: Record<string, string> }> {
+    const member = await this.houseWithMember(name);
+    await sql`select finance.add_default_categories(${member.houseId}::uuid)`.execute(this.db);
+    const { rows } = await sql<{ id: string; default_key: string }>`
+      select id, default_key from finance.categories where house_id = ${member.houseId}`.execute(
+      this.db,
+    );
+    return {
+      ...member,
+      categories: Object.fromEntries(rows.map((row) => [row.default_key, row.id])),
+    };
+  }
+
+  /** A kid (no login) in an existing house (spec 002): can be "for whom", never a payer. */
+  async kidIn(houseId: string, name: string): Promise<string> {
+    const memberId = randomUUID();
+    await sql`
+      insert into identity.members (id, house_id, display_name, color, role)
+      values (${memberId}, ${houseId}, ${name}, 4, 'kid')`.execute(this.db);
+    this.members.push(memberId);
+    return memberId;
+  }
+
   /** A member who could sign in but was removed from the house (spec 003, AC-9.2). */
   async removedMemberWithLogin(houseId: string, name: string): Promise<TestMember> {
     const memberId = randomUUID();

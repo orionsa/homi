@@ -1,0 +1,21 @@
+import type { Transaction } from "@/lib/db/transaction";
+
+import { requireMember } from "../current";
+import { idSchema } from "../schemas";
+import { lockExpense } from "./load-expense";
+
+/**
+ * Brings a deleted expense back exactly as it was (spec 003, AC-1.7), with
+ * its months and refunds. The commit-time check makes sure its months still
+ * add up.
+ */
+export async function restoreExpense(tx: Transaction, id: string): Promise<void> {
+  const { house } = await requireMember(tx);
+  const expenseId = idSchema.parse(id);
+  await lockExpense(tx, house.id, expenseId, { deleted: true });
+  await tx
+    .updateTable("finance.expenses")
+    .set({ deleted_at: null })
+    .where("id", "=", expenseId)
+    .execute();
+}

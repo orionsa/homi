@@ -78,3 +78,44 @@ export const DEFAULT_CATEGORY_KEYS = [
   "other",
 ] as const;
 export type DefaultCategoryKey = (typeof DEFAULT_CATEGORY_KEYS)[number];
+
+/**
+ * An amount as it comes in: agorot from code, or the text a person typed
+ * (read by `parseShekels`). Either way it ends as agorot, ₪0.01 to
+ * ₪9,999,999.99 (AC-1.3).
+ */
+export const amountSchema = z.union([agorotSchema, typedAmountSchema]);
+
+/** "No payment method" comes from a form as an empty choice. */
+const optionalPaymentMethodSchema = z.preprocess(
+  (value) => (value === "" ? null : value),
+  paymentMethodSchema.nullable(),
+);
+
+/** The members an expense is for (any members, kids included; FR-005: never counted). */
+const forWhomSchema = idSchema
+  .array()
+  .max(50)
+  .transform((ids) => [...new Set(ids)]);
+
+/**
+ * A new expense (spec 003, AC-1.2–1.4; data-model.md finance.expenses).
+ * Only the amount and the category are needed; `createExpense` fills the
+ * rest: must, today in the house's time zone, the caller as payer, no
+ * payment method.
+ */
+export const createExpenseSchema = z.object({
+  amount: amountSchema,
+  categoryId: idSchema,
+  isMust: z.boolean().optional(),
+  paidOn: daySchema.optional(),
+  paidBy: idSchema.optional(),
+  paymentMethod: optionalPaymentMethodSchema.optional(),
+  description: descriptionSchema.optional(),
+  forWhom: forWhomSchema.optional(),
+});
+export type CreateExpenseInput = z.input<typeof createExpenseSchema>;
+
+/** Changing an expense (AC-1.6): any of its fields; what isn't given stays as it is. */
+export const updateExpenseSchema = createExpenseSchema.partial();
+export type UpdateExpenseInput = z.input<typeof updateExpenseSchema>;

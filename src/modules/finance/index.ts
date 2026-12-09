@@ -22,11 +22,23 @@ export {
   type MonthSummary,
   type RealPart,
 } from "./arithmetic/summarizeMonth";
+export { createExpense } from "./commands/createExpense";
+export { deleteExpense } from "./commands/deleteExpense";
+export { restoreExpense } from "./commands/restoreExpense";
 export { setUpHouseMoney } from "./commands/setUpHouseMoney";
+export { updateExpense } from "./commands/updateExpense";
 export { FINANCE_ERROR_CODES, FinanceError, isFinanceError, type FinanceErrorCode } from "./errors";
+export { getExpense, type ExpenseDetails } from "./queries/getExpense";
 export { listCategories, type Category } from "./queries/listCategories";
+export { listDeleted, type DeletedKind, type DeletedRecord } from "./queries/listDeleted";
+export { listMonthExpenses, type MonthExpense } from "./queries/listMonthExpenses";
 export {
   agorotSchema,
+  amountSchema,
+  createExpenseSchema,
+  updateExpenseSchema,
+  type CreateExpenseInput,
+  type UpdateExpenseInput,
   categoryNameSchema,
   daySchema,
   DEFAULT_CATEGORY_KEYS,
