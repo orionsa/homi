@@ -67,6 +67,7 @@ export default async function ExpensePage({ params }: { params: Promise<{ id: st
           expenseId={expense.id}
           back={back}
           detailsOpen
+          fromBill={expense.bill !== null && !expense.bill.deleted}
           values={{
             amount: expense.amount,
             categoryId: expense.categoryId,

@@ -5,8 +5,12 @@ import { formatDay, formatMoney } from "@/lib/format";
 import { getBill, isFinanceError, listCategories } from "@/modules/finance";
 import { ArrowLeft, Button, Card, Chip, MoneyRow, Text } from "@/ui";
 
+import { expenseFormData } from "../../expenses/form-data";
 import { categoryNamer, moneyPage } from "../../money-server";
 import { billText } from "../bill-text";
+import { ChangeBillForm } from "./ChangeBillForm";
+import { DeleteBill } from "./DeleteBill";
+import { StopBill } from "./StopBill";
 
 /**
  * One recurring bill (spec 003; contracts/routes.md `/money/bills/[id]`):
@@ -21,9 +25,11 @@ export default async function BillPage({ params }: { params: Promise<{ id: strin
   const nameOf = await categoryNamer();
   const loaded = await withUserTransaction(user, async (tx) => {
     try {
+      const bill = await getBill(tx, id);
       return {
-        bill: await getBill(tx, id),
+        bill,
         categories: await listCategories(tx, { includeHidden: true }),
+        form: await expenseFormData(tx, { categoryId: bill.categoryId, paidBy: bill.payerId }),
       };
     } catch (error) {
       if (isFinanceError(error) && error.code === "not-found") return null;
@@ -31,7 +37,17 @@ export default async function BillPage({ params }: { params: Promise<{ id: strin
     }
   });
   if (!loaded) notFound();
-  const { bill, categories } = loaded;
+  const { bill, categories, form } = loaded;
+  // The payments a change can start from: the ones not paid or skipped yet.
+  const open = bill.periods.filter((period) => period.status === "open");
+  const payments = open.map((period) => ({
+    value: period.dueMonth,
+    label: t("bills.paymentLabel", { date: formatDay(period.dueOn) }),
+  }));
+  const defaultPayment =
+    (bill.nextDueMonth && open.some((period) => period.dueMonth === bill.nextDueMonth)
+      ? bill.nextDueMonth
+      : open[0]?.dueMonth) ?? null;
   const category = categories.find((each) => each.id === bill.categoryId);
 
   const facts: [string, string][] = [
@@ -102,6 +118,39 @@ export default async function BillPage({ params }: { params: Promise<{ id: strin
           ))}
         </ul>
       </section>
+      {defaultPayment ? (
+        <Card as="section" labelledBy="change-bill">
+          <div className="flex flex-col gap-4">
+            <Text variant="subtitle" as="h2" id="change-bill">
+              {t("bills.changeTitle")}
+            </Text>
+            <Text tone="muted">{t("bills.changeText")}</Text>
+            <ChangeBillForm
+              billId={bill.id}
+              payments={payments}
+              defaultPayment={defaultPayment}
+              values={{
+                amount: bill.amount,
+                categoryId: bill.categoryId,
+                isMust: bill.isMust,
+                payerId: bill.payerId,
+                paymentMethod: bill.paymentMethod ?? "",
+              }}
+              categories={form.categories}
+              payers={form.payers}
+            />
+          </div>
+        </Card>
+      ) : null}
+      <Card as="section" labelledBy="stop-bill">
+        <div className="flex flex-col gap-3">
+          <Text variant="subtitle" as="h2" id="stop-bill">
+            {t("bills.stopTitle")}
+          </Text>
+          <StopBill billId={bill.id} endsOn={bill.endsOn} />
+        </div>
+      </Card>
+      <DeleteBill billId={bill.id} />
     </main>
   );
 }

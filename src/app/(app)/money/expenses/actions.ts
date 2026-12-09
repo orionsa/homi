@@ -61,8 +61,9 @@ export async function saveExpenseAction(
   const expense = expenseFrom(formData);
   try {
     await withUserTransaction(user, async (tx) => {
-      if (expenseId) await updateExpense(tx, expenseId, expense);
-      else await createExpense(tx, expense);
+      if (expenseId) {
+        await updateExpense(tx, expenseId, expense, String(formData.get("scope") ?? "this"));
+      } else await createExpense(tx, expense);
     });
   } catch (error) {
     return { error: moneyErrorOf(error) };

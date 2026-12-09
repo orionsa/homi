@@ -226,10 +226,11 @@ description: "Tasks for spec 003 — Money"
   - **Tests**: integration "003 AC-1.8 from now on on a bill's expense changes the bill from that period", "003 AC-3.8 just this one and from now on never change earlier periods", "003 AC-3.9 a stopped bill adds and estimates nothing after its end", "003 AC-3.10 a deleted bill disappears, keeps its expenses, and restores from this month"; skip and restore a period; "Mark them all as paid" confirms each past period with its own date; deleting and restoring a bill's expense.
   - **How to test manually**: `npm run test:integration`: passes.
 
-- [ ] T014 [US3] Build bill changes, skipping, stopping, deleting and past periods in src/app/(app)/money/bills/
+- [x] T014 [US3] Build bill changes, skipping, stopping, deleting and past periods in src/app/(app)/money/bills/
   - **Blocked by**: T012, T013
   - **Covers**: AC-1.8, AC-3.8, AC-3.9, AC-3.10
   - **Files**: src/app/(app)/money/bills/[id]/ (change with SegmentedControl, stop, delete with "Undo"), src/app/(app)/money/bills/[id]/[month]/ (skip, "just this one"), src/app/(app)/money/bills/new/ (past first date: how many periods, "Mark them all as paid"), src/app/(app)/money/expenses/[id]/ (the scope question for an expense from a bill), src/app/(app)/money/settings/deleted/ (bills and skipped periods), messages/*.json, tests/e2e/money-bill-changes.spec.ts
+  - **As built**: the bill's page has "Change the bill" (`ChangeBillForm`: which payment, "just this one" or "from now on"; only changed fields are sent, so an untouched former payer stays), "Stop the bill" (an end date) and "Delete bill" with "Undo"; a payment's page has "Skip this payment" and "Change just this payment". The new-bill form counts the payments a past first date adds and offers "Mark them all as paid" (confirmed in the same transaction). Forms that stay on the page after saving handle each result once (a `useRef` guard), so a refresh doesn't repeat the message.
   - **Acceptance criteria**: as in [contracts/routes.md](contracts/routes.md) for these routes; the scope question appears only when amount, category, must, payer or payment method change.
   - **Tests**: e2e "003 AC-1.8 editing a bill's expense asks just this one or from now on", "003 AC-3.8 from now on leaves this month alone", "003 AC-3.9 stopping a bill", "003 AC-3.10 deleting and restoring a bill"; a past first date offers "Mark them all as paid".
   - **How to test manually**: quickstart Scenario 3, steps 5–7.

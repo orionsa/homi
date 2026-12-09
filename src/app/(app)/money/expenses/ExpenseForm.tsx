@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useActionState, useEffect, useState, type FormEvent } from "react";
+import { useActionState, useEffect, useRef, useState, type FormEvent } from "react";
 
 import { parseShekels } from "@/lib/money";
 import {
@@ -47,6 +47,12 @@ export type ExpenseFormProps = {
   back: string;
   /** Show "More details" open from the start (editing). */
   detailsOpen?: boolean;
+  /**
+   * The expense came from a recurring bill: changing its amount, category,
+   * must, payer or payment method asks "just this one" or "from now on"
+   * (AC-1.8).
+   */
+  fromBill?: boolean;
 };
 
 const PAYMENT_METHODS = ["", "credit_card", "cash", "bank_transfer", "other"] as const;
@@ -67,6 +73,7 @@ export function ExpenseForm({
   values,
   back,
   detailsOpen = false,
+  fromBill = false,
 }: ExpenseFormProps) {
   const t = useTranslations("money");
   const amountErrors = useTranslations("amountErrors");
@@ -81,10 +88,18 @@ export function ExpenseForm({
   const [open, setOpen] = useState(detailsOpen);
   const [forWhom, setForWhom] = useState<string[]>(values.forWhom);
   const [amountError, setAmountError] = useState<string | undefined>();
+  const [amount, setAmount] = useState<number | null>(values.amount ?? null);
+  const [payer, setPayer] = useState(values.paidBy);
+  const [method, setMethod] = useState(values.paymentMethod);
+  const [scope, setScope] = useState<"this" | "from-now-on">("this");
   const [categoryMissing, setCategoryMissing] = useState(false);
 
+  // Each saved result is handled once: the effect runs again when the page
+  // refreshes, and must not show the message twice.
+  const handled = useRef<unknown>(null);
   useEffect(() => {
-    if (state && "done" in state) {
+    if (state && "done" in state && handled.current !== state) {
+      handled.current = state;
       toast({ message: t(`expense.${state.done}`), tone: "success" });
       router.push(state.to);
     }
@@ -100,6 +115,13 @@ export function ExpenseForm({
   }
 
   const error = state && "error" in state ? state.error : null;
+  // AC-1.8: only these changes reach the bill.
+  const billFieldsChanged =
+    amount !== (values.amount ?? null) ||
+    categoryId !== values.categoryId ||
+    (mustOrNice === "must") !== values.isMust ||
+    payer !== values.paidBy ||
+    method !== values.paymentMethod;
   return (
     <form action={action} onSubmit={checkBeforeSending} className="flex flex-col gap-6" noValidate>
       {expenseId ? <input type="hidden" name="expenseId" value={expenseId} /> : null}
@@ -110,7 +132,10 @@ export function ExpenseForm({
         defaultValue={values.amount}
         errorMessage={(reason) => amountErrors(reason)}
         error={amountError}
-        onValueChange={() => setAmountError(undefined)}
+        onValueChange={(value) => {
+          setAmount(value);
+          setAmountError(undefined);
+        }}
         required
         autoFocus={!expenseId}
       />
@@ -159,12 +184,14 @@ export function ExpenseForm({
         <Select
           label={t("expense.paidBy")}
           name="paidBy"
+          onChange={(event) => setPayer(event.target.value)}
           defaultValue={values.paidBy}
           options={payers.map((payer) => ({ value: payer.id, label: payer.name }))}
         />
         <Select
           label={t("expense.paymentMethod")}
           name="paymentMethod"
+          onChange={(event) => setMethod(event.target.value)}
           defaultValue={values.paymentMethod}
           options={PAYMENT_METHODS.map((method) => ({
             value: method,
@@ -209,6 +236,21 @@ export function ExpenseForm({
           <Text tone="danger">
             {errors(error.code, { remaining: String(error.remaining ?? "") })}
           </Text>
+        </div>
+      ) : null}
+      {fromBill && billFieldsChanged ? (
+        <div className="flex flex-col gap-1">
+          <Text tone="muted">{t("expense.scopeHint")}</Text>
+          <SegmentedControl
+            legend={t("scope.legend")}
+            options={[
+              { value: "this", label: t("scope.justThis") },
+              { value: "from-now-on", label: t("scope.fromNow") },
+            ]}
+            value={scope}
+            onChange={setScope}
+            name="scope"
+          />
         </div>
       ) : null}
       <Button type="submit" loading={pending} fullWidth>

@@ -2,7 +2,15 @@
 
 import { withUserTransaction } from "@/lib/db/transaction";
 import { safeNext } from "@/lib/safe-next";
-import { confirmBillPeriod, createBill } from "@/modules/finance";
+import {
+  confirmBillPeriod,
+  confirmPastBillPeriods,
+  createBill,
+  deleteBill,
+  restoreBill,
+  skipBillPeriod,
+  updateBill,
+} from "@/modules/finance";
 
 import type { MoneyFormError } from "../expenses/actions";
 import { moneyAction, moneyErrorOf, revalidateMoney } from "../money-server";
@@ -29,8 +37,8 @@ export async function createBillAction(
   const counting = optional(formData, "counting");
   let id: string;
   try {
-    id = await withUserTransaction(user, (tx) =>
-      createBill(tx, {
+    id = await withUserTransaction(user, async (tx) => {
+      const created = await createBill(tx, {
         name: String(formData.get("name") ?? ""),
         amount: String(formData.get("amount") ?? ""),
         categoryId: String(formData.get("categoryId") ?? ""),
@@ -43,8 +51,11 @@ export async function createBillAction(
         isFixed: formData.get("kind") !== "variable",
         counting,
         spreadSide: counting === "spread" ? optional(formData, "spreadSide") : null,
-      }),
-    );
+      });
+      // A first payment date in the past: "Mark them all as paid" (edge case).
+      if (formData.get("markAllPaid") === "yes") await confirmPastBillPeriods(tx, created);
+      return created;
+    });
   } catch (error) {
     return { error: moneyErrorOf(error) };
   }
@@ -83,4 +94,107 @@ export async function confirmPeriodAction(
   } catch (error) {
     return { error: moneyErrorOf(error) };
   }
+}
+
+export type ChangeBillState = { error: MoneyFormError } | { done: true } | null;
+
+/** What the change form sent, only the fields that differ from what it showed. */
+function changedFields(formData: FormData) {
+  const changed = (name: string) => {
+    const value = String(formData.get(name) ?? "");
+    return value !== String(formData.get(`initial_${name}`) ?? "") ? value : undefined;
+  };
+  const amount = changed("amount");
+  const categoryId = changed("categoryId");
+  const isMust = changed("isMust");
+  const payerId = changed("payerId");
+  const paymentMethod = changed("paymentMethod");
+  return {
+    ...(amount !== undefined ? { amount } : {}),
+    ...(categoryId !== undefined ? { categoryId } : {}),
+    ...(isMust !== undefined ? { isMust: isMust !== "nice" } : {}),
+    ...(payerId !== undefined ? { payerId } : {}),
+    ...(paymentMethod !== undefined ? { paymentMethod: paymentMethod || null } : {}),
+  };
+}
+
+/**
+ * Changes a bill's amount, category, must, payer or payment method, "just
+ * this one" payment or "from now on" (AC-3.8, AC-4.8).
+ */
+export async function changeBillAction(
+  _previous: ChangeBillState,
+  formData: FormData,
+): Promise<ChangeBillState> {
+  const billId = String(formData.get("billId") ?? "");
+  const user = await moneyAction(`/money/bills/${billId}`);
+  try {
+    await withUserTransaction(user, (tx) =>
+      updateBill(tx, billId, changedFields(formData), {
+        scope: String(formData.get("scope") ?? "this"),
+        dueMonth: String(formData.get("dueMonth") ?? ""),
+      }),
+    );
+  } catch (error) {
+    return { error: moneyErrorOf(error) };
+  }
+  revalidateMoney();
+  return { done: true };
+}
+
+/** Stops a bill with an end date, or takes the end date away (AC-3.9). */
+export async function stopBillAction(
+  _previous: ChangeBillState,
+  formData: FormData,
+): Promise<ChangeBillState> {
+  const billId = String(formData.get("billId") ?? "");
+  const user = await moneyAction(`/money/bills/${billId}`);
+  try {
+    await withUserTransaction(user, (tx) =>
+      updateBill(tx, billId, { endsOn: optional(formData, "endsOn") ?? null }),
+    );
+  } catch (error) {
+    return { error: moneyErrorOf(error) };
+  }
+  revalidateMoney();
+  return { done: true };
+}
+
+/** Deletes a bill (AC-3.10); the page offers "Undo", which calls restoreBillAction. */
+export async function deleteBillAction(billId: string): Promise<{ error: MoneyFormError } | null> {
+  const user = await moneyAction(`/money/bills/${billId}`);
+  try {
+    await withUserTransaction(user, (tx) => deleteBill(tx, billId));
+  } catch (error) {
+    return { error: moneyErrorOf(error) };
+  }
+  revalidateMoney();
+  return null;
+}
+
+/** Brings a deleted bill back, from this month on (AC-3.10). */
+export async function restoreBillAction(billId: string): Promise<{ error: MoneyFormError } | null> {
+  const user = await moneyAction("/money/settings/deleted");
+  try {
+    await withUserTransaction(user, (tx) => restoreBill(tx, billId));
+  } catch (error) {
+    return { error: moneyErrorOf(error) };
+  }
+  revalidateMoney();
+  return null;
+}
+
+/** Skips one payment (edge case); "Deleted" brings it back. */
+export async function skipPeriodAction(
+  billId: string,
+  dueMonth: string,
+): Promise<{ error: MoneyFormError } | null> {
+  const user = await moneyAction(`/money/bills/${billId}/${dueMonth}`);
+  try {
+    await withUserTransaction(user, (tx) => skipBillPeriod(tx, billId, dueMonth));
+  } catch (error) {
+    return { error: moneyErrorOf(error) };
+  }
+  revalidateMoney();
+  return null;
 }

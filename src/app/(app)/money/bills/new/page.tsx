@@ -28,6 +28,7 @@ export default async function NewBillPage() {
         payers={payers}
         payerId={member.id}
         firstDueOn={todayIn(house.timeZone)}
+        today={todayIn(house.timeZone)}
       />
     </main>
   );

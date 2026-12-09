@@ -7,9 +7,12 @@ import { addMonths, todayIn } from "@/lib/months";
 import { getBillPeriod, isFinanceError } from "@/modules/finance";
 import { ArrowLeft, Button, Card, Chip, Text } from "@/ui";
 
+import { expenseFormData } from "../../../expenses/form-data";
 import { moneyPage } from "../../../money-server";
 import { billText } from "../../bill-text";
+import { ChangeBillForm } from "../ChangeBillForm";
 import { ConfirmForm } from "./ConfirmForm";
+import { SkipPeriod } from "./SkipPeriod";
 
 /**
  * One payment of a bill, by its due month (spec 003, AC-3.3, AC-3.7;
@@ -29,14 +32,19 @@ export default async function BillPeriodPage({
   const locale = await getLocale();
   const details = await withUserTransaction(user, async (tx) => {
     try {
-      return await getBillPeriod(tx, id, month);
+      const found = await getBillPeriod(tx, id, month);
+      const form = await expenseFormData(tx, {
+        categoryId: found.period.categoryId,
+        paidBy: found.period.payerId,
+      });
+      return { ...found, form };
     } catch (error) {
       if (isFinanceError(error) && error.code === "not-found") return null;
       throw error;
     }
   });
   if (!details) notFound();
-  const { bill, period, step } = details;
+  const { bill, period, step, form } = details;
   const today = todayIn(house.timeZone);
   const first = period.months[0] ?? period.dueMonth;
   const monthChoices = Array.from({ length: 25 }, (_, index) => addMonths(first, index - 12)).map(
@@ -89,6 +97,33 @@ export default async function BillPeriodPage({
             back={`/money/bills/${bill.id}`}
           />
         </Card>
+      ) : null}
+      {period.status === "open" ? (
+        <>
+          <SkipPeriod billId={bill.id} dueMonth={period.dueMonth} />
+          <Card as="section" labelledBy="change-payment">
+            <div className="flex flex-col gap-4">
+              <Text variant="subtitle" as="h2" id="change-payment">
+                {t("bills.justThisTitle")}
+              </Text>
+              <ChangeBillForm
+                billId={bill.id}
+                payments={[]}
+                defaultPayment={period.dueMonth}
+                onlyThis
+                values={{
+                  amount: period.amount,
+                  categoryId: period.categoryId,
+                  isMust: period.isMust,
+                  payerId: period.payerId,
+                  paymentMethod: period.paymentMethod ?? "",
+                }}
+                categories={form.categories}
+                payers={form.payers}
+              />
+            </div>
+          </Card>
+        </>
       ) : null}
     </main>
   );

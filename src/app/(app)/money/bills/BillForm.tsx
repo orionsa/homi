@@ -2,14 +2,16 @@
 
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useActionState, useEffect, useState, type FormEvent } from "react";
+import { useActionState, useEffect, useRef, useState, type FormEvent } from "react";
 
 import { formatMoney } from "@/lib/format";
 import { parseShekels } from "@/lib/money";
+import { addMonths, isDay, lastDayOf } from "@/lib/months";
 import {
   AmountInput,
   Button,
   CategoryPicker,
+  Checkbox,
   Input,
   SegmentedControl,
   Select,
@@ -31,7 +33,27 @@ export type BillFormProps = {
   payerId: string;
   /** The first payment date to start with (today). */
   firstDueOn: string;
+  /** Today in the house's time zone. */
+  today: string;
 };
+
+/**
+ * How many payments are already due when the first payment date is in the
+ * past (edge case): one every 1, 2 or 12 months from it, up to today (and
+ * the end date), each on the first date's day or the month's last day.
+ */
+function pastPayments(firstDueOn: string, endsOn: string, step: number, today: string): number {
+  if (!isDay(firstDueOn) || firstDueOn > today) return 0;
+  const day = Number(firstDueOn.slice(8, 10));
+  let count = 0;
+  for (let month = firstDueOn.slice(0, 7); count < 1200; month = addMonths(month, step)) {
+    const last = lastDayOf(month);
+    const dueOn = day >= Number(last.slice(8, 10)) ? last : `${month}-${firstDueOn.slice(8, 10)}`;
+    if (dueOn > today || (isDay(endsOn) && dueOn > endsOn)) break;
+    count += 1;
+  }
+  return count;
+}
 
 /**
  * Setting up a recurring bill (spec 003, AC-3.1; contracts/routes.md
@@ -40,7 +62,7 @@ export type BillFormProps = {
  * covers; monthly and yearly: in the month paid). A spread bill shows what
  * one payment means per month as you type.
  */
-export function BillForm({ categories, payers, payerId, firstDueOn }: BillFormProps) {
+export function BillForm({ categories, payers, payerId, firstDueOn, today }: BillFormProps) {
   const t = useTranslations("money");
   const amountErrors = useTranslations("amountErrors");
   const errors = useTranslations("financeErrors");
@@ -56,9 +78,16 @@ export function BillForm({ categories, payers, payerId, firstDueOn }: BillFormPr
   const [amount, setAmount] = useState<number | null>(null);
   const [amountError, setAmountError] = useState<string | undefined>();
   const [categoryMissing, setCategoryMissing] = useState(false);
+  const [firstDue, setFirstDue] = useState(firstDueOn);
+  const [endsOn, setEndsOn] = useState("");
+  const [markAllPaid, setMarkAllPaid] = useState(false);
 
+  // Each saved result is handled once: the effect runs again when the page
+  // refreshes, and must not show the message twice.
+  const handled = useRef<unknown>(null);
   useEffect(() => {
-    if (state && "done" in state) {
+    if (state && "done" in state && handled.current !== state) {
+      handled.current = state;
       toast({ message: t("bills.added"), tone: "success" });
       router.push(state.to);
     }
@@ -78,6 +107,7 @@ export function BillForm({ categories, payers, payerId, firstDueOn }: BillFormPr
   }
 
   const months = MONTHS[frequency];
+  const past = pastPayments(firstDue, endsOn, months, today);
   const error = state && "error" in state ? state.error : null;
   return (
     <form action={action} onSubmit={checkBeforeSending} className="flex flex-col gap-6" noValidate>
@@ -188,9 +218,27 @@ export function BillForm({ categories, payers, payerId, firstDueOn }: BillFormPr
         type="date"
         name="firstDueOn"
         defaultValue={firstDueOn}
+        onChange={(event) => setFirstDue(event.target.value)}
         required
       />
-      <Input label={t("bills.endsOn")} type="date" name="endsOn" hint={t("bills.endsOnHint")} />
+      <Input
+        label={t("bills.endsOn")}
+        type="date"
+        name="endsOn"
+        hint={t("bills.endsOnHint")}
+        onChange={(event) => setEndsOn(event.target.value)}
+      />
+      {past > 0 && firstDue < today ? (
+        <div className="flex flex-col gap-1" aria-live="polite">
+          <Text tone="muted">{t("bills.pastPeriods", { count: past })}</Text>
+          <Checkbox
+            label={t("bills.markAllPaid")}
+            checked={markAllPaid}
+            onCheckedChange={setMarkAllPaid}
+          />
+          {markAllPaid ? <input type="hidden" name="markAllPaid" value="yes" /> : null}
+        </div>
+      ) : null}
       <Select
         label={t("expense.paidBy")}
         name="payerId"
