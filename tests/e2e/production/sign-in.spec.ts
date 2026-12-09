@@ -10,7 +10,9 @@ test("AC-1.6 production shows only Google", async ({ page }) => {
   await expect(google).toBeVisible();
   await expect(page.getByLabel("אימייל")).toHaveCount(0);
   await expect(page.getByLabel("סיסמה")).toHaveCount(0);
-  await expect(page.getByRole("button")).toHaveCount(1);
+  // The only other button is the language switch (spec 004): no other way to sign in.
+  await expect(page.getByRole("button")).toHaveCount(2);
+  await expect(page.getByRole("button", { name: "English" })).toBeVisible();
 
   // Pressing it heads to Supabase's Google sign-in (stopped there: no real Google here).
   const authorize = page.waitForRequest((request) =>
