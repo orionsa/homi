@@ -120,4 +120,13 @@ describe("proxy: public homepage and privacy page (spec 004)", () => {
     const member = await proxy(request("/privacy"));
     expect(member.headers.get("location")).toBeNull();
   });
+
+  it("004 AC-5.1 the terms page opens signed out and signed in", async () => {
+    setEnvironment("production");
+    const signedOut = await proxy(request("/terms"));
+    expect(signedOut.headers.get("location")).toBeNull();
+    signedIn();
+    const member = await proxy(request("/terms"));
+    expect(member.headers.get("location")).toBeNull();
+  });
 });

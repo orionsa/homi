@@ -24,9 +24,14 @@ export default async function WelcomePage() {
       <Button href="/sign-in" fullWidth>
         {t("signIn")}
       </Button>
-      <Link href="/privacy" className="text-center underline">
-        {t("privacy")}
-      </Link>
+      <div className="flex justify-center gap-6">
+        <Link href="/privacy" className="underline">
+          {t("privacy")}
+        </Link>
+        <Link href="/terms" className="underline">
+          {t("terms")}
+        </Link>
+      </div>
     </main>
   );
 }

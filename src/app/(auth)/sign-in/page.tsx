@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import Link from "next/link";
 
 import { isProduction, parseEnv } from "@/lib/env";
 import { safeNext } from "@/lib/safe-next";
@@ -63,6 +64,21 @@ export default async function SignInPage({
         </form>
       ) : null}
       {production ? null : <PasswordForm next={next} />}
+      {/* Signing in is agreeing to the terms (spec 004, AC-5.3). */}
+      <Text variant="caption" tone="muted">
+        {t.rich("agree", {
+          terms: (text) => (
+            <Link href="/terms" className="underline">
+              {text}
+            </Link>
+          ),
+          privacy: (text) => (
+            <Link href="/privacy" className="underline">
+              {text}
+            </Link>
+          ),
+        })}
+      </Text>
     </main>
   );
 }
