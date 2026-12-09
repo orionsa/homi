@@ -306,10 +306,11 @@ description: "Tasks for spec 003 — Money"
 
 **Independent test**: quickstart Scenario 6.
 
-- [ ] T020 [US6] Add tags to the finance module
+- [x] T020 [US6] Add tags to the finance module
   - **Blocked by**: T018
   - **Covers**: AC-6.1 (module part), AC-6.2 (module part), AC-6.3 (module part), AC-6.4, AC-6.5 (module part), AC-6.6 (module part), AC-6.7 (module part)
   - **Files**: src/modules/finance/commands/{createTag,renameTag,archiveTag,unarchiveTag,deleteTag,restoreTag,setExpenseTags}.ts, queries/{searchTags,listTags,getTagSummary,listDeleted}.ts, schemas.ts, index.ts, tests/integration/finance-tags.test.ts
+  - **As built**: the commands are in commands/tags.ts (`writeExpenseTags` is the one place that writes an expense's tags; `createExpense` and `updateExpense` take `tagIds`), the queries in queries/tags.ts. Creating a tag whose name exists in another case returns the existing tag (taking it out of the archive). `getExpense` gains `tags`; "Deleted" lists tags (`tag`).
   - **Acceptance criteria**: as in the contract and research R11, R14, with `data-model.md` `tags.name` (an existing name in another case picks the existing tag); bills never pass tags on; a tag's totals use final costs over all months and never include bills' expected or estimated amounts.
   - **Tests**: integration "003 AC-6.1 typing suggests unarchived tags and another case picks the same tag", "003 AC-6.2 any number of tags, also on a bill's expense", "003 AC-6.3 a tag's total by category, month and must, refunds included", "003 AC-6.4 an expense with two tags counts fully in both", "003 AC-6.5 renaming keeps names unique ignoring case", "003 AC-6.6 an archived tag isn't suggested but stays on its expenses", "003 AC-6.7 a tag in use can't be deleted".
   - **How to test manually**: `npm run test:integration`: passes.

@@ -11,6 +11,7 @@ import { idSchema, scopeSchema, updateExpenseSchema } from "../schemas";
 import { setBillVersionFrom } from "./bill-versions";
 import { assertCategoryInHouse } from "./category-check";
 import { writeForWhom } from "./for-whom";
+import { writeExpenseTags } from "./tags";
 import { lockExpense } from "./load-expense";
 
 /**
@@ -74,6 +75,7 @@ export async function updateExpense(
     if (change.forWhom !== undefined) {
       await writeForWhom(tx, house.id, expenseId, change.forWhom);
     }
+    if (change.tagIds !== undefined) await writeExpenseTags(tx, house.id, expenseId, change.tagIds);
   });
 
   if (which === "from-now-on" && current.source === "recurring" && current.sourceId !== null) {

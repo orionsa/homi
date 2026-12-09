@@ -44,6 +44,15 @@ export { deleteBill, restoreBill } from "./commands/deleteBill";
 export { deleteExpense } from "./commands/deleteExpense";
 export { addRefund, deleteRefund, restoreRefund, updateRefund } from "./commands/refunds";
 export { restoreExpense } from "./commands/restoreExpense";
+export {
+  archiveTag,
+  createTag,
+  deleteTag,
+  renameTag,
+  restoreTag,
+  setExpenseTags,
+  unarchiveTag,
+} from "./commands/tags";
 export { setUpHouseMoney } from "./commands/setUpHouseMoney";
 export { restoreBillPeriod, skipBillPeriod, updateBill } from "./commands/updateBill";
 export { updateExpense } from "./commands/updateExpense";
@@ -67,6 +76,7 @@ export {
 } from "./queries/income";
 export { getRefund, type RefundDetails } from "./queries/getRefund";
 export { listBills } from "./queries/listBills";
+export { getTagSummary, listTags, searchTags, type Tag, type TagSummary } from "./queries/tags";
 export { listBillsNeedingPayer } from "./queries/listBillsNeedingPayer";
 export { listWaitingBills, type WaitingBill } from "./queries/listWaitingBills";
 export { listCategories, type Category } from "./queries/listCategories";

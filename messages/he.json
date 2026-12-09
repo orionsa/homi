@@ -463,7 +463,8 @@
         "period": "תשלום שדולג",
         "income": "הכנסה קבועה",
         "incomeEntry": "הכנסה",
-        "refund": "החזר"
+        "refund": "החזר",
+        "tag": "תגית"
       }
     },
     "byCategory": "לפי קטגוריה",

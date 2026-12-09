@@ -463,7 +463,8 @@
         "period": "Skipped payment",
         "income": "Recurring income",
         "incomeEntry": "Income",
-        "refund": "Refund"
+        "refund": "Refund",
+        "tag": "Tag"
       }
     },
     "byCategory": "By category",

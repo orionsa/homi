@@ -8,6 +8,7 @@ import { assertActiveAdult, assertActiveMembers } from "../members";
 import { createExpenseSchema } from "../schemas";
 import { assertCategoryInHouse } from "./category-check";
 import { writeForWhom } from "./for-whom";
+import { writeExpenseTags } from "./tags";
 
 /**
  * Adds an expense by hand (spec 003, AC-1.2–1.4; FR-001). Only the amount
@@ -52,6 +53,7 @@ export async function createExpense(tx: Transaction, input: unknown): Promise<st
       coversMonths: null,
     });
     await writeForWhom(tx, house.id, id, forWhom);
+    if (expense.tagIds) await writeExpenseTags(tx, house.id, id, expense.tagIds);
     return id;
   });
 }

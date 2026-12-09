@@ -113,6 +113,12 @@ export const createExpenseSchema = z.object({
   paymentMethod: optionalPaymentMethodSchema.optional(),
   description: descriptionSchema.optional(),
   forWhom: forWhomSchema.optional(),
+  /** Tags on the expense (User Story 6): any number of the house's tags. */
+  tagIds: idSchema
+    .array()
+    .max(50)
+    .transform((ids) => [...new Set(ids)])
+    .optional(),
 });
 export type CreateExpenseInput = z.input<typeof createExpenseSchema>;
 

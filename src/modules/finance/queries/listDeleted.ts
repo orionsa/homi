@@ -20,6 +20,7 @@ export const DELETED_KINDS = [
   "income",
   "incomeEntry",
   "refund",
+  "tag",
 ] as const;
 export type DeletedKind = (typeof DELETED_KINDS)[number];
 
@@ -207,6 +208,27 @@ export async function listDeleted(tx: Transaction): Promise<DeletedRecord[]> {
       categoryId: row.category_id,
       amount: toAgorot(row.amount),
       date: row.received_on,
+      deletedAt: row.deleted_at!,
+      deletedById: row.deleted_by,
+    });
+  }
+
+  const tags = await tx
+    .selectFrom("finance.tags")
+    .select(["id", "name", "deleted_at", "deleted_by"])
+    .where("house_id", "=", house.id)
+    .where("deleted_at", "is not", null)
+    .orderBy("deleted_at", "desc")
+    .limit(200)
+    .execute();
+  for (const row of tags) {
+    rows.push({
+      kind: "tag",
+      id: row.id,
+      label: row.name,
+      categoryId: null,
+      amount: null,
+      date: null,
       deletedAt: row.deleted_at!,
       deletedById: row.deleted_by,
     });
