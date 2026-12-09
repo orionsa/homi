@@ -59,3 +59,25 @@ export function formatDate(moment: Date, timeZone: string): string {
 export function isolate(text: string): string {
   return `⁨${text}⁩`;
 }
+
+/**
+ * A month's name and year in the person's language: "March 2027", "מרץ 2027"
+ * (spec 003, the month switcher). `month` is "YYYY-MM" (src/lib/months.ts);
+ * it names a calendar month, not a moment, so it's read in UTC and no time
+ * zone can move it to the month before.
+ */
+export function formatMonth(month: string, locale: string): string {
+  const match = /^(\d{4})-(\d{2})$/.exec(month);
+  const year = Number(match?.[1]);
+  const monthNumber = Number(match?.[2]);
+  if (!match || year < 1 || monthNumber < 1 || monthNumber > 12) {
+    throw new RangeError("formatMonth expects a month as YYYY-MM");
+  }
+  const firstDay = new Date(0);
+  firstDay.setUTCFullYear(year, monthNumber - 1, 1);
+  return new Intl.DateTimeFormat(locale, {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(firstDay);
+}

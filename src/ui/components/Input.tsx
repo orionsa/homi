@@ -27,6 +27,13 @@ export type InputProps = {
   /** For a date field: the latest date allowed, as YYYY-MM-DD. */
   max?: string;
   id?: string;
+  /**
+   * "ltr" for an amount or another number: typed left to right whatever the
+   * page's language, and still lined up with the page's start.
+   */
+  dir?: "ltr";
+  /** Takes the keyboard focus when it appears, for example in a quick-add sheet. */
+  autoFocus?: boolean;
   onChange?: ChangeEventHandler<HTMLInputElement>;
   onBlur?: FocusEventHandler<HTMLInputElement>;
 };
@@ -41,6 +48,7 @@ export function Input({
   startAdornment,
   endAdornment,
   id: givenId,
+  dir,
   ...rest
 }: InputProps) {
   const generatedId = useId();
@@ -67,6 +75,9 @@ export function Input({
           {...rest}
           id={id}
           type={type}
+          dir={dir}
+          // A left-to-right field in a right-to-left page: its own end is the page's start.
+          className={dir === "ltr" ? "text-start rtl:text-end" : undefined}
           disabled={disabled}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy || undefined}

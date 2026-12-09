@@ -134,3 +134,17 @@ export function toAgorot(value: unknown): number {
   }
   throw new RangeError("toAgorot expects a whole number of agorot");
 }
+
+/**
+ * An amount as it's put back in a field for editing: plain digits, a dot and
+ * two decimal digits only when there are agorot ("1250", "1250.50"). No ₪ and
+ * no thousands commas, so `parseShekels` reads it back to the same agorot.
+ */
+export function amountForTyping(agorot: number): string {
+  if (!Number.isSafeInteger(agorot) || agorot < 0) {
+    throw new RangeError("amountForTyping expects a whole, non-negative number of agorot");
+  }
+  const shekels = Math.trunc(agorot / 100);
+  const cents = agorot % 100;
+  return cents === 0 ? String(shekels) : `${shekels}.${String(cents).padStart(2, "0")}`;
+}

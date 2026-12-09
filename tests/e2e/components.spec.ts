@@ -30,7 +30,10 @@ test("AC-3.6 the input is named by its label and described by its hint", async (
 }, testInfo) => {
   const hebrew = testInfo.project.use.locale === "he-IL";
   await openAsMember(page, member, "/dev/ui");
-  const amount = page.getByLabel(hebrew ? "סכום" : "Amount");
+  // The Input section's amount field (the money components have amount fields too).
+  const amount = page
+    .locator('section[aria-labelledby="gallery-Input"]')
+    .getByLabel(hebrew ? "סכום" : "Amount");
   await expect(amount).toBeVisible();
   await expect(amount).toHaveAccessibleDescription(hebrew ? "בשקלים" : "In shekels");
   const box = await amount.boundingBox();

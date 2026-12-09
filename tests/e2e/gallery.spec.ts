@@ -31,6 +31,14 @@ const COMPONENTS = [
   "ChecklistCard",
   "MemberRow",
   "CoverPhoto",
+  // Spec 003, T006 and T007.
+  "AmountInput",
+  "CategoryPicker",
+  "SegmentedControl",
+  "MonthSwitcher",
+  "Combobox",
+  "MoneyRow",
+  "SummaryTiles",
 ] as const;
 
 const PALETTES = ["teal", "indigo", "rose", "amber", "emerald", "slate"] as const;
@@ -260,7 +268,7 @@ test.describe("gallery", () => {
     const iconCentre = await centre(back.locator("svg"));
     const backCentre = await centre(back);
     expect(hebrew ? iconCentre > backCentre : iconCentre < backCentre).toBe(true);
-    const amount = page.getByLabel(hebrew ? "סכום" : "Amount");
+    const amount = section(page, "Input").getByLabel(hebrew ? "סכום" : "Amount");
     const shekel = section(page, "Input").getByText("₪", { exact: true });
     const amountCentre = await centre(amount);
     const shekelCentre = await centre(shekel);

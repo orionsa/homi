@@ -177,7 +177,14 @@
       "photoPicker": "בחירת תמונה",
       "checklistCard": "כרטיס משימות הגדרה",
       "memberRow": "שורת חבר/ה",
-      "coverPhoto": "תמונת שער"
+      "coverPhoto": "תמונת שער",
+      "amountInput": "שדה סכום",
+      "categoryPicker": "בחירת קטגוריה",
+      "segmentedControl": "בורר אפשרויות",
+      "monthSwitcher": "מעבר בין חודשים",
+      "combobox": "הצעה או יצירה",
+      "moneyRow": "שורת כסף",
+      "summaryTiles": "סיכום החודש"
     },
     "rows": {
       "weights": "עובי",
@@ -214,7 +221,15 @@
       "memberPhoto": "תמונה של חבר בית, בלי ועם",
       "coverPhoto": "תמונת שער",
       "checklist": "שלבים שנשארו",
-      "memberList": "רשימת בני בית"
+      "memberList": "רשימת בני בית",
+      "amountStates": "ריק, מלא, עם שגיאה, לא זמין",
+      "twoOrThree": "שתיים או שלוש אפשרויות, ולא זמין",
+      "categories": "קטגוריות ברירת המחדל, אחת נבחרה",
+      "months": "החודש בכתובת; החצים מחליפים אותו",
+      "several": "כמה (תגיות)",
+      "one": "אחת (חנות)",
+      "moneyRows": "הוצאה, הערכה, החזר, ושל מי שכבר לא בבית",
+      "summary": "נשאר כסף, וחריגה עם הערכות"
     },
     "samples": {
       "text": "שלום, בית",
@@ -266,7 +281,24 @@
       "checklistMembers": "להזמין את בני הבית",
       "roleAdmin": "מנהל/ת",
       "roleAdult": "מבוגר/ת",
-      "roleKid": "ילד/ה"
+      "roleKid": "ילד/ה",
+      "price": "מחיר",
+      "priceHint": "בשקלים, למשל 42.50",
+      "period": "תקופה",
+      "month": "חודש",
+      "quarter": "רבעון",
+      "year": "שנה",
+      "groceries": "קניות השבוע",
+      "electricity": "חשמל",
+      "refundedShoes": "נעלי ריצה",
+      "oldPhone": "חבילת סלולר",
+      "tagTrip": "טיול קיץ",
+      "tagBarMitzvah": "בר מצווה",
+      "tagRenovation": "שיפוץ",
+      "tagHolidays": "חגים",
+      "storeSuper": "הסופר השכונתי",
+      "storePharm": "בית מרקחת",
+      "storeHardware": "חנות לכלי בית"
     }
   },
   "palettes": {
@@ -333,6 +365,38 @@
     "gifts_events": "מתנות ואירועים",
     "loans": "הלוואות",
     "other": "אחר"
+  },
+  "money": {
+    "amount": "סכום",
+    "category": "קטגוריה",
+    "mustOrNice": "הכרחי או לא הכרחי",
+    "tags": "תגיות",
+    "store": "חנות",
+    "month": "חודש",
+    "previousMonth": "החודש הקודם",
+    "nextMonth": "החודש הבא",
+    "create": "יצירת \"{name}\"",
+    "remove": "הסרת {name}",
+    "scope": {
+      "legend": "השינוי יחול",
+      "justThis": "רק הפעם",
+      "fromNow": "מעכשיו והלאה"
+    },
+    "status": {
+      "must": "הכרחי",
+      "niceToHave": "לא הכרחי",
+      "estimate": "הערכה",
+      "expected": "צפוי",
+      "refunded": "הוחזר",
+      "formerMember": "כבר לא בבית"
+    },
+    "summary": {
+      "income": "הכנסות",
+      "expenses": "הוצאות",
+      "left": "נשאר",
+      "notYetReal": "מזה {amount} משוער או צפוי",
+      "includesEstimates": "כולל הערכות"
+    }
   },
   "newHouse": {
     "title": "בית חדש",

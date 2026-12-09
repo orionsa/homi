@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { MAX_AGOROT, parseShekels, toAgorot, type AmountError } from "./money";
+import { amountForTyping, MAX_AGOROT, parseShekels, toAgorot, type AmountError } from "./money";
 
 describe("parseShekels", () => {
   it("003 AC-1.3 parseShekels accepts up to two decimals and refuses everything else", () => {
@@ -118,5 +118,25 @@ describe("toAgorot", () => {
     for (const value of refused) {
       expect(() => toAgorot(value), String(value)).toThrow(RangeError);
     }
+  });
+});
+
+describe("amountForTyping", () => {
+  it("writes whole shekels without decimals and agorot with two digits", () => {
+    expect(amountForTyping(125000)).toBe("1250");
+    expect(amountForTyping(125050)).toBe("1250.50");
+    expect(amountForTyping(5)).toBe("0.05");
+    expect(amountForTyping(MAX_AGOROT)).toBe("9999999.99");
+  });
+
+  it("reads back to the same agorot", () => {
+    for (const agorot of [1, 5, 10, 99, 100, 4250, 125050, MAX_AGOROT]) {
+      expect(parseShekels(amountForTyping(agorot)), String(agorot)).toEqual({ ok: true, agorot });
+    }
+  });
+
+  it("refuses fractions and negative amounts", () => {
+    expect(() => amountForTyping(1.5)).toThrow(RangeError);
+    expect(() => amountForTyping(-100)).toThrow(RangeError);
   });
 });

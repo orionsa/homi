@@ -5,6 +5,7 @@ Every screen is built from one shared library in `src/ui/`. Screens never restyl
 ## Change log
 
 - 2026-11-30: First version.
+- 2026-12-09: The money components (spec 003, T006, T007): AmountInput, CategoryPicker, SegmentedControl, MonthSwitcher, Combobox, MoneyRow and SummaryTiles. Chip gains the `info` and `estimate` tones and `userText` (a typed name, cut with "…"); BottomSheet's Escape closes only a combobox's open suggestions; Input gains `dir="ltr"` (numbers typed left to right, lined up with the page's start) and `autoFocus`. Shared money words are in the `money` messages namespace.
 - 2026-12-08: `UserText`, and `Text`'s `userText`: text a person typed (names, house names) keeps its own direction, so a Hebrew name on an English screen keeps its word order and is cut at its own end. `MemberRow` uses it for the name (found in manual testing of spec 002).
 - 2026-12-07: Card gains `labelledBy` (the id of its heading), so a card section is a named region for screen readers (spec 002, T017).
 - 2026-12-07: CoverPhoto: the house's cover across the top of a card, decorative (spec 002, T016).
@@ -69,6 +70,7 @@ Dark mode follows the phone by default, or the member's choice.
 - Icons come from `@/ui` (a curated set from Lucide in `src/ui/icons.tsx`). Icons that point along the line of reading (arrows, chevrons, sign in/out) are listed there and mirror automatically in right-to-left. Icons are decorative (`aria-hidden`); the button's text or `label` is its name.
 - **Initials** (`src/ui/initials.ts`): the first letter of the first and the last word of the display name ("דנה כהן" → "דכ", "Sam Lee" → "SL"); one letter for a one-word name. An avatar is announced by the full name, never the initials. `AvatarStack` names the members hidden behind "+N".
 - **Chip** takes either a `tone` or a `memberColor`, never both (type-checked). With `onRemove` it also needs `removeLabel` ("Remove Dana"), the name of its 44 × 44 remove button.
+- **Money statuses on Chip** (spec 003): an estimate is `estimate` (dashed, muted: not a real amount yet), an expected bill is `info`, refunded is `success`, and nice-to-have and a former member are `neutral`.
 - **Input** always shows its `label`; `hint` and `error` are linked to the field (`aria-describedby`), and an error marks it invalid. Body-size text (16px) stops phones zooming in.
 - Component tests render to HTML with `react-dom/server` (no browser needed); behaviour in a real browser (mirroring, tap size, focus) is checked end to end.
 
@@ -96,9 +98,15 @@ Dark mode follows the phone by default, or the member's choice.
 | `MemberRow` | `name`, `color`, `photoUrl`, `detail` (for example the role), `href` (the whole row becomes a link) | The members screen |
 | `Input`, `TextArea` | `label`, `hint`, `error` | Forms |
 | `Loader` | `label` (required, read out by screen readers) | While a screen loads (`src/app/(app)/loading.tsx`) |
-| `AmountInput` | value in agorot, ₪ formatting | Money entry; never handles floats |
+| `AmountInput` | `label`, `errorMessage` (one per `parseShekels` reason), `defaultValue` (agorot), `onValueChange` (agorot or null), `name`, `required`, `autoFocus` | Money entry: the decimal keypad, "₪" at the start, typed left to right; never a fraction. A refused amount says why once the person leaves the field |
+| `CategoryPicker` | `legend`, `categories` (`id`, `name`, `emoji`, `color`), `value`, `onChange`, `name` | Choosing an expense's category: a grid of emoji and name, radio buttons; hidden categories are left out by the caller |
+| `MonthSwitcher` | `month` ("YYYY-MM"), `locale`, `hrefFor`, `label`, `previousLabel`, `nextLabel` | Previous month, the month's name, next month; links, so the month is in the address |
+| `Combobox` | `label`, `options`, `value` (chosen: an id and name, or a new name with id null), `onChange`, `multiple`, `createLabel`, `removeLabel`, `maxLength`, `name` | Tags (several) and a store (one): suggests as you type, or "Create …". The form gets ids under `name` and new names under `${name}New`. A name typed but not picked is kept when the person leaves the field |
+| `MoneyRow` | `amount` (agorot), `label`, `detail`, `emoji`, `person`, `statuses` (chips), `href` | One expense, bill or income in a list; the whole row is a link |
+| `SummaryTiles` | `income`, `expenses`, `left` (agorot), `labels`, `expensesNote`, `estimatesMark` | The month at a glance; a negative "what's left" keeps its sign, in the danger colour |
 | `DateInput`, `TimeInput` | house time zone, day/month/year | Dates |
-| `Select`, `SegmentedControl` | `options` | Choices (must / nice-to-have, type) |
+| `Select` | `options` | Choices |
+| `SegmentedControl` | `legend`, `options` (two or three: `value`, `label`), `value`, `onChange`, `name` | Must / nice-to-have, "just this one" / "from now on"; radio buttons, the chosen one filled with the accent |
 | `BottomSheet` | `open`, `title`, `closeLabel` | Quick add and pickers on phones |
 | `Dialog` | `title`, `confirmLabel`, `tone` | Confirmations (strong confirm for deleting a house) |
 | `Tabs` | `items` | Views inside a section |
@@ -122,7 +130,7 @@ Charts for the finance dashboard are added in milestone 3, with the same tokens.
 
 - **Switches.** Buttons at the top reload the page with the choice in its address, for example `/dev/ui?lang=en&theme=dark&palette=rose`; the root layout applies it to `<html>`, so overlays and toasts follow too (decision #47). Without them the gallery uses the visitor's own settings (Hebrew, the device's theme and teal when signed out). It works without signing in.
 - **Layout.** `src/app/dev/ui/page.tsx` holds the switches (`GallerySwitches.tsx`) and one file per component in `sections/`, each a `GallerySection` with captioned rows of examples. The sample people in `sections/sample-people.ts` are made up.
-- **Tests** (`tests/e2e/gallery.spec.ts`, on both phones in both languages): every component and state is there (AC-3.1); headings start at the start edge, directional icons flip, nothing is cut, overlaps or sticks out sideways (AC-3.2); dark and light pass axe's contrast check (AC-3.3); a palette changes the accent elements and no other colour on the page (AC-3.4); axe finds nothing, also with a sheet or dialog open, every control is at least 44 × 44, and Tab reaches each one with a focus ring (AC-3.6). `tests/e2e/production/gallery.spec.ts` checks it's "page not found" in production (AC-3.5). `tests/e2e/pickers.spec.ts` uses the spec 002 pickers: a big picture is shrunk under 300 KB, a file that isn't a picture says so, arrow keys move between colours, and a typed emoji is checked.
+- **Tests** (`tests/e2e/gallery.spec.ts`, on both phones in both languages): every component and state is there (AC-3.1); headings start at the start edge, directional icons flip, nothing is cut, overlaps or sticks out sideways (AC-3.2); dark and light pass axe's contrast check (AC-3.3); a palette changes the accent elements and no other colour on the page (AC-3.4); axe finds nothing, also with a sheet or dialog open, every control is at least 44 × 44, and Tab reaches each one with a focus ring (AC-3.6). `tests/e2e/production/gallery.spec.ts` checks it's "page not found" in production (AC-3.5). `tests/e2e/money-components.spec.ts` uses the spec 003 money components: typing amounts, arrow keys in the category grid and the segmented control, the month in the address, suggesting and creating in the combobox, and amounts' signs and direction. `tests/e2e/pickers.spec.ts` uses the spec 002 pickers: a big picture is shrunk under 300 KB, a file that isn't a picture says so, arrow keys move between colours, and a typed emoji is checked.
 
 ## Rules
 

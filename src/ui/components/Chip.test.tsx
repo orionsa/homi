@@ -13,6 +13,8 @@ describe("Chip", () => {
       success: "text-success",
       warning: "text-warning",
       danger: "text-danger",
+      info: "text-info",
+      estimate: "border-dashed",
     };
     for (const tone of Object.keys(expected) as ChipTone[]) {
       expect(renderToStaticMarkup(<Chip tone={tone}>x</Chip>), tone).toContain(expected[tone]);
