@@ -263,10 +263,11 @@ description: "Tasks for spec 003 — Money"
   - **Tests**: e2e "003 AC-4.1 setting up a contribution", "003 AC-4.3 adding a bonus", "003 AC-4.4 changing an entry just this month", "003 AC-4.5 the month's income list", "003 AC-4.6 stopping recurring income".
   - **How to test manually**: quickstart Scenario 4, steps 1–4.
 
-- [ ] T017 [US4] End income on removal and add the "Choose a new payer" card in src/app/(app)/members/actions.ts and src/app/(app)/profile/actions.ts
+- [x] T017 [US4] End income on removal and add the "Choose a new payer" card in src/app/(app)/members/actions.ts and src/app/(app)/profile/actions.ts
   - **Blocked by**: T014, T016
   - **Covers**: AC-4.7, AC-4.8
   - **Files**: src/modules/finance/commands/endIncomeOf.ts, queries/listBillsNeedingPayer.ts, index.ts, src/app/(app)/members/actions.ts and src/app/(app)/profile/actions.ts (`finance.endIncomeOf` before identity's call, same transaction; research R9), src/app/(app)/page.tsx and src/app/(app)/money/page.tsx (the card), src/app/(app)/money/bills/ ("former member"), messages/*.json, tests/integration/finance-removal.test.ts, tests/unit or tests/integration/removal-callers.test.ts (every caller of `removeMember` and `leaveHouse` in src/app also calls `endIncomeOf`), tests/e2e/money-removal.spec.ts
+  - **As built**: `endIncomeOf` sits with the other income commands (commands/income.ts). The callers check is src/app/removal-callers.test.ts (a unit test reading the source). The card is money/bills/NeedPayer.tsx; its "Choose a payer" opens the bill's change form, where the payer is picked "from now on".
   - **Acceptance criteria**: as in research R9: income ends with the removal month, entries already added stay, the audit entries name the person who removed (or left); bills keep counting and can be confirmed, with "former member" and the card until a payer is picked "from now on".
   - **Tests**: integration "003 AC-4.7 removing or leaving ends the member's income in the same change" (both paths, audit actor checked); the callers test; e2e "003 AC-4.8 bills of a removed payer wait on Choose a new payer until one is picked".
   - **How to test manually**: quickstart Scenario 4, step 5.

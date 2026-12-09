@@ -7,6 +7,7 @@ import { photoUrl } from "@/lib/photos/paths";
 import {
   getMonthSummary,
   listCategories,
+  listBillsNeedingPayer,
   listMonthExpenses,
   listWaitingBills,
 } from "@/modules/finance";
@@ -25,6 +26,7 @@ import {
   type MoneyRowStatus,
 } from "@/ui";
 
+import { NeedPayer } from "./bills/NeedPayer";
 import { WaitingBills } from "./bills/WaitingBills";
 import { categoryNamer, moneyPage } from "./money-server";
 
@@ -54,12 +56,16 @@ export default async function MoneyPage({
   const locale = await getLocale();
   const nameOf = await categoryNamer();
 
-  const { items, categories, summary, waiting } = await withUserTransaction(user, async (tx) => ({
-    items: await listMonthExpenses(tx, month),
-    categories: await listCategories(tx, { includeHidden: true }),
-    summary: await getMonthSummary(tx, month),
-    waiting: await listWaitingBills(tx),
-  }));
+  const { items, categories, summary, waiting, needPayer } = await withUserTransaction(
+    user,
+    async (tx) => ({
+      items: await listMonthExpenses(tx, month),
+      categories: await listCategories(tx, { includeHidden: true }),
+      summary: await getMonthSummary(tx, month),
+      waiting: await listWaitingBills(tx),
+      needPayer: await listBillsNeedingPayer(tx),
+    }),
+  );
   const categoryById = new Map(categories.map((category) => [category.id, category]));
   const chosen =
     typeof params.category === "string" && categoryById.has(params.category)
@@ -185,6 +191,7 @@ export default async function MoneyPage({
       ) : null}
 
       <WaitingBills bills={waiting} back={here} />
+      <NeedPayer bills={needPayer} />
 
       <section className="flex flex-col gap-3" aria-labelledby="month-expenses">
         <Text variant="subtitle" as="h2" id="month-expenses">

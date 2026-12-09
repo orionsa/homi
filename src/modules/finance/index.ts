@@ -30,6 +30,7 @@ export {
   addDueIncomeForAllHouses,
   createRecurringIncome,
   deleteRecurringIncome,
+  endIncomeOf,
   restoreRecurringIncome,
   updateRecurringIncome,
 } from "./commands/income";
@@ -64,6 +65,7 @@ export {
   type RecurringIncome,
 } from "./queries/income";
 export { listBills } from "./queries/listBills";
+export { listBillsNeedingPayer } from "./queries/listBillsNeedingPayer";
 export { listWaitingBills, type WaitingBill } from "./queries/listWaitingBills";
 export { listCategories, type Category } from "./queries/listCategories";
 export {

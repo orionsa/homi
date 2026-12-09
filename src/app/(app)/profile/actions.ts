@@ -14,6 +14,7 @@ import { isPhotoType, memberPhotoPath } from "@/lib/photos/paths";
 import { uploadPhoto } from "@/lib/photos/storage";
 import { isReleased } from "@/lib/release";
 import { signInUrl } from "@/lib/safe-next";
+import { endIncomeOf } from "@/modules/finance";
 import {
   getCurrentMember,
   leaveHouse,
@@ -53,7 +54,13 @@ export async function leaveHouseAction(): Promise<LeaveState> {
   const user = await getSession();
   if (!user) redirect(signInUrl("/profile"));
   try {
-    await withUserTransaction(user, leaveHouse);
+    await withUserTransaction(user, async (tx) => {
+      // Spec 003 (AC-4.7; research R9): their recurring income ends with this
+      // month, in the same change, before they leave.
+      const me = await getCurrentMember(tx);
+      if (me) await endIncomeOf(tx, me.member.id);
+      await leaveHouse(tx);
+    });
   } catch (error) {
     return { error: formErrorOf(error) };
   }

@@ -14,6 +14,7 @@ import { isPhotoType, memberPhotoPath } from "@/lib/photos/paths";
 import { uploadPhoto } from "@/lib/photos/storage";
 import { isReleased } from "@/lib/release";
 import { signInUrl } from "@/lib/safe-next";
+import { endIncomeOf } from "@/modules/finance";
 import {
   cancelInvite,
   changeRole,
@@ -79,7 +80,13 @@ export async function removeMemberAction(
   const memberId = String(formData.get("memberId"));
   const user = await signedIn(`/members/${memberId}`);
   try {
-    await withUserTransaction(user, (tx) => removeMember(tx, memberId));
+    await withUserTransaction(user, async (tx) => {
+      // Spec 003 (AC-4.7; research R9): their recurring income ends with this
+      // month, in the same change, before identity's own (afterwards the
+      // house's money is out of reach for someone who left).
+      await endIncomeOf(tx, memberId);
+      await removeMember(tx, memberId);
+    });
   } catch (error) {
     return { error: formErrorOf(error) };
   }

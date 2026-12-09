@@ -546,7 +546,10 @@
       "justThisTitle": "Change just this payment",
       "pastPeriods": "{count, plural, one {The first payment date is in the past: this adds # payment that is already due.} other {The first payment date is in the past: this adds # payments that are already due.}}",
       "markAllPaid": "Mark them all as paid",
-      "allPaid": "{count, plural, one {# payment marked as paid} other {# payments marked as paid}}"
+      "allPaid": "{count, plural, one {# payment marked as paid} other {# payments marked as paid}}",
+      "needPayerTitle": "Choose a new payer",
+      "needPayerText": "The payer of these bills is no longer in the house. They keep counting; pick who pays from now on.",
+      "choosePayer": "Choose a payer"
     },
     "incomeLink": "Income",
     "income": {

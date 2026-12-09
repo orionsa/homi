@@ -202,3 +202,25 @@ export async function addDueIncomeForAllHouses(
   }
   return added;
 }
+
+/**
+ * Ends a member's recurring income with this month (spec 003, AC-4.7;
+ * research R9), when they're removed from the house or leave it: no entry
+ * for a later month is added; entries already added stay. The remove and
+ * leave actions call it before identity's own change, in the same
+ * transaction, so the audit log shows it as part of the removal, by the
+ * person who removed (or left).
+ */
+export async function endIncomeOf(tx: Transaction, memberId: string): Promise<void> {
+  const { house } = await requireMember(tx);
+  const member = idSchema.parse(memberId);
+  const thisMonth = firstDayOf(monthOf(todayIn(house.timeZone)));
+  await tx
+    .updateTable("finance.incomes")
+    .set({ ends_month: thisMonth })
+    .where("house_id", "=", house.id)
+    .where("member_id", "=", member)
+    .where("deleted_at", "is", null)
+    .where(sql<boolean>`(ends_month is null or ends_month > ${thisMonth}::date)`)
+    .execute();
+}
