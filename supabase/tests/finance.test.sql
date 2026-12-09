@@ -7,7 +7,7 @@
 -- check run at the end of each statement instead, and builds each expense
 -- with its month rows in one statement.
 begin;
-select plan(73);
+select plan(88);
 
 set constraints all immediate;
 
@@ -290,6 +290,85 @@ select throws_ok($$ insert into finance.incomes (house_id, name, member_id, star
                             'bbbbbbbb-0000-4000-8000-000000000031', '2027-01-01') $$,
   '23503', null, '003 AC-9.1 income can''t belong to another house''s member');
 
+-- The other references, each pointing at House B's rows from House A.
+insert into finance.recurring_expenses (id, house_id, name, frequency, counting, is_fixed, first_due_on)
+values ('b2000000-0000-4000-8000-000000000032', '22222222-0000-4000-8000-000000000032',
+        'B''s bill', 'monthly', 'paid_month', true, '2027-01-10');
+insert into finance.incomes (id, house_id, name, starts_month)
+values ('1d000000-0000-4000-8000-000000000032', '22222222-0000-4000-8000-000000000032', 'B''s income', '2027-01-01');
+with e as (
+  insert into finance.expenses (house_id, amount, category_id, paid_on, paid_by)
+  values ('22222222-0000-4000-8000-000000000032', 700, 'cb000000-0000-4000-8000-000000000031',
+          '2027-03-10', 'bbbbbbbb-0000-4000-8000-000000000031') returning id, house_id),
+m as (insert into finance.expense_months (house_id, expense_id, month, amount)
+      select house_id, id, '2027-03-01', 700 from e)
+insert into fixture select 'b', id from e;
+
+select throws_ok($$ insert into finance.expense_months (house_id, expense_id, month, amount)
+                    select '11111111-0000-4000-8000-000000000031', id, '2027-04-01', 0 from fixture where name = 'b' $$,
+  '23503', null, '003 AC-9.1 a month row can''t belong to another house''s expense');
+select throws_ok($$ insert into finance.expense_for_whom (house_id, expense_id, member_id)
+                    select '11111111-0000-4000-8000-000000000031', id, 'aaaaaaaa-0000-4000-8000-000000000033'
+                    from fixture where name = 'b' $$,
+  '23503', null, '003 AC-9.1 "for whom" can''t be on another house''s expense');
+select throws_ok($$ insert into finance.expense_tags (house_id, expense_id, tag_id)
+                    select '11111111-0000-4000-8000-000000000031', id, '7a000000-0000-4000-8000-000000000031'
+                    from fixture where name = 'b' $$,
+  '23503', null, '003 AC-9.1 a tag can''t be put on another house''s expense');
+select throws_ok($$ insert into finance.recurring_expense_versions
+                      (house_id, recurring_expense_id, effective_from, amount, category_id, is_must, payer_id)
+                    values ('11111111-0000-4000-8000-000000000031', 'b2000000-0000-4000-8000-000000000032',
+                            '2027-01-01', 1000, 'ca000000-0000-4000-8000-000000000031', true,
+                            'aaaaaaaa-0000-4000-8000-000000000031') $$,
+  '23503', null, '003 AC-9.1 a bill version can''t belong to another house''s bill');
+select throws_ok($$ insert into finance.recurring_expense_versions
+                      (house_id, recurring_expense_id, effective_from, amount, category_id, is_must, payer_id)
+                    values ('11111111-0000-4000-8000-000000000031', 'b1000000-0000-4000-8000-000000000031',
+                            '2027-01-01', 1000, 'cb000000-0000-4000-8000-000000000031', true,
+                            'aaaaaaaa-0000-4000-8000-000000000031') $$,
+  '23503', null, '003 AC-9.1 a bill can''t use another house''s category');
+select throws_ok($$ insert into finance.recurring_periods (house_id, recurring_expense_id, due_month, status)
+                    values ('11111111-0000-4000-8000-000000000031', 'b2000000-0000-4000-8000-000000000032',
+                            '2027-05-01', 'expected') $$,
+  '23503', null, '003 AC-9.1 a bill period can''t belong to another house''s bill');
+select throws_ok($$ insert into finance.recurring_periods (house_id, recurring_expense_id, due_month, status, expense_id)
+                    select '11111111-0000-4000-8000-000000000031', 'b1000000-0000-4000-8000-000000000031',
+                           '2027-05-01', 'confirmed', id from fixture where name = 'b' $$,
+  '23503', null, '003 AC-9.1 a bill period can''t be paid by another house''s expense');
+select throws_ok($$ insert into finance.recurring_periods (house_id, recurring_expense_id, due_month, status, category_id)
+                    values ('11111111-0000-4000-8000-000000000031', 'b1000000-0000-4000-8000-000000000031',
+                            '2027-05-01', 'expected', 'cb000000-0000-4000-8000-000000000031') $$,
+  '23503', null, '003 AC-9.1 a bill period can''t use another house''s category');
+select throws_ok($$ insert into finance.recurring_periods (house_id, recurring_expense_id, due_month, status, payer_id)
+                    values ('11111111-0000-4000-8000-000000000031', 'b1000000-0000-4000-8000-000000000031',
+                            '2027-05-01', 'expected', 'bbbbbbbb-0000-4000-8000-000000000031') $$,
+  '23503', null, '003 AC-9.1 a bill period can''t be paid by another house''s member');
+select throws_ok($$ insert into finance.income_versions (house_id, income_id, effective_month, amount)
+                    values ('11111111-0000-4000-8000-000000000031', '1d000000-0000-4000-8000-000000000032',
+                            '2027-01-01', 1000) $$,
+  '23503', null, '003 AC-9.1 an income version can''t belong to another house''s income');
+select throws_ok($$ insert into finance.income_entries (house_id, source, income_id, month, received_on, amount)
+                    values ('11111111-0000-4000-8000-000000000031', 'recurring', '1d000000-0000-4000-8000-000000000032',
+                            '2027-01-01', '2027-01-01', 1000) $$,
+  '23503', null, '003 AC-9.1 an income entry can''t belong to another house''s income');
+select throws_ok($$ insert into finance.income_entries (house_id, source, member_id, month, received_on, amount)
+                    values ('11111111-0000-4000-8000-000000000031', 'one_off', 'bbbbbbbb-0000-4000-8000-000000000031',
+                            '2027-01-01', '2027-01-03', 1000) $$,
+  '23503', null, '003 AC-9.1 income can''t be another house''s member''s');
+
+-- Moving a month row or a refund to another expense checks the expense it left.
+insert into fixture select 'first', pg_temp.expense_a(100, array[100]);
+insert into fixture select 'second', pg_temp.expense_a(100, array[100], '{}', array['2027-04-01'::date]);
+-- In one statement: the second expense's own month (April) goes, and the
+-- first's (March) moves over to it. The second then adds up; the first is left with nothing.
+select throws_like($$ with gone as (
+                        update finance.expense_months set deleted_at = now()
+                        where expense_id = (select id from fixture where name = 'second'))
+                      update finance.expense_months set expense_id = (select id from fixture where name = 'second')
+                      where expense_id = (select id from fixture where name = 'first') $$,
+  '%HOMI_EXPENSE_MONTHS%',
+  'moving a month row to another expense checks the expense it left');
+
 -- ---- Bills and income ---------------------------------------------------------------
 
 select throws_ok($$ insert into finance.recurring_expenses (house_id, name, frequency, counting, is_fixed, first_due_on)
@@ -340,14 +419,7 @@ select throws_ok($$ insert into finance.income_entries (house_id, source, month,
 
 -- ---- Only the house's members (AC-9.1, AC-9.2) ------------------------------------
 
--- An expense of house B, for the reads and changes below.
-with e as (
-  insert into finance.expenses (house_id, amount, category_id, paid_on, paid_by)
-  values ('22222222-0000-4000-8000-000000000032', 700, 'cb000000-0000-4000-8000-000000000031',
-          '2027-03-10', 'bbbbbbbb-0000-4000-8000-000000000031') returning id, house_id),
-m as (insert into finance.expense_months (house_id, expense_id, month, amount)
-      select house_id, id, '2027-03-01', 700 from e)
-insert into fixture select 'b', id from e;
+-- House B's expense (above) is what the reads and changes below look for.
 
 -- As Adult A.
 select set_config('request.jwt.claims',
@@ -400,9 +472,28 @@ select set_config('request.jwt.claims',
 set local role authenticated;
 select is((select count(*)::int from finance.expenses where house_id = '11111111-0000-4000-8000-000000000031'), 0,
   '003 AC-9.2 a removed member sees none of the house''s money');
+select results_eq(
+  $$ with u as (update finance.tags set name = 'Renamed', deleted_at = now()
+                where house_id = '11111111-0000-4000-8000-000000000031' returning 1)
+     select count(*)::int from u $$,
+  $$ values (0) $$,
+  '003 AC-9.2 a removed member changes and deletes nothing of the house''s money');
 select throws_ok($$ insert into finance.tags (house_id, name) values ('11111111-0000-4000-8000-000000000031', 'Back door') $$,
   '42501', null, '003 AC-9.2 a removed member can''t add to the house''s money');
 reset role;
+
+-- ---- The migration's backfill (AC-7.1) -------------------------------------------
+
+-- Migration 0012 ran this over every house that existed, as the migration
+-- role. Running it again over every house now (as that role, in this rolled-
+-- back test) gives each house its categories and leaves the ones that had
+-- them alone.
+select finance.add_default_categories(h.id) from identity.houses h;
+select is_empty(
+  $$ select h.id from identity.houses h
+     where (select count(distinct c.default_key) from finance.categories c
+            where c.house_id = h.id) <> 14 $$,
+  '003 AC-7.1 the backfill gives every house exactly the 14 default categories');
 
 -- ---- The release switch (FR-029) ---------------------------------------------------
 

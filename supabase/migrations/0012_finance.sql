@@ -380,7 +380,7 @@ create table finance.income_entries (
   foreign key (house_id, income_id) references finance.incomes (house_id, id),
   foreign key (house_id, member_id) references identity.members (house_id, id),
   constraint income_when_recurring check ((source = 'recurring') = (income_id is not null)),
-  constraint month_of_date check (month = date_trunc('month', received_on)::date)
+  constraint month_of_date check (month = date_trunc('month', received_on::timestamp)::date)
 );
 
 create index income_entries_totals
@@ -412,30 +412,21 @@ select platform.enable_household_table('finance.income_entries');
 -- (Each month's 0 ≤ refunded ≤ amount is a check on expense_months.)
 -- Reads with the owner's rights, so row-level security can't hide a row from
 -- the check.
-create function finance.check_expense_months()
-returns trigger
+create function finance.check_expense(touched uuid)
+returns void
 language plpgsql
 security definer
 set search_path = ''
 as $$
 declare
-  touched uuid;
   expense record;
   months_total bigint;
   months_refunded bigint;
   refunds_total bigint;
 begin
-  -- Which expense: the row itself, or the expense its month or refund belongs
-  -- to. (Two branches, because a record's fields are checked as they're read.)
-  if tg_table_name = 'expenses' then
-    touched := new.id;
-  else
-    touched := new.expense_id;
-  end if;
-
   select e.amount, e.deleted_at into expense from finance.expenses e where e.id = touched;
   if not found or expense.deleted_at is not null then
-    return null;
+    return;
   end if;
 
   select coalesce(sum(m.amount), 0), coalesce(sum(m.refunded), 0)
@@ -461,6 +452,29 @@ begin
     raise exception 'HOMI_EXPENSE_MONTHS: the months of expense % show % refunded, not its refunds %',
       touched, months_refunded, refunds_total
       using errcode = 'check_violation';
+  end if;
+end;
+$$;
+
+revoke all on function finance.check_expense(uuid) from public;
+
+-- The trigger: checks the expense a changed row belongs to, and, when a
+-- month row or refund was moved to another expense, the one it left too.
+create function finance.check_expense_months()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  -- Two branches, because a record's fields are checked as they're read.
+  if tg_table_name = 'expenses' then
+    perform finance.check_expense(new.id);
+  else
+    perform finance.check_expense(new.expense_id);
+    if tg_op = 'UPDATE' and old.expense_id is distinct from new.expense_id then
+      perform finance.check_expense(old.expense_id);
+    end if;
   end if;
   return null;
 end;

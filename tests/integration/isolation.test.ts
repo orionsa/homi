@@ -296,6 +296,12 @@ describe("house isolation: money (spec 003)", () => {
           for (const table of FINANCE_TABLES) {
             const found = await sql`select id from ${sql.table(table)}`.execute(tx);
             expect(found.rows, table).toEqual([]);
+            const updated = await sql`
+              update ${sql.table(table)} set updated_at = now() where id = ${rowsOfB[table].id}`.execute(
+              tx,
+            );
+            expect(updated.numAffectedRows, table).toBe(0n);
+            expect(await softDelete(tx, table, rowsOfB[table].id), table).toBe(false);
           }
         },
         fixtures.db,
