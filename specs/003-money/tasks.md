@@ -74,19 +74,19 @@ description: "Tasks for spec 003 — Money"
   - **Tests**: integration "003 AC-7.1 a new house gets the 14 default categories in order, translated", `setUpHouseMoney` twice adds nothing, a newcomer gets `not-allowed`; unit for the schemas (name normalising, limits) and for error codes.
   - **How to test manually**: `npm run test:integration`: passes. Read the 14 Hebrew category names in messages/he.json: they're the words you'd use.
 
-- [ ] T004 [P] Add the splitting, refund and month-summary rules in src/modules/finance/arithmetic/
+- [x] T004 [P] Add the splitting, refund and month-summary rules in src/modules/finance/arithmetic/
   - **Blocked by**: T001
   - **Covers**: AC-3.4 (splitting part), AC-5.3 (rule part), AC-2.4 (rule part), AC-2.5 (rule part)
   - **Files**: src/modules/finance/arithmetic/{splitOverMonths,refundShares,summarizeMonth}.ts (+ a test file each), src/modules/finance/index.ts (exports)
   - **Acceptance criteria**:
     - `splitOverMonths(amount, months)`: research R2.
     - `refundShares(monthAmounts, refunded)`: research R3, including the worked example (₪3.00 over 3 months, ₪2.00 refunded → ₪0.67, ₪0.67, ₪0.66).
-    - `summarizeMonth(real, billParts, income)`: research R14: income, expenses, what's left (negative kept), the estimated and expected part, "includes estimates", categories largest first with ties in the house's order, must and nice-to-have.
+    - `summarizeMonth({ real, billParts, income, categoryOrder })`: research R14: income, expenses, what's left (negative kept), the estimated and expected part, "includes estimates", categories largest first with ties in the house's order, must and nice-to-have.
     - Each file starts with its rule in plain language and a worked example; the pull request repeats them for the product owner to check without reading code.
   - **Tests**: unit "003 AC-3.4 splitOverMonths: every amount from 1 to 10,000 agorot over 1–12 months adds up, leftover in the first month" (plus the maximum amount); "003 AC-5.3 refundShares: every refund total over small amounts and 1–12 months adds up and never passes a month's amount" (exhaustive); "003 AC-2.4 categories add up to the expenses, largest first, ties in order" and "003 AC-2.5 must and nice-to-have add up to the expenses" (tables of cases, including estimates and a negative "what's left").
   - **How to test manually**: `npm run test:unit`: passes. Read the worked examples in the pull request: they are the rules your money follows.
 
-- [ ] T005 Add the bill-periods rule in src/modules/finance/arithmetic/billPeriods.ts
+- [x] T005 Add the bill-periods rule in src/modules/finance/arithmetic/billPeriods.ts
   - **Blocked by**: T004
   - **Covers**: AC-3.2 (rule part), AC-3.4 (months part), AC-3.5 (rule part), AC-3.6 (rule part), AC-3.9 (rule part), AC-3.10 (rule part)
   - **Files**: src/modules/finance/arithmetic/billPeriods.ts (+ billPeriods.test.ts), src/modules/finance/index.ts

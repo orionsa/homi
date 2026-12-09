@@ -234,7 +234,7 @@ Whatever path someone uses (the app's screens or a direct request), only the hou
 - **A month with no income**: what's left is negative and shown as such, with a minus sign; never hidden.
 - **A real bill much larger or smaller than its estimate**: accepted as entered; the next estimates follow it.
 - **The real bill covers different months than expected** (a late or combined bill): the months are changeable when entering it (AC-3.7); estimates for every covered month are replaced.
-- **A spread expense refunded in part**: the refund is split across its months in the same proportion, with the leftover agora in the first month, so no month goes below zero (AC-5.3).
+- **A spread expense refunded in part**: the refund is split across its months in the same proportion, rounded down, and the agorot left over go one each to the months that were rounded down, earliest first, so no month goes below zero (AC-5.3; research R3).
 - **An expense dated in the future**: counts in its future month; the month list and totals show it there.
 - **A payer is removed from the house**: their expenses keep them as payer, shown as "former member"; their recurring income ends with the month of removal (AC-4.7); their recurring bills keep running and wait on a "Choose a new payer" card (AC-4.8). Household income (no member) is unaffected.
 - **A removed member is restored with their house** (spec 002, AC-5.4): their recurring income isn't restarted by itself; an adult starts it again if needed.
