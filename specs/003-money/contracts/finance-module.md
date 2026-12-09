@@ -24,8 +24,8 @@ Errors: functions throw `FinanceError` with a `code`, which pages and actions tr
 | --- | --- | --- |
 | `splitOverMonths(amount, months)` | parts per month, leftover in the first | R2 |
 | `refundShares(monthAmounts, refunded)` | each month's share of the refunds, never above its amount | R3 |
-| `billPeriods(bill, versions, storedPeriods, upTo)` | every period up to a month: due date, months covered, amount, fixed or variable, status (counts, waiting, confirmed, skipped) | R5 |
-| `summarizeMonth(real, billParts, income)` | the month summary, by category and by must | R14 |
+| `billPeriods(bill, versions, storedPeriods, upTo, today)` | every period due up to a month: due date, months covered, amount, expected or estimate, status (open, confirmed, skipped), waiting, and what counts in which month on `today` | R5 |
+| `summarizeMonth({ real, billParts, income, categoryOrder })` | the month summary, by category (ties in the house's `categoryOrder`) and by must | R14 |
 
 `src/lib/money.ts` (`parseShekels`, `toAgorot`) and `src/lib/months.ts` (`todayIn`, month arithmetic) are shared helpers outside the module (R1, R4).
 
