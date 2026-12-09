@@ -23,6 +23,29 @@ export type TestMember = {
   password: string;
 };
 
+/** Every finance table (spec 003, data-model.md), in an order that respects their references. */
+export const FINANCE_TABLES = [
+  "finance.categories",
+  "finance.stores",
+  "finance.tags",
+  "finance.expenses",
+  "finance.expense_months",
+  "finance.expense_for_whom",
+  "finance.expense_tags",
+  "finance.refunds",
+  "finance.recurring_expenses",
+  "finance.recurring_expense_versions",
+  "finance.recurring_periods",
+  "finance.incomes",
+  "finance.income_versions",
+  "finance.income_entries",
+] as const;
+
+export type FinanceTable = (typeof FINANCE_TABLES)[number];
+
+/** One row in a finance table: its id, and the columns that made it (house_id included). */
+export type FinanceRow = { id: string; values: Record<string, unknown> };
+
 const adminHeaders = () => ({
   apikey: inject("serviceRoleKey"),
   Authorization: `Bearer ${inject("serviceRoleKey")}`,
@@ -106,6 +129,113 @@ export class Fixtures {
     return { user: { id: userId, email }, memberId, houseId, email, password };
   }
 
+  /** A member who could sign in but was removed from the house (spec 003, AC-9.2). */
+  async removedMemberWithLogin(houseId: string, name: string): Promise<TestMember> {
+    const memberId = randomUUID();
+    const email = `it-${randomUUID()}@example.com`;
+    const password = randomBytes(18).toString("base64url");
+    const userId = await createLogin(email, password);
+    this.logins.push(userId);
+    await sql`
+      insert into identity.members (id, house_id, user_id, display_name, color, role, removed_at, removed_reason)
+      values (${memberId}, ${houseId}, ${userId}, ${name}, 3, 'adult', now(), 'removed')`.execute(
+      this.db,
+    );
+    this.members.push(memberId);
+    return { user: { id: userId, email }, memberId, houseId, email, password };
+  }
+
+  /**
+   * One row in every finance table of a house (spec 003), written directly,
+   * so tests can try to read and change them as someone else. The expense
+   * and its refund come with their month rows in one transaction, so the
+   * commit-time check (research R3) is satisfied.
+   */
+  async financeRowsIn(
+    houseId: string,
+    memberId: string,
+  ): Promise<Record<FinanceTable, FinanceRow>> {
+    const id = () => randomUUID();
+    const house = { house_id: houseId };
+    const rows = {} as Record<FinanceTable, FinanceRow>;
+    const add = (table: FinanceTable, values: Record<string, unknown>) => {
+      rows[table] = { id: id(), values: { ...house, ...values } };
+      return rows[table].id;
+    };
+    const category = add("finance.categories", {
+      name: `Isolation ${randomUUID().slice(0, 8)}`,
+      emoji: "🧪",
+      color: 1,
+      sort_order: 99,
+    });
+    const store = add("finance.stores", { name: `Store ${randomUUID().slice(0, 8)}` });
+    const tag = add("finance.tags", { name: `Tag ${randomUUID().slice(0, 8)}` });
+    const expense = add("finance.expenses", {
+      amount: 1000,
+      category_id: category,
+      paid_on: "2027-03-10",
+      paid_by: memberId,
+      store_id: store,
+    });
+    add("finance.expense_months", {
+      expense_id: expense,
+      month: "2027-03-01",
+      amount: 1000,
+      refunded: 100,
+    });
+    add("finance.expense_for_whom", { expense_id: expense, member_id: memberId });
+    add("finance.expense_tags", { expense_id: expense, tag_id: tag });
+    add("finance.refunds", { expense_id: expense, amount: 100, received_on: "2027-04-01" });
+    const bill = add("finance.recurring_expenses", {
+      name: "Isolation bill",
+      frequency: "monthly",
+      counting: "paid_month",
+      is_fixed: true,
+      first_due_on: "2027-01-10",
+    });
+    add("finance.recurring_expense_versions", {
+      recurring_expense_id: bill,
+      effective_from: "2027-01-01",
+      amount: 5000,
+      category_id: category,
+      is_must: true,
+      payer_id: memberId,
+    });
+    add("finance.recurring_periods", {
+      recurring_expense_id: bill,
+      due_month: "2027-02-01",
+      status: "expected",
+    });
+    const income = add("finance.incomes", {
+      name: "Isolation income",
+      member_id: memberId,
+      starts_month: "2027-01-01",
+    });
+    add("finance.income_versions", {
+      income_id: income,
+      effective_month: "2027-01-01",
+      amount: 800000,
+    });
+    add("finance.income_entries", {
+      source: "recurring",
+      income_id: income,
+      member_id: memberId,
+      month: "2027-01-01",
+      received_on: "2027-01-01",
+      amount: 800000,
+    });
+
+    await this.db.transaction().execute(async (tx) => {
+      for (const table of FINANCE_TABLES) {
+        await tx
+          .insertInto(table)
+          .values({ id: rows[table].id, ...rows[table].values } as never)
+          .execute();
+      }
+    });
+    return rows;
+  }
+
   /** Puts an email on the allowlist of people who may create a house (spec 002). */
   async allowHouseCreation(email: string): Promise<void> {
     await sql`insert into platform.house_creators (email) values (${email.toLowerCase()})`.execute(
@@ -171,6 +301,11 @@ export class Fixtures {
           await sql`delete from integration_household.household_notes where house_id = any(${this.houses}::uuid[])`
             .execute(connection)
             .catch(() => undefined);
+          for (const table of [...FINANCE_TABLES].reverse()) {
+            await sql`delete from ${sql.table(table)} where house_id = any(${this.houses}::uuid[])`.execute(
+              connection,
+            );
+          }
           await sql`delete from identity.invites where house_id = any(${this.houses}::uuid[])`.execute(
             connection,
           );

@@ -306,6 +306,34 @@
     "zero": "The amount must be more than ₪0.",
     "too-large": "The amount can be at most ₪9,999,999.99."
   },
+  "financeErrors": {
+    "not-allowed": "You can't do that.",
+    "not-found": "This wasn't found. It may have been deleted.",
+    "invalid-member": "Choose someone who is in the house.",
+    "refund-too-large": "That's more than can be refunded. At most {remaining} can still be refunded.",
+    "below-refunds": "The amount can't be less than what was already refunded.",
+    "name-taken": "That name is already in use.",
+    "category-in-use": "This category is in use. Choose where to move its expenses and bills first.",
+    "tag-in-use": "This tag is on expenses, so it can't be deleted. You can archive it instead.",
+    "paid-again": "This bill payment was paid again in the meantime, so this expense can't be restored.",
+    "invalid": "Something here isn't right. Check it and try again."
+  },
+  "financeCategories": {
+    "housing": "Housing",
+    "bills": "Bills",
+    "supermarket": "Supermarket and pharmacy",
+    "food_out": "Food out",
+    "car": "Car",
+    "health": "Health",
+    "kids_education": "Kids and education",
+    "home_maintenance": "Home maintenance",
+    "clothes": "Clothes and shoes",
+    "leisure": "Leisure",
+    "subscriptions": "Subscriptions",
+    "gifts_events": "Gifts and events",
+    "loans": "Loans",
+    "other": "Other"
+  },
   "newHouse": {
     "title": "A new house",
     "steps": "Step {current} of {total}",

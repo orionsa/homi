@@ -15,6 +15,7 @@ Errors: functions throw `FinanceError` with a `code`, which pages and actions tr
 | `category-in-use` | deleting a category with expenses or bills without saying where to move them (AC-7.5) |
 | `tag-in-use` | deleting a tag that's on an expense; archive instead (AC-6.7) |
 | `paid-again` | restoring an expense whose bill period was paid again meanwhile (research R10) |
+| `invalid` | the input breaks a rule the database checks (an amount, a length, a month); Zod refusals are reported the same way by the pages |
 
 "Already paid" isn't an error: `confirmBillPeriod` returns the existing expense with `alreadyPaid: true` (research R6).
 

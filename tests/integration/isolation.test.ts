@@ -4,7 +4,15 @@ import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { restore, softDelete } from "@/lib/db/soft-delete";
 import { withUserTransaction } from "@/lib/db/transaction";
 
-import { Fixtures, requireSupabaseApi, signIn, type TestMember } from "./fixtures";
+import {
+  FINANCE_TABLES,
+  Fixtures,
+  requireSupabaseApi,
+  signIn,
+  type FinanceRow,
+  type FinanceTable,
+  type TestMember,
+} from "./fixtures";
 
 // Spec 001, T017 (AC-5.1): a member of house A gets nothing from house B.
 //
@@ -205,5 +213,123 @@ describe("house isolation: invites and setup steps (spec 002)", () => {
         fixtures.db,
       ),
     ).rejects.toThrow(/row-level security/);
+  });
+});
+
+// Spec 003, T002 (AC-9.1, AC-9.2): every finance table is isolated. A member
+// of house A finds none of house B's money rows, changes none, and can't add
+// any; newcomers and removed members see no money at all. (Spec 003's
+// database tests check the composite keys and the rules row by row.)
+describe("house isolation: money (spec 003)", () => {
+  let rowsOfB: Record<FinanceTable, FinanceRow>;
+  let removedFromB: TestMember;
+
+  beforeAll(async () => {
+    rowsOfB = await fixtures.financeRowsIn(memberB.houseId, memberB.memberId);
+    removedFromB = await fixtures.removedMemberWithLogin(memberB.houseId, "Isolation B removed");
+  });
+
+  it("003 AC-9.1 a member of House A can't read or change House B's money: reads", async () => {
+    await withUserTransaction(
+      memberA.user,
+      async (tx) => {
+        for (const table of FINANCE_TABLES) {
+          const found = await sql`
+            select id from ${sql.table(table)}
+            where house_id = ${memberB.houseId} or id = ${rowsOfB[table].id}`.execute(tx);
+          expect(found.rows, table).toEqual([]);
+        }
+      },
+      fixtures.db,
+    );
+  });
+
+  it("003 AC-9.1 a member of House A can't read or change House B's money: changes and soft deletes", async () => {
+    await withUserTransaction(
+      memberA.user,
+      async (tx) => {
+        for (const table of FINANCE_TABLES) {
+          const updated = await sql`
+            update ${sql.table(table)} set updated_at = now() where id = ${rowsOfB[table].id}`.execute(
+            tx,
+          );
+          expect(updated.numAffectedRows, table).toBe(0n);
+          expect(await softDelete(tx, table, rowsOfB[table].id), table).toBe(false);
+        }
+      },
+      fixtures.db,
+    );
+    // B's rows are untouched.
+    for (const table of FINANCE_TABLES) {
+      const [row] = (
+        await sql<{ deleted: boolean }>`
+          select deleted_at is not null as deleted from ${sql.table(table)}
+          where id = ${rowsOfB[table].id}`.execute(fixtures.db)
+      ).rows;
+      expect(row, table).toEqual({ deleted: false });
+    }
+  });
+
+  it("003 AC-9.1 a member of House A can't read or change House B's money: adding", async () => {
+    for (const table of FINANCE_TABLES) {
+      await expect(
+        withUserTransaction(
+          memberA.user,
+          (tx) =>
+            tx
+              .insertInto(table)
+              .values(rowsOfB[table].values as never)
+              .execute(),
+          fixtures.db,
+        ),
+        table,
+      ).rejects.toThrow(/row-level security/);
+    }
+  });
+
+  it("003 AC-9.2 a newcomer and a removed member see no money", async () => {
+    const newcomer = await fixtures.loginWithoutHouse();
+    for (const user of [newcomer, removedFromB.user]) {
+      await withUserTransaction(
+        user,
+        async (tx) => {
+          for (const table of FINANCE_TABLES) {
+            const found = await sql`select id from ${sql.table(table)}`.execute(tx);
+            expect(found.rows, table).toEqual([]);
+            const updated = await sql`
+              update ${sql.table(table)} set updated_at = now() where id = ${rowsOfB[table].id}`.execute(
+              tx,
+            );
+            expect(updated.numAffectedRows, table).toBe(0n);
+            expect(await softDelete(tx, table, rowsOfB[table].id), table).toBe(false);
+          }
+        },
+        fixtures.db,
+      );
+      await expect(
+        withUserTransaction(
+          user,
+          (tx) =>
+            tx
+              .insertInto("finance.tags")
+              .values({ house_id: memberB.houseId, name: "Back door" })
+              .execute(),
+          fixtures.db,
+        ),
+      ).rejects.toThrow(/row-level security/);
+    }
+  });
+
+  it("003 AC-9.1 the REST API exposes no money", async () => {
+    const token = await signIn(memberB);
+    const read = await fetch(`${inject("supabaseUrl")}/rest/v1/expenses`, {
+      headers: {
+        apikey: inject("anonKey"),
+        Authorization: `Bearer ${token}`,
+        "Accept-Profile": "finance",
+      },
+    });
+    expect(read.status).toBe(406);
+    expect(((await read.json()) as { code: string }).code).toBe("PGRST106");
   });
 });
