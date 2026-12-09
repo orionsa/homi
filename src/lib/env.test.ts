@@ -126,3 +126,25 @@ describe("isProduction", () => {
     }
   });
 });
+
+describe("HOMI_CONTACT_EMAIL (spec 004)", () => {
+  const base = {
+    HOMI_ENV: "production",
+    NEXT_PUBLIC_APP_URL: "https://example.com",
+    NEXT_PUBLIC_SUPABASE_URL: "https://example.supabase.co",
+    NEXT_PUBLIC_SUPABASE_ANON_KEY: "fake-anon-key",
+    DATABASE_URL: "postgresql://fake:fake@127.0.0.1:54322/postgres",
+    SUPABASE_SERVICE_ROLE_KEY: "fake-service-role-key",
+    JOB_SECRET: "fake-job-secret-that-is-at-least-32-chars",
+  };
+
+  it("004 AC-2.3 the privacy page's contact address is an optional setting", () => {
+    expect(parseEnv(base).HOMI_CONTACT_EMAIL).toBeUndefined();
+    expect(
+      parseEnv({ ...base, HOMI_CONTACT_EMAIL: "contact@example.com" }).HOMI_CONTACT_EMAIL,
+    ).toBe("contact@example.com");
+    expect(() => parseEnv({ ...base, HOMI_CONTACT_EMAIL: "not-an-email" })).toThrow(
+      /HOMI_CONTACT_EMAIL/,
+    );
+  });
+});

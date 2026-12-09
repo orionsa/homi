@@ -1,0 +1,98 @@
+import { expect, test } from "./fixtures";
+import { isHebrew, openAsMember } from "./helpers";
+
+// Spec 004: the public homepage and privacy page that Google needs before it
+// lets any Google account sign in (docs/product/privacy.md "Public pages").
+
+test("004 AC-1.1 signed out, the main address is a Hebrew homepage with Sign in and Privacy", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.locator("html")).toHaveAttribute("lang", "he");
+  await expect(page.getByRole("heading", { name: "Homi" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "פרטיות" })).toHaveAttribute("href", "/privacy");
+  await page.getByRole("link", { name: "כניסה" }).click();
+  await expect(page).toHaveURL(/\/sign-in$/);
+});
+
+test("004 AC-1.2 signed in, the main address is still the app", async ({ page, member }) => {
+  await openAsMember(page, member, "/");
+  // The member's own home, with their name, not the public homepage.
+  await expect(page.getByText(member.displayName).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: "כניסה", exact: true })).toHaveCount(0);
+  await page.goto("/welcome");
+  await expect(page).toHaveURL(/\/$/);
+});
+
+test("004 AC-2.1 the privacy page opens signed out, in Hebrew, with every section", async ({
+  page,
+}) => {
+  await page.goto("/privacy");
+  await expect(page).toHaveURL(/\/privacy$/);
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await expect(page.getByRole("heading", { name: "מדיניות פרטיות" })).toBeVisible();
+  for (const section of [
+    "מה הומי אוספת",
+    "מי רואה את המידע",
+    "מה הומי אף פעם לא עושה",
+    "מי שומר ומעבד את המידע",
+    "יומנים וגיבויים",
+    "הזכויות שלך",
+    "יצירת קשר",
+  ]) {
+    await expect(page.getByRole("heading", { name: section })).toBeVisible();
+  }
+  // 004 AC-2.3: the address from the setting (playwright.config.ts), as an email link.
+  await expect(page.getByRole("link", { name: "privacy@example.com" })).toHaveAttribute(
+    "href",
+    "mailto:privacy@example.com",
+  );
+});
+
+test("004 AC-2.2 a signed-in member sees the privacy page in their own language", async ({
+  page,
+  member,
+}, testInfo) => {
+  const hebrew = isHebrew(testInfo.project.use.locale);
+  await openAsMember(page, member, "/privacy");
+  await expect(
+    page.getByRole("heading", { name: hebrew ? "מדיניות פרטיות" : "Privacy policy" }),
+  ).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("lang", hebrew ? "he" : "en");
+});
+
+test("004 AC-4.1 before sign-in, the language switch changes and remembers the language", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "English" }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+  await page.getByRole("link", { name: "Privacy" }).click();
+  await expect(page.getByRole("heading", { name: "Privacy policy" })).toBeVisible();
+  await page.goto("/sign-in?next=%2Fprofile");
+  await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+  // Back to Hebrew, from the sign-in page, keeping where it returns to.
+  await page.getByRole("button", { name: "עברית" }).click();
+  await expect(page).toHaveURL(/\/sign-in\?next=%2Fprofile$/);
+  await expect(page.locator("html")).toHaveAttribute("lang", "he");
+});
+
+test("004 AC-4.2 signed in, the member's saved language wins over the visitor's choice", async ({
+  page,
+  member,
+}, testInfo) => {
+  const hebrew = isHebrew(testInfo.project.use.locale);
+  await openAsMember(page, member, "/");
+  // A visitor's choice of the member's other language, left in the browser.
+  await page
+    .context()
+    .addCookies([
+      { name: "homi-language", value: hebrew ? "en" : "he", url: new URL(page.url()).origin },
+    ]);
+  await page.goto("/privacy");
+  await expect(page.locator("html")).toHaveAttribute("lang", hebrew ? "he" : "en");
+  await expect(page.getByRole("button", { name: hebrew ? "English" : "עברית" })).toHaveCount(0);
+});

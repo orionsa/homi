@@ -4,6 +4,7 @@ import { isProduction, parseEnv } from "@/lib/env";
 import { safeNext } from "@/lib/safe-next";
 import { Button, Text } from "@/ui";
 
+import { LanguageSwitch } from "../../language/LanguageSwitch";
 import { signInWithGoogle } from "./actions";
 import { PasswordForm } from "./PasswordForm";
 
@@ -43,6 +44,7 @@ export default async function SignInPage({
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-sm flex-col justify-center gap-6 p-4">
+      <LanguageSwitch page="sign-in" next={next} />
       <Text variant="display" tone="accent">
         Homi
       </Text>

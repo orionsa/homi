@@ -13,6 +13,7 @@ The list of every setting and where it lives is the source of truth: [specs/001-
 - 2026-12-04: `migrate-test` added to the required checks (task T024).
 - 2026-12-04: Part 1.6: email for failed workflow runs, so a failed production migration reaches you (task T025).
 - 2026-12-04: Part 4.5: the fixed test address, which always shows the latest `main` with test data (decision #41).
+- 2026-12-09: The homepage and privacy page exist (spec 004): 3.4 has their exact addresses and a contact-address step first; 4.3 has `HOMI_CONTACT_EMAIL`.
 - 2026-12-04: Part 2.4: Supabase's rate limits don't protect one account, because they count Homi's server's address; Homi's own limit (5 wrong passwords per email in 15 minutes) does, test logins included (task T031, decision #44).
 - 2026-12-04: Part 4.6: scheduled jobs: the app's address and job secret in each Supabase project's Vault, and Vercel's bypass secret so the test project's timer gets past the preview sign-in (task T026, decision #43).
 - 2026-12-04: Part 4.5: the fixed test address needs a Vercel deploy hook (`VERCEL_TEST_DEPLOY_HOOK`): the first merge produced no `test` deployment without one (decision #42).
@@ -228,9 +229,12 @@ Copy the **Client ID** and **Client secret** into your password manager. Then in
 
 ### 3.4 Publish the app (once the homepage and privacy page are live)
 
+The pages exist since spec 004: the homepage at the production address itself, and the privacy page at `/privacy`.
+
+0. **Contact address first.** The privacy page shows an email address for privacy requests (see the [account-erasure runbook](account-erasure.md)). Create a dedicated one for Homi, save it in your password manager's "Homi" entry, then in Vercel add `HOMI_CONTACT_EMAIL` for **Production** (and Preview if you like) and redeploy (4.3). Open `/privacy` signed out and check the address shows under "יצירת קשר".
 1. **Branding:**
     - **App homepage:** the production address, for example `https://homi-mu-green.vercel.app`
-    - **Privacy policy:** the privacy page on the same address
+    - **Privacy policy:** the privacy page on the same address, for example `https://homi-mu-green.vercel.app/privacy`
     - **Authorised domains:** add the production host, for example `homi-mu-green.vercel.app`. `vercel.app` is a public suffix, so this subdomain counts as your own domain.
     - If Google asks you to prove you own the domain, it does that through Google Search Console, with a verification tag or file on the homepage. Ask for it to be added to the app.
 2. **Audience → Publish app**, then check it shows **In production**. Sign-in asks only for name, email and profile (and the backup client for `drive.file`), all non-sensitive, so Google requires no verification review.
@@ -277,6 +281,7 @@ Project → **Settings → Environment Variables** (on the Homi project, never a
 | `SUPABASE_SERVICE_ROLE_KEY` | `homi-test` secret key | `homi-prod` secret key |
 | `JOB_SECRET` | test job secret ([5](#5-generated-secrets)) | production job secret ([5](#5-generated-secrets)) |
 | `TEST_USER_PASSWORD` | test-user password ([5](#5-generated-secrets)) | **never set** (the app refuses to start if it is) |
+| `HOMI_CONTACT_EMAIL` | optional: the same contact address | the Homi contact address (3.4); not secret, but personal data, so never in the repository |
 
 Never put a production value in the Preview environment.
 

@@ -5,9 +5,7 @@ import { expect, test } from "@playwright/test";
 // with the sign-in screen (T019, sign-in.spec.ts).
 
 test("AC-1.1 protected page redirects to sign-in", async ({ page }) => {
-  await page.goto("/");
-  await expect(page).toHaveURL(/\/sign-in$/);
-
+  // "/" itself shows the public homepage since spec 004 (public-pages.spec.ts).
   await page.goto("/profile?tab=language");
   const url = new URL(page.url());
   expect(url.pathname).toBe("/sign-in");

@@ -10,7 +10,7 @@ import { signInWithForm } from "./helpers";
 // the switch off keeps spec 001's "not part of a house yet" text.
 
 test("AC-1.8 user without a house sees only the no-house screen", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/sign-in");
   await signInWithForm(page, "nohouse@example.com");
   await expect(page).toHaveURL(/\/no-house$/);
   await expect(page.getByRole("heading", { name: "ברוכים הבאים להומי" })).toBeVisible();

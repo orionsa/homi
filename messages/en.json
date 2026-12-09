@@ -390,5 +390,55 @@
     "deleteLabel": "Type the house's name",
     "deleteHint": "To confirm, type \"{name}\" exactly.",
     "deleteButton": "Delete house"
+  },
+  "welcome": {
+    "tagline": "Your household, in one place.",
+    "body": "Tasks, events, shopping and money for the people you live with. Homi is a private app for households that have been invited.",
+    "signIn": "Sign in",
+    "privacy": "Privacy"
+  },
+  "privacy": {
+    "title": "Privacy policy",
+    "updated": "Last updated: 9 December 2026",
+    "intro": "Homi is a household app. This page explains what it keeps about you, who can see it, and how to see, correct or erase it.",
+    "home": "Back to Homi",
+    "sections": {
+      "collect": {
+        "title": "What Homi collects",
+        "google": "From Google, when you sign in: your name, email address and profile picture.",
+        "household": "What your household enters: tasks, events, shopping lists and money (expenses, income, budgets), and later documents.",
+        "cookies": "Cookies: only the ones that keep you signed in."
+      },
+      "see": {
+        "title": "Who can see it",
+        "members": "Only the members of your house, as their role allows."
+      },
+      "never": {
+        "title": "What Homi never does",
+        "ads": "Homi doesn't show ads, sell or share your data, or run analytics or tracking."
+      },
+      "processors": {
+        "title": "Who stores and processes it",
+        "supabase": "Supabase: the database and sign-in, stored in the EU (Frankfurt).",
+        "vercel": "Vercel: hosts the app.",
+        "google": "Google: sign-in, and Google Drive holds the encrypted nightly backups.",
+        "github": "GitHub Actions: runs the nightly backup job."
+      },
+      "logs": {
+        "title": "Logs and backups",
+        "logs": "The server's logs hold no personal data. Vercel keeps them for 1 hour, Supabase for 1 day.",
+        "backups": "One encrypted copy of the database is made each night, and the newest 30 are kept. Only Homi's owner can decrypt them."
+      },
+      "rights": {
+        "title": "Your rights",
+        "purpose": "Your data is used only to run Homi for your household, and it's stored in the EU.",
+        "law": "Under Israel's Privacy Protection Law and the EU's GDPR, you can ask to see, correct or erase your data.",
+        "erase": "Erasing your account is permanent. Your account and profile are removed. Records in a house others still use stay, showing \"Deleted member\" instead of your name. Your data leaves the backups within 30 days.",
+        "howTo": "Until this can be done in the app, email the address below. Requests are handled within 30 days."
+      }
+    },
+    "contactTitle": "Contact",
+    "contact": "Email: <link>{email}</link>",
+    "contactMissing": "The contact address isn't set up in this environment."
   }
 }

@@ -12,7 +12,9 @@ import { contentSecurityPolicy, createNonce } from "@/lib/security-headers";
  *
  * 1. Keeps the Supabase session fresh (renews its cookies when needed).
  * 2. Sends signed-out visitors to /sign-in?next=<where they were going>
- *    (AC-1.1), except on the public addresses below.
+ *    (AC-1.1), except on the public addresses below. At "/" they see the
+ *    public homepage instead (spec 004, AC-1.1), without a redirect, so the
+ *    app's main address is its homepage, as Google requires.
  * 3. Sends signed-in visitors away from /sign-in, to `next` or home.
  * 4. Marks signed-in pages "no-store", so the browser's Back button can't
  *    show them after signing out (AC-1.5, FR-004).
@@ -29,6 +31,9 @@ import { contentSecurityPolicy, createNonce } from "@/lib/security-headers";
 /** Reachable without signing in (contracts/routes.md). */
 const PUBLIC_PATHS = [
   /^\/sign-in$/,
+  /^\/welcome$/, // the public homepage, shown at "/" to signed-out visitors (spec 004)
+  /^\/privacy$/, // the privacy page (spec 004)
+  /^\/language$/, // the language switch before sign-in (spec 004)
   /^\/auth\/callback$/,
   /^\/api\/health$/,
   /^\/api\/jobs\//,
@@ -117,6 +122,20 @@ export async function proxy(request: NextRequest) {
     return redirect;
   };
 
+  // The public homepage, at "/" itself (spec 004): same headers and cookies
+  // as any other page.
+  const showWelcome = () => {
+    const requestHeaders = new Headers(request.headers);
+    requestHeaders.set(REQUEST_PATH_HEADER, path);
+    requestHeaders.set("Content-Security-Policy", csp);
+    const welcome = NextResponse.rewrite(new URL("/welcome", request.url), {
+      request: { headers: requestHeaders },
+    });
+    for (const cookie of response.cookies.getAll()) welcome.cookies.set(cookie);
+    welcome.headers.set("Content-Security-Policy", csp);
+    return welcome;
+  };
+
   const pathname = request.nextUrl.pathname;
   // A server action posts to the page's own address. It isn't redirected
   // here: the action itself answers "signed out", so the form can warn about
@@ -124,11 +143,12 @@ export async function proxy(request: NextRequest) {
   const isServerAction = request.method === "POST" && request.headers.has("next-action");
 
   if (!user) {
+    if (pathname === "/" && !isServerAction) return showWelcome();
     if (isPublicPath(pathname) || isServerAction) return response;
     return redirectTo(signInUrl(path));
   }
 
-  if (pathname === "/sign-in") {
+  if (pathname === "/sign-in" || pathname === "/welcome") {
     return redirectTo(safeNext(request.nextUrl.searchParams.get("next")));
   }
 

@@ -87,3 +87,37 @@ describe("proxy", () => {
     expect(response.headers.get("location")).toBe("http://localhost:3000/sign-in?next=%2Fprofile");
   });
 });
+
+describe("proxy: public homepage and privacy page (spec 004)", () => {
+  const signedIn = () =>
+    createServerClient.mockReturnValue({
+      auth: { getUser: async () => ({ data: { user: { id: "fake-user" } } }) },
+    });
+
+  it("004 AC-1.1 signed out, the main address shows the homepage without a redirect", async () => {
+    setEnvironment("production");
+    const response = await proxy(request("/"));
+    expect(response.headers.get("location")).toBeNull();
+    expect(response.headers.get("x-middleware-rewrite")).toBe("http://localhost:3000/welcome");
+    expect(response.headers.get("Content-Security-Policy")).toContain("default-src");
+  });
+
+  it("004 AC-1.2 signed in, the main address is the app and /welcome goes home", async () => {
+    setEnvironment("production");
+    signedIn();
+    const home = await proxy(request("/"));
+    expect(home.headers.get("x-middleware-rewrite")).toBeNull();
+    expect(home.headers.get("location")).toBeNull();
+    const welcome = await proxy(request("/welcome"));
+    expect(welcome.headers.get("location")).toBe("http://localhost:3000/");
+  });
+
+  it("004 AC-2.1 the privacy page opens signed out and signed in", async () => {
+    setEnvironment("production");
+    const signedOut = await proxy(request("/privacy"));
+    expect(signedOut.headers.get("location")).toBeNull();
+    signedIn();
+    const member = await proxy(request("/privacy"));
+    expect(member.headers.get("location")).toBeNull();
+  });
+});

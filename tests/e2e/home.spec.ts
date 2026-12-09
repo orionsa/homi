@@ -6,7 +6,7 @@ import { isHebrew, signInWithForm } from "./helpers";
 
 test("AC-1.2 home shows house and member", async ({ page, member }, testInfo) => {
   const hebrew = isHebrew(testInfo.project.use.locale);
-  await page.goto("/");
+  await page.goto("/sign-in");
   await signInWithForm(page, member.email, member.password);
   await expect(page).toHaveURL(/\/$/);
 

@@ -11,6 +11,7 @@ The app is designed for a phone held in one hand, right-to-left in Hebrew first,
 - 2026-12-01: The Homi loader while a screen loads (product owner).
 - 2026-12-02: Before signing in, the app is always in Hebrew, whatever the browser's language (product owner).
 - 2026-12-05: Home-screen icon files made from the logo (T035).
+- 2026-12-09: A language switch before sign-in (Hebrew or English), remembered by the browser until someone is a member (spec 004; product owner).
 
 ## Navigation
 
@@ -62,7 +63,7 @@ While a screen loads, the Homi loader sits in the middle of the screen: the logo
 
 - Hebrew by default, right-to-left. English left-to-right, chosen per user.
 - Dates as day/month/year with slashes, for example 02/03/2026. Amounts as ₪ before the number with thousands separators and agorot, for example ₪1,250.00. Both look the same in Hebrew and English.
-- Before signing in, the app is always in Hebrew, right-to-left, whatever the browser's language. That includes the "not part of a house yet" screen, since there's no member language to use yet.
+- Before signing in, the app is in Hebrew, right-to-left, whatever the browser's language, unless the visitor chooses English with the language switch on the homepage, privacy page or sign-in screen. The browser remembers that choice, and it also applies to the screens for people without a house, since there's no member language to use yet.
 - After signing in, the member's own language and look (follow device, light or dark) apply, on every device; both are changed on the profile screen and take effect at once. New members start in Hebrew, following the device.
 
 ## Basics
