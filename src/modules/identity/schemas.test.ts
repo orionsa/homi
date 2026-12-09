@@ -74,7 +74,7 @@ describe("spec 002 inputs", () => {
     expect(() => updateMyProfileSchema.parse({ photoPath: "x" })).toThrow();
   });
 
-  it("the setup steps of this spec are you and members", () => {
-    expect(setupStepSchema.options).toEqual(["you", "members"]);
+  it("the setup steps are you and members, and spec 003's money", () => {
+    expect(setupStepSchema.options).toEqual(["you", "members", "money"]);
   });
 });
