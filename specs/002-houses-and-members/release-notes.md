@@ -7,10 +7,11 @@ Claude ran the checks that need no phone and no Google account (section 1). The 
 ## Change log
 
 - 2026-12-08: First version, with Claude's results (task T018).
+- 2026-12-09: The product owner's results from the manual test rounds of 2026-12-08 and 2026-12-09, the fixes they led to (#72, #73, #74), and what `/members` shows while the switch is off.
 
 ## What "release" means for Houses and members
 
-Unlike `foundation`, the `houses` switch really hides something. While it's off, production behaves as spec 001 left it: someone signed in without a house sees spec 001's "no house" screen, and every new address (`/new-house`, `/setup/…`, `/join`, `/members`, `/settings/house`) says "page not found". Turning it on shows create-or-join, invites, members, house settings and deleting a house.
+Unlike `foundation`, the `houses` switch really hides something. While it's off, production behaves as spec 001 left it: someone signed in without a house sees spec 001's "no house" screen, and the new addresses (`/new-house`, `/setup/…`, `/join`, `/members`, `/settings/house`) show nothing new. Most say "page not found". The members-only ones (`/setup/…`, `/members`, `/settings/house`) first send someone without a house to that same "no house" screen, and with the switch off nobody on production can have a house. Turning it on shows create-or-join, invites, members, house settings and deleting a house.
 
 Creating a house also needs the person's address on production's allowlist ([house-creators runbook](../../docs/runbooks/house-creators.md)). Joining doesn't: an invite link is enough.
 
@@ -32,30 +33,32 @@ Production address: the repository's homepage link on GitHub.
 
 Write the date and **Pass** or what went wrong. Use a phone for anything on a phone. Test logins and their roles are in the README; the test password is in your password manager.
 
+The owner ran these in three rounds on 2026-12-08 and 2026-12-09, together with spec 001's checks, on the fixed test address (the `test` branch) rather than a pull request's preview link. The round checks are named in brackets (B2, D1…); what failed along the way and was fixed is in section 3.
+
 ### 2.1 CI on `main`
 
-- [ ] GitHub → Actions → "CI", filter by branch `main`: the newest run is green.
-  - Result:
+- [x] GitHub → Actions → "CI", filter by branch `main`: the newest run is green.
+  - Result: 2026-12-09, **Pass** (checked by Claude): the runs for the merges of #73, #74 and #75 are all green.
 
 ### 2.2 Production with the switch still off
 
 On production, signed in with your own Google account, before anything else in this section.
 
-- [ ] Home shows spec 001's screen, as it did before.
-- [ ] Opening `/new-house` and `/members` directly shows "page not found".
-  - Result:
+- [x] Home shows spec 001's screen, as it did before.
+- [x] Opening `/new-house` directly shows "page not found"; `/members` shows spec 001's "no house" screen.
+  - Result: 2026-12-09, **Pass** (H1, H2). `/members` showing the "no house" screen instead of "page not found" was first marked as failed; it's the expected behaviour (see "What release means" above), and the owner is fine with it. That screen shows only "You're not part of a house yet" and sign out while the switch is off.
 
 ### 2.3 Scenarios 1–5 on the preview link
 
 This pull request's preview link, on a phone, following [quickstart.md](quickstart.md). Run them in Hebrew, then repeat Scenarios 1 and 2 in English (Profile → language).
 
-- [ ] Scenario 1: create a house. Timed from signing in as the newcomer to the new house's home screen, skipping photos and members: under 2 minutes (SC-001).
-- [ ] Scenario 2: join with a link. Timed from opening the link signed out to the house's home screen, sign-in included: under 1 minute (SC-002).
-- [ ] Scenario 3: manage members.
-- [ ] Scenario 4: settings and profile.
-- [ ] Scenario 5: delete and restore.
-- [ ] Scenarios 1 and 2 again in English: no Hebrew left on screen, layout reads left to right.
-  - Times (SC-001, SC-002) and result:
+- [x] Scenario 1: create a house. Timed from signing in as the newcomer to the new house's home screen, skipping photos and members: under 2 minutes (SC-001).
+- [x] Scenario 2: join with a link. Timed from opening the link signed out to the house's home screen, sign-in included: under 1 minute (SC-002).
+- [x] Scenario 3: manage members.
+- [x] Scenario 4: settings and profile.
+- [x] Scenario 5: delete and restore.
+- [x] Scenarios 1 and 2 again in English: no Hebrew left on screen, layout reads left to right.
+  - Times (SC-001, SC-002) and result: 2026-12-09, **Pass**. Both timings were under their limits (B2, C3; exact times not written down). Scenario 1 is B1–B6, Scenario 2 C1–C6, Scenario 3 D1–D7, Scenario 4 E1–E3, Scenario 5 F1–F4, and English G1, with no Hebrew wording to change (G2). Three checks failed on the first try and passed after the fixes in section 3: the invite link's address (D1), a used or cancelled link (C4, D1b) and typed names in English (found during G1).
 
 ### 2.4 Turn Houses and members on
 
@@ -70,4 +73,21 @@ After this, invite your partner from Members. Inviting isn't a checkbox here bec
 
 ## 3. Follow-ups
 
-None so far. The CI failure in section 1 was GitHub's machine, not Homi, and passed when re-run. If it happens again, making the database start more robust in CI becomes a follow-up here.
+The CI failure in section 1 was GitHub's machine, not Homi, and passed when re-run. If it happens again, making the database start more robust in CI becomes a follow-up here.
+
+### 3.1 Invite links pointed at a one-off address (done)
+
+**Found:** 2026-12-08 (D1). An invite link made on the fixed test address pointed at that deployment's own one-off address. Opening it on a phone asked for a Vercel sign-in, and the link stopped matching the test address after the next deployment.
+
+**Fixed:** #72, merged 2026-12-08. Links and Google's return address use the branch's fixed address on previews. Checked by the owner on 2026-12-09: the link starts with the test address (K4).
+
+### 3.2 Names typed in the other language read in the wrong direction (done)
+
+**Found:** 2026-12-08, by the owner, on the English screen (Home, then Members). Fixed in #73; see spec 001's release notes, 3.2. Checked by the owner on 2026-12-09 (K2, K3).
+
+### 3.3 Manual testing left the test logins in the wrong houses (done)
+
+**Found:** 2026-12-08. The C4 and D1b checks couldn't show "This invite link no longer works": after earlier steps, Newcomer was already in a house, so the app answered "already in a house" or sent them elsewhere. The next "Migrate test" run also failed: putting the seed's members back clashed with the houses the logins had joined by hand.
+
+**Fixed:** #74, merged 2026-12-08. The seed first takes its logins out of houses they joined by hand (and deletes a house only they were in), then puts the documented start back. Checked by the owner on 2026-12-09: Test House A is back to Admin A, Adult A and Kid A (K1), and a cancelled link opened as Newcomer says it no longer works (K5).
+
