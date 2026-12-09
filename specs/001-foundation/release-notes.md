@@ -7,7 +7,7 @@ Claude ran the checks that need no phone, no Google account and no password (sec
 ## Change log
 
 - 2026-12-06: First version, with Claude's results (task T039).
-- 2026-12-09: The product owner's results from the manual test rounds of 2026-12-08 and 2026-12-09; follow-up 3.1 done (#57).
+- 2026-12-09: The product owner's results from the manual test rounds of 2026-12-08 and 2026-12-09; follow-up 3.1 done (#57); `foundation` turned on in production.
 
 ## What "release" means for Foundation
 
@@ -80,8 +80,8 @@ Production. The nightly backup's first scheduled run is tonight (it was merged 2
 
 Only when everything above passes (or its failure has a follow-up pull request you're happy to ship after).
 
-- [ ] Follow the [release-switches runbook](../../docs/runbooks/release-switches.md) on `homi-prod` with `foundation` and `true`. One row back, `enabled_in_production` = `true`.
-  - Date:
+- [x] Follow the [release-switches runbook](../../docs/runbooks/release-switches.md) on `homi-prod` with `foundation` and `true`. One row back, `enabled_in_production` = `true`.
+  - Date: 2026-12-09. **Foundation is released.**
 
 ## 3. Follow-ups
 

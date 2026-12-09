@@ -7,7 +7,7 @@ Claude ran the checks that need no phone and no Google account (section 1). The 
 ## Change log
 
 - 2026-12-08: First version, with Claude's results (task T018).
-- 2026-12-09: The product owner's results from the manual test rounds of 2026-12-08 and 2026-12-09, the fixes they led to (#72, #73, #74), and what `/members` shows while the switch is off.
+- 2026-12-09: The product owner's results from the manual test rounds of 2026-12-08 and 2026-12-09, the fixes they led to (#72, #73, #74), what `/members` shows while the switch is off, and `houses` turned on in production.
 
 ## What "release" means for Houses and members
 
@@ -64,10 +64,10 @@ This pull request's preview link, on a phone, following [quickstart.md](quicksta
 
 Only when everything above passes (or its failure has a follow-up pull request you're happy to ship after).
 
-- [ ] Add your own address to production's allowlist ([house-creators runbook](../../docs/runbooks/house-creators.md), on `homi-prod`). One row back.
-- [ ] Follow the [release-switches runbook](../../docs/runbooks/release-switches.md) on `homi-prod` with `houses` and `true`. One row back, `enabled_in_production` = `true`.
-- [ ] On production, refresh: create-or-join. Create your real house.
-  - Date:
+- [x] Add your own address to production's allowlist ([house-creators runbook](../../docs/runbooks/house-creators.md), on `homi-prod`). One row back.
+- [x] Follow the [release-switches runbook](../../docs/runbooks/release-switches.md) on `homi-prod` with `houses` and `true`. One row back, `enabled_in_production` = `true`.
+- [x] On production, refresh: create-or-join. Create your real house.
+  - Date: 2026-12-09. **Houses and members is released.**
 
 After this, invite your partner from Members. Inviting isn't a checkbox here because it can wait until after merge.
 
