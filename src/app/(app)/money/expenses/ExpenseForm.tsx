@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useRef, useState, type FormEvent } from "react";
 
-import { parseShekels } from "@/lib/money";
+import { amountForTyping, parseShekels } from "@/lib/money";
 import {
   AmountInput,
   Button,
@@ -139,7 +139,22 @@ export function ExpenseForm({
     method !== values.paymentMethod;
   return (
     <form action={action} onSubmit={checkBeforeSending} className="flex flex-col gap-6" noValidate>
-      {expenseId ? <input type="hidden" name="expenseId" value={expenseId} /> : null}
+      {expenseId ? (
+        <>
+          <input type="hidden" name="expenseId" value={expenseId} />
+          {/* What the form showed, so only real changes are sent (AC-1.8). */}
+          <input type="hidden" name="initial_sent" value="yes" />
+          <input
+            type="hidden"
+            name="initial_amount"
+            value={values.amount === undefined ? "" : amountForTyping(values.amount)}
+          />
+          <input type="hidden" name="initial_categoryId" value={values.categoryId ?? ""} />
+          <input type="hidden" name="initial_isMust" value={values.isMust ? "must" : "nice"} />
+          <input type="hidden" name="initial_paidBy" value={values.paidBy} />
+          <input type="hidden" name="initial_paymentMethod" value={values.paymentMethod} />
+        </>
+      ) : null}
       <input type="hidden" name="back" value={back} />
       <AmountInput
         label={t("amount")}

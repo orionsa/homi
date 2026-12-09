@@ -18,6 +18,8 @@ export async function assertCategoryInHouse(
     .where("id", "=", categoryId)
     .where("house_id", "=", houseId)
     .where("deleted_at", "is", null)
+    // Held until the change commits, so deleting it can't slip in between.
+    .forShare()
     .executeTakeFirst();
   if (!category) throw new FinanceError("invalid");
 }

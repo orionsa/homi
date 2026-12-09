@@ -98,7 +98,11 @@ export async function saveIncomeEntryAction(
           amount,
           description,
           receivedOn: optional(formData, "receivedOn"),
-          memberId: String(formData.get("memberId") ?? ""),
+          // Whose only when it changed, so a former owner can stay as they are.
+          ...(String(formData.get("memberId") ?? "") !==
+          String(formData.get("initial_memberId") ?? "")
+            ? { memberId: String(formData.get("memberId") ?? "") }
+            : {}),
         });
       }
     });

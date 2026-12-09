@@ -341,3 +341,52 @@ describe("the job's switch and schedule", () => {
     ]);
   });
 });
+
+describe("review fixes", () => {
+  it("003 AC-4.4 from now on also replaces a later change", async () => {
+    const id = await as(adult.user, (tx) =>
+      createRecurringIncome(tx, {
+        name: "Later change",
+        amount: 1000000,
+        memberId: null,
+        startsMonth: addMonths(T, -3),
+      }),
+    );
+    // A raise from last month on…
+    await as(adult.user, (tx) =>
+      updateRecurringIncome(
+        tx,
+        id,
+        { amount: 1200000 },
+        { scope: "from-now-on", month: addMonths(T, -1) },
+      ),
+    );
+    // …then "from now on" from three months ago: every month from there is ₪11,000,
+    // and the next month the job adds is too.
+    await as(adult.user, (tx) =>
+      updateRecurringIncome(
+        tx,
+        id,
+        { amount: 1100000 },
+        { scope: "from-now-on", month: addMonths(T, -2) },
+      ),
+    );
+    await runJob(midMonth(addMonths(T, 1)));
+    expect((await entriesOf(id)).map((each) => each.amount)).toEqual([
+      1000000, 1100000, 1100000, 1100000, 1100000,
+    ]);
+  });
+
+  it("an entry whose owner left can still be changed", async () => {
+    const leaving = await fixtures.memberWithLogin(adult.houseId, "adult", "Left owner");
+    const id = await as(adult.user, (tx) =>
+      addOneOffIncome(tx, { amount: 1000, memberId: leaving.memberId }),
+    );
+    await sql`update identity.members set removed_at = now(), removed_reason = 'left'
+      where id = ${leaving.memberId}`.execute(fixtures.db);
+    await as(adult.user, (tx) => updateIncomeEntry(tx, id, { amount: 2000 }));
+    await expect(
+      as(adult.user, (tx) => updateIncomeEntry(tx, id, { memberId: leaving.memberId })),
+    ).rejects.toEqual(new FinanceError("invalid-member"));
+  });
+});

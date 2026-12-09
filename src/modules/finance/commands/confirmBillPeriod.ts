@@ -104,11 +104,14 @@ export async function confirmBillPeriod(
       coversMonths,
     });
     if (stored) {
-      await tx
+      // Only a payment that is still unpaid (a second guard under the bill's lock).
+      const result = await tx
         .updateTable("finance.recurring_periods")
         .set({ status: "confirmed", expense_id: expenseId })
         .where("id", "=", stored.id)
-        .execute();
+        .where("status", "=", "expected")
+        .executeTakeFirst();
+      if (result.numUpdatedRows === 0n) throw new FinanceError("paid-again");
     } else {
       await tx
         .insertInto("finance.recurring_periods")

@@ -58,6 +58,7 @@ export function EntryForm(props: EntryFormProps) {
   return (
     <form action={action} onSubmit={checkBeforeSending} className="flex flex-col gap-6" noValidate>
       <input type="hidden" name="entryId" value={props.entryId} />
+      <input type="hidden" name="initial_memberId" value={props.owner} />
       <AmountInput
         label={t("income.amount")}
         name="amount"

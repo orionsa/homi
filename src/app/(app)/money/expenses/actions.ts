@@ -34,15 +34,26 @@ function optional(formData: FormData, name: string): string | undefined {
   return typeof value === "string" && value !== "" ? value : undefined;
 }
 
-/** The expense as the form sent it (ExpenseForm). */
+/**
+ * The expense as the form sent it (ExpenseForm). When editing, the amount,
+ * category, must, payer and payment method are sent only if they changed
+ * from what the form showed (`initial_*`): so "from now on" on a bill's
+ * expense passes only real changes to the bill (AC-1.8), and an untouched
+ * former payer is never checked again.
+ */
 function expenseFrom(formData: FormData) {
+  const editing = formData.get("initial_sent") === "yes";
+  const changed = (name: string) =>
+    !editing || String(formData.get(name) ?? "") !== String(formData.get(`initial_${name}`) ?? "");
   return {
-    amount: String(formData.get("amount") ?? ""),
-    categoryId: String(formData.get("categoryId") ?? ""),
-    isMust: formData.get("isMust") !== "nice",
+    ...(changed("amount") ? { amount: String(formData.get("amount") ?? "") } : {}),
+    ...(changed("categoryId") ? { categoryId: String(formData.get("categoryId") ?? "") } : {}),
+    ...(changed("isMust") ? { isMust: formData.get("isMust") !== "nice" } : {}),
     paidOn: optional(formData, "paidOn"),
-    paidBy: optional(formData, "paidBy"),
-    paymentMethod: String(formData.get("paymentMethod") ?? "") || null,
+    ...(changed("paidBy") ? { paidBy: optional(formData, "paidBy") } : {}),
+    ...(changed("paymentMethod")
+      ? { paymentMethod: String(formData.get("paymentMethod") ?? "") || null }
+      : {}),
     description: String(formData.get("description") ?? ""),
     ...(formData.get("forWhomSent") === "yes"
       ? { forWhom: formData.getAll("forWhom").map(String) }

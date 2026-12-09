@@ -1,8 +1,10 @@
 "use server";
 
-import { withUserTransaction } from "@/lib/db/transaction";
-import type { Transaction } from "@/lib/db/transaction";
+import { z } from "zod";
+
+import { withUserTransaction, type Transaction } from "@/lib/db/transaction";
 import {
+  DELETED_KINDS,
   restoreBill,
   restoreCategory,
   restoreBillPeriod,
@@ -39,8 +41,9 @@ export async function restoreDeletedAction(
   id: string,
 ): Promise<{ error: MoneyFormError } | null> {
   const user = await moneyAction("/money/settings/deleted");
-  const restore = RESTORE[kind];
-  if (!restore) return { error: { code: "not-found" } };
+  const known = z.enum(DELETED_KINDS).safeParse(kind);
+  if (!known.success) return { error: { code: "not-found" } };
+  const restore = RESTORE[known.data];
   try {
     await withUserTransaction(user, (tx) => restore(tx, id));
   } catch (error) {

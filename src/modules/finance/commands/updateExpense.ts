@@ -82,13 +82,16 @@ export async function updateExpense(
   });
 
   if (which === "from-now-on" && current.source === "recurring" && current.sourceId !== null) {
-    await changeBillFromHere(tx, house.id, current.sourceId, {
-      ...(change.amount !== undefined ? { amount: change.amount } : {}),
-      ...(change.categoryId !== undefined ? { categoryId: change.categoryId } : {}),
-      ...(change.isMust !== undefined ? { isMust: change.isMust } : {}),
-      ...(change.paidBy !== undefined ? { payerId: change.paidBy } : {}),
-      ...(change.paymentMethod !== undefined ? { paymentMethod: change.paymentMethod } : {}),
-    });
+    const periodId = current.sourceId;
+    await refusalsAsFinanceErrors(() =>
+      changeBillFromHere(tx, house.id, periodId, {
+        ...(change.amount !== undefined ? { amount: change.amount } : {}),
+        ...(change.categoryId !== undefined ? { categoryId: change.categoryId } : {}),
+        ...(change.isMust !== undefined ? { isMust: change.isMust } : {}),
+        ...(change.paidBy !== undefined ? { payerId: change.paidBy } : {}),
+        ...(change.paymentMethod !== undefined ? { paymentMethod: change.paymentMethod } : {}),
+      }),
+    );
   }
 }
 

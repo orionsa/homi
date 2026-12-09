@@ -1,5 +1,6 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 
+import { createDb } from "@/lib/db/client";
 import { withUserTransaction, type SignedInUser } from "@/lib/db/transaction";
 import { addMonths, monthOf, todayIn, type Month } from "@/lib/months";
 import {
@@ -208,5 +209,66 @@ describe("a bill's expense deleted and restored", () => {
     await expect(as(adult.user, (tx) => restoreExpense(tx, first.expenseId))).rejects.toEqual(
       new FinanceError("paid-again"),
     );
+  });
+});
+
+describe("review fixes", () => {
+  it("003 AC-1.8 from now on passes only what changed to the bill", async () => {
+    const id = await gym("Gym H", addMonths(T, -1));
+    // Last month's payment changed "just this one" to ₪155, then paid.
+    await as(adult.user, (tx) =>
+      updateBill(tx, id, { amount: 15500 }, { scope: "this", dueMonth: addMonths(T, -1) }),
+    );
+    const { expenseId } = await as(adult.user, (tx) => confirmBillPeriod(tx, id, addMonths(T, -1)));
+    // Only the category changes "from now on": the bill keeps ₪150.
+    await as(adult.user, (tx) =>
+      updateExpense(tx, expenseId, { categoryId: adult.categories.health }, "from-now-on"),
+    );
+    const next = await as(adult.user, (tx) => getBillPeriod(tx, id, T));
+    expect(next.period).toMatchObject({ amount: 15000, categoryId: adult.categories.health });
+  });
+
+  it("003 AC-3.8 from now on reaches payments after a later change too", async () => {
+    const id = await gym("Gym I", addMonths(T, -1));
+    await as(adult.user, (tx) =>
+      updateBill(tx, id, { amount: 20000 }, { scope: "from-now-on", dueMonth: addMonths(T, 2) }),
+    );
+    await as(adult.user, (tx) =>
+      updateBill(
+        tx,
+        id,
+        { categoryId: adult.categories.health },
+        { scope: "from-now-on", dueMonth: T },
+      ),
+    );
+    for (const month of [T, addMonths(T, 1), addMonths(T, 2), addMonths(T, 3)]) {
+      const { period } = await as(adult.user, (tx) => getBillPeriod(tx, id, month));
+      expect(period.categoryId, month).toBe(adult.categories.health);
+    }
+    // The later amount change stays where it was.
+    expect(await amountOf(id, addMonths(T, 1))).toBe(15000);
+    expect(await amountOf(id, addMonths(T, 2))).toBe(20000);
+  });
+
+  it("restoring an expense and paying its payment again at once count it once", async () => {
+    const second = createDb({ connectionString: inject("databaseUrl") });
+    try {
+      const id = await gym("Gym J", T);
+      const first = await as(adult.user, (tx) => confirmBillPeriod(tx, id, T));
+      await as(adult.user, (tx) => deleteExpense(tx, first.expenseId));
+      const results = await Promise.allSettled([
+        withUserTransaction(adult.user, (tx) => restoreExpense(tx, first.expenseId), fixtures.db),
+        withUserTransaction(admin.user, (tx) => confirmBillPeriod(tx, id, T), second),
+      ]);
+      expect(results.some((result) => result.status === "fulfilled")).toBe(true);
+      // Whatever the order, exactly one live expense pays this payment.
+      const summary = await as(adult.user, (tx) => listMonthExpenses(tx, T));
+      const paid = summary.filter(
+        (item) => item.kind === "expense" && item.description === "Gym J",
+      );
+      expect(paid).toHaveLength(1);
+    } finally {
+      await second.destroy();
+    }
   });
 });

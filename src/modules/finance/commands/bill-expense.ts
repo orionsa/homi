@@ -24,11 +24,26 @@ export async function releaseBillPayment(tx: Transaction, expense: LockedExpense
 
 export async function reclaimBillPayment(tx: Transaction, expense: LockedExpense): Promise<void> {
   if (expense.source !== "recurring" || expense.sourceId === null) return;
+  const found = await tx
+    .selectFrom("finance.recurring_periods")
+    .select("recurring_expense_id")
+    .where("id", "=", expense.sourceId)
+    .where("house_id", "=", expense.houseId)
+    .executeTakeFirst();
+  if (!found) return;
+  // The bill's row first, as confirming a payment does (research R6): a
+  // confirmation of the same payment then waits for this restore, or this
+  // restore for it, and never both win.
+  await tx
+    .selectFrom("finance.recurring_expenses")
+    .select("id")
+    .where("id", "=", found.recurring_expense_id)
+    .forUpdate()
+    .execute();
   const period = await tx
     .selectFrom("finance.recurring_periods")
     .select(["id", "status", "expense_id"])
     .where("id", "=", expense.sourceId)
-    .where("house_id", "=", expense.houseId)
     .forUpdate()
     .executeTakeFirst();
   if (!period) return;

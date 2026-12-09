@@ -144,6 +144,16 @@ export async function updateRecurringIncome(
             })
             .execute();
         }
+        // From that month on means every later month too (AC-4.4): later
+        // versions and the entries already added take the new amount, so no
+        // later month goes back to an older one.
+        await tx
+          .updateTable("finance.income_versions")
+          .set({ amount: change.amount })
+          .where("income_id", "=", income.id)
+          .where(sql<boolean>`effective_month > ${firstDayOf(month.data)}::date`)
+          .where("deleted_at", "is", null)
+          .execute();
         await tx
           .updateTable("finance.income_entries")
           .set({ amount: change.amount })
