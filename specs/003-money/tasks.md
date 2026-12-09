@@ -375,10 +375,11 @@ description: "Tasks for spec 003 — Money"
 
 **Independent test**: quickstart Scenario 9.
 
-- [ ] T025 [US9] Check roles, isolation, audit and the release switch across all of money in tests/integration/finance-access.test.ts
+- [x] T025 [US9] Check roles, isolation, audit and the release switch across all of money in tests/integration/finance-access.test.ts
   - **Blocked by**: T021, T023, T024
   - **Covers**: AC-9.1, AC-9.2, AC-9.3, AC-9.4, AC-9.5
   - **Files**: tests/integration/finance-access.test.ts (every command and query as admin, adult, another house's member, a newcomer and a removed member), tests/integration/finance-audit.test.ts (every change kind, the job's included), tests/e2e/production/guards.spec.ts (money addresses answer 404 in a production-mode build), src/app/(app)/money/*.test.ts if a page or action was missed, docs/architecture/architecture.md (change log)
+  - **As built**: one file, tests/integration/finance-access.test.ts, holds the role, isolation and audit checks (AC-9.1–9.4), driven by tables of every read, list, change and create; the job's "no actor" entries are checked in finance-income.test.ts. The production-mode check is tests/e2e/production/money.spec.ts: production offers only Google sign-in, so the member's session cookies are made with Supabase's own library against the local test login.
   - **Acceptance criteria**: SC-005 and SC-006: every action succeeds for admins and adults of the house and is refused for everyone else, with nothing of another house revealed; every change is in the audit log with who (or no actor for the job), when and what changed; with `finance` off in production every money address is "page not found", the home screen shows no money, and the checklist has no "Money basics".
   - **Tests**: integration "003 AC-9.1 no command or query reaches another house's money", "003 AC-9.2 newcomers and removed members are refused everything", "003 AC-9.3 admins and adults can do every money action", "003 AC-9.4 every money change is in the audit log with its actor"; e2e (production mode) "003 AC-9.5 money addresses are not found while finance is off".
   - **How to test manually**: quickstart Scenario 9.
