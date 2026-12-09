@@ -2,12 +2,13 @@
 
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useActionState, useEffect, useState, type FormEvent } from "react";
+import { useState, useTransition, type FormEvent } from "react";
 
 import { parseShekels } from "@/lib/money";
 import { AmountInput, Button, Input, Select, Text, toast } from "@/ui";
 
-import { confirmPeriodAction, type ConfirmState } from "../../actions";
+import type { MoneyFormError } from "../../../expenses/actions";
+import { confirmPeriodAction } from "../../actions";
 
 export type ConfirmFormProps = {
   billId: string;
@@ -36,32 +37,37 @@ export function ConfirmForm(props: ConfirmFormProps) {
   const amountErrors = useTranslations("amountErrors");
   const errors = useTranslations("financeErrors");
   const router = useRouter();
-  const [state, action, pending] = useActionState<ConfirmState, FormData>(
-    confirmPeriodAction,
-    null,
-  );
+  const [pending, startTransition] = useTransition();
   const [amountError, setAmountError] = useState<string | undefined>();
+  const [error, setError] = useState<MoneyFormError | null>(null);
 
-  useEffect(() => {
-    if (state && "done" in state) {
-      toast({
-        message: state.done === "alreadyPaid" ? t("bills.alreadyPaid") : t("bills.confirmed"),
-        tone: state.done === "alreadyPaid" ? "warning" : "success",
-      });
-      router.push(state.to);
-    }
-  }, [state, router, t]);
-
-  function checkBeforeSending(event: FormEvent<HTMLFormElement>) {
-    const parsed = parseShekels(String(new FormData(event.currentTarget).get("amount") ?? ""));
+  // Sent from here rather than through the form's action: once the payment
+  // is confirmed the page shows its expense instead of this form, and the
+  // message and the move to the bill's page must still happen.
+  function send(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    const parsed = parseShekels(String(formData.get("amount") ?? ""));
     const wrong = parsed.ok ? undefined : amountErrors(parsed.error);
     setAmountError(wrong);
-    if (wrong) event.preventDefault();
+    if (wrong) return;
+    startTransition(async () => {
+      const result = await confirmPeriodAction(null, formData);
+      if (!result) return;
+      if ("error" in result) {
+        setError(result.error);
+        return;
+      }
+      toast({
+        message: result.done === "alreadyPaid" ? t("bills.alreadyPaid") : t("bills.confirmed"),
+        tone: result.done === "alreadyPaid" ? "warning" : "success",
+      });
+      router.push(result.to);
+    });
   }
 
-  const error = state && "error" in state ? state.error : null;
   return (
-    <form action={action} onSubmit={checkBeforeSending} className="flex flex-col gap-6" noValidate>
+    <form onSubmit={send} className="flex flex-col gap-6" noValidate>
       <input type="hidden" name="billId" value={props.billId} />
       <input type="hidden" name="dueMonth" value={props.dueMonth} />
       <input type="hidden" name="back" value={props.back} />

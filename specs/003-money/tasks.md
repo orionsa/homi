@@ -191,10 +191,11 @@ description: "Tasks for spec 003 — Money"
 
 **Independent test**: quickstart Scenario 3.
 
-- [ ] T011 [US3] Add setting up, listing and confirming bills to the finance module
+- [x] T011 [US3] Add setting up, listing and confirming bills to the finance module
   - **Blocked by**: T010
   - **Covers**: AC-3.1 (module part), AC-3.2, AC-3.3 (module part), AC-3.5, AC-3.6 (module part), AC-3.7 (module part), AC-3.11 (module part)
   - **Files**: src/modules/finance/commands/{createBill,confirmBillPeriod}.ts, queries/{listBills,getBill,getBillPeriod,listWaitingBills}.ts, schemas.ts, index.ts, tests/integration/finance-bills.test.ts, tests/integration/finance-confirm-race.test.ts
+  - **As built**: shared steps in commands/bill-versions.ts (`setBillVersionFrom`, used for "from now on" later) and queries/billSummary.ts (a bill as lists show it). A fixed bill counted in the month paid counts in its expense's own month (its date); spread bills and every variable bill count in the months the payment covers. `getExpense` gains `bill` (the bill and due month an expense came from).
   - **Acceptance criteria**:
     - As in the contract, with Zod checks for `data-model.md` `recurring_expenses.name`, `recurring_expenses.frequency`, `recurring_expenses.counting`, `recurring_expenses.spread_side` (set exactly for spread), `recurring_expenses.ends_on`, `recurring_expense_versions.amount`; defaults by frequency (AC-3.1).
     - `confirmBillPeriod` as in research R6: locks the bill, creates the expense once (source `recurring`, `source_id` the period, its months through `splitOverMonths`), returns `alreadyPaid` the second time. For a variable bill, the months covered are changeable, and the bill's amount from the next period follows the real bill (research R7), recorded as the adult's change.
@@ -202,10 +203,11 @@ description: "Tasks for spec 003 — Money"
   - **Tests**: integration "003 AC-3.1 a bill is saved with its fields and frequency defaults", "003 AC-3.2 a fixed bill counts as expected from the 1st", "003 AC-3.3 Paid creates one expense from the bill", "003 AC-3.5 a variable bill shows estimates until entered", "003 AC-3.6 waiting bills are listed from their due date", "003 AC-3.7 entering ₪900 makes January and February ₪450 and the next estimate ₪450", "003 AC-3.11 the bills list shows amount, frequency, next date and kind"; "SC-004 two confirmations at once make one expense" (two connections).
   - **How to test manually**: `npm run test:integration`: passes.
 
-- [ ] T012 [US3] Build the bills screens and the "Bills waiting for you" card in src/app/(app)/money/bills/
+- [x] T012 [US3] Build the bills screens and the "Bills waiting for you" card in src/app/(app)/money/bills/
   - **Blocked by**: T011
   - **Covers**: AC-3.1, AC-3.3, AC-3.4, AC-3.6, AC-3.7, AC-3.11, AC-1.9
   - **Files**: src/app/(app)/money/bills/ (list, new, [id] view, [id]/[month] with "Paid" and "Enter amount"), src/app/(app)/money/page.tsx and src/app/(app)/page.tsx (the waiting card, through `ChecklistCard`, only when released and not empty), src/app/(app)/money/expenses/[id]/page.tsx (link to the bill), messages/*.json, tests/e2e/money-bills.spec.ts
+  - **As built**: the waiting card is its own component (money/bills/WaitingBills.tsx, with a one-tap `PaidButton` for fixed bills) rather than ChecklistCard, since "Paid" happens on the card. "Paid" and "Enter amount" call their action from the form's own submit handler, so the message and the move away still happen after the confirmed payment's form leaves the page. tests/e2e/fixtures.ts gains `addBillTo`; tests/e2e/money-dates.ts holds the tests' month arithmetic.
   - **Acceptance criteria**:
     - Routes `/money/bills`, `/money/bills/new`, `/money/bills/[id]`, `/money/bills/[id]/[YYYY-MM]` as in [contracts/routes.md](contracts/routes.md), without "just this one", skip, stop, delete and past periods (T014).
     - The new-bill form shows a spread bill's per-month amount as you type ("₪840 every 2 months = ₪420 a month") and changes the counting default when the frequency changes.
