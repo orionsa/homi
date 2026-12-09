@@ -70,9 +70,10 @@ export default async function PrivacyPage() {
         {contactEmail ? (
           <Text>
             {t.rich("contact", {
-              email: () => (
+              email: contactEmail,
+              link: (address) => (
                 <a href={`mailto:${contactEmail}`} dir="ltr" className="underline">
-                  {contactEmail}
+                  {address}
                 </a>
               ),
             })}

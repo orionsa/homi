@@ -67,7 +67,8 @@ export default defineConfig({
       // Always build and start this code fresh. If something already answers on
       // the port, Playwright stops with an error instead of testing that.
       reuseExistingServer: false,
-      env: { NEXT_PUBLIC_APP_URL: APP_URL },
+      // A contact address, so the privacy page's contact line is tested (spec 004).
+      env: { NEXT_PUBLIC_APP_URL: APP_URL, HOMI_CONTACT_EMAIL: "privacy@example.com" },
       timeout: 240_000,
     },
     {

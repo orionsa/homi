@@ -438,7 +438,7 @@
       }
     },
     "contactTitle": "יצירת קשר",
-    "contact": "מייל: {email}",
+    "contact": "מייל: <link>{email}</link>",
     "contactMissing": "כתובת ליצירת קשר לא הוגדרה בסביבה הזו."
   }
 }

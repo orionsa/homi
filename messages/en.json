@@ -438,7 +438,7 @@
       }
     },
     "contactTitle": "Contact",
-    "contact": "Email: {email}",
+    "contact": "Email: <link>{email}</link>",
     "contactMissing": "The contact address isn't set up in this environment."
   }
 }

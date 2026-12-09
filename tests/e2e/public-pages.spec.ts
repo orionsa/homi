@@ -43,6 +43,11 @@ test("004 AC-2.1 the privacy page opens signed out, in Hebrew, with every sectio
   ]) {
     await expect(page.getByRole("heading", { name: section })).toBeVisible();
   }
+  // 004 AC-2.3: the address from the setting (playwright.config.ts), as an email link.
+  await expect(page.getByRole("link", { name: "privacy@example.com" })).toHaveAttribute(
+    "href",
+    "mailto:privacy@example.com",
+  );
 });
 
 test("004 AC-2.2 a signed-in member sees the privacy page in their own language", async ({
