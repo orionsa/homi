@@ -197,3 +197,49 @@ export const updateBillSchema = z.object({
   paymentMethod: optionalPaymentMethodSchema.optional(),
 });
 export type UpdateBillInput = z.input<typeof updateBillSchema>;
+
+/** Whose income: a member's id, or null for the household (child allowance). Empty means household. */
+const incomeOwnerSchema = z.preprocess(
+  (value) => (value === "" || value === "household" ? null : value),
+  idSchema.nullable(),
+);
+
+/**
+ * New recurring income (spec 003, AC-4.1; data-model.md finance.incomes):
+ * a name, a monthly amount, whose (an adult or the household), a start
+ * month and an optional end month.
+ */
+export const createRecurringIncomeSchema = z
+  .object({
+    name: billNameSchema,
+    amount: amountSchema,
+    memberId: incomeOwnerSchema,
+    startsMonth: monthSchema,
+    endsMonth: monthSchema.nullable().optional(),
+  })
+  .transform((income) => ({ ...income, endsMonth: income.endsMonth ?? null }))
+  .refine((income) => income.endsMonth === null || income.endsMonth >= income.startsMonth, {
+    message: "The end month can't be before the start",
+    path: ["endsMonth"],
+  });
+export type CreateRecurringIncomeInput = z.input<typeof createRecurringIncomeSchema>;
+
+/** Changing recurring income (AC-4.4, AC-4.6): name, whose, end month, and the amount with a scope. */
+export const updateRecurringIncomeSchema = z.object({
+  name: billNameSchema.optional(),
+  memberId: incomeOwnerSchema.optional(),
+  endsMonth: monthSchema.nullable().optional(),
+  amount: amountSchema.optional(),
+});
+
+/** One-off income (AC-4.3): an amount, the date (today by default), whose, a description. */
+export const oneOffIncomeSchema = z.object({
+  amount: amountSchema,
+  receivedOn: daySchema.optional(),
+  memberId: incomeOwnerSchema.optional(),
+  description: descriptionSchema.optional(),
+});
+export type OneOffIncomeInput = z.input<typeof oneOffIncomeSchema>;
+
+/** Changing one income entry (AC-4.4, AC-4.5); a recurring month's entry keeps its month and owner. */
+export const updateIncomeEntrySchema = oneOffIncomeSchema.partial();

@@ -243,10 +243,11 @@ description: "Tasks for spec 003 — Money"
 
 **Independent test**: quickstart Scenario 4.
 
-- [ ] T015 [US4] Add income and the `finance-income` job to the finance module in supabase/migrations/0013_finance_income_job.sql
+- [x] T015 [US4] Add income and the `finance-income` job to the finance module in supabase/migrations/0013_finance_income_job.sql
   - **Blocked by**: T010
   - **Covers**: AC-4.1 (module part), AC-4.2, AC-4.3 (module part), AC-4.4 (module part), AC-4.5 (module part), AC-4.6 (module part), AC-9.5 (job part)
   - **Files**: src/modules/finance/commands/{createRecurringIncome,updateRecurringIncome,deleteRecurringIncome,restoreRecurringIncome,addOneOffIncome,updateIncomeEntry,deleteIncomeEntry,restoreIncomeEntry,addDueIncome,addDueIncomeForAllHouses}.ts, queries/{listMonthIncome,listRecurringIncome,listDeleted}.ts, schemas.ts, index.ts, src/lib/jobs/registry.ts (`finance-income`), supabase/migrations/0013_finance_income_job.sql (`cron.schedule` at minute 5 every hour through `platform.call_job`), tests/integration/finance-income.test.ts, tests/integration/jobs.test.ts, docs/architecture/architecture.md (jobs table, change log)
+  - **As built**: the commands are grouped in commands/income.ts (recurring income and `addDueIncomeForAllHouses`) and commands/incomeEntries.ts (one-off income and entries); the queries in queries/income.ts (also `getIncomeEntry`, `getRecurringIncome`); `addDueIncome` is src/modules/finance/income-due.ts. The job is src/lib/jobs/financeIncome.ts (`financeIncomeJob(homiEnv)`, so the production check can be tested). New in identity: `listActiveMemberIds(tx, houseId)` and `listHousesForJobs(tx)`. One-off income belongs to the caller unless another adult or the household is chosen. "Deleted" lists recurring income (`income`) and entries (`incomeEntry`).
   - **Acceptance criteria**:
     - As in the contract and research R8, with Zod checks for `data-model.md` `incomes.name`, `incomes.ends_month`, `income_versions.amount`, `income_entries.amount`, `income_entries.description`, and an owner who is an active adult or admin, or the household.
     - Creating or restoring recurring income adds its due entries at once. The job adds every missing entry for every house that isn't deleted, skips members who aren't active, never brings back a deleted entry, and in production adds nothing while `finance` is off. Its rows and audit entries have no member as actor.

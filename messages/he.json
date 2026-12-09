@@ -460,7 +460,9 @@
       "kinds": {
         "expense": "הוצאה",
         "bill": "תשלום קבוע",
-        "period": "תשלום שדולג"
+        "period": "תשלום שדולג",
+        "income": "הכנסה קבועה",
+        "incomeEntry": "הכנסה"
       }
     },
     "byCategory": "לפי קטגוריה",
@@ -545,6 +547,47 @@
       "pastPeriods": "{count, plural, one {תאריך התשלום הראשון כבר עבר: נוסף תשלום אחד שכבר הגיע זמנו.} other {תאריך התשלום הראשון כבר עבר: נוספים # תשלומים שכבר הגיע זמנם.}}",
       "markAllPaid": "סימון של כולם כשולמו",
       "allPaid": "{count, plural, one {תשלום אחד סומן כשולם} other {# תשלומים סומנו כשולמו}}"
+    },
+    "incomeLink": "הכנסות",
+    "income": {
+      "title": "הכנסות",
+      "add": "הכנסה",
+      "monthTitle": "ההכנסות החודש",
+      "empty": "אין עדיין הכנסות בחודש הזה.",
+      "recurringTitle": "הכנסות קבועות",
+      "recurringEmpty": "אין עדיין הכנסות קבועות.",
+      "newTitle": "הכנסה חדשה",
+      "kind": "סוג",
+      "kinds": {
+        "one_off": "חד־פעמית",
+        "recurring": "כל חודש"
+      },
+      "name": "שם",
+      "amount": "סכום",
+      "monthlyAmount": "סכום לחודש",
+      "whose": "של מי",
+      "household": "של הבית",
+      "receivedOn": "תאריך הקבלה",
+      "description": "תיאור",
+      "startsMonth": "מחודש",
+      "endsMonth": "עד חודש (לא חובה)",
+      "noEnd": "בלי סוף",
+      "save": "שמירה",
+      "added": "ההכנסה נוספה",
+      "saved": "ההכנסה נשמרה",
+      "delete": "מחיקה",
+      "deleted": "ההכנסה נמחקה",
+      "restored": "ההכנסה הוחזרה",
+      "entryTitle": "הכנסה",
+      "recurringTitleOne": "הכנסה קבועה",
+      "monthsScopeHint": "הסכום של החודש הזה מגיע מהכנסה קבועה.",
+      "ended": "הסתיימה",
+      "since": "מ{month}",
+      "until": "עד {month}",
+      "stopSave": "שמירת חודש הסיום",
+      "stopped": "חודש הסיום נשמר",
+      "sourceRecurring": "כל חודש",
+      "sourceOneOff": "חד־פעמית"
     }
   },
   "newHouse": {

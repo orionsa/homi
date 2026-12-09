@@ -6,6 +6,8 @@ import {
   restoreBill,
   restoreBillPeriod,
   restoreExpense,
+  restoreIncomeEntry,
+  restoreRecurringIncome,
   type DeletedKind,
 } from "@/modules/finance";
 
@@ -16,6 +18,8 @@ import { moneyAction, moneyErrorOf, revalidateMoney } from "../../money-server";
 const RESTORE: Record<DeletedKind, (tx: Transaction, id: string) => Promise<void>> = {
   expense: restoreExpense,
   bill: restoreBill,
+  income: restoreRecurringIncome,
+  incomeEntry: restoreIncomeEntry,
   // A skipped payment's id is "<billId>/<YYYY-MM>".
   period: (tx, id) => {
     const [billId = "", dueMonth = ""] = id.split("/");

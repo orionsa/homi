@@ -26,6 +26,19 @@ export { confirmBillPeriod, type ConfirmResult } from "./commands/confirmBillPer
 export { createBill } from "./commands/createBill";
 export { confirmPastBillPeriods } from "./commands/confirmPastBillPeriods";
 export { createExpense } from "./commands/createExpense";
+export {
+  addDueIncomeForAllHouses,
+  createRecurringIncome,
+  deleteRecurringIncome,
+  restoreRecurringIncome,
+  updateRecurringIncome,
+} from "./commands/income";
+export {
+  addOneOffIncome,
+  deleteIncomeEntry,
+  restoreIncomeEntry,
+  updateIncomeEntry,
+} from "./commands/incomeEntries";
 export { deleteBill, restoreBill } from "./commands/deleteBill";
 export { deleteExpense } from "./commands/deleteExpense";
 export { restoreExpense } from "./commands/restoreExpense";
@@ -42,6 +55,14 @@ export {
   type BillPeriodView,
 } from "./queries/getBill";
 export { getExpense, type ExpenseDetails } from "./queries/getExpense";
+export {
+  getIncomeEntry,
+  getRecurringIncome,
+  listMonthIncome,
+  listRecurringIncome,
+  type IncomeEntry,
+  type RecurringIncome,
+} from "./queries/income";
 export { listBills } from "./queries/listBills";
 export { listWaitingBills, type WaitingBill } from "./queries/listWaitingBills";
 export { listCategories, type Category } from "./queries/listCategories";
@@ -65,6 +86,12 @@ export {
   confirmPeriodSchema,
   countingSchema,
   createBillSchema,
+  createRecurringIncomeSchema,
+  oneOffIncomeSchema,
+  updateIncomeEntrySchema,
+  updateRecurringIncomeSchema,
+  type CreateRecurringIncomeInput,
+  type OneOffIncomeInput,
   createExpenseSchema,
   frequencySchema,
   scopeSchema,

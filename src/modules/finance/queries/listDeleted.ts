@@ -9,10 +9,11 @@ import { requireMember } from "../current";
 
 /**
  * The kinds of money records "Deleted" lists. `period` is a skipped payment
- * of a bill; its id is "<billId>/<YYYY-MM>". Later tasks add income,
- * refunds, tags and categories.
+ * of a bill; its id is "<billId>/<YYYY-MM>". `income` is recurring income,
+ * `incomeEntry` one month's or one-off income. Later tasks add refunds, tags
+ * and categories.
  */
-export const DELETED_KINDS = ["expense", "bill", "period"] as const;
+export const DELETED_KINDS = ["expense", "bill", "period", "income", "incomeEntry"] as const;
 export type DeletedKind = (typeof DELETED_KINDS)[number];
 
 export type DeletedRecord = {
@@ -115,6 +116,57 @@ export async function listDeleted(tx: Transaction): Promise<DeletedRecord[]> {
       categoryId: null,
       amount: null,
       date: row.due_day,
+      deletedAt: row.deleted_at!,
+      deletedById: row.deleted_by,
+    });
+  }
+
+  const incomes = await tx
+    .selectFrom("finance.incomes")
+    .select(["id", "name", "deleted_at", "deleted_by"])
+    .where("house_id", "=", house.id)
+    .where("deleted_at", "is not", null)
+    .orderBy("deleted_at", "desc")
+    .limit(200)
+    .execute();
+  for (const row of incomes) {
+    rows.push({
+      kind: "income",
+      id: row.id,
+      label: row.name,
+      categoryId: null,
+      amount: null,
+      date: null,
+      deletedAt: row.deleted_at!,
+      deletedById: row.deleted_by,
+    });
+  }
+
+  const entries = await tx
+    .selectFrom("finance.income_entries as e")
+    .leftJoin("finance.incomes as i", "i.id", "e.income_id")
+    .select([
+      "e.id",
+      "i.name",
+      "e.description",
+      "e.amount",
+      sql<string>`e.received_on::text`.as("received_on"),
+      "e.deleted_at",
+      "e.deleted_by",
+    ])
+    .where("e.house_id", "=", house.id)
+    .where("e.deleted_at", "is not", null)
+    .orderBy("e.deleted_at", "desc")
+    .limit(200)
+    .execute();
+  for (const row of entries) {
+    rows.push({
+      kind: "incomeEntry",
+      id: row.id,
+      label: row.name ?? row.description,
+      categoryId: null,
+      amount: toAgorot(row.amount),
+      date: row.received_on,
       deletedAt: row.deleted_at!,
       deletedById: row.deleted_by,
     });

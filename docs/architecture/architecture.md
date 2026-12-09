@@ -60,6 +60,7 @@ Homi is one Next.js app on Vercel, backed by Supabase, organised as a modular mo
 - 2026-12-09: Expenses (spec 003, T008–T009): `src/modules/finance/expense-months.ts` is the one place that writes an expense's month rows (its parts through `splitOverMonths`, its refund shares through `refundShares`, months it no longer covers soft-deleted). The money pages live under `src/app/(app)/money/`; every page starts with `moneyPage()` and every action with `moneyAction()` (`money-server.ts`), which answer "page not found" while `finance` is off in production, and a unit test checks that each one does.
 - 2026-12-09: The month summary (spec 003, T010): real amounts are summed by the database from `expense_months`, unpaid bills' parts come from `billPeriods` through `queries/loadBills.ts` (the one reader of bills), and `summarizeMonth` puts them together. `scripts/seed-money.ts` seeds Test House A's month of example money, rebuilt on every seed run (its old rows removed with triggers off for that step only).
 - 2026-12-09: Recurring bills (spec 003, T011–T012): `confirmBillPeriod` locks the bill's row, so two "Paid" taps at once make one expense (the second is told it's already paid); a variable bill's real amount sets its amount from the next payment on. The "Bills waiting for you" card is on the home and money screens.
+- 2026-12-09: Income (spec 003, T015): `src/modules/finance/income-due.ts` is the one place that adds recurring income's monthly entries (after setting up or restoring income, and in the hourly `finance-income` job, `src/lib/jobs/financeIncome.ts`, migration 0013). Identity gains `listActiveMemberIds` and `listHousesForJobs`, so finance never reads identity's tables.
 
 ## At a glance
 
@@ -155,7 +156,7 @@ Vercel Hobby only allows daily cron jobs, so Supabase Cron calls the app's job e
 | Due task and event reminders | Every 5 minutes | tasks |
 | Unassigned tasks due within 2 days | Hourly | tasks |
 | Create upcoming occurrences of repeating tasks (60 days ahead) | Daily | tasks |
-| Add monthly income entries (`finance-income`; fills every missing month, so it runs hourly) | Hourly | finance |
+| Add monthly income entries (`finance-income`; fills every missing month, so it runs hourly; built in spec 003, T015, migration 0013; nothing in production while `finance` is off) | Hourly, at minute 5 | finance |
 | Documents entering their 30-day renewal window | Daily | documents |
 | Weekly digest | Hourly check; sends at each house's Sunday-morning time | notifications |
 

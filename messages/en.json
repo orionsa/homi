@@ -460,7 +460,9 @@
       "kinds": {
         "expense": "Expense",
         "bill": "Recurring bill",
-        "period": "Skipped payment"
+        "period": "Skipped payment",
+        "income": "Recurring income",
+        "incomeEntry": "Income"
       }
     },
     "byCategory": "By category",
@@ -545,6 +547,47 @@
       "pastPeriods": "{count, plural, one {The first payment date is in the past: this adds # payment that is already due.} other {The first payment date is in the past: this adds # payments that are already due.}}",
       "markAllPaid": "Mark them all as paid",
       "allPaid": "{count, plural, one {# payment marked as paid} other {# payments marked as paid}}"
+    },
+    "incomeLink": "Income",
+    "income": {
+      "title": "Income",
+      "add": "Income",
+      "monthTitle": "This month's income",
+      "empty": "No income in this month yet.",
+      "recurringTitle": "Recurring income",
+      "recurringEmpty": "No recurring income yet.",
+      "newTitle": "New income",
+      "kind": "Kind",
+      "kinds": {
+        "one_off": "One-off",
+        "recurring": "Every month"
+      },
+      "name": "Name",
+      "amount": "Amount",
+      "monthlyAmount": "Amount a month",
+      "whose": "Whose",
+      "household": "The household",
+      "receivedOn": "Date received",
+      "description": "Description",
+      "startsMonth": "From month",
+      "endsMonth": "Until month (optional)",
+      "noEnd": "No end",
+      "save": "Save",
+      "added": "Income added",
+      "saved": "Income saved",
+      "delete": "Delete",
+      "deleted": "Income deleted",
+      "restored": "Income restored",
+      "entryTitle": "Income entry",
+      "recurringTitleOne": "Recurring income",
+      "monthsScopeHint": "This month's amount comes from recurring income.",
+      "ended": "Ended",
+      "since": "Since {month}",
+      "until": "Until {month}",
+      "stopSave": "Save end month",
+      "stopped": "End month saved",
+      "sourceRecurring": "Every month",
+      "sourceOneOff": "One-off"
     }
   },
   "newHouse": {

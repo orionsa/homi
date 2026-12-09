@@ -27,6 +27,8 @@ export { isInviteTokenShape } from "./invite-token";
 export { getCurrentMember, type CurrentMember } from "./queries/getCurrentMember";
 export { getMemberLabels, type MemberLabel } from "./queries/getMemberLabels";
 export { getSetupChecklist } from "./queries/getSetupChecklist";
+export { listActiveMemberIds } from "./queries/listActiveMemberIds";
+export { listHousesForJobs } from "./queries/listHousesForJobs";
 export { listMembers, type HouseMember } from "./queries/listMembers";
 export { listPendingInvites, type PendingInvite } from "./queries/listPendingInvites";
 export { listRestorableHouses, type RestorableHouse } from "./queries/listRestorableHouses";
