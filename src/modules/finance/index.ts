@@ -22,13 +22,25 @@ export {
   type MonthSummary,
   type RealPart,
 } from "./arithmetic/summarizeMonth";
+export { confirmBillPeriod, type ConfirmResult } from "./commands/confirmBillPeriod";
+export { createBill } from "./commands/createBill";
 export { createExpense } from "./commands/createExpense";
 export { deleteExpense } from "./commands/deleteExpense";
 export { restoreExpense } from "./commands/restoreExpense";
 export { setUpHouseMoney } from "./commands/setUpHouseMoney";
 export { updateExpense } from "./commands/updateExpense";
 export { FINANCE_ERROR_CODES, FinanceError, isFinanceError, type FinanceErrorCode } from "./errors";
+export type { BillSummary } from "./queries/billSummary";
+export {
+  getBill,
+  getBillPeriod,
+  type BillDetails,
+  type BillPeriodDetails,
+  type BillPeriodView,
+} from "./queries/getBill";
 export { getExpense, type ExpenseDetails } from "./queries/getExpense";
+export { listBills } from "./queries/listBills";
+export { listWaitingBills, type WaitingBill } from "./queries/listWaitingBills";
 export { listCategories, type Category } from "./queries/listCategories";
 export { listDeleted, type DeletedKind, type DeletedRecord } from "./queries/listDeleted";
 export { getMonthSummary } from "./queries/getMonthSummary";
@@ -41,7 +53,15 @@ export {
 export {
   agorotSchema,
   amountSchema,
+  billNameSchema,
+  confirmPeriodSchema,
+  countingSchema,
+  createBillSchema,
   createExpenseSchema,
+  frequencySchema,
+  spreadSideSchema,
+  type ConfirmPeriodInput,
+  type CreateBillInput,
   updateExpenseSchema,
   type CreateExpenseInput,
   type UpdateExpenseInput,

@@ -119,3 +119,60 @@ export type CreateExpenseInput = z.input<typeof createExpenseSchema>;
 /** Changing an expense (AC-1.6): any of its fields; what isn't given stays as it is. */
 export const updateExpenseSchema = createExpenseSchema.partial();
 export type UpdateExpenseInput = z.input<typeof updateExpenseSchema>;
+
+/** finance.recurring_expenses.name and finance.incomes.name: 1–60 characters, normalised. */
+export const billNameSchema = nameSchema(60);
+
+export const frequencySchema = z.enum(["monthly", "bimonthly", "yearly"]);
+export const countingSchema = z.enum(["paid_month", "spread"]);
+export const spreadSideSchema = z.enum(["before", "from_payment"]);
+
+/**
+ * A new recurring bill (spec 003, AC-3.1; data-model.md
+ * finance.recurring_expenses and its versions). How it's counted defaults by
+ * frequency: spread for every 2 months, in the month paid for monthly and
+ * yearly. A spread bill covers the months before its payment unless told
+ * otherwise. The amount is per payment (research R7).
+ */
+export const createBillSchema = z
+  .object({
+    name: billNameSchema,
+    amount: amountSchema,
+    categoryId: idSchema,
+    isMust: z.boolean().optional(),
+    payerId: idSchema.optional(),
+    paymentMethod: optionalPaymentMethodSchema.optional(),
+    frequency: frequencySchema,
+    firstDueOn: daySchema,
+    endsOn: daySchema.nullable().optional(),
+    isFixed: z.boolean(),
+    counting: countingSchema.optional(),
+    spreadSide: spreadSideSchema.nullable().optional(),
+  })
+  .transform((bill) => {
+    const counting = bill.counting ?? (bill.frequency === "bimonthly" ? "spread" : "paid_month");
+    return {
+      ...bill,
+      counting,
+      spreadSide: counting === "spread" ? (bill.spreadSide ?? "before") : null,
+      endsOn: bill.endsOn ?? null,
+    };
+  })
+  .refine((bill) => bill.endsOn === null || bill.endsOn >= bill.firstDueOn, {
+    message: "The end date can't be before the first payment",
+    path: ["endsOn"],
+  });
+export type CreateBillInput = z.input<typeof createBillSchema>;
+
+/**
+ * Confirming one payment of a bill (AC-3.3, AC-3.7): when it was paid, how
+ * much (for "just this one" or the real amount of a variable bill), and for
+ * a variable bill the months it covers.
+ */
+export const confirmPeriodSchema = z.object({
+  paidOn: daySchema.optional(),
+  amount: amountSchema.optional(),
+  coversFrom: monthSchema.optional(),
+  coversMonths: z.number().int().min(1).max(12).optional(),
+});
+export type ConfirmPeriodInput = z.input<typeof confirmPeriodSchema>;

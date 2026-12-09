@@ -461,7 +461,70 @@
       }
     },
     "byCategory": "By category",
-    "showingCategory": "Showing {name} only"
+    "showingCategory": "Showing {name} only",
+    "billsLink": "Recurring bills",
+    "bills": {
+      "title": "Recurring bills",
+      "add": "Bill",
+      "empty": "No recurring bills yet.",
+      "emptyText": "Set up the mortgage, city tax or electricity once, and they count in every month.",
+      "newTitle": "New recurring bill",
+      "name": "Name",
+      "amount": "Amount per payment",
+      "frequency": "How often",
+      "frequencies": {
+        "monthly": "Monthly",
+        "bimonthly": "Every 2 months",
+        "yearly": "Yearly"
+      },
+      "kind": "Amount",
+      "kinds": {
+        "fixed": "Fixed",
+        "variable": "Variable"
+      },
+      "kindHint": "Variable bills, like electricity, show an estimate until the real bill is entered.",
+      "counting": "Counted",
+      "countings": {
+        "paid_month": "In the month paid",
+        "spread": "Spread over the months it covers"
+      },
+      "spreadSide": "Which months it covers",
+      "spreadSides": {
+        "before": "The months before payment",
+        "from_payment": "The payment month and after"
+      },
+      "perMonth": "{amount} {frequency} = {perMonth} a month",
+      "firstDueOn": "First payment date",
+      "endsOn": "End date (optional)",
+      "endsOnHint": "For loans and anything that stops.",
+      "save": "Save bill",
+      "added": "Bill added",
+      "next": "Next payment {date}",
+      "ended": "Ended",
+      "waitingCount": "{count, plural, one {# payment waiting} other {# payments waiting}}",
+      "payments": "Payments",
+      "paymentLabel": "Payment due {date}",
+      "statuses": {
+        "paid": "Paid",
+        "waiting": "Waiting",
+        "skipped": "Skipped",
+        "upcoming": "Coming"
+      },
+      "covers": "Counts in {months}",
+      "paid": "Paid",
+      "enterAmount": "Enter amount",
+      "paidOn": "Date paid",
+      "realAmount": "The real amount",
+      "coversFrom": "First month it covers",
+      "coversMonths": "How many months",
+      "confirmPaid": "Mark as paid",
+      "confirmed": "Saved as an expense",
+      "alreadyPaid": "This payment was already paid.",
+      "seeExpense": "See the expense",
+      "fromBill": "From the bill {name}",
+      "waitingTitle": "Bills waiting for you",
+      "waitingDue": "Due {date}"
+    }
   },
   "newHouse": {
     "title": "A new house",

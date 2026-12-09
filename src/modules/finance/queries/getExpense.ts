@@ -27,6 +27,8 @@ export type ExpenseDetails = {
   /** Where it came from (AC-1.9): "manual" or "recurring" (a bill) in this spec. */
   source: string;
   sourceId: string | null;
+  /** For an expense from a recurring bill: the bill and the payment it confirmed (AC-1.9). */
+  bill: { id: string; name: string; dueMonth: Month; deleted: boolean } | null;
   /** The months it counts in, with what it finally cost in each. */
   months: { month: Month; amount: number }[];
   /** Who it was for (FR-005: never in a total). */
@@ -83,6 +85,22 @@ export async function getExpense(tx: Transaction, id: string): Promise<ExpenseDe
     .orderBy("created_at")
     .execute();
 
+  const bill =
+    row.source === "recurring" && row.source_id !== null
+      ? await tx
+          .selectFrom("finance.recurring_periods as p")
+          .innerJoin("finance.recurring_expenses as b", "b.id", "p.recurring_expense_id")
+          .select([
+            "b.id",
+            "b.name",
+            sql<string>`to_char(p.due_month, 'YYYY-MM')`.as("due_month"),
+            "b.deleted_at",
+          ])
+          .where("p.id", "=", row.source_id)
+          .where("p.house_id", "=", house.id)
+          .executeTakeFirst()
+      : undefined;
+
   const amount = toAgorot(row.amount);
   const refunded = months.reduce((sum, month) => sum + toAgorot(month.refunded), 0);
   const labels = await getMemberLabels(tx, [row.paid_by]);
@@ -100,6 +118,14 @@ export async function getExpense(tx: Transaction, id: string): Promise<ExpenseDe
     description: row.description,
     source: row.source,
     sourceId: row.source_id,
+    bill: bill
+      ? {
+          id: bill.id,
+          name: bill.name,
+          dueMonth: bill.due_month,
+          deleted: bill.deleted_at !== null,
+        }
+      : null,
     months: months.map((month) => ({ month: month.month, amount: toAgorot(month.amount) })),
     forWhom: forWhom.map((each) => each.member_id),
   };

@@ -4,7 +4,12 @@ import { withUserTransaction } from "@/lib/db/transaction";
 import { formatDay, formatMoney } from "@/lib/format";
 import { isMonth, monthOf, todayIn } from "@/lib/months";
 import { photoUrl } from "@/lib/photos/paths";
-import { getMonthSummary, listCategories, listMonthExpenses } from "@/modules/finance";
+import {
+  getMonthSummary,
+  listCategories,
+  listMonthExpenses,
+  listWaitingBills,
+} from "@/modules/finance";
 import {
   ArrowLeft,
   Banknote,
@@ -20,6 +25,7 @@ import {
   type MoneyRowStatus,
 } from "@/ui";
 
+import { WaitingBills } from "./bills/WaitingBills";
 import { categoryNamer, moneyPage } from "./money-server";
 
 /**
@@ -48,10 +54,11 @@ export default async function MoneyPage({
   const locale = await getLocale();
   const nameOf = await categoryNamer();
 
-  const { items, categories, summary } = await withUserTransaction(user, async (tx) => ({
+  const { items, categories, summary, waiting } = await withUserTransaction(user, async (tx) => ({
     items: await listMonthExpenses(tx, month),
     categories: await listCategories(tx, { includeHidden: true }),
     summary: await getMonthSummary(tx, month),
+    waiting: await listWaitingBills(tx),
   }));
   const categoryById = new Map(categories.map((category) => [category.id, category]));
   const chosen =
@@ -71,9 +78,14 @@ export default async function MoneyPage({
         <Button href="/" variant="ghost" icon={ArrowLeft}>
           {t("back")}
         </Button>
-        <Button href="/money/settings" variant="ghost" size="sm">
-          {t("settings")}
-        </Button>
+        <div className="flex flex-wrap justify-end gap-1">
+          <Button href="/money/bills" variant="ghost" size="sm">
+            {t("billsLink")}
+          </Button>
+          <Button href="/money/settings" variant="ghost" size="sm">
+            {t("settings")}
+          </Button>
+        </div>
       </div>
       <Text variant="title" as="h1">
         {t("title")}
@@ -168,6 +180,8 @@ export default async function MoneyPage({
           </div>
         </Card>
       ) : null}
+
+      <WaitingBills bills={waiting} back={here} />
 
       <section className="flex flex-col gap-3" aria-labelledby="month-expenses">
         <Text variant="subtitle" as="h2" id="month-expenses">

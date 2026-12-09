@@ -53,6 +53,13 @@ export default async function ExpensePage({ params }: { params: Promise<{ id: st
           {t("expense.title")}
         </Text>
         <Text tone="muted">{t(`expense.source.${source}`)}</Text>
+        {expense.bill && !expense.bill.deleted ? (
+          <div>
+            <Button href={`/money/bills/${expense.bill.id}`} variant="ghost" size="sm">
+              {t("bills.fromBill", { name: expense.bill.name })}
+            </Button>
+          </div>
+        ) : null}
       </div>
       <Card as="section">
         <ExpenseForm

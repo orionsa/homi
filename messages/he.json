@@ -461,7 +461,70 @@
       }
     },
     "byCategory": "לפי קטגוריה",
-    "showingCategory": "מוצגת רק {name}"
+    "showingCategory": "מוצגת רק {name}",
+    "billsLink": "תשלומים קבועים",
+    "bills": {
+      "title": "תשלומים קבועים",
+      "add": "תשלום",
+      "empty": "אין עדיין תשלומים קבועים.",
+      "emptyText": "מגדירים פעם אחת את המשכנתא, הארנונה או החשמל, והם נספרים בכל חודש.",
+      "newTitle": "תשלום קבוע חדש",
+      "name": "שם",
+      "amount": "סכום לכל תשלום",
+      "frequency": "כל כמה זמן",
+      "frequencies": {
+        "monthly": "כל חודש",
+        "bimonthly": "כל חודשיים",
+        "yearly": "כל שנה"
+      },
+      "kind": "סכום",
+      "kinds": {
+        "fixed": "קבוע",
+        "variable": "משתנה"
+      },
+      "kindHint": "תשלומים משתנים, כמו חשמל, מוצגים כהערכה עד שמזינים את החשבון האמיתי.",
+      "counting": "נספר",
+      "countings": {
+        "paid_month": "בחודש התשלום",
+        "spread": "מחולק על החודשים שהוא מכסה"
+      },
+      "spreadSide": "אילו חודשים הוא מכסה",
+      "spreadSides": {
+        "before": "החודשים שלפני התשלום",
+        "from_payment": "חודש התשלום והבאים"
+      },
+      "perMonth": "{amount} {frequency} = {perMonth} לחודש",
+      "firstDueOn": "תאריך התשלום הראשון",
+      "endsOn": "תאריך סיום (לא חובה)",
+      "endsOnHint": "להלוואות ולכל מה שנגמר.",
+      "save": "שמירת התשלום",
+      "added": "התשלום נוסף",
+      "next": "התשלום הבא ב־{date}",
+      "ended": "הסתיים",
+      "waitingCount": "{count, plural, one {תשלום אחד מחכה} other {# תשלומים מחכים}}",
+      "payments": "תשלומים",
+      "paymentLabel": "תשלום ל־{date}",
+      "statuses": {
+        "paid": "שולם",
+        "waiting": "מחכה",
+        "skipped": "דולג",
+        "upcoming": "בהמשך"
+      },
+      "covers": "נספר ב{months}",
+      "paid": "שולם",
+      "enterAmount": "הזנת סכום",
+      "paidOn": "תאריך התשלום",
+      "realAmount": "הסכום האמיתי",
+      "coversFrom": "החודש הראשון שהוא מכסה",
+      "coversMonths": "כמה חודשים",
+      "confirmPaid": "סימון כשולם",
+      "confirmed": "נשמר כהוצאה",
+      "alreadyPaid": "התשלום הזה כבר שולם.",
+      "seeExpense": "להוצאה",
+      "fromBill": "מהתשלום הקבוע {name}",
+      "waitingTitle": "תשלומים שמחכים לך",
+      "waitingDue": "לתשלום ב־{date}"
+    }
   },
   "newHouse": {
     "title": "בית חדש",
