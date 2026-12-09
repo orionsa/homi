@@ -56,3 +56,38 @@ test("004 AC-2.2 a signed-in member sees the privacy page in their own language"
   ).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang", hebrew ? "he" : "en");
 });
+
+test("004 AC-4.1 before sign-in, the language switch changes and remembers the language", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "English" }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+  await page.getByRole("link", { name: "Privacy" }).click();
+  await expect(page.getByRole("heading", { name: "Privacy policy" })).toBeVisible();
+  await page.goto("/sign-in?next=%2Fprofile");
+  await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+  // Back to Hebrew, from the sign-in page, keeping where it returns to.
+  await page.getByRole("button", { name: "עברית" }).click();
+  await expect(page).toHaveURL(/\/sign-in\?next=%2Fprofile$/);
+  await expect(page.locator("html")).toHaveAttribute("lang", "he");
+});
+
+test("004 AC-4.2 signed in, the member's saved language wins over the visitor's choice", async ({
+  page,
+  member,
+}, testInfo) => {
+  const hebrew = isHebrew(testInfo.project.use.locale);
+  await openAsMember(page, member, "/");
+  // A visitor's choice of the member's other language, left in the browser.
+  await page
+    .context()
+    .addCookies([
+      { name: "homi-language", value: hebrew ? "en" : "he", url: new URL(page.url()).origin },
+    ]);
+  await page.goto("/privacy");
+  await expect(page.locator("html")).toHaveAttribute("lang", hebrew ? "he" : "en");
+  await expect(page.getByRole("button", { name: hebrew ? "English" : "עברית" })).toHaveCount(0);
+});

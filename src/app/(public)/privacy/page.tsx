@@ -1,8 +1,11 @@
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 
+import { getMembership } from "@/lib/auth";
 import { parseEnv } from "@/lib/env";
 import { Text } from "@/ui";
+
+import { LanguageSwitch } from "../../language/LanguageSwitch";
 
 /** The policy's sections, each with its heading and points, in order (messages: privacy.sections). */
 const SECTIONS = [
@@ -42,8 +45,11 @@ const SECTIONS = [
 export default async function PrivacyPage() {
   const t = await getTranslations("privacy");
   const contactEmail = parseEnv(process.env).HOMI_CONTACT_EMAIL;
+  // Members change their language in their profile instead (AC-4.2).
+  const member = await getMembership();
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-col gap-6 p-4">
+      {member ? null : <LanguageSwitch page="privacy" />}
       <Text variant="display">{t("title")}</Text>
       <Text tone="muted">{t("updated")}</Text>
       <Text>{t("intro")}</Text>

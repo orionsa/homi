@@ -12,3 +12,11 @@
   - **Tests**: unit `004 AC-1.1`, `004 AC-1.2`, `004 AC-2.1` (proxy) and `004 AC-2.3` (settings); end-to-end `004 AC-1.1`, `004 AC-1.2`, `004 AC-2.1`, `004 AC-2.2`.
   - **Manual-only exception (constitution IV)**: AC-3.1 is a written procedure for the product owner, carried out by hand in the Supabase dashboard; there's nothing in the app to test.
   - **How to test manually**: see the pull request.
+
+- [x] T002 Language switch before sign-in
+  - **Blocked by**: T001 (same pull request)
+  - **Covers**: AC-4.1, AC-4.2
+  - **Files**: src/i18n/visitor-language.ts, src/i18n/request.ts, src/i18n/locale.ts (comment), src/app/language/route.ts (sets the cookie, redirects back), src/app/language/address.ts (+ test), src/app/language/LanguageSwitch.tsx, src/proxy.ts (`/language` public), the homepage, privacy and sign-in pages, tests/e2e/public-pages.spec.ts, docs/product/ui-ux.md (change log)
+  - **Acceptance criteria**: as in the spec. The choice is a cookie (`homi-language`, one year, HTTP-only); a member's saved language always wins.
+  - **Tests**: unit `004 AC-4.1` (where the page reloads); end-to-end `004 AC-4.1`, `004 AC-4.2`.
+  - **How to test manually**: see the pull request.

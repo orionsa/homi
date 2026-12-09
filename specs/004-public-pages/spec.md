@@ -51,8 +51,19 @@ Until erasing exists in the app, someone emails the contact address and the prod
 
 - **AC-3.1** A runbook says how to confirm the request comes from the account's owner and how to erase an account without a house. For a member of a house, it says what to do until that procedure exists.
 
+### User Story 4 - Choosing the language before sign-in (Priority: P2)
+
+Added 2026-12-09 (product owner): a visitor who doesn't read Hebrew can switch to English before signing in, to read the privacy page or use the sign-in screen.
+
+**Acceptance criteria**
+
+- **AC-4.1** The homepage, the privacy page (signed out) and the sign-in screen show a switch to the other language, written in that language ("English" / "עברית"). Choosing it reloads the same page in that language (sign-in keeps where it returns to) and the browser remembers it, so every screen without a member language uses it: those three, and the screens for people without a house.
+- **AC-4.2** Once someone is a member, their saved language applies, as before (spec 001, AC-1.4), whatever was chosen before sign-in; members don't see the switch and change their language in their profile.
+
 ### Edge Cases
 
+- Without a choice, screens before sign-in stay in Hebrew, whatever the browser's language (spec 001, AC-1.3).
+- New members start in Hebrew, as before; the visitor's choice isn't copied to their profile.
 - A signed-out visitor opening any other members-only address still goes to `/sign-in?next=…` (spec 001, AC-1.1).
 - The installed app opens at `/`. Signed out, it shows the homepage, with its **Sign in** button.
 

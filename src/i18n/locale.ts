@@ -2,7 +2,8 @@
  * The app's languages and how one is chosen (spec 001, AC-1.3, research R4).
  *
  * Signed in, the member's saved language (src/i18n/request.ts). Before
- * sign-in, or without a house, Hebrew, whatever the browser prefers.
+ * sign-in, or without a house, the visitor's choice from the language switch
+ * (src/i18n/visitor-language.ts), else Hebrew, whatever the browser prefers.
  */
 
 export const locales = ["he", "en"] as const;
