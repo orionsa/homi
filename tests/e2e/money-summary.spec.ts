@@ -1,0 +1,131 @@
+import type { Page, TestInfo } from "@playwright/test";
+
+import {
+  addDefaultCategories,
+  expect,
+  houseOfTwo,
+  seedMoneyIn,
+  test,
+  type E2eNewcomer,
+} from "./fixtures";
+import { hydrated, isHebrew, signInTo, watchCspViolations } from "./helpers";
+
+// Spec 003, T010: the month summary on the money screen (User Story 2), on
+// the seeded month of example money (scripts/seed-money.ts) in a house of
+// the test's own. Its totals were worked out by hand in that file.
+
+const TEXT = {
+  he: {
+    income: "הכנסות",
+    expenses: "הוצאות",
+    left: "נשאר",
+    includesEstimates: "כולל הערכות",
+    notYetReal: "מזה ₪4,650.00 משוער או צפוי",
+    expected: "צפוי",
+    estimate: "הערכה",
+    byCategory: "לפי קטגוריה",
+    supermarket: "סופר ופארם",
+    all: "הכול",
+    must: "הכרחי",
+    nice: "לא הכרחי",
+  },
+  en: {
+    income: "Income",
+    expenses: "Expenses",
+    left: "What's left",
+    includesEstimates: "Includes estimates",
+    notYetReal: "₪4,650.00 of it estimated or expected",
+    expected: "Expected",
+    estimate: "Estimate",
+    byCategory: "By category",
+    supermarket: "Supermarket and pharmacy",
+    all: "All",
+    must: "Must",
+    nice: "Nice-to-have",
+  },
+};
+
+const languageOf = (testInfo: TestInfo) => (isHebrew(testInfo.project.use.locale) ? "he" : "en");
+
+async function seededHouse(newcomer: E2eNewcomer, outsider: E2eNewcomer, testInfo: TestInfo) {
+  const house = await houseOfTwo("Seeded money", newcomer, outsider, languageOf(testInfo));
+  await addDefaultCategories(house.houseId);
+  await seedMoneyIn(house);
+  return house;
+}
+
+/** A summary tile's amount: the term's definition. */
+const tile = (page: Page, name: string) =>
+  page.locator("dl div").filter({ has: page.getByRole("term").getByText(name, { exact: true }) });
+
+const listItems = (page: Page) =>
+  page.locator("section[aria-labelledby=month-expenses]").getByRole("listitem");
+
+test("003 AC-2.1 this month's income, expenses and what's left", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = TEXT[languageOf(testInfo)];
+  const violations = watchCspViolations(page);
+  await seededHouse(newcomer, outsider, testInfo);
+  await signInTo(page, newcomer, "/money");
+  // The plan's goal: the money screen in about a second on the seeded month.
+  const started = Date.now();
+  await page.reload();
+  const took = Date.now() - started;
+  testInfo.annotations.push({ type: "timing", description: `money screen: ${took} ms` });
+  console.log(`[timing] money screen with the seeded month: ${took} ms`);
+
+  await expect(tile(page, text.income)).toContainText("₪21,673.00");
+  await expect(tile(page, text.expenses)).toContainText("₪7,486.90");
+  await expect(tile(page, text.left)).toContainText("₪14,186.10");
+  // AC-2.3: how much is estimated or expected, and the mark.
+  await expect(page.getByText(text.notYetReal)).toBeVisible();
+  await expect(page.getByText(text.includesEstimates)).toBeVisible();
+  // AC-2.5: must and nice-to-have.
+  await expect(tile(page, text.must)).toContainText("₪5,442.40");
+  await expect(tile(page, text.nice)).toContainText("₪2,044.50");
+  expect(violations).toEqual([]);
+});
+
+test("003 AC-1.5 unpaid bills are listed with their mark", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = TEXT[languageOf(testInfo)];
+  await seededHouse(newcomer, outsider, testInfo);
+  await signInTo(page, newcomer, "/money");
+  const mortgage = listItems(page).filter({ hasText: "Mortgage" });
+  await expect(mortgage).toContainText("₪4,200.00");
+  await expect(mortgage).toContainText(text.expected);
+  const electricity = listItems(page).filter({ hasText: "Electricity" });
+  await expect(electricity).toContainText("₪450.00");
+  await expect(electricity).toContainText(text.estimate);
+  // A real expense has neither mark.
+  const shop = listItems(page).filter({ hasText: "Weekly shop" });
+  await expect(shop).not.toContainText(text.expected);
+  await expect(shop).not.toContainText(text.estimate);
+});
+
+test("003 AC-2.4 tapping a category filters the list", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = TEXT[languageOf(testInfo)];
+  const house = await seededHouse(newcomer, outsider, testInfo);
+  void house;
+  await signInTo(page, newcomer, "/money");
+  await hydrated(page);
+  const byCategory = page.locator("section[aria-labelledby=by-category]");
+  await expect(byCategory.getByRole("listitem").first()).toContainText("₪4,200.00");
+  await byCategory.getByRole("link", { name: new RegExp(text.supermarket) }).click();
+  await expect(page).toHaveURL(/category=/);
+  await expect(listItems(page)).toHaveCount(1);
+  await expect(listItems(page).first()).toContainText("Weekly shop");
+  await page.getByRole("link", { name: text.all, exact: true }).click();
+  await expect(page).not.toHaveURL(/category=/);
+  await expect(listItems(page)).not.toHaveCount(1);
+});

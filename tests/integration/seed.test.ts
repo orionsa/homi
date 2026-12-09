@@ -173,4 +173,23 @@ describe("seed", () => {
     const [house] = await sql`select deleted_at from identity.houses where id = ${made!.id}`;
     expect(house!.deleted_at).not.toBeNull();
   });
+
+  it("003 the seed gives Test House A a month of example money and Test House B none", async () => {
+    const [houseA, houseB] = SEED_HOUSES.map((house) => house.id);
+    const counts = await sql<
+      { house_id: string; expenses: number; bills: number; incomes: number }[]
+    >`
+      select h.id as house_id,
+        (select count(*)::int from finance.expenses e where e.house_id = h.id and e.deleted_at is null) as expenses,
+        (select count(*)::int from finance.recurring_expenses b where b.house_id = h.id and b.deleted_at is null) as bills,
+        (select count(*)::int from finance.incomes i where i.house_id = h.id and i.deleted_at is null) as incomes
+      from identity.houses h where h.id = any(${[houseA!, houseB!]}::uuid[])`;
+    const a = counts.find((row) => row.house_id === houseA)!;
+    const b = counts.find((row) => row.house_id === houseB)!;
+    // 15 expenses and 2 paid bills, plus whatever was added by hand while testing.
+    expect(a.expenses).toBeGreaterThanOrEqual(17);
+    expect(a.bills).toBeGreaterThanOrEqual(2);
+    expect(a.incomes).toBeGreaterThanOrEqual(3);
+    expect(b).toMatchObject({ expenses: 0, bills: 0, incomes: 0 });
+  });
 });

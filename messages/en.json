@@ -408,7 +408,6 @@
     "listTitle": "Expenses",
     "listEmpty": "No expenses in this month yet.",
     "listEmptyFiltered": "No expenses in this category this month.",
-    "filterLabel": "Show one category",
     "allCategories": "All",
     "paymentMethods": {
       "none": "None",
@@ -460,7 +459,9 @@
       "kinds": {
         "expense": "Expense"
       }
-    }
+    },
+    "byCategory": "By category",
+    "showingCategory": "Showing {name} only"
   },
   "newHouse": {
     "title": "A new house",

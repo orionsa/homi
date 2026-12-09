@@ -2,13 +2,15 @@ import { sql } from "kysely";
 
 import type { Transaction } from "@/lib/db/transaction";
 import { toAgorot } from "@/lib/money";
-import { firstDayOf, type Day } from "@/lib/months";
+import { firstDayOf, todayIn, type Day, type Month } from "@/lib/months";
 import { getMemberLabels, type MemberLabel } from "@/modules/identity";
 
 import { requireMember } from "../current";
 import { idSchema, monthSchema } from "../schemas";
+import { billPartsIn, loadBills } from "./loadBills";
 
 export type MonthExpense = {
+  kind: "expense";
   id: string;
   /** What it finally cost in this month: its part minus its share of refunds (AC-2.2). */
   amount: number;
@@ -24,16 +26,41 @@ export type MonthExpense = {
   refunded: boolean;
 };
 
+/** An unpaid bill's part in the month, listed with the expenses and marked (AC-1.5, FR-009). */
+export type MonthBillRow = {
+  kind: "bill";
+  /** "<billId>:<dueMonth>", unique in the list. */
+  id: string;
+  billId: string;
+  /** The period's due month: its page is /money/bills/[billId]/[dueMonth]. */
+  dueMonth: Month;
+  /** The part of the payment that counts in this month. */
+  amount: number;
+  /** Listed by its due date. */
+  paidOn: Day;
+  categoryId: string;
+  isMust: boolean;
+  /** The bill's name. */
+  description: string;
+  paidBy: string;
+  payer: MemberLabel | null;
+  status: "expected" | "estimate";
+};
+
+export type MonthListItem = MonthExpense | MonthBillRow;
+
 /**
  * One month's expenses (spec 003, AC-1.5): newest date first, optionally
  * only one category. Each shows what it finally cost in that month (a spread
- * expense shows its part). Deleted expenses aren't listed.
+ * expense shows its part). Deleted expenses aren't listed. Unpaid bills'
+ * parts in the month are listed too, by their due date, marked "expected"
+ * or "estimate".
  */
 export async function listMonthExpenses(
   tx: Transaction,
   month: string,
   options: { categoryId?: string } = {},
-): Promise<MonthExpense[]> {
+): Promise<MonthListItem[]> {
   const { house } = await requireMember(tx);
   const which = monthSchema.parse(month);
   const categoryId =
@@ -63,11 +90,17 @@ export async function listMonthExpenses(
   if (categoryId !== undefined) query = query.where("e.category_id", "=", categoryId);
   const rows = await query.execute();
 
-  const labels = await getMemberLabels(
-    tx,
-    rows.map((row) => row.paid_by),
+  const bills = await loadBills(tx, house.id);
+  const parts = billPartsIn(bills, which, todayIn(house.timeZone)).filter(
+    (part) => categoryId === undefined || part.categoryId === categoryId,
   );
-  return rows.map((row) => ({
+
+  const labels = await getMemberLabels(tx, [
+    ...rows.map((row) => row.paid_by),
+    ...parts.map((part) => part.payerId),
+  ]);
+  const expenses: MonthListItem[] = rows.map((row) => ({
+    kind: "expense",
     id: row.id,
     amount: toAgorot(row.amount),
     paidOn: row.paid_on,
@@ -79,4 +112,30 @@ export async function listMonthExpenses(
     source: row.source,
     refunded: toAgorot(row.refunded) > 0,
   }));
+  const billRows: MonthListItem[] = parts.map((part) => ({
+    kind: "bill",
+    id: `${part.billId}:${part.dueMonth}`,
+    billId: part.billId,
+    dueMonth: part.dueMonth,
+    amount: part.amount,
+    paidOn: part.dueOn,
+    categoryId: part.categoryId,
+    isMust: part.isMust,
+    description: part.name,
+    paidBy: part.payerId,
+    payer: labels.get(part.payerId) ?? null,
+    status: part.kind,
+  }));
+  // Newest date first; on the same day, real expenses before unpaid bills.
+  return [...expenses, ...billRows].sort((a, b) =>
+    a.paidOn === b.paidOn
+      ? a.kind === b.kind
+        ? 0
+        : a.kind === "expense"
+          ? -1
+          : 1
+      : a.paidOn < b.paidOn
+        ? 1
+        : -1,
+  );
 }

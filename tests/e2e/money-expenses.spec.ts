@@ -135,8 +135,12 @@ async function pickCategory(page: Page, name: string) {
   await page.getByRole("radio", { name }).locator("..").click();
 }
 
+/** A row in the month's list of expenses (not in "By category"). */
 const moneyRow = (page: Page, text: string | RegExp) =>
-  page.getByRole("listitem").filter({ hasText: text });
+  page
+    .locator("section[aria-labelledby=month-expenses]")
+    .getByRole("listitem")
+    .filter({ hasText: text });
 
 test("003 AC-1.1 quick add opens with the amount focused and must selected", async ({
   page,
@@ -267,28 +271,22 @@ test("003 AC-1.5 the month lists expenses newest first and filters by category",
   }
   await signInTo(page, newcomer, `/money?month=${month}`, "/money");
   await hydrated(page);
-  await expect(page.getByRole("listitem").filter({ hasText: "₪10.00" })).toHaveText([
-    /Third/,
-    /Second/,
-    /First/,
-  ]);
+  const list = page.locator("section[aria-labelledby=month-expenses]").getByRole("listitem");
+  await expect(list).toHaveText([/Third/, /Second/, /First/]);
   await page
-    .getByRole("navigation")
+    .locator("section[aria-labelledby=by-category]")
     .getByRole("link", { name: new RegExp(text.supermarket) })
     .click();
-  await expect(page.getByRole("listitem").filter({ hasText: "₪10.00" })).toHaveText([
-    /Second/,
-    /First/,
-  ]);
+  await expect(list).toHaveText([/Second/, /First/]);
   await page.getByRole("link", { name: text.all, exact: true }).click();
-  await expect(page.getByRole("listitem").filter({ hasText: "₪10.00" })).toHaveCount(3);
+  await expect(list).toHaveCount(3);
 
   // The previous and next months.
   await page
     .getByRole("link", { name: languageOf(testInfo) === "he" ? "החודש הבא" : "Next month" })
     .click();
   await expect(page).toHaveURL(/month=2030-07/);
-  await expect(page.getByRole("listitem").filter({ hasText: "₪10.00" })).toHaveCount(0);
+  await expect(list).toHaveCount(0);
 });
 
 test("003 AC-1.6 another member sees the change", async ({

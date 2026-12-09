@@ -171,10 +171,11 @@ description: "Tasks for spec 003 — Money"
 
 **Independent test**: quickstart Scenario 2.
 
-- [ ] T010 [US2] Show the month summary and seed House A's month of money in src/modules/finance/queries/getMonthSummary.ts and src/app/(app)/money/
+- [x] T010 [US2] Show the month summary and seed House A's month of money in src/modules/finance/queries/getMonthSummary.ts and src/app/(app)/money/
   - **Blocked by**: T005, T009
   - **Covers**: AC-2.1, AC-2.2, AC-2.3, AC-2.4, AC-2.5, AC-1.5 (estimate and expected marks part)
   - **Files**: src/modules/finance/queries/{getMonthSummary,loadBillParts}.ts (the house's bills, versions and stored periods into `billPeriods`; shared with the bills tasks), queries/listMonthExpenses.ts (unpaid bill parts listed, marked), index.ts, src/app/(app)/money/page.tsx (SummaryTiles, must vs. nice-to-have, "By category" filtering the list), scripts/seed.ts (House A's month of money, research R16, with the hand-worked totals written in a comment), tests/integration/seed.test.ts, tests/integration/finance-summary.test.ts, tests/e2e/money-summary.spec.ts, messages/*.json, README.md (test data: House A's money)
+  - **As built**: the bills are read by queries/loadBills.ts (`loadBills`, `periodsOf`, `billPartsIn`; shared with the bills tasks) instead of loadBillParts.ts. The seeded month is in scripts/seed-money.ts (`seedMoney(tx, house, members, today)`, ids fixed per house), called by scripts/seed.ts for House A; the integration test seeds a house of its own with it and checks the hand-worked totals, and the e2e tests do the same (`seedMoneyIn` in tests/e2e/fixtures.ts). The month's list gains bill rows (`kind: "bill"`); "By category" is the category filter (the list says which category it shows, with "All"). Measured locally: the money screen on the seeded month loads in about 170 ms (the plan's goal is a second).
   - **Acceptance criteria**:
     - `getMonthSummary(tx, month)` as in the contract: real amounts summed in SQL from `expense_months` (`amount − refunded`) of expenses not deleted, income entries of the month, bill parts from `billPeriods`, put together by `summarizeMonth`.
     - The seed writes rows directly in the same shape the module writes (month rows and refund shares that pass the commit-time check), all amounts made up; running the seed twice gives the same data.

@@ -13,6 +13,7 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { test as base } from "@playwright/test";
 import postgres from "postgres";
 
+import { seedMoney } from "../../scripts/seed-money.ts";
 import { SEED_HOUSES } from "../../scripts/seed.ts";
 
 import { isHebrew } from "./helpers";
@@ -291,6 +292,19 @@ export async function addExpenseTo(
     await sql.end();
   }
   return id;
+}
+
+/** The seeded month of example money (scripts/seed-money.ts) in a house of its own, with a kid. */
+export async function seedMoneyIn(house: E2eHouse): Promise<void> {
+  const kidId = await addKidTo(house.houseId, "Kid");
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    await sql.begin((tx) =>
+      seedMoney(tx, house.houseId, { adminId: house.adminId, adultId: house.adultId, kidId }),
+    );
+  } finally {
+    await sql.end();
+  }
 }
 
 /** The size in bytes of a stored photo, from its address in the app ("/photos/…"), or null. */

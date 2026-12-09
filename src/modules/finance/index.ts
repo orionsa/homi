@@ -31,7 +31,13 @@ export { FINANCE_ERROR_CODES, FinanceError, isFinanceError, type FinanceErrorCod
 export { getExpense, type ExpenseDetails } from "./queries/getExpense";
 export { listCategories, type Category } from "./queries/listCategories";
 export { listDeleted, type DeletedKind, type DeletedRecord } from "./queries/listDeleted";
-export { listMonthExpenses, type MonthExpense } from "./queries/listMonthExpenses";
+export { getMonthSummary } from "./queries/getMonthSummary";
+export {
+  listMonthExpenses,
+  type MonthBillRow,
+  type MonthExpense,
+  type MonthListItem,
+} from "./queries/listMonthExpenses";
 export {
   agorotSchema,
   amountSchema,

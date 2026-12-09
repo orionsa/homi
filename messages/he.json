@@ -408,7 +408,6 @@
     "listTitle": "הוצאות",
     "listEmpty": "אין עדיין הוצאות בחודש הזה.",
     "listEmptyFiltered": "אין הוצאות בקטגוריה הזו החודש.",
-    "filterLabel": "הצגת קטגוריה אחת",
     "allCategories": "הכול",
     "paymentMethods": {
       "none": "ללא",
@@ -460,7 +459,9 @@
       "kinds": {
         "expense": "הוצאה"
       }
-    }
+    },
+    "byCategory": "לפי קטגוריה",
+    "showingCategory": "מוצגת רק {name}"
   },
   "newHouse": {
     "title": "בית חדש",
