@@ -22,3 +22,22 @@ export {
   type MonthSummary,
   type RealPart,
 } from "./arithmetic/summarizeMonth";
+export { setUpHouseMoney } from "./commands/setUpHouseMoney";
+export { FINANCE_ERROR_CODES, FinanceError, isFinanceError, type FinanceErrorCode } from "./errors";
+export { listCategories, type Category } from "./queries/listCategories";
+export {
+  agorotSchema,
+  categoryNameSchema,
+  daySchema,
+  DEFAULT_CATEGORY_KEYS,
+  descriptionSchema,
+  idSchema,
+  monthSchema,
+  normaliseName,
+  paymentMethodSchema,
+  storeNameSchema,
+  tagNameSchema,
+  typedAmountSchema,
+  type DefaultCategoryKey,
+  type PaymentMethodInput,
+} from "./schemas";

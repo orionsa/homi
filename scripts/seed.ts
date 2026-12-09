@@ -220,6 +220,10 @@ export async function seed(settings: SeedSettings): Promise<void> {
       for (const email of SEED_HOUSE_CREATORS) {
         await tx`insert into platform.house_creators (email) values (${email}) on conflict do nothing`;
       }
+      // Spec 003: the default money categories (once per house; research R11).
+      for (const house of SEED_HOUSES) {
+        await tx`select finance.add_default_categories(${house.id}::uuid)`;
+      }
     });
   } finally {
     await sql.end();

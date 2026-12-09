@@ -17,6 +17,24 @@ import { SEED_HOUSES } from "../../scripts/seed.ts";
 
 import { isHebrew } from "./helpers";
 
+/** Every finance table (spec 003), the ones that refer to others first. Fixed names, never input. */
+const FINANCE_TABLES_REFERRING_FIRST = [
+  "finance.income_entries",
+  "finance.income_versions",
+  "finance.incomes",
+  "finance.recurring_periods",
+  "finance.recurring_expense_versions",
+  "finance.recurring_expenses",
+  "finance.refunds",
+  "finance.expense_tags",
+  "finance.expense_for_whom",
+  "finance.expense_months",
+  "finance.expenses",
+  "finance.tags",
+  "finance.stores",
+  "finance.categories",
+] as const;
+
 export type E2eMember = {
   email: string;
   password: string;
@@ -137,6 +155,11 @@ export async function removeNewcomer(newcomer: E2eNewcomer): Promise<void> {
       await tx`set local session_replication_role = replica`;
       if (houses.length > 0) {
         await tx`delete from platform.audit_log where house_id = any(${houses})`;
+        // Spec 003: a house made through the app has money rows (its default
+        // categories). Every finance table, the referring ones first.
+        for (const table of FINANCE_TABLES_REFERRING_FIRST) {
+          await tx.unsafe(`delete from ${table} where house_id = any($1)`, [houses]);
+        }
         await tx`delete from identity.setup_steps where house_id = any(${houses})`;
         await tx`delete from identity.invites where house_id = any(${houses})`;
         await tx`delete from identity.members where house_id = any(${houses})`;

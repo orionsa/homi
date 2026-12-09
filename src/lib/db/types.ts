@@ -26,6 +26,233 @@ export type JsonValue = JsonArray | JsonObject | JsonPrimitive;
 
 export type Timestamp = ColumnType<Date, Date | string, Date | string>;
 
+export interface FinanceCategories {
+  color: number;
+  created_at: Generated<Timestamp>;
+  created_by: string | null;
+  default_key: string | null;
+  deleted_at: Timestamp | null;
+  deleted_by: string | null;
+  emoji: string;
+  hidden: Generated<boolean>;
+  house_id: string;
+  id: Generated<string>;
+  name: string | null;
+  sort_order: number;
+  updated_at: Generated<Timestamp>;
+  updated_by: string | null;
+}
+
+export interface FinanceExpenseForWhom {
+  created_at: Generated<Timestamp>;
+  created_by: string | null;
+  deleted_at: Timestamp | null;
+  deleted_by: string | null;
+  expense_id: string;
+  house_id: string;
+  id: Generated<string>;
+  member_id: string;
+  updated_at: Generated<Timestamp>;
+  updated_by: string | null;
+}
+
+export interface FinanceExpenseMonths {
+  amount: Int8;
+  created_at: Generated<Timestamp>;
+  created_by: string | null;
+  deleted_at: Timestamp | null;
+  deleted_by: string | null;
+  expense_id: string;
+  house_id: string;
+  id: Generated<string>;
+  month: Timestamp;
+  refunded: Generated<Int8>;
+  updated_at: Generated<Timestamp>;
+  updated_by: string | null;
+}
+
+export interface FinanceExpenses {
+  amount: Int8;
+  category_id: string;
+  covers_from: Timestamp | null;
+  covers_months: number | null;
+  created_at: Generated<Timestamp>;
+  created_by: string | null;
+  deleted_at: Timestamp | null;
+  deleted_by: string | null;
+  description: string | null;
+  house_id: string;
+  id: Generated<string>;
+  is_must: Generated<boolean>;
+  paid_by: string;
+  paid_on: Timestamp;
+  payment_method: string | null;
+  source: Generated<string>;
+  source_id: string | null;
+  store_id: string | null;
+  updated_at: Generated<Timestamp>;
+  updated_by: string | null;
+}
+
+export interface FinanceExpenseTags {
+  created_at: Generated<Timestamp>;
+  created_by: string | null;
+  deleted_at: Timestamp | null;
+  deleted_by: string | null;
+  expense_id: string;
+  house_id: string;
+  id: Generated<string>;
+  tag_id: string;
+  updated_at: Generated<Timestamp>;
+  updated_by: string | null;
+}
+
+export interface FinanceIncomeEntries {
+  amount: Int8;
+  created_at: Generated<Timestamp>;
+  created_by: string | null;
+  deleted_at: Timestamp | null;
+  deleted_by: string | null;
+  description: string | null;
+  house_id: string;
+  id: Generated<string>;
+  income_id: string | null;
+  member_id: string | null;
+  month: Timestamp;
+  received_on: Timestamp;
+  source: string;
+  updated_at: Generated<Timestamp>;
+  updated_by: string | null;
+}
+
+export interface FinanceIncomes {
+  created_at: Generated<Timestamp>;
+  created_by: string | null;
+  deleted_at: Timestamp | null;
+  deleted_by: string | null;
+  ends_month: Timestamp | null;
+  house_id: string;
+  id: Generated<string>;
+  member_id: string | null;
+  name: string;
+  resumes_month: Timestamp | null;
+  starts_month: Timestamp;
+  updated_at: Generated<Timestamp>;
+  updated_by: string | null;
+}
+
+export interface FinanceIncomeVersions {
+  amount: Int8;
+  created_at: Generated<Timestamp>;
+  created_by: string | null;
+  deleted_at: Timestamp | null;
+  deleted_by: string | null;
+  effective_month: Timestamp;
+  house_id: string;
+  id: Generated<string>;
+  income_id: string;
+  updated_at: Generated<Timestamp>;
+  updated_by: string | null;
+}
+
+export interface FinanceRecurringExpenses {
+  counting: string;
+  created_at: Generated<Timestamp>;
+  created_by: string | null;
+  deleted_at: Timestamp | null;
+  deleted_by: string | null;
+  ends_on: Timestamp | null;
+  first_due_on: Timestamp;
+  frequency: string;
+  house_id: string;
+  id: Generated<string>;
+  is_fixed: boolean;
+  name: string;
+  resumes_on: Timestamp | null;
+  spread_side: string | null;
+  updated_at: Generated<Timestamp>;
+  updated_by: string | null;
+}
+
+export interface FinanceRecurringExpenseVersions {
+  amount: Int8;
+  category_id: string;
+  created_at: Generated<Timestamp>;
+  created_by: string | null;
+  deleted_at: Timestamp | null;
+  deleted_by: string | null;
+  effective_from: Timestamp;
+  house_id: string;
+  id: Generated<string>;
+  is_must: boolean;
+  payer_id: string;
+  payment_method: string | null;
+  recurring_expense_id: string;
+  updated_at: Generated<Timestamp>;
+  updated_by: string | null;
+}
+
+export interface FinanceRecurringPeriods {
+  amount: Int8 | null;
+  category_id: string | null;
+  created_at: Generated<Timestamp>;
+  created_by: string | null;
+  deleted_at: Timestamp | null;
+  deleted_by: string | null;
+  due_month: Timestamp;
+  expense_id: string | null;
+  house_id: string;
+  id: Generated<string>;
+  is_must: boolean | null;
+  payer_id: string | null;
+  payment_method: string | null;
+  recurring_expense_id: string;
+  status: string;
+  updated_at: Generated<Timestamp>;
+  updated_by: string | null;
+}
+
+export interface FinanceRefunds {
+  amount: Int8;
+  created_at: Generated<Timestamp>;
+  created_by: string | null;
+  deleted_at: Timestamp | null;
+  deleted_by: string | null;
+  description: string | null;
+  expense_id: string;
+  house_id: string;
+  id: Generated<string>;
+  received_on: Timestamp;
+  updated_at: Generated<Timestamp>;
+  updated_by: string | null;
+}
+
+export interface FinanceStores {
+  created_at: Generated<Timestamp>;
+  created_by: string | null;
+  deleted_at: Timestamp | null;
+  deleted_by: string | null;
+  hidden: Generated<boolean>;
+  house_id: string;
+  id: Generated<string>;
+  name: string;
+  updated_at: Generated<Timestamp>;
+  updated_by: string | null;
+}
+
+export interface FinanceTags {
+  archived_at: Timestamp | null;
+  created_at: Generated<Timestamp>;
+  created_by: string | null;
+  deleted_at: Timestamp | null;
+  deleted_by: string | null;
+  house_id: string;
+  id: Generated<string>;
+  name: string;
+  updated_at: Generated<Timestamp>;
+  updated_by: string | null;
+}
+
 export interface IdentityHouses {
   accent_palette: Generated<string>;
   cover_photo_path: string | null;
@@ -131,6 +358,20 @@ export interface PlatformSignInFailures {
 }
 
 export interface DB {
+  "finance.categories": FinanceCategories;
+  "finance.expense_for_whom": FinanceExpenseForWhom;
+  "finance.expense_months": FinanceExpenseMonths;
+  "finance.expense_tags": FinanceExpenseTags;
+  "finance.expenses": FinanceExpenses;
+  "finance.income_entries": FinanceIncomeEntries;
+  "finance.income_versions": FinanceIncomeVersions;
+  "finance.incomes": FinanceIncomes;
+  "finance.recurring_expense_versions": FinanceRecurringExpenseVersions;
+  "finance.recurring_expenses": FinanceRecurringExpenses;
+  "finance.recurring_periods": FinanceRecurringPeriods;
+  "finance.refunds": FinanceRefunds;
+  "finance.stores": FinanceStores;
+  "finance.tags": FinanceTags;
   "identity.houses": IdentityHouses;
   "identity.invites": IdentityInvites;
   "identity.members": IdentityMembers;

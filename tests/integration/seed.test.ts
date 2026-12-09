@@ -110,6 +110,31 @@ describe("seed", () => {
     expect(counts).toEqual({ houses: 2, logins: 5, creators: 1 });
   });
 
+  it("003 AC-7.1 both test houses get the 14 default categories, once, in order", async () => {
+    for (const house of SEED_HOUSES) {
+      const rows = await sql<{ default_key: string; sort_order: number }[]>`
+        select default_key, sort_order from finance.categories
+        where house_id = ${house.id} and deleted_at is null
+        order by sort_order`;
+      expect(rows.map((row) => row.default_key)).toEqual([
+        "housing",
+        "bills",
+        "supermarket",
+        "food_out",
+        "car",
+        "health",
+        "kids_education",
+        "home_maintenance",
+        "clothes",
+        "leisure",
+        "subscriptions",
+        "gifts_events",
+        "loans",
+        "other",
+      ]);
+    }
+  });
+
   it("puts the logins back after manual testing moved them around", async () => {
     // The test database after manual testing (2026-12-08): Newcomer made a
     // house, Not allowed joined Test House A, and Adult A left and joined
