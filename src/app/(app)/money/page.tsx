@@ -79,6 +79,9 @@ export default async function MoneyPage({
           {t("back")}
         </Button>
         <div className="flex flex-wrap justify-end gap-1">
+          <Button href={`/money/income?month=${month}`} variant="ghost" size="sm">
+            {t("incomeLink")}
+          </Button>
           <Button href="/money/bills" variant="ghost" size="sm">
             {t("billsLink")}
           </Button>

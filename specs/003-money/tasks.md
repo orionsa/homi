@@ -254,10 +254,11 @@ description: "Tasks for spec 003 — Money"
   - **Tests**: integration "003 AC-4.1 recurring income is saved and this month's entry appears", "003 AC-4.2 the job adds each month once, also when run twice and after missed days" (SC-004), "003 AC-4.3 one-off income counts in its date's month", "003 AC-4.4 just this month and from now on", "003 AC-4.5 an entry can be edited, deleted and restored", "003 AC-4.6 stopping and deleting income behave like bills", "003 AC-9.5 the job adds nothing in production while finance is off".
   - **How to test manually**: `npm run test:integration`: passes. Locally, `npm run job -- finance-income` twice: the second run adds nothing.
 
-- [ ] T016 [US4] Build the income screens in src/app/(app)/money/income/
+- [x] T016 [US4] Build the income screens in src/app/(app)/money/income/
   - **Blocked by**: T015
   - **Covers**: AC-4.1, AC-4.3, AC-4.4, AC-4.5, AC-4.6
   - **Files**: src/app/(app)/money/income/ (month list, new, entries/[id], recurring/[id]), src/app/(app)/money/page.tsx (link to income), src/app/(app)/money/settings/deleted/ (income kinds), messages/*.json, tests/e2e/money-income.spec.ts
+  - **As built**: shared pieces in money/income/income-server.ts (whose-choices with "the household", month choices) and money/UndoDelete.tsx (delete with "Undo", given the delete and restore actions; used by the income pages). An entry's "just this month / from now on" question shows only when its amount changes. Recurring income's amount changes from one month's entry; its own page changes its name, whose and end month.
   - **Acceptance criteria**: routes `/money/income`, `/money/income/new`, `/money/income/entries/[id]`, `/money/income/recurring/[id]` as in [contracts/routes.md](contracts/routes.md).
   - **Tests**: e2e "003 AC-4.1 setting up a contribution", "003 AC-4.3 adding a bonus", "003 AC-4.4 changing an entry just this month", "003 AC-4.5 the month's income list", "003 AC-4.6 stopping recurring income".
   - **How to test manually**: quickstart Scenario 4, steps 1–4.
