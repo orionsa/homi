@@ -2,7 +2,12 @@ import { getTranslations } from "next-intl/server";
 
 import { withUserTransaction } from "@/lib/db/transaction";
 import { formatDate, formatDay, formatMoney } from "@/lib/format";
-import { listCategories, listDeleted } from "@/modules/finance";
+import {
+  DEFAULT_CATEGORY_KEYS,
+  listCategories,
+  listDeleted,
+  type DefaultCategoryKey,
+} from "@/modules/finance";
 import { ArrowLeft, Button, Card, EmptyState, Text, Trash2 } from "@/ui";
 
 import { categoryNamer, moneyPage } from "../../money-server";
@@ -17,6 +22,9 @@ export default async function DeletedPage() {
   const { user, house } = await moneyPage();
   const t = await getTranslations("money");
   const nameOf = await categoryNamer();
+  const categoryNames = await getTranslations("financeCategories");
+  const isDefaultKey = (key: string): key is DefaultCategoryKey =>
+    (DEFAULT_CATEGORY_KEYS as readonly string[]).includes(key);
   const { records, categories } = await withUserTransaction(user, async (tx) => ({
     records: await listDeleted(tx),
     categories: await listCategories(tx, { includeHidden: true }),
@@ -40,7 +48,12 @@ export default async function DeletedPage() {
           {records.map((record) => {
             const category = record.categoryId ? categoryById.get(record.categoryId) : undefined;
             const name =
-              record.label ?? (category ? nameOf(category) : t(`deletedPage.kinds.${record.kind}`));
+              record.label ??
+              (record.defaultKey && isDefaultKey(record.defaultKey)
+                ? categoryNames(record.defaultKey)
+                : category
+                  ? nameOf(category)
+                  : t(`deletedPage.kinds.${record.kind}`));
             const when = formatDate(record.deletedAt, house.timeZone);
             return (
               <li key={`${record.kind}-${record.id}`}>

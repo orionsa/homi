@@ -23,6 +23,14 @@ export default async function MoneySettingsPage() {
       </Text>
       <Card as="section">
         <div className="flex flex-col items-start gap-3">
+          <Text tone="muted">{t("settingsPage.categoriesText")}</Text>
+          <Button href="/money/settings/categories" variant="secondary">
+            {t("settingsPage.categories")}
+          </Button>
+        </div>
+      </Card>
+      <Card as="section">
+        <div className="flex flex-col items-start gap-3">
           <Text tone="muted">{t("settingsPage.deletedText")}</Text>
           <Button href="/money/settings/deleted" variant="secondary">
             {t("settingsPage.deleted")}

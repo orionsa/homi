@@ -4,6 +4,7 @@ import { withUserTransaction } from "@/lib/db/transaction";
 import type { Transaction } from "@/lib/db/transaction";
 import {
   restoreBill,
+  restoreCategory,
   restoreBillPeriod,
   restoreExpense,
   restoreIncomeEntry,
@@ -20,6 +21,7 @@ import { moneyAction, moneyErrorOf, revalidateMoney } from "../../money-server";
 const RESTORE: Record<DeletedKind, (tx: Transaction, id: string) => Promise<void>> = {
   expense: restoreExpense,
   bill: restoreBill,
+  category: restoreCategory,
   income: restoreRecurringIncome,
   incomeEntry: restoreIncomeEntry,
   refund: restoreRefund,

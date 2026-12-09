@@ -21,6 +21,7 @@ export const DELETED_KINDS = [
   "incomeEntry",
   "refund",
   "tag",
+  "category",
 ] as const;
 export type DeletedKind = (typeof DELETED_KINDS)[number];
 
@@ -31,6 +32,8 @@ export type DeletedRecord = {
   label: string | null;
   categoryId: string | null;
   amount: number | null;
+  /** A deleted default category that wasn't renamed: its key, to show its translated name. */
+  defaultKey?: string | null;
   /** The record's own date: an expense's date, a skipped payment's due month's first day. */
   date: Day | null;
   deletedAt: Date;
@@ -226,6 +229,28 @@ export async function listDeleted(tx: Transaction): Promise<DeletedRecord[]> {
       kind: "tag",
       id: row.id,
       label: row.name,
+      categoryId: null,
+      amount: null,
+      date: null,
+      deletedAt: row.deleted_at!,
+      deletedById: row.deleted_by,
+    });
+  }
+
+  const categories = await tx
+    .selectFrom("finance.categories")
+    .select(["id", "name", "default_key", "emoji", "deleted_at", "deleted_by"])
+    .where("house_id", "=", house.id)
+    .where("deleted_at", "is not", null)
+    .orderBy("deleted_at", "desc")
+    .limit(200)
+    .execute();
+  for (const row of categories) {
+    rows.push({
+      kind: "category",
+      id: row.id,
+      label: row.name,
+      defaultKey: row.default_key,
       categoryId: null,
       amount: null,
       date: null,

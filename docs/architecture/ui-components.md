@@ -5,7 +5,7 @@ Every screen is built from one shared library in `src/ui/`. Screens never restyl
 ## Change log
 
 - 2026-11-30: First version.
-- 2026-12-09: `Select` (spec 003, T009): a labelled choice from a list on the phone's own picker, for "paid by" and the payment method; it looks like Input. Button gains `expanded` and `controls` for a button that shows or hides part of the page ("More details"); the `Banknote` icon for empty money lists.
+- 2026-12-09: `Select` (spec 003, T009): a labelled choice from a list on the phone's own picker, for "paid by" and the payment method; it looks like Input. Button gains `expanded` and `controls` for a button that shows or hides part of the page ("More details"); the `Banknote` icon for empty money lists; `ChevronUp` and `ChevronDown` (not mirrored) for moving a category up or down (T022).
 - 2026-12-09: The money components (spec 003, T006, T007): AmountInput, CategoryPicker, SegmentedControl, MonthSwitcher, Combobox, MoneyRow and SummaryTiles. Chip gains the `info` and `estimate` tones and `userText` (a typed name, cut with "…"); BottomSheet's Escape closes only a combobox's open suggestions; Input gains `dir="ltr"` (numbers typed left to right, lined up with the page's start) and `autoFocus`. Shared money words are in the `money` messages namespace.
 - 2026-12-08: `UserText`, and `Text`'s `userText`: text a person typed (names, house names) keeps its own direction, so a Hebrew name on an English screen keeps its word order and is cut at its own end. `MemberRow` uses it for the name (found in manual testing of spec 002).
 - 2026-12-07: Card gains `labelledBy` (the id of its heading), so a card section is a named region for screen readers (spec 002, T017).

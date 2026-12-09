@@ -332,10 +332,11 @@ description: "Tasks for spec 003 — Money"
 
 **Independent test**: quickstart Scenario 7.
 
-- [ ] T022 [US7] Build category settings in src/modules/finance/ and src/app/(app)/money/settings/categories/
+- [x] T022 [US7] Build category settings in src/modules/finance/ and src/app/(app)/money/settings/categories/
   - **Blocked by**: T014, T019
   - **Covers**: AC-7.2, AC-7.3, AC-7.4, AC-7.5
   - **Files**: src/modules/finance/commands/{createCategory,updateCategory,reorderCategories,setCategoryHidden,deleteCategory,restoreCategory}.ts, queries/listDeleted.ts, schemas.ts, index.ts, src/app/(app)/money/settings/categories/ (page, forms, actions; EmojiPicker and ColorPicker from spec 002), src/app/(app)/money/settings/deleted/ (categories), messages/*.json, tests/integration/finance-categories.test.ts, tests/e2e/money-categories.spec.ts
+  - **As built**: commands/categories.ts (also `isCategoryInUse`, for the delete form); src/modules/finance/default-names.ts reads the default names from messages/*.json, so a new name can't take one (a default category given its own name back is translated again). The list page has up and down, hide and show per category and an "Add a category" form; each category's own page (`/money/settings/categories/[id]`, an address the contract didn't list) renames it, changes its emoji and colour, and deletes it, asking where to move what's in it. New icons in `@/ui`: ChevronUp, ChevronDown. "Deleted" lists categories (`category`, with `defaultKey` for a default one's name).
   - **Acceptance criteria**: as in the contract and research R11, with `data-model.md` `categories.name` (also not a default category's Hebrew or English name), `categories.emoji`, `categories.color`, `categories.sort_order`, `categories.hidden`; `deleteCategory` moves every expense, bill version and period change first, each an audited update, in one transaction.
   - **Tests**: integration "003 AC-7.2 a new or renamed category keeps its name in both languages", "003 AC-7.3 reordering changes pickers and ties", "003 AC-7.4 a hidden category stays on expenses and in totals", "003 AC-7.5 deleting a category in use moves everything first"; e2e of the same four on the settings screen.
   - **How to test manually**: quickstart Scenario 7, steps 1–3.

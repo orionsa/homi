@@ -149,7 +149,6 @@ test("003 AC-6.2 removing a tag from an expense", async ({
 });
 
 test("003 AC-6.3 the tag page's totals", async ({ page, newcomer, outsider }, testInfo) => {
-  const text = TEXT[languageOf(testInfo)];
   const made = await house(newcomer, outsider, testInfo);
   const expenses = [
     await addExpenseTo(made.houseId, {

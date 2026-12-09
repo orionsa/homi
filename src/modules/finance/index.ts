@@ -22,6 +22,15 @@ export {
   type MonthSummary,
   type RealPart,
 } from "./arithmetic/summarizeMonth";
+export {
+  createCategory,
+  deleteCategory,
+  isCategoryInUse,
+  reorderCategories,
+  restoreCategory,
+  setCategoryHidden,
+  updateCategory,
+} from "./commands/categories";
 export { confirmBillPeriod, type ConfirmResult } from "./commands/confirmBillPeriod";
 export { createBill } from "./commands/createBill";
 export { confirmPastBillPeriods } from "./commands/confirmPastBillPeriods";
@@ -100,6 +109,8 @@ export {
   confirmPeriodSchema,
   countingSchema,
   createBillSchema,
+  createCategorySchema,
+  updateCategorySchema,
   refundSchema,
   updateRefundSchema,
   type RefundInput,

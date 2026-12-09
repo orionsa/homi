@@ -1,0 +1,224 @@
+import { sql } from "kysely";
+
+import type { Transaction } from "@/lib/db/transaction";
+
+import { requireMember } from "../current";
+import { defaultCategoryKeyNamed } from "../default-names";
+import { FinanceError, refusalsAsFinanceErrors } from "../errors";
+import { createCategorySchema, idSchema, updateCategorySchema } from "../schemas";
+
+/**
+ * The house's categories (spec 003, User Story 7; research R11): its own
+ * names (shown the same in both languages), an emoji and a colour each, in
+ * the house's order; hidden ones aren't offered; deleting one in use moves
+ * what's in it first.
+ */
+
+async function categoryOf(tx: Transaction, houseId: string, id: string, deleted = false) {
+  const parsed = idSchema.safeParse(id);
+  if (!parsed.success) throw new FinanceError("not-found");
+  const row = await tx
+    .selectFrom("finance.categories")
+    .select(["id", "default_key", "deleted_at"])
+    .where("id", "=", parsed.data)
+    .where("house_id", "=", houseId)
+    .forUpdate()
+    .executeTakeFirst();
+  if (!row || (row.deleted_at !== null) !== deleted) throw new FinanceError("not-found");
+  return row;
+}
+
+/**
+ * The name to store: null when a default category takes back its own
+ * default name (shown translated again); `name-taken` for another default
+ * category's name in either language, or another category's name ignoring
+ * case.
+ */
+async function nameToStore(
+  tx: Transaction,
+  houseId: string,
+  name: string,
+  self: { id: string; default_key: string | null } | null,
+): Promise<string | null> {
+  const defaultKey = defaultCategoryKeyNamed(name);
+  if (defaultKey !== null) {
+    if (self?.default_key === defaultKey) return null;
+    throw new FinanceError("name-taken");
+  }
+  const clash = await tx
+    .selectFrom("finance.categories")
+    .select("id")
+    .where("house_id", "=", houseId)
+    .where(sql<boolean>`lower(name) = lower(${name})`)
+    .where("deleted_at", "is", null)
+    .executeTakeFirst();
+  if (clash && clash.id !== self?.id) throw new FinanceError("name-taken");
+  return name;
+}
+
+/** Adds a category at the end of the house's order (AC-7.2). */
+export async function createCategory(tx: Transaction, input: unknown): Promise<string> {
+  const { house } = await requireMember(tx);
+  const category = createCategorySchema.parse(input);
+  const name = await nameToStore(tx, house.id, category.name, null);
+  const { next } = await tx
+    .selectFrom("finance.categories")
+    .select(sql<number>`coalesce(max(sort_order), 0)::int + 1`.as("next"))
+    .where("house_id", "=", house.id)
+    .executeTakeFirstOrThrow();
+  return refusalsAsFinanceErrors(async () => {
+    const { id } = await tx
+      .insertInto("finance.categories")
+      .values({
+        house_id: house.id,
+        name,
+        emoji: category.emoji,
+        color: category.color,
+        sort_order: next,
+      })
+      .returning("id")
+      .executeTakeFirstOrThrow();
+    return id;
+  });
+}
+
+/** Renames a category or changes its emoji or colour (AC-7.2), for everyone, everywhere. */
+export async function updateCategory(tx: Transaction, id: string, input: unknown): Promise<void> {
+  const { house } = await requireMember(tx);
+  const change = updateCategorySchema.parse(input);
+  const current = await categoryOf(tx, house.id, id);
+  const name =
+    change.name === undefined ? undefined : await nameToStore(tx, house.id, change.name, current);
+  await refusalsAsFinanceErrors(() =>
+    tx
+      .updateTable("finance.categories")
+      .set({
+        ...(name !== undefined ? { name } : {}),
+        ...(change.emoji !== undefined ? { emoji: change.emoji } : {}),
+        ...(change.color !== undefined ? { color: change.color } : {}),
+      })
+      .where("id", "=", current.id)
+      .execute(),
+  );
+}
+
+/**
+ * Puts the house's categories in a new order (AC-7.3): the ids of all of
+ * them (not deleted), first to last. Pickers and ties in totals follow it.
+ */
+export async function reorderCategories(tx: Transaction, ids: unknown): Promise<void> {
+  const { house } = await requireMember(tx);
+  const order = idSchema.array().max(200).parse(ids);
+  const current = await tx
+    .selectFrom("finance.categories")
+    .select("id")
+    .where("house_id", "=", house.id)
+    .where("deleted_at", "is", null)
+    .forUpdate()
+    .execute();
+  const known = new Set(current.map((row) => row.id));
+  if (
+    order.length !== known.size ||
+    new Set(order).size !== order.length ||
+    order.some((id) => !known.has(id))
+  ) {
+    throw new FinanceError("invalid");
+  }
+  for (const [index, id] of order.entries()) {
+    await tx
+      .updateTable("finance.categories")
+      .set({ sort_order: index + 1 })
+      .where("id", "=", id)
+      .execute();
+  }
+}
+
+/** Hides a category from pickers, or shows it again (AC-7.4); it stays on what uses it and in totals. */
+export async function setCategoryHidden(
+  tx: Transaction,
+  id: string,
+  hidden: boolean,
+): Promise<void> {
+  const { house } = await requireMember(tx);
+  const current = await categoryOf(tx, house.id, id);
+  await tx.updateTable("finance.categories").set({ hidden }).where("id", "=", current.id).execute();
+}
+
+/** Whether a category has expenses (deleted ones too), bill versions or a bill payment's change in it. */
+async function usedBy(tx: Transaction, categoryId: string): Promise<boolean> {
+  for (const table of [
+    "finance.expenses",
+    "finance.recurring_expense_versions",
+    "finance.recurring_periods",
+  ] as const) {
+    const row = await tx
+      .selectFrom(table)
+      .select("id")
+      .where("category_id", "=", categoryId)
+      .executeTakeFirst();
+    if (row) return true;
+  }
+  return false;
+}
+
+/** Whether deleting this category needs somewhere to move what's in it (AC-7.5). */
+export async function isCategoryInUse(tx: Transaction, id: string): Promise<boolean> {
+  const { house } = await requireMember(tx);
+  const parsed = idSchema.safeParse(id);
+  if (!parsed.success) throw new FinanceError("not-found");
+  const row = await tx
+    .selectFrom("finance.categories")
+    .select("id")
+    .where("id", "=", parsed.data)
+    .where("house_id", "=", house.id)
+    .executeTakeFirst();
+  if (!row) throw new FinanceError("not-found");
+  return usedBy(tx, row.id);
+}
+
+/**
+ * Deletes a category (AC-7.5). One with expenses (deleted ones too), bill
+ * versions or a bill payment's own change in it needs `moveTo`, another of
+ * the house's categories: everything is moved there first, each move an
+ * ordinary audited change, then the category is deleted, all in one
+ * transaction. Without `moveTo` that's `category-in-use`.
+ */
+export async function deleteCategory(tx: Transaction, id: string, moveTo?: string): Promise<void> {
+  const { house } = await requireMember(tx);
+  const current = await categoryOf(tx, house.id, id);
+  const inUse = await usedBy(tx, current.id);
+  if (inUse) {
+    if (moveTo === undefined || moveTo === "") throw new FinanceError("category-in-use");
+    const target = await categoryOf(tx, house.id, moveTo);
+    if (target.id === current.id) throw new FinanceError("invalid");
+    for (const table of [
+      "finance.expenses",
+      "finance.recurring_expense_versions",
+      "finance.recurring_periods",
+    ] as const) {
+      await tx
+        .updateTable(table)
+        .set({ category_id: target.id })
+        .where("category_id", "=", current.id)
+        .execute();
+    }
+  }
+  await tx
+    .updateTable("finance.categories")
+    .set({ deleted_at: sql`now()` })
+    .where("id", "=", current.id)
+    .execute();
+}
+
+/** Brings a deleted category back (AC-7.5); `name-taken` if its name is in use now. */
+export async function restoreCategory(tx: Transaction, id: string): Promise<void> {
+  const { house } = await requireMember(tx);
+  const current = await categoryOf(tx, house.id, id, true);
+  await refusalsAsFinanceErrors(() =>
+    tx
+      .updateTable("finance.categories")
+      .set({ deleted_at: null })
+      .where("id", "=", current.id)
+      .execute(),
+  );
+}

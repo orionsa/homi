@@ -448,7 +448,9 @@
     "settingsPage": {
       "title": "Money settings",
       "deleted": "Deleted",
-      "deletedText": "Deleted money records, which anyone in the house can restore."
+      "deletedText": "Deleted money records, which anyone in the house can restore.",
+      "categories": "Categories",
+      "categoriesText": "Add, rename, reorder, hide or delete the house's categories."
     },
     "deletedPage": {
       "title": "Deleted",
@@ -464,7 +466,8 @@
         "income": "Recurring income",
         "incomeEntry": "Income",
         "refund": "Refund",
-        "tag": "Tag"
+        "tag": "Tag",
+        "category": "Category"
       }
     },
     "byCategory": "By category",
@@ -638,6 +641,36 @@
       "deleted": "Tag deleted",
       "restored": "Tag restored",
       "inUse": "This tag is on expenses, so it can't be deleted. Archive it instead: it stays on its expenses but isn't suggested any more."
+    },
+    "categoriesPage": {
+      "title": "Categories",
+      "hidden": "Hidden",
+      "moveUp": "Move {name} up",
+      "moveDown": "Move {name} down",
+      "hide": "Hide {name}",
+      "show": "Show {name}",
+      "edit": "Edit",
+      "addTitle": "Add a category",
+      "name": "Name",
+      "emoji": "Emoji",
+      "noEmoji": "None",
+      "otherEmoji": "Another emoji",
+      "oneEmoji": "Type one emoji.",
+      "color": "Colour",
+      "colorName": "Colour {number}",
+      "add": "Add category",
+      "added": "Category added",
+      "editTitle": "Edit the category",
+      "save": "Save",
+      "saved": "Category saved",
+      "deleteTitle": "Delete the category",
+      "deleteText": "It has nothing in it, so it can be deleted at once (and restored from Deleted).",
+      "deleteInUse": "Its expenses and bills move to the category you choose, then it's deleted.",
+      "moveTo": "Move them to",
+      "delete": "Delete category",
+      "deleted": "Category deleted",
+      "restored": "Category restored",
+      "chooseEmoji": "Choose an emoji."
     }
   },
   "newHouse": {

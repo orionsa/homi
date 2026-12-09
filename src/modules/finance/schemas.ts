@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { isSingleEmoji } from "@/lib/emoji";
 import { MAX_AGOROT, parseShekels } from "@/lib/money";
 import { isDay, isMonth } from "@/lib/months";
 
@@ -258,3 +259,18 @@ export const refundSchema = z.object({
 });
 export type RefundInput = z.input<typeof refundSchema>;
 export const updateRefundSchema = refundSchema.partial();
+
+/** A category's look (AC-7.2): one emoji and one of the 12 member colours. */
+export const categoryEmojiSchema = z
+  .string()
+  .trim()
+  .refine((emoji) => isSingleEmoji(emoji), { message: "One emoji only." });
+export const categoryColorSchema = z.coerce.number().int().min(1).max(12);
+
+/** A new category (AC-7.2): a name (1–30 characters), an emoji and a colour. */
+export const createCategorySchema = z.object({
+  name: categoryNameSchema,
+  emoji: categoryEmojiSchema,
+  color: categoryColorSchema,
+});
+export const updateCategorySchema = createCategorySchema.partial();
