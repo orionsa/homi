@@ -130,6 +130,7 @@ export default async function ExpensePage({ params }: { params: Promise<{ id: st
             description: expense.description ?? "",
             forWhom: expense.forWhom,
             tags: expense.tags,
+            store: expense.store,
           }}
         />
       </Card>

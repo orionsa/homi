@@ -11,6 +11,7 @@ import { idSchema, scopeSchema, updateExpenseSchema } from "../schemas";
 import { setBillVersionFrom } from "./bill-versions";
 import { assertCategoryInHouse } from "./category-check";
 import { writeForWhom } from "./for-whom";
+import { assertStoreInHouse } from "./stores";
 import { writeExpenseTags } from "./tags";
 import { lockExpense } from "./load-expense";
 
@@ -46,6 +47,7 @@ export async function updateExpense(
     await assertActiveAdult(tx, change.paidBy);
   }
   if (change.forWhom !== undefined) await assertActiveMembers(tx, change.forWhom);
+  if (change.storeId) await assertStoreInHouse(tx, house.id, change.storeId);
 
   const amount = change.amount ?? current.amount;
   const paidOn = change.paidOn ?? current.paidOn;
@@ -61,6 +63,7 @@ export async function updateExpense(
         ...(change.paidBy !== undefined ? { paid_by: change.paidBy } : {}),
         ...(change.paymentMethod !== undefined ? { payment_method: change.paymentMethod } : {}),
         ...(change.description !== undefined ? { description: change.description } : {}),
+        ...(change.storeId !== undefined ? { store_id: change.storeId } : {}),
       })
       .where("id", "=", expenseId)
       .execute();

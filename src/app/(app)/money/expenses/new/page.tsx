@@ -47,6 +47,7 @@ export default async function NewExpensePage({
           description: "",
           forWhom: [],
           tags: [],
+          store: null,
         }}
       />
     </main>

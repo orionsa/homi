@@ -33,6 +33,8 @@ export type ExpenseDetails = {
   months: { month: Month; amount: number }[];
   /** Who it was for (FR-005: never in a total). */
   forWhom: string[];
+  /** Where it was bought (AC-1.4, AC-7.6), or null. */
+  store: { id: string; name: string } | null;
   /** Its tags, by name (AC-6.2). */
   tags: { id: string; name: string }[];
   /** Its refunds that aren't deleted, oldest first (AC-5.5). */
@@ -63,6 +65,7 @@ export async function getExpense(tx: Transaction, id: string): Promise<ExpenseDe
       "description",
       "source",
       "source_id",
+      "store_id",
     ])
     .where("id", "=", expenseId)
     .where("house_id", "=", house.id)
@@ -105,6 +108,14 @@ export async function getExpense(tx: Transaction, id: string): Promise<ExpenseDe
           .executeTakeFirst()
       : undefined;
 
+  const store =
+    row.store_id === null
+      ? undefined
+      : await tx
+          .selectFrom("finance.stores")
+          .select(["id", "name"])
+          .where("id", "=", row.store_id)
+          .executeTakeFirst();
   const tags = await tx
     .selectFrom("finance.expense_tags as x")
     .innerJoin("finance.tags as t", "t.id", "x.tag_id")
@@ -150,6 +161,7 @@ export async function getExpense(tx: Transaction, id: string): Promise<ExpenseDe
       : null,
     months: months.map((month) => ({ month: month.month, amount: toAgorot(month.amount) })),
     forWhom: forWhom.map((each) => each.member_id),
+    store: store ?? null,
     tags,
     refunds: refunds.map((refund) => ({
       id: refund.id,

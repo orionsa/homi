@@ -450,7 +450,9 @@
       "deleted": "Deleted",
       "deletedText": "Deleted money records, which anyone in the house can restore.",
       "categories": "Categories",
-      "categoriesText": "Add, rename, reorder, hide or delete the house's categories."
+      "categoriesText": "Add, rename, reorder, hide or delete the house's categories.",
+      "stores": "Stores",
+      "storesText": "Rename or hide the stores the house buys from."
     },
     "deletedPage": {
       "title": "Deleted",
@@ -671,6 +673,16 @@
       "deleted": "Category deleted",
       "restored": "Category restored",
       "chooseEmoji": "Choose an emoji."
+    },
+    "storesPage": {
+      "title": "Stores",
+      "empty": "No stores yet. Add one while entering an expense, under More details.",
+      "name": "Name",
+      "rename": "Rename",
+      "renamed": "Store renamed",
+      "hidden": "Hidden",
+      "hide": "Hide {name}",
+      "show": "Show {name}"
     }
   },
   "newHouse": {

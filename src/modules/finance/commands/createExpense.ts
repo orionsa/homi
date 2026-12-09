@@ -8,6 +8,7 @@ import { assertActiveAdult, assertActiveMembers } from "../members";
 import { createExpenseSchema } from "../schemas";
 import { assertCategoryInHouse } from "./category-check";
 import { writeForWhom } from "./for-whom";
+import { assertStoreInHouse } from "./stores";
 import { writeExpenseTags } from "./tags";
 
 /**
@@ -27,6 +28,7 @@ export async function createExpense(tx: Transaction, input: unknown): Promise<st
   const forWhom = expense.forWhom ?? [];
   await assertActiveMembers(tx, forWhom);
   const paidOn = expense.paidOn ?? todayIn(house.timeZone);
+  if (expense.storeId) await assertStoreInHouse(tx, house.id, expense.storeId);
 
   return refusalsAsFinanceErrors(async () => {
     const { id } = await tx
@@ -40,6 +42,7 @@ export async function createExpense(tx: Transaction, input: unknown): Promise<st
         paid_by: paidBy,
         payment_method: expense.paymentMethod ?? null,
         description: expense.description ?? null,
+        store_id: expense.storeId ?? null,
         source: "manual",
       })
       .returning("id")

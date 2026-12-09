@@ -3,7 +3,7 @@ import "server-only";
 import { getTranslations } from "next-intl/server";
 
 import type { Transaction } from "@/lib/db/transaction";
-import { listCategories, searchTags } from "@/modules/finance";
+import { listCategories, listStores, searchTags } from "@/modules/finance";
 import { getMemberLabels, listMembers } from "@/modules/identity";
 import { isMemberColor, type CategoryChoice } from "@/ui";
 
@@ -24,6 +24,7 @@ export async function expenseFormData(
   payers: { id: string; name: string }[];
   members: { id: string; name: string }[];
   tagOptions: { id: string; name: string }[];
+  storeOptions: { id: string; name: string }[];
 }> {
   const nameOf = await categoryNamer();
   const t = await getTranslations("money.expense");
@@ -47,5 +48,6 @@ export async function expenseFormData(
   }
   const members = active.map((member) => ({ id: member.id, name: member.displayName }));
   const tagOptions = await searchTags(tx);
-  return { categories, payers, members, tagOptions };
+  const storeOptions = (await listStores(tx)).map(({ id, name }) => ({ id, name }));
+  return { categories, payers, members, tagOptions, storeOptions };
 }

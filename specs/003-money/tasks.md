@@ -341,10 +341,11 @@ description: "Tasks for spec 003 — Money"
   - **Tests**: integration "003 AC-7.2 a new or renamed category keeps its name in both languages", "003 AC-7.3 reordering changes pickers and ties", "003 AC-7.4 a hidden category stays on expenses and in totals", "003 AC-7.5 deleting a category in use moves everything first"; e2e of the same four on the settings screen.
   - **How to test manually**: quickstart Scenario 7, steps 1–3.
 
-- [ ] T023 [US7] Add stores, the store field and store settings in src/modules/finance/ and src/app/(app)/money/settings/stores/
+- [x] T023 [US7] Add stores, the store field and store settings in src/modules/finance/ and src/app/(app)/money/settings/stores/
   - **Blocked by**: T022
   - **Covers**: AC-7.6, AC-1.4 (store part)
   - **Files**: src/modules/finance/commands/{createStore,renameStore,setStoreHidden}.ts, queries/listStores.ts, schemas.ts, index.ts, the store field (Combobox) in src/app/(app)/money/expenses/new/ and src/app/(app)/money/expenses/[id]/, src/app/(app)/money/settings/stores/, messages/*.json, tests/integration/finance-stores.test.ts, tests/e2e/money-stores.spec.ts
+  - **As built**: commands/stores.ts and queries/listStores.ts; `createExpense` and `updateExpense` take `storeId` (null for none); `getExpense` gains `store`. Typing a store the house already has (in another case, or hidden) picks it and shows it again.
   - **Acceptance criteria**: as in the contract, with `data-model.md` `stores.name`, `stores.hidden`.
   - **Tests**: integration "003 AC-7.6 a store name in another case picks the same store"; e2e "003 AC-1.4 more details sets a store", "003 AC-7.6 renaming and hiding a store".
   - **How to test manually**: quickstart Scenario 7, step 4.

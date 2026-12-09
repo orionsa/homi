@@ -36,6 +36,8 @@ export type ExpenseFormValues = {
   forWhom: string[];
   /** Its tags (User Story 6). */
   tags: { id: string; name: string }[];
+  /** Where it was bought (User Story 7), or null. */
+  store: { id: string; name: string } | null;
 };
 
 export type ExpenseFormProps = {
@@ -45,6 +47,8 @@ export type ExpenseFormProps = {
   categories: readonly CategoryChoice[];
   /** Who can have paid: the house's adults and admins (plus a former payer, to keep them). */
   payers: readonly { id: string; name: string }[];
+  /** The house's stores that aren't hidden, to suggest while typing (AC-7.6). */
+  storeOptions: readonly { id: string; name: string }[];
   /** The house's unarchived tags, to suggest while typing (AC-6.1). */
   tagOptions: readonly { id: string; name: string }[];
   /** Who it can be for: every active member, kids included. */
@@ -78,6 +82,7 @@ export function ExpenseForm({
   payers,
   members,
   tagOptions,
+  storeOptions,
   values,
   back,
   detailsOpen = false,
@@ -96,6 +101,7 @@ export function ExpenseForm({
   const [open, setOpen] = useState(detailsOpen);
   const [forWhom, setForWhom] = useState<string[]>(values.forWhom);
   const [tags, setTags] = useState<ComboboxChoice[]>(values.tags);
+  const [store, setStore] = useState<ComboboxChoice[]>(values.store ? [values.store] : []);
   const [amountError, setAmountError] = useState<string | undefined>();
   const [amount, setAmount] = useState<number | null>(values.amount ?? null);
   const [payer, setPayer] = useState(values.paidBy);
@@ -219,6 +225,17 @@ export function ExpenseForm({
           name="tags"
         />
         <input type="hidden" name="tagsSent" value="yes" />
+        <Combobox
+          label={t("store")}
+          options={storeOptions}
+          value={store}
+          onChange={setStore}
+          createLabel={(name) => t("create", { name: isolate(name) })}
+          removeLabel={(name) => t("remove", { name })}
+          maxLength={40}
+          name="store"
+        />
+        <input type="hidden" name="storeSent" value="yes" />
         <Input
           label={t("expense.description")}
           name="description"

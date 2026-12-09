@@ -6,7 +6,7 @@ import { moneyPage } from "../money-server";
 
 /**
  * Money settings (spec 003; contracts/routes.md `/money/settings`): links to
- * "Deleted" (categories and stores come with their own tasks).
+ * the house's categories, its stores and "Deleted".
  */
 export default async function MoneySettingsPage() {
   await moneyPage();
@@ -26,6 +26,14 @@ export default async function MoneySettingsPage() {
           <Text tone="muted">{t("settingsPage.categoriesText")}</Text>
           <Button href="/money/settings/categories" variant="secondary">
             {t("settingsPage.categories")}
+          </Button>
+        </div>
+      </Card>
+      <Card as="section">
+        <div className="flex flex-col items-start gap-3">
+          <Text tone="muted">{t("settingsPage.storesText")}</Text>
+          <Button href="/money/settings/stores" variant="secondary">
+            {t("settingsPage.stores")}
           </Button>
         </div>
       </Card>

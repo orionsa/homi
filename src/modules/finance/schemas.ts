@@ -114,6 +114,8 @@ export const createExpenseSchema = z.object({
   paymentMethod: optionalPaymentMethodSchema.optional(),
   description: descriptionSchema.optional(),
   forWhom: forWhomSchema.optional(),
+  /** Where it was bought (User Story 7): one of the house's stores, or null for none. */
+  storeId: z.preprocess((value) => (value === "" ? null : value), idSchema.nullable()).optional(),
   /** Tags on the expense (User Story 6): any number of the house's tags. */
   tagIds: idSchema
     .array()

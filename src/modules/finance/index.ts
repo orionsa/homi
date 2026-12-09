@@ -53,6 +53,7 @@ export { deleteBill, restoreBill } from "./commands/deleteBill";
 export { deleteExpense } from "./commands/deleteExpense";
 export { addRefund, deleteRefund, restoreRefund, updateRefund } from "./commands/refunds";
 export { restoreExpense } from "./commands/restoreExpense";
+export { createStore, renameStore, setStoreHidden } from "./commands/stores";
 export {
   archiveTag,
   createTag,
@@ -87,6 +88,7 @@ export { getRefund, type RefundDetails } from "./queries/getRefund";
 export { listBills } from "./queries/listBills";
 export { getTagSummary, listTags, searchTags, type Tag, type TagSummary } from "./queries/tags";
 export { listBillsNeedingPayer } from "./queries/listBillsNeedingPayer";
+export { listStores, type Store } from "./queries/listStores";
 export { listWaitingBills, type WaitingBill } from "./queries/listWaitingBills";
 export { listCategories, type Category } from "./queries/listCategories";
 export {
