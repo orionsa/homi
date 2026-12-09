@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatDate, formatMoney, isolate } from "./format";
+import { formatDate, formatMoney, formatMonth, isolate } from "./format";
 
 const JERUSALEM = "Asia/Jerusalem";
 
@@ -72,5 +72,37 @@ describe("mixed-direction text", () => {
 
   it("isolate also protects Hebrew inside English text", () => {
     expect(`Paid by ${isolate("אורית")}`).toBe("Paid by ⁨אורית⁩");
+  });
+});
+
+describe("formatMonth", () => {
+  it("names the month and year in the person's language", () => {
+    expect(formatMonth("2027-03", "en")).toBe("March 2027");
+    expect(formatMonth("2027-03", "he")).toBe("מרץ 2027");
+    expect(formatMonth("2026-12", "en")).toBe("December 2026");
+    expect(formatMonth("2027-01", "he")).toBe("ינואר 2027");
+  });
+
+  it("never moves to the month before, whatever the machine's time zone", () => {
+    // The first of the month at midnight UTC is still the 31st in New York,
+    // and already the 1st in Auckland: neither may change the month.
+    const before = process.env.TZ;
+    try {
+      for (const zone of ["America/New_York", "Pacific/Auckland", "Asia/Jerusalem"]) {
+        process.env.TZ = zone;
+        expect(new Date(0).getTimezoneOffset(), zone).not.toBe(0);
+        expect(formatMonth("2027-04", "en"), zone).toBe("April 2027");
+        expect(formatMonth("2027-01", "he"), zone).toBe("ינואר 2027");
+      }
+    } finally {
+      if (before === undefined) delete process.env.TZ;
+      else process.env.TZ = before;
+    }
+  });
+
+  it("refuses anything that isn't YYYY-MM", () => {
+    for (const bad of ["2027-13", "2027-00", "2027-3", "0000-01", "2027-03-01", ""]) {
+      expect(() => formatMonth(bad, "en"), bad).toThrow(RangeError);
+    }
   });
 });

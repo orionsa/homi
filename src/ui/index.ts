@@ -7,6 +7,7 @@ export {
   pngSize,
   type AppIcon,
 } from "./app-icons";
+export { AmountInput, type AmountInputProps } from "./components/AmountInput";
 export {
   Avatar,
   AvatarStack,
@@ -22,9 +23,15 @@ export {
   type ChecklistCardProps,
   type ChecklistStep,
 } from "./components/ChecklistCard";
+export {
+  CategoryPicker,
+  type CategoryChoice,
+  type CategoryPickerProps,
+} from "./components/CategoryPicker";
 export { Checkbox, type CheckboxProps, type CheckboxSize } from "./components/Checkbox";
 export { ColorPicker, type ColorPickerProps } from "./components/ColorPicker";
 export { Chip, type ChipProps, type ChipTone } from "./components/Chip";
+export { Combobox, type ComboboxChoice, type ComboboxProps } from "./components/Combobox";
 export { CoverPhoto } from "./components/CoverPhoto";
 export { Dialog, type DialogProps, type DialogTone } from "./components/Dialog";
 export { EmojiPicker, type EmojiPickerProps } from "./components/EmojiPicker";
@@ -38,9 +45,17 @@ export {
 export { Input, type InputProps } from "./components/Input";
 export { Loader, type LoaderProps } from "./components/Loader";
 export { MemberRow, type MemberRowProps } from "./components/MemberRow";
+export { MoneyRow, type MoneyRowProps, type MoneyRowStatus } from "./components/MoneyRow";
+export { MonthSwitcher, type MonthSwitcherProps } from "./components/MonthSwitcher";
 export { PalettePicker, type PalettePickerProps } from "./components/PalettePicker";
 export { PhotoPicker, type PhotoPickerProps } from "./components/PhotoPicker";
+export {
+  SegmentedControl,
+  type SegmentedControlProps,
+  type SegmentedOption,
+} from "./components/SegmentedControl";
 export { Steps, type StepsProps } from "./components/Steps";
+export { SummaryTiles, type SummaryTilesProps } from "./components/SummaryTiles";
 export {
   Toaster,
   toast,

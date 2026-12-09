@@ -32,7 +32,12 @@ export function BottomSheet({ open, onOpenChange, title, closeLabel, children }:
   if (open) shareStyleNonce();
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent dir={dir} {...returnFocus} aria-describedby={undefined}>
+      <SheetContent
+        dir={dir}
+        {...returnFocus}
+        onEscapeKeyDown={keepOpenForSuggestions}
+        aria-describedby={undefined}
+      >
         <div className="flex items-center gap-2 pt-2 ps-4 pe-2">
           <SheetTitle className="flex-1 text-subtitle font-bold text-foreground">
             {title}
@@ -45,4 +50,18 @@ export function BottomSheet({ open, onOpenChange, title, closeLabel, children }:
       </SheetContent>
     </Sheet>
   );
+}
+
+/**
+ * Escape while a field's suggestions are open (Combobox) closes only the
+ * suggestions. Radix hears Escape before the field does, so the sheet checks.
+ */
+function keepOpenForSuggestions(event: KeyboardEvent) {
+  const focused = document.activeElement;
+  if (
+    focused?.getAttribute("role") === "combobox" &&
+    focused.getAttribute("aria-expanded") === "true"
+  ) {
+    event.preventDefault();
+  }
 }

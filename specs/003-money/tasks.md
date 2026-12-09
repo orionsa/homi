@@ -96,10 +96,11 @@ description: "Tasks for spec 003 — Money"
   - **Tests**: unit "003 AC-3.2 a payment on the 31st falls on each month's last day", "003 AC-3.4 a spread bill covers the months before or from its payment month", "003 AC-3.5 a variable bill's unpaid months are estimates of its current amount", "003 AC-3.6 a period waits from its due date until confirmed, however long", "003 AC-3.9 no period after the end date", "003 AC-3.10 a restored bill starts again from its restore month"; table tests for every frequency × counting × spread side, past first dates, versions changing mid-way, a skipped period, a confirmed period covering different months.
   - **How to test manually**: `npm run test:unit`: passes. Read the examples in the pull request.
 
-- [ ] T006 [P] Add AmountInput, CategoryPicker, SegmentedControl and MonthSwitcher to src/ui/components/
+- [x] T006 [P] Add AmountInput, CategoryPicker, SegmentedControl and MonthSwitcher to src/ui/components/
   - **Blocked by**: T001
   - **Covers**: none (components for the screens in later tasks)
   - **Files**: src/ui/components/{AmountInput,CategoryPicker,SegmentedControl,MonthSwitcher}.tsx (tests in src/ui/components/MoneyInputs.test.tsx), src/ui/index.ts, src/app/dev/ui/sections/MoneySection.tsx (gallery), messages/he.json, messages/en.json, tests/e2e/gallery.spec.ts, tests/e2e/money-components.spec.ts, docs/architecture/ui-components.md (components table, change log)
+  - **As built**: also `formatMonth` in src/lib/format.ts (the month's name), `amountForTyping` in src/lib/money.ts (an amount back in a field for editing), Input's `dir="ltr"` and `autoFocus`, and the shared `money` messages namespace. The gallery's MonthSwitcher reads `month=` from its address. tests/e2e/components.spec.ts now finds the Input section's amount field inside that section, since the money components have amount fields too.
   - **Acceptance criteria** (research R15):
     - **AmountInput:** `inputmode="decimal"`, a ₪ sign at the start, the number in its own direction (so it reads the same in Hebrew), errors from `parseShekels` shown under it; can take focus on open.
     - **CategoryPicker:** a grid of emoji and name as a radio group, hidden categories left out by the caller.
@@ -109,10 +110,11 @@ description: "Tasks for spec 003 — Money"
   - **Tests**: unit per component; e2e: typing `42.5` and `1,250.50` shows no error, `1.234` shows the message; arrow keys in the category grid; the gallery's existing size and axe checks over the new entries.
   - **How to test manually**: preview `/dev/ui?lang=he` and `?lang=en&theme=dark`: the four components look right and mirror correctly. On a phone, tap the amount field: the keypad has a decimal point.
 
-- [ ] T007 Add Combobox, MoneyRow and SummaryTiles to src/ui/components/
+- [x] T007 Add Combobox, MoneyRow and SummaryTiles to src/ui/components/
   - **Blocked by**: T006
   - **Covers**: none (components for the screens in later tasks)
   - **Files**: src/ui/components/{Combobox,MoneyRow,SummaryTiles}.tsx (tests in src/ui/components/MoneyDisplay.test.tsx), src/ui/components/Chip.tsx (tones for estimate, expected, nice-to-have, refunded, former member, if missing), src/ui/index.ts, src/app/dev/ui/sections/MoneySection.tsx, messages/*.json, tests/e2e/money-components.spec.ts, tests/e2e/gallery.spec.ts, docs/architecture/ui-components.md
+  - **As built**: Chip gains two tones, `estimate` (dashed) and `info` (expected); refunded uses `success`, nice-to-have and former member `neutral` (docs/architecture/ui-components.md).
   - **Acceptance criteria**:
     - **Combobox:** suggests from a list as you type; "Create …" for a new name; picking several (tags) or one (store); keyboard and screen-reader operable (`role="combobox"`, listbox).
     - **MoneyRow:** amount with `formatMoney`, a label, the payer's avatar, status chips; a link.

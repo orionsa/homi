@@ -1,0 +1,92 @@
+"use client";
+
+import { useState, type ChangeEvent } from "react";
+
+import { amountForTyping, parseShekels, type AmountError } from "@/lib/money";
+
+import { Input } from "./Input";
+
+export type AmountInputProps = {
+  /** Always shown above the field, and its name for screen readers. */
+  label: string;
+  hint?: string;
+  /** The message for each reason `parseShekels` refuses an amount ("amountErrors" in messages/*.json). */
+  errorMessage: (error: AmountError) => string;
+  /**
+   * An error from elsewhere, such as the server; shown instead of the field's
+   * own check until the caller clears it (for example in `onValueChange`).
+   */
+  error?: string;
+  /** For forms: the amount is sent as typed, under this name, and read again on the server. */
+  name?: string;
+  /** The amount to start with, in agorot, for editing. */
+  defaultValue?: number;
+  /** Called on every change with the amount in agorot, or null while it isn't a valid amount. */
+  onValueChange?: (agorot: number | null) => void;
+  /** An empty field is an error too ("Enter an amount"). */
+  required?: boolean;
+  /** Takes the keyboard focus when it appears, for example when a quick-add sheet opens. */
+  autoFocus?: boolean;
+  disabled?: boolean;
+  id?: string;
+};
+
+/**
+ * An amount in shekels (spec 003, research R15). The phone shows its number
+ * keypad with a decimal point; "₪" sits at the start of the line; the amount
+ * is typed left to right in both languages. What's typed is read by
+ * `parseShekels`, never as a fraction. A refused amount says why under the
+ * field once the person leaves it, and the message goes away as soon as it's
+ * fixed.
+ */
+export function AmountInput({
+  label,
+  hint,
+  errorMessage,
+  error,
+  name,
+  defaultValue,
+  onValueChange,
+  required = false,
+  autoFocus = false,
+  disabled = false,
+  id,
+}: AmountInputProps) {
+  const [text, setText] = useState(() =>
+    defaultValue === undefined ? "" : amountForTyping(defaultValue),
+  );
+  const [left, setLeft] = useState(false);
+
+  const parsed = parseShekels(text);
+  const ownError =
+    left && !parsed.ok && (required || parsed.error !== "empty")
+      ? errorMessage(parsed.error)
+      : undefined;
+
+  function change(event: ChangeEvent<HTMLInputElement>) {
+    const typed = event.target.value;
+    setText(typed);
+    const result = parseShekels(typed);
+    onValueChange?.(result.ok ? result.agorot : null);
+  }
+
+  return (
+    <Input
+      label={label}
+      hint={hint}
+      error={error ?? ownError}
+      startAdornment="₪"
+      inputMode="decimal"
+      dir="ltr"
+      autoComplete="off"
+      name={name}
+      value={text}
+      onChange={change}
+      onBlur={() => setLeft(true)}
+      required={required}
+      autoFocus={autoFocus}
+      disabled={disabled}
+      id={id}
+    />
+  );
+}

@@ -177,7 +177,14 @@
       "photoPicker": "Photo picker",
       "checklistCard": "Checklist card",
       "memberRow": "Member row",
-      "coverPhoto": "Cover photo"
+      "coverPhoto": "Cover photo",
+      "amountInput": "Amount input",
+      "categoryPicker": "Category picker",
+      "segmentedControl": "Segmented control",
+      "monthSwitcher": "Month switcher",
+      "combobox": "Suggest or create",
+      "moneyRow": "Money row",
+      "summaryTiles": "Summary tiles"
     },
     "rows": {
       "weights": "Weights",
@@ -214,7 +221,15 @@
       "memberPhoto": "A member's photo, without and with one",
       "coverPhoto": "A cover photo",
       "checklist": "Steps left to do",
-      "memberList": "A members list"
+      "memberList": "A members list",
+      "amountStates": "Empty, filled, with an error, disabled",
+      "twoOrThree": "Two choices and three, and disabled",
+      "categories": "The default categories, one chosen",
+      "months": "The month in the address; the arrows change it",
+      "several": "Several (tags)",
+      "one": "One (a store)",
+      "moneyRows": "An expense, an estimate, a refund, a former member's",
+      "summary": "Money left, overspent with estimates"
     },
     "samples": {
       "text": "Hello, home",
@@ -266,7 +281,24 @@
       "checklistMembers": "Invite your family",
       "roleAdmin": "Admin",
       "roleAdult": "Adult",
-      "roleKid": "Kid"
+      "roleKid": "Kid",
+      "price": "Price",
+      "priceHint": "In shekels, for example 42.50",
+      "period": "Period",
+      "month": "Month",
+      "quarter": "Quarter",
+      "year": "Year",
+      "groceries": "Weekly shop",
+      "electricity": "Electricity",
+      "refundedShoes": "Running shoes",
+      "oldPhone": "Phone plan",
+      "tagTrip": "Summer trip",
+      "tagBarMitzvah": "Bar mitzvah",
+      "tagRenovation": "Renovation",
+      "tagHolidays": "Holidays",
+      "storeSuper": "Corner supermarket",
+      "storePharm": "Pharmacy",
+      "storeHardware": "Hardware store"
     }
   },
   "palettes": {
@@ -333,6 +365,38 @@
     "gifts_events": "Gifts and events",
     "loans": "Loans",
     "other": "Other"
+  },
+  "money": {
+    "amount": "Amount",
+    "category": "Category",
+    "mustOrNice": "Must or nice-to-have",
+    "tags": "Tags",
+    "store": "Store",
+    "month": "Month",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "create": "Create \"{name}\"",
+    "remove": "Remove {name}",
+    "scope": {
+      "legend": "The change applies",
+      "justThis": "Just this one",
+      "fromNow": "From now on"
+    },
+    "status": {
+      "must": "Must",
+      "niceToHave": "Nice-to-have",
+      "estimate": "Estimate",
+      "expected": "Expected",
+      "refunded": "Refunded",
+      "formerMember": "Former member"
+    },
+    "summary": {
+      "income": "Income",
+      "expenses": "Expenses",
+      "left": "What's left",
+      "notYetReal": "{amount} of it estimated or expected",
+      "includesEstimates": "Includes estimates"
+    }
   },
   "newHouse": {
     "title": "A new house",

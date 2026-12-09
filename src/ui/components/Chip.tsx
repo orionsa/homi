@@ -4,8 +4,15 @@ import { IconGlyph, type Icon } from "../icons";
 import { cn } from "../lib/utils";
 import { memberColorBackground, type MemberColor } from "../member-colors";
 import { Badge } from "../primitives/badge";
+import { UserText } from "./UserText";
 
-export type ChipTone = "neutral" | "accent" | "success" | "warning" | "danger";
+/**
+ * The chip's colour. Money statuses (spec 003) use: "estimate" for an
+ * estimate, "info" for an expected bill, "success" for refunded, and
+ * "neutral" for nice-to-have and a former member.
+ */
+export type ChipTone =
+  "neutral" | "accent" | "success" | "warning" | "danger" | "info" | "estimate";
 
 type Removable =
   | {
@@ -28,6 +35,8 @@ export type ChipProps = Colour &
     icon?: Icon;
     /** Selected chips (for example an active filter) use the house accent colour. */
     selected?: boolean;
+    /** Text a person typed (a tag's name): keeps its own direction, cut with "…" when too long. */
+    userText?: boolean;
     /** The chip's text. */
     children: string;
   };
@@ -38,6 +47,9 @@ const toneClass: Record<ChipTone, string> = {
   success: "border-success bg-card text-success",
   warning: "border-warning bg-card text-warning",
   danger: "border-danger bg-card text-danger",
+  info: "border-info bg-card text-info",
+  // Dashed, like estimates drawn on charts: not a real amount yet.
+  estimate: "border-dashed border-muted-foreground bg-card text-muted-foreground",
 };
 
 /** A short label: a status, a member tag, a filter or a category (contracts/ui-components.md). */
@@ -48,6 +60,7 @@ export function Chip({
   selected = false,
   onRemove,
   removeLabel,
+  userText = false,
   children,
 }: ChipProps) {
   const colour = selected
@@ -56,9 +69,18 @@ export function Chip({
       ? cn(memberColorBackground[memberColor], "text-member-foreground")
       : toneClass[tone ?? "neutral"];
   return (
-    <Badge className={cn(colour, onRemove && "pe-0")} data-selected={selected || undefined}>
+    <Badge
+      className={cn(colour, onRemove && "pe-0", userText && "max-w-full")}
+      data-selected={selected || undefined}
+    >
       {icon ? <IconGlyph icon={icon} /> : null}
-      <span>{children}</span>
+      {userText ? (
+        <span className="min-w-0">
+          <UserText truncate>{children}</UserText>
+        </span>
+      ) : (
+        <span>{children}</span>
+      )}
       {onRemove ? (
         // The visible circle is small, but the button around it is 44 × 44.
         <button

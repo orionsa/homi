@@ -20,6 +20,15 @@ import { IconButtonSection } from "./sections/IconButtonSection";
 import { InputSection } from "./sections/InputSection";
 import { LoaderSection } from "./sections/LoaderSection";
 import {
+  AmountInputSection,
+  CategoryPickerSection,
+  ComboboxSection,
+  MoneyRowSection,
+  MonthSwitcherSection,
+  SegmentedControlSection,
+  SummaryTilesSection,
+} from "./sections/MoneySection";
+import {
   ChecklistCardSection,
   CoverPhotoSection,
   MemberRowSection,
@@ -94,6 +103,13 @@ export default async function ComponentGalleryPage() {
       <ChecklistCardSection />
       <MemberRowSection />
       <CoverPhotoSection />
+      <AmountInputSection />
+      <CategoryPickerSection />
+      <SegmentedControlSection />
+      <MonthSwitcherSection />
+      <ComboboxSection />
+      <MoneyRowSection />
+      <SummaryTilesSection />
     </main>
   );
 }
