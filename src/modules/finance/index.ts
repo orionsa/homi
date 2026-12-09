@@ -63,6 +63,7 @@ export {
   setExpenseTags,
   unarchiveTag,
 } from "./commands/tags";
+export { saveMoneyBasics } from "./commands/saveMoneyBasics";
 export { setUpHouseMoney } from "./commands/setUpHouseMoney";
 export { restoreBillPeriod, skipBillPeriod, updateBill } from "./commands/updateBill";
 export { updateExpense } from "./commands/updateExpense";
@@ -111,6 +112,8 @@ export {
   confirmPeriodSchema,
   countingSchema,
   createBillSchema,
+  moneyBasicsSchema,
+  type MoneyBasicsInput,
   createCategorySchema,
   updateCategorySchema,
   refundSchema,

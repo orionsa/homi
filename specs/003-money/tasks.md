@@ -358,10 +358,11 @@ description: "Tasks for spec 003 — Money"
 
 **Independent test**: quickstart Scenario 8.
 
-- [ ] T024 [US8] Build the "Money basics" step in src/app/(app)/setup/money/
+- [x] T024 [US8] Build the "Money basics" step in src/app/(app)/setup/money/
   - **Blocked by**: T017
   - **Covers**: AC-8.1, AC-8.2, AC-8.3, AC-8.4
   - **Files**: src/modules/finance/commands/saveMoneyBasics.ts, index.ts, src/modules/identity/schemas.ts (`setupStepSchema` + `money`), src/modules/identity/queries/getSetupChecklist.ts (the `money` step for admins, house-wide), src/app/(app)/setup/money/ (page, form, action), src/app/(app)/setup/next-step.ts (+ test: after members, to money when released), src/app/(app)/page.tsx (leaves `money` out of the checklist while finance isn't released), messages/*.json, tests/integration/finance-money-basics.test.ts, tests/e2e/setup-money.spec.ts, docs/architecture/data-model.md (identity: setup step `money`, change log) if not already written
+  - **As built**: the common bills and their suggested settings are in src/app/(app)/setup/money/common-bills.ts; their names and the contributions' names are sent in the person's language (stored as typed). src/app/(app)/setup/next-step.ts gains `afterMembersStep`, `visibleSteps` (leaves "money" out while finance isn't released) and `stepCount` (4 steps with Money basics, 3 without); the house step, "you" and members pages show it. Spec 002's tests for the guided steps and the checklist (tests/e2e/create-house.spec.ts, setup-members.spec.ts, tests/integration/houses.test.ts) now include the fourth step. `release-gate.test.ts` also checks /setup/money.
   - **Acceptance criteria**: route `/setup/money` as in [contracts/routes.md](contracts/routes.md); the common bills and their suggested settings from the spec's Assumptions; `saveMoneyBasics` creates each filled-in line in one transaction and finishes the step through `identity.finishSetupStep`.
   - **Tests**: e2e "003 AC-8.1 after the members step comes Money basics, skippable", "003 AC-8.2 a contribution per adult and the common bills with their settings", "003 AC-8.4 a house from before shows Money basics in the checklist"; integration "003 AC-8.3 filled-in lines become income and bills, empty ones are ignored".
   - **How to test manually**: quickstart Scenario 8.

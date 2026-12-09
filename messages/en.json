@@ -729,12 +729,36 @@
       "addKid": "Add",
       "kidAdded": "{name} was added to the house",
       "done": "Done"
+    },
+    "money": {
+      "title": "Money basics",
+      "intro": "Fill in what you know; leave the rest empty. Everything can be changed later in Money.",
+      "contributionsTitle": "Monthly contributions",
+      "contributionsText": "How much each adult puts into the household every month.",
+      "contribution": "{name}'s monthly contribution",
+      "contributionName": "{name}'s contribution",
+      "billsTitle": "Common bills",
+      "billsText": "The amount of each payment. The suggested settings can be changed.",
+      "firstDueOn": "{name}: first payment",
+      "frequency": "{name}: how often",
+      "kind": "{name}: amount",
+      "save": "Save money basics",
+      "saved": "Money basics saved",
+      "bills": {
+        "mortgage": "Mortgage or rent",
+        "city_tax": "City tax",
+        "electricity": "Electricity",
+        "water": "Water",
+        "internet": "Internet",
+        "home_insurance": "Home insurance"
+      }
     }
   },
   "checklist": {
     "title": "Finish setting up",
     "you": "Add your name, photo and colour",
-    "members": "Invite the others in the house"
+    "members": "Invite the others in the house",
+    "money": "Set up money basics"
   },
   "members": {
     "title": "Members",

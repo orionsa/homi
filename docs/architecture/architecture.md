@@ -61,6 +61,7 @@ Homi is one Next.js app on Vercel, backed by Supabase, organised as a modular mo
 - 2026-12-09: The month summary (spec 003, T010): real amounts are summed by the database from `expense_months`, unpaid bills' parts come from `billPeriods` through `queries/loadBills.ts` (the one reader of bills), and `summarizeMonth` puts them together. `scripts/seed-money.ts` seeds Test House A's month of example money, rebuilt on every seed run (its old rows removed with triggers off for that step only).
 - 2026-12-09: Recurring bills (spec 003, T011–T012): `confirmBillPeriod` locks the bill's row, so two "Paid" taps at once make one expense (the second is told it's already paid); a variable bill's real amount sets its amount from the next payment on. The "Bills waiting for you" card is on the home and money screens.
 - 2026-12-09: Income (spec 003, T015): `src/modules/finance/income-due.ts` is the one place that adds recurring income's monthly entries (after setting up or restoring income, and in the hourly `finance-income` job, `src/lib/jobs/financeIncome.ts`, migration 0013). Identity gains `listActiveMemberIds` and `listHousesForJobs`, so finance never reads identity's tables.
+- 2026-12-09: "Money basics" (spec 003, T024): identity's setup steps gain `money` (house-wide, admins only); the guided steps become four while `finance` is released (house, you, members, money), and the app leaves `money` off the checklist while it isn't. `finance.saveMoneyBasics` finishes the step through `identity.finishSetupStep`.
 
 ## At a glance
 

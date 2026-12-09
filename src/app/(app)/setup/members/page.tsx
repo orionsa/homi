@@ -3,10 +3,11 @@ import { notFound } from "next/navigation";
 
 import { requireMember } from "@/lib/auth";
 import { withUserTransaction } from "@/lib/db/transaction";
-import { requireReleased } from "@/lib/release";
-import { suggestColor } from "@/modules/identity";
+import { isReleased, requireReleased } from "@/lib/release";
+import { getSetupChecklist, suggestColor } from "@/modules/identity";
 import { Button, Card, isMemberColor, Steps, Text } from "@/ui";
 
+import { afterMembersStep, stepCount, visibleSteps } from "../next-step";
 import { finishMembersStepAction } from "./actions";
 import { InviteLink } from "./InviteLink";
 import { KidForm } from "./KidForm";
@@ -22,10 +23,16 @@ export default async function MembersStepPage() {
   if (member.role !== "admin") notFound();
   const t = await getTranslations("setup");
   const color = await withUserTransaction(user, suggestColor);
+  // Spec 003 (AC-8.1): "Money basics" comes next while money is released.
+  const financeOn = await isReleased("finance");
+  const total = stepCount(financeOn);
+  const after = afterMembersStep(
+    visibleSteps(await withUserTransaction(user, getSetupChecklist), financeOn),
+  );
   const today = new Date().toISOString().slice(0, 10);
   return (
     <main className="mx-auto flex w-full max-w-md flex-col gap-6 p-4">
-      <Steps current={3} total={3} label={t("steps", { current: 3, total: 3 })} />
+      <Steps current={3} total={total} label={t("steps", { current: 3, total })} />
       <Text variant="title" as="h1">
         {t("members.title")}
       </Text>
@@ -56,7 +63,7 @@ export default async function MembersStepPage() {
             {t("members.done")}
           </Button>
         </form>
-        <Button href="/" variant="ghost" fullWidth>
+        <Button href={after} variant="ghost" fullWidth>
           {t("skip")}
         </Button>
       </div>

@@ -17,7 +17,11 @@ function filesUnder(folder: string): string[] {
   });
 }
 
-const files = filesUnder(MONEY);
+// Money's own screens, and "Money basics" in the setup steps (T024).
+const files = [
+  ...filesUnder(MONEY),
+  ...filesUnder(join(process.cwd(), "src/app/(app)/setup/money")),
+];
 const source = (path: string) => readFileSync(path, "utf8");
 
 describe("the money release switch", () => {

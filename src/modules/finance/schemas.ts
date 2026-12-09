@@ -276,3 +276,34 @@ export const createCategorySchema = z.object({
   color: categoryColorSchema,
 });
 export const updateCategorySchema = createCategorySchema.partial();
+
+/**
+ * "Money basics" (spec 003, AC-8.2, AC-8.3): a monthly contribution per adult
+ * and the common bills, each with an amount and its settings. Lines with no
+ * amount are ignored.
+ */
+const filledAmountSchema = z
+  .string()
+  .transform((text) => text.trim())
+  .pipe(z.union([z.literal("").transform(() => null), typedAmountSchema]));
+
+export const moneyBasicsSchema = z.object({
+  contributions: z
+    .array(z.object({ memberId: idSchema, name: billNameSchema, amount: filledAmountSchema }))
+    .max(50),
+  bills: z
+    .array(
+      z.object({
+        name: billNameSchema,
+        amount: filledAmountSchema,
+        categoryId: idSchema,
+        frequency: frequencySchema,
+        isFixed: z.boolean(),
+        counting: countingSchema,
+        spreadSide: spreadSideSchema.nullable(),
+        firstDueOn: daySchema,
+      }),
+    )
+    .max(20),
+});
+export type MoneyBasicsInput = z.input<typeof moneyBasicsSchema>;

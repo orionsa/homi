@@ -19,7 +19,7 @@ const checklistLinks = (page: Page) =>
 test("002 AC-1.5 the members step creates a link and adds a kid", async ({ page, newcomer }) => {
   await createHouse(page, newcomer, "בית החברים");
   await page.goto("/setup/members");
-  await expect(page.getByText("שלב 3 מתוך 3")).toBeVisible();
+  await expect(page.getByText("שלב 3 מתוך 4")).toBeVisible();
 
   await page.getByRole("button", { name: "יצירת קישור הזמנה" }).click();
   const link = page.getByTestId("invite-link");
@@ -46,19 +46,31 @@ test("002 AC-1.7 the checklist lists unfinished steps and disappears when done",
   await expect(checklistLinks(page)).toHaveText([
     "להוסיף את השם, התמונה והצבע שלך",
     "להזמין את שאר בני הבית",
+    "להגדיר את בסיס הכסף",
   ]);
 
-  // Finishing the members step takes it off.
+  // Finishing the members step takes it off; "Money basics" (spec 003) comes
+  // next and is skipped here.
   await checklistLinks(page).filter({ hasText: "להזמין" }).click();
   await page.waitForURL("**/setup/members");
   await page.getByRole("button", { name: "סיום" }).click();
+  await page.waitForURL("**/setup/money");
+  await page.getByRole("link", { name: "דילוג בינתיים" }).click();
+  await page.waitForURL((url) => url.pathname === "/");
+  await expect(checklistLinks(page)).toHaveText([
+    "להוסיף את השם, התמונה והצבע שלך",
+    "להגדיר את בסיס הכסף",
+  ]);
+  await checklistLinks(page).filter({ hasText: "בסיס הכסף" }).click();
+  await page.waitForURL("**/setup/money");
+  await page.getByRole("button", { name: "שמירת בסיס הכסף" }).click();
   await page.waitForURL((url) => url.pathname === "/");
   await expect(checklistLinks(page)).toHaveText(["להוסיף את השם, התמונה והצבע שלך"]);
 
   // Saving "you" takes the last one off, and the card is gone.
   await checklistLinks(page).click();
   await page.waitForURL("**/setup/you");
-  await expect(page.getByText("שלב 2 מתוך 3")).toHaveCount(0);
+  await expect(page.getByText("שלב 2 מתוך 4")).toHaveCount(0);
   await page.getByRole("button", { name: "שמירה והמשך" }).click();
   await page.waitForURL((url) => url.pathname === "/");
   await expect(page.getByRole("region", { name: "להשלים את ההגדרה" })).toHaveCount(0);
@@ -75,7 +87,7 @@ test("002 AC-1.8 leaving after the house step keeps the house and the checklist"
   const again = await context.newPage();
   await again.goto("/");
   await expect(again.getByText("בית שנשאר")).toBeVisible();
-  await expect(checklistLinks(again)).toHaveCount(2);
+  await expect(checklistLinks(again)).toHaveCount(3);
 });
 
 test("an adult can't open the members step", async ({ page, member }) => {

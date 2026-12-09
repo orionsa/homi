@@ -6,6 +6,7 @@ import { useActionState, useState } from "react";
 import { Button, ColorPicker, Input, PhotoPicker, Text, type MemberColor } from "@/ui";
 
 import { saveYouAction, type YouState } from "./actions";
+import type { NextStep } from "../next-step";
 
 export type YouFormProps = {
   displayName: string;
@@ -14,7 +15,7 @@ export type YouFormProps = {
   photoUrl?: string;
   /** True when `photoUrl` is the Google picture: kept unless changed or removed. */
   offersGooglePhoto: boolean;
-  next: "/setup/members" | "/";
+  next: NextStep;
 };
 
 /** The "you" step's form: name, photo, colour; save, or skip for now (AC-1.4, AC-1.6). */

@@ -42,7 +42,7 @@ test("002 AC-1.10 someone not on the allowlist sees only join", async ({ page, o
 
 test("002 AC-1.3 the house step previews the palette", async ({ page, newcomer }) => {
   await signInTo(page, newcomer, "/new-house");
-  await expect(page.getByText("שלב 1 מתוך 3")).toBeVisible();
+  await expect(page.getByText("שלב 1 מתוך 4")).toBeVisible();
   await expect(page.getByLabel("שם הבית")).toBeVisible();
   // The suggested emoji is chosen; the palette starts teal.
   await expect(page.getByRole("radio", { name: "🏠" })).toBeChecked();
@@ -56,7 +56,7 @@ test("002 AC-1.3 the house step previews the palette", async ({ page, newcomer }
 
 test("002 AC-1.4 the you step is prefilled", async ({ page, newcomer }) => {
   await createHouse(page, newcomer, "בית הבדיקה");
-  await expect(page.getByText("שלב 2 מתוך 3")).toBeVisible();
+  await expect(page.getByText("שלב 2 מתוך 4")).toBeVisible();
   // Test logins have no Google name or picture: the start of the email, and initials.
   const expected = newcomer.email.split("@")[0]!.slice(0, 40);
   await expect(page.getByLabel("השם שלך")).toHaveValue(expected);
@@ -70,13 +70,17 @@ test("002 AC-1.6 skipping a step saves nothing", async ({ page, newcomer }) => {
   await page.getByRole("link", { name: "דילוג בינתיים" }).click();
   await page.waitForURL("**/setup/members");
   await page.getByRole("link", { name: "דילוג בינתיים" }).click();
+  // Spec 003: then "Money basics" (while money is released), skipped too.
+  await page.waitForURL("**/setup/money");
+  await page.getByRole("link", { name: "דילוג בינתיים" }).click();
   await page.waitForURL((url) => url.pathname === "/");
-  // The name wasn't saved, and both skipped steps wait on the checklist.
+  // The name wasn't saved, and every skipped step waits on the checklist.
   await expect(page.getByText("שם שלא יישמר")).toHaveCount(0);
   const checklist = page.getByRole("region", { name: "להשלים את ההגדרה" });
   await expect(checklist.getByRole("link")).toHaveText([
     "להוסיף את השם, התמונה והצבע שלך",
     "להזמין את שאר בני הבית",
+    "להגדיר את בסיס הכסף",
   ]);
 });
 
@@ -124,8 +128,11 @@ test("002 AC-4.4 saving the you step stores the name, colour and a shrunk photo"
   await expect(page.getByText("דנה", { exact: true })).toBeVisible();
   // The avatar shows the stored photo, from Homi's own address.
   await expect(page.locator('main img[src^="/photos/"]')).toHaveCount(1);
-  // "you" is off the checklist; "members" stays.
+  // "you" is off the checklist; "members" (and spec 003's "money") stay.
   const checklist = page.getByRole("region", { name: "להשלים את ההגדרה" });
-  await expect(checklist.getByRole("link")).toHaveText(["להזמין את שאר בני הבית"]);
+  await expect(checklist.getByRole("link")).toHaveText([
+    "להזמין את שאר בני הבית",
+    "להגדיר את בסיס הכסף",
+  ]);
   expect(violations).toEqual([]);
 });

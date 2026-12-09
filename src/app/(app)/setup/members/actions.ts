@@ -19,9 +19,12 @@ import {
   addKid,
   createInvite,
   finishSetupStep,
+  getSetupChecklist,
   getCurrentMember,
   setMemberPhoto,
 } from "@/modules/identity";
+
+import { afterMembersStep, visibleSteps } from "../next-step";
 
 /** The signed-in person, while the feature is on; otherwise "not found" or sign-in. */
 async function signedIn(path: string) {
@@ -89,10 +92,17 @@ export async function addKidAction(_previous: KidState, formData: FormData): Pro
   return { added: kid.name };
 }
 
-/** "Done": the members step is finished for the house (AC-1.7); then home. */
+/**
+ * "Done": the members step is finished for the house (AC-1.7); then
+ * "Money basics" while money is released and it isn't finished (spec 003,
+ * AC-8.1), otherwise home.
+ */
 export async function finishMembersStepAction(): Promise<void> {
   const user = await signedIn("/setup/members");
-  await withUserTransaction(user, (tx) => finishSetupStep(tx, "members"));
+  const steps = await withUserTransaction(user, async (tx) => {
+    await finishSetupStep(tx, "members");
+    return getSetupChecklist(tx);
+  });
   revalidatePath("/", "layout");
-  redirect("/");
+  redirect(afterMembersStep(visibleSteps(steps, await isReleased("finance"))));
 }

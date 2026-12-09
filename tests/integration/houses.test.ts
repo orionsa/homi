@@ -124,23 +124,29 @@ describe("the setup checklist", () => {
   });
 
   it("002 AC-1.7 the admin starts with 'you' and 'members'; an adult with 'you' only", async () => {
-    expect(await as(creator, getSetupChecklist)).toEqual(["you", "members"]);
+    // Spec 003 adds the house's "money" step for admins (shown while money is released).
+    expect(await as(creator, getSetupChecklist)).toEqual(["you", "members", "money"]);
     expect(await as(adult.user, getSetupChecklist)).toEqual(["you"]);
     expect(await as(notAllowed, getSetupChecklist)).toEqual([]);
   });
 
   it("002 AC-1.7 finishing a step takes it off, for that member or the whole house", async () => {
     await as(creator, (tx) => finishSetupStep(tx, "you"));
-    expect(await as(creator, getSetupChecklist)).toEqual(["members"]);
+    expect(await as(creator, getSetupChecklist)).toEqual(["members", "money"]);
     expect(await as(adult.user, getSetupChecklist)).toEqual(["you"]);
 
     await as(creator, (tx) => finishSetupStep(tx, "members"));
     await as(creator, (tx) => finishSetupStep(tx, "members")); // twice is fine
+    expect(await as(creator, getSetupChecklist)).toEqual(["money"]);
+    await as(creator, (tx) => finishSetupStep(tx, "money"));
     expect(await as(creator, getSetupChecklist)).toEqual([]);
   });
 
   it("an adult can't finish the house's members step", async () => {
     await expect(as(adult.user, (tx) => finishSetupStep(tx, "members"))).rejects.toEqual(
+      refusal("not-allowed"),
+    );
+    await expect(as(adult.user, (tx) => finishSetupStep(tx, "money"))).rejects.toEqual(
       refusal("not-allowed"),
     );
   });

@@ -2,9 +2,10 @@ import { notFound, redirect } from "next/navigation";
 
 import { getMembership, requireUser } from "@/lib/auth";
 import { withUserTransaction } from "@/lib/db/transaction";
-import { requireReleased } from "@/lib/release";
+import { isReleased, requireReleased } from "@/lib/release";
 import { mayCreateHouse } from "@/modules/identity";
 
+import { stepCount } from "../(app)/setup/next-step";
 import { NewHouseForm } from "./NewHouseForm";
 
 /**
@@ -19,7 +20,7 @@ export default async function NewHousePage() {
   if (!(await withUserTransaction(user, mayCreateHouse))) notFound();
   return (
     <main className="mx-auto flex w-full max-w-md flex-col gap-6 p-4">
-      <NewHouseForm />
+      <NewHouseForm totalSteps={stepCount(await isReleased("finance"))} />
     </main>
   );
 }

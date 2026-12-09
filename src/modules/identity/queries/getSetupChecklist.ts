@@ -8,6 +8,10 @@ import { getCurrentMember } from "./getCurrentMember";
  * The onboarding steps the signed-in member still has to finish (spec 002,
  * FR-005, AC-1.7; research R10): their own "you" step, and the house's
  * "members" step for admins. Empty for someone without a house.
+ *
+ * Spec 003 (AC-8.4): also the house's "money" step ("Money basics") for
+ * admins, including houses made before it existed. The app leaves it out
+ * while the `finance` feature isn't released.
  */
 export async function getSetupChecklist(tx: Transaction): Promise<SetupStep[]> {
   const current = await getCurrentMember(tx);
@@ -24,5 +28,6 @@ export async function getSetupChecklist(tx: Transaction): Promise<SetupStep[]> {
   const steps: SetupStep[] = [];
   if (!done("you", current.member.id)) steps.push("you");
   if (current.member.role === "admin" && !done("members", null)) steps.push("members");
+  if (current.member.role === "admin" && !done("money", null)) steps.push("money");
   return steps;
 }

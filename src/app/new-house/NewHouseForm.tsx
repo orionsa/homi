@@ -20,7 +20,8 @@ import { createHouseAction, type NewHouseState } from "./actions";
  * The house step's form: name, emoji, colour (shown on the whole page as you
  * pick it, AC-1.3) and cover photo.
  */
-export function NewHouseForm() {
+/** `totalSteps`: 3, or 4 with "Money basics" (spec 003). */
+export function NewHouseForm({ totalSteps }: { totalSteps: number }) {
   const t = useTranslations("newHouse");
   const photo = useTranslations("photoPicker");
   const palettes = useTranslations("palettes");
@@ -41,7 +42,7 @@ export function NewHouseForm() {
 
   return (
     <form action={action} className="flex flex-col gap-6">
-      <Steps current={1} total={3} label={t("steps", { current: 1, total: 3 })} />
+      <Steps current={1} total={totalSteps} label={t("steps", { current: 1, total: totalSteps })} />
       <Text variant="title" as="h1">
         {t("title")}
       </Text>
