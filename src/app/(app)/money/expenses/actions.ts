@@ -5,6 +5,7 @@ import { monthOf } from "@/lib/months";
 import { safeNext } from "@/lib/safe-next";
 import {
   createExpense,
+  createTag,
   deleteExpense,
   getExpense,
   restoreExpense,
@@ -61,6 +62,13 @@ export async function saveExpenseAction(
   const expense = expenseFrom(formData);
   try {
     await withUserTransaction(user, async (tx) => {
+      // Tags (AC-6.1): new names typed in the tags field are created first.
+      if (formData.get("tagsSent") === "yes") {
+        const created: string[] = [];
+        for (const name of formData.getAll("tagsNew"))
+          created.push(await createTag(tx, String(name)));
+        Object.assign(expense, { tagIds: [...formData.getAll("tags").map(String), ...created] });
+      }
       if (expenseId) {
         await updateExpense(tx, expenseId, expense, String(formData.get("scope") ?? "this"));
       } else await createExpense(tx, expense);

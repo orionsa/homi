@@ -10,13 +10,16 @@ import {
   Button,
   CategoryPicker,
   Checkbox,
+  Combobox,
   Input,
   SegmentedControl,
   Select,
   Text,
   toast,
   type CategoryChoice,
+  type ComboboxChoice,
 } from "@/ui";
+import { isolate } from "@/lib/format";
 
 import { saveExpenseAction, type ExpenseFormState } from "./actions";
 
@@ -31,6 +34,8 @@ export type ExpenseFormValues = {
   paymentMethod: string;
   description: string;
   forWhom: string[];
+  /** Its tags (User Story 6). */
+  tags: { id: string; name: string }[];
 };
 
 export type ExpenseFormProps = {
@@ -40,6 +45,8 @@ export type ExpenseFormProps = {
   categories: readonly CategoryChoice[];
   /** Who can have paid: the house's adults and admins (plus a former payer, to keep them). */
   payers: readonly { id: string; name: string }[];
+  /** The house's unarchived tags, to suggest while typing (AC-6.1). */
+  tagOptions: readonly { id: string; name: string }[];
   /** Who it can be for: every active member, kids included. */
   members: readonly { id: string; name: string }[];
   values: ExpenseFormValues;
@@ -70,6 +77,7 @@ export function ExpenseForm({
   categories,
   payers,
   members,
+  tagOptions,
   values,
   back,
   detailsOpen = false,
@@ -87,6 +95,7 @@ export function ExpenseForm({
   const [mustOrNice, setMustOrNice] = useState<"must" | "nice">(values.isMust ? "must" : "nice");
   const [open, setOpen] = useState(detailsOpen);
   const [forWhom, setForWhom] = useState<string[]>(values.forWhom);
+  const [tags, setTags] = useState<ComboboxChoice[]>(values.tags);
   const [amountError, setAmountError] = useState<string | undefined>();
   const [amount, setAmount] = useState<number | null>(values.amount ?? null);
   const [payer, setPayer] = useState(values.paidBy);
@@ -198,6 +207,18 @@ export function ExpenseForm({
             label: t(`paymentMethods.${method === "" ? "none" : method}`),
           }))}
         />
+        <Combobox
+          label={t("tags")}
+          options={tagOptions}
+          value={tags}
+          onChange={setTags}
+          multiple
+          createLabel={(name) => t("create", { name: isolate(name) })}
+          removeLabel={(name) => t("remove", { name })}
+          maxLength={40}
+          name="tags"
+        />
+        <input type="hidden" name="tagsSent" value="yes" />
         <Input
           label={t("expense.description")}
           name="description"

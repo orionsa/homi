@@ -294,6 +294,27 @@ export async function addExpenseTo(
   return id;
 }
 
+/** A tag of a house, on the given expenses, written straight in the database (spec 003). */
+export async function addTagTo(
+  houseId: string,
+  name: string,
+  expenseIds: string[] = [],
+): Promise<string> {
+  const id = randomUUID();
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    await sql`insert into finance.tags (id, house_id, name) values (${id}, ${houseId}, ${name})`;
+    for (const expenseId of expenseIds) {
+      await sql`
+        insert into finance.expense_tags (house_id, expense_id, tag_id)
+        values (${houseId}, ${expenseId}, ${id})`;
+    }
+  } finally {
+    await sql.end();
+  }
+  return id;
+}
+
 /** A recurring bill written straight in the database, with its first version (spec 003). */
 export async function addBillTo(
   houseId: string,

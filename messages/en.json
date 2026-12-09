@@ -614,6 +614,30 @@
       "refunded": "Refunded",
       "finalCost": "Final cost",
       "countsIn": "Lowers the expense's month, not the month it arrived."
+    },
+    "tagsLink": "Tags",
+    "tagsPage": {
+      "title": "Tags",
+      "empty": "No tags yet. Add one while entering an expense, under More details.",
+      "archived": "Archived",
+      "expenses": "{count, plural, one {# expense} other {# expenses}}",
+      "total": "What it finally cost",
+      "byCategory": "By category",
+      "byMonth": "By month",
+      "expensesTitle": "Its expenses",
+      "refundedNote": "{amount} refunded",
+      "manage": "Manage the tag",
+      "rename": "Name",
+      "renameSave": "Rename",
+      "renamed": "Tag renamed",
+      "archive": "Archive",
+      "unarchive": "Take out of the archive",
+      "archivedDone": "Tag archived",
+      "unarchivedDone": "Tag taken out of the archive",
+      "delete": "Delete tag",
+      "deleted": "Tag deleted",
+      "restored": "Tag restored",
+      "inUse": "This tag is on expenses, so it can't be deleted. Archive it instead: it stays on its expenses but isn't suggested any more."
     }
   },
   "newHouse": {

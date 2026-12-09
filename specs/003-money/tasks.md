@@ -315,10 +315,11 @@ description: "Tasks for spec 003 — Money"
   - **Tests**: integration "003 AC-6.1 typing suggests unarchived tags and another case picks the same tag", "003 AC-6.2 any number of tags, also on a bill's expense", "003 AC-6.3 a tag's total by category, month and must, refunds included", "003 AC-6.4 an expense with two tags counts fully in both", "003 AC-6.5 renaming keeps names unique ignoring case", "003 AC-6.6 an archived tag isn't suggested but stays on its expenses", "003 AC-6.7 a tag in use can't be deleted".
   - **How to test manually**: `npm run test:integration`: passes.
 
-- [ ] T021 [US6] Build the tags field, the tags list and the tag page in src/app/(app)/money/tags/
+- [x] T021 [US6] Build the tags field, the tags list and the tag page in src/app/(app)/money/tags/
   - **Blocked by**: T020
   - **Covers**: AC-6.1, AC-6.2, AC-6.3, AC-6.5, AC-6.6, AC-6.7, AC-1.4 (tags part)
   - **Files**: src/app/(app)/money/tags/ (list, [id]), the tags field (Combobox) in src/app/(app)/money/expenses/new/ and src/app/(app)/money/expenses/[id]/, src/app/(app)/money/page.tsx (link to tags), src/app/(app)/money/settings/deleted/ (tags), messages/*.json, tests/e2e/money-tags.spec.ts
+  - **As built**: the tags list opens each tag's page; renaming, archiving and deleting are on the tag's page below what it cost (`ManageTag`), rather than on the list. A tag in use shows why it can't be deleted and offers "Archive". The tags field in "More details" creates new names when the expense is saved. tests/e2e/fixtures.ts gains `addTagTo`.
   - **Acceptance criteria**: routes `/money/tags`, `/money/tags/[id]` as in [contracts/routes.md](contracts/routes.md); deleting a tag in use offers "Archive" instead.
   - **Tests**: e2e "003 AC-1.4 more details sets tags", "003 AC-6.1 creating and picking a tag while adding an expense", "003 AC-6.2 removing a tag from an expense", "003 AC-6.3 the tag page's totals", "003 AC-6.5 renaming a tag", "003 AC-6.6 archiving and unarchiving", "003 AC-6.7 delete offers archive for a tag in use".
   - **How to test manually**: quickstart Scenario 6.

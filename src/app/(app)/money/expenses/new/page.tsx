@@ -46,6 +46,7 @@ export default async function NewExpensePage({
           paymentMethod: "",
           description: "",
           forWhom: [],
+          tags: [],
         }}
       />
     </main>

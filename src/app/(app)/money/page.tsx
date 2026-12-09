@@ -88,6 +88,9 @@ export default async function MoneyPage({
           <Button href={`/money/income?month=${month}`} variant="ghost" size="sm">
             {t("incomeLink")}
           </Button>
+          <Button href="/money/tags" variant="ghost" size="sm">
+            {t("tagsLink")}
+          </Button>
           <Button href="/money/bills" variant="ghost" size="sm">
             {t("billsLink")}
           </Button>
