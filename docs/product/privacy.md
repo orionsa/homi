@@ -1,9 +1,10 @@
 # Privacy and your account
 
-Anyone with a Google account can sign in to Homi. This document covers the two pages anyone can open without signing in (a homepage and a privacy page), what the privacy page promises, and how someone erases their account. Shared rules are in the [overview](00-overview.md#rules-shared-by-every-domain); erasing an account is the one exception to soft delete.
+Anyone with a Google account can sign in to Homi. This document covers the pages anyone can open without signing in (a homepage, a privacy page and the terms of use), what the privacy and terms pages say, and how someone erases their account. Shared rules are in the [overview](00-overview.md#rules-shared-by-every-domain); erasing an account is the one exception to soft delete.
 
 ## Change log
 
+- 2026-12-09: Terms of use page at `/terms`, linked from the homepage; signing in is agreeing to it (product owner).
 - 2026-12-09: The homepage and privacy page are built (spec 004). Erasing an account by email has a written procedure ([account-erasure runbook](../runbooks/account-erasure.md)); for now it covers accounts without a house.
 - 2026-12-03: Created: public homepage and privacy page, and erasing an account (product owner).
 
@@ -13,7 +14,8 @@ Google lets any Google account sign in only if the app has a public homepage and
 
 - **Homepage** (the app's main address): one short screen saying what Homi is, with a **Sign in** button and a **Privacy** link. No feature tour. Signed-in members keep going straight to the app.
 - **Privacy page:** the policy described [below](#what-the-privacy-page-says), linked from the homepage.
-- **Language:** like every screen before sign-in, both pages are in Hebrew ([ui-ux.md](ui-ux.md#language-and-layout)). A signed-in member who opens the privacy page sees it in their own language.
+- **Terms page** (`/terms`): the terms of use described [below](#what-the-terms-page-says), linked from the homepage. The sign-in screen says that signing in is agreeing to the terms and the privacy policy, with a link to each.
+- **Language:** like every screen before sign-in, these pages are in Hebrew ([ui-ux.md](ui-ux.md#language-and-layout)). A signed-in member who opens the privacy page sees it in their own language.
 
 ## What the privacy page says
 
@@ -43,6 +45,23 @@ The product owner approves the final wording. The page must state these facts, a
 **Your rights:** the page covers Israel's Privacy Protection Law (including Amendment 13) and the basics of the EU's GDPR, since some users may live in the EU: why the data is used (to run Homi for your household), that it's stored in the EU, and how to ask to see, correct or erase your data. The product owner reviews this text; it isn't legal advice.
 
 **Contact:** a dedicated Homi email address, shown on the page. It comes from the hosting settings and is never written in the repository.
+
+## What the terms page says
+
+The product owner approved the wording on 2026-12-09; the full text is in the app's message files (`terms`). It's written to protect the product owner as far as the law allows. It isn't legal advice, and a lawyer hasn't reviewed it. If the Hebrew and English differ, the Hebrew applies.
+
+- **What kind of project Homi is:** a private, personal, non-commercial project, built by one person ("the operator") for their own household and offered free to a few invited households. No company, staff, support or promised availability. Experimental, public code written with AI tools. Anyone who uses it does so by their own choice, understanding this, at their own risk.
+- **Who may use it:** 18 and over. A minor only as a member of a house their parent or guardian belongs to, who agrees for them and is responsible for them. By invitation only; the operator may end anyone's access, or remove a house, at any time, without a reason or notice.
+- **As is:** no warranty of any kind; no promise that it works, is available, is secure, or keeps data. Amounts, reminders and notifications may be wrong; don't rely on it for anything important. Not professional advice.
+- **The user's responsibilities:** their own content and the right to enter it; no illegal use, attacks, access to others' data, scraping or commercial use. Their content stays theirs, used only to run Homi. They indemnify the operator for claims arising from their use.
+- **Limitation of liability:** none, for any kind of damage, as far as the law allows; where it can't be excluded, at most 100 shekels in total. Liability that by law can't be limited isn't.
+- **Other services:** Google, Supabase, Vercel and GitHub; the operator isn't responsible for them.
+- **Changes:** the operator may change or shut down Homi (its data may then be deleted) and change the terms at any time; a new version applies once published, with its date.
+- **Law and disputes:** Israeli law only; the courts in Tel Aviv-Jaffa have exclusive jurisdiction; claims individually, not as class actions, as far as the law allows.
+- **General:** entire agreement (with the privacy policy), severability, no waiver, no transfer by the user.
+- **Contact:** the same address as the privacy page.
+
+Agreeing is by signing in (the notice on the sign-in screen). Nothing is stored about who agreed or when, and members who signed in before the terms existed aren't asked again.
 
 ## Erasing your account
 

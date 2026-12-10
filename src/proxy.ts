@@ -33,6 +33,7 @@ const PUBLIC_PATHS = [
   /^\/sign-in$/,
   /^\/welcome$/, // the public homepage, shown at "/" to signed-out visitors (spec 004)
   /^\/privacy$/, // the privacy page (spec 004)
+  /^\/terms$/, // the terms of use (spec 004)
   /^\/language$/, // the language switch before sign-in (spec 004)
   /^\/auth\/callback$/,
   /^\/api\/health$/,

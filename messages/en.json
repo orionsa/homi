@@ -65,7 +65,8 @@
     "submit": "Sign in",
     "invalid": "The email or password is incorrect.",
     "tooMany": "Too many attempts. Please wait a few minutes and try again.",
-    "googleFailed": "Google sign-in didn't complete. Please try again."
+    "googleFailed": "Google sign-in didn't complete. Please try again.",
+    "agree": "By signing in, you agree to the <terms>terms of use</terms> and the <privacy>privacy policy</privacy>, and confirm you understand that Homi is a personal project, provided as is."
   },
   "unsaved": {
     "leave": "You have unsaved changes. Leave this page anyway?",
@@ -495,7 +496,8 @@
     "tagline": "Your household, in one place.",
     "body": "Tasks, events, shopping and money for the people you live with. Homi is a private app for households that have been invited.",
     "signIn": "Sign in",
-    "privacy": "Privacy"
+    "privacy": "Privacy",
+    "terms": "Terms of use"
   },
   "privacy": {
     "title": "Privacy policy",
@@ -539,6 +541,76 @@
     },
     "contactTitle": "Contact",
     "contact": "Email: <link>{email}</link>",
+    "contactMissing": "The contact address isn't set up in this environment."
+  },
+  "terms": {
+    "title": "Terms of use",
+    "updated": "Last updated: 9 December 2026",
+    "notice": "Please read these terms carefully. By signing in to or using Homi, you confirm that you have read and understood them and the privacy policy, and that you agree to them. If you don't agree, don't use Homi.",
+    "privacy": "See also the <link>privacy policy</link>.",
+    "home": "Back to Homi",
+    "sections": {
+      "project": {
+        "title": "What kind of project Homi is",
+        "personal": "Homi is a private, personal project. One private individual (\"the operator\") built it for their own household, and lets a small number of invited households use it as a courtesy, free of charge.",
+        "notCommercial": "Homi is not a commercial product or service. There is no company behind it, no staff, no support, and no promise of service, availability or response times.",
+        "experimental": "Homi is experimental and always under development. Its code is public and was written with the help of AI tools. It may contain errors, and features may change, break or disappear at any time.",
+        "choice": "Anyone who uses Homi does so by their own free choice, after understanding what kind of project it is, and entirely at their own risk."
+      },
+      "who": {
+        "title": "Who may use Homi",
+        "age": "You must be at least 18 years old and legally able to agree to these terms.",
+        "minors": "A minor may use Homi only as a member of a house that their parent or legal guardian belongs to. That parent or guardian agrees to these terms on the minor's behalf and is responsible for the minor's use of Homi.",
+        "access": "Homi is by invitation only. The operator may refuse, limit, suspend or end anyone's access, or remove a house, at any time, for any reason or none, without notice.",
+        "account": "You are responsible for keeping your Google account secure, and for everything done through it in Homi."
+      },
+      "asIs": {
+        "title": "Homi is provided as is",
+        "noWarranty": "Homi is provided \"as is\" and \"as available\", without any warranty or representation of any kind, express or implied, including of fitness for a particular purpose, accuracy, reliability, availability, security or non-infringement.",
+        "noGuarantee": "The operator doesn't guarantee that Homi will work or be available, that it is free of errors, bugs or security weaknesses, or that your data will be kept, stay correct or can be recovered. Backups are made, but restoring them isn't guaranteed.",
+        "notReliable": "Amounts, balances, budgets, reminders and notifications may be wrong, late or missing. Don't rely on Homi for anything important, such as payments, deadlines, health or safety. Check important information yourself, and keep your own copy of anything you can't afford to lose.",
+        "notAdvice": "Nothing in Homi is financial, tax, legal or any other professional advice."
+      },
+      "you": {
+        "title": "Your responsibilities",
+        "content": "You alone are responsible for what you enter into Homi and share with your house. You confirm that you have the right to enter it, including any information about other people.",
+        "rules": "You may not use Homi to break any law or anyone's rights; enter illegal, harmful or offensive content; try to reach data that isn't yours or other houses; probe, attack, overload or disrupt Homi or the services it runs on; collect data automatically; or use Homi for any commercial purpose.",
+        "license": "Your content stays yours. You allow the operator to store, process, back up and show it only as needed to run Homi, as the privacy policy describes.",
+        "indemnity": "You agree to compensate and indemnify the operator for any claim, loss, damage or expense (including reasonable legal fees) arising from your use of Homi, your content, or your breach of these terms, of any law or of anyone's rights."
+      },
+      "liability": {
+        "title": "Limitation of liability",
+        "exclusion": "To the fullest extent the law allows, the operator is not liable for any damage or loss of any kind, whether direct, indirect, incidental, special, consequential or punitive, including loss of data, money, income or opportunity, a missed task, event or payment, or distress, arising from or related to Homi, using it or being unable to use it, errors, outages, data loss, security incidents, other services, or these terms, even if the operator was told such damage was possible.",
+        "cap": "Where the law doesn't allow liability to be excluded entirely, the operator's total liability for all claims together is limited to 100 shekels.",
+        "law": "Nothing in these terms excludes liability that, by law, can't be excluded or limited."
+      },
+      "others": {
+        "title": "Other services",
+        "services": "Homi relies on services run by others: Google (sign-in and backups), Supabase, Vercel and GitHub. The operator isn't responsible for their availability, actions, changes or failures. Your use of them, such as your Google account, is also subject to their own terms."
+      },
+      "changes": {
+        "title": "Changes and ending",
+        "service": "The operator may change, suspend or permanently shut down Homi or any part of it, at any time, without notice and without liability. If Homi shuts down, its data may be deleted. The operator will try to give notice first, but doesn't have to.",
+        "terms": "These terms may change at any time. A new version applies from when it is published on this page, with the date at the top. Using Homi after that means you accept it.",
+        "stop": "You may stop using Homi at any time, and ask to erase your account as the privacy policy describes."
+      },
+      "law": {
+        "title": "Governing law and disputes",
+        "governing": "These terms and anything related to Homi are governed only by the laws of the State of Israel, without regard to its rules on conflict of laws.",
+        "courts": "The competent courts in Tel Aviv-Jaffa, Israel, have sole and exclusive jurisdiction over any dispute related to Homi or these terms.",
+        "individual": "To the extent the law allows, any claim must be brought individually, and not as a class action or other representative proceeding."
+      },
+      "general": {
+        "title": "General",
+        "entire": "These terms and the privacy policy are the entire agreement between you and the operator about Homi.",
+        "severability": "If any part of these terms is found invalid or unenforceable, it applies to the greatest extent the law allows, and the rest of the terms stay in full force.",
+        "waiver": "If the operator doesn't enforce a right, that doesn't mean the right is waived.",
+        "transfer": "You may not transfer your rights or obligations under these terms to anyone else. The operator may.",
+        "language": "These terms are written in Hebrew and English. If the two differ, the Hebrew version applies. Headings are for convenience only."
+      }
+    },
+    "contactTitle": "Contact",
+    "contact": "Questions about these terms: <link>{email}</link>",
     "contactMissing": "The contact address isn't set up in this environment."
   }
 }
