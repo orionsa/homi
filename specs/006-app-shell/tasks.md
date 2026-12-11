@@ -165,7 +165,7 @@ description: "Tasks for spec 006 — App shell, navigation and desktop layout"
 
 **Independent Test**: on a phone, move between Today, Members, Profile and House settings with the drawer, and check setup and the signed-out screens have no frame (quickstart, Scenario 1). On a computer, the same with the sidebar.
 
-- [ ] T003 [US1] Draw the frame around every members' screen in src/app/(app)/(shell)/
+- [x] T003 [US1] Draw the frame around every members' screen in src/app/(app)/(shell)/
   - **Blocked by**: T002
   - **Covers**: AC-1.1, AC-1.2, AC-1.3, AC-1.4, AC-1.5, AC-1.8, AC-1.9, AC-2.1, AC-2.6, AC-2.7 (part)
   - **Files**:
@@ -178,12 +178,15 @@ description: "Tasks for spec 006 — App shell, navigation and desktop layout"
       - src/app/(app)/(shell)/page.tsx (home: the button row removed, title "היום" / "Today");
       - each moved page's header becomes `TopBar` (menu on part screens, Back inside a part);
       - sign-out moves into the navigation: src/app/SignOutButton.tsx is reused.
-    - **Visitors' screens and setup** use `CenteredCard`: src/app/(public)/…, src/app/(auth)/sign-in/…, src/app/join/…, src/app/new-house/…, src/app/no-house/…, src/app/(app)/setup/….
+    - **Visitors' screens and setup** use `CenteredCard`: src/app/(public)/…, src/app/(auth)/sign-in/…, src/app/join/…, src/app/new-house/…, src/app/no-house/…, src/app/(app)/setup/…. Privacy and terms use `width="reading"` (at most 672 px), added to `CenteredCard` for their long text.
     - **Messages:** messages/he.json and messages/en.json.
     - **Tests:**
       - tests/e2e/shell/navigation.spec.ts and tests/e2e/shell/quick-add.spec.ts;
-      - existing e2e tests that clicked home's buttons now use the navigation (tests/e2e/helpers.ts gets `openNavigation(page)` and `goTo(page, item)`, working at both widths).
-    - **Docs:** docs/architecture/architecture.md (the frame, the route group, change log).
+      - existing e2e tests that clicked home's buttons now use the navigation (tests/e2e/helpers.ts gets `isWide(page)`, `openNavigation(page)`, `goTo(page, item)` and `signOutFromNavigation(page)`, working at both widths); tests that looked for the house's name on home look inside `page-body`, because the navigation shows it too;
+      - tests/e2e/production/shell.spec.ts (production-mode project).
+    - **Docs:** docs/architecture/architecture.md (the frame, the route group, change log); docs/architecture/ui-components.md (`CenteredCard`'s `width`).
+    - **Messages removed:** `home.profile`, `home.members`, `home.houseSettings` (home's buttons are gone).
+    - src/app/(app)/setup/loading.tsx: guided setup keeps its own loader, because `loading.tsx` moved into `(shell)` with the screens.
   - **Acceptance criteria**:
     - **Phones (narrow):**
       - every screen under `(shell)` has the top bar: on a part's main screen the menu button and the title; inside a part, Back and the title;
@@ -205,7 +208,7 @@ description: "Tasks for spec 006 — App shell, navigation and desktop layout"
       - "006 AC-1.3 items follow the release switches";
       - "006 AC-1.4 choosing an item closes the drawer and opens the screen";
       - "006 AC-1.5 the drawer keeps focus inside";
-      - "006 AC-1.8 screens inside a part show back";
+      - "006 AC-1.8 screens inside a part show back" (on computers it also checks the sidebar marks the part; phones show Back instead of the menu there, so no drawer);
       - "006 AC-1.9 setup and visitors' screens have no navigation";
       - "006 AC-2.1 the sidebar is always visible from 1024 px with the same items";
       - "006 AC-2.6 visitors' screens and setup are a centred card on computers";

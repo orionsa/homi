@@ -47,7 +47,7 @@ test("AC-7.4 no CSP violations during sign-in", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   // Moving between screens in the app loads more scripts under the same policy.
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Homi" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /^(היום|Today)$/ })).toBeVisible();
 
   expect(violations).toEqual([]);
 });

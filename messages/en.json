@@ -41,10 +41,7 @@
       "neutralMessage": "Dana added milk to the list",
       "warningMessage": "No connection. Changes will be sent when you are back online.",
       "dangerMessage": "Couldn't save. Try again."
-    },
-    "profile": "Profile",
-    "members": "Members",
-    "houseSettings": "House settings"
+    }
   },
   "errors": {
     "title": "Something went wrong",
@@ -664,6 +661,8 @@
     "members": "Members",
     "profile": "Profile",
     "add": "Add",
-    "back": "Back"
+    "back": "Back",
+    "expense": "Expense",
+    "addExpense": "Add expense"
   }
 }

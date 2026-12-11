@@ -5,7 +5,7 @@ import { withUserTransaction } from "@/lib/db/transaction";
 import { photoUrl } from "@/lib/photos/paths";
 import { requireReleased } from "@/lib/release";
 import { listMembers, listPendingInvites, type PendingInvite } from "@/modules/identity";
-import { ArrowLeft, Button, Card, isMemberColor, MemberRow, Plus, Text } from "@/ui";
+import { Button, Card, isMemberColor, MemberRow, PageBody, Plus, Text, TopBar } from "@/ui";
 
 import { InviteLink } from "../../setup/members/InviteLink";
 import { PendingInvites } from "./PendingInvites";
@@ -28,77 +28,71 @@ export default async function MembersPage() {
   ]);
 
   return (
-    <main className="mx-auto flex w-full max-w-md flex-col gap-6 p-4">
-      <div>
-        <Button href="/" variant="ghost" icon={ArrowLeft}>
-          {t("back")}
-        </Button>
-      </div>
-      <Text variant="title" as="h1">
-        {t("title")}
-      </Text>
+    <>
+      <TopBar title={t("title")} />
+      <PageBody>
+        <Card as="section" padding="sm">
+          <ul className="flex flex-col" aria-label={t("listLabel")}>
+            {members.map((member) => {
+              const isMe = member.id === me.id;
+              return (
+                <li key={member.id} data-testid="member-row">
+                  <MemberRow
+                    name={isMe ? t("you", { name: member.displayName }) : member.displayName}
+                    color={isMemberColor(member.color) ? member.color : 1}
+                    photoUrl={photoUrl(member.photoPath)}
+                    detail={t(`roles.${member.role}`)}
+                    href={isAdmin ? (isMe ? "/profile" : `/members/${member.id}`) : undefined}
+                  />
+                </li>
+              );
+            })}
+          </ul>
+        </Card>
 
-      <Card as="section" padding="sm">
-        <ul className="flex flex-col" aria-label={t("listLabel")}>
-          {members.map((member) => {
-            const isMe = member.id === me.id;
-            return (
-              <li key={member.id} data-testid="member-row">
-                <MemberRow
-                  name={isMe ? t("you", { name: member.displayName }) : member.displayName}
-                  color={isMemberColor(member.color) ? member.color : 1}
-                  photoUrl={photoUrl(member.photoPath)}
-                  detail={t(`roles.${member.role}`)}
-                  href={isAdmin ? (isMe ? "/profile" : `/members/${member.id}`) : undefined}
-                />
-              </li>
-            );
-          })}
-        </ul>
-      </Card>
+        {isAdmin ? (
+          <>
+            <Button href="/members/kids/new" icon={Plus} variant="secondary" fullWidth>
+              {t("addKid")}
+            </Button>
 
-      {isAdmin ? (
-        <>
-          <Button href="/members/kids/new" icon={Plus} variant="secondary" fullWidth>
-            {t("addKid")}
-          </Button>
+            <Card as="section">
+              <div className="flex flex-col gap-3">
+                <Text variant="subtitle" as="h2">
+                  {t("inviteTitle")}
+                </Text>
+                <Text tone="muted">{t("inviteText")}</Text>
+                <InviteLink />
+              </div>
+            </Card>
 
-          <Card as="section">
-            <div className="flex flex-col gap-3">
-              <Text variant="subtitle" as="h2">
-                {t("inviteTitle")}
-              </Text>
-              <Text tone="muted">{t("inviteText")}</Text>
-              <InviteLink />
-            </div>
-          </Card>
-
-          <Card as="section">
-            <div className="flex flex-col gap-3">
-              <Text variant="subtitle" as="h2">
-                {t("pendingTitle")}
-              </Text>
-              <PendingInvites
-                invites={invites.map((invite) => ({
-                  id: invite.id,
-                  createdBy: invite.createdByName
-                    ? t("pendingBy", { name: invite.createdByName })
-                    : t("pendingByFormer"),
-                  expires: t("pendingExpires", {
-                    date: format.dateTime(invite.expiresAt, {
-                      day: "numeric",
-                      month: "long",
-                      hour: "2-digit",
-                      minute: "2-digit",
-                      timeZone: house.timeZone,
+            <Card as="section">
+              <div className="flex flex-col gap-3">
+                <Text variant="subtitle" as="h2">
+                  {t("pendingTitle")}
+                </Text>
+                <PendingInvites
+                  invites={invites.map((invite) => ({
+                    id: invite.id,
+                    createdBy: invite.createdByName
+                      ? t("pendingBy", { name: invite.createdByName })
+                      : t("pendingByFormer"),
+                    expires: t("pendingExpires", {
+                      date: format.dateTime(invite.expiresAt, {
+                        day: "numeric",
+                        month: "long",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                        timeZone: house.timeZone,
+                      }),
                     }),
-                  }),
-                }))}
-              />
-            </div>
-          </Card>
-        </>
-      ) : null}
-    </main>
+                  }))}
+                />
+              </div>
+            </Card>
+          </>
+        ) : null}
+      </PageBody>
+    </>
   );
 }

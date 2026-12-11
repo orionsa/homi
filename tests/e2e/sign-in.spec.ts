@@ -14,7 +14,7 @@ test("AC-1.7 test sign-in works outside production", async ({ page }) => {
   await expect(page.getByLabel("אימייל")).toBeVisible();
   await signInWithForm(page, "adult.a@example.com");
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByRole("heading", { name: "Homi" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /^(היום|Today)$/ })).toBeVisible();
 });
 
 test("AC-1.1 protected page redirects to sign-in and back", async ({ page }) => {

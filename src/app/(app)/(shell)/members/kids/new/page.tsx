@@ -5,7 +5,7 @@ import { requireMember } from "@/lib/auth";
 import { withUserTransaction } from "@/lib/db/transaction";
 import { requireReleased } from "@/lib/release";
 import { suggestColor } from "@/modules/identity";
-import { ArrowLeft, Button, isMemberColor, Text } from "@/ui";
+import { isMemberColor, PageBody, TopBar } from "@/ui";
 
 import { KidForm } from "../../../../setup/members/KidForm";
 
@@ -22,20 +22,15 @@ export default async function NewKidPage() {
   const color = await withUserTransaction(user, suggestColor);
   const today = new Date().toISOString().slice(0, 10);
   return (
-    <main className="mx-auto flex w-full max-w-md flex-col gap-6 p-4">
-      <div>
-        <Button href="/members" variant="ghost" icon={ArrowLeft}>
-          {t("back")}
-        </Button>
-      </div>
-      <Text variant="title" as="h1">
-        {t("addKid")}
-      </Text>
-      <KidForm
-        suggestedColor={isMemberColor(color) ? color : 1}
-        today={today}
-        doneHref="/members"
-      />
-    </main>
+    <>
+      <TopBar title={t("addKid")} back={{ href: "/members", label: t("back") }} />
+      <PageBody>
+        <KidForm
+          suggestedColor={isMemberColor(color) ? color : 1}
+          today={today}
+          doneHref="/members"
+        />
+      </PageBody>
+    </>
   );
 }

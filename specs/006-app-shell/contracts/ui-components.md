@@ -15,7 +15,7 @@ Each new piece is exported from `src/ui/index.ts`, shown in the `/dev/ui` galler
 | `PageBody` | `children`, `as` (main / div, for the gallery) | The content area: up to 1200 px, centred in the space beside the sidebar, with the page's padding. Below the top bar. Leaves room at the bottom for the floating "+" under 1024 px (spec AC-1.7). |
 | `Columns` | `main`, `aside`, `asideFirstOnPhones` (default `false`) | Stacked under 1024 px; side by side from 1024 px, main 2/3 and aside 1/3 on the end side, aligned to the top. |
 | `FormWidth` | `children` | At most 640 px wide, at the start of the content area. |
-| `CenteredCard` | `children`, `logo` (default `true`), `as` (main / div, for the gallery) | One column at every width. From 1024 px: centred, at most 480 px, on a card with the logo above. Visitors' screens and guided setup (spec AC-2.6). |
+| `CenteredCard` | `children`, `logo` (default `true`), `as` (main / div, for the gallery), `width` (`form` default / `reading`) | One column at every width. From 1024 px: centred, at most 480 px (672 px with `width="reading"`, for privacy and terms), on a card with the logo above. Visitors' screens and guided setup (spec AC-2.6). |
 | `HomiLogo` | none | The mark and the Latin wordmark in the accent colour, named "Homi" for screen readers. |
 | `memberLabels(members)` | `members`: `{ id, displayName }[]` (current members of one house) | Returns `Map<id, label>`: the first word of the name, or the full name when another member has the same first word, compared without letter case (R9). |
 

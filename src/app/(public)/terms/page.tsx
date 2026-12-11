@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { getMembership } from "@/lib/auth";
 import { parseEnv } from "@/lib/env";
-import { Card, Text } from "@/ui";
+import { Card, CenteredCard, Text } from "@/ui";
 
 import { LanguageSwitch } from "../../language/LanguageSwitch";
 
@@ -77,7 +77,7 @@ export default async function TermsPage() {
   // Members change their language in their profile instead (AC-4.2).
   const member = await getMembership();
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-col gap-6 p-4">
+    <CenteredCard width="reading">
       {member ? null : <LanguageSwitch page="terms" />}
       <Text variant="display">{t("title")}</Text>
       <Text tone="muted">{t("updated")}</Text>
@@ -125,6 +125,6 @@ export default async function TermsPage() {
       <Link href="/" className="underline">
         {t("home")}
       </Link>
-    </main>
+    </CenteredCard>
   );
 }

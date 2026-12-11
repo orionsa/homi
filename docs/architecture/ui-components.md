@@ -5,6 +5,7 @@ Every screen is built from one shared library in `src/ui/`. Screens never restyl
 ## Change log
 
 - 2026-11-30: First version.
+- 2026-12-11: CenteredCard gains `width="reading"` (at most 672 px) for the privacy and terms pages, whose long text is hard to read at 480 px (spec 006, T003).
 - 2026-12-11: The frame's pieces (spec 006, T002): NavDrawer (Radix's dialog from the start edge, with swipe and back to close; `primitives/sheet.tsx` gains `side: "start"`), NavList, SideNav, TopBar with NavMenuProvider, QuickAddButton, SectionTabs, PageBody, Columns, FormWidth, CenteredCard, HomiLogo, and `memberLabels`. Avatar shows the full name on hover and a long press; MemberRow shows a label (first name) and its detail on one line; a toast's action is our own button, and with a `pendingLabel` it keeps the toast open while it runs (`updateToast`). Navigation icons by name (`navIcons`), because the server can't hand icon components to the browser.
 - 2026-12-09: The money components (spec 003, T006, T007): AmountInput, CategoryPicker, SegmentedControl, MonthSwitcher, Combobox, MoneyRow and SummaryTiles. Chip gains the `info` and `estimate` tones and `userText` (a typed name, cut with "…"); BottomSheet's Escape closes only a combobox's open suggestions; Input gains `dir="ltr"` (numbers typed left to right, lined up with the page's start) and `autoFocus`. Shared money words are in the `money` messages namespace.
 - 2026-12-08: `UserText`, and `Text`'s `userText`: text a person typed (names, house names) keeps its own direction, so a Hebrew name on an English screen keeps its word order and is cut at its own end. `MemberRow` uses it for the name (found in manual testing of spec 002).
@@ -114,7 +115,7 @@ Dark mode follows the phone by default, or the member's choice.
 | `PageBody` | `as` (main / div, for the gallery) | A framed screen's content: at most 1200 px, centred; room at the bottom for the floating "+" under 1024 px |
 | `Columns` | `main`, `aside`, `asideFirstOnPhones` | A list and its summary: stacked on phones, 2 : 1 side by side from 1024 px |
 | `FormWidth` | children | Forms at most 640 px wide |
-| `CenteredCard` | `logo`, `as` | Visitors' screens and guided setup: one column; from 1024 px a centred card, at most 480 px, with the logo |
+| `CenteredCard` | `logo`, `as`, `width` | Visitors' screens and guided setup: one column; from 1024 px a centred card, at most 480 px (`width="reading"`: 672 px, for privacy and terms), with the logo |
 | `HomiLogo` | none | The mark and wordmark in the accent colour, named "Homi" |
 | `memberLabels(members)` | `{ id, displayName }[]` of one house's current members | `Map<id, label>`: the first word of each name, or the full name when another member has the same first word (letter case ignored) |
 | `DateInput`, `TimeInput` | house time zone, day/month/year | Dates |

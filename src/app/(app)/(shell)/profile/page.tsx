@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { requireMember } from "@/lib/auth";
 import { photoUrl } from "@/lib/photos/paths";
 import { isReleased } from "@/lib/release";
-import { ArrowLeft, Button, Card, Chip, isMemberColor, Text } from "@/ui";
+import { Card, Chip, isMemberColor, PageBody, Text, TopBar } from "@/ui";
 
 import { savePreference } from "./actions";
 import { LeaveHouse } from "./LeaveHouse";
@@ -26,51 +26,45 @@ export default async function ProfilePage() {
   const t = await getTranslations("profile");
   const housesOn = await isReleased("houses");
   return (
-    <main className="mx-auto flex w-full max-w-md flex-col gap-6 p-4">
-      <div>
-        <Button href="/" variant="ghost" icon={ArrowLeft}>
-          {t("back")}
-        </Button>
-      </div>
-      <Text variant="title" as="h1">
-        {t("title")}
-      </Text>
+    <>
+      <TopBar title={t("title")} />
+      <PageBody>
+        {housesOn ? (
+          <Card as="section">
+            <ProfileForm
+              displayName={member.displayName}
+              color={isMemberColor(member.color) ? member.color : 1}
+              photoUrl={photoUrl(member.photoPath)}
+            />
+          </Card>
+        ) : null}
 
-      {housesOn ? (
-        <Card as="section">
-          <ProfileForm
-            displayName={member.displayName}
-            color={isMemberColor(member.color) ? member.color : 1}
-            photoUrl={photoUrl(member.photoPath)}
-          />
-        </Card>
-      ) : null}
+        <ChoiceRow
+          legend={t("language")}
+          name="language"
+          options={LANGUAGES.map((value) => ({ value, label: t(`languages.${value}`) }))}
+          selected={member.language}
+        />
+        <ChoiceRow
+          legend={t("theme")}
+          name="theme"
+          options={THEMES.map((value) => ({ value, label: t(`themes.${value}`) }))}
+          selected={member.theme}
+        />
 
-      <ChoiceRow
-        legend={t("language")}
-        name="language"
-        options={LANGUAGES.map((value) => ({ value, label: t(`languages.${value}`) }))}
-        selected={member.language}
-      />
-      <ChoiceRow
-        legend={t("theme")}
-        name="theme"
-        options={THEMES.map((value) => ({ value, label: t(`themes.${value}`) }))}
-        selected={member.theme}
-      />
-
-      {housesOn ? (
-        <Card as="section">
-          <div className="flex flex-col gap-3">
-            <Text variant="subtitle" as="h2">
-              {t("leaveTitle")}
-            </Text>
-            <Text tone="muted">{t("leaveText")}</Text>
-            <LeaveHouse houseName={house.name} />
-          </div>
-        </Card>
-      ) : null}
-    </main>
+        {housesOn ? (
+          <Card as="section">
+            <div className="flex flex-col gap-3">
+              <Text variant="subtitle" as="h2">
+                {t("leaveTitle")}
+              </Text>
+              <Text tone="muted">{t("leaveText")}</Text>
+              <LeaveHouse houseName={house.name} />
+            </div>
+          </Card>
+        ) : null}
+      </PageBody>
+    </>
   );
 }
 
