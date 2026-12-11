@@ -3,9 +3,10 @@ import { getTranslations } from "next-intl/server";
 import { requireMember } from "@/lib/auth";
 import { photoUrl } from "@/lib/photos/paths";
 import { isReleased } from "@/lib/release";
-import { Card, Chip, FormWidth, isMemberColor, PageBody, Text, TopBar } from "@/ui";
+import { Card, FormWidth, isMemberColor, PageBody, Text, TopBar } from "@/ui";
 
 import { savePreference } from "./actions";
+import { ChoiceButton } from "./ChoiceButton";
 import { LeaveHouse } from "./LeaveHouse";
 import { ProfileForm } from "./ProfileForm";
 
@@ -72,7 +73,9 @@ export default async function ProfilePage() {
 
 /**
  * One setting as a row of chips. Each chip is a button that saves its value;
- * the selected one is marked for screen readers too (aria-pressed).
+ * the selected one is marked for screen readers too (aria-pressed). While it
+ * saves, the pressed chip shows a spinner and the row can't be pressed again
+ * (spec 006, AC-3.1).
  */
 function ChoiceRow({
   legend,
@@ -93,16 +96,13 @@ function ChoiceRow({
         </Text>
         <div className="flex flex-wrap gap-2">
           {options.map((option) => (
-            <button
+            <ChoiceButton
               key={option.value}
-              type="submit"
               name={name}
               value={option.value}
-              aria-pressed={option.value === selected}
-              className="inline-flex min-h-11 items-center rounded-full"
-            >
-              <Chip selected={option.value === selected}>{option.label}</Chip>
-            </button>
+              label={option.label}
+              selected={option.value === selected}
+            />
           ))}
         </div>
       </fieldset>

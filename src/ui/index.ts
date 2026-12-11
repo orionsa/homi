@@ -106,6 +106,7 @@ export {
   Plus,
   Settings,
   Share2,
+  Spinner,
   Trash2,
   Users,
   Wallet,

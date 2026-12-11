@@ -269,15 +269,17 @@ description: "Tasks for spec 006 — App shell, navigation and desktop layout"
 
 **Independent Test**: on a slowed network, every navigation item and save button shows its state at once. The measurement script shows the targets met (quickstart, Scenario 4).
 
-- [ ] T005 [US3] Mark taps at once and check every form's pending state in src/ui/components/NavList.tsx and tests/e2e/shell/feedback.spec.ts
+- [x] T005 [US3] Mark taps at once and check every form's pending state in src/ui/components/NavList.tsx and tests/e2e/shell/feedback.spec.ts
   - **Blocked by**: T003
   - **Covers**: AC-3.1, AC-3.2 (part)
   - **Files**:
     - src/ui/components/NavList.tsx (`useLinkStatus`: the tapped item is marked at once);
     - src/app/(app)/(shell)/loading.tsx (the loader, checked);
-    - any form whose submit button doesn't use `Button`'s `loading` (found by the test below);
+    - any form whose submit button doesn't use `Button`'s `loading` (found by the test below). There were two, both now reading their form's status (`useFormStatus`): profile's language and theme chips (src/app/(app)/(shell)/profile/ChoiceButton.tsx: the pressed chip shows the spinner, the row is disabled) and setup's "done" on the members step (src/app/(app)/setup/members/FinishButton.tsx);
+    - src/ui/index.ts exports `Spinner` (for the chips); src/ui/components/Toast.tsx marks its spinner `data-testid="toast-pending"` for the test;
     - tests/e2e/shell/feedback.spec.ts;
-    - tests/e2e/fixtures.ts (a `slowNetwork(page, ms)` helper delaying server responses through Playwright's routing).
+    - tests/e2e/fixtures.ts (a `slowNetwork(page, ms)` helper delaying every request through Playwright's routing; it returns a function that stops the delay).
+    - src/app/(app)/(shell)/loading.tsx: checked, unchanged (the loader inside the frame).
   - **Acceptance criteria**:
     - With every server response delayed by 2 s, within 100 ms of a tap:
       - a navigation item is marked current and the loader shows;
@@ -285,7 +287,7 @@ description: "Tasks for spec 006 — App shell, navigation and desktop layout"
     - The gallery's undo toast keeps "Undoing…" for the whole delay (money's real undo is finished in T007).
   - **Tests**: end-to-end (phone and desktop projects):
     - "006 AC-3.1 a tapped navigation item is marked within 100 ms on a slow network";
-    - "006 AC-3.1 every form's submit shows its spinner at once and can't be pressed twice", which visits each form;
+    - "006 AC-3.1 every form's submit shows its spinner at once and can't be pressed twice", which visits each form: profile, a theme chip, house settings, making and cancelling an invite, adding and changing a kid, a role, removing a member, setup's you, kid and done, leaving (as the other member) and deleting the house. The page itself times the tap and the spinner, and the test counts the server actions sent: one per press;
     - "006 AC-3.2 undo stays and says undoing on a slow network".
   - **How to test manually** (preview link):
     1. Quickstart Scenario 4, steps 1–2: in your browser's developer tools, choose a slow network ("Slow 4G"), then tap navigation items and save buttons.

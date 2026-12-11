@@ -9,6 +9,7 @@ import { Button, Card, CenteredCard, isMemberColor, Steps, Text } from "@/ui";
 
 import { finishMembersStepAction } from "./actions";
 import { InviteLink } from "./InviteLink";
+import { FinishButton } from "./FinishButton";
 import { KidForm } from "./KidForm";
 
 /**
@@ -52,9 +53,7 @@ export default async function MembersStepPage() {
 
       <div className="flex flex-col gap-2">
         <form action={finishMembersStepAction}>
-          <Button type="submit" fullWidth>
-            {t("members.done")}
-          </Button>
+          <FinishButton>{t("members.done")}</FinishButton>
         </form>
         <Button href="/" variant="ghost" fullWidth>
           {t("skip")}

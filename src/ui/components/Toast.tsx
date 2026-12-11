@@ -106,7 +106,10 @@ function ToastCard({ item }: { item: ToastItem }) {
         />
       ) : null}
       {item.pending ? (
-        <span className="size-5 shrink-0 text-muted-foreground [&>svg]:size-5">
+        <span
+          data-testid="toast-pending"
+          className="size-5 shrink-0 text-muted-foreground [&>svg]:size-5"
+        >
           <Spinner />
         </span>
       ) : null}

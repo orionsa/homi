@@ -5,6 +5,7 @@ Every screen is built from one shared library in `src/ui/`. Screens never restyl
 ## Change log
 
 - 2026-11-30: First version.
+- 2026-12-11: `Spinner` is exported for buttons that aren't `Button` (profile's chips, spec 006, T005).
 - 2026-12-11: The screens on the frame's pieces (spec 006, T004): home in two columns from 1024 px, forms at most 640 px, members by first name (full name when two share it). A table says which screen uses which piece.
 - 2026-12-11: CenteredCard gains `width="reading"` (at most 672 px) for the privacy and terms pages, whose long text is hard to read at 480 px (spec 006, T003).
 - 2026-12-11: The frame's pieces (spec 006, T002): NavDrawer (Radix's dialog from the start edge, with swipe and back to close; `primitives/sheet.tsx` gains `side: "start"`), NavList, SideNav, TopBar with NavMenuProvider, QuickAddButton, SectionTabs, PageBody, Columns, FormWidth, CenteredCard, HomiLogo, and `memberLabels`. Avatar shows the full name on hover and a long press; MemberRow shows a label (first name) and its detail on one line; a toast's action is our own button, and with a `pendingLabel` it keeps the toast open while it runs (`updateToast`). Navigation icons by name (`navIcons`), because the server can't hand icon components to the browser.
