@@ -290,6 +290,9 @@ test.describe("006 feedback on a slow connection", () => {
     await page.waitForTimeout(9000);
     await expect(toast).toContainText(hebrew ? "מבטל…" : "Undoing…");
     await expect(toast).toContainText(hebrew ? "בוטל" : "Undone", { timeout: 5000 });
+    // A toast waits while the pointer rests on it (Radix); a finger lifts, a
+    // mouse moves on. Without this, WebKit keeps it open under the mouse.
+    await page.mouse.move(1, 1);
     // Then it closes after the usual time.
     await expect(toast).toBeHidden({ timeout: 10_000 });
     await stop();

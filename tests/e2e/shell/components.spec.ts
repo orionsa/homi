@@ -246,6 +246,9 @@ test.describe("006 frame pieces in the gallery", () => {
     await expect(toast.getByRole("button")).toHaveCount(0);
     // Then the outcome, which closes after the usual time.
     await expect(toast).toContainText(hebrew ? "בוטל" : "Undone", { timeout: 12_000 });
+    // A toast waits while the pointer rests on it (Radix); a finger lifts, a
+    // mouse moves on. Without this, WebKit keeps it open under the mouse.
+    await page.mouse.move(1, 1);
     await expect(toast).toBeHidden({ timeout: 10_000 });
   });
 
