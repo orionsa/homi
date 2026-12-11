@@ -1,6 +1,6 @@
 # UI/UX and theme
 
-The app is designed for a phone held in one hand, right-to-left in Hebrew first, and should feel like your house's app rather than a generic tool. The technical side of the component library is in [ui-components.md](../architecture/ui-components.md).
+The app is designed for a phone held in one hand first, with a real layout on computers too, right-to-left in Hebrew first, and should feel like your house's app rather than a generic tool. The technical side of the component library is in [ui-components.md](../architecture/ui-components.md).
 
 ## Change log
 
@@ -12,13 +12,16 @@ The app is designed for a phone held in one hand, right-to-left in Hebrew first,
 - 2026-12-02: Before signing in, the app is always in Hebrew, whatever the browser's language (product owner).
 - 2026-12-05: Home-screen icon files made from the logo (T035).
 - 2026-12-09: A language switch before sign-in (Hebrew or English), remembered by the browser until someone is a member (spec 004; product owner).
+- 2026-12-11: Navigation chosen: a sidebar on computers and a drawer on phones, with an always-visible + button, in place of the bottom bar default; screens use the width on computers (spec 006; product owner).
 
 ## Navigation
 
-*(Default assumed; confirm or change.)*
+Chosen by the product owner on 2026-12-11; the details are in [spec 006](../../specs/006-app-shell/spec.md).
 
-- A bottom bar with five tabs: **Today**, **Tasks** (including the calendar), **Finance**, **Shopping**, **More** (Events list, Documents, House settings, Profile).
-- A **+ button** that's always visible opens quick add for an expense, a task, an event or a shopping item.
+- **The parts of the app**, listed in this order: **Today**, **Tasks** (including the calendar), **Money**, **Shopping**. Then the house's items: Events list, Documents, House settings, Members, Profile. Then **Sign out**. Each part is listed only once it exists and its release switch allows it.
+- **On phones** (under 1024 px wide): a menu button at the top opens the list as a drawer from the start edge (the right in Hebrew).
+- **On computers** (1024 px and wider): the same list is an always-visible sidebar on the start edge, and screens use the width (for example money's totals beside its list).
+- A **+ button** that's always visible opens quick add for an expense, a task, an event or a shopping item: a round button in the bottom end corner on phones, at the top of the sidebar on computers. With one kind to add, it opens that kind straight away.
 
 ## Today screen
 
