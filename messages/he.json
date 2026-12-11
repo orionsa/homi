@@ -83,7 +83,9 @@
     "loading": "בטעינה…",
     "notification": "התראה",
     "notifications": "התראות",
-    "close": "סגירה"
+    "close": "סגירה",
+    "undoing": "מבטל…",
+    "undone": "בוטל"
   },
   "noHouse": {
     "title": "עדיין לא הצטרפת לבית",
@@ -185,7 +187,14 @@
       "monthSwitcher": "מעבר בין חודשים",
       "combobox": "הצעה או יצירה",
       "moneyRow": "שורת כסף",
-      "summaryTiles": "סיכום החודש"
+      "summaryTiles": "סיכום החודש",
+      "navDrawer": "מגירת ניווט",
+      "sideNav": "סרגל צד",
+      "topBar": "סרגל עליון",
+      "quickAdd": "כפתור הוספה מהירה",
+      "sectionTabs": "סרגל אזורים",
+      "pageBody": "רוחב ועמודות",
+      "centeredCard": "כרטיס במרכז"
     },
     "rows": {
       "weights": "עובי",
@@ -230,7 +239,18 @@
       "several": "כמה (תגיות)",
       "one": "אחת (חנות)",
       "moneyRows": "הוצאה, הערכה, החזר, ושל מי שכבר לא בבית",
-      "summary": "נשאר כסף, וחריגה עם הערכות"
+      "summary": "נשאר כסף, וחריגה עם הערכות",
+      "drawer": "נפתחת מצד ההתחלה; נסגרת ב-Escape, בהקשה בחוץ, בכפתור, בהחלקה ובחזרה",
+      "sidebar": "כפי שהיא נראית במחשב, עם כפתור הוספה",
+      "topBars": "ראשי (תפריט) ופנימי (חזרה)",
+      "quickAddKinds": "בלי סוגים, סוג אחד ושלושה סוגים",
+      "quickAddFloating": "הכפתור הצף (בטלפון), עם שורה אחרונה וכפתור שמירה",
+      "sections": "המקטע הנוכחי מסומן; בטלפון גוללים הצידה",
+      "columns": "רשימה וסיכום: זה מתחת לזה בטלפון, זה לצד זה במחשב",
+      "formWidth": "טופס ברוחב קריא",
+      "card": "מסך מבקרים או הגדרה ראשונה",
+      "memberLabels": "שמות פרטיים, ושם מלא כשהשם הפרטי חוזר",
+      "undoProgress": "ביטול שמראה שהוא עובד"
     },
     "samples": {
       "text": "שלום, בית",
@@ -299,7 +319,29 @@
       "tagHolidays": "חגים",
       "storeSuper": "הסופר השכונתי",
       "storePharm": "בית מרקחת",
-      "storeHardware": "חנות לכלי בית"
+      "storeHardware": "חנות לכלי בית",
+      "openDrawer": "פתיחת התפריט",
+      "showFloating": "הצגת הכפתור הצף",
+      "hideFloating": "הסתרת הכפתור הצף",
+      "noKinds": "(אין מה להוסיף: אין כפתור)",
+      "expense": "הוצאה",
+      "addExpense": "הוספת הוצאה",
+      "task": "משימה",
+      "addTask": "הוספת משימה",
+      "event": "אירוע",
+      "addEvent": "הוספת אירוע",
+      "secMonth": "החודש",
+      "secBills": "תשלומים קבועים",
+      "secIncome": "הכנסות",
+      "secTags": "תגיות",
+      "secSettings": "הגדרות כסף",
+      "sectionsLabel": "אזורי הכסף",
+      "billsTitle": "תשלומים קבועים",
+      "listTitle": "הוצאות החודש",
+      "summaryTitle": "סיכום",
+      "lastRow": "השורה האחרונה",
+      "cardTitle": "כניסה ל-Homi",
+      "undoWithProgress": "הודעה עם ביטול איטי"
     }
   },
   "palettes": {
@@ -612,5 +654,16 @@
     "contactTitle": "יצירת קשר",
     "contact": "שאלות על התנאים: <link>{email}</link>",
     "contactMissing": "כתובת ליצירת קשר לא הוגדרה בסביבה הזו."
+  },
+  "navigation": {
+    "label": "ניווט ראשי",
+    "menu": "תפריט",
+    "today": "היום",
+    "money": "כסף",
+    "houseSettings": "הגדרות הבית",
+    "members": "בני הבית",
+    "profile": "פרופיל",
+    "add": "הוספה",
+    "back": "חזרה"
   }
 }

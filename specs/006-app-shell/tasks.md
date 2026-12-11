@@ -83,19 +83,19 @@ description: "Tasks for spec 006 — App shell, navigation and desktop layout"
 
 **Purpose**: every UI piece the frame and the wide screens need, in `@/ui` and the gallery, before any screen uses them (plan, research R3, R7–R10).
 
-- [ ] T002 Build the navigation, width, section-bar and name pieces in src/ui/ with gallery sections and desktop test projects
+- [x] T002 Build the navigation, width, section-bar and name pieces in src/ui/ with gallery sections and desktop test projects
   - **Blocked by**: none (can be built while T001 waits for review)
   - **Covers**: AC-1.4 (part), AC-1.5 (part), AC-1.6 (part), AC-1.7 (part), AC-3.2 (part), AC-4.2, AC-5.2 (part)
   - **Files**:
-    - **New components** in src/ui/components/: NavDrawer.tsx, NavList.tsx, SideNav.tsx, TopBar.tsx, QuickAddButton.tsx, SectionTabs.tsx, PageBody.tsx (PageBody, Columns, FormWidth), CenteredCard.tsx.
+    - **New components** in src/ui/components/: NavDrawer.tsx, NavList.tsx, SideNav.tsx, TopBar.tsx (with `NavMenuProvider`), QuickAddButton.tsx, SectionTabs.tsx, PageBody.tsx (PageBody, Columns, FormWidth), CenteredCard.tsx, HomiLogo.tsx (the logo, used by the navigation and the card).
     - **Changed components:** src/ui/components/Avatar.tsx (full name on hover and long press), MemberRow.tsx (label), Toast.tsx (own action button, pending state).
     - **Helpers and store:**
       - src/ui/member-labels.ts with member-labels.test.ts;
       - src/ui/nav-drawer-swipe.ts with its test (the swipe arithmetic, pure);
       - src/ui/toast-store.ts (`updateToast`, pending), with toast-store.test.ts.
-    - **Other source files:** src/ui/primitives/sheet.tsx (`side: "start"`), src/ui/index.ts, src/ui/icons.tsx (menu, plus, the navigation icons).
+    - **Other source files:** src/ui/primitives/sheet.tsx (`side: "start"`), src/ui/index.ts, src/ui/icons.tsx (menu, close, the navigation icons, and `navIcons`: icons by name, because the server can't hand icon components to the browser), src/app/globals.css (the drawer's slide).
     - **Gallery and messages:**
-      - src/app/dev/ui/sections/ (a section per new piece: drawer, sidebar, top bar, "+" with 0, 1 and 3 kinds, section bar, columns and widths, centred card, member labels, undo toast);
+      - src/app/dev/ui/sections/ShellSection.tsx (drawer, sidebar, top bar, "+" with 0, 1 and 3 kinds and the floating one, section bar, columns and widths, centred card), PhotoPickerSection.tsx (member labels under MemberRow) and ToastSection.tsx (a slow undo);
       - messages/he.json and messages/en.json (navigation and top-bar texts, "Undoing…", "Undone", "Add").
     - **Tests and config:**
       - tests/e2e/gallery.spec.ts;
@@ -103,7 +103,8 @@ description: "Tasks for spec 006 — App shell, navigation and desktop layout"
       - playwright.config.ts (`desktop-he`, `desktop-en`: Desktop Chrome 1440 × 900, running `tests/e2e/shell/` only; the phone projects also run `tests/e2e/shell/`).
     - **Docs:**
       - docs/architecture/ui-components.md (the new pieces, with change-log line);
-      - docs/architecture/decisions.md (drawer on the Radix dialog, no new package; desktop test projects);
+      - docs/architecture/decisions.md (#65 drawer on the Radix dialog, no new package; #66 desktop test projects);
+      - docs/architecture/architecture.md (the testing table);
       - README.md (end-to-end tests now also run at desktop size).
   - **Acceptance criteria** (each as in [contracts/ui-components.md](contracts/ui-components.md)):
     - **`NavDrawer`:**
@@ -114,7 +115,7 @@ description: "Tasks for spec 006 — App shell, navigation and desktop layout"
     - **`SideNav`:** shows only from 1024 px. It's a `nav` landmark named "Main navigation", with every item reachable with Tab in order and a focus ring, and the current one `aria-current="page"`.
     - **`QuickAddButton`:**
       - 0 kinds: renders nothing;
-      - 1 kind: a link, named "Add expense" style from the kind;
+      - 1 kind: a link, named from the kind's `addLabel` ("Add expense"), showing its `label` ("Expense") in the sidebar;
       - several kinds: a menu listing them;
       - under 1024 px it's fixed at the bottom end corner and hidden while a text field has focus.
     - **`PageBody`:** leaves room under its content for the floating button.

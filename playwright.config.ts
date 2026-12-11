@@ -7,6 +7,9 @@ import { defineConfig, devices } from "@playwright/test";
  *
  * Every test runs four times: on an iPhone-size screen (Safari's engine) and
  * an Android-size screen (Chrome's engine), each in Hebrew and in English.
+ * The frame's layout and navigation tests (tests/e2e/shell/) also run on a
+ * computer screen, 1440 × 900, in both languages (spec 006, research R11);
+ * feature tests stay on phones, since behaviour doesn't change with width.
  * The app runs as a production build (`next build` + `next start`).
  *
  * Run with: npm run test:e2e
@@ -54,6 +57,15 @@ export default defineConfig({
         use: { ...phone.device, locale: language.locale },
       })),
     ),
+    ...languages.map((language) => ({
+      name: `desktop-${language.name}`,
+      testMatch: /[\\/]e2e[\\/]shell[\\/].*\.spec\.ts$/,
+      use: {
+        ...devices["Desktop Chrome"],
+        viewport: { width: 1440, height: 900 },
+        locale: language.locale,
+      },
+    })),
     {
       name: "production-mode",
       testMatch: /production\/.*\.spec\.ts/,

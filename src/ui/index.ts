@@ -18,6 +18,7 @@ export {
 export { BottomSheet, type BottomSheetProps } from "./components/BottomSheet";
 export { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from "./components/Button";
 export { Card, type CardPadding, type CardProps } from "./components/Card";
+export { CenteredCard, type CenteredCardProps } from "./components/CenteredCard";
 export {
   ChecklistCard,
   type ChecklistCardProps,
@@ -36,6 +37,7 @@ export { CoverPhoto } from "./components/CoverPhoto";
 export { Dialog, type DialogProps, type DialogTone } from "./components/Dialog";
 export { EmojiPicker, type EmojiPickerProps } from "./components/EmojiPicker";
 export { EmptyState, type EmptyStateProps } from "./components/EmptyState";
+export { HomiLogo } from "./components/HomiLogo";
 export {
   IconButton,
   type IconButtonProps,
@@ -47,19 +49,31 @@ export { Loader, type LoaderProps } from "./components/Loader";
 export { MemberRow, type MemberRowProps } from "./components/MemberRow";
 export { MoneyRow, type MoneyRowProps, type MoneyRowStatus } from "./components/MoneyRow";
 export { MonthSwitcher, type MonthSwitcherProps } from "./components/MonthSwitcher";
+export { NavDrawer, type NavDrawerProps } from "./components/NavDrawer";
+export { NavList, type NavListItem, type NavListProps } from "./components/NavList";
+export { Columns, FormWidth, PageBody, type ColumnsProps } from "./components/PageBody";
 export { PalettePicker, type PalettePickerProps } from "./components/PalettePicker";
 export { PhotoPicker, type PhotoPickerProps } from "./components/PhotoPicker";
+export {
+  QuickAddButton,
+  type QuickAddButtonProps,
+  type QuickAddKind,
+} from "./components/QuickAddButton";
+export { SectionTabs, type SectionTab, type SectionTabsProps } from "./components/SectionTabs";
 export {
   SegmentedControl,
   type SegmentedControlProps,
   type SegmentedOption,
 } from "./components/SegmentedControl";
+export { SideNav, type SideNavProps } from "./components/SideNav";
 export { Steps, type StepsProps } from "./components/Steps";
 export { SummaryTiles, type SummaryTilesProps } from "./components/SummaryTiles";
 export {
   Toaster,
   toast,
+  updateToast,
   type ToastAction,
+  type ToastChanges,
   type ToasterProps,
   type ToastOptions,
   type ToastTone,
@@ -72,6 +86,7 @@ export {
   type TextVariant,
   type TextWeight,
 } from "./components/Text";
+export { NavMenuProvider, TopBar, type TopBarProps } from "./components/TopBar";
 export { UserText, type UserTextProps } from "./components/UserText";
 export { DirectionProvider } from "./direction";
 export { fontVariables } from "./fonts";
@@ -80,15 +95,25 @@ export {
   ArrowRight,
   ChevronLeft,
   ChevronRight,
+  CircleUser,
+  House,
   Link2,
   ListChecks,
   LogIn,
   LogOut,
+  Menu,
+  navIcons,
   Plus,
+  Settings,
   Share2,
   Trash2,
+  Users,
+  Wallet,
+  X,
   type Icon,
+  type NavIcon,
 } from "./icons";
+export { firstWord, memberLabels, type LabelledMember } from "./member-labels";
 export {
   isMemberColor,
   memberColorBackground,

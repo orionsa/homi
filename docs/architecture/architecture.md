@@ -210,7 +210,7 @@ Database changes are migrations in `supabase/migrations/`. They are applied to t
 | --- | --- | --- |
 | Unit | Vitest | Pure logic: bill spreading across months, rotation order, repeat rules, quiet hours, money formatting |
 | Integration | Vitest + local Supabase | Module commands and queries against a real database, RLS and house isolation, soft delete, audit |
-| End-to-end | Playwright (phone viewport, Hebrew and English) | User journeys from each spec's acceptance criteria |
+| End-to-end | Playwright (phone viewport, Hebrew and English; the app frame's tests also at 1440 × 900) | User journeys from each spec's acceptance criteria; layout and navigation at phone and computer size (decision #66) |
 
 | Database | pgTAP (`supabase test db`) | Table conventions, RLS, the platform triggers |
 

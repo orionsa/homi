@@ -40,6 +40,15 @@ import {
   PalettePickerSection,
   StepsSection,
 } from "./sections/PickersSection";
+import {
+  CenteredCardSection,
+  NavDrawerSection,
+  PageBodySection,
+  QuickAddSection,
+  SectionTabsSection,
+  SideNavSection,
+  TopBarSection,
+} from "./sections/ShellSection";
 import { TextSection } from "./sections/TextSection";
 import { ToastSection } from "./sections/ToastSection";
 
@@ -110,6 +119,13 @@ export default async function ComponentGalleryPage() {
       <ComboboxSection />
       <MoneyRowSection />
       <SummaryTilesSection />
+      <NavDrawerSection />
+      <SideNavSection />
+      <TopBarSection />
+      <QuickAddSection />
+      <SectionTabsSection />
+      <PageBodySection />
+      <CenteredCardSection />
     </main>
   );
 }

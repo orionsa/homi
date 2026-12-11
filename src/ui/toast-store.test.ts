@@ -4,11 +4,13 @@ import {
   closeToast,
   currentToasts,
   MAX_TOASTS,
+  pressToastAction,
   removeToast,
   subscribeToToasts,
   swipeDirectionFor,
   toast,
   toastDuration,
+  updateToast,
 } from "./toast-store";
 
 afterEach(() => {
@@ -61,5 +63,72 @@ describe("toast()", () => {
   it("AC-3.2 toasts swipe away towards the end of the line", () => {
     expect(swipeDirectionFor("ltr")).toBe("right");
     expect(swipeDirectionFor("rtl")).toBe("left");
+  });
+});
+
+describe("006 AC-3.2 an undo toast that shows its progress", () => {
+  it("updateToast changes the message, tone and button of a toast on screen", () => {
+    const id = toast({ message: "Deleted", action: { label: "Undo", onPress: () => undefined } });
+    const other = toast({ message: "Other" });
+    updateToast(id, { message: "Undone", tone: "success", action: undefined });
+    expect(currentToasts()).toEqual([
+      { id, message: "Undone", tone: "success", open: true },
+      { id: other, message: "Other", tone: "neutral", open: true },
+    ]);
+  });
+
+  it("pressing an action with a pending label keeps the toast open, with no timer, until the outcome", async () => {
+    let finish: () => void = () => undefined;
+    const onPress = vi.fn(
+      (toastId: number) =>
+        new Promise<void>((resolve) => {
+          finish = () => {
+            updateToast(toastId, { message: "Undone", tone: "success" });
+            resolve();
+          };
+        }),
+    );
+    const id = toast({
+      message: "Deleted",
+      action: { label: "Undo", pendingLabel: "Undoing…", onPress },
+    });
+    pressToastAction(id);
+    expect(currentToasts()[0]).toEqual({
+      id,
+      message: "Undoing…",
+      tone: "neutral",
+      pending: true,
+      open: true,
+    });
+    expect(toastDuration(currentToasts()[0]!)).toBe(Infinity);
+    await vi.waitFor(() => expect(onPress).toHaveBeenCalledWith(id));
+
+    finish();
+    await vi.waitFor(() => expect(currentToasts()[0]?.pending).toBeUndefined());
+    expect(currentToasts()[0]).toEqual({ id, message: "Undone", tone: "success", open: true });
+    // Back to the usual time, then it closes.
+    expect(toastDuration(currentToasts()[0]!)).toBe(5000);
+  });
+
+  it("gets its timer back if the action fails without saying so", async () => {
+    const id = toast({
+      message: "Deleted",
+      action: {
+        label: "Undo",
+        pendingLabel: "Undoing…",
+        onPress: () => Promise.reject(new Error("x")),
+      },
+    });
+    pressToastAction(id);
+    await vi.waitFor(() => expect(currentToasts()[0]?.pending).toBeUndefined());
+    expect(currentToasts()[0]?.open).toBe(true);
+  });
+
+  it("an action without a pending label closes the toast, as before", () => {
+    const onPress = vi.fn();
+    const id = toast({ message: "Deleted", action: { label: "Undo", onPress } });
+    pressToastAction(id);
+    expect(onPress).toHaveBeenCalledWith(id);
+    expect(currentToasts()[0]?.open).toBe(false);
   });
 });

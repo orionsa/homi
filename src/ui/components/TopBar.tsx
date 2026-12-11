@@ -1,0 +1,61 @@
+"use client";
+
+import { createContext, useContext, type ReactNode } from "react";
+
+import { ArrowLeft, Menu } from "../icons";
+import { Button } from "./Button";
+import { IconButton } from "./IconButton";
+import { Text } from "./Text";
+
+type MenuOpener = { label: string; onOpen: () => void };
+const MenuContext = createContext<MenuOpener | null>(null);
+
+/**
+ * Gives every TopBar inside it a menu button (spec 006, AC-1.1): the app's
+ * frame wraps its screens in it, with what opening the menu does.
+ */
+export function NavMenuProvider({ label, onOpen, children }: MenuOpener & { children: ReactNode }) {
+  return <MenuContext.Provider value={{ label, onOpen }}>{children}</MenuContext.Provider>;
+}
+
+export type TopBarProps = {
+  /** The screen's title: also its main heading. */
+  title: string;
+  /** On a screen inside a part of the app: "Back" to the screen above, in place of the menu. */
+  back?: { href: string; label: string };
+  /** Stays at the top while the screen scrolls (default). The gallery turns it off. */
+  sticky?: boolean;
+};
+
+/**
+ * The bar at the top of every framed screen (spec 006, AC-1.1, AC-1.8,
+ * AC-2.1): the menu button (under 1024 px, inside a NavMenuProvider) or
+ * "Back", then the screen's title, cut with "…" rather than wrapping. From
+ * 1024 px the sidebar is always there, so there's no menu button.
+ */
+export function TopBar({ title, back, sticky = true }: TopBarProps) {
+  const menu = useContext(MenuContext);
+  return (
+    <header
+      className={
+        (sticky ? "sticky top-0 z-20 " : "") +
+        "flex min-h-14 min-w-0 items-center gap-1 border-b border-border bg-background px-2 lg:px-6"
+      }
+    >
+      {back ? (
+        <Button href={back.href} variant="ghost" size="sm" icon={ArrowLeft}>
+          {back.label}
+        </Button>
+      ) : menu ? (
+        <span className="shrink-0 lg:hidden">
+          <IconButton icon={Menu} label={menu.label} onClick={menu.onOpen} />
+        </span>
+      ) : null}
+      <div className="min-w-0 flex-1 px-2">
+        <Text variant="subtitle" as="h1" truncate>
+          {title}
+        </Text>
+      </div>
+    </header>
+  );
+}

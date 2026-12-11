@@ -4,11 +4,11 @@ import { CircleCheck, CircleExclamationPoint, TriangleExclamationPoint } from "l
 import { Direction } from "radix-ui";
 import { useSyncExternalStore } from "react";
 
+import { Spinner } from "../icons";
 import { cn } from "../lib/utils";
 import { Button as ButtonPrimitive } from "../primitives/button";
 import {
   Toast as ToastPrimitive,
-  ToastAction,
   ToastDescription,
   ToastProvider,
   ToastViewport,
@@ -16,6 +16,7 @@ import {
 import {
   closeToast,
   currentToasts,
+  pressToastAction,
   removeToast,
   subscribeToToasts,
   swipeDirectionFor,
@@ -24,7 +25,14 @@ import {
   type ToastTone,
 } from "../toast-store";
 
-export { toast, type ToastAction, type ToastOptions, type ToastTone } from "../toast-store";
+export {
+  toast,
+  updateToast,
+  type ToastAction,
+  type ToastChanges,
+  type ToastOptions,
+  type ToastTone,
+} from "../toast-store";
 
 const toneIcon: Record<ToastTone, { icon: typeof CircleCheck; className: string } | null> = {
   neutral: null,
@@ -73,9 +81,14 @@ function ToastCard({ item }: { item: ToastItem }) {
   const tone = toneIcon[item.tone];
   return (
     <ToastPrimitive
+      // A new key when the toast starts or finishes undoing, so Radix starts a
+      // fresh timer: it keeps running the old one when only `duration` changes,
+      // which could close the toast mid-undo (spec 006, AC-3.2).
+      key={`${item.id}:${item.pending ? "pending" : item.action ? "action" : "done"}`}
       open={item.open}
       onOpenChange={(open) => {
-        if (open) return;
+        // Never closed (by timer or swipe) while it says it's undoing.
+        if (open || item.pending) return;
         closeToast(item.id);
         // After the closing animation; Radix has already taken it off screen.
         setTimeout(() => removeToast(item.id), 1000);
@@ -92,15 +105,21 @@ function ToastCard({ item }: { item: ToastItem }) {
           className={cn("size-5 shrink-0", tone.className)}
         />
       ) : null}
-      <ToastDescription className="min-h-11 flex-1 content-center text-body">
+      {item.pending ? (
+        <span className="size-5 shrink-0 text-muted-foreground [&>svg]:size-5">
+          <Spinner />
+        </span>
+      ) : null}
+      {/* A message that changes (Undo → "Undoing…" → "Undone") is read out again. */}
+      <ToastDescription aria-live="polite" className="min-h-11 flex-1 content-center text-body">
         {item.message}
       </ToastDescription>
       {item.action ? (
-        <ToastAction altText={item.action.label} asChild>
-          <ButtonPrimitive variant="ghost" size="sm" onClick={item.action.onPress}>
-            {item.action.label}
-          </ButtonPrimitive>
-        </ToastAction>
+        // Our own button, not Radix's ToastAction, which always closes the
+        // toast: an action with a pending label keeps it open (spec 006, R10).
+        <ButtonPrimitive variant="ghost" size="sm" onClick={() => pressToastAction(item.id)}>
+          {item.action.label}
+        </ButtonPrimitive>
       ) : null}
     </ToastPrimitive>
   );
