@@ -7,7 +7,7 @@ import { requireReleased } from "@/lib/release";
 import { suggestColor } from "@/modules/identity";
 import { ArrowLeft, Button, isMemberColor, Text } from "@/ui";
 
-import { KidForm } from "../../../setup/members/KidForm";
+import { KidForm } from "../../../../setup/members/KidForm";
 
 /**
  * Adding a kid from the members screen (spec 002, AC-3.4; contracts/routes.md

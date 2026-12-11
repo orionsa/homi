@@ -7,7 +7,7 @@ import { requireReleased } from "@/lib/release";
 import { listMembers, listPendingInvites, type PendingInvite } from "@/modules/identity";
 import { ArrowLeft, Button, Card, isMemberColor, MemberRow, Plus, Text } from "@/ui";
 
-import { InviteLink } from "../setup/members/InviteLink";
+import { InviteLink } from "../../setup/members/InviteLink";
 import { PendingInvites } from "./PendingInvites";
 
 /**

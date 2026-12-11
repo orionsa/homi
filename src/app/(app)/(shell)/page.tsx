@@ -7,7 +7,7 @@ import { isReleased } from "@/lib/release";
 import { getSetupChecklist, type SetupStep } from "@/modules/identity";
 import { Avatar, Button, Card, ChecklistCard, CoverPhoto, isMemberColor, Text } from "@/ui";
 
-import { SignOutButton } from "../SignOutButton";
+import { SignOutButton } from "../../SignOutButton";
 
 /**
  * The placeholder home screen (contracts/routes.md "/"; AC-1.2): the app

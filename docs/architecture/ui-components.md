@@ -98,7 +98,7 @@ Dark mode follows the phone by default, or the member's choice.
 | `CoverPhoto` | `src` | The house's cover on the home screen |
 | `MemberRow` | `name` (full: the avatar), `label` (the text next to it, from `memberLabels`; defaults to `name`), `color`, `photoUrl`, `detail` (for example the role, on the same line), `href` (the whole row becomes a link) | The members screen |
 | `Input`, `TextArea` | `label`, `hint`, `error` | Forms |
-| `Loader` | `label` (required, read out by screen readers) | While a screen loads (`src/app/(app)/loading.tsx`) |
+| `Loader` | `label` (required, read out by screen readers) | While a screen loads (`src/app/(app)/(shell)/loading.tsx`) |
 | `AmountInput` | `label`, `errorMessage` (one per `parseShekels` reason), `defaultValue` (agorot), `onValueChange` (agorot or null), `name`, `required`, `autoFocus` | Money entry: the decimal keypad, "₪" at the start, typed left to right; never a fraction. A refused amount says why once the person leaves the field |
 | `CategoryPicker` | `legend`, `categories` (`id`, `name`, `emoji`, `color`), `value`, `onChange`, `name` | Choosing an expense's category: a grid of emoji and name, radio buttons; hidden categories are left out by the caller |
 | `MonthSwitcher` | `month` ("YYYY-MM"), `locale`, `hrefFor`, `label`, `previousLabel`, `nextLabel` | Previous month, the month's name, next month; links, so the month is in the address |
