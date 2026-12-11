@@ -87,7 +87,7 @@ npm run test:integration
 
 `npm run test:db` runs the database's own tests (pgTAP, in `supabase/tests/`) against the same local database.
 
-End-to-end tests build the app and run it on port 3100, then test it at phone size (an iPhone-size and an Android-size screen), each in Hebrew and English. They also build a production-mode copy on port 3101 to check that production hides test sign-in and developer pages. They need local Supabase running with the test data, and the app's settings in `.env.local` (both from `npm run setup:local`). The first time, download the browser engines:
+End-to-end tests build the app and run it on port 3100, then test it at phone size (an iPhone-size and an Android-size screen), each in Hebrew and English. The app frame's tests (`tests/e2e/shell/`: navigation, layouts, feedback) also run at computer size, 1440 × 900 (`desktop-he`, `desktop-en`). They also build a production-mode copy on port 3101 to check that production hides test sign-in and developer pages. They need local Supabase running with the test data, and the app's settings in `.env.local` (both from `npm run setup:local`). The first time, download the browser engines:
 
 ```bash
 npx playwright install chromium webkit
@@ -97,7 +97,7 @@ npx playwright install chromium webkit
 npm run test:e2e
 ```
 
-To run only the Android-size tests, add `-- --project=phone-android-he --project=phone-android-en`. (On macOS 26.0, Playwright's WebKit, used for the iPhone-size tests, crashes when it opens a page; CI runs them on Linux.)
+To run only the Android-size and computer-size tests, add `-- --project=phone-android-he --project=phone-android-en --project=desktop-he --project=desktop-en`. (On macOS 26.0, Playwright's WebKit, used for the iPhone-size tests, crashes when it opens a page; CI runs them on Linux.)
 
 None of these are part of `npm run check`, because they need Docker. Every pull request runs them in the `db-and-integration` and `e2e` checks.
 
@@ -138,6 +138,16 @@ It prints `heartbeat: done.`, or what went wrong. On the test project and produc
 ### Fixed test address
 
 Besides each pull request's preview link, there's one test address that never changes and always shows the latest `main`, with test data: `https://homi-git-test-<your-vercel-scope>.vercel.app`. Use it to try merged features that aren't released yet. After each merge the **Sync test branch** workflow moves the `test` branch to `main` and asks Vercel to build it through a deploy hook; Vercel deploys it as a preview on the test database, behind the same Vercel sign-in. Nobody commits to `test` by hand. Setup and checks: [setup guide, part 4.5](docs/runbooks/accounts-setup.md#45-fixed-test-address).
+
+### Measuring speed
+
+The app's speed targets are in [ui-ux.md](docs/product/ui-ux.md#speed-targets). To measure the fixed test address from your computer, add three settings to `.env.local` (never commit them): `MEASURE_BASE_URL` (the test address), `MEASURE_USER_PASSWORD` (the test logins' password there) and `VERCEL_AUTOMATION_BYPASS_SECRET` (Vercel → the test project → Settings → Deployment Protection → Protection Bypass for Automation). Then:
+
+```bash
+npm run measure:speed
+```
+
+It signs in as Admin A, opens the main screens 10 times each and saves the profile's name 10 times (putting it back), then prints a table to paste into a pull request: per step, the time 9 of 10 tries beat and the slowest. It refuses production and never prints a setting's value. The app's server region is Dublin (`vercel.json`), next to the database.
 
 ### Dependency updates
 

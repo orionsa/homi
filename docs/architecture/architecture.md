@@ -57,13 +57,16 @@ Homi is one Next.js app on Vercel, backed by Supabase, organised as a modular mo
 - 2026-12-08: Typed text (names, house names) keeps its own direction on a screen in the other language: `Text`'s `userText` and `UserText`, and `isolate()` for names inside translated sentences (manual test, spec 002).
 - 2026-12-09: Money's two shared helpers (spec 003, T001): `src/lib/money.ts` reads typed amounts as text into agorot (`parseShekels`, dot or comma as the decimal mark, at most two decimals, ₪0.01 to ₪9,999,999.99) and checks every amount read from the database (`toAgorot`); `src/lib/months.ts` holds days and months as `YYYY-MM-DD` and `YYYY-MM` strings, with `todayIn(timeZone)` the only place a time zone enters. Lint refuses `getMonth`, `getDate`, `getFullYear` and `getDay` (and their UTC forms) in `src/modules/finance/`.
 - 2026-12-09: Money's database (spec 003, T002–T003): migration 0012 adds the `finance` schema (14 household tables, composite keys inside the house, the commit-time check `finance.check_expense_months`, `finance.add_default_categories` run for every existing house), the `money` setup step and the `finance` release switch, off. The finance module starts with `setUpHouseMoney`, which the new-house action calls right after `createHouse` in the same transaction, and `listCategories`; its refusals are `FinanceError` codes, translated in `financeErrors`.
+- 2026-12-11: The app's server functions run in Dublin (`dub1`), next to the Supabase projects in Ireland, set in `vercel.json` (spec 006, T001, decision #63). `scripts/measure-speed.ts` measures the deployed app (decision #64).
 - 2026-12-11: `migrate-test` first compares the branch's migrations with `homi-test`'s (`scripts/test-migrations-plan.ts`, decision #62): when only another open pull request's migrations are ahead, it skips the push instead of failing; when both differ, it fails, naming both.
+- 2026-12-11: CI's e2e job may run for 35 minutes instead of 20: spec 006's desktop projects add tests, and installing the browsers once took 12 minutes on its own.
+- 2026-12-11: The app frame (spec 006, T003): every members' screen sits in the `src/app/(app)/(shell)/` route group, whose layout draws the top bar, the drawer (phones) or sidebar (from 1024 px) and the quick-add button. What the navigation lists is in `navigation.ts` there, filtered by release switches on the server. Visitors' screens and guided setup use `CenteredCard` instead and have no navigation. Addresses didn't change.
 
 ## At a glance
 
 | Piece | Runs on | Responsible for |
 | --- | --- | --- |
-| Next.js app (React + Node, TypeScript) | Vercel (Hobby, free) | Screens, server actions and API routes, all business logic in modules, scheduled-job endpoints, sending push notifications |
+| Next.js app (React + Node, TypeScript) | Vercel (Hobby, free), server functions in Dublin (`dub1`, `vercel.json`) next to the database | Screens, server actions and API routes, all business logic in modules, scheduled-job endpoints, sending push notifications |
 | Postgres | Supabase (Free) | All data, one schema per module, Row Level Security, audit triggers |
 | Supabase Auth | Supabase | Google sign-in (production), email + password (local and test only) |
 | Supabase Storage | Supabase | Photos and document files, per-house paths, access rules |
@@ -123,6 +126,15 @@ src/modules/finance/
     - The daily documents job calls `tasks.createRenewalTask()`.
     - `identity.removeMember()` calls `tasks.returnOpenTasksToPool()`.
 4. Screens that combine modules (Today, the weekly digest) compose public query functions, never tables.
+
+## The app frame
+
+Spec 006. Every screen a member uses inside their house sits in the route group `src/app/(app)/(shell)/`. A route group adds no part to the address.
+
+- **`layout.tsx`** (server) checks the member, reads the release switches and builds the navigation items and quick-add kinds from `navigation.ts`, the one list (its contract is `specs/006-app-shell/contracts/navigation.md`).
+- **`ShellClient.tsx`** (browser) knows the current address, marks the current item, opens and closes the drawer, and closes it when the window grows past 1024 px.
+- **Each screen** draws its own `TopBar` (menu on a part's main screen, Back inside a part) and `PageBody`.
+- **Visitors' screens, sign-in, joining, `/new-house`, `/no-house` and guided setup** are outside the group and use `CenteredCard`: no menu, sidebar or "+".
 
 ## Requests and data access
 
@@ -209,7 +221,7 @@ Database changes are migrations in `supabase/migrations/`. They are applied to t
 | --- | --- | --- |
 | Unit | Vitest | Pure logic: bill spreading across months, rotation order, repeat rules, quiet hours, money formatting |
 | Integration | Vitest + local Supabase | Module commands and queries against a real database, RLS and house isolation, soft delete, audit |
-| End-to-end | Playwright (phone viewport, Hebrew and English) | User journeys from each spec's acceptance criteria |
+| End-to-end | Playwright (phone viewport, Hebrew and English; the app frame's tests also at 1440 × 900) | User journeys from each spec's acceptance criteria; layout and navigation at phone and computer size (decision #66) |
 
 | Database | pgTAP (`supabase test db`) | Table conventions, RLS, the platform triggers |
 

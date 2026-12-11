@@ -10,7 +10,7 @@
  */
 import { randomBytes, randomUUID } from "node:crypto";
 
-import { test as base } from "@playwright/test";
+import { test as base, type Page, type Route } from "@playwright/test";
 import postgres from "postgres";
 
 import { SEED_HOUSES } from "../../scripts/seed.ts";
@@ -267,6 +267,21 @@ export async function storedPhotoBytes(address: string): Promise<number | null> 
  * - `outsider`: a login without a house that may not.
  * Each is made only for the tests that use it.
  */
+/**
+ * Delays every request the page makes by `ms` before it reaches the server
+ * (spec 006, T005: "a slow connection"). Playwright holds each request in the
+ * browser, so nothing is sent until the delay ends. Returns a function that
+ * stops delaying new requests; ones already held still go after their delay.
+ */
+export async function slowNetwork(page: Page, ms: number): Promise<() => Promise<void>> {
+  const handler = async (route: Route) => {
+    await new Promise((resolve) => setTimeout(resolve, ms));
+    await route.continue().catch(() => undefined);
+  };
+  await page.route("**/*", handler);
+  return () => page.unroute("**/*", handler);
+}
+
 export const test = base.extend<{
   member: E2eMember;
   newcomer: E2eNewcomer;

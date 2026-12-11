@@ -45,22 +45,24 @@ description: "Tasks for spec 006 — App shell, navigation and desktop layout"
   - **Files**:
     - vercel.json (new: `"regions": ["dub1"]`);
     - scripts/measure-speed.ts and scripts/measure-speed.test.ts;
-    - .env.example (two names, no values: `MEASURE_BASE_URL`, `VERCEL_AUTOMATION_BYPASS_SECRET`);
+    - .env.example (three names, no values: `MEASURE_BASE_URL`, `MEASURE_USER_PASSWORD`, `VERCEL_AUTOMATION_BYPASS_SECRET`);
+    - package.json (`npm run measure:speed`);
     - docs/product/ui-ux.md ("Speed targets": the targets of AC-3.3 and how they're measured, replacing "default assumed"; change-log line);
     - docs/architecture/decisions.md (region in the repository; measuring by script, not in CI);
     - docs/architecture/architecture.md (change log; the region under hosting);
     - README.md (how to run the measurement).
   - **Acceptance criteria**:
     - **Region:** `vercel.json` sets the function region to Dublin. After merge, Vercel's deployment summary shows `dub1` for the app's functions.
-    - **What the script does:** `node scripts/measure-speed.ts` signs in as Admin A on `MEASURE_BASE_URL` with `TEST_USER_PASSWORD`, sending `VERCEL_AUTOMATION_BYPASS_SECRET` as the `x-vercel-protection-bypass` header when it's set. It then:
+    - **What the script does:** `npm run measure:speed` signs in as Admin A on `MEASURE_BASE_URL` with `MEASURE_USER_PASSWORD` (the test address's password; it falls back to `TEST_USER_PASSWORD`, which locally is a different, generated one), sending `VERCEL_AUTOMATION_BYPASS_SECRET` as the `x-vercel-protection-bypass` header when it's set. It then:
       - opens Today, Members, Profile and House settings (and, once money is on the frame, Money) 10 times each;
       - saves the profile's name 10 times, then puts it back;
       - prints, per step, the 9-of-10 time and the slowest, in a table ready to paste into a pull request.
     - **What it refuses:**
-      - a production address (`HOMI_ENV=production`, or an address equal to the production one in `.env.local`);
-      - running without `TEST_USER_PASSWORD`.
+      - production: `HOMI_ENV=production`, or an address whose sign-in page has no test form (production never shows it; `.env.local` holds no production address to compare with);
+      - running without a password;
+      - an address that isn't `https://` (except localhost).
     - **What it never prints:** the password, the bypass value or cookies.
-    - **The numbers:** the pull request shows the table for the test address before the region change (as measured on 2026-12-11, if the owner hasn't redeployed) and after.
+    - **The numbers:** the pull request shows the table for the test address after the region change. The owner moved the region in Vercel's settings before this task started, so there are no "before" numbers (product owner, 2026-12-11).
     - **ui-ux.md** has the speed targets and how they're measured.
   - **Manual-only exception (constitution IV)**: AC-3.3 and AC-3.4 can't be automated.
     - **AC-3.3:** it is about the deployed app over a real network, which CI can't reproduce, and the test address is behind Vercel's sign-in (research R12).
@@ -81,19 +83,19 @@ description: "Tasks for spec 006 — App shell, navigation and desktop layout"
 
 **Purpose**: every UI piece the frame and the wide screens need, in `@/ui` and the gallery, before any screen uses them (plan, research R3, R7–R10).
 
-- [ ] T002 Build the navigation, width, section-bar and name pieces in src/ui/ with gallery sections and desktop test projects
+- [x] T002 Build the navigation, width, section-bar and name pieces in src/ui/ with gallery sections and desktop test projects
   - **Blocked by**: none (can be built while T001 waits for review)
   - **Covers**: AC-1.4 (part), AC-1.5 (part), AC-1.6 (part), AC-1.7 (part), AC-3.2 (part), AC-4.2, AC-5.2 (part)
   - **Files**:
-    - **New components** in src/ui/components/: NavDrawer.tsx, NavList.tsx, SideNav.tsx, TopBar.tsx, QuickAddButton.tsx, SectionTabs.tsx, PageBody.tsx (PageBody, Columns, FormWidth), CenteredCard.tsx.
+    - **New components** in src/ui/components/: NavDrawer.tsx, NavList.tsx, SideNav.tsx, TopBar.tsx (with `NavMenuProvider`), QuickAddButton.tsx, SectionTabs.tsx, PageBody.tsx (PageBody, Columns, FormWidth), CenteredCard.tsx, HomiLogo.tsx (the logo, used by the navigation and the card).
     - **Changed components:** src/ui/components/Avatar.tsx (full name on hover and long press), MemberRow.tsx (label), Toast.tsx (own action button, pending state).
     - **Helpers and store:**
       - src/ui/member-labels.ts with member-labels.test.ts;
       - src/ui/nav-drawer-swipe.ts with its test (the swipe arithmetic, pure);
       - src/ui/toast-store.ts (`updateToast`, pending), with toast-store.test.ts.
-    - **Other source files:** src/ui/primitives/sheet.tsx (`side: "start"`), src/ui/index.ts, src/ui/icons.tsx (menu, plus, the navigation icons).
+    - **Other source files:** src/ui/primitives/sheet.tsx (`side: "start"`), src/ui/index.ts, src/ui/icons.tsx (menu, close, the navigation icons, and `navIcons`: icons by name, because the server can't hand icon components to the browser), src/app/globals.css (the drawer's slide).
     - **Gallery and messages:**
-      - src/app/dev/ui/sections/ (a section per new piece: drawer, sidebar, top bar, "+" with 0, 1 and 3 kinds, section bar, columns and widths, centred card, member labels, undo toast);
+      - src/app/dev/ui/sections/ShellSection.tsx (drawer, sidebar, top bar, "+" with 0, 1 and 3 kinds and the floating one, section bar, columns and widths, centred card), PhotoPickerSection.tsx (member labels under MemberRow) and ToastSection.tsx (a slow undo);
       - messages/he.json and messages/en.json (navigation and top-bar texts, "Undoing…", "Undone", "Add").
     - **Tests and config:**
       - tests/e2e/gallery.spec.ts;
@@ -101,7 +103,8 @@ description: "Tasks for spec 006 — App shell, navigation and desktop layout"
       - playwright.config.ts (`desktop-he`, `desktop-en`: Desktop Chrome 1440 × 900, running `tests/e2e/shell/` only; the phone projects also run `tests/e2e/shell/`).
     - **Docs:**
       - docs/architecture/ui-components.md (the new pieces, with change-log line);
-      - docs/architecture/decisions.md (drawer on the Radix dialog, no new package; desktop test projects);
+      - docs/architecture/decisions.md (#65 drawer on the Radix dialog, no new package; #66 desktop test projects);
+      - docs/architecture/architecture.md (the testing table);
       - README.md (end-to-end tests now also run at desktop size).
   - **Acceptance criteria** (each as in [contracts/ui-components.md](contracts/ui-components.md)):
     - **`NavDrawer`:**
@@ -112,7 +115,7 @@ description: "Tasks for spec 006 — App shell, navigation and desktop layout"
     - **`SideNav`:** shows only from 1024 px. It's a `nav` landmark named "Main navigation", with every item reachable with Tab in order and a focus ring, and the current one `aria-current="page"`.
     - **`QuickAddButton`:**
       - 0 kinds: renders nothing;
-      - 1 kind: a link, named "Add expense" style from the kind;
+      - 1 kind: a link, named from the kind's `addLabel` ("Add expense"), showing its `label` ("Expense") in the sidebar;
       - several kinds: a menu listing them;
       - under 1024 px it's fixed at the bottom end corner and hidden while a text field has focus.
     - **`PageBody`:** leaves room under its content for the floating button.
@@ -162,7 +165,7 @@ description: "Tasks for spec 006 — App shell, navigation and desktop layout"
 
 **Independent Test**: on a phone, move between Today, Members, Profile and House settings with the drawer, and check setup and the signed-out screens have no frame (quickstart, Scenario 1). On a computer, the same with the sidebar.
 
-- [ ] T003 [US1] Draw the frame around every members' screen in src/app/(app)/(shell)/
+- [x] T003 [US1] Draw the frame around every members' screen in src/app/(app)/(shell)/
   - **Blocked by**: T002
   - **Covers**: AC-1.1, AC-1.2, AC-1.3, AC-1.4, AC-1.5, AC-1.8, AC-1.9, AC-2.1, AC-2.6, AC-2.7 (part)
   - **Files**:
@@ -175,12 +178,15 @@ description: "Tasks for spec 006 — App shell, navigation and desktop layout"
       - src/app/(app)/(shell)/page.tsx (home: the button row removed, title "היום" / "Today");
       - each moved page's header becomes `TopBar` (menu on part screens, Back inside a part);
       - sign-out moves into the navigation: src/app/SignOutButton.tsx is reused.
-    - **Visitors' screens and setup** use `CenteredCard`: src/app/(public)/…, src/app/(auth)/sign-in/…, src/app/join/…, src/app/new-house/…, src/app/no-house/…, src/app/(app)/setup/….
+    - **Visitors' screens and setup** use `CenteredCard`: src/app/(public)/…, src/app/(auth)/sign-in/…, src/app/join/…, src/app/new-house/…, src/app/no-house/…, src/app/(app)/setup/…. Privacy and terms use `width="reading"` (at most 672 px), added to `CenteredCard` for their long text.
     - **Messages:** messages/he.json and messages/en.json.
     - **Tests:**
       - tests/e2e/shell/navigation.spec.ts and tests/e2e/shell/quick-add.spec.ts;
-      - existing e2e tests that clicked home's buttons now use the navigation (tests/e2e/helpers.ts gets `openNavigation(page)` and `goTo(page, item)`, working at both widths).
-    - **Docs:** docs/architecture/architecture.md (the frame, the route group, change log).
+      - existing e2e tests that clicked home's buttons now use the navigation (tests/e2e/helpers.ts gets `isWide(page)`, `openNavigation(page)`, `goTo(page, item)` and `signOutFromNavigation(page)`, working at both widths); tests that looked for the house's name on home look inside `page-body`, because the navigation shows it too;
+      - tests/e2e/production/shell.spec.ts (production-mode project).
+    - **Docs:** docs/architecture/architecture.md (the frame, the route group, change log); docs/architecture/ui-components.md (`CenteredCard`'s `width`).
+    - **Messages removed:** `home.profile`, `home.members`, `home.houseSettings` (home's buttons are gone).
+    - src/app/(app)/setup/loading.tsx: guided setup keeps its own loader, because `loading.tsx` moved into `(shell)` with the screens.
   - **Acceptance criteria**:
     - **Phones (narrow):**
       - every screen under `(shell)` has the top bar: on a part's main screen the menu button and the title; inside a part, Back and the title;
@@ -202,7 +208,7 @@ description: "Tasks for spec 006 — App shell, navigation and desktop layout"
       - "006 AC-1.3 items follow the release switches";
       - "006 AC-1.4 choosing an item closes the drawer and opens the screen";
       - "006 AC-1.5 the drawer keeps focus inside";
-      - "006 AC-1.8 screens inside a part show back";
+      - "006 AC-1.8 screens inside a part show back" (on computers it also checks the sidebar marks the part; phones show Back instead of the menu there, so no drawer);
       - "006 AC-1.9 setup and visitors' screens have no navigation";
       - "006 AC-2.1 the sidebar is always visible from 1024 px with the same items";
       - "006 AC-2.6 visitors' screens and setup are a centred card on computers";
@@ -221,15 +227,16 @@ description: "Tasks for spec 006 — App shell, navigation and desktop layout"
 
 **Independent Test**: at 1440, 1280 and 1024 px, every framed screen uses the width without overlapping, and at 320 px nothing breaks (quickstart, Scenario 3).
 
-- [ ] T004 [US2] Lay out home, members, profile, house settings and setup for wide screens in src/app/(app)/(shell)/ and src/app/(app)/setup/
+- [x] T004 [US2] Lay out home, members, profile, house settings and setup for wide screens in src/app/(app)/(shell)/ and src/app/(app)/setup/
   - **Blocked by**: T003
   - **Covers**: AC-2.2, AC-2.3 (Today part), AC-2.4 (members part), AC-2.5 (part), AC-2.7 (part), AC-4.1 (members part)
   - **Files**:
     - src/app/(app)/(shell)/page.tsx (`PageBody`, `Columns`: the house card and checklist in two columns);
     - src/app/(app)/(shell)/members/page.tsx (rows with `memberLabels`, see `data-model.md` MemberLabel);
     - src/app/(app)/(shell)/members/[id]/page.tsx, members/kids/new/page.tsx, profile/page.tsx and settings/house/page.tsx (`FormWidth`);
-    - src/app/(app)/setup/… (`FormWidth` inside `CenteredCard`);
-    - every remaining `max-w-md` in src/app replaced by the pieces;
+    - src/app/(app)/setup/…: no change. `CenteredCard` is at most 480 px, narrower than `FormWidth`'s 640, so setup's forms are already within it (the test checks the card's width);
+    - every remaining `max-w-md` in src/app replaced by the pieces (T003 had already removed the last ones);
+    - existing e2e tests that found a member's row by its full name now find it by the avatar's full name (its `title`), because the row shows the first name: tests/e2e/members.spec.ts, profile.spec.ts, house-settings.spec.ts;
     - tests/e2e/shell/layouts.spec.ts;
     - docs/architecture/ui-components.md (which screen uses which piece).
   - **Acceptance criteria**:
@@ -241,7 +248,7 @@ description: "Tasks for spec 006 — App shell, navigation and desktop layout"
       - at 1024, 1280 and 1440 px;
       - at 320 and 390 px (phones);
       - in Hebrew and English.
-  - **Tests**: end-to-end in tests/e2e/shell/layouts.spec.ts, which visits every framed screen and setup at the five widths:
+  - **Tests**: end-to-end in tests/e2e/shell/layouts.spec.ts, which visits every framed screen and setup at the five widths (phone projects at 320 and 390 px, desktop projects at 1024, 1280 and 1440 px, in each language):
     - "006 AC-2.2 content is at most 1200 px beside the sidebar";
     - "006 AC-2.3 today's cards sit in two columns on computers";
     - "006 AC-2.4 members are rows with name and role on one line";
@@ -249,7 +256,7 @@ description: "Tasks for spec 006 — App shell, navigation and desktop layout"
     - "006 AC-2.7 no screen overflows or overlaps from 320 to 1440 px";
     - "006 AC-4.1 members show first names, or full names when they clash".
 
-    The last uses a fixture house where two members share a first name.
+    Each test makes its own house of two (`houseOfTwo`); the last adds a kid who shares the admin's first name, and one who shares nobody's.
   - **How to test manually** (preview link):
     1. Quickstart Scenario 3, steps 2–5.
     2. Scenario 5, steps 1, 3 and 4 (rename Adult A to "Admin B", check both full names show, rename back).
@@ -262,15 +269,17 @@ description: "Tasks for spec 006 — App shell, navigation and desktop layout"
 
 **Independent Test**: on a slowed network, every navigation item and save button shows its state at once. The measurement script shows the targets met (quickstart, Scenario 4).
 
-- [ ] T005 [US3] Mark taps at once and check every form's pending state in src/ui/components/NavList.tsx and tests/e2e/shell/feedback.spec.ts
+- [x] T005 [US3] Mark taps at once and check every form's pending state in src/ui/components/NavList.tsx and tests/e2e/shell/feedback.spec.ts
   - **Blocked by**: T003
   - **Covers**: AC-3.1, AC-3.2 (part)
   - **Files**:
     - src/ui/components/NavList.tsx (`useLinkStatus`: the tapped item is marked at once);
     - src/app/(app)/(shell)/loading.tsx (the loader, checked);
-    - any form whose submit button doesn't use `Button`'s `loading` (found by the test below);
+    - any form whose submit button doesn't use `Button`'s `loading` (found by the test below). There were two, both now reading their form's status (`useFormStatus`): profile's language and theme chips (src/app/(app)/(shell)/profile/ChoiceButton.tsx: the pressed chip shows the spinner, the row is disabled) and setup's "done" on the members step (src/app/(app)/setup/members/FinishButton.tsx);
+    - src/ui/index.ts exports `Spinner` (for the chips); src/ui/components/Toast.tsx marks its spinner `data-testid="toast-pending"` for the test;
     - tests/e2e/shell/feedback.spec.ts;
-    - tests/e2e/fixtures.ts (a `slowNetwork(page, ms)` helper delaying server responses through Playwright's routing).
+    - tests/e2e/fixtures.ts (a `slowNetwork(page, ms)` helper delaying every request through Playwright's routing; it returns a function that stops the delay).
+    - src/app/(app)/(shell)/loading.tsx: checked, unchanged (the loader inside the frame).
   - **Acceptance criteria**:
     - With every server response delayed by 2 s, within 100 ms of a tap:
       - a navigation item is marked current and the loader shows;
@@ -278,7 +287,7 @@ description: "Tasks for spec 006 — App shell, navigation and desktop layout"
     - The gallery's undo toast keeps "Undoing…" for the whole delay (money's real undo is finished in T007).
   - **Tests**: end-to-end (phone and desktop projects):
     - "006 AC-3.1 a tapped navigation item is marked within 100 ms on a slow network";
-    - "006 AC-3.1 every form's submit shows its spinner at once and can't be pressed twice", which visits each form;
+    - "006 AC-3.1 every form's submit shows its spinner at once and can't be pressed twice", which visits each form: profile, a theme chip, house settings, making and cancelling an invite, adding and changing a kid, a role, removing a member, setup's you, kid and done, leaving (as the other member) and deleting the house. The page itself times the tap and the spinner, and the test counts the server actions sent: one per press;
     - "006 AC-3.2 undo stays and says undoing on a slow network".
   - **How to test manually** (preview link):
     1. Quickstart Scenario 4, steps 1–2: in your browser's developer tools, choose a slow network ("Slow 4G"), then tap navigation items and save buttons.

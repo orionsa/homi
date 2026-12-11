@@ -84,7 +84,7 @@ test("002 AC-1.9 a member opening /new-house goes home", async ({ page, newcomer
   await createHouse(page, newcomer, "בית אחד בלבד");
   await page.goto("/new-house");
   await page.waitForURL((url) => url.pathname === "/");
-  await expect(page.getByText("בית אחד בלבד")).toBeVisible();
+  await expect(page.getByTestId("page-body").getByText("בית אחד בלבד")).toBeVisible();
 });
 
 test("002 AC-4.4 saving the you step stores the name, colour and a shrunk photo", async ({

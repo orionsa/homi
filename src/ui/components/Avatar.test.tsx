@@ -22,6 +22,11 @@ describe("Avatar", () => {
     expect(html).toMatch(/aria-hidden="true"[^>]*>SL</);
   });
 
+  it("006 AC-4.2 shows the full name on hover", () => {
+    const html = renderToStaticMarkup(<Avatar name="Admin A" color={3} />);
+    expect(html).toContain('title="Admin A"');
+  });
+
   it("renders each size", () => {
     const expected = { sm: "size-8", md: "size-10", lg: "size-14" } as const;
     for (const size of ["sm", "md", "lg"] as const) {

@@ -10,7 +10,7 @@ import {
   type E2eHouse,
   type E2eNewcomer,
 } from "./fixtures";
-import { isHebrew, signInTo } from "./helpers";
+import { goTo, isHebrew, signInTo } from "./helpers";
 
 // Spec 002, T015: the members screens and leaving a house (US3). Each test has
 // a house of its own: `newcomer` is its admin and `outsider` its adult, both
@@ -95,8 +95,12 @@ async function otherPhone(
 const memberList = (page: Page, text: (typeof TEXT)["he"]) =>
   page.getByRole("list", { name: text.members });
 
+// A row by the member's full name: since spec 006 the row shows the first
+// name, and the avatar carries the full name (AC-4.1, AC-4.2).
 const rowOf = (page: Page, text: (typeof TEXT)["he"], name: string) =>
-  memberList(page, text).getByTestId("member-row").filter({ hasText: name });
+  memberList(page, text)
+    .getByTestId("member-row")
+    .filter({ has: page.getByTitle(name, { exact: true }) });
 
 async function setUp(
   testInfo: TestInfo,
@@ -115,7 +119,7 @@ test("002 AC-3.1 an admin shares a link from members", async ({
 }, testInfo) => {
   const { house, text } = await setUp(testInfo, newcomer, outsider);
   await signInTo(page, newcomer, "/");
-  await page.getByRole("link", { name: text.members, exact: true }).click();
+  await goTo(page, text.members);
   await page.waitForURL("**/members");
 
   await expect(page.getByText(text.pendingNone)).toBeVisible();

@@ -113,7 +113,7 @@ test("002 AC-2.3 joining lands in the house as adult", async ({
   await expect(page.getByRole("radio", { name: "צבע 2", exact: true })).toBeChecked();
   await page.getByRole("link", { name: "דילוג בינתיים" }).click();
   await page.waitForURL((url) => url.pathname === "/");
-  await expect(page.getByText("בית ההצטרפות")).toBeVisible();
+  await expect(page.getByTestId("page-body").getByText("בית ההצטרפות")).toBeVisible();
   expect(await membershipOf(outsider.userId)).toEqual({ houseName: "בית ההצטרפות", role: "adult" });
 });
 

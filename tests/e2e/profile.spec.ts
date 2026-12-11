@@ -1,7 +1,7 @@
 import type { Browser, Page } from "@playwright/test";
 
 import { createMember, expect, removeMember, test } from "./fixtures";
-import { isHebrew, signInWithForm } from "./helpers";
+import { isHebrew, openNavigation, signInWithForm, signOutFromNavigation } from "./helpers";
 
 // Spec 001, T022: the member's language and theme (AC-1.3, AC-1.4, AC-1.9).
 // Each test has its own throwaway member, so changing settings here never
@@ -42,7 +42,8 @@ test("AC-1.3 Hebrew is right-to-left by default", async ({ page }) => {
     // Even in an English browser, a new member sees Hebrew, right-to-left.
     await expect(page.locator("html")).toHaveAttribute("lang", "he");
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
-    await expect(page.getByRole("link", { name: "פרופיל" })).toBeVisible();
+    const navigation = await openNavigation(page);
+    await expect(navigation.getByRole("link", { name: "פרופיל" })).toBeVisible();
   } finally {
     await removeMember(member);
   }
@@ -70,7 +71,7 @@ test("AC-1.4 language persists across sessions", async ({ page, member, browser 
   // Sign out and back in on another device, whose browser prefers the first language:
   // the member's language still wins.
   await page.goto("/");
-  await page.getByRole("button", { name: other.signOut }).click();
+  await signOutFromNavigation(page);
   await expect(page).toHaveURL(/\/sign-in$/);
   const device = await onAnotherDevice(
     browser,
@@ -155,7 +156,7 @@ test("002 AC-4.2 my name, photo and colour show in members", async ({ page, memb
   const row = page
     .getByRole("list", { name: text.members })
     .getByTestId("member-row")
-    .filter({ hasText: newName });
+    .filter({ has: page.getByTitle(newName, { exact: true }) });
   await expect(row).toHaveCount(1);
   await expect(row.locator('[class*="bg-member-11"]')).toHaveCount(1);
 });

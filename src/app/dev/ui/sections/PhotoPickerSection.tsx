@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 
-import { ChecklistCard, CoverPhoto, MemberRow, PhotoPicker } from "@/ui";
+import { ChecklistCard, CoverPhoto, MemberRow, memberLabels, PhotoPicker } from "@/ui";
 
 import { GalleryRow, GallerySection } from "./GallerySection";
 import { photoPerson, sampleCover, sampleMembers, samplePhoto } from "./sample-people";
@@ -72,9 +72,17 @@ export function ChecklistCardSection() {
 }
 
 /** MemberRow: a members list, two rows that open a member and one plain row. */
+/** Two people share a first name (spec 006, AC-4.1); the third doesn't. */
+const labelPeople = [
+  { id: "p1", displayName: "דנה כהן", color: 6 },
+  { id: "p2", displayName: "דנה לוי", color: 3 },
+  { id: "p3", displayName: "Sam Lee", color: 9 },
+] as const;
+
 export function MemberRowSection() {
   const t = useTranslations("gallery");
   const [dana, sam, noa] = sampleMembers;
+  const labels = memberLabels(labelPeople);
   return (
     <GallerySection code="MemberRow" name={t("components.memberRow")}>
       <GalleryRow label={t("rows.memberList")}>
@@ -88,6 +96,20 @@ export function MemberRowSection() {
           <li>
             <MemberRow {...sam!} detail={t("samples.roleAdult")} />
           </li>
+        </ul>
+      </GalleryRow>
+      <GalleryRow label={t("rows.memberLabels")}>
+        <ul className="flex w-full flex-col" data-testid="member-labels-sample">
+          {labelPeople.map((person) => (
+            <li key={person.id}>
+              <MemberRow
+                name={person.displayName}
+                label={labels.get(person.id)}
+                color={person.color}
+                detail={t("samples.roleAdult")}
+              />
+            </li>
+          ))}
         </ul>
       </GalleryRow>
     </GallerySection>

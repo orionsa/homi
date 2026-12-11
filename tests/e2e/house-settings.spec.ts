@@ -1,7 +1,7 @@
 import type { Browser, Page, TestInfo } from "@playwright/test";
 
 import { addKidTo, expect, houseOfTwo, storedPhotoBytes, test, type E2eNewcomer } from "./fixtures";
-import { bigPicture, isHebrew, signInTo, watchCspViolations } from "./helpers";
+import { bigPicture, goTo, isHebrew, signInTo, watchCspViolations } from "./helpers";
 
 // Spec 002, T016: house settings, the full profile, and who may change whose
 // profile (US4). Each test has a house of its own: `newcomer` is its admin
@@ -77,7 +77,7 @@ test("002 AC-4.1 house changes show for the other member", async ({
 
   // The adult changes the house.
   await signInTo(page, outsider, "/");
-  await page.getByRole("link", { name: text.houseSettings }).click();
+  await goTo(page, text.houseSettings);
   await page.waitForURL("**/settings/house");
   await hydrated(page);
   await page.getByLabel(text.houseName).fill("בית אחרי");
@@ -99,7 +99,7 @@ test("002 AC-4.1 house changes show for the other member", async ({
   // The adult's home shows it, in the new colour.
   await page.goto("/");
   await expect(page.locator("html")).toHaveAttribute("data-palette", "rose");
-  await expect(page.getByText("בית אחרי", { exact: true })).toBeVisible();
+  await expect(page.getByTestId("page-body").getByText("בית אחרי", { exact: true })).toBeVisible();
   await expect(page.getByTestId("house-emoji")).toHaveText("🌊");
   const coverImage = page.locator('main img[src^="/photos/"]');
   await expect(coverImage).toHaveCount(1);
@@ -110,7 +110,7 @@ test("002 AC-4.1 house changes show for the other member", async ({
   // The admin sees it on their next screen.
   const admin = await otherPhone(browser, baseURL, testInfo, newcomer, "/");
   await expect(admin.locator("html")).toHaveAttribute("data-palette", "rose");
-  await expect(admin.getByText("בית אחרי", { exact: true })).toBeVisible();
+  await expect(admin.getByTestId("page-body").getByText("בית אחרי", { exact: true })).toBeVisible();
   await expect(admin.getByTestId("house-emoji")).toHaveText("🌊");
   await expect(admin.locator('main img[src^="/photos/"]')).toHaveCount(1);
   expect(violations).toEqual([]);
@@ -143,7 +143,7 @@ test("002 AC-4.4 an uploaded photo is under 300 KB and shown", async ({
   const admin = await otherPhone(browser, baseURL, testInfo, newcomer, "/members");
   const avatar = admin
     .getByTestId("member-row")
-    .filter({ hasText: house.adultName })
+    .filter({ has: admin.getByTitle(house.adultName, { exact: true }) })
     .locator('img[src^="/photos/"]');
   await expect(avatar).toHaveCount(1);
   const bytes = await storedPhotoBytes((await avatar.getAttribute("src"))!);

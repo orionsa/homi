@@ -13,6 +13,7 @@ The app is designed for a phone held in one hand first, with a real layout on co
 - 2026-12-05: Home-screen icon files made from the logo (T035).
 - 2026-12-09: A language switch before sign-in (Hebrew or English), remembered by the browser until someone is a member (spec 004; product owner).
 - 2026-12-11: Navigation chosen: a sidebar on computers and a drawer on phones, with an always-visible + button, in place of the bottom bar default; screens use the width on computers (spec 006; product owner).
+- 2026-12-11: Speed targets for opening screens and saving changes, and how they're measured, replace the assumed defaults (spec 006, AC-3.3, AC-3.4).
 
 ## Navigation
 
@@ -35,11 +36,19 @@ Chosen by the product owner on 2026-12-11; the details are in [spec 006](../../s
 
 ## Speed targets
 
-*(Default assumed; confirm or change.)*
+Agreed in spec 006 (2026-12-11), after the first money test showed requests of 3–6 seconds.
 
-- An expense in under 5 seconds
-- A task in under 10 seconds
-- A shopping item in one tap from suggestions
+- **Something happens at once:** within a tenth of a second of any tap that opens a screen or changes something, something on screen shows it's working (the tapped item marked, a loader, a button's spinner).
+- **Opening a screen** or moving to another part of the app finishes in under **1 second**, 9 times out of 10.
+- **Saving a change** and seeing it on screen finishes in under **1 second**, 9 times out of 10.
+- **Nothing** takes more than **2 seconds**.
+- **Adding things** *(default assumed; confirm or change)*: an expense in under 5 seconds and a task in under 10, from tapping "+" to saved; a shopping item in one tap from suggestions.
+
+**How they're measured:** as a signed-in member, in a house with a month of data, over a normal phone connection.
+
+- **Test address:** `scripts/measure-speed.ts` (README, "Measuring speed") signs in as Admin A, opens Today, Members, Profile, House settings (and Money, once it's on the frame) 10 times each, and saves the profile's name 10 times. It prints the 9-of-10 time and the slowest per step. A first, untimed open of each screen lets a sleeping server start; it's printed on its own line.
+- **Production:** it has no test logins, so the product owner times the same screens by hand on a phone over mobile data (spec 006 quickstart, Scenario 4, step 5).
+- **Recorded:** each pull request that may change speed shows the script's table, and each release's notes record both measurements.
 
 ## Personalization
 

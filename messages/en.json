@@ -41,10 +41,7 @@
       "neutralMessage": "Dana added milk to the list",
       "warningMessage": "No connection. Changes will be sent when you are back online.",
       "dangerMessage": "Couldn't save. Try again."
-    },
-    "profile": "Profile",
-    "members": "Members",
-    "houseSettings": "House settings"
+    }
   },
   "errors": {
     "title": "Something went wrong",
@@ -83,7 +80,9 @@
     "loading": "Loading…",
     "notification": "Notification",
     "notifications": "Notifications",
-    "close": "Close"
+    "close": "Close",
+    "undoing": "Undoing…",
+    "undone": "Undone"
   },
   "noHouse": {
     "title": "You're not part of a house yet",
@@ -185,7 +184,14 @@
       "monthSwitcher": "Month switcher",
       "combobox": "Suggest or create",
       "moneyRow": "Money row",
-      "summaryTiles": "Summary tiles"
+      "summaryTiles": "Summary tiles",
+      "navDrawer": "Navigation drawer",
+      "sideNav": "Sidebar",
+      "topBar": "Top bar",
+      "quickAdd": "Quick add button",
+      "sectionTabs": "Section bar",
+      "pageBody": "Widths and columns",
+      "centeredCard": "Centred card"
     },
     "rows": {
       "weights": "Weights",
@@ -230,7 +236,18 @@
       "several": "Several (tags)",
       "one": "One (a store)",
       "moneyRows": "An expense, an estimate, a refund, a former member's",
-      "summary": "Money left, overspent with estimates"
+      "summary": "Money left, overspent with estimates",
+      "drawer": "Opens from the start edge; closes with Escape, a tap outside, the button, a swipe and back",
+      "sidebar": "As on a computer, with the add button",
+      "topBars": "A main screen (menu) and one inside it (back)",
+      "quickAddKinds": "No kinds, one kind and three kinds",
+      "quickAddFloating": "The floating button (phones), with a last row and a save button",
+      "sections": "The current section is marked; on phones it scrolls sideways",
+      "columns": "A list and a summary: stacked on phones, side by side on computers",
+      "formWidth": "A form at a readable width",
+      "card": "A visitors' screen or a setup step",
+      "memberLabels": "First names, and full names when a first name repeats",
+      "undoProgress": "An undo that shows it's working"
     },
     "samples": {
       "text": "Hello, home",
@@ -299,7 +316,29 @@
       "tagHolidays": "Holidays",
       "storeSuper": "Corner supermarket",
       "storePharm": "Pharmacy",
-      "storeHardware": "Hardware store"
+      "storeHardware": "Hardware store",
+      "openDrawer": "Open the menu",
+      "showFloating": "Show the floating button",
+      "hideFloating": "Hide the floating button",
+      "noKinds": "(Nothing to add: no button)",
+      "expense": "Expense",
+      "addExpense": "Add expense",
+      "task": "Task",
+      "addTask": "Add task",
+      "event": "Event",
+      "addEvent": "Add event",
+      "secMonth": "Month",
+      "secBills": "Bills",
+      "secIncome": "Income",
+      "secTags": "Tags",
+      "secSettings": "Settings",
+      "sectionsLabel": "Money sections",
+      "billsTitle": "Bills",
+      "listTitle": "This month's expenses",
+      "summaryTitle": "Summary",
+      "lastRow": "The last row",
+      "cardTitle": "Sign in to Homi",
+      "undoWithProgress": "Message with a slow Undo"
     }
   },
   "palettes": {
@@ -612,5 +651,18 @@
     "contactTitle": "Contact",
     "contact": "Questions about these terms: <link>{email}</link>",
     "contactMissing": "The contact address isn't set up in this environment."
+  },
+  "navigation": {
+    "label": "Main navigation",
+    "menu": "Menu",
+    "today": "Today",
+    "money": "Money",
+    "houseSettings": "House settings",
+    "members": "Members",
+    "profile": "Profile",
+    "add": "Add",
+    "back": "Back",
+    "expense": "Expense",
+    "addExpense": "Add expense"
   }
 }

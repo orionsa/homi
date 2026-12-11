@@ -3,14 +3,21 @@ import {
   ArrowRight,
   ChevronLeft,
   ChevronRight,
+  CircleUser,
+  House,
   Link2,
   ListChecks,
   Loader2,
   LogIn,
   LogOut,
+  Menu,
   Plus,
+  Settings,
   Share2,
   Trash2,
+  Users,
+  Wallet,
+  X,
   type LucideIcon,
 } from "lucide-react";
 
@@ -26,14 +33,36 @@ export {
   ArrowRight,
   ChevronLeft,
   ChevronRight,
+  CircleUser,
+  House,
   Link2,
   ListChecks,
   LogIn,
   LogOut,
+  Menu,
   Plus,
+  Settings,
   Share2,
   Trash2,
+  Users,
+  Wallet,
+  X,
 };
+
+/**
+ * The navigation's icons by name (spec 006, contracts/navigation.md). The
+ * frame's lists are built on the server, which can't hand icon components
+ * to the browser, so they name an icon instead.
+ */
+export const navIcons = {
+  today: House,
+  money: Wallet,
+  houseSettings: Settings,
+  members: Users,
+  profile: CircleUser,
+} as const satisfies Record<string, Icon>;
+
+export type NavIcon = keyof typeof navIcons;
 
 /**
  * Icons that point a way along the line of reading. They are mirrored in
