@@ -268,6 +268,8 @@ test("003 AC-3.7 enter amount replaces the estimates", async ({
   await page.getByLabel(text.realAmount).fill("900");
   await page.getByRole("button", { name: text.enterAmount }).click();
   await expect(page.getByText(text.confirmed, { exact: true })).toBeVisible();
+  // The toast shows just before the app moves on to the bill: let it arrive first.
+  await page.waitForURL(/\/money\/bills\/[^/]+$/);
 
   await page.goto(`/money?month=${lastMonth}`);
   await expect(monthRows(page, "Electricity")).toContainText("₪450.00");
@@ -300,6 +302,7 @@ test("003 AC-3.4 a spread bill's months add up to the bill", async ({
   await page.getByLabel(text.realAmount).fill("900.01");
   await page.getByRole("button", { name: text.enterAmount }).click();
   await expect(page.getByText(text.confirmed, { exact: true })).toBeVisible();
+  await page.waitForURL((url) => url.pathname === `/money/bills/${billId}`);
   // The agora that doesn't split goes to the first month.
   await page.goto(`/money?month=${addMonths(thisMonth(), -2)}`);
   await expect(monthRows(page, "Water")).toContainText("₪450.01");

@@ -36,6 +36,11 @@ test("006 AC-1.6 plus opens quick add for an expense from every framed screen", 
   ].filter((path) => path !== "/money/expenses/new");
   for (const path of framed) {
     await page.goto(path);
+    await expect(page.getByTestId("page-body"), path).toBeVisible();
+    await hydrated(page);
+    // A form that starts in its amount field (the refund) hides the floating
+    // "+" while typing, by design; leave the field first.
+    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
     await expect(plus(page), path).toBeVisible();
     await expect(plus(page), path).toHaveAccessibleName(hebrew ? "הוספת הוצאה" : "Add expense");
   }
