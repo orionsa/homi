@@ -227,15 +227,16 @@ description: "Tasks for spec 006 — App shell, navigation and desktop layout"
 
 **Independent Test**: at 1440, 1280 and 1024 px, every framed screen uses the width without overlapping, and at 320 px nothing breaks (quickstart, Scenario 3).
 
-- [ ] T004 [US2] Lay out home, members, profile, house settings and setup for wide screens in src/app/(app)/(shell)/ and src/app/(app)/setup/
+- [x] T004 [US2] Lay out home, members, profile, house settings and setup for wide screens in src/app/(app)/(shell)/ and src/app/(app)/setup/
   - **Blocked by**: T003
   - **Covers**: AC-2.2, AC-2.3 (Today part), AC-2.4 (members part), AC-2.5 (part), AC-2.7 (part), AC-4.1 (members part)
   - **Files**:
     - src/app/(app)/(shell)/page.tsx (`PageBody`, `Columns`: the house card and checklist in two columns);
     - src/app/(app)/(shell)/members/page.tsx (rows with `memberLabels`, see `data-model.md` MemberLabel);
     - src/app/(app)/(shell)/members/[id]/page.tsx, members/kids/new/page.tsx, profile/page.tsx and settings/house/page.tsx (`FormWidth`);
-    - src/app/(app)/setup/… (`FormWidth` inside `CenteredCard`);
-    - every remaining `max-w-md` in src/app replaced by the pieces;
+    - src/app/(app)/setup/…: no change. `CenteredCard` is at most 480 px, narrower than `FormWidth`'s 640, so setup's forms are already within it (the test checks the card's width);
+    - every remaining `max-w-md` in src/app replaced by the pieces (T003 had already removed the last ones);
+    - existing e2e tests that found a member's row by its full name now find it by the avatar's full name (its `title`), because the row shows the first name: tests/e2e/members.spec.ts, profile.spec.ts, house-settings.spec.ts;
     - tests/e2e/shell/layouts.spec.ts;
     - docs/architecture/ui-components.md (which screen uses which piece).
   - **Acceptance criteria**:
@@ -247,7 +248,7 @@ description: "Tasks for spec 006 — App shell, navigation and desktop layout"
       - at 1024, 1280 and 1440 px;
       - at 320 and 390 px (phones);
       - in Hebrew and English.
-  - **Tests**: end-to-end in tests/e2e/shell/layouts.spec.ts, which visits every framed screen and setup at the five widths:
+  - **Tests**: end-to-end in tests/e2e/shell/layouts.spec.ts, which visits every framed screen and setup at the five widths (phone projects at 320 and 390 px, desktop projects at 1024, 1280 and 1440 px, in each language):
     - "006 AC-2.2 content is at most 1200 px beside the sidebar";
     - "006 AC-2.3 today's cards sit in two columns on computers";
     - "006 AC-2.4 members are rows with name and role on one line";
@@ -255,7 +256,7 @@ description: "Tasks for spec 006 — App shell, navigation and desktop layout"
     - "006 AC-2.7 no screen overflows or overlaps from 320 to 1440 px";
     - "006 AC-4.1 members show first names, or full names when they clash".
 
-    The last uses a fixture house where two members share a first name.
+    Each test makes its own house of two (`houseOfTwo`); the last adds a kid who shares the admin's first name, and one who shares nobody's.
   - **How to test manually** (preview link):
     1. Quickstart Scenario 3, steps 2–5.
     2. Scenario 5, steps 1, 3 and 4 (rename Adult A to "Admin B", check both full names show, rename back).

@@ -143,7 +143,7 @@ test("002 AC-4.4 an uploaded photo is under 300 KB and shown", async ({
   const admin = await otherPhone(browser, baseURL, testInfo, newcomer, "/members");
   const avatar = admin
     .getByTestId("member-row")
-    .filter({ hasText: house.adultName })
+    .filter({ has: admin.getByTitle(house.adultName, { exact: true }) })
     .locator('img[src^="/photos/"]');
   await expect(avatar).toHaveCount(1);
   const bytes = await storedPhotoBytes((await avatar.getAttribute("src"))!);

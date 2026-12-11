@@ -5,7 +5,7 @@ import { requireMember } from "@/lib/auth";
 import { withUserTransaction } from "@/lib/db/transaction";
 import { requireReleased } from "@/lib/release";
 import { suggestColor } from "@/modules/identity";
-import { isMemberColor, PageBody, TopBar } from "@/ui";
+import { FormWidth, isMemberColor, PageBody, TopBar } from "@/ui";
 
 import { KidForm } from "../../../../setup/members/KidForm";
 
@@ -25,11 +25,13 @@ export default async function NewKidPage() {
     <>
       <TopBar title={t("addKid")} back={{ href: "/members", label: t("back") }} />
       <PageBody>
-        <KidForm
-          suggestedColor={isMemberColor(color) ? color : 1}
-          today={today}
-          doneHref="/members"
-        />
+        <FormWidth>
+          <KidForm
+            suggestedColor={isMemberColor(color) ? color : 1}
+            today={today}
+            doneHref="/members"
+          />
+        </FormWidth>
       </PageBody>
     </>
   );

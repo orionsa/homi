@@ -95,8 +95,12 @@ async function otherPhone(
 const memberList = (page: Page, text: (typeof TEXT)["he"]) =>
   page.getByRole("list", { name: text.members });
 
+// A row by the member's full name: since spec 006 the row shows the first
+// name, and the avatar carries the full name (AC-4.1, AC-4.2).
 const rowOf = (page: Page, text: (typeof TEXT)["he"], name: string) =>
-  memberList(page, text).getByTestId("member-row").filter({ hasText: name });
+  memberList(page, text)
+    .getByTestId("member-row")
+    .filter({ has: page.getByTitle(name, { exact: true }) });
 
 async function setUp(
   testInfo: TestInfo,

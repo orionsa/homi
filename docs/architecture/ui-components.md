@@ -5,6 +5,7 @@ Every screen is built from one shared library in `src/ui/`. Screens never restyl
 ## Change log
 
 - 2026-11-30: First version.
+- 2026-12-11: The screens on the frame's pieces (spec 006, T004): home in two columns from 1024 px, forms at most 640 px, members by first name (full name when two share it). A table says which screen uses which piece.
 - 2026-12-11: CenteredCard gains `width="reading"` (at most 672 px) for the privacy and terms pages, whose long text is hard to read at 480 px (spec 006, T003).
 - 2026-12-11: The frame's pieces (spec 006, T002): NavDrawer (Radix's dialog from the start edge, with swipe and back to close; `primitives/sheet.tsx` gains `side: "start"`), NavList, SideNav, TopBar with NavMenuProvider, QuickAddButton, SectionTabs, PageBody, Columns, FormWidth, CenteredCard, HomiLogo, and `memberLabels`. Avatar shows the full name on hover and a long press; MemberRow shows a label (first name) and its detail on one line; a toast's action is our own button, and with a `pendingLabel` it keeps the toast open while it runs (`updateToast`). Navigation icons by name (`navIcons`), because the server can't hand icon components to the browser.
 - 2026-12-09: The money components (spec 003, T006, T007): AmountInput, CategoryPicker, SegmentedControl, MonthSwitcher, Combobox, MoneyRow and SummaryTiles. Chip gains the `info` and `estimate` tones and `userText` (a typed name, cut with "…"); BottomSheet's Escape closes only a combobox's open suggestions; Input gains `dir="ltr"` (numbers typed left to right, lined up with the page's start) and `autoFocus`. Shared money words are in the `money` messages namespace.
@@ -129,6 +130,16 @@ Dark mode follows the phone by default, or the member's choice.
 | `ProgressBar` | `value`, `tone`, `estimate` (hatched) | Budgets |
 
 Charts for the finance dashboard are added in milestone 3, with the same tokens.
+
+**Which screen uses which frame piece (spec 006, T004).**
+
+| Screens | Pieces |
+| --- | --- |
+| Today (`/`) | `TopBar`, `PageBody`, `Columns`: the house card in the main column, the setup checklist beside it |
+| Members (`/members`) | `TopBar`, `PageBody`, `MemberRow` with `memberLabels`: first names, full name on the avatar |
+| Profile, house settings, add a kid, a member (`/members/[id]`) | `TopBar` (Back inside Members), `PageBody`, `FormWidth` |
+| Guided setup, sign-in, joining, `/new-house`, `/no-house`, the homepage | `CenteredCard`, which is narrower than `FormWidth` already, so setup's forms need no `FormWidth` |
+| Privacy, terms | `CenteredCard` with `width="reading"` |
 
 **Overlays (T033).** `BottomSheet`, `Dialog` and `toast()` share these rules:
 

@@ -1,11 +1,22 @@
 import { getFormatter, getTranslations } from "next-intl/server";
 
 import { requireMember } from "@/lib/auth";
+import { isolate } from "@/lib/format";
 import { withUserTransaction } from "@/lib/db/transaction";
 import { photoUrl } from "@/lib/photos/paths";
 import { requireReleased } from "@/lib/release";
 import { listMembers, listPendingInvites, type PendingInvite } from "@/modules/identity";
-import { Button, Card, isMemberColor, MemberRow, PageBody, Plus, Text, TopBar } from "@/ui";
+import {
+  Button,
+  Card,
+  isMemberColor,
+  memberLabels,
+  MemberRow,
+  PageBody,
+  Plus,
+  Text,
+  TopBar,
+} from "@/ui";
 
 import { InviteLink } from "../../setup/members/InviteLink";
 import { PendingInvites } from "./PendingInvites";
@@ -15,6 +26,9 @@ import { PendingInvites } from "./PendingInvites";
  * every active member with photo or initials, colour, name and role. Admins
  * also make invite links, see and cancel pending ones, add kids, and open a
  * member to change them; their own row opens their profile.
+ *
+ * Spec 006 (AC-2.4, AC-4.1): one line per member, avatar, first name and
+ * role; the full name shows on the avatar's hover or long press.
  */
 export default async function MembersPage() {
   await requireReleased("houses");
@@ -26,6 +40,8 @@ export default async function MembersPage() {
     await listMembers(tx),
     isAdmin ? await listPendingInvites(tx) : ([] as PendingInvite[]),
   ]);
+  // Spec 006 (AC-4.1): first names, or full names when two share a first name.
+  const labels = memberLabels(members);
 
   return (
     <>
@@ -35,10 +51,12 @@ export default async function MembersPage() {
           <ul className="flex flex-col" aria-label={t("listLabel")}>
             {members.map((member) => {
               const isMe = member.id === me.id;
+              const label = labels.get(member.id) ?? member.displayName;
               return (
                 <li key={member.id} data-testid="member-row">
                   <MemberRow
-                    name={isMe ? t("you", { name: member.displayName }) : member.displayName}
+                    name={member.displayName}
+                    label={isMe ? t("you", { name: isolate(label) }) : label}
                     color={isMemberColor(member.color) ? member.color : 1}
                     photoUrl={photoUrl(member.photoPath)}
                     detail={t(`roles.${member.role}`)}

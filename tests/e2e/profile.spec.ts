@@ -156,7 +156,7 @@ test("002 AC-4.2 my name, photo and colour show in members", async ({ page, memb
   const row = page
     .getByRole("list", { name: text.members })
     .getByTestId("member-row")
-    .filter({ hasText: newName });
+    .filter({ has: page.getByTitle(newName, { exact: true }) });
   await expect(row).toHaveCount(1);
   await expect(row.locator('[class*="bg-member-11"]')).toHaveCount(1);
 });

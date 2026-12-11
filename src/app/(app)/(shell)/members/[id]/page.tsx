@@ -7,7 +7,7 @@ import { withUserTransaction } from "@/lib/db/transaction";
 import { photoUrl } from "@/lib/photos/paths";
 import { requireReleased } from "@/lib/release";
 import { listMembers } from "@/modules/identity";
-import { Avatar, Card, isMemberColor, PageBody, Text, TopBar } from "@/ui";
+import { Avatar, Card, FormWidth, isMemberColor, PageBody, Text, TopBar } from "@/ui";
 
 import { KidEditForm } from "./KidEditForm";
 import { RemoveMember } from "./RemoveMember";
@@ -35,51 +35,53 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
     <>
       <TopBar title={member.displayName} back={{ href: "/members", label: t("back") }} />
       <PageBody>
-        <div className="flex min-w-0 items-center gap-3">
-          <span aria-hidden="true">
-            <Avatar
-              name={member.displayName}
-              color={color}
-              photoUrl={photoUrl(member.photoPath)}
-              size="lg"
-            />
-          </span>
-          <div className="flex min-w-0 flex-col">
-            <Text variant="subtitle" as="p" truncate userText>
-              {member.displayName}
-            </Text>
-            <Text tone="muted">{t(`roles.${member.role}`)}</Text>
-          </div>
-        </div>
-
-        {member.role === "kid" ? (
-          <Card as="section">
-            <KidEditForm
-              memberId={member.id}
-              displayName={member.displayName}
-              color={color}
-              birthDate={member.birthDate}
-              photoUrl={photoUrl(member.photoPath)}
-              today={today}
-            />
-          </Card>
-        ) : (
-          <Card as="section">
-            <div className="flex flex-col gap-3">
-              <Text variant="subtitle" as="h2">
-                {t("roleTitle")}
+        <FormWidth>
+          <div className="flex min-w-0 items-center gap-3">
+            <span aria-hidden="true">
+              <Avatar
+                name={member.displayName}
+                color={color}
+                photoUrl={photoUrl(member.photoPath)}
+                size="lg"
+              />
+            </span>
+            <div className="flex min-w-0 flex-col">
+              <Text variant="subtitle" as="p" truncate userText>
+                {member.displayName}
               </Text>
-              <Text tone="muted">
-                {t(member.role === "admin" ? "roleAdminText" : "roleAdultText", {
-                  name: member.displayName,
-                })}
-              </Text>
-              <RoleForm memberId={member.id} role={member.role} />
+              <Text tone="muted">{t(`roles.${member.role}`)}</Text>
             </div>
-          </Card>
-        )}
+          </div>
 
-        <RemoveMember memberId={member.id} name={member.displayName} />
+          {member.role === "kid" ? (
+            <Card as="section">
+              <KidEditForm
+                memberId={member.id}
+                displayName={member.displayName}
+                color={color}
+                birthDate={member.birthDate}
+                photoUrl={photoUrl(member.photoPath)}
+                today={today}
+              />
+            </Card>
+          ) : (
+            <Card as="section">
+              <div className="flex flex-col gap-3">
+                <Text variant="subtitle" as="h2">
+                  {t("roleTitle")}
+                </Text>
+                <Text tone="muted">
+                  {t(member.role === "admin" ? "roleAdminText" : "roleAdultText", {
+                    name: member.displayName,
+                  })}
+                </Text>
+                <RoleForm memberId={member.id} role={member.role} />
+              </div>
+            </Card>
+          )}
+
+          <RemoveMember memberId={member.id} name={member.displayName} />
+        </FormWidth>
       </PageBody>
     </>
   );
