@@ -56,9 +56,17 @@ jobs:
       # reference stops the job before anything is applied.
       - name: Test project settings
         run: node scripts/test-project-settings.ts
+      # Another open pull request may already have added a migration to the
+      # shared homi-test that this branch doesn't have yet. Then there's
+      # nothing of this branch's to apply, and pushing would fail on the
+      # migration it doesn't know (decision #62).
+      - name: AC-2.3 compare this branch's migrations with homi-test's
+        id: plan
+        run: node scripts/test-migrations-plan.ts
       # The Supabase CLI comes from package-lock.json (decision #30). Each
       # migration runs in its own transaction: one that fails leaves no trace.
       - name: AC-2.3 apply migrations to homi-test (a failing migration fails this check)
+        if: steps.plan.outputs.push == 'true'
         run: |
           npx supabase db push --remote="$SUPABASE_TEST_PROJECT_REF" \
             --password "$SUPABASE_TEST_DB_PASSWORD" --yes
