@@ -2,7 +2,9 @@ import { getTranslations } from "next-intl/server";
 
 import { withUserTransaction } from "@/lib/db/transaction";
 import { listTags } from "@/modules/finance";
-import { ArrowLeft, Button, Chip, EmptyState, ListChecks, Text } from "@/ui";
+import { Button, Chip, EmptyState, ListChecks, Text } from "@/ui";
+
+import { MoneyScreen } from "../MoneyScreen";
 
 import { moneyPage } from "../money-server";
 
@@ -20,15 +22,7 @@ export default async function TagsPage() {
     { key: "archived", tags: tags.filter((tag) => tag.archived) },
   ];
   return (
-    <main className="mx-auto flex w-full max-w-md flex-col gap-6 p-4">
-      <div>
-        <Button href="/money" variant="ghost" icon={ArrowLeft}>
-          {t("back")}
-        </Button>
-      </div>
-      <Text variant="title" as="h1">
-        {t("tagsPage.title")}
-      </Text>
+    <MoneyScreen title={t("tagsPage.title")} section="tags">
       {tags.length === 0 ? <EmptyState icon={ListChecks} title={t("tagsPage.empty")} /> : null}
       {groups.map((group) =>
         group.tags.length === 0 ? null : (
@@ -55,6 +49,6 @@ export default async function TagsPage() {
           </section>
         ),
       )}
-    </main>
+    </MoneyScreen>
   );
 }

@@ -409,6 +409,14 @@
     "other": "Other"
   },
   "money": {
+    "sections": {
+      "label": "Money sections",
+      "month": "Month",
+      "bills": "Recurring bills",
+      "income": "Income",
+      "tags": "Tags",
+      "settings": "Money settings"
+    },
     "amount": "Amount",
     "category": "Category",
     "mustOrNice": "Must or nice-to-have",
@@ -441,8 +449,6 @@
     },
     "title": "Money",
     "back": "Back",
-    "addExpense": "Expense",
-    "settings": "Money settings",
     "listTitle": "Expenses",
     "listEmpty": "No expenses in this month yet.",
     "listEmptyFiltered": "No expenses in this category this month.",
@@ -473,6 +479,7 @@
       "delete": "Delete expense",
       "deleted": "Expense deleted",
       "undo": "Undo",
+      "undoFailed": "Couldn't undo. You can restore it from Deleted in money settings.",
       "restored": "Expense restored",
       "source": {
         "manual": "Added by hand",
@@ -512,7 +519,6 @@
     },
     "byCategory": "By category",
     "showingCategory": "Showing {name} only",
-    "billsLink": "Recurring bills",
     "bills": {
       "title": "Recurring bills",
       "add": "Bill",
@@ -596,7 +602,6 @@
       "needPayerText": "The payer of these bills is no longer in the house. They keep counting; pick who pays from now on.",
       "choosePayer": "Choose a payer"
     },
-    "incomeLink": "Income",
     "income": {
       "title": "Income",
       "add": "Income",
@@ -658,7 +663,6 @@
       "finalCost": "Final cost",
       "countsIn": "Lowers the expense's month, not the month it arrived."
     },
-    "tagsLink": "Tags",
     "tagsPage": {
       "title": "Tags",
       "empty": "No tags yet. Add one while entering an expense, under More details.",

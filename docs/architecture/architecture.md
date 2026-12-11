@@ -67,6 +67,7 @@ Homi is one Next.js app on Vercel, backed by Supabase, organised as a modular mo
 - 2026-12-11: `migrate-test` first compares the branch's migrations with `homi-test`'s (`scripts/test-migrations-plan.ts`, decision #62): when only another open pull request's migrations are ahead, it skips the push instead of failing; when both differ, it fails, naming both.
 - 2026-12-11: CI's e2e job may run for 35 minutes instead of 20: spec 006's desktop projects add tests, and installing the browsers once took 12 minutes on its own.
 - 2026-12-11: The app frame (spec 006, T003): every members' screen sits in the `src/app/(app)/(shell)/` route group, whose layout draws the top bar, the drawer (phones) or sidebar (from 1024 px) and the quick-add button. What the navigation lists is in `navigation.ts` there, filtered by release switches on the server. Visitors' screens and guided setup use `CenteredCard` instead and have no navigation. Addresses didn't change.
+- 2026-12-11: Money on the frame (spec 006, T007): money's screens moved into the `(shell)` route group (addresses didn't change). Money has an item in the navigation and the expense is the "+"'s one kind, both on the `finance` switch. Every money screen is drawn by `MoneyScreen` (top bar, money's section bar, content), and an Undo after a delete keeps its message open, "Undoing…", until the record is back on the screen: the frame refreshes the screen and says when it's shown (`screen-refresh.ts`).
 
 ## At a glance
 

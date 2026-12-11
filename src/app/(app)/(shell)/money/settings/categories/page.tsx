@@ -2,7 +2,9 @@ import { getTranslations } from "next-intl/server";
 
 import { withUserTransaction } from "@/lib/db/transaction";
 import { listCategories } from "@/modules/finance";
-import { ArrowLeft, Button, Card, Chip, Text } from "@/ui";
+import { Button, Card, Chip, Text } from "@/ui";
+
+import { MoneyScreen } from "../../MoneyScreen";
 
 import { categoryNamer, moneyPage } from "../../money-server";
 import { CategoryForm } from "./CategoryForm";
@@ -22,20 +24,16 @@ export default async function CategoriesPage() {
     listCategories(tx, { includeHidden: true }),
   );
   return (
-    <main className="mx-auto flex w-full max-w-md flex-col gap-6 p-4">
-      <div>
-        <Button href="/money/settings" variant="ghost" icon={ArrowLeft}>
-          {t("back")}
-        </Button>
-      </div>
-      <Text variant="title" as="h1">
-        {t("categoriesPage.title")}
-      </Text>
+    <MoneyScreen title={t("categoriesPage.title")} section="settings" back="/money/settings">
       <ol className="flex flex-col gap-2" aria-label={t("categoriesPage.title")}>
         {categories.map((category, index) => {
           const name = nameOf(category);
           return (
-            <li key={category.id} className="flex items-center justify-between gap-2">
+            <li
+              key={category.id}
+              // On a narrow phone the buttons go under the name (spec 006, AC-2.7).
+              className="flex flex-wrap items-center justify-between gap-2"
+            >
               <div className="flex min-w-0 items-center gap-2">
                 <span aria-hidden="true">{category.emoji}</span>
                 <Button href={`/money/settings/categories/${category.id}`} variant="ghost">
@@ -62,6 +60,6 @@ export default async function CategoriesPage() {
           <CategoryForm />
         </div>
       </Card>
-    </main>
+    </MoneyScreen>
   );
 }

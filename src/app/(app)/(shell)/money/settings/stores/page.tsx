@@ -2,7 +2,9 @@ import { getTranslations } from "next-intl/server";
 
 import { withUserTransaction } from "@/lib/db/transaction";
 import { listStores } from "@/modules/finance";
-import { ArrowLeft, Button, Card, EmptyState, ListChecks, Text } from "@/ui";
+import { Card, EmptyState, ListChecks } from "@/ui";
+
+import { MoneyScreen } from "../../MoneyScreen";
 
 import { moneyPage } from "../../money-server";
 import { StoreRow } from "./StoreRow";
@@ -17,15 +19,7 @@ export default async function StoresPage() {
   const t = await getTranslations("money");
   const stores = await withUserTransaction(user, (tx) => listStores(tx, { includeHidden: true }));
   return (
-    <main className="mx-auto flex w-full max-w-md flex-col gap-6 p-4">
-      <div>
-        <Button href="/money/settings" variant="ghost" icon={ArrowLeft}>
-          {t("back")}
-        </Button>
-      </div>
-      <Text variant="title" as="h1">
-        {t("storesPage.title")}
-      </Text>
+    <MoneyScreen title={t("storesPage.title")} section="settings" back="/money/settings">
       {stores.length === 0 ? (
         <EmptyState icon={ListChecks} title={t("storesPage.empty")} />
       ) : (
@@ -39,6 +33,6 @@ export default async function StoresPage() {
           ))}
         </ul>
       )}
-    </main>
+    </MoneyScreen>
   );
 }

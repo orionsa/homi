@@ -25,6 +25,8 @@ export type TopBarProps = {
   back?: { href: string; label: string };
   /** Stays at the top while the screen scrolls (default). The gallery turns it off. */
   sticky?: boolean;
+  /** The title is text a person typed (a bill's or tag's name): it keeps its own direction. */
+  userText?: boolean;
 };
 
 /**
@@ -33,7 +35,7 @@ export type TopBarProps = {
  * "Back", then the screen's title, cut with "…" rather than wrapping. From
  * 1024 px the sidebar is always there, so there's no menu button.
  */
-export function TopBar({ title, back, sticky = true }: TopBarProps) {
+export function TopBar({ title, back, sticky = true, userText = false }: TopBarProps) {
   const menu = useContext(MenuContext);
   return (
     <header
@@ -52,7 +54,7 @@ export function TopBar({ title, back, sticky = true }: TopBarProps) {
         </span>
       ) : null}
       <div className="min-w-0 flex-1 px-2">
-        <Text variant="subtitle" as="h1" truncate>
+        <Text variant="subtitle" as="h1" truncate userText={userText}>
           {title}
         </Text>
       </div>

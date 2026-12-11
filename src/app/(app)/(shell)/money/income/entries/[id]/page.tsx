@@ -3,7 +3,9 @@ import { notFound } from "next/navigation";
 
 import { withUserTransaction } from "@/lib/db/transaction";
 import { getIncomeEntry, isFinanceError } from "@/modules/finance";
-import { ArrowLeft, Button, Card, Text } from "@/ui";
+import { Card, Text } from "@/ui";
+
+import { MoneyScreen } from "../../../MoneyScreen";
 
 import { moneyPage } from "../../../money-server";
 import { UndoDelete } from "../../../UndoDelete";
@@ -32,16 +34,14 @@ export default async function IncomeEntryPage({ params }: { params: Promise<{ id
   const { entry, owners } = loaded;
   const back = `/money/income?month=${entry.month}`;
   return (
-    <main className="mx-auto flex w-full max-w-md flex-col gap-6 p-4">
-      <div>
-        <Button href={back} variant="ghost" icon={ArrowLeft}>
-          {t("back")}
-        </Button>
-      </div>
+    <MoneyScreen
+      title={entry.name ?? t("income.entryTitle")}
+      userTitle
+      section="income"
+      back={back}
+      form
+    >
       <div className="flex flex-col gap-1">
-        <Text variant="title" as="h1" userText>
-          {entry.name ?? t("income.entryTitle")}
-        </Text>
         <Text tone="muted">
           {entry.source === "recurring" ? t("income.sourceRecurring") : t("income.sourceOneOff")}
         </Text>
@@ -67,6 +67,6 @@ export default async function IncomeEntryPage({ params }: { params: Promise<{ id
           restored: t("income.restored"),
         }}
       />
-    </main>
+    </MoneyScreen>
   );
 }

@@ -4,7 +4,9 @@ import { z } from "zod";
 
 import { withUserTransaction } from "@/lib/db/transaction";
 import { isCategoryInUse, listCategories } from "@/modules/finance";
-import { ArrowLeft, Button, Card, isMemberColor, Text } from "@/ui";
+import { Card, isMemberColor, Text } from "@/ui";
+
+import { MoneyScreen } from "../../../MoneyScreen";
 
 import { categoryNamer, moneyPage } from "../../../money-server";
 import { CategoryForm } from "../CategoryForm";
@@ -30,15 +32,13 @@ export default async function CategoryPage({ params }: { params: Promise<{ id: s
   const { categories, category, inUse } = loaded;
   const name = nameOf(category);
   return (
-    <main className="mx-auto flex w-full max-w-md flex-col gap-6 p-4">
-      <div>
-        <Button href="/money/settings/categories" variant="ghost" icon={ArrowLeft}>
-          {t("back")}
-        </Button>
-      </div>
-      <Text variant="title" as="h1" userText>
-        {`${category.emoji} ${name}`}
-      </Text>
+    <MoneyScreen
+      title={`${category.emoji} ${name}`}
+      userTitle
+      section="settings"
+      back="/money/settings/categories"
+      form
+    >
       <Card as="section" labelledBy="edit-category">
         <div className="flex flex-col gap-4">
           <Text variant="subtitle" as="h2" id="edit-category">
@@ -69,6 +69,6 @@ export default async function CategoryPage({ params }: { params: Promise<{ id: s
           />
         </div>
       </Card>
-    </main>
+    </MoneyScreen>
   );
 }

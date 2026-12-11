@@ -4,9 +4,10 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
-import { Button, Text, toast, Trash2 } from "@/ui";
+import { Button, Text, Trash2 } from "@/ui";
 
 import { deleteExpenseAction, restoreExpenseAction, type MoneyFormError } from "../actions";
+import { useUndoToast } from "../../UndoDelete";
 
 /**
  * "Delete expense" (spec 003, AC-1.7): deletes at once, goes back to the
@@ -17,6 +18,7 @@ export function DeleteExpense({ expenseId }: { expenseId: string }) {
   const t = useTranslations("money.expense");
   const errors = useTranslations("financeErrors");
   const router = useRouter();
+  const showUndo = useUndoToast();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<MoneyFormError | null>(null);
 
@@ -27,22 +29,7 @@ export function DeleteExpense({ expenseId }: { expenseId: string }) {
         setError(result.error);
         return;
       }
-      toast({
-        message: t("deleted"),
-        action: {
-          label: t("undo"),
-          onPress: () => {
-            void restoreExpenseAction(expenseId).then((undone) => {
-              if (undone === null) {
-                toast({ message: t("restored"), tone: "success" });
-                router.refresh();
-              } else {
-                toast({ message: errors(undone.error.code), tone: "danger" });
-              }
-            });
-          },
-        },
-      });
+      showUndo(t("deleted"), () => restoreExpenseAction(expenseId), t("restored"));
       router.push(`/money?month=${result.month}`);
     });
   }

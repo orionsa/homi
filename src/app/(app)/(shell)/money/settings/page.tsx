@@ -1,6 +1,8 @@
 import { getTranslations } from "next-intl/server";
 
-import { ArrowLeft, Button, Card, Text } from "@/ui";
+import { Button, Card, Text } from "@/ui";
+
+import { MoneyScreen } from "../MoneyScreen";
 
 import { moneyPage } from "../money-server";
 
@@ -12,15 +14,7 @@ export default async function MoneySettingsPage() {
   await moneyPage();
   const t = await getTranslations("money");
   return (
-    <main className="mx-auto flex w-full max-w-md flex-col gap-6 p-4">
-      <div>
-        <Button href="/money" variant="ghost" icon={ArrowLeft}>
-          {t("back")}
-        </Button>
-      </div>
-      <Text variant="title" as="h1">
-        {t("settingsPage.title")}
-      </Text>
+    <MoneyScreen title={t("settingsPage.title")} section="settings">
       <Card as="section">
         <div className="flex flex-col items-start gap-3">
           <Text tone="muted">{t("settingsPage.categoriesText")}</Text>
@@ -45,6 +39,6 @@ export default async function MoneySettingsPage() {
           </Button>
         </div>
       </Card>
-    </main>
+    </MoneyScreen>
   );
 }

@@ -5,7 +5,7 @@ import { withUserTransaction } from "@/lib/db/transaction";
 import { addMonths, monthOf, todayIn } from "@/lib/months";
 import { listCategories } from "@/modules/finance";
 import { listMembers } from "@/modules/identity";
-import { Button, Steps, Text } from "@/ui";
+import { Button, CenteredCard, Steps, Text } from "@/ui";
 
 import { moneyPage } from "../../(shell)/money/money-server";
 import { stepCount } from "../next-step";
@@ -30,7 +30,7 @@ export default async function MoneyBasicsPage() {
   const bills = idOf("bills") ?? categories[0]?.id ?? "";
   const total = stepCount(true);
   return (
-    <main className="mx-auto flex w-full max-w-md flex-col gap-6 p-4">
+    <CenteredCard>
       <Steps current={total} total={total} label={t("steps", { current: total, total })} />
       <div className="flex flex-col gap-1">
         <Text variant="title" as="h1">
@@ -46,6 +46,6 @@ export default async function MoneyBasicsPage() {
       <Button href="/" variant="ghost" fullWidth>
         {t("skip")}
       </Button>
-    </main>
+    </CenteredCard>
   );
 }

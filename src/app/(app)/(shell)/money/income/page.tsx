@@ -5,8 +5,8 @@ import { formatDay, formatMonth } from "@/lib/format";
 import { isMonth, monthOf, todayIn } from "@/lib/months";
 import { photoUrl } from "@/lib/photos/paths";
 import { listMonthIncome, listRecurringIncome } from "@/modules/finance";
+import { listMembers } from "@/modules/identity";
 import {
-  ArrowLeft,
   Banknote,
   Button,
   EmptyState,
@@ -17,6 +17,9 @@ import {
   Text,
   type MoneyRowStatus,
 } from "@/ui";
+
+import { memberLabeler } from "../member-label";
+import { MoneyScreen } from "../MoneyScreen";
 
 import { moneyPage } from "../money-server";
 
@@ -37,29 +40,25 @@ export default async function IncomePage({
     typeof params.month === "string" && isMonth(params.month) ? params.month : thisMonth;
   const t = await getTranslations("money");
   const locale = await getLocale();
-  const { entries, recurring } = await withUserTransaction(user, async (tx) => ({
+  const { entries, recurring, members } = await withUserTransaction(user, async (tx) => ({
     entries: await listMonthIncome(tx, month),
     recurring: await listRecurringIncome(tx),
+    members: await listMembers(tx),
   }));
+  // Spec 006 (AC-4.1): the owner's first name next to their avatar.
+  const labelOf = memberLabeler(members);
   const person = (owner: (typeof entries)[number]["owner"]) =>
     owner
       ? {
           name: owner.name,
+          label: labelOf({ name: owner.name }),
           color: isMemberColor(owner.color) ? owner.color : 1,
           photoUrl: photoUrl(owner.photoPath),
         }
       : undefined;
 
   return (
-    <main className="mx-auto flex w-full max-w-md flex-col gap-6 p-4">
-      <div>
-        <Button href={`/money?month=${month}`} variant="ghost" icon={ArrowLeft}>
-          {t("back")}
-        </Button>
-      </div>
-      <Text variant="title" as="h1">
-        {t("income.title")}
-      </Text>
+    <MoneyScreen title={t("income.title")} section="income">
       <MonthSwitcher
         month={month}
         locale={locale}
@@ -137,6 +136,6 @@ export default async function IncomePage({
           </ul>
         )}
       </section>
-    </main>
+    </MoneyScreen>
   );
 }

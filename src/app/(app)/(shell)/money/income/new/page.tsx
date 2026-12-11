@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 
 import { withUserTransaction } from "@/lib/db/transaction";
 import { monthOf, todayIn } from "@/lib/months";
-import { ArrowLeft, Button, Text } from "@/ui";
+import { MoneyScreen } from "../../MoneyScreen";
 
 import { moneyPage } from "../../money-server";
 import { IncomeForm } from "../IncomeForm";
@@ -15,15 +15,7 @@ export default async function NewIncomePage() {
   const today = todayIn(house.timeZone);
   const owners = await withUserTransaction(user, (tx) => ownerChoices(tx));
   return (
-    <main className="mx-auto flex w-full max-w-md flex-col gap-6 p-4">
-      <div>
-        <Button href="/money/income" variant="ghost" icon={ArrowLeft}>
-          {t("back")}
-        </Button>
-      </div>
-      <Text variant="title" as="h1">
-        {t("income.newTitle")}
-      </Text>
+    <MoneyScreen title={t("income.newTitle")} section="income" back="/money/income" form>
       <IncomeForm
         owners={owners}
         me={member.id}
@@ -31,6 +23,6 @@ export default async function NewIncomePage() {
         thisMonth={monthOf(today)}
         months={await monthChoices(monthOf(today))}
       />
-    </main>
+    </MoneyScreen>
   );
 }

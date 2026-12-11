@@ -10,7 +10,7 @@ import {
   type E2eHouse,
   type E2eNewcomer,
 } from "./fixtures";
-import { hydrated, isHebrew, signInTo, watchCspViolations } from "./helpers";
+import { goTo, hydrated, isHebrew, signInTo, watchCspViolations } from "./helpers";
 
 // Spec 003, T009: adding, seeing, changing, deleting and restoring expenses
 // (User Story 1), on both phone profiles and in both languages. Each test has
@@ -19,7 +19,6 @@ import { hydrated, isHebrew, signInTo, watchCspViolations } from "./helpers";
 
 const TEXT = {
   he: {
-    addExpense: "הוצאה",
     money: "כסף",
     amount: "סכום",
     must: "הכרחי",
@@ -49,7 +48,6 @@ const TEXT = {
     notFound: "הדף לא נמצא",
   },
   en: {
-    addExpense: "Expense",
     money: "Money",
     amount: "Amount",
     must: "Must",
@@ -153,7 +151,8 @@ test("003 AC-1.1 quick add opens with the amount focused and must selected", asy
   await signInTo(page, newcomer, "/");
   await hydrated(page);
 
-  await page.getByRole("link", { name: text.addExpense, exact: true }).click();
+  // The frame's "+" (spec 006): one kind, so straight to the new expense.
+  await page.getByTestId("quick-add-floating").click();
   await page.waitForURL(/\/money\/expenses\/new/);
   await hydrated(page);
   const amount = page.getByLabel(text.amount);
@@ -195,7 +194,7 @@ test("003 AC-1.2 a quick-added expense shows at once in the month", async ({
   await page.waitForURL((url) => url.pathname === "/");
   await expect(page.getByText(text.added, { exact: true })).toBeVisible();
 
-  await page.getByRole("link", { name: text.money, exact: true }).click();
+  await goTo(page, text.money);
   await page.waitForURL(/\/money/);
   const row = moneyRow(page, "₪42.50");
   await expect(row).toBeVisible();

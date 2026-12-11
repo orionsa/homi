@@ -36,8 +36,9 @@ export function StoreRow({
   }, [state, router, t]);
   const error = state && "error" in state ? state.error : null;
   return (
-    <div className="flex flex-col gap-2">
-      <form action={action} className="flex items-end gap-2">
+    // On a computer the name, Rename and Hide share one line (spec 006, AC-2.4).
+    <div className="flex flex-col gap-2 lg:flex-row lg:items-end lg:gap-4">
+      <form action={action} className="flex min-w-0 items-end gap-2 lg:flex-1">
         <input type="hidden" name="storeId" value={storeId} />
         <div className="min-w-0 flex-1">
           <Input
@@ -53,7 +54,7 @@ export function StoreRow({
           {t("rename")}
         </Button>
       </form>
-      <div className="flex items-center gap-2">
+      <div className="flex min-h-11 items-center gap-2">
         {hidden ? <Chip tone="neutral">{t("hidden")}</Chip> : null}
         <Button
           size="sm"

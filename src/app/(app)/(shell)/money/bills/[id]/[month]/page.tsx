@@ -5,7 +5,9 @@ import { withUserTransaction } from "@/lib/db/transaction";
 import { formatDay, formatMoney, formatMonth } from "@/lib/format";
 import { addMonths, todayIn } from "@/lib/months";
 import { getBillPeriod, isFinanceError } from "@/modules/finance";
-import { ArrowLeft, Button, Card, Chip, Text } from "@/ui";
+import { Button, Card, Chip, Text } from "@/ui";
+
+import { MoneyScreen } from "../../../MoneyScreen";
 
 import { expenseFormData } from "../../../expenses/form-data";
 import { moneyPage } from "../../../money-server";
@@ -52,16 +54,8 @@ export default async function BillPeriodPage({
   );
 
   return (
-    <main className="mx-auto flex w-full max-w-md flex-col gap-6 p-4">
-      <div>
-        <Button href={`/money/bills/${bill.id}`} variant="ghost" icon={ArrowLeft}>
-          {t("back")}
-        </Button>
-      </div>
+    <MoneyScreen title={bill.name} userTitle section="bills" back={`/money/bills/${bill.id}`} form>
       <div className="flex flex-col gap-1">
-        <Text variant="title" as="h1" userText>
-          {bill.name}
-        </Text>
         <Text tone="muted">{t("bills.paymentLabel", { date: formatDay(period.dueOn) })}</Text>
       </div>
       <Card>
@@ -125,6 +119,6 @@ export default async function BillPeriodPage({
           </Card>
         </>
       ) : null}
-    </main>
+    </MoneyScreen>
   );
 }

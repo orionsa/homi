@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test";
 
 import { addKidTo, expect, houseOfTwo, test, type E2eHouse, type E2eNewcomer } from "../fixtures";
 import { isHebrew, signInWithForm } from "../helpers";
+import { moneyHouse, moneyScreensOf, seededExpensePath } from "./money-screens";
 
 // Spec 006, T004: the screens at phone and computer widths (AC-2.2–AC-2.5,
 // AC-2.7, AC-4.1). Each test makes its own house of two: the newcomer is its
@@ -45,6 +46,42 @@ async function screenReady(page: Page, path: string) {
     ? page.getByTestId("centered-card")
     : page.getByTestId("page-body");
   await expect(content, path).toBeVisible();
+}
+
+/** No sideways scrolling, every control on the screen, and no overlap (AC-2.7). */
+async function expectNoOverflow(page: Page, path: string, width: number) {
+  const where = `${path} at ${width}`;
+  // No sideways scrolling.
+  const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(scrollWidth, where).toBeLessThanOrEqual(width);
+  // Every control is on the screen, not cut at a side.
+  const outside = await page.evaluate((screenWidth) => {
+    const controls = document.querySelectorAll(
+      "main a, main button, main input, main select, main textarea, main label, main [data-testid='section-tabs']",
+    );
+    return [...controls]
+      .filter((element) => {
+        const box = element.getBoundingClientRect();
+        if (box.width === 0 || box.height === 0) return false;
+        // A section bar scrolls sideways on purpose; the bar itself is checked.
+        if (element.matches("[data-testid='section-tabs'] *")) return false;
+        // Radix's hidden form inputs, never seen or reached.
+        if (element.closest('[aria-hidden="true"]')) return false;
+        return box.left < -1 || box.right > screenWidth + 1;
+      })
+      .map((element) => element.outerHTML.slice(0, 80));
+  }, width);
+  expect(outside, where).toEqual([]);
+  // The top bar, sidebar and content don't overlap.
+  if (path.startsWith("/setup")) return;
+  const body = (await page.getByTestId("page-body").boundingBox())!;
+  const bar = (await page.locator("header").first().boundingBox())!;
+  expect(body.y, where).toBeGreaterThanOrEqual(bar.y + bar.height - 1);
+  if (width >= 1024) {
+    const sidebar = (await page.getByTestId("side-nav").boundingBox())!;
+    const apart = body.x >= sidebar.x + sidebar.width - 1 || body.x + body.width <= sidebar.x + 1;
+    expect(apart, where).toBe(true);
+  }
 }
 
 test.describe("006 wide layouts", () => {
@@ -188,35 +225,7 @@ test.describe("006 wide layouts", () => {
       for (const path of screensOf(house)) {
         await page.goto(path);
         await screenReady(page, path);
-        const where = `${path} at ${width}`;
-        // No sideways scrolling.
-        const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
-        expect(scrollWidth, where).toBeLessThanOrEqual(width);
-        // Every control is on the screen, not cut at a side.
-        const outside = await page.evaluate((screenWidth) => {
-          const controls = document.querySelectorAll(
-            "main a, main button, main input, main select, main textarea, main label",
-          );
-          return [...controls]
-            .filter((element) => {
-              const box = element.getBoundingClientRect();
-              if (box.width === 0 || box.height === 0) return false;
-              return box.left < -1 || box.right > screenWidth + 1;
-            })
-            .map((element) => element.outerHTML.slice(0, 80));
-        }, width);
-        expect(outside, where).toEqual([]);
-        // The top bar, sidebar and content don't overlap.
-        if (path.startsWith("/setup")) continue;
-        const body = (await page.getByTestId("page-body").boundingBox())!;
-        const bar = (await page.locator("header").first().boundingBox())!;
-        expect(body.y, where).toBeGreaterThanOrEqual(bar.y + bar.height - 1);
-        if (width >= 1024) {
-          const sidebar = (await page.getByTestId("side-nav").boundingBox())!;
-          const apart =
-            body.x >= sidebar.x + sidebar.width - 1 || body.x + body.width <= sidebar.x + 1;
-          expect(apart, where).toBe(true);
-        }
+        await expectNoOverflow(page, path, width);
       }
     }
   });
@@ -246,5 +255,173 @@ test.describe("006 wide layouts", () => {
     expect(shown.sort()).toEqual([you, clash, single, adultFirst].sort());
     // The avatar keeps the full name, for hover and long press.
     await expect(page.getByTitle(house.adultName, { exact: true })).toHaveCount(1);
+  });
+});
+
+// Spec 006, T007: money on the frame. Each test has a house of two with the
+// seeded month of example money (scripts/seed-money.ts).
+test.describe("006 money's layouts", () => {
+  // Twenty money screens at two or three widths each.
+  test.describe.configure({ timeout: 120_000 });
+
+  test("006 AC-2.3 money's summary sits beside the list on computers", async ({
+    page,
+    newcomer,
+    outsider,
+  }, testInfo) => {
+    const hebrew = isHebrew(testInfo.project.use.locale);
+    const house = await moneyHouse("בית הסיכום", newcomer, outsider, hebrew ? "he" : "en");
+    await signIn(page, newcomer, "/money");
+    const tag = (await moneyScreensOf(house)).find((screen) => /\/tags\/./.test(screen.path))!;
+    for (const width of widthsFor(page)) {
+      await page.setViewportSize({ width, height: HEIGHT });
+      for (const { path, asideFirst } of [
+        { path: "/money", asideFirst: true },
+        { path: tag.path, asideFirst: true },
+      ]) {
+        await page.goto(path);
+        await screenReady(page, path);
+        const where = `${path} at ${width}`;
+        const main = (await page.getByTestId("columns-main").boundingBox())!;
+        const aside = (await page.getByTestId("columns-aside").boundingBox())!;
+        if (width >= 1024) {
+          // Side by side, tops aligned, the summary on the end side.
+          expect(Math.abs(main.y - aside.y), where).toBeLessThan(2);
+          if (hebrew) expect(aside.x + aside.width, where).toBeLessThanOrEqual(main.x + 1);
+          else expect(aside.x, where).toBeGreaterThanOrEqual(main.x + main.width - 1);
+        } else if (asideFirst) {
+          // On phones the totals come first, then the list.
+          expect(main.y, where).toBeGreaterThanOrEqual(aside.y + aside.height - 1);
+        } else {
+          expect(aside.y, where).toBeGreaterThanOrEqual(main.y + main.height - 1);
+        }
+      }
+      // The month: totals, must or nice, by category and bills waiting are the summary.
+      await page.goto("/money");
+      const aside = page.getByTestId("columns-aside");
+      for (const id of ["must-or-nice", "by-category"]) {
+        await expect(aside.locator(`[aria-labelledby="${id}"]`), `at ${width}`).toBeVisible();
+      }
+      await expect(
+        page.getByTestId("columns-main").locator('[aria-labelledby="month-expenses"]'),
+      ).toBeVisible();
+    }
+  });
+
+  test("006 AC-2.4 money's management lists are rows", async ({
+    page,
+    newcomer,
+    outsider,
+  }, testInfo) => {
+    const hebrew = isHebrew(testInfo.project.use.locale);
+    const house = await moneyHouse("בית הרשימות", newcomer, outsider, hebrew ? "he" : "en");
+    // Something in "Deleted": an expense deleted the way a person does it.
+    const expense = seededExpensePath(house);
+    await signIn(page, newcomer, expense);
+    await page.getByRole("button", { name: hebrew ? "מחיקת ההוצאה" : "Delete expense" }).click();
+    await page.waitForURL((url) => url.pathname === "/money");
+
+    for (const width of widthsFor(page)) {
+      await page.setViewportSize({ width, height: HEIGHT });
+      for (const path of [
+        "/money/bills",
+        "/money/income",
+        "/money/tags",
+        "/money/settings/categories",
+        "/money/settings/stores",
+        "/money/settings/deleted",
+      ]) {
+        await page.goto(path);
+        await screenReady(page, path);
+        // The screen's own lists, not the section bar.
+        const rows = page
+          .getByTestId("page-body")
+          .locator('ul:not([data-testid="section-tabs"]) > li, ol > li');
+        await expect(rows.first(), path).toBeVisible();
+        if (width < 1024) continue;
+        // One row per item, using the width: its facts on one or two short lines.
+        const body = (await page.getByTestId("page-body").boundingBox())!;
+        for (const row of await rows.all()) {
+          const box = (await row.boundingBox())!;
+          if (box.height === 0) continue;
+          // Stores and deleted items are cards (a rename field, a Restore
+          // button): one line of controls inside the card's padding.
+          const most = /\/(stores|deleted)$/.test(path) ? 128 : 80;
+          expect(box.height, `${path} at ${width}`).toBeLessThan(most);
+          expect(box.width, `${path} at ${width}`).toBeGreaterThan(Math.min(body.width, 640) / 2);
+        }
+      }
+    }
+  });
+
+  test("006 AC-2.5 money's forms are at most 640 px", async ({
+    page,
+    newcomer,
+    outsider,
+  }, testInfo) => {
+    const hebrew = isHebrew(testInfo.project.use.locale);
+    const house = await moneyHouse("בית טפסי הכסף", newcomer, outsider, hebrew ? "he" : "en");
+    await signIn(page, newcomer, "/money");
+    const forms = (await moneyScreensOf(house)).filter((screen) => screen.form);
+    for (const width of widthsFor(page)) {
+      await page.setViewportSize({ width, height: HEIGHT });
+      for (const { path } of forms) {
+        await page.goto(path);
+        await screenReady(page, path);
+        const form = (await page.getByTestId("form-width").boundingBox())!;
+        expect(form.width, `${path} at ${width}`).toBeLessThanOrEqual(640);
+      }
+      // The Money basics setup step is in the centred card.
+      await page.goto("/setup/money");
+      await screenReady(page, "/setup/money");
+      const card = (await page.getByTestId("centered-card").boundingBox())!;
+      expect(card.width, `/setup/money at ${width}`).toBeLessThanOrEqual(640);
+    }
+  });
+
+  test("006 AC-2.7 no money screen overflows from 320 to 1440 px", async ({
+    page,
+    newcomer,
+    outsider,
+  }, testInfo) => {
+    const hebrew = isHebrew(testInfo.project.use.locale);
+    const house = await moneyHouse(
+      "בית עם שם ארוך מאוד מאוד של כסף שלא נגמר",
+      newcomer,
+      outsider,
+      hebrew ? "he" : "en",
+    );
+    await signIn(page, newcomer, "/money");
+    const paths = [...(await moneyScreensOf(house)).map((screen) => screen.path), "/setup/money"];
+    for (const width of widthsFor(page)) {
+      await page.setViewportSize({ width, height: HEIGHT });
+      for (const path of paths) {
+        await page.goto(path);
+        await screenReady(page, path);
+        await expectNoOverflow(page, path, width);
+      }
+    }
+  });
+
+  test("006 AC-4.1 money rows show the payer's first name", async ({
+    page,
+    newcomer,
+    outsider,
+  }, testInfo) => {
+    const hebrew = isHebrew(testInfo.project.use.locale);
+    const house = await moneyHouse("בית המשלמים", newcomer, outsider, hebrew ? "he" : "en");
+    await signIn(page, newcomer, "/money");
+    const list = page.locator('[aria-labelledby="month-expenses"]');
+    // The seeded falafel was paid by the adult, the weekly shop by the admin.
+    const falafel = list.getByRole("listitem").filter({ hasText: "Falafel" });
+    const shop = list.getByRole("listitem").filter({ hasText: "Weekly shop" });
+    const firstName = (name: string) => name.split(" ")[0]!;
+    // Without the invisible marks that keep a name's own direction.
+    const label = async (row: typeof falafel) =>
+      (await row.getByTestId("money-row-person").innerText()).replace(/[⁦-⁩]/g, "");
+    expect(await label(falafel)).toBe(firstName(house.adultName));
+    expect(await label(shop)).toBe(firstName(house.adminName));
+    // The avatar keeps the full name, for hover and screen readers.
+    await expect(falafel.getByTitle(house.adultName, { exact: true })).toBeVisible();
   });
 });

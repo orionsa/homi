@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { withUserTransaction } from "@/lib/db/transaction";
 import { todayIn } from "@/lib/months";
 import { safeNext } from "@/lib/safe-next";
-import { ArrowLeft, Button, Text } from "@/ui";
+import { MoneyScreen } from "../../MoneyScreen";
 
 import { moneyPage } from "../../money-server";
 import { ExpenseForm } from "../ExpenseForm";
@@ -26,15 +26,7 @@ export default async function NewExpensePage({
   const t = await getTranslations("money");
   const data = await withUserTransaction(user, (tx) => expenseFormData(tx));
   return (
-    <main className="mx-auto flex w-full max-w-md flex-col gap-6 p-4">
-      <div>
-        <Button href={back} variant="ghost" icon={ArrowLeft}>
-          {t("back")}
-        </Button>
-      </div>
-      <Text variant="title" as="h1">
-        {t("expense.newTitle")}
-      </Text>
+    <MoneyScreen title={t("expense.newTitle")} section="month" back={back} form>
       <ExpenseForm
         {...data}
         back={back}
@@ -50,6 +42,6 @@ export default async function NewExpensePage({
           store: null,
         }}
       />
-    </main>
+    </MoneyScreen>
   );
 }

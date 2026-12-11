@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { withUserTransaction } from "@/lib/db/transaction";
 import { todayIn } from "@/lib/months";
 import { getExpense, isFinanceError } from "@/modules/finance";
-import { ArrowLeft, Button, Text } from "@/ui";
+import { MoneyScreen } from "../../../MoneyScreen";
 
 import { moneyPage } from "../../../money-server";
 import { RefundForm } from "../../../refunds/RefundForm";
@@ -27,21 +27,18 @@ export default async function NewRefundPage({ params }: { params: Promise<{ id: 
   });
   if (!expense) notFound();
   return (
-    <main className="mx-auto flex w-full max-w-md flex-col gap-6 p-4">
-      <div>
-        <Button href={`/money/expenses/${expense.id}`} variant="ghost" icon={ArrowLeft}>
-          {t("back")}
-        </Button>
-      </div>
-      <Text variant="title" as="h1">
-        {t("refunds.newTitle")}
-      </Text>
+    <MoneyScreen
+      title={t("refunds.newTitle")}
+      section="month"
+      back={`/money/expenses/${expense.id}`}
+      form
+    >
       <RefundForm
         expenseId={expense.id}
         maxAmount={expense.finalCost}
         receivedOn={todayIn(house.timeZone)}
         description=""
       />
-    </main>
+    </MoneyScreen>
   );
 }

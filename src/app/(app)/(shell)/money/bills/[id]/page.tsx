@@ -3,7 +3,9 @@ import { notFound } from "next/navigation";
 import { withUserTransaction } from "@/lib/db/transaction";
 import { formatDay, formatMoney } from "@/lib/format";
 import { getBill, isFinanceError, listCategories } from "@/modules/finance";
-import { ArrowLeft, Button, Card, Chip, MoneyRow, Text } from "@/ui";
+import { Card, Chip, MoneyRow, Text } from "@/ui";
+
+import { MoneyScreen } from "../../MoneyScreen";
 
 import { expenseFormData } from "../../expenses/form-data";
 import { categoryNamer, moneyPage } from "../../money-server";
@@ -65,16 +67,8 @@ export default async function BillPage({ params }: { params: Promise<{ id: strin
   ];
 
   return (
-    <main className="mx-auto flex w-full max-w-md flex-col gap-6 p-4">
-      <div>
-        <Button href="/money/bills" variant="ghost" icon={ArrowLeft}>
-          {t("back")}
-        </Button>
-      </div>
+    <MoneyScreen title={bill.name} userTitle section="bills" back="/money/bills" form>
       <div className="flex flex-col gap-1">
-        <Text variant="title" as="h1" userText>
-          {bill.name}
-        </Text>
         <Text tone="muted">
           {bill.nextDueOn ? t("bills.next", { date: formatDay(bill.nextDueOn) }) : t("bills.ended")}
         </Text>
@@ -151,6 +145,6 @@ export default async function BillPage({ params }: { params: Promise<{ id: strin
         </div>
       </Card>
       <DeleteBill billId={bill.id} />
-    </main>
+    </MoneyScreen>
   );
 }

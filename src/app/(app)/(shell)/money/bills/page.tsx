@@ -1,7 +1,9 @@
 import { withUserTransaction } from "@/lib/db/transaction";
 import { formatDay } from "@/lib/format";
 import { listBills, listCategories } from "@/modules/finance";
-import { ArrowLeft, Banknote, Button, EmptyState, MoneyRow, Plus, Text } from "@/ui";
+import { Banknote, Button, EmptyState, MoneyRow, Plus } from "@/ui";
+
+import { MoneyScreen } from "../MoneyScreen";
 
 import { moneyPage } from "../money-server";
 import { billText } from "./bill-text";
@@ -20,15 +22,7 @@ export default async function BillsPage() {
   }));
   const emojiOf = new Map(categories.map((category) => [category.id, category.emoji]));
   return (
-    <main className="mx-auto flex w-full max-w-md flex-col gap-6 p-4">
-      <div>
-        <Button href="/money" variant="ghost" icon={ArrowLeft}>
-          {t("back")}
-        </Button>
-      </div>
-      <Text variant="title" as="h1">
-        {t("bills.title")}
-      </Text>
+    <MoneyScreen title={t("bills.title")} section="bills">
       <Button href="/money/bills/new" icon={Plus} fullWidth>
         {t("bills.add")}
       </Button>
@@ -54,6 +48,6 @@ export default async function BillsPage() {
           ))}
         </ul>
       )}
-    </main>
+    </MoneyScreen>
   );
 }

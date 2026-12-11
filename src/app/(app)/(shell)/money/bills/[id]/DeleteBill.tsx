@@ -4,10 +4,11 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
-import { Button, Text, toast, Trash2 } from "@/ui";
+import { Button, Text, Trash2 } from "@/ui";
 
 import type { MoneyFormError } from "../../expenses/actions";
 import { deleteBillAction, restoreBillAction } from "../actions";
+import { useUndoToast } from "../../UndoDelete";
 
 /**
  * "Delete bill" (spec 003, AC-3.10): deletes at once, goes back to the
@@ -15,9 +16,9 @@ import { deleteBillAction, restoreBillAction } from "../actions";
  */
 export function DeleteBill({ billId }: { billId: string }) {
   const t = useTranslations("money.bills");
-  const undo = useTranslations("money.expense");
   const errors = useTranslations("financeErrors");
   const router = useRouter();
+  const showUndo = useUndoToast();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<MoneyFormError | null>(null);
 
@@ -28,22 +29,7 @@ export function DeleteBill({ billId }: { billId: string }) {
         setError(result.error);
         return;
       }
-      toast({
-        message: t("deleted"),
-        action: {
-          label: undo("undo"),
-          onPress: () => {
-            void restoreBillAction(billId).then((undone) => {
-              if (undone === null) {
-                toast({ message: t("restored"), tone: "success" });
-                router.refresh();
-              } else {
-                toast({ message: errors(undone.error.code, { remaining: "" }), tone: "danger" });
-              }
-            });
-          },
-        },
-      });
+      showUndo(t("deleted"), () => restoreBillAction(billId), t("restored"));
       router.push("/money/bills");
     });
   }

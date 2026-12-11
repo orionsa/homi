@@ -5,7 +5,9 @@ import { withUserTransaction } from "@/lib/db/transaction";
 import { formatDay, formatMoney } from "@/lib/format";
 import { monthOf } from "@/lib/months";
 import { getExpense, isFinanceError, type ExpenseDetails } from "@/modules/finance";
-import { ArrowLeft, Button, Card, MoneyRow, Text } from "@/ui";
+import { Button, Card, MoneyRow, Text } from "@/ui";
+
+import { MoneyScreen } from "../../MoneyScreen";
 
 import { moneyPage } from "../../money-server";
 import { ExpenseForm } from "../ExpenseForm";
@@ -43,16 +45,8 @@ export default async function ExpensePage({ params }: { params: Promise<{ id: st
   const source = SOURCES.find((each) => each === expense.source) ?? "manual";
 
   return (
-    <main className="mx-auto flex w-full max-w-md flex-col gap-6 p-4">
-      <div>
-        <Button href={back} variant="ghost" icon={ArrowLeft}>
-          {t("back")}
-        </Button>
-      </div>
+    <MoneyScreen title={t("expense.title")} section="month" back={back} form>
       <div className="flex flex-col gap-1">
-        <Text variant="title" as="h1">
-          {t("expense.title")}
-        </Text>
         <Text tone="muted">{t(`expense.source.${source}`)}</Text>
         {expense.bill && !expense.bill.deleted ? (
           <div>
@@ -135,6 +129,6 @@ export default async function ExpensePage({ params }: { params: Promise<{ id: st
         />
       </Card>
       <DeleteExpense expenseId={expense.id} />
-    </main>
+    </MoneyScreen>
   );
 }

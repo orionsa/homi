@@ -5,8 +5,8 @@
  * One list says what's shown, in what order and under which release switch.
  * The frame (layout.tsx) filters it by the switches; the browser part
  * (ShellClient.tsx) marks the current item from the address. Tasks, Shopping,
- * Events and Documents join the list when their specs add their screens;
- * Money and the expense kind come with the money pull request (task T007).
+ * Events and Documents join the list when their specs add their screens.
+ * Money and the expense kind follow the `finance` switch (task T007).
  */
 import type { NavIcon } from "@/ui";
 
@@ -35,6 +35,15 @@ export type NavEntry = {
 /** The list, in the order it's shown (contracts/navigation.md, "The list"). */
 export const NAV_ENTRIES: readonly NavEntry[] = [
   { id: "today", labelKey: "today", icon: "today", href: "/", group: "parts", matches: ["/"] },
+  {
+    id: "money",
+    labelKey: "money",
+    icon: "money",
+    href: "/money",
+    group: "parts",
+    feature: "finance",
+    matches: ["/money"],
+  },
   {
     id: "houseSettings",
     labelKey: "houseSettings",
@@ -72,8 +81,26 @@ export type QuickAddEntry = {
   feature: Feature;
 };
 
-/** What "+" can add (contracts/navigation.md, "Quick add"). None yet: the expense comes with money. */
-export const QUICK_ADD_ENTRIES: readonly QuickAddEntry[] = [];
+/** What "+" can add (contracts/navigation.md, "Quick add"). */
+export const QUICK_ADD_ENTRIES: readonly QuickAddEntry[] = [
+  {
+    id: "expense",
+    labelKey: "expense",
+    addLabelKey: "addExpense",
+    href: "/money/expenses/new",
+    feature: "finance",
+  },
+];
+
+/**
+ * A quick-add kind's address from the screen it's opened on: quick add
+ * returns there afterwards (`?back=`, spec 003's quick add), with the
+ * screen's own query, such as the month being looked at.
+ */
+export function quickAddHref(href: string, pathname: string, search = ""): string {
+  const here = search ? `${pathname}?${search}` : pathname;
+  return `${href}?back=${encodeURIComponent(here)}`;
+}
 
 /** Whether each switch the lists use is on (isReleased). */
 export type Released = (feature: Feature) => boolean;

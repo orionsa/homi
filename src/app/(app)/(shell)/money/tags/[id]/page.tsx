@@ -4,7 +4,9 @@ import { notFound } from "next/navigation";
 import { withUserTransaction } from "@/lib/db/transaction";
 import { formatDay, formatMoney, formatMonth } from "@/lib/format";
 import { getTagSummary, isFinanceError, listCategories } from "@/modules/finance";
-import { ArrowLeft, Button, Card, MoneyRow, Text, type MoneyRowStatus } from "@/ui";
+import { Card, Columns, MoneyRow, type MoneyRowStatus, Text } from "@/ui";
+
+import { MoneyScreen } from "../../MoneyScreen";
 
 import { categoryNamer, moneyPage } from "../../money-server";
 import { ManageTag } from "./ManageTag";
@@ -51,99 +53,102 @@ export default async function TagPage({ params }: { params: Promise<{ id: string
   );
 
   return (
-    <main className="mx-auto flex w-full max-w-md flex-col gap-6 p-4">
-      <div>
-        <Button href="/money/tags" variant="ghost" icon={ArrowLeft}>
-          {t("back")}
-        </Button>
-      </div>
-      <div className="flex flex-col gap-1">
-        <Text variant="title" as="h1" userText>
-          {tag.name}
-        </Text>
-        {tag.archived ? <Text tone="muted">{t("tagsPage.archived")}</Text> : null}
-      </div>
-      <Card as="section" labelledBy="tag-total">
-        <div className="flex flex-col gap-3">
-          <Text variant="subtitle" as="h2" id="tag-total">
-            {t("tagsPage.total")}
-          </Text>
-          <Text variant="title" as="p">
-            <bdi dir="ltr">{formatMoney(tag.total)}</bdi>
-          </Text>
-          <dl className="flex flex-col gap-1">
-            {row(t("status.must"), tag.must)}
-            {row(t("status.niceToHave"), tag.niceToHave)}
-          </dl>
-        </div>
-      </Card>
-      <Card as="section" labelledBy="tag-by-category">
-        <div className="flex flex-col gap-2">
-          <Text variant="subtitle" as="h2" id="tag-by-category">
-            {t("tagsPage.byCategory")}
-          </Text>
-          <dl className="flex flex-col gap-1">
-            {tag.byCategory.map((each) => {
-              const category = categoryById.get(each.categoryId);
-              return row(category ? `${category.emoji} ${nameOf(category)}` : "", each.total);
-            })}
-          </dl>
-        </div>
-      </Card>
-      <Card as="section" labelledBy="tag-by-month">
-        <div className="flex flex-col gap-2">
-          <Text variant="subtitle" as="h2" id="tag-by-month">
-            {t("tagsPage.byMonth")}
-          </Text>
-          <dl className="flex flex-col gap-1">
-            {tag.byMonth.map((each) => row(formatMonth(each.month, locale), each.total))}
-          </dl>
-        </div>
-      </Card>
-      <section className="flex flex-col gap-2" aria-labelledby="tag-expenses">
-        <Text variant="subtitle" as="h2" id="tag-expenses">
-          {t("tagsPage.expensesTitle")}
-        </Text>
-        <ul className="flex flex-col">
-          {tag.expenses.map((expense) => {
-            const category = categoryById.get(expense.categoryId);
-            const statuses: MoneyRowStatus[] =
-              expense.refunded > 0
-                ? [
-                    {
-                      label: t("tagsPage.refundedNote", { amount: formatMoney(expense.refunded) }),
-                      tone: "success",
-                    },
-                  ]
-                : [];
-            return (
-              <li key={expense.id}>
-                <MoneyRow
-                  amount={expense.finalCost}
-                  label={expense.description ?? (category ? nameOf(category) : "")}
-                  detail={formatDay(expense.paidOn)}
-                  emoji={category?.emoji}
-                  statuses={statuses}
-                  href={`/money/expenses/${expense.id}`}
+    <MoneyScreen title={tag.name} userTitle section="tags" back="/money/tags">
+      {tag.archived ? <Text tone="muted">{t("tagsPage.archived")}</Text> : null}
+      <Columns
+        asideFirstOnPhones
+        main={
+          <>
+            <section className="flex flex-col gap-2" aria-labelledby="tag-expenses">
+              <Text variant="subtitle" as="h2" id="tag-expenses">
+                {t("tagsPage.expensesTitle")}
+              </Text>
+              <ul className="flex flex-col">
+                {tag.expenses.map((expense) => {
+                  const category = categoryById.get(expense.categoryId);
+                  const statuses: MoneyRowStatus[] =
+                    expense.refunded > 0
+                      ? [
+                          {
+                            label: t("tagsPage.refundedNote", {
+                              amount: formatMoney(expense.refunded),
+                            }),
+                            tone: "success",
+                          },
+                        ]
+                      : [];
+                  return (
+                    <li key={expense.id}>
+                      <MoneyRow
+                        amount={expense.finalCost}
+                        label={expense.description ?? (category ? nameOf(category) : "")}
+                        detail={formatDay(expense.paidOn)}
+                        emoji={category?.emoji}
+                        statuses={statuses}
+                        href={`/money/expenses/${expense.id}`}
+                      />
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+            <Card as="section" labelledBy="manage-tag">
+              <div className="flex flex-col gap-4">
+                <Text variant="subtitle" as="h2" id="manage-tag">
+                  {t("tagsPage.manage")}
+                </Text>
+                <ManageTag
+                  tagId={tag.id}
+                  name={tag.name}
+                  archived={tag.archived}
+                  inUse={tag.expenses.length > 0}
                 />
-              </li>
-            );
-          })}
-        </ul>
-      </section>
-      <Card as="section" labelledBy="manage-tag">
-        <div className="flex flex-col gap-4">
-          <Text variant="subtitle" as="h2" id="manage-tag">
-            {t("tagsPage.manage")}
-          </Text>
-          <ManageTag
-            tagId={tag.id}
-            name={tag.name}
-            archived={tag.archived}
-            inUse={tag.expenses.length > 0}
-          />
-        </div>
-      </Card>
-    </main>
+              </div>
+            </Card>
+          </>
+        }
+        aside={
+          <>
+            <Card as="section" labelledBy="tag-total">
+              <div className="flex flex-col gap-3">
+                <Text variant="subtitle" as="h2" id="tag-total">
+                  {t("tagsPage.total")}
+                </Text>
+                <Text variant="title" as="p">
+                  <bdi dir="ltr">{formatMoney(tag.total)}</bdi>
+                </Text>
+                <dl className="flex flex-col gap-1">
+                  {row(t("status.must"), tag.must)}
+                  {row(t("status.niceToHave"), tag.niceToHave)}
+                </dl>
+              </div>
+            </Card>
+            <Card as="section" labelledBy="tag-by-category">
+              <div className="flex flex-col gap-2">
+                <Text variant="subtitle" as="h2" id="tag-by-category">
+                  {t("tagsPage.byCategory")}
+                </Text>
+                <dl className="flex flex-col gap-1">
+                  {tag.byCategory.map((each) => {
+                    const category = categoryById.get(each.categoryId);
+                    return row(category ? `${category.emoji} ${nameOf(category)}` : "", each.total);
+                  })}
+                </dl>
+              </div>
+            </Card>
+            <Card as="section" labelledBy="tag-by-month">
+              <div className="flex flex-col gap-2">
+                <Text variant="subtitle" as="h2" id="tag-by-month">
+                  {t("tagsPage.byMonth")}
+                </Text>
+                <dl className="flex flex-col gap-1">
+                  {tag.byMonth.map((each) => row(formatMonth(each.month, locale), each.total))}
+                </dl>
+              </div>
+            </Card>
+          </>
+        }
+      />
+    </MoneyScreen>
   );
 }

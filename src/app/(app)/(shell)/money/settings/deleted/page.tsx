@@ -8,7 +8,9 @@ import {
   listDeleted,
   type DefaultCategoryKey,
 } from "@/modules/finance";
-import { ArrowLeft, Button, Card, EmptyState, Text, Trash2 } from "@/ui";
+import { Card, EmptyState, Text, Trash2 } from "@/ui";
+
+import { MoneyScreen } from "../../MoneyScreen";
 
 import { categoryNamer, moneyPage } from "../../money-server";
 import { RestoreButton } from "./RestoreButton";
@@ -32,15 +34,7 @@ export default async function DeletedPage() {
   const categoryById = new Map(categories.map((category) => [category.id, category]));
 
   return (
-    <main className="mx-auto flex w-full max-w-md flex-col gap-6 p-4">
-      <div>
-        <Button href="/money/settings" variant="ghost" icon={ArrowLeft}>
-          {t("back")}
-        </Button>
-      </div>
-      <Text variant="title" as="h1">
-        {t("deletedPage.title")}
-      </Text>
+    <MoneyScreen title={t("deletedPage.title")} section="settings" back="/money/settings">
       {records.length === 0 ? (
         <EmptyState icon={Trash2} title={t("deletedPage.empty")} />
       ) : (
@@ -59,7 +53,8 @@ export default async function DeletedPage() {
               <li key={`${record.kind}-${record.id}`}>
                 <Card>
                   <div className="flex items-center justify-between gap-3">
-                    <div className="flex min-w-0 flex-col gap-1">
+                    {/* On a computer its facts sit on one line (spec 006, AC-2.4). */}
+                    <div className="flex min-w-0 flex-col gap-1 lg:flex-row lg:flex-wrap lg:items-baseline lg:gap-x-4">
                       <Text variant="caption" tone="muted">
                         {t(`deletedPage.kinds.${record.kind}`)}
                         {record.date ? ` · ${formatDay(record.date)}` : ""}
@@ -86,6 +81,6 @@ export default async function DeletedPage() {
           })}
         </ul>
       )}
-    </main>
+    </MoneyScreen>
   );
 }

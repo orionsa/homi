@@ -3,7 +3,9 @@ import { notFound } from "next/navigation";
 
 import { withUserTransaction } from "@/lib/db/transaction";
 import { getRefund, isFinanceError } from "@/modules/finance";
-import { ArrowLeft, Button, Card, Text } from "@/ui";
+import { Card } from "@/ui";
+
+import { MoneyScreen } from "../../MoneyScreen";
 
 import { moneyPage } from "../../money-server";
 import { UndoDelete } from "../../UndoDelete";
@@ -26,15 +28,7 @@ export default async function RefundPage({ params }: { params: Promise<{ id: str
   if (!refund) notFound();
   const back = `/money/expenses/${refund.expenseId}`;
   return (
-    <main className="mx-auto flex w-full max-w-md flex-col gap-6 p-4">
-      <div>
-        <Button href={back} variant="ghost" icon={ArrowLeft}>
-          {t("back")}
-        </Button>
-      </div>
-      <Text variant="title" as="h1">
-        {t("refunds.title")}
-      </Text>
+    <MoneyScreen title={t("refunds.title")} section="month" back={back} form>
       <Card as="section">
         <RefundForm
           expenseId={refund.expenseId}
@@ -55,6 +49,6 @@ export default async function RefundPage({ params }: { params: Promise<{ id: str
           restored: t("refunds.restored"),
         }}
       />
-    </main>
+    </MoneyScreen>
   );
 }

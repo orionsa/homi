@@ -5,7 +5,9 @@ import { withUserTransaction } from "@/lib/db/transaction";
 import { formatMoney, formatMonth } from "@/lib/format";
 import { monthOf, todayIn } from "@/lib/months";
 import { getRecurringIncome, isFinanceError } from "@/modules/finance";
-import { ArrowLeft, Button, Card, Text } from "@/ui";
+import { Card, Text } from "@/ui";
+
+import { MoneyScreen } from "../../../MoneyScreen";
 
 import { moneyPage } from "../../../money-server";
 import { UndoDelete } from "../../../UndoDelete";
@@ -36,16 +38,8 @@ export default async function RecurringIncomePage({ params }: { params: Promise<
   const { income, owners } = loaded;
   const months = await monthChoices(monthOf(todayIn(house.timeZone)));
   return (
-    <main className="mx-auto flex w-full max-w-md flex-col gap-6 p-4">
-      <div>
-        <Button href="/money/income" variant="ghost" icon={ArrowLeft}>
-          {t("back")}
-        </Button>
-      </div>
+    <MoneyScreen title={income.name} userTitle section="income" back="/money/income" form>
       <div className="flex flex-col gap-1">
-        <Text variant="title" as="h1" userText>
-          {income.name}
-        </Text>
         <Text tone="muted">
           <bdi dir="ltr">{formatMoney(income.amount)}</bdi>
           {" · "}
@@ -74,6 +68,6 @@ export default async function RecurringIncomePage({ params }: { params: Promise<
           restored: t("income.restored"),
         }}
       />
-    </main>
+    </MoneyScreen>
   );
 }

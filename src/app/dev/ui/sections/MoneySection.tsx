@@ -247,7 +247,11 @@ export function ComboboxSection() {
   );
 }
 
-/** MoneyRow: an expense, an estimate, a refunded one, and a former member's. */
+/**
+ * MoneyRow: an expense, an estimate, a refunded one, and a former member's.
+ * Members show their first name beside the avatar, a former member the full
+ * name (spec 006, AC-4.1); a long status wraps in a narrow column.
+ */
 export function MoneyRowSection() {
   const t = useTranslations("gallery");
   const money = useTranslations("money");
@@ -255,6 +259,10 @@ export function MoneyRowSection() {
   const [dana, sam, noa] = sampleMembers;
   // A sample date, as Homi shows dates (spec 001), then the category.
   const detail = (category: DefaultCategoryKey) => `12/03/2027 · ${names(category)}`;
+  const firstName = <Member extends { name: string }>(member: Member) => ({
+    ...member,
+    label: member.name.split(" ")[0],
+  });
   return (
     <GallerySection code="MoneyRow" name={t("components.moneyRow")}>
       <GalleryRow label={t("rows.moneyRows")}>
@@ -265,7 +273,7 @@ export function MoneyRowSection() {
               label={t("samples.groceries")}
               detail={detail("supermarket")}
               emoji="🛒"
-              person={dana!}
+              person={firstName(dana!)}
               href="#gallery-MoneyRow"
             />
           </li>
@@ -275,7 +283,13 @@ export function MoneyRowSection() {
               label={t("samples.electricity")}
               detail={detail("bills")}
               emoji="💡"
-              statuses={[{ label: money("status.estimate"), tone: "estimate" }]}
+              statuses={[
+                { label: money("status.estimate"), tone: "estimate" },
+                {
+                  label: money("summary.notYetReal", { amount: "₪1,234.00" }),
+                  tone: "estimate",
+                },
+              ]}
               href="#gallery-MoneyRow"
             />
           </li>
@@ -285,7 +299,7 @@ export function MoneyRowSection() {
               label={t("samples.refundedShoes")}
               detail={detail("clothes")}
               emoji="👕"
-              person={sam!}
+              person={firstName(sam!)}
               statuses={[
                 { label: money("status.refunded"), tone: "success" },
                 { label: money("status.niceToHave"), tone: "neutral" },
@@ -299,7 +313,7 @@ export function MoneyRowSection() {
               label={t("samples.oldPhone")}
               detail={detail("subscriptions")}
               emoji="📺"
-              person={noa!}
+              person={{ ...noa!, label: noa!.name }}
               statuses={[
                 { label: money("status.expected"), tone: "info" },
                 { label: money("status.formerMember"), tone: "neutral" },
