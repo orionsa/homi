@@ -1,6 +1,6 @@
 # UI/UX and theme
 
-The app is designed for a phone held in one hand, right-to-left in Hebrew first, and should feel like your house's app rather than a generic tool. The technical side of the component library is in [ui-components.md](../architecture/ui-components.md).
+The app is designed for a phone held in one hand first, with a real layout on computers too, right-to-left in Hebrew first, and should feel like your house's app rather than a generic tool. The technical side of the component library is in [ui-components.md](../architecture/ui-components.md).
 
 ## Change log
 
@@ -12,13 +12,17 @@ The app is designed for a phone held in one hand, right-to-left in Hebrew first,
 - 2026-12-02: Before signing in, the app is always in Hebrew, whatever the browser's language (product owner).
 - 2026-12-05: Home-screen icon files made from the logo (T035).
 - 2026-12-09: A language switch before sign-in (Hebrew or English), remembered by the browser until someone is a member (spec 004; product owner).
+- 2026-12-11: Navigation chosen: a sidebar on computers and a drawer on phones, with an always-visible + button, in place of the bottom bar default; screens use the width on computers (spec 006; product owner).
+- 2026-12-11: Speed targets for opening screens and saving changes, and how they're measured, replace the assumed defaults (spec 006, AC-3.3, AC-3.4).
 
 ## Navigation
 
-*(Default assumed; confirm or change.)*
+Chosen by the product owner on 2026-12-11; the details are in [spec 006](../../specs/006-app-shell/spec.md).
 
-- A bottom bar with five tabs: **Today**, **Tasks** (including the calendar), **Finance**, **Shopping**, **More** (Events list, Documents, House settings, Profile).
-- A **+ button** that's always visible opens quick add for an expense, a task, an event or a shopping item.
+- **The parts of the app**, listed in this order: **Today**, **Tasks** (including the calendar), **Money**, **Shopping**. Then the house's items: Events list, Documents, House settings, Members, Profile. Then **Sign out**. Each part is listed only once it exists and its release switch allows it.
+- **On phones** (under 1024 px wide): a menu button at the top opens the list as a drawer from the start edge (the right in Hebrew).
+- **On computers** (1024 px and wider): the same list is an always-visible sidebar on the start edge, and screens use the width (for example money's totals beside its list).
+- A **+ button** that's always visible opens quick add for an expense, a task, an event or a shopping item: a round button in the bottom end corner on phones, at the top of the sidebar on computers. With one kind to add, it opens that kind straight away.
 
 ## Today screen
 
@@ -32,11 +36,19 @@ The app is designed for a phone held in one hand, right-to-left in Hebrew first,
 
 ## Speed targets
 
-*(Default assumed; confirm or change.)*
+Agreed in spec 006 (2026-12-11), after the first money test showed requests of 3–6 seconds.
 
-- An expense in under 5 seconds
-- A task in under 10 seconds
-- A shopping item in one tap from suggestions
+- **Something happens at once:** within a tenth of a second of any tap that opens a screen or changes something, something on screen shows it's working (the tapped item marked, a loader, a button's spinner).
+- **Opening a screen** or moving to another part of the app finishes in under **1 second**, 9 times out of 10.
+- **Saving a change** and seeing it on screen finishes in under **1 second**, 9 times out of 10.
+- **Nothing** takes more than **2 seconds**.
+- **Adding things** *(default assumed; confirm or change)*: an expense in under 5 seconds and a task in under 10, from tapping "+" to saved; a shopping item in one tap from suggestions.
+
+**How they're measured:** as a signed-in member, in a house with a month of data, over a normal phone connection.
+
+- **Test address:** `scripts/measure-speed.ts` (README, "Measuring speed") signs in as Admin A, opens Today, Members, Profile, House settings (and Money, once it's on the frame) 10 times each, and saves the profile's name 10 times. It prints the 9-of-10 time and the slowest per step. A first, untimed open of each screen lets a sleeping server start; it's printed on its own line.
+- **Production:** it has no test logins, so the product owner times the same screens by hand on a phone over mobile data (spec 006 quickstart, Scenario 4, step 5).
+- **Recorded:** each pull request that may change speed shows the script's table, and each release's notes record both measurements.
 
 ## Personalization
 

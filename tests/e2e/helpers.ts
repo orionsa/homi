@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 
 /** The seeded test logins' password (npm run setup:local; CI generates one). */
 export function testPassword(): string {
@@ -119,4 +119,37 @@ export async function bigPicture(page: Page, width: number, height: number): Pro
 export async function hydrated(page: Page): Promise<void> {
   await page.waitForFunction(() => document.readyState === "complete");
   await page.waitForLoadState("networkidle");
+}
+
+/** Whether the page is computer-sized (1024 px and up), where the sidebar replaces the drawer (spec 006). */
+export function isWide(page: Page): boolean {
+  return (page.viewportSize()?.width ?? 0) >= 1024;
+}
+
+/**
+ * The app's navigation (spec 006): the sidebar on a computer, or the drawer
+ * on a phone, opened from the menu button. Returns it, to find items in.
+ */
+export async function openNavigation(page: Page): Promise<Locator> {
+  if (isWide(page)) {
+    const sidebar = page.getByTestId("side-nav");
+    await expect(sidebar).toBeVisible();
+    return sidebar;
+  }
+  await page.getByRole("button", { name: /^(תפריט|Menu)$/ }).click();
+  const drawer = page.getByTestId("nav-drawer");
+  await expect(drawer).toBeVisible();
+  return drawer;
+}
+
+/** Opens a screen from the navigation by its item's name, at either width. */
+export async function goTo(page: Page, item: string): Promise<void> {
+  const navigation = await openNavigation(page);
+  await navigation.getByRole("link", { name: item, exact: true }).click();
+}
+
+/** Signs out from the navigation, at either width. */
+export async function signOutFromNavigation(page: Page): Promise<void> {
+  const navigation = await openNavigation(page);
+  await navigation.getByRole("button", { name: /^(יציאה|Sign out)$/ }).click();
 }

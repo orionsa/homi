@@ -62,6 +62,68 @@ test("004 AC-2.2 a signed-in member sees the privacy page in their own language"
   await expect(page.locator("html")).toHaveAttribute("lang", hebrew ? "he" : "en");
 });
 
+test("004 AC-5.1 the terms page opens signed out, in Hebrew, with every section", async ({
+  page,
+}) => {
+  await page.goto("/terms");
+  await expect(page).toHaveURL(/\/terms$/);
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await expect(page.getByRole("heading", { name: "תנאי שימוש" })).toBeVisible();
+  for (const section of [
+    "איזה מין פרויקט זה",
+    "מי רשאי להשתמש בהומי",
+    "הומי ניתנת כמות שהיא (AS IS)",
+    "האחריות שלכם",
+    "הגבלת אחריות",
+    "שירותים של אחרים",
+    "שינויים וסיום",
+    "הדין החל ויישוב מחלוקות",
+    "כללי",
+    "יצירת קשר",
+  ]) {
+    await expect(page.getByRole("heading", { name: section })).toBeVisible();
+  }
+  await expect(page.getByRole("link", { name: "privacy@example.com" })).toHaveAttribute(
+    "href",
+    "mailto:privacy@example.com",
+  );
+  await expect(page.getByRole("link", { name: "מדיניות הפרטיות" })).toHaveAttribute(
+    "href",
+    "/privacy",
+  );
+  // The switch works here too (AC-4.1).
+  await page.getByRole("button", { name: "English" }).click();
+  await expect(page).toHaveURL(/\/terms$/);
+  await expect(page.getByRole("heading", { name: "Terms of use" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Limitation of liability" })).toBeVisible();
+});
+
+test("004 AC-5.2 a signed-in member sees the terms in their own language", async ({
+  page,
+  member,
+}, testInfo) => {
+  const hebrew = isHebrew(testInfo.project.use.locale);
+  await openAsMember(page, member, "/terms");
+  await expect(
+    page.getByRole("heading", { name: hebrew ? "תנאי שימוש" : "Terms of use" }),
+  ).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("lang", hebrew ? "he" : "en");
+});
+
+test("004 AC-5.3 the homepage and sign-in link to the terms, and sign-in says signing in is agreeing", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: "תנאי שימוש" })).toHaveAttribute("href", "/terms");
+  await page.goto("/sign-in");
+  await expect(page.getByText("הכניסה מהווה הסכמה")).toBeVisible();
+  await expect(page.getByRole("link", { name: "תנאי השימוש" })).toHaveAttribute("href", "/terms");
+  await expect(page.getByRole("link", { name: "מדיניות הפרטיות" })).toHaveAttribute(
+    "href",
+    "/privacy",
+  );
+});
+
 test("004 AC-4.1 before sign-in, the language switch changes and remembers the language", async ({
   page,
 }) => {

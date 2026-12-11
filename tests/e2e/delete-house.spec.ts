@@ -113,7 +113,7 @@ test("002 AC-5.3 a former admin restores the house", async ({
   await page.getByRole("button", { name: `שחזור ${isolate(HOUSE)}` }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "שחזור", exact: true }).click();
   await page.waitForURL((url) => url.pathname === "/");
-  await expect(page.getByText(HOUSE, { exact: true })).toBeVisible();
+  await expect(page.getByTestId("page-body").getByText(HOUSE, { exact: true })).toBeVisible();
   expect(await membershipOf(newcomer.userId)).toEqual({ houseName: HOUSE, role: "admin" });
   // The adult, who has no other house, is back too.
   expect(await membershipOf(outsider.userId)).toEqual({ houseName: HOUSE, role: "adult" });

@@ -6,6 +6,10 @@ Every screen is built from one shared library in `src/ui/`. Screens never restyl
 
 - 2026-11-30: First version.
 - 2026-12-09: `Select` (spec 003, T009): a labelled choice from a list on the phone's own picker, for "paid by" and the payment method; it looks like Input. Button gains `expanded` and `controls` for a button that shows or hides part of the page ("More details"); the `Banknote` icon for empty money lists; `ChevronUp` and `ChevronDown` (not mirrored) for moving a category up or down (T022).
+- 2026-12-11: `Spinner` is exported for buttons that aren't `Button` (profile's chips, spec 006, T005).
+- 2026-12-11: The screens on the frame's pieces (spec 006, T004): home in two columns from 1024 px, forms at most 640 px, members by first name (full name when two share it). A table says which screen uses which piece.
+- 2026-12-11: CenteredCard gains `width="reading"` (at most 672 px) for the privacy and terms pages, whose long text is hard to read at 480 px (spec 006, T003).
+- 2026-12-11: The frame's pieces (spec 006, T002): NavDrawer (Radix's dialog from the start edge, with swipe and back to close; `primitives/sheet.tsx` gains `side: "start"`), NavList, SideNav, TopBar with NavMenuProvider, QuickAddButton, SectionTabs, PageBody, Columns, FormWidth, CenteredCard, HomiLogo, and `memberLabels`. Avatar shows the full name on hover and a long press; MemberRow shows a label (first name) and its detail on one line; a toast's action is our own button, and with a `pendingLabel` it keeps the toast open while it runs (`updateToast`). Navigation icons by name (`navIcons`), because the server can't hand icon components to the browser.
 - 2026-12-09: The money components (spec 003, T006, T007): AmountInput, CategoryPicker, SegmentedControl, MonthSwitcher, Combobox, MoneyRow and SummaryTiles. Chip gains the `info` and `estimate` tones and `userText` (a typed name, cut with "…"); BottomSheet's Escape closes only a combobox's open suggestions; Input gains `dir="ltr"` (numbers typed left to right, lined up with the page's start) and `autoFocus`. Shared money words are in the `money` messages namespace.
 - 2026-12-08: `UserText`, and `Text`'s `userText`: text a person typed (names, house names) keeps its own direction, so a Hebrew name on an English screen keeps its word order and is cut at its own end. `MemberRow` uses it for the name (found in manual testing of spec 002).
 - 2026-12-07: Card gains `labelledBy` (the id of its heading), so a card section is a named region for screen readers (spec 002, T017).
@@ -96,15 +100,27 @@ Dark mode follows the phone by default, or the member's choice.
 | `Steps` | `current`, `total`, `label` ("Step 2 of 3") | Guided steps such as creating a house |
 | `ChecklistCard` | `title`, `steps` (`key`, `label`, `href`); nothing when empty | The setup checklist on the home screen |
 | `CoverPhoto` | `src` | The house's cover on the home screen |
-| `MemberRow` | `name`, `color`, `photoUrl`, `detail` (for example the role), `href` (the whole row becomes a link) | The members screen |
+| `MemberRow` | `name` (full: the avatar), `label` (the text next to it, from `memberLabels`; defaults to `name`), `color`, `photoUrl`, `detail` (for example the role, on the same line), `href` (the whole row becomes a link) | The members screen |
 | `Input`, `TextArea` | `label`, `hint`, `error` | Forms |
-| `Loader` | `label` (required, read out by screen readers) | While a screen loads (`src/app/(app)/loading.tsx`) |
+| `Loader` | `label` (required, read out by screen readers) | While a screen loads (`src/app/(app)/(shell)/loading.tsx`) |
 | `AmountInput` | `label`, `errorMessage` (one per `parseShekels` reason), `defaultValue` (agorot), `onValueChange` (agorot or null), `name`, `required`, `autoFocus` | Money entry: the decimal keypad, "₪" at the start, typed left to right; never a fraction. A refused amount says why once the person leaves the field |
 | `CategoryPicker` | `legend`, `categories` (`id`, `name`, `emoji`, `color`), `value`, `onChange`, `name` | Choosing an expense's category: a grid of emoji and name, radio buttons; hidden categories are left out by the caller |
 | `MonthSwitcher` | `month` ("YYYY-MM"), `locale`, `hrefFor`, `label`, `previousLabel`, `nextLabel` | Previous month, the month's name, next month; links, so the month is in the address |
 | `Combobox` | `label`, `options`, `value` (chosen: an id and name, or a new name with id null), `onChange`, `multiple`, `createLabel`, `removeLabel`, `maxLength`, `name` | Tags (several) and a store (one): suggests as you type, or "Create …". The form gets ids under `name` and new names under `${name}New`. A name typed but not picked is kept when the person leaves the field |
 | `MoneyRow` | `amount` (agorot), `label`, `detail`, `emoji`, `person`, `statuses` (chips), `href` | One expense, bill or income in a list; the whole row is a link |
 | `SummaryTiles` | `income`, `expenses`, `left` (agorot), `labels`, `expensesNote`, `estimatesMark` | The month at a glance; a negative "what's left" keeps its sign, in the danger colour |
+| `NavDrawer` | `open`, `onOpenChange`, `title`, `closeLabel`, children (a `NavList`) | The navigation on phones (spec 006): from the start edge, at most 85% and 320 px wide. Focus starts on the current item and returns to the opener; Escape, a tap outside, the close button, a swipe of a third of its width and the back gesture close it; no slide with reduced motion |
+| `NavList` | `label` (the landmark's name), `items` (`id`, `label`, `icon` by name, `href`, `group`, `current`), `houseName`, `houseEmoji`, `signOut` (`label`, `action`), `quickAdd` | The navigation's content: logo and house, the parts of the app, the house's items, sign-out. Marks a tapped item at once and shows a spinner while it loads (`useLinkStatus`) |
+| `SideNav` | `NavList`'s props, `placement` (fixed / inline, for the gallery) | The navigation on computers: a 256 px column on the start edge from 1024 px |
+| `TopBar` | `title` (the screen's h1), `back` (`href`, `label`), `sticky` | The bar at the top of a framed screen; the menu button appears under 1024 px inside a `NavMenuProvider` (`label`, `onOpen`) |
+| `QuickAddButton` | `kinds` (`id`, `label`, `addLabel`, `href`), `label`, `variant` (floating / labelled) | "+": nothing with no kinds, a link with one, a menu with several. The floating one is a 56 px round button at the bottom end corner under 1024 px, hidden while a text field has focus |
+| `SectionTabs` | `label`, `items` (`label`, `href`, `current`) | A part's sections (money's month, bills…): links on one line that scroll sideways when they don't fit, the current one scrolled into view, a fade where there's more |
+| `PageBody` | `as` (main / div, for the gallery) | A framed screen's content: at most 1200 px, centred; room at the bottom for the floating "+" under 1024 px |
+| `Columns` | `main`, `aside`, `asideFirstOnPhones` | A list and its summary: stacked on phones, 2 : 1 side by side from 1024 px |
+| `FormWidth` | children | Forms at most 640 px wide |
+| `CenteredCard` | `logo`, `as`, `width` | Visitors' screens and guided setup: one column; from 1024 px a centred card, at most 480 px (`width="reading"`: 672 px, for privacy and terms), with the logo |
+| `HomiLogo` | none | The mark and wordmark in the accent colour, named "Homi" |
+| `memberLabels(members)` | `{ id, displayName }[]` of one house's current members | `Map<id, label>`: the first word of each name, or the full name when another member has the same first word (letter case ignored) |
 | `DateInput`, `TimeInput` | house time zone, day/month/year | Dates |
 | `Select` | `label`, `options` (`value`, `label`; "" for none), `defaultValue`, `name`, `hint`, `error` | A choice from a list (who paid, the payment method), on the phone's own picker |
 | `SegmentedControl` | `legend`, `options` (two or three: `value`, `label`), `value`, `onChange`, `name` | Must / nice-to-have, "just this one" / "from now on"; radio buttons, the chosen one filled with the accent |
@@ -112,10 +128,20 @@ Dark mode follows the phone by default, or the member's choice.
 | `Dialog` | `title`, `confirmLabel`, `tone` | Confirmations (strong confirm for deleting a house) |
 | `Tabs` | `items` | Views inside a section |
 | `EmptyState` | `icon`, `title`, `description`, `action` | First-use screens |
-| `Toast` | `toast({ message, tone, action })`, `action` for example "Undo" | Feedback after actions |
+| `Toast` | `toast({ message, tone, action })`, `action` (`label`, `onPress(toastId)`, `pendingLabel`); `updateToast(id, changes)` | Feedback after actions. With a `pendingLabel` ("Undoing…"), pressing the action keeps the toast open with no timer until `onPress` shows the outcome with `updateToast` (spec 006, AC-3.2) |
 | `ProgressBar` | `value`, `tone`, `estimate` (hatched) | Budgets |
 
 Charts for the finance dashboard are added in milestone 3, with the same tokens.
+
+**Which screen uses which frame piece (spec 006, T004).**
+
+| Screens | Pieces |
+| --- | --- |
+| Today (`/`) | `TopBar`, `PageBody`, `Columns`: the house card in the main column, the setup checklist beside it |
+| Members (`/members`) | `TopBar`, `PageBody`, `MemberRow` with `memberLabels`: first names, full name on the avatar |
+| Profile, house settings, add a kid, a member (`/members/[id]`) | `TopBar` (Back inside Members), `PageBody`, `FormWidth` |
+| Guided setup, sign-in, joining, `/new-house`, `/no-house`, the homepage | `CenteredCard`, which is narrower than `FormWidth` already, so setup's forms need no `FormWidth` |
+| Privacy, terms | `CenteredCard` with `width="reading"` |
 
 **Overlays (T033).** `BottomSheet`, `Dialog` and `toast()` share these rules:
 

@@ -5,7 +5,7 @@ import { getMembership, requireUser } from "@/lib/auth";
 import { withUserTransaction } from "@/lib/db/transaction";
 import { isReleased } from "@/lib/release";
 import { listRestorableHouses, mayCreateHouse } from "@/modules/identity";
-import { Button, Card, Link2, Plus, Text, UserText } from "@/ui";
+import { Button, Card, CenteredCard, Link2, Plus, Text, UserText } from "@/ui";
 
 import { SignOutButton } from "../SignOutButton";
 import { RestoreHouse } from "./RestoreHouse";
@@ -29,14 +29,14 @@ export default async function NoHousePage() {
 
   if (!(await isReleased("houses"))) {
     return (
-      <main className="mx-auto flex min-h-dvh w-full max-w-sm flex-col justify-center gap-6 p-4">
+      <CenteredCard logo={false}>
         <Text variant="display" tone="accent">
           Homi
         </Text>
         <Text variant="title">{t("title")}</Text>
         <SignedInAs email={user.email} label={t("signedInAs")} />
         <SignOutButton />
-      </main>
+      </CenteredCard>
     );
   }
 
@@ -45,7 +45,7 @@ export default async function NoHousePage() {
     await listRestorableHouses(tx),
   ]);
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-sm flex-col justify-center gap-6 p-4">
+    <CenteredCard logo={false}>
       <Text variant="display" tone="accent">
         Homi
       </Text>
@@ -90,7 +90,7 @@ export default async function NoHousePage() {
       </Card>
       <SignedInAs email={user.email} label={t("signedInAs")} />
       <SignOutButton />
-    </main>
+    </CenteredCard>
   );
 }
 

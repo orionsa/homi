@@ -7,7 +7,7 @@ import { isolate } from "@/lib/format";
 import { withUserTransaction } from "@/lib/db/transaction";
 import { requireReleased } from "@/lib/release";
 import { previewInvite } from "@/modules/identity";
-import { Button, Card, Text } from "@/ui";
+import { Button, Card, CenteredCard, Text } from "@/ui";
 
 import { JoinForm } from "./JoinForm";
 
@@ -86,9 +86,5 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
 }
 
 function Screen({ children }: { children: ReactNode }) {
-  return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-sm flex-col justify-center gap-6 p-4">
-      {children}
-    </main>
-  );
+  return <CenteredCard>{children}</CenteredCard>;
 }

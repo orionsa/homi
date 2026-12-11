@@ -1,0 +1,114 @@
+/**
+ * What the app's navigation lists, and what "+" can add (spec 006, AC-1.2,
+ * AC-1.3, AC-1.6, AC-2.1; research R6; contracts/navigation.md).
+ *
+ * One list says what's shown, in what order and under which release switch.
+ * The frame (layout.tsx) filters it by the switches; the browser part
+ * (ShellClient.tsx) marks the current item from the address. Tasks, Shopping,
+ * Events and Documents join the list when their specs add their screens;
+ * Money and the expense kind come with the money pull request (task T007).
+ */
+import type { NavIcon } from "@/ui";
+
+import type { Feature } from "@/lib/release";
+
+export type NavId = "today" | "money" | "houseSettings" | "members" | "profile";
+
+export type NavEntry = {
+  id: NavId;
+  /** Its name's key in the `navigation` messages. */
+  labelKey: NavId;
+  icon: NavIcon;
+  /** Its main screen. */
+  href: string;
+  /** "parts" of the app first, then the house's items, after a divider. */
+  group: "parts" | "house";
+  /** The release switch it needs; none means always shown. */
+  feature?: Feature;
+  /**
+   * Addresses that count as inside it, for marking it current: the address
+   * itself or anything under it. "/" counts only on "/" itself.
+   */
+  matches: string[];
+};
+
+/** The list, in the order it's shown (contracts/navigation.md, "The list"). */
+export const NAV_ENTRIES: readonly NavEntry[] = [
+  { id: "today", labelKey: "today", icon: "today", href: "/", group: "parts", matches: ["/"] },
+  {
+    id: "houseSettings",
+    labelKey: "houseSettings",
+    icon: "houseSettings",
+    href: "/settings/house",
+    group: "house",
+    feature: "houses",
+    matches: ["/settings"],
+  },
+  {
+    id: "members",
+    labelKey: "members",
+    icon: "members",
+    href: "/members",
+    group: "house",
+    feature: "houses",
+    matches: ["/members"],
+  },
+  {
+    id: "profile",
+    labelKey: "profile",
+    icon: "profile",
+    href: "/profile",
+    group: "house",
+    matches: ["/profile"],
+  },
+];
+
+export type QuickAddEntry = {
+  id: "expense";
+  /** Keys in the `navigation` messages: the kind's name and "Add …". */
+  labelKey: "expense";
+  addLabelKey: "addExpense";
+  href: string;
+  feature: Feature;
+};
+
+/** What "+" can add (contracts/navigation.md, "Quick add"). None yet: the expense comes with money. */
+export const QUICK_ADD_ENTRIES: readonly QuickAddEntry[] = [];
+
+/** Whether each switch the lists use is on (isReleased). */
+export type Released = (feature: Feature) => boolean;
+
+/** The entries whose switch allows them, in order. */
+export function visibleEntries<T extends { feature?: Feature }>(
+  entries: readonly T[],
+  released: Released,
+): T[] {
+  return entries.filter((entry) => entry.feature === undefined || released(entry.feature));
+}
+
+/** Whether `pathname` is `match` itself or under it. "/" matches only itself. */
+export function addressMatches(pathname: string, match: string): boolean {
+  if (match === "/") return pathname === "/";
+  return pathname === match || pathname.startsWith(`${match}/`);
+}
+
+/** The current item: the one with the longest match for the address, if any. */
+export function currentEntryId<T extends { id: string; matches: string[] }>(
+  entries: readonly T[],
+  pathname: string,
+): T["id"] | undefined {
+  let best: { id: T["id"]; length: number } | undefined;
+  for (const entry of entries) {
+    for (const match of entry.matches) {
+      if (addressMatches(pathname, match) && (!best || match.length > best.length)) {
+        best = { id: entry.id, length: match.length };
+      }
+    }
+  }
+  return best?.id;
+}
+
+/** Whether the address is one of the quick-add screens, where "+" isn't shown. */
+export function onQuickAddScreen(kinds: readonly { href: string }[], pathname: string): boolean {
+  return kinds.some((kind) => addressMatches(pathname, kind.href));
+}

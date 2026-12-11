@@ -5,11 +5,12 @@ import { requireMember } from "@/lib/auth";
 import { withUserTransaction } from "@/lib/db/transaction";
 import { isReleased, requireReleased } from "@/lib/release";
 import { getSetupChecklist, suggestColor } from "@/modules/identity";
-import { Button, Card, isMemberColor, Steps, Text } from "@/ui";
+import { Button, Card, CenteredCard, isMemberColor, Steps, Text } from "@/ui";
 
 import { afterMembersStep, stepCount, visibleSteps } from "../next-step";
 import { finishMembersStepAction } from "./actions";
 import { InviteLink } from "./InviteLink";
+import { FinishButton } from "./FinishButton";
 import { KidForm } from "./KidForm";
 
 /**
@@ -31,7 +32,7 @@ export default async function MembersStepPage() {
   );
   const today = new Date().toISOString().slice(0, 10);
   return (
-    <main className="mx-auto flex w-full max-w-md flex-col gap-6 p-4">
+    <CenteredCard>
       <Steps current={3} total={total} label={t("steps", { current: 3, total })} />
       <Text variant="title" as="h1">
         {t("members.title")}
@@ -59,14 +60,12 @@ export default async function MembersStepPage() {
 
       <div className="flex flex-col gap-2">
         <form action={finishMembersStepAction}>
-          <Button type="submit" fullWidth>
-            {t("members.done")}
-          </Button>
+          <FinishButton>{t("members.done")}</FinishButton>
         </form>
         <Button href={after} variant="ghost" fullWidth>
           {t("skip")}
         </Button>
       </div>
-    </main>
+    </CenteredCard>
   );
 }

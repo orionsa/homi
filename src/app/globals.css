@@ -80,8 +80,16 @@
  * removing them. Only with motion-safe: with reduce motion on they appear
  * and disappear at once. A sheet rises from the bottom and a dialog grows in
  * place, the same in Hebrew and English; toasts swipe away towards the end
- * side (Toast.tsx).
+ * side (Toast.tsx). The navigation drawer slides in from the start edge: from
+ * the left in English and the right in Hebrew.
  */
+:root {
+  --drawer-away: -100%;
+}
+[dir="rtl"] {
+  --drawer-away: 100%;
+}
+
 @theme {
   --animate-overlay-in: homi-fade-in 200ms ease-out;
   --animate-overlay-out: homi-fade-out 150ms ease-in;
@@ -90,6 +98,8 @@
   --animate-dialog-in: homi-dialog-in 200ms ease-out;
   --animate-dialog-out: homi-dialog-out 150ms ease-in;
   --animate-toast-in: homi-toast-in 250ms ease-out;
+  --animate-drawer-in: homi-drawer-in 250ms cubic-bezier(0.32, 0.72, 0, 1);
+  --animate-drawer-out: homi-drawer-out 200ms ease-in;
   --animate-toast-out: homi-fade-out 150ms ease-in;
 
   @keyframes homi-fade-in {
@@ -110,6 +120,17 @@
   @keyframes homi-sheet-out {
     to {
       transform: translateY(100%);
+    }
+  }
+  /* The navigation drawer slides from the start edge (spec 006): --drawer-away is set above per direction. */
+  @keyframes homi-drawer-in {
+    from {
+      transform: translateX(var(--drawer-away));
+    }
+  }
+  @keyframes homi-drawer-out {
+    to {
+      transform: translateX(var(--drawer-away));
     }
   }
   @keyframes homi-dialog-in {

@@ -57,8 +57,18 @@ Added 2026-12-09 (product owner): a visitor who doesn't read Hebrew can switch t
 
 **Acceptance criteria**
 
-- **AC-4.1** The homepage, the privacy page (signed out) and the sign-in screen show a switch to the other language, written in that language ("English" / "עברית"). Choosing it reloads the same page in that language (sign-in keeps where it returns to) and the browser remembers it, so every screen without a member language uses it: those three, and the screens for people without a house.
+- **AC-4.1** The homepage, the privacy and terms pages (signed out) and the sign-in screen show a switch to the other language, written in that language ("English" / "עברית"). Choosing it reloads the same page in that language (sign-in keeps where it returns to) and the browser remembers it, so every screen without a member language uses it: those three, and the screens for people without a house.
 - **AC-4.2** Once someone is a member, their saved language applies, as before (spec 001, AC-1.4), whatever was chosen before sign-in; members don't see the switch and change their language in their profile.
+
+### User Story 5 - Terms of use (Priority: P1)
+
+Added 2026-12-09 (product owner): Homi is a personal project, offered free to a few invited households. Anyone can read its terms of use, which say what kind of project it is and that it's used at the user's own risk, and signing in is agreeing to them. The wording is in [privacy.md "What the terms page says"](../../docs/product/privacy.md#what-the-terms-page-says).
+
+**Acceptance criteria**
+
+- **AC-5.1** `/terms` opens signed out and signed in, in Hebrew before sign-in, with the language switch (AC-4.1). It has every section in privacy.md, the contact address from `HOMI_CONTACT_EMAIL` (as AC-2.3) and a link to the privacy page.
+- **AC-5.2** A signed-in member sees the terms in their own language, without the switch (AC-4.2).
+- **AC-5.3** The homepage links to the terms next to **Privacy**. The sign-in screen says, under its buttons, that signing in is agreeing to the terms and the privacy policy, with a link to each.
 
 ### Edge Cases
 

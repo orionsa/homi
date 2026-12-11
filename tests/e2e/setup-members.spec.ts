@@ -86,7 +86,7 @@ test("002 AC-1.8 leaving after the house step keeps the house and the checklist"
   await page.close();
   const again = await context.newPage();
   await again.goto("/");
-  await expect(again.getByText("בית שנשאר")).toBeVisible();
+  await expect(again.getByTestId("page-body").getByText("בית שנשאר")).toBeVisible();
   await expect(checklistLinks(again)).toHaveCount(3);
 });
 

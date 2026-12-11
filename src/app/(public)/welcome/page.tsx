@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 
-import { Button, Text } from "@/ui";
+import { Button, CenteredCard, Text } from "@/ui";
 
 import { LanguageSwitch } from "../../language/LanguageSwitch";
 
@@ -14,7 +14,7 @@ import { LanguageSwitch } from "../../language/LanguageSwitch";
 export default async function WelcomePage() {
   const t = await getTranslations("welcome");
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-sm flex-col justify-center gap-6 p-4">
+    <CenteredCard logo={false}>
       <LanguageSwitch page="welcome" />
       <Text variant="display" tone="accent">
         Homi
@@ -24,9 +24,14 @@ export default async function WelcomePage() {
       <Button href="/sign-in" fullWidth>
         {t("signIn")}
       </Button>
-      <Link href="/privacy" className="text-center underline">
-        {t("privacy")}
-      </Link>
-    </main>
+      <div className="flex justify-center gap-6">
+        <Link href="/privacy" className="underline">
+          {t("privacy")}
+        </Link>
+        <Link href="/terms" className="underline">
+          {t("terms")}
+        </Link>
+      </div>
+    </CenteredCard>
   );
 }

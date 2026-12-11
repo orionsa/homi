@@ -36,7 +36,7 @@ test("FR-012 theme system follows the device without reload; light and dark forc
 test("FR-015 the accent palette on <html> changes the accent colour", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/dev/ui");
-  const heading = page.getByRole("heading", { name: "Homi" });
+  const heading = page.getByRole("heading", { name: "Homi", exact: true });
   await expect(heading).toHaveCSS("color", "rgb(15, 118, 110)"); // teal
   await page.evaluate(() => document.documentElement.setAttribute("data-palette", "rose"));
   await expect(heading).toHaveCSS("color", "rgb(190, 18, 60)"); // rose

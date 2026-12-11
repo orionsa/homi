@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 
 import { getMembership, requireUser } from "@/lib/auth";
 import { requireReleased } from "@/lib/release";
-import { Button, Text } from "@/ui";
+import { Button, CenteredCard, Text } from "@/ui";
 
 import { PasteLinkForm } from "./PasteLinkForm";
 
@@ -17,7 +17,7 @@ export default async function JoinPage() {
   if (await getMembership()) redirect("/");
   const t = await getTranslations("join");
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-sm flex-col justify-center gap-6 p-4">
+    <CenteredCard>
       <div className="flex flex-col gap-1">
         <Text variant="title" as="h1">
           {t("pasteTitle")}
@@ -28,6 +28,6 @@ export default async function JoinPage() {
       <Button href="/no-house" variant="ghost" fullWidth>
         {t("back")}
       </Button>
-    </main>
+    </CenteredCard>
   );
 }

@@ -1,8 +1,9 @@
 import { getTranslations } from "next-intl/server";
+import Link from "next/link";
 
 import { isProduction, parseEnv } from "@/lib/env";
 import { safeNext } from "@/lib/safe-next";
-import { Button, Text } from "@/ui";
+import { Button, CenteredCard, Text } from "@/ui";
 
 import { LanguageSwitch } from "../../language/LanguageSwitch";
 import { signInWithGoogle } from "./actions";
@@ -43,7 +44,7 @@ export default async function SignInPage({
   const t = await getTranslations("signIn");
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-sm flex-col justify-center gap-6 p-4">
+    <CenteredCard logo={false}>
       <LanguageSwitch page="sign-in" next={next} />
       <Text variant="display" tone="accent">
         Homi
@@ -63,6 +64,21 @@ export default async function SignInPage({
         </form>
       ) : null}
       {production ? null : <PasswordForm next={next} />}
-    </main>
+      {/* Signing in is agreeing to the terms (spec 004, AC-5.3). */}
+      <Text variant="caption" tone="muted">
+        {t.rich("agree", {
+          terms: (text) => (
+            <Link href="/terms" className="underline">
+              {text}
+            </Link>
+          ),
+          privacy: (text) => (
+            <Link href="/privacy" className="underline">
+              {text}
+            </Link>
+          ),
+        })}
+      </Text>
+    </CenteredCard>
   );
 }

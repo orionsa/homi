@@ -42,7 +42,7 @@ Homi (הומי) is a mobile-first web app where a household manages its tasks, e
 
 ### VI. Mobile-first, Hebrew-first, one design system
 
-- Screens are designed for a phone held in one hand first, then scaled up.
+- Screens are designed for a phone held in one hand first, then scaled up to a real layout on computers: Homi is mobile-first, not phone-only.
 - Hebrew (right-to-left) is the default language; English (left-to-right) is supported per user. All user-facing text goes through i18n; no hard-coded strings.
 - Layout uses logical directions (start/end), never left/right.
 - All UI is built from the shared component library in `src/ui/`. Screens do not restyle primitives ad hoc; a missing variant is added to the library.
@@ -68,7 +68,7 @@ Homi (הומי) is a mobile-first web app where a household manages its tasks, e
 - **Validation:** every server input is validated with Zod; TypeScript types are derived from Zod schemas and from generated database types, never written twice.
 - **Secrets:** never committed (principle VIII). The Supabase service-role key is used only in server code and only where Row Level Security must be bypassed (scheduled jobs).
 - **Free-tier limits:** photos are resized on the device before upload (target under 300 KB); the database must have a nightly backup outside Supabase before real data is stored.
-- **Testing:** Vitest for unit and integration tests, Playwright for end-to-end tests at phone size. Local development runs Supabase in Docker with seeded test users.
+- **Testing:** Vitest for unit and integration tests, Playwright for end-to-end tests at phone and desktop size. Local development runs Supabase in Docker with seeded test users.
 
 ## Development Workflow
 
@@ -86,7 +86,7 @@ Homi (הומי) is a mobile-first web app where a household manages its tasks, e
 - Amendments are made by pull request, with a version bump (major: a principle removed or redefined; minor: a principle or section added; patch: clarification) and a dated entry below.
 - Every plan includes a constitution check; any deviation must be justified in the plan and approved by the product owner.
 
-**Version**: 2.0.0 | **Ratified**: 2026-11-30 | **Last Amended**: 2026-12-03
+**Version**: 2.1.0 | **Ratified**: 2026-11-30 | **Last Amended**: 2026-12-11
 
 ### Amendment log
 
@@ -94,3 +94,4 @@ Homi (הומי) is a mobile-first web app where a household manages its tasks, e
 - 1.1.0 (2026-12-01): Added principle VIII (public repository, no secrets, production-ready at all times, security baseline, encrypted private backups).
 - 1.2.0 (2026-12-01): Principle IV: added the manual-only exception for criteria that cannot be automated, with a stated reason, a closest automated check, and listing in the coverage check.
 - 2.0.0 (2026-12-03): Principle III redefined: soft delete for everyday deleting, with account erasure as the one exception (permanent removal of a person's data, anonymising what stays shared), run only through one documented, tested path. Product owner's decision; see decision #39.
+- 2.1.0 (2026-12-11): Principle VI: screens are scaled up to a real layout on computers (mobile-first, not phone-only); end-to-end tests run at phone and desktop size. Product owner's decision after the first money test; see spec 006.

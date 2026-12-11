@@ -41,6 +41,14 @@ const COMPONENTS = [
   "SummaryTiles",
   // Spec 003, T009.
   "Select",
+  // Spec 006, T002.
+  "NavDrawer",
+  "SideNav",
+  "TopBar",
+  "QuickAddButton",
+  "SectionTabs",
+  "PageBody",
+  "CenteredCard",
 ] as const;
 
 const PALETTES = ["teal", "indigo", "rose", "amber", "emerald", "slate"] as const;
@@ -168,7 +176,7 @@ test.describe("gallery", () => {
     // Overlays open from their sections; each toast tone and one with Undo.
     await expect(section(page, "BottomSheet").getByRole("button")).toHaveCount(1);
     await expect(section(page, "Dialog").getByRole("button")).toHaveCount(2);
-    await expect(section(page, "Toast").getByRole("button")).toHaveCount(5);
+    await expect(section(page, "Toast").getByRole("button")).toHaveCount(6);
 
     // EmptyState: with an action and without.
     const empty = section(page, "EmptyState");

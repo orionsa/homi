@@ -5,7 +5,7 @@ import { withUserTransaction } from "@/lib/db/transaction";
 import { photoUrl } from "@/lib/photos/paths";
 import { isReleased, requireReleased } from "@/lib/release";
 import { getSetupChecklist } from "@/modules/identity";
-import { isMemberColor, Steps, Text } from "@/ui";
+import { CenteredCard, isMemberColor, Steps, Text } from "@/ui";
 
 import { afterYouStep, stepCount, visibleSteps } from "../next-step";
 import { YouForm } from "./YouForm";
@@ -28,7 +28,7 @@ export default async function YouStepPage() {
   const total = stepCount(financeOn);
   const offersGooglePhoto = member.photoPath === null && profile?.hasGooglePicture === true;
   return (
-    <main className="mx-auto flex w-full max-w-md flex-col gap-6 p-4">
+    <CenteredCard>
       {next === "/setup/members" ? (
         <Steps current={2} total={total} label={t("steps", { current: 2, total })} />
       ) : null}
@@ -45,6 +45,6 @@ export default async function YouStepPage() {
         offersGooglePhoto={offersGooglePhoto}
         next={next}
       />
-    </main>
+    </CenteredCard>
   );
 }
