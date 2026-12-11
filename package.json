@@ -35,7 +35,8 @@
     "db:reset": "supabase db reset && npm run seed",
     "icons": "node scripts/make-icons.ts",
     "backup:verify": "node scripts/backup/verify-restore.ts",
-    "check:ac": "node scripts/check-ac.ts"
+    "check:ac": "node scripts/check-ac.ts",
+    "measure:speed": "node --env-file-if-exists=.env.local scripts/measure-speed.ts"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",

@@ -139,6 +139,16 @@ It prints `heartbeat: done.`, or what went wrong. On the test project and produc
 
 Besides each pull request's preview link, there's one test address that never changes and always shows the latest `main`, with test data: `https://homi-git-test-<your-vercel-scope>.vercel.app`. Use it to try merged features that aren't released yet. After each merge the **Sync test branch** workflow moves the `test` branch to `main` and asks Vercel to build it through a deploy hook; Vercel deploys it as a preview on the test database, behind the same Vercel sign-in. Nobody commits to `test` by hand. Setup and checks: [setup guide, part 4.5](docs/runbooks/accounts-setup.md#45-fixed-test-address).
 
+### Measuring speed
+
+The app's speed targets are in [ui-ux.md](docs/product/ui-ux.md#speed-targets). To measure the fixed test address from your computer, add three settings to `.env.local` (never commit them): `MEASURE_BASE_URL` (the test address), `MEASURE_USER_PASSWORD` (the test logins' password there) and `VERCEL_AUTOMATION_BYPASS_SECRET` (Vercel → the test project → Settings → Deployment Protection → Protection Bypass for Automation). Then:
+
+```bash
+npm run measure:speed
+```
+
+It signs in as Admin A, opens the main screens 10 times each and saves the profile's name 10 times (putting it back), then prints a table to paste into a pull request: per step, the time 9 of 10 tries beat and the slowest. It refuses production and never prints a setting's value. The app's server region is Dublin (`vercel.json`), next to the database.
+
 ### Dependency updates
 
 Dependabot opens a pull request only when a security fix is published for a package we use; routine updates are off (decision #52). We update dependencies on purpose instead, in a pull request of our own: `npm outdated` lists what's behind. npm (`.npmrc`) installs only versions published at least 14 days ago, so a malicious release has time to be discovered and pulled before it reaches us. Dependabot's descriptions have no "How to test" section, so the checklist check stays red. Before merging one: let the checks pass, open the preview link, try the main screens, then edit the description and add:

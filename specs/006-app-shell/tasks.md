@@ -45,22 +45,24 @@ description: "Tasks for spec 006 — App shell, navigation and desktop layout"
   - **Files**:
     - vercel.json (new: `"regions": ["dub1"]`);
     - scripts/measure-speed.ts and scripts/measure-speed.test.ts;
-    - .env.example (two names, no values: `MEASURE_BASE_URL`, `VERCEL_AUTOMATION_BYPASS_SECRET`);
+    - .env.example (three names, no values: `MEASURE_BASE_URL`, `MEASURE_USER_PASSWORD`, `VERCEL_AUTOMATION_BYPASS_SECRET`);
+    - package.json (`npm run measure:speed`);
     - docs/product/ui-ux.md ("Speed targets": the targets of AC-3.3 and how they're measured, replacing "default assumed"; change-log line);
     - docs/architecture/decisions.md (region in the repository; measuring by script, not in CI);
     - docs/architecture/architecture.md (change log; the region under hosting);
     - README.md (how to run the measurement).
   - **Acceptance criteria**:
     - **Region:** `vercel.json` sets the function region to Dublin. After merge, Vercel's deployment summary shows `dub1` for the app's functions.
-    - **What the script does:** `node scripts/measure-speed.ts` signs in as Admin A on `MEASURE_BASE_URL` with `TEST_USER_PASSWORD`, sending `VERCEL_AUTOMATION_BYPASS_SECRET` as the `x-vercel-protection-bypass` header when it's set. It then:
+    - **What the script does:** `npm run measure:speed` signs in as Admin A on `MEASURE_BASE_URL` with `MEASURE_USER_PASSWORD` (the test address's password; it falls back to `TEST_USER_PASSWORD`, which locally is a different, generated one), sending `VERCEL_AUTOMATION_BYPASS_SECRET` as the `x-vercel-protection-bypass` header when it's set. It then:
       - opens Today, Members, Profile and House settings (and, once money is on the frame, Money) 10 times each;
       - saves the profile's name 10 times, then puts it back;
       - prints, per step, the 9-of-10 time and the slowest, in a table ready to paste into a pull request.
     - **What it refuses:**
-      - a production address (`HOMI_ENV=production`, or an address equal to the production one in `.env.local`);
-      - running without `TEST_USER_PASSWORD`.
+      - production: `HOMI_ENV=production`, or an address whose sign-in page has no test form (production never shows it; `.env.local` holds no production address to compare with);
+      - running without a password;
+      - an address that isn't `https://` (except localhost).
     - **What it never prints:** the password, the bypass value or cookies.
-    - **The numbers:** the pull request shows the table for the test address before the region change (as measured on 2026-12-11, if the owner hasn't redeployed) and after.
+    - **The numbers:** the pull request shows the table for the test address after the region change. The owner moved the region in Vercel's settings before this task started, so there are no "before" numbers (product owner, 2026-12-11).
     - **ui-ux.md** has the speed targets and how they're measured.
   - **Manual-only exception (constitution IV)**: AC-3.3 and AC-3.4 can't be automated.
     - **AC-3.3:** it is about the deployed app over a real network, which CI can't reproduce, and the test address is behind Vercel's sign-in (research R12).
