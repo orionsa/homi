@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 // is read is tested in src/lib/release.test.ts; this checks that every money
 // page and action goes through it, so a new one can't forget.
 
-const MONEY = join(process.cwd(), "src/app/(app)/money");
+const MONEY = join(process.cwd(), "src/app/(app)/(shell)/money");
 
 function filesUnder(folder: string): string[] {
   return readdirSync(folder).flatMap((name) => {

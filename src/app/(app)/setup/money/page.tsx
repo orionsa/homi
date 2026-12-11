@@ -7,7 +7,7 @@ import { listCategories } from "@/modules/finance";
 import { listMembers } from "@/modules/identity";
 import { Button, Steps, Text } from "@/ui";
 
-import { moneyPage } from "../../money/money-server";
+import { moneyPage } from "../../(shell)/money/money-server";
 import { stepCount } from "../next-step";
 import { MoneyBasicsForm } from "./MoneyBasicsForm";
 

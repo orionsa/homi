@@ -23,8 +23,8 @@ import {
   TopBar,
 } from "@/ui";
 
-import { NeedPayer } from "../money/bills/NeedPayer";
-import { WaitingBills } from "../money/bills/WaitingBills";
+import { NeedPayer } from "./money/bills/NeedPayer";
+import { WaitingBills } from "./money/bills/WaitingBills";
 import { visibleSteps } from "../setup/next-step";
 
 /**

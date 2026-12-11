@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { withUserTransaction } from "@/lib/db/transaction";
 import { saveMoneyBasics, type FinanceErrorCode } from "@/modules/finance";
 
-import { moneyAction, moneyErrorOf } from "../../money/money-server";
+import { moneyAction, moneyErrorOf } from "../../(shell)/money/money-server";
 import { COMMON_BILLS } from "./common-bills";
 
 export type MoneyBasicsState = { error: { code: FinanceErrorCode } } | { done: true } | null;
