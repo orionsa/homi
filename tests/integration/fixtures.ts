@@ -277,7 +277,8 @@ export class Fixtures {
   /**
    * One row in every shopping table of a house (spec 005), written directly,
    * so tests can try to read and change them as someone else. The list is a
-   * quick list, so it doesn't clash with the house's Supermarket list.
+   * named recurring list, so it doesn't clash with the house's Supermarket
+   * list and can have regular items.
    */
   async shoppingRowsIn(houseId: string): Promise<Record<ShoppingTable, FinanceRow>> {
     const house = { house_id: houseId };
@@ -287,7 +288,7 @@ export class Fixtures {
       return rows[table].id;
     };
     const list = add("shopping.lists", {
-      kind: "quick",
+      kind: "recurring",
       name: `Isolation ${randomUUID().slice(0, 8)}`,
     });
     add("shopping.regular_items", { list_id: list, name: "Milk", group_key: "dairy" });

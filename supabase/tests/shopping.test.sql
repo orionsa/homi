@@ -2,7 +2,7 @@
 -- research R1, R3, R4, R6). Rows are this test's own, so it passes with or
 -- without the seed data.
 begin;
-select plan(63);
+select plan(72);
 
 insert into auth.users (id, email) values
   ('a0000000-0000-4000-8000-000000000051', 'shop-admin-a@example.com'),
@@ -98,6 +98,11 @@ select lives_ok($$ update shopping.lists set deleted_at = now() where name = 'Ph
   'another recurring list can be deleted');
 select lives_ok($$ insert into shopping.lists (house_id, kind, name) values ('11111111-0000-4000-8000-000000000051', 'recurring', 'pharmacy') $$,
   'a deleted list''s name can be used again');
+select throws_ok($$ update shopping.lists set is_main = false where id = (select list_a from ids) $$,
+  '23514', null, 'the Supermarket list stays the Supermarket list, so it can''t be deleted in two steps');
+select throws_ok($$ update shopping.lists set kind = 'recurring', name = 'Now recurring'
+                    where kind = 'quick' and house_id = '11111111-0000-4000-8000-000000000051' $$,
+  '23514', null, 'a list''s kind never changes');
 
 -- ---- Regular items ----------------------------------------------------------------
 
@@ -119,6 +124,13 @@ select throws_ok($$ insert into shopping.regular_items (house_id, list_id, name,
 select throws_ok($$ insert into shopping.regular_items (house_id, list_id, name, group_key)
                     values ('11111111-0000-4000-8000-000000000051', (select list_b from ids), 'Oat milk', 'dairy') $$,
   '23503', null, '005 AC-8.1 a regular item can''t be put on another house''s list');
+select throws_ok($$ insert into shopping.regular_items (house_id, list_id, name, group_key)
+                    values ('11111111-0000-4000-8000-000000000051',
+                      (select id from shopping.lists where kind = 'quick' and house_id = '11111111-0000-4000-8000-000000000051'), 'Oat milk', 'dairy') $$,
+  '23514', null, 'regular items belong to recurring lists only');
+select throws_ok($$ insert into shopping.regular_items (house_id, list_id, name, group_key, default_quantity)
+                    values ('11111111-0000-4000-8000-000000000051', (select list_a from ids), 'Oat milk', 'dairy', ' 2') $$,
+  '23514', null, 'a default quantity is stored trimmed');
 
 -- ---- Trips ------------------------------------------------------------------------
 
@@ -163,6 +175,10 @@ select throws_ok($$ update shopping.trip_items set quantity = repeat('1', 21) wh
   '23514', null, 'a quantity is at most 20 characters');
 select throws_ok($$ update shopping.trip_items set note = repeat('n', 101) where id = '4a000000-0000-4000-8000-000000000051' $$,
   '23514', null, 'a note is at most 100 characters');
+select throws_ok($$ update shopping.trip_items set note = 'x' || repeat(' ', 150) || 'y' where id = '4a000000-0000-4000-8000-000000000051' $$,
+  '23514', null, 'a note''s limit counts spaces too');
+select throws_ok($$ update shopping.trip_items set quantity = '1' || repeat(' ', 30) || 'kg' where id = '4a000000-0000-4000-8000-000000000051' $$,
+  '23514', null, 'a quantity''s limit counts spaces too');
 select lives_ok($$ update shopping.trip_items set quantity = '1 kg', note = 'The blue one',
                    checked_at = now(), checked_by = 'aaaaaaaa-0000-4000-8000-000000000052'
                    where id = '4a000000-0000-4000-8000-000000000051' $$,
@@ -175,17 +191,22 @@ select lives_ok($$ insert into shopping.trip_items (house_id, trip_id, name, gro
                    values ('11111111-0000-4000-8000-000000000051', (select trip_a from ids), 'eggs', 'dairy') $$,
   'a removed item''s name can be added again');
 
--- ---- A finished trip can't change (AC-2.9) ----------------------------------------
+select throws_ok($$ update shopping.trips set going_by = 'aaaaaaaa-0000-4000-8000-000000000051', going_since = now(),
+                    finished_at = now(), finished_by = 'aaaaaaaa-0000-4000-8000-000000000051',
+                    store_id = gen_random_uuid(), must_amount = 0, not_must_amount = 0 where id = (select trip_a from ids) $$,
+  '23514', null, 'a trip can''t be finished with someone still going shopping');
+
+-- ---- A finished trip can't change (the database part of AC-2.9) -----------------------
 
 update shopping.trips set finished_at = now(), finished_by = 'aaaaaaaa-0000-4000-8000-000000000051',
   store_id = gen_random_uuid(), category_id = gen_random_uuid(), must_amount = 41230, not_must_amount = 5890
 where id = (select trip_a from ids);
 
 select throws_ok($$ update shopping.trips set must_amount = 1 where id = (select trip_a from ids) $$,
-  '23514', null, '005 AC-2.9 a finished trip''s amounts can''t change');
+  '23514', null, 'a finished trip''s amounts can''t change');
 select throws_ok($$ update shopping.trips set finished_at = now(), finished_by = 'aaaaaaaa-0000-4000-8000-000000000052'
                     where id = (select trip_a from ids) $$,
-  '23514', null, '005 AC-2.9 a finished trip can''t be finished again');
+  '23514', null, 'a finished trip can''t be finished again');
 select throws_ok($$ update shopping.trips set going_by = 'aaaaaaaa-0000-4000-8000-000000000051', going_since = now()
                     where id = (select trip_a from ids) $$,
   '23514', null, 'nobody can be going shopping on a finished trip');
@@ -197,6 +218,10 @@ select throws_ok($$ update shopping.trip_items set checked_at = null, checked_by
   '23514', null, 'a finished trip''s items can''t change');
 select lives_ok($$ insert into shopping.trips (house_id, list_id) values ('11111111-0000-4000-8000-000000000051', (select list_a from ids)) $$,
   'after finishing, the list gets its next current list');
+select lives_ok($$ update shopping.trips set deleted_at = now() where id = (select trip_a from ids) $$,
+  'a finished trip can still be soft-deleted (with its list)');
+select lives_ok($$ update shopping.trips set deleted_at = null where id = (select trip_a from ids) $$,
+  'and restored');
 
 -- ---- Audit (AC-8.3) -----------------------------------------------------------------
 
@@ -275,7 +300,7 @@ select is_empty(
      where (select count(*) from shopping.lists l where l.house_id = h.id and l.is_main) <> 1
         or not exists (select 1 from shopping.trips t join shopping.lists l on l.id = t.list_id
                        where l.house_id = h.id and l.is_main and t.finished_at is null and t.deleted_at is null) $$,
-  '005 AC-3.7 every existing house has a Supermarket list with a current trip');
+  'add_main_list over every house leaves each with exactly one Supermarket list and a current trip (the migration''s step itself was checked by hand: tasks.md, T002 "As built")');
 
 -- ---- The release switch (FR-019) --------------------------------------------------------
 

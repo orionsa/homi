@@ -75,7 +75,7 @@ A trip is a list's current list until it's finished, then an entry in history.
 
 ## Live updates (Realtime)
 
-In migration 0015 (T003).
+In migration 0016 (T003).
 
 - **Trigger** `shopping.announce_change` on `trips` and `trip_items` (after insert or update): calls `realtime.send(payload, 'changed', 'shopping:' || house_id, true)` with `payload = { list_id, trip_id }`. It's a security definer function owned by the migration's role, so members need no rights on Realtime's tables.
 - **Policy** on `realtime.messages`, for select by `authenticated`: `extension = 'broadcast'`, `realtime.topic()` is `shopping:` followed by a house id, and `platform.is_member_of` that id. No insert policy, so phones can't send.
@@ -99,7 +99,8 @@ Function details are in [contracts/shopping-module.md](contracts/shopping-module
 The schema and its grants, the four tables and their rules, the new setup step and switch, and, for every existing house, its Supermarket list (with the house's `supermarket` category, if any) and its first trip (AC-3.7).
 
 - **`shopping.add_main_list(house, category)`** adds a house's Supermarket list and its first trip, once. The category is passed in by the caller (money's `supermarket` category, or null), so shopping's SQL never reads finance's tables. The migration, the seed (whose test houses are created after the migrations run) and `setUpHouseShopping` (T004) all use it.
-- **The live-update trigger and policy** are in migration 0015 (T003), not 0014: 0014 is applied to the test database before the live-update proof is merged, and an applied migration is never edited.
+- **Migration 0015_shopping_rules.sql** (T002, after review) tightens 0014: an item can't be added or changed while its trip is being finished (a share lock on the trip); nobody is still going on a finished trip; a list's kind and `is_main` never change; regular items only on recurring lists; quantity and note limits count every character.
+- **The live-update trigger and policy** are in migration 0016 (T003), not 0014: 0014 is applied to the test database before the live-update proof is merged, and an applied migration is never edited.
 
 ## Suggested items for the setup step (R9)
 
