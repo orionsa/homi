@@ -7,7 +7,9 @@ import { parseEnv } from "@/lib/env";
 
 /**
  * Supabase on the server, for sign-in and sessions (research R3). Sessions
- * live in secure, HTTP-only cookies. Data is never read through this client:
+ * live in secure cookies; @supabase/ssr leaves them readable by the page,
+ * which its browser client relies on (spec 005, research R2). Data is never
+ * read through this client:
  * use withUserTransaction (decision #21, #34).
  */
 export async function createSupabaseServerClient() {

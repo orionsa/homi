@@ -68,6 +68,7 @@ Homi is one Next.js app on Vercel, backed by Supabase, organised as a modular mo
 - 2026-12-11: CI's e2e job may run for 35 minutes instead of 20: spec 006's desktop projects add tests, and installing the browsers once took 12 minutes on its own.
 - 2026-12-11: The app frame (spec 006, T003): every members' screen sits in the `src/app/(app)/(shell)/` route group, whose layout draws the top bar, the drawer (phones) or sidebar (from 1024 px) and the quick-add button. What the navigation lists is in `navigation.ts` there, filtered by release switches on the server. Visitors' screens and guided setup use `CenteredCard` instead and have no navigation. Addresses didn't change.
 - 2026-12-11: Money on the frame (spec 006, T007): money's screens moved into the `(shell)` route group (addresses didn't change). Money has an item in the navigation and the expense is the "+"'s one kind, both on the `finance` switch. Every money screen is drawn by `MoneyScreen` (top bar, money's section bar, content), and an Undo after a delete keeps its message open, "Undoing…", until the record is back on the screen: the frame refreshes the screen and says when it's shown (`screen-refresh.ts`).
+- 2026-12-12: Realtime shopping list: private broadcasts with ids only, and screens reload from the server (spec 005 plan, decision #68).
 
 ## At a glance
 
@@ -189,7 +190,7 @@ On the test project the address is the fixed test address, which is behind Verce
 
 ## Realtime shopping list
 
-Phones viewing the current list subscribe to changes in `shopping.cycle_items` for that cycle. Writes still go through server actions; the subscription only delivers the result to other phones. RLS limits the subscription to the member's own house.
+Writes go through server actions as everywhere else. After each change to a trip or its items, a database trigger sends a private Realtime broadcast on the topic `shopping:<house id>` carrying only the list's and trip's ids. A policy on `realtime.messages` lets only the house's active members receive it, with the same check as every household table, and Realtime's public channels are turned off. A phone showing the list, shopping mode or the home screen joins its house's channel and, on a message, reloads the screen from the server; it also reloads on waking, coming back online and rejoining. No house data travels through Realtime, and no household schema is exposed through Supabase's API (decisions #34, #68).
 
 ## Files
 

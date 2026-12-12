@@ -10,6 +10,7 @@ The tables behind Homi, one Postgres schema per module. This is the design-level
 - 2026-12-07: identity for spec 002: house emoji and cover photo; member birth date, who removed them and why; `invites` stores only the token's hash; new `setup_steps`; `platform.house_creators` (the allowlist). Exact rules: [spec 002 data-model.md](../../specs/002-houses-and-members/data-model.md).
 - 2026-12-07: `identity.accept_invite` gives a joiner who chose no colour the lowest one no active member of the house uses (migration 0011, spec 002 T012).
 - 2026-12-08: finance fixed for spec 003 (plan): categories by default key; `expense_months.refunded` and the commit-time check; bill periods worked out instead of stored ahead; covered months on expenses; `resumes_on` for restored bills and income; composite keys inside the house; setup step `money`. Exact rules: [spec 003 data-model.md](../../specs/003-money/data-model.md).
+- 2026-12-12: shopping for spec 005 (plan): "cycles" are now `trips` and `trip_items`, the word the spec and screens use; names with a `name_key`; going-shopping columns; the trip keeps the ids of its expenses; setup step `shopping`. Exact rules: [spec 005 data-model.md](../../specs/005-shopping/data-model.md).
 
 ## Conventions (every table)
 
@@ -102,10 +103,10 @@ A month's total is `expense_months` (amount minus refunded) plus the parts of un
 | --- | --- |
 | `lists` | name, kind (`recurring` / `quick`), is main, default category (finance category id), sort order, archived at |
 | `regular_items` | list, name, group, default quantity, is not-must, sort order |
-| `cycles` | list, status (`active` / `archived`), started at, finished at, finished by, store (finance store id), must amount, not-must amount |
-| `cycle_items` | cycle, name, group, quantity, note, added by, checked, checked by, checked at, regular item (nullable), carried over (bool) |
+| `trips` | list, started at, finished at, finished by, store (finance store id), category, must amount, not-must amount, the expenses it created, going by + going since |
+| `trip_items` | trip, name, group, quantity, note, added by, is not-must, checked by + checked at, regular item (nullable), carried over (bool) |
 
-A recurring list has exactly one active cycle. A quick list has a single cycle. Finishing a cycle calls `finance.createShoppingExpenses()` in the same transaction, then starts the next cycle from the regular items plus the carried-over items.
+A list's unfinished trip is its current list. A recurring list has exactly one; a quick list has a single trip. Finishing a trip calls `finance.createShoppingExpenses()` in the same transaction, then starts the next trip from the regular items plus the carried-over items.
 
 ## documents
 
@@ -137,4 +138,4 @@ Every household table is set up by calling `platform.enable_household_table(tabl
 
 ## Cross-schema references
 
-Allowed foreign keys across schemas: to `identity.houses` and `identity.members` only. Other cross-module ids (for example `shopping.lists.default_category`, `finance.expenses.source_id`) are stored as plain uuids and validated by the owning module's public functions, so modules stay independent.
+Allowed foreign keys across schemas: to `identity.houses` and `identity.members` only. Other cross-module ids (for example `shopping.lists.category_id`, `finance.expenses.source_id`) are stored as plain uuids and validated by the owning module's public functions, so modules stay independent.
