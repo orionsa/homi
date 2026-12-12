@@ -43,6 +43,13 @@ describe("Checkbox", () => {
     expect(large).toContain("text-subtitle");
   });
 
+  it("005 AC-2.1 the large checkbox is at least 44 by 44, with the same name and role", () => {
+    const large = render(<Checkbox checked={false} label="Milk" size="lg" id="milk" />);
+    // size-14 is 56 × 56 px, the whole button.
+    expect(large).toMatch(/<button[^>]*role="checkbox"[^>]*class="[^"]*size-14/);
+    expect(large).toContain('<label for="milk"');
+  });
+
   it("is disabled for real, not only greyed out", () => {
     const html = render(<Checkbox checked={false} label="Milk" disabled />);
     expect(html).toMatch(/<button[^>]* disabled=""/);

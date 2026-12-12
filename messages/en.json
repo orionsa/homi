@@ -192,7 +192,8 @@
       "quickAdd": "Quick add button",
       "sectionTabs": "Section bar",
       "pageBody": "Widths and columns",
-      "centeredCard": "Centred card"
+      "centeredCard": "Centred card",
+      "shoppingItemRow": "Shopping item row"
     },
     "rows": {
       "weights": "Weights",
@@ -249,7 +250,9 @@
       "formWidth": "A form at a readable width",
       "card": "A visitors' screen or a setup step",
       "memberLabels": "First names, and full names when a first name repeats",
-      "undoProgress": "An undo that shows it's working"
+      "undoProgress": "An undo that shows it's working",
+      "shoppingList": "On the list: everything, carried over, a bare item, disabled",
+      "shoppingMode": "Shopping mode: not checked, in the cart, disabled"
     },
     "samples": {
       "text": "Hello, home",
@@ -340,7 +343,11 @@
       "summaryTitle": "Summary",
       "lastRow": "The last row",
       "cardTitle": "Sign in to Homi",
-      "undoWithProgress": "Message with a slow Undo"
+      "undoWithProgress": "Message with a slow Undo",
+      "tomatoes": "Tomatoes",
+      "tomatoesQuantity": "1 kg",
+      "tomatoesNote": "Ripe ones, for a salad",
+      "longItem": "Whole wheat pita bread from the bakery near the market, the small ones"
     }
   },
   "palettes": {
@@ -434,7 +441,13 @@
     "other": "Other"
   },
   "shopping": {
-    "supermarketList": "Supermarket"
+    "supermarketList": "Supermarket",
+    "item": {
+      "notMust": "Not-must",
+      "carriedOver": "Carried over",
+      "addedBy": "Added by {name}",
+      "edit": "Edit {name}"
+    }
   },
   "money": {
     "sections": {
