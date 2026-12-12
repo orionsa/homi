@@ -1,5 +1,7 @@
 "use client";
 
+import { useId } from "react";
+
 import { Pencil } from "../icons";
 import { cn } from "../lib/utils";
 import type { MemberColor } from "../member-colors";
@@ -20,16 +22,19 @@ export type ShoppingItemPerson = {
 
 type Mode =
   | {
-      /** The list: the whole row is a button that opens the item. */
+      /** The list: the whole row is a button that opens the item, named by everything on it. */
       mode: "list";
       checked?: undefined;
       onCheckedChange?: undefined;
+      openLabel?: undefined;
     }
   | {
       /** Shopping mode: the large checkbox, and a button that opens the item. */
       mode: "shop";
       checked: boolean;
       onCheckedChange: (checked: boolean) => void;
+      /** The open button's name, already translated, e.g. "Edit Milk". */
+      openLabel: string;
     };
 
 export type ShoppingItemRowProps = Mode & {
@@ -46,8 +51,6 @@ export type ShoppingItemRowProps = Mode & {
   addedBy?: ShoppingItemPerson;
   /** Opens the item (its quantity, note and group). */
   onOpen: () => void;
-  /** The open button's name in shopping mode, already translated, e.g. "Edit Milk". */
-  openLabel: string;
   disabled?: boolean;
 };
 
@@ -60,14 +63,14 @@ export type ShoppingItemRowProps = Mode & {
  * end only, so it mirrors in Hebrew.
  */
 export function ShoppingItemRow(props: ShoppingItemRowProps) {
-  const { name, quantity, note, notMustLabel, carriedOverLabel, addedBy, onOpen, openLabel } =
-    props;
+  const { name, quantity, note, notMustLabel, carriedOverLabel, addedBy, onOpen } = props;
+  const detailsId = useId();
   const disabled = props.disabled ?? false;
   const chips = [notMustLabel, carriedOverLabel].filter((chip): chip is string => !!chip);
 
   const details =
     quantity || note || chips.length > 0 || addedBy ? (
-      <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+      <span id={detailsId} className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
         {quantity ? (
           <span className="text-caption font-medium text-foreground">
             <UserText>{quantity}</UserText>
@@ -124,17 +127,21 @@ export function ShoppingItemRow(props: ShoppingItemRowProps) {
   return (
     <div className="flex items-start gap-1">
       <div className="flex min-w-0 flex-1 flex-col">
+        {/* Screen readers hear the name, then the quantity, note and marks. */}
         <Checkbox
           checked={props.checked}
           onCheckedChange={props.onCheckedChange}
           label={name}
           size="lg"
           disabled={disabled}
+          userText
+          describedBy={details ? detailsId : undefined}
         />
         {/* Lined up under the name: the box's 56 px tap area less its pull to the start. */}
+        {/* Not dimmed when disabled: faded small text would fail the contrast check. */}
         {details ? <div className="-mt-2 ps-10.5 pb-2">{details}</div> : null}
       </div>
-      <IconButton icon={Pencil} label={openLabel} onClick={onOpen} disabled={disabled} />
+      <IconButton icon={Pencil} label={props.openLabel} onClick={onOpen} disabled={disabled} />
     </div>
   );
 }

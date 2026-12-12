@@ -18,6 +18,7 @@ export function ShoppingItemRowSection() {
   const [dana, sam] = sampleMembers;
   const [milk, setMilk] = useState(false);
   const [bread, setBread] = useState(true);
+  // A sample: the app uses memberLabels (the first name, or the full name when it repeats).
   const addedBy = (member: { name: string; color: (typeof sampleMembers)[number]["color"] }) => ({
     ...member,
     label: item("addedBy", { name: member.name.split(" ")[0]! }),
@@ -38,7 +39,6 @@ export function ShoppingItemRowSection() {
               notMustLabel={item("notMust")}
               addedBy={addedBy(dana!)}
               onOpen={open(tomatoes)}
-              openLabel={item("edit", { name: tomatoes })}
             />
           </li>
           <li>
@@ -49,16 +49,10 @@ export function ShoppingItemRowSection() {
               carriedOverLabel={item("carriedOver")}
               addedBy={addedBy(sam!)}
               onOpen={open(t("samples.longItem"))}
-              openLabel={item("edit", { name: t("samples.longItem") })}
             />
           </li>
           <li>
-            <ShoppingItemRow
-              mode="list"
-              name={demo("eggs")}
-              onOpen={open(demo("eggs"))}
-              openLabel={item("edit", { name: demo("eggs") })}
-            />
+            <ShoppingItemRow mode="list" name={demo("eggs")} onOpen={open(demo("eggs"))} />
           </li>
           <li>
             <ShoppingItemRow
@@ -66,7 +60,6 @@ export function ShoppingItemRowSection() {
               name={demo("bread")}
               quantity="2"
               onOpen={open(demo("bread"))}
-              openLabel={item("edit", { name: demo("bread") })}
               disabled
             />
           </li>

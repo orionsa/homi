@@ -126,7 +126,7 @@ description: "Tasks for spec 005 — Shopping lists"
     - Mirrored right-to-left, in the gallery in every state (light and dark), passing the axe check.
   - **Tests**: unit "005 AC-2.1 the large checkbox is at least 44 by 44" and the row's chips have accessible names; the gallery's size and axe checks over the new entries.
   - **How to test manually**: `/dev/ui?lang=he` and `?lang=en&theme=dark`: the checkbox and the row look right and mirror correctly.
-  - **As built**: Checkbox already had the large size (`size="lg"`, 56 × 56, spec 001), so it gained only the AC-2.1 test, not a new variant. `ShoppingItemRow` takes translated labels (like MoneyRow); its words are in `shopping.item`. In shopping mode a pencil button opens the item (`Pencil` added to the icons). The gallery section is in `ShoppingSection.tsx`, after Select.
+  - **As built**: Checkbox already had the large size (`size="lg"`, 56 × 56, spec 001), so it gained the AC-2.1 test and two props, `userText` and `describedBy`, not a new size. `ShoppingItemRow` takes translated labels (like MoneyRow); its words are in `shopping.item`. In shopping mode a pencil button opens the item (`Pencil` added to the icons). The gallery section is in `ShoppingSection.tsx`, after Select.
 
 **Checkpoint**: the database, live updates, the module basics and the components are ready; nothing visible yet.
 

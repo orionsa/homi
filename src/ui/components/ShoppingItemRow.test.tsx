@@ -14,20 +14,22 @@ const full = {
   carriedOverLabel: "Carried over",
   addedBy: { name: "Dana Levi", color: 3 as const, label: "Added by Dana" },
   onOpen: noop,
-  openLabel: "Edit Milk",
 };
+const shop = { mode: "shop" as const, onCheckedChange: noop, openLabel: "Edit Milk" };
 
 describe("ShoppingItemRow", () => {
   it("005 AC-2.1 in shopping mode: the large checkbox, named by the item, and a named open button", () => {
-    const html = render(
-      <ShoppingItemRow mode="shop" checked={false} onCheckedChange={noop} {...full} />,
-    );
+    const html = render(<ShoppingItemRow {...shop} checked={false} {...full} />);
     expect(html).toMatch(/<button[^>]*role="checkbox"[^>]*class="[^"]*size-14/);
-    expect(html).toMatch(/<label[^>]*>Milk<\/label>/);
+    // The typed name keeps its own direction, and the details are read after it.
+    expect(html).toMatch(/<label[^>]*><bdi>Milk<\/bdi><\/label>/);
+    const describedBy = /aria-describedby="([^"]+)"/.exec(html)?.[1];
+    expect(describedBy).toBeTruthy();
+    expect(html).toContain(`id="${describedBy}"`);
     expect(html).toContain('aria-label="Edit Milk"');
-    expect(
-      render(<ShoppingItemRow mode="shop" checked onCheckedChange={noop} {...full} />),
-    ).toContain('aria-checked="true"');
+    expect(render(<ShoppingItemRow {...shop} checked {...full} />)).toContain(
+      'aria-checked="true"',
+    );
   });
 
   it("005 AC-2.1 the row's chips have accessible names: not-must, carried over, added by", () => {
@@ -50,9 +52,7 @@ describe("ShoppingItemRow", () => {
   });
 
   it("shows only what's there: a bare item has no details line", () => {
-    const html = render(
-      <ShoppingItemRow mode="list" name="Bread" onOpen={noop} openLabel="Edit Bread" />,
-    );
+    const html = render(<ShoppingItemRow mode="list" name="Bread" onOpen={noop} />);
     expect(html).not.toContain("Not-must");
     expect(html).not.toContain("text-caption");
   });
@@ -61,16 +61,14 @@ describe("ShoppingItemRow", () => {
     expect(render(<ShoppingItemRow mode="list" {...full} disabled />)).toMatch(
       /^<button[^>]* disabled=""/,
     );
-    const shop = render(
-      <ShoppingItemRow mode="shop" checked={false} onCheckedChange={noop} {...full} disabled />,
-    );
-    expect(shop.match(/ disabled=""/g)?.length).toBeGreaterThanOrEqual(2);
+    const shopping = render(<ShoppingItemRow {...shop} checked={false} {...full} disabled />);
+    expect(shopping.match(/ disabled=""/g)?.length).toBeGreaterThanOrEqual(2);
   });
 
   it("FR-010 uses only start and end, never left or right", () => {
     for (const html of [
       render(<ShoppingItemRow mode="list" {...full} />),
-      render(<ShoppingItemRow mode="shop" checked onCheckedChange={noop} {...full} />),
+      render(<ShoppingItemRow {...shop} checked {...full} />),
     ]) {
       expect(html).not.toMatch(/\b(ml|mr|pl|pr|left|right)-/);
     }

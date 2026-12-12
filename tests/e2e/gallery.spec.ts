@@ -191,7 +191,7 @@ test.describe("gallery", () => {
     await expect(
       shopping.getByRole("button", { name: hebrew ? "עריכת חלב" : "Edit Milk" }),
     ).toBeVisible();
-    await expect(shopping.getByText(hebrew ? "לא חובה" : "Not-must")).toHaveCount(2);
+    await expect(shopping.getByText(hebrew ? "לא הכרחי" : "Not-must")).toHaveCount(2);
 
     // Overlays open from their sections; each toast tone and one with Undo.
     await expect(section(page, "BottomSheet").getByRole("button")).toHaveCount(1);

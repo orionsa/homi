@@ -443,7 +443,7 @@
   "shopping": {
     "supermarketList": "סופרמרקט",
     "item": {
-      "notMust": "לא חובה",
+      "notMust": "לא הכרחי",
       "carriedOver": "מהפעם הקודמת",
       "addedBy": "נוסף על ידי {name}",
       "edit": "עריכת {name}"
