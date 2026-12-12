@@ -89,9 +89,10 @@ description: "Tasks for spec 005 — Shopping lists"
   - **Tests**: unit "005 AC-3.3 groups come in the fixed order, each translated" (every key has a Hebrew and an English name); `nameKey` table (case, spaces, Hebrew); the SQL and TypeScript rules agree on a shared table (integration). Integration "005 AC-3.7 a new house gets a Supermarket list with its category and a current list", calling it twice adds nothing, a house without a Supermarket category gets a list with no category.
   - **How to test manually**: `npm run test:integration -- shopping-lists`: passes. Read the 12 Hebrew group names in messages/he.json: they're the words you'd use.
 
-- [ ] T005 [P] Add the trip expenses and their current state to the finance module
+- [x] T005 [P] Add the trip expenses and their current state to the finance module
   - **Blocked by**: T001
   - **Covers**: AC-2.5 (money part), AC-5.3 (query part)
+  - **As built**: amounts come in as agorot (the shopping module reads what was typed with `parseShekels`); the payer is checked as an active adult like any payer. `listExpensesBySource` takes up to 500 source ids and returns them by source id, must before nice-to-have. A trip that already has expenses (deleted ones included) is refused with the new code `already-recorded`, a second guard behind finishTrip's lock. The schema also gains `EXPENSE_SOURCES` and `expenseSourceSchema` (the expense page now uses that list).
   - **Files**: src/modules/finance/commands/createShoppingExpenses.ts, src/modules/finance/queries/listExpensesBySource.ts, src/modules/finance/index.ts, src/modules/finance/schemas.ts, tests/integration/finance-shopping.test.ts, docs/architecture/architecture.md (change log)
   - **Acceptance criteria**:
     - As in [contracts/shopping-module.md](contracts/shopping-module.md), "Finance additions": `createShoppingExpenses` creates one must expense for the must amount and one nice-to-have expense for the not-must amount, skipping an amount of 0; category, store, payer and date as given; source `shopping`, `source_id` the trip; the month rows through `expense-months.ts` like any expense; returns both ids (null for 0).

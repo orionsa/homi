@@ -4,7 +4,12 @@ import { notFound } from "next/navigation";
 import { withUserTransaction } from "@/lib/db/transaction";
 import { formatDay, formatMoney } from "@/lib/format";
 import { monthOf } from "@/lib/months";
-import { getExpense, isFinanceError, type ExpenseDetails } from "@/modules/finance";
+import {
+  EXPENSE_SOURCES,
+  getExpense,
+  isFinanceError,
+  type ExpenseDetails,
+} from "@/modules/finance";
 import { Button, Card, MoneyRow, Text } from "@/ui";
 
 import { MoneyScreen } from "../../MoneyScreen";
@@ -41,8 +46,7 @@ export default async function ExpensePage({ params }: { params: Promise<{ id: st
   if (!loaded) notFound();
   const { expense, data } = loaded;
   const back = `/money?month=${monthOf(expense.paidOn)}`;
-  const SOURCES = ["manual", "recurring", "shopping", "task"] as const;
-  const source = SOURCES.find((each) => each === expense.source) ?? "manual";
+  const source = EXPENSE_SOURCES.find((each) => each === expense.source) ?? "manual";
 
   return (
     <MoneyScreen title={t("expense.title")} section="month" back={back} form>

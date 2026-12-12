@@ -125,6 +125,28 @@ export const createExpenseSchema = z.object({
 });
 export type CreateExpenseInput = z.input<typeof createExpenseSchema>;
 
+/**
+ * A finished shopping trip's expenses (spec 005, AC-2.5; research R4): the
+ * receipt's must and not-must amounts in agorot, 0 allowed (an amount of 0
+ * makes no expense). The shopping module passes the trip as the source.
+ */
+export const createShoppingExpensesSchema = z.object({
+  tripId: idSchema,
+  mustAmount: z.number().int().min(0).max(MAX_AGOROT),
+  notMustAmount: z.number().int().min(0).max(MAX_AGOROT),
+  categoryId: idSchema,
+  storeId: idSchema,
+  paidBy: idSchema,
+  paidOn: daySchema,
+});
+export type CreateShoppingExpensesInput = z.input<typeof createShoppingExpensesSchema>;
+
+/** The sources an expense can come from (finance.expenses.source). */
+/** Where an expense came from (finance.expenses.source). */
+export const EXPENSE_SOURCES = ["manual", "recurring", "shopping", "task"] as const;
+export const expenseSourceSchema = z.enum(EXPENSE_SOURCES);
+export type ExpenseSource = z.infer<typeof expenseSourceSchema>;
+
 /** Changing an expense (AC-1.6): any of its fields; what isn't given stays as it is. */
 export const updateExpenseSchema = createExpenseSchema.partial();
 export type UpdateExpenseInput = z.input<typeof updateExpenseSchema>;

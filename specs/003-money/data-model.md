@@ -49,8 +49,8 @@ A tag on an expense that isn't deleted can't be deleted (module check, AC-6.7).
 | `payment_method` | text, null | `credit_card`, `cash`, `bank_transfer`, `other` |
 | `description` | text, null | at most 200 characters |
 | `store_id` | uuid, null | → stores `(house_id, id)` |
-| `source` | text | `manual` (default), `recurring`; `shopping` and `task` allowed now for later specs (FR-004) |
-| `source_id` | uuid, null | null exactly when `source = 'manual'`. For `recurring`: the `recurring_periods` row. Plain uuid for other modules' sources (architecture: cross-module ids) |
+| `source` | text | `manual` (default), `recurring`, `shopping` (spec 005); `task` allowed now for a later spec (FR-004) |
+| `source_id` | uuid, null | null exactly when `source = 'manual'`. For `recurring`: the `recurring_periods` row. For `shopping`: the trip (`shopping.trips`, spec 005). Plain uuid for other modules' sources (architecture: cross-module ids) |
 | `covers_from` | date (month), null | for an expense spread over months: the first month it covers |
 | `covers_months` | smallint, null | 1–12; set together with `covers_from` |
 
