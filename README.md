@@ -28,6 +28,8 @@ Spec-driven, with [Spec Kit](https://github.com/github/spec-kit) 1.4.5:
 4. `/speckit-implement` — one task per pull request.
 5. Review: CI green, then the product owner runs the pull request's "How to test" checklist on the Vercel preview link before merging.
 
+Spec 005 (shopping lists) trials a lighter review: tasks go into a phase branch, Claude merges each after CI, an independent review and its own browser check, and the product owner tests the whole phase once, on the phase pull request into `main`. See the constitution, "Trial: phase branches".
+
 ## Stack
 
 Next.js (React, TypeScript) on Vercel · Supabase (Postgres, Google sign-in, storage, realtime, cron) · Tailwind + shadcn/ui · Zod · Vitest · Playwright. All on free tiers.
