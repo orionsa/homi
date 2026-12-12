@@ -18,9 +18,11 @@ export type AddedItem = {
  * R3).
  *
  * - From a regular item of the list (a suggestion): its name, group, default
- *   quantity and not-must mark; a quantity given wins over the default.
+ *   quantity and not-must mark. The name and group given are not used; a
+ *   quantity given wins over the default, and "" means none.
  * - A typed name: the group given, else the group that name had last in the
- *   house, else "Other".
+ *   house, else "Other". It isn't linked to a regular item of the same name
+ *   (only a picked suggestion is).
  * - A name already on the trip (ignoring case and extra spaces): nothing is
  *   added and the existing item comes back with `existing: true`, also when
  *   two adults add it at the same moment (the database keeps one).
@@ -52,7 +54,7 @@ export async function addItem(tx: Transaction, input: unknown): Promise<AddedIte
     values = {
       name: regular.name,
       group_key: regular.group_key as GroupKey,
-      quantity: add.quantity ?? regular.default_quantity,
+      quantity: add.quantity !== undefined ? add.quantity : regular.default_quantity,
       is_not_must: regular.is_not_must,
       regular_item_id: regular.id,
     };
@@ -67,31 +69,37 @@ export async function addItem(tx: Transaction, input: unknown): Promise<AddedIte
   }
 
   return refusalsAsShoppingErrors(async () => {
-    const added = await tx
-      .insertInto("shopping.trip_items")
-      .values({
-        house_id: house.id,
-        trip_id: trip.id,
-        ...values,
-        note: add.note ?? null,
-      })
-      // The same name once per trip (index trip_items_name_once): if it's
-      // there, or someone adds it at this moment, nothing is added.
-      .onConflict((conflict) =>
-        conflict.columns(["trip_id", "name_key"]).where("deleted_at", "is", null).doNothing(),
-      )
-      .returning(TRIP_ITEM_COLUMNS)
-      .executeTakeFirst();
-    if (added) return { existing: false, item: toTripItem(added) };
+    // Twice at most: if the item that was in the way is removed before it can
+    // be read, the name is free again and the second insert goes through.
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const added = await tx
+        .insertInto("shopping.trip_items")
+        .values({
+          house_id: house.id,
+          trip_id: trip.id,
+          ...values,
+          note: add.note ?? null,
+        })
+        // The same name once per trip (index trip_items_name_once): if it's
+        // there, or someone adds it at this moment, nothing is added.
+        .onConflict((conflict) =>
+          conflict.columns(["trip_id", "name_key"]).where("deleted_at", "is", null).doNothing(),
+        )
+        .returning(TRIP_ITEM_COLUMNS)
+        .executeTakeFirst();
+      if (added) return { existing: false, item: toTripItem(added) };
 
-    const existing = await tx
-      .selectFrom("shopping.trip_items")
-      .select(TRIP_ITEM_COLUMNS)
-      .where("trip_id", "=", trip.id)
-      .where("name_key", "=", nameKey(values.name))
-      .where("deleted_at", "is", null)
-      .executeTakeFirstOrThrow();
-    return { existing: true, item: toTripItem(existing) };
+      const existing = await tx
+        .selectFrom("shopping.trip_items")
+        .select(TRIP_ITEM_COLUMNS)
+        .where("trip_id", "=", trip.id)
+        .where("name_key", "=", nameKey(values.name))
+        .where("deleted_at", "is", null)
+        .executeTakeFirst();
+      if (existing) return { existing: true, item: toTripItem(existing) };
+    }
+    // Added and removed again by others, twice in a moment: let the person retry.
+    throw new ShoppingError("not-current");
   });
 }
 

@@ -40,8 +40,10 @@ export async function suggestItems(
   text: unknown,
 ): Promise<Suggestion[]> {
   const { house } = await requireMember(tx);
-  const id = idSchema.parse(listId);
-  const typed = nameKey(z.string().max(60).parse(text));
+  const id = idSchema.safeParse(listId);
+  if (!id.success) throw new ShoppingError("not-found");
+  // Best effort while typing: no more than a name can hold is looked for.
+  const typed = nameKey(z.string().parse(text)).slice(0, 60);
 
   const list = await tx
     .selectFrom("shopping.lists as l")
@@ -52,11 +54,13 @@ export async function suggestItems(
         .on("t.deleted_at", "is", null),
     )
     .select(["l.id", "t.id as trip_id"])
-    .where("l.id", "=", id)
+    .where("l.id", "=", id.data)
     .where("l.house_id", "=", house.id)
     .where("l.deleted_at", "is", null)
+    .where("l.archived_at", "is", null)
     .executeTakeFirst();
-  if (!list) throw new ShoppingError("not-found");
+  // As getCurrentTrip: only a list with a current trip.
+  if (!list?.trip_id) throw new ShoppingError("not-found");
   if (typed.length < SUGGEST_FROM) return [];
 
   // strpos, not LIKE: the typed text needs no escaping.

@@ -269,6 +269,13 @@ describe("suggestions (research R3)", () => {
       regularItemId: regular,
     });
     expect((await suggest("milk")).map((each) => each.name)).toEqual(["Milk", "Milky Way"]);
+
+    // "" means no quantity, not the default.
+    await as(adult, (tx) => removeItem(tx, item.id));
+    const bare = await as(adult, (tx) =>
+      addItem(tx, { tripId, name: "Oat milk", regularItemId: regular, quantity: "" }),
+    );
+    expect(bare.item.quantity).toBeNull();
   });
 
   it("005 AC-1.2 at most 8 suggestions, and none for another house's list", async () => {
@@ -279,9 +286,20 @@ describe("suggestions (research R3)", () => {
       Array.from({ length: 10 }, (_, index) => [`Spice ${index}`, "pantry"] as [string, string]),
     );
     expect(await as(adult, (tx) => suggestItems(tx, list, "spice"))).toHaveLength(8);
-    await expect(as(adult, (tx) => suggestItems(tx, otherList, "milk"))).rejects.toEqual(
-      new ShoppingError("not-found"),
-    );
+    // Typing more than a name can hold still suggests.
+    expect(
+      await as(adult, (tx) => suggestItems(tx, list, `spice 1${" ".repeat(70)}`)),
+    ).toHaveLength(1);
+
+    const finished = randomUUID();
+    await sql`
+      insert into shopping.lists (id, house_id, kind, name, archived_at)
+      values (${finished}, ${adult.houseId}, 'quick', 'Done', now())`.execute(fixtures.db);
+    for (const id of [otherList, finished, "not-an-id"]) {
+      await expect(as(adult, (tx) => suggestItems(tx, id, "milk"))).rejects.toEqual(
+        new ShoppingError("not-found"),
+      );
+    }
   });
 });
 
@@ -323,6 +341,7 @@ describe("adding and changing items", () => {
     // Only what's given changes; empty clears.
     const cleared = await as(adult, (tx) => updateItem(tx, { itemId: item.id, quantity: "" }));
     expect(cleared).toMatchObject({ quantity: null, note: "n".repeat(100) });
+    expect(await as(adult, (tx) => updateItem(tx, { itemId: item.id }))).toEqual(cleared);
 
     for (const change of [{ quantity: "x".repeat(21) }, { note: "n".repeat(101) }]) {
       await expect(
@@ -397,8 +416,9 @@ describe("adding and changing items", () => {
     const checked = await as(partner, (tx) => setChecked(tx, item.id, true));
     expect(checked.checkedBy).toBe(partner.memberId);
     expect(checked.checkedAt).toBeInstanceOf(Date);
-    // Checking again keeps the first check.
-    expect(await as(adult, (tx) => setChecked(tx, item.id, true))).toEqual(checked);
+    // When two adults check it, the later check wins (spec, edge cases).
+    const again = await as(adult, (tx) => setChecked(tx, item.id, true));
+    expect(again.checkedBy).toBe(adult.memberId);
 
     const unchecked = await as(adult, (tx) => setChecked(tx, item.id, false));
     expect(unchecked).toMatchObject({ checkedAt: null, checkedBy: null });

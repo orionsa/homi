@@ -15,11 +15,12 @@ export async function updateItem(tx: Transaction, input: unknown): Promise<TripI
   const { house } = await requireMember(tx);
   const change = updateItemSchema.parse(input);
   const item = await lockCurrentItem(tx, house.id, change.itemId);
-  return refusalsAsShoppingErrors(() =>
-    changeItem(tx, item.id, {
-      ...(change.quantity !== undefined && { quantity: change.quantity }),
-      ...(change.note !== undefined && { note: change.note }),
-      ...(change.group !== undefined && { group_key: change.group }),
-    }),
-  );
+  const values = {
+    ...(change.quantity !== undefined && { quantity: change.quantity }),
+    ...(change.note !== undefined && { note: change.note }),
+    ...(change.group !== undefined && { group_key: change.group }),
+  };
+  // Nothing to change: the item as it is.
+  if (Object.keys(values).length === 0) return item;
+  return refusalsAsShoppingErrors(() => changeItem(tx, item.id, values));
 }
