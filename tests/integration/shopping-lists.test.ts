@@ -5,7 +5,7 @@ import type { SignedInUser } from "@/lib/db/transaction";
 import { withUserTransaction } from "@/lib/db/transaction";
 import { deleteCategory, findDefaultCategory, setUpHouseMoney } from "@/modules/finance";
 import { createHouse } from "@/modules/identity";
-import { nameKey, setUpHouseShopping, ShoppingError } from "@/modules/shopping";
+import { nameKey, normalizeName, setUpHouseShopping, ShoppingError } from "@/modules/shopping";
 
 import { Fixtures, requireSupabaseApi, type TestMember } from "./fixtures";
 
@@ -114,6 +114,26 @@ describe("names (research R3)", () => {
     expect(rows).toHaveLength(names.length);
     for (const { name, name_key } of rows) {
       expect(nameKey(name), name).toBe(name_key);
+    }
+  });
+
+  it("a name the module normalises is one the database accepts", async () => {
+    const typed = [
+      "  Oat milk ",
+      "Oat\tmilk",
+      "Oat\u00a0milk",
+      "Oat\u3000milk",
+      "Oat\u0085milk",
+      "\u001fOat\u001cmilk\u001e",
+      "\u000bOat\u000cmilk\n",
+      "Oat\u2003\u2003milk",
+      "Oat\ufeffmilk",
+    ];
+    for (const name of typed) {
+      const normalized = normalizeName(name);
+      const { rows } = await sql<{ ok: boolean }>`
+        select shopping.is_normalised_name(${normalized}, 60) as ok`.execute(fixtures.db);
+      expect(rows[0]?.ok, JSON.stringify(name)).toBe(true);
     }
   });
 });

@@ -7,6 +7,10 @@ import { normalizeName } from "./names";
  * The shopping module's shared input checks (spec 005, data-model.md). Every
  * value from a request is checked with these before use; the database checks
  * the same limits again (migrations 0014 and 0015).
+ *
+ * Zod counts lengths in UTF-16 units and the database in characters, so an
+ * emoji counts as 2 here and 1 there: the app is slightly stricter, never
+ * looser.
  */
 
 export const idSchema = z.uuid();

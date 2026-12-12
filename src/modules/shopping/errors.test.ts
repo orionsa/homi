@@ -34,17 +34,45 @@ describe("shopping errors", () => {
         code: "23514",
         message: "HOMI_TRIP_FINISHED: trip … is already finished",
       }),
+    ).toEqual(new ShoppingError("already-finished"));
+    expect(
+      fromDatabaseError({
+        code: "23514",
+        message: "HOMI_TRIP_FINISHED: the items of a finished trip can't change",
+      }),
     ).toEqual(new ShoppingError("not-current"));
+    expect(
+      fromDatabaseError({ code: "23503", constraint_name: "trips_house_id_list_id_fkey" }),
+    ).toEqual(new ShoppingError("not-found"));
     expect(fromDatabaseError({ code: "23514", constraint_name: "main_is_never_deleted" })).toEqual(
       new ShoppingError("main-list"),
     );
-    expect(fromDatabaseError({ code: "23514", constraint_name: "quantity_check" })).toEqual(
-      new ShoppingError("invalid"),
-    );
+    for (const check of [
+      "quantity_check",
+      "trip_items_note_check",
+      "lists_name_check",
+      "group_key_check",
+    ]) {
+      expect(fromDatabaseError({ code: "23514", constraint_name: check }), check).toEqual(
+        new ShoppingError("invalid"),
+      );
+    }
   });
 
   it("leaves real faults alone", () => {
     expect(fromDatabaseError({ code: "23505", constraint_name: "trips_one_current" })).toBeNull();
+    // The checks that guard the module's own logic: a refusal there is a bug.
+    for (const check of [
+      "finished_together",
+      "checked_together",
+      "not_going_when_finished",
+      "main_is_recurring",
+    ]) {
+      expect(fromDatabaseError({ code: "23514", constraint_name: check }), check).toBeNull();
+    }
+    expect(
+      fromDatabaseError({ code: "23514", message: "HOMI_LIST_KIND: a list's kind … never change" }),
+    ).toBeNull();
     expect(fromDatabaseError(new Error("connection lost"))).toBeNull();
     expect(fromDatabaseError("nope")).toBeNull();
   });

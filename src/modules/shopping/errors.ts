@@ -40,6 +40,22 @@ export function isShoppingError(error: unknown): error is ShoppingError {
 const NAME_INDEXES = ["lists_name_once", "regular_items_name_once", "trip_items_name_once"];
 
 /**
+ * The checks on what a person typed (migrations 0014 and 0015): a length, a
+ * group, an amount. Only these are "invalid"; every other check (a list's
+ * kind, fields set together, nobody going on a finished trip) guards the
+ * module's own logic, and a refusal there is a bug that must fail loudly.
+ */
+const INPUT_CHECKS = [
+  "lists_name_check",
+  "regular_items_name_check",
+  "trip_items_name_check",
+  "trip_items_note_check",
+  "quantity_check",
+  "group_key_check",
+  "receipt_amount_check",
+];
+
+/**
  * The shopping error a database error stands for, or null for anything else,
  * which is then thrown as it is: a real fault, not a refusal.
  */
@@ -59,14 +75,20 @@ export function fromDatabaseError(error: unknown): ShoppingError | null {
   if (code === "23505" && typeof constraint === "string" && NAME_INDEXES.includes(constraint)) {
     return new ShoppingError("name-taken");
   }
+  // A reference to a row that isn't in the caller's house, or no longer exists.
+  if (code === "23503") return new ShoppingError("not-found");
   if (code === "23514") {
-    // The trip was finished meanwhile (migrations 0014 and 0015).
     if (typeof message === "string" && message.includes("HOMI_TRIP_FINISHED")) {
-      return new ShoppingError("not-current");
+      // Finishing a trip that someone else just finished (AC-2.9), or
+      // changing an item of a trip finished meanwhile (migrations 0014, 0015).
+      return new ShoppingError(
+        message.includes("is already finished") ? "already-finished" : "not-current",
+      );
     }
     if (constraint === "main_is_never_deleted") return new ShoppingError("main-list");
-    // A table's own check (a length, a group, an amount …).
-    return new ShoppingError("invalid");
+    if (typeof constraint === "string" && INPUT_CHECKS.includes(constraint)) {
+      return new ShoppingError("invalid");
+    }
   }
   return null;
 }
