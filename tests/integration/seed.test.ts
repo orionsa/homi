@@ -110,6 +110,19 @@ describe("seed", () => {
     expect(counts).toEqual({ houses: 2, logins: 5, creators: 1 });
   });
 
+  it("005 AC-3.7 both test houses get a Supermarket list with its category and a current list, once", async () => {
+    for (const house of SEED_HOUSES) {
+      const rows = await sql<{ default_key: string | null; current: number }[]>`
+        select c.default_key,
+          (select count(*)::int from shopping.trips t
+           where t.list_id = l.id and t.finished_at is null and t.deleted_at is null) as current
+        from shopping.lists l
+        left join finance.categories c on c.id = l.category_id
+        where l.house_id = ${house.id} and l.is_main`;
+      expect(rows, house.name).toEqual([{ default_key: "supermarket", current: 1 }]);
+    }
+  });
+
   it("003 AC-7.1 both test houses get the 14 default categories, once, in order", async () => {
     for (const house of SEED_HOUSES) {
       const rows = await sql<{ default_key: string; sort_order: number }[]>`

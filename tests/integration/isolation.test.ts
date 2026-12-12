@@ -8,9 +8,11 @@ import {
   FINANCE_TABLES,
   Fixtures,
   requireSupabaseApi,
+  SHOPPING_TABLES,
   signIn,
   type FinanceRow,
   type FinanceTable,
+  type ShoppingTable,
   type TestMember,
 } from "./fixtures";
 
@@ -327,6 +329,124 @@ describe("house isolation: money (spec 003)", () => {
         apikey: inject("anonKey"),
         Authorization: `Bearer ${token}`,
         "Accept-Profile": "finance",
+      },
+    });
+    expect(read.status).toBe(406);
+    expect(((await read.json()) as { code: string }).code).toBe("PGRST106");
+  });
+});
+
+// Spec 005, T002 (AC-8.1): every shopping table is isolated. A member of
+// house A finds none of house B's lists, items or trips, changes none, and
+// can't add any; newcomers and removed members see no shopping at all.
+// (Spec 005's database tests check the composite keys and the rules row by
+// row; T003 checks live updates, AC-8.2.)
+describe("house isolation: shopping (spec 005)", () => {
+  let rowsOfB: Record<ShoppingTable, FinanceRow>;
+  let removedFromB: TestMember;
+
+  beforeAll(async () => {
+    rowsOfB = await fixtures.shoppingRowsIn(memberB.houseId);
+    removedFromB = await fixtures.removedMemberWithLogin(memberB.houseId, "Shopping B removed");
+  });
+
+  it("005 AC-8.1 a member of House A can't read or change House B's shopping: reads", async () => {
+    await withUserTransaction(
+      memberA.user,
+      async (tx) => {
+        for (const table of SHOPPING_TABLES) {
+          const found = await sql`
+            select id from ${sql.table(table)}
+            where house_id = ${memberB.houseId} or id = ${rowsOfB[table].id}`.execute(tx);
+          expect(found.rows, table).toEqual([]);
+        }
+      },
+      fixtures.db,
+    );
+  });
+
+  it("005 AC-8.1 a member of House A can't read or change House B's shopping: changes and soft deletes", async () => {
+    await withUserTransaction(
+      memberA.user,
+      async (tx) => {
+        for (const table of SHOPPING_TABLES) {
+          const updated = await sql`
+            update ${sql.table(table)} set updated_at = now() where id = ${rowsOfB[table].id}`.execute(
+            tx,
+          );
+          expect(updated.numAffectedRows, table).toBe(0n);
+          expect(await softDelete(tx, table, rowsOfB[table].id), table).toBe(false);
+        }
+      },
+      fixtures.db,
+    );
+    for (const table of SHOPPING_TABLES) {
+      const [row] = (
+        await sql<{ deleted: boolean }>`
+          select deleted_at is not null as deleted from ${sql.table(table)}
+          where id = ${rowsOfB[table].id}`.execute(fixtures.db)
+      ).rows;
+      expect(row, table).toEqual({ deleted: false });
+    }
+  });
+
+  it("005 AC-8.1 a member of House A can't read or change House B's shopping: adding", async () => {
+    for (const table of SHOPPING_TABLES) {
+      await expect(
+        withUserTransaction(
+          memberA.user,
+          (tx) =>
+            tx
+              .insertInto(table)
+              .values(rowsOfB[table].values as never)
+              .execute(),
+          fixtures.db,
+        ),
+        table,
+      ).rejects.toThrow(/row-level security/);
+    }
+  });
+
+  it("005 AC-8.1 a newcomer and a removed member see no shopping", async () => {
+    const newcomer = await fixtures.loginWithoutHouse();
+    for (const user of [newcomer, removedFromB.user]) {
+      await withUserTransaction(
+        user,
+        async (tx) => {
+          for (const table of SHOPPING_TABLES) {
+            const found = await sql`select id from ${sql.table(table)}`.execute(tx);
+            expect(found.rows, table).toEqual([]);
+            const updated = await sql`
+              update ${sql.table(table)} set updated_at = now() where id = ${rowsOfB[table].id}`.execute(
+              tx,
+            );
+            expect(updated.numAffectedRows, table).toBe(0n);
+            expect(await softDelete(tx, table, rowsOfB[table].id), table).toBe(false);
+          }
+        },
+        fixtures.db,
+      );
+      await expect(
+        withUserTransaction(
+          user,
+          (tx) =>
+            tx
+              .insertInto("shopping.lists")
+              .values({ house_id: memberB.houseId, kind: "quick" })
+              .execute(),
+          fixtures.db,
+        ),
+      ).rejects.toThrow(/row-level security/);
+    }
+  });
+
+  it("005 AC-8.1 the REST API exposes no shopping", async () => {
+    const token = await signIn(memberB);
+    const read = await fetch(`${inject("supabaseUrl")}/rest/v1/lists`, {
+      headers: {
+        apikey: inject("anonKey"),
+        Authorization: `Bearer ${token}`,
+        "Accept-Profile": "shopping",
       },
     });
     expect(read.status).toBe(406);

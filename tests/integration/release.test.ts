@@ -12,7 +12,7 @@ import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 
 import { createDb, type Database } from "@/lib/db/client";
 import { withUserTransaction } from "@/lib/db/transaction";
-import { readReleaseSwitch } from "@/lib/release";
+import { FEATURES, readReleaseSwitch } from "@/lib/release";
 
 let db: Database;
 let original: boolean;
@@ -66,5 +66,20 @@ describe("readReleaseSwitch", () => {
       db,
     );
     await expect(attempt).rejects.toThrow(/permission denied/);
+  });
+});
+
+describe("the switches", () => {
+  it("every feature in FEATURES has its switch row (spec 005 adds shopping, off)", async () => {
+    const { rows } = await sql<{ feature: string; enabled: boolean }>`
+      select feature, enabled_in_production as enabled from platform.release_switches`.execute(db);
+    for (const feature of FEATURES) {
+      expect(
+        rows.map((row) => row.feature),
+        feature,
+      ).toContain(feature);
+    }
+    // The migration adds it off; only the product owner turns it on, in production.
+    expect(rows.find((row) => row.feature === "shopping")?.enabled).toBe(false);
   });
 });
