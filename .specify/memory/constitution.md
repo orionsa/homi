@@ -32,7 +32,8 @@ Homi (הומי) is a mobile-first web app where a household manages its tasks, e
 - **Manual-only exception:** a criterion that genuinely cannot be automated (it depends on a real device or an outside service's behaviour, such as receiving an email) may be verified manually only, if its task states why automation is impossible and adds the closest automated check available. The acceptance-coverage check lists every such exception; any criterion neither tested nor listed fails it.
 - Tests are written as part of the task that implements the behaviour, not later.
 - Integration tests prove house isolation for every new table that holds house data.
-- A pull request merges only when CI is green **and** the product owner has run its manual test steps on the preview deployment.
+- A pull request into `main` merges only when CI is green **and** the product owner has run its manual test steps on the preview deployment.
+- **Phase-branch trial:** a task pull request into a phase branch merges when CI is green and Claude's own checks have passed (see Development Workflow); the product owner runs every task's manual test steps on the phase pull request into `main`.
 
 ### V. Simplicity and zero cost
 
@@ -49,7 +50,7 @@ Homi (הומי) is a mobile-first web app where a household manages its tasks, e
 
 ### VII. Reviewable by a human
 
-- One task per pull request, kept small enough to review in one sitting.
+- One task per pull request, kept small enough to review in one sitting. In the phase-branch trial, the phase pull request into `main` gathers a spec's task pull requests and links to each one.
 - Every pull request explains what changed and why, in plain language, and includes a "How to test" checklist derived from the task's acceptance criteria.
 - Code favours clarity over cleverness: explicit names, no hidden magic, comments where intent is not obvious.
 
@@ -78,6 +79,18 @@ Homi (הומי) is a mobile-first web app where a household manages its tasks, e
 4. **Implement** one task at a time on its own branch (`<feature-number>-<short-name>/<task-id>`), opened as a pull request against `main`.
 5. **Review:** CI must pass; the product owner runs the "How to test" checklist on the Vercel preview link, then approves. Only then is it merged.
 
+### Trial: phase branches (spec 005 only)
+
+The product owner wants to step back from approving every task. For spec 005 (shopping lists) the review moves from each task to the whole phase. The trial ends when the phase pull request is merged; the owner then keeps it, changes it or goes back to step 5, recorded in `docs/architecture/decisions.md`.
+
+- The spec and the plan still need the product owner's approval, as in steps 1 and 2.
+- After the plan, a **phase branch** (`<feature-number>-<short-name>/phase`) is cut from `main`. Each task, including writing `tasks.md`, is a pull request into the phase branch, one at a time.
+- **Claude merges a task pull request** only when all of these hold: CI is green; an independent review (a fresh agent with no memory of the work, given the diff, the task, the spec and this constitution) found nothing left unfixed, or each remaining point is explained in the pull request; and Claude ran each "How to test" step in a browser, wrote down what it saw, and ticked it.
+- Claude stops and asks the product owner, instead of deciding, when product behaviour is missing from the product documents, when a choice affects security, privacy, other houses or existing data, when a new dependency or service is needed, or when a check fails for a reason it can't fix.
+- Smaller choices Claude makes on its own (wording, layout, defaults the documents leave open) go in `specs/<feature>/decisions-for-you.md`: what was chosen, why, and how to change it.
+- When `main` moves on, it is merged into the phase branch through a pull request like any other.
+- The **phase pull request** into `main` follows step 5: the product owner runs one combined "How to test" checklist on its preview link, reads `decisions-for-you.md`, and merges. It also records what the owner found that the automated checks, the review and the browser checks missed: that is how the trial is judged.
+
 **Definition of done for a task:** code, tests and docs updated; CI green (including secret and dependency scans); manual test steps passed on the preview; product or architecture documents updated if behaviour or design changed; anything unfinished is behind a release switch, so merging is safe for production.
 
 ## Governance
@@ -86,7 +99,7 @@ Homi (הומי) is a mobile-first web app where a household manages its tasks, e
 - Amendments are made by pull request, with a version bump (major: a principle removed or redefined; minor: a principle or section added; patch: clarification) and a dated entry below.
 - Every plan includes a constitution check; any deviation must be justified in the plan and approved by the product owner.
 
-**Version**: 2.1.0 | **Ratified**: 2026-11-30 | **Last Amended**: 2026-12-11
+**Version**: 2.2.0 | **Ratified**: 2026-11-30 | **Last Amended**: 2026-12-12
 
 ### Amendment log
 
@@ -95,3 +108,4 @@ Homi (הומי) is a mobile-first web app where a household manages its tasks, e
 - 1.2.0 (2026-12-01): Principle IV: added the manual-only exception for criteria that cannot be automated, with a stated reason, a closest automated check, and listing in the coverage check.
 - 2.0.0 (2026-12-03): Principle III redefined: soft delete for everyday deleting, with account erasure as the one exception (permanent removal of a person's data, anonymising what stays shared), run only through one documented, tested path. Product owner's decision; see decision #39.
 - 2.1.0 (2026-12-11): Principle VI: screens are scaled up to a real layout on computers (mobile-first, not phone-only); end-to-end tests run at phone and desktop size. Product owner's decision after the first money test; see spec 006.
+- 2.2.0 (2026-12-12): Added the phase-branch trial for spec 005: Claude merges task pull requests into a phase branch after CI, an independent review and its own browser check; the product owner approves the spec, the plan and the phase pull request into `main`. Principles IV and VII point to it. Product owner's decision; see decision #67.
