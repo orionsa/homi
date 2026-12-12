@@ -35,6 +35,7 @@ export { confirmBillPeriod, type ConfirmResult } from "./commands/confirmBillPer
 export { createBill } from "./commands/createBill";
 export { confirmPastBillPeriods } from "./commands/confirmPastBillPeriods";
 export { createExpense } from "./commands/createExpense";
+export { createShoppingExpenses, type ShoppingExpenses } from "./commands/createShoppingExpenses";
 export {
   addDueIncomeForAllHouses,
   createRecurringIncome,
@@ -92,6 +93,7 @@ export { listBillsNeedingPayer } from "./queries/listBillsNeedingPayer";
 export { listStores, type Store } from "./queries/listStores";
 export { listWaitingBills, type WaitingBill } from "./queries/listWaitingBills";
 export { findDefaultCategory } from "./queries/findDefaultCategory";
+export { listExpensesBySource, type SourcedExpense } from "./queries/listExpensesBySource";
 export { listCategories, type Category } from "./queries/listCategories";
 export {
   DELETED_KINDS,
