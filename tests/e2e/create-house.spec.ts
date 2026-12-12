@@ -54,6 +54,22 @@ test("002 AC-1.3 the house step previews the palette", async ({ page, newcomer }
   await expect(page).toHaveURL(/\/new-house$/);
 });
 
+test("002 AC-1.3 the chosen colour stays on after creating the house, without a reload", async ({
+  page,
+  newcomer,
+}) => {
+  await signInTo(page, newcomer, "/new-house");
+  await page.getByLabel("שם הבית").fill("בית הצבע");
+  await page.locator("label", { has: page.getByRole("radio", { name: "ורד" }) }).click();
+  // A marker on the window: gone if the page were reloaded.
+  await page.evaluate(() => Object.assign(window, { stayedOnPage: true }));
+  await page.getByRole("button", { name: "המשך", exact: true }).click();
+  await page.waitForURL("**/setup/you");
+  await expect(page.getByText("שלב 2 מתוך 4")).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("data-palette", "rose");
+  expect(await page.evaluate(() => "stayedOnPage" in window)).toBe(true);
+});
+
 test("002 AC-1.4 the you step is prefilled", async ({ page, newcomer }) => {
   await createHouse(page, newcomer, "בית הבדיקה");
   await expect(page.getByText("שלב 2 מתוך 4")).toBeVisible();

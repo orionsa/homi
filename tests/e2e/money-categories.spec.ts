@@ -115,6 +115,38 @@ test("003 AC-7.3 reordering categories", async ({ page, newcomer, outsider }, te
   await expect(page.getByRole("radio").first()).toHaveAccessibleName(text.bills);
 });
 
+test("003 AC-7.4 a long name keeps its hide and move buttons beside it", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = TEXT[languageOf(testInfo)];
+  await house(newcomer, outsider, testInfo);
+  await page.setViewportSize({ width: 320, height: 720 });
+  await signInTo(page, newcomer, "/money/settings/categories");
+  await hydrated(page);
+  // 30 characters, the longest a category's name can be.
+  const long = "Kids, school and afterschool c";
+  const add = page.locator("section[aria-labelledby=add-category]");
+  await add.getByLabel(text.name).fill(long);
+  await add.getByLabel(text.otherEmoji).fill("🎒");
+  await add.getByRole("button", { name: text.add }).click();
+  await expect(page.getByText(text.added, { exact: true })).toBeVisible();
+
+  const row = order(page).getByRole("listitem").filter({ hasText: long });
+  const name = (await row.getByRole("link", { name: long }).boundingBox())!;
+  const hide = (await row.getByRole("button", { name: text.hide(long) }).boundingBox())!;
+  const up = (await row.getByRole("button", { name: text.moveUp(long) }).boundingBox())!;
+  // The buttons sit on the name's line, not under it (the name wraps instead).
+  for (const button of [hide, up]) {
+    expect(button.y + button.height / 2).toBeGreaterThan(name.y);
+    expect(button.y + button.height / 2).toBeLessThan(name.y + name.height);
+  }
+  // And nothing sticks out of the screen.
+  const width = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(width).toBeLessThanOrEqual(320);
+});
+
 test("003 AC-7.4 hiding a category", async ({ page, newcomer, outsider }, testInfo) => {
   const text = TEXT[languageOf(testInfo)];
   const made = await house(newcomer, outsider, testInfo);

@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 
-import { Button, ChevronDown, ChevronUp, IconButton, toast } from "@/ui";
+import { ChevronDown, ChevronUp, Eye, EyeOff, IconButton, toast } from "@/ui";
 
 import { moveCategoryAction, setCategoryHiddenAction } from "./actions";
 
@@ -33,7 +33,7 @@ export function CategoryRowActions({
       else router.refresh();
     });
   return (
-    <div className="flex flex-wrap items-center justify-end gap-1">
+    <div className="flex shrink-0 items-center gap-1">
       <IconButton
         icon={ChevronUp}
         label={t("moveUp", { name })}
@@ -48,14 +48,14 @@ export function CategoryRowActions({
         disabled={last || pending}
         onClick={() => run(() => moveCategoryAction(categoryId, 1))}
       />
-      <Button
-        size="sm"
+      {/* An eye: crossed out to hide, open to show again; the full words are its name. */}
+      <IconButton
+        icon={hidden ? Eye : EyeOff}
+        label={hidden ? t("show", { name }) : t("hide", { name })}
         variant="ghost"
         disabled={pending}
         onClick={() => run(() => setCategoryHiddenAction(categoryId, !hidden))}
-      >
-        {hidden ? t("show", { name }) : t("hide", { name })}
-      </Button>
+      />
     </div>
   );
 }

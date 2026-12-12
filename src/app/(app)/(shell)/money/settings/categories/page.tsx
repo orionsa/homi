@@ -31,12 +31,13 @@ export default async function CategoriesPage() {
           return (
             <li
               key={category.id}
-              // On a narrow phone the buttons go under the name (spec 006, AC-2.7).
-              className="flex flex-wrap items-center justify-between gap-2"
+              // One line: a long name goes onto more lines beside the buttons
+              // (spec 006, AC-2.7).
+              className="flex items-center justify-between gap-2"
             >
-              <div className="flex min-w-0 items-center gap-2">
+              <div className="flex min-w-0 flex-1 items-center gap-2">
                 <span aria-hidden="true">{category.emoji}</span>
-                <Button href={`/money/settings/categories/${category.id}`} variant="ghost">
+                <Button href={`/money/settings/categories/${category.id}`} variant="ghost" wrap>
                   {name}
                 </Button>
                 {category.hidden ? <Chip tone="neutral">{t("categoriesPage.hidden")}</Chip> : null}

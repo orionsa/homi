@@ -17,6 +17,11 @@ export type ButtonProps = {
   /** An icon before the text (at the start of the line). */
   icon?: Icon;
   fullWidth?: boolean;
+  /**
+   * Lets a long text (a name someone typed) go onto more lines instead of
+   * sticking out, so the button can sit in a row beside other buttons.
+   */
+  wrap?: boolean;
   /** Makes it a link to another page that looks like a button (for example "Profile"). */
   href?: string;
   type?: "button" | "submit" | "reset";
@@ -42,6 +47,8 @@ export const buttonVariantToPrimitive = {
   danger: "destructive",
 } as const;
 
+const WRAP = "h-auto min-h-11 shrink py-2 text-start whitespace-normal";
+
 export const buttonSizeToPrimitive = { sm: "sm", md: "default", lg: "lg" } as const;
 
 /** An action (contracts/ui-components.md). Only the primary variant uses the house accent colour. */
@@ -52,6 +59,7 @@ export function Button({
   disabled = false,
   icon,
   fullWidth = false,
+  wrap = false,
   href,
   type = "button",
   expanded,
@@ -71,7 +79,7 @@ export function Button({
         asChild
         variant={buttonVariantToPrimitive[variant]}
         size={buttonSizeToPrimitive[size]}
-        className={cn(fullWidth && "w-full")}
+        className={cn(fullWidth && "w-full", wrap && WRAP)}
       >
         <Link href={href} id={rest.id}>
           {content}
@@ -89,7 +97,7 @@ export function Button({
       aria-busy={loading || undefined}
       aria-expanded={expanded}
       aria-controls={controls}
-      className={cn(fullWidth && "w-full")}
+      className={cn(fullWidth && "w-full", wrap && WRAP)}
     >
       {content}
     </ButtonPrimitive>

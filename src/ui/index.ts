@@ -100,6 +100,8 @@ export {
   ChevronRight,
   ChevronUp,
   CircleUser,
+  Eye,
+  EyeOff,
   House,
   Link2,
   ListChecks,

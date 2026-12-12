@@ -6,6 +6,7 @@ Every screen is built from one shared library in `src/ui/`. Screens never restyl
 
 - 2026-11-30: First version.
 - 2026-12-09: `Select` (spec 003, T009): a labelled choice from a list on the phone's own picker, for "paid by" and the payment method; it looks like Input. Button gains `expanded` and `controls` for a button that shows or hides part of the page ("More details"); the `Banknote` icon for empty money lists; `ChevronUp` and `ChevronDown` (not mirrored) for moving a category up or down (T022).
+- 2026-12-12: Button gains `wrap`, so a long typed name (a category's) goes onto more lines beside other buttons instead of pushing them under it; the `Eye` and `EyeOff` icons, for hiding and showing a category again (spec 003, PR #82's second test round).
 - 2026-12-11: `Spinner` is exported for buttons that aren't `Button` (profile's chips, spec 006, T005).
 - 2026-12-11: The screens on the frame's pieces (spec 006, T004): home in two columns from 1024 px, forms at most 640 px, members by first name (full name when two share it). A table says which screen uses which piece.
 - 2026-12-11: Money on the frame (spec 006, T007): money's screens in the table below; `MoneyRow`'s `person` gains `label`, the payer's first name beside the avatar (from `memberLabels`). Chip gains `wrap`, for long text that wraps rather than sticking out of a narrow column (MoneyRow's statuses). From 1024 px a MoneyRow's detail and chips share one line.
@@ -86,7 +87,7 @@ Dark mode follows the phone by default, or the member's choice.
 | --- | --- | --- |
 | `Text` | `variant` (display / title / subtitle / body / caption / label), `tone` (default / muted / danger / success / accent), `weight`, `as`, `truncate`, `userText` | All text; no raw `<p>`/`<h1>` styling in screens. `userText` for anything a person typed |
 | `UserText` | `truncate` | Typed text inside another component or next to other text; keeps its own direction |
-| `Button` | `variant` (primary / secondary / ghost / danger), `size` (sm / md / lg), `loading`, `icon`, `href` (link styled as a button) | Actions, and links to other screens |
+| `Button` | `variant` (primary / secondary / ghost / danger), `size` (sm / md / lg), `loading`, `icon`, `href` (link styled as a button), `wrap` (a long typed name goes onto more lines) | Actions, and links to other screens |
 | `IconButton` | `icon`, `label` (required, for screen readers), `variant`, `size` | Icon-only actions |
 | `Chip` | `tone` or `memberColor`, `icon`, `onRemove`, `userText`, `wrap` | Statuses, member tags, filters, categories |
 | `Avatar` | `member` (photo or initials on member colour), `size`, `stack` | People everywhere |
