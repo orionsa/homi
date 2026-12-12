@@ -66,6 +66,11 @@ export {
   type SegmentedOption,
 } from "./components/SegmentedControl";
 export { Select, type SelectOption, type SelectProps } from "./components/Select";
+export {
+  ShoppingItemRow,
+  type ShoppingItemPerson,
+  type ShoppingItemRowProps,
+} from "./components/ShoppingItemRow";
 export { SideNav, type SideNavProps } from "./components/SideNav";
 export { Steps, type StepsProps } from "./components/Steps";
 export { SummaryTiles, type SummaryTilesProps } from "./components/SummaryTiles";

@@ -116,7 +116,7 @@ description: "Tasks for spec 005 — Shopping lists"
   - **How to test manually**: `npm run test:integration -- shopping-items`: passes.
   - **As built**: also `src/modules/shopping/items.ts` (the item shape and the "current trip" and lock checks the commands share). `getCurrentTrip` and `suggestItems` take the list id as `unknown`; a malformed id is `not-found` there, `invalid` (Zod) in commands. Inside a group, items come in the order added; when two adults check an item, the later check wins; with a regular item, the name and group given are not used and a quantity of "" means none; `updateItem` with nothing to change returns the item; `restoreItem` after the same name was re-added is `name-taken` (decisions-for-you.md). Bad input throws Zod's error, which actions turn into `invalid`, as in money.
 
-- [ ] T007 [P] Add the large Checkbox and ShoppingItemRow to src/ui/components/
+- [x] T007 [P] Add the large Checkbox and ShoppingItemRow to src/ui/components/
   - **Blocked by**: T001
   - **Covers**: AC-2.1 (component part)
   - **Files**: src/ui/components/Checkbox.tsx (`size="large"`) and Checkbox.test.tsx, src/ui/components/ShoppingItemRow.tsx (+ ShoppingItemRow.test.tsx), src/ui/index.ts, src/app/dev/ui/sections/ShoppingSection.tsx (gallery), messages/*.json, tests/e2e/gallery.spec.ts, docs/architecture/ui-components.md (components table, change log)
@@ -126,6 +126,7 @@ description: "Tasks for spec 005 — Shopping lists"
     - Mirrored right-to-left, in the gallery in every state (light and dark), passing the axe check.
   - **Tests**: unit "005 AC-2.1 the large checkbox is at least 44 by 44" and the row's chips have accessible names; the gallery's size and axe checks over the new entries.
   - **How to test manually**: `/dev/ui?lang=he` and `?lang=en&theme=dark`: the checkbox and the row look right and mirror correctly.
+  - **As built**: Checkbox already had the large size (`size="lg"`, 56 × 56, spec 001), so it gained only the AC-2.1 test, not a new variant. `ShoppingItemRow` takes translated labels (like MoneyRow); its words are in `shopping.item`. In shopping mode a pencil button opens the item (`Pencil` added to the icons). The gallery section is in `ShoppingSection.tsx`, after Select.
 
 **Checkpoint**: the database, live updates, the module basics and the components are ready; nothing visible yet.
 

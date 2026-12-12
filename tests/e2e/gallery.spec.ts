@@ -49,6 +49,8 @@ const COMPONENTS = [
   "SectionTabs",
   "PageBody",
   "CenteredCard",
+  // Spec 005, T007.
+  "ShoppingItemRow",
 ] as const;
 
 const PALETTES = ["teal", "indigo", "rose", "amber", "emerald", "slate"] as const;
@@ -172,6 +174,24 @@ test.describe("gallery", () => {
     await expect(checkboxes.nth(0)).toBeChecked();
     await expect(checkboxes.nth(1)).not.toBeChecked();
     await expect(checkboxes.nth(2)).toBeDisabled();
+
+    // ShoppingItemRow (spec 005): four rows on the list, three in shopping
+    // mode with the large checkbox (AC-2.1) and a named open button.
+    const shopping = section(page, "ShoppingItemRow");
+    const ticks = shopping.getByRole("checkbox");
+    await expect(ticks).toHaveCount(3);
+    await expect(ticks.nth(0)).not.toBeChecked();
+    await expect(ticks.nth(1)).toBeChecked();
+    await expect(ticks.nth(2)).toBeDisabled();
+    for (const tick of await ticks.all()) {
+      const box = await tick.boundingBox();
+      expect(box!.width).toBeGreaterThanOrEqual(44);
+      expect(box!.height).toBeGreaterThanOrEqual(44);
+    }
+    await expect(
+      shopping.getByRole("button", { name: hebrew ? "עריכת חלב" : "Edit Milk" }),
+    ).toBeVisible();
+    await expect(shopping.getByText(hebrew ? "לא חובה" : "Not-must")).toHaveCount(2);
 
     // Overlays open from their sections; each toast tone and one with Undo.
     await expect(section(page, "BottomSheet").getByRole("button")).toHaveCount(1);
