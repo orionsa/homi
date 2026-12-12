@@ -50,3 +50,23 @@ export const quantitySchema = optionalTextSchema(20);
 
 /** shopping.trip_items.note: up to 100 characters. */
 export const noteSchema = optionalTextSchema(100);
+
+/** addItem (contracts/shopping-module.md): a typed name, or a regular item of the list. */
+export const addItemSchema = z.object({
+  tripId: idSchema,
+  name: itemNameSchema,
+  group: groupKeySchema.optional(),
+  quantity: quantitySchema.optional(),
+  note: noteSchema.optional(),
+  regularItemId: idSchema.optional(),
+});
+export type AddItemInput = z.input<typeof addItemSchema>;
+
+/** updateItem: only the fields given change; "" clears a quantity or note. */
+export const updateItemSchema = z.object({
+  itemId: idSchema,
+  quantity: quantitySchema.optional(),
+  note: noteSchema.optional(),
+  group: groupKeySchema.optional(),
+});
+export type UpdateItemInput = z.input<typeof updateItemSchema>;
