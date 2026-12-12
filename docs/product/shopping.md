@@ -5,11 +5,12 @@ The shopping list is shared and live, always starts from your regular items, and
 ## Change log
 
 - 2026-11-30: Created from the agreed product plan.
+- 2026-12-12: Spec 005 answers: until notifications exist, "I'm going shopping" shows a live sign; lists work online only in phase 1; a quick list's trip defaults to the Supermarket category.
 
 ## Kinds of list
 
 - **Recurring lists.** Supermarket is the main one, shown first. More can be added (Superpharm, a hardware store), each with its own regular items and default expense category.
-- **Quick lists (השלמות).** Created on the spot for a short trip ("eggs and milk"). They don't start from regular items, have a single cycle, and are archived once done.
+- **Quick lists (השלמות).** Created on the spot for a short trip ("eggs and milk"). They don't start from regular items, have a single cycle, and are archived once done. Their trip goes to the Supermarket category unless changed when finishing.
 
 ## Regular items (per recurring list)
 
@@ -20,8 +21,8 @@ The shopping list is shared and live, always starts from your regular items, and
 ## The cycle of a recurring list
 
 1. A new current list starts with all the regular items on it.
-2. During the week, anyone adds items (with an optional quantity or note) or removes items not needed this time. It updates live on every phone. Past items are suggested as you type.
-3. "I'm going shopping" notifies the other adults so they can add last-minute items.
+2. During the week, anyone adds items (with an optional quantity or note) or removes items not needed this time. It updates live on every phone. Past items are suggested as you type. Changes need a connection: a change that couldn't be saved says so and can be tried again (working offline and syncing later isn't planned yet).
+3. "I'm going shopping" notifies the other adults so they can add last-minute items. Until notifications exist, the list and the home screen show "<name> is going shopping" instead, until the trip ends or they cancel it.
 4. **Shopping mode:** big checkboxes, items grouped by type. Checked items move down into an "in the cart" section.
 5. **Finish shopping:**
     - Pick the store from the house's store list, or add a new one ([finance.md](finance.md#stores)).

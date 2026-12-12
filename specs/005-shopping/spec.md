@@ -4,11 +4,11 @@
 
 **Created**: 2026-12-11
 
-**Status**: Draft, waiting for the product owner's approval
+**Status**: Clarified, waiting for the product owner's approval
 
 **Input**: User description: "Shopping lists, as described in docs/product/shopping.md (phase 1, milestone 2). Recurring lists (Supermarket first, more can be added) with regular items (name, group, optional default quantity, optional not-must) and a default expense category; quick lists (השלמות) with a single cycle. The cycle: a new current list starts from regular items; anyone adds/removes items with optional quantity or note, updates live on every phone, past items suggested while typing; shopping mode with big checkboxes grouped by type and an "in the cart" section; Finish shopping picks/adds a store, enters must and not-must amounts, and creates the expense(s) through the finance module in the list's category with the shopper as payer and today's date; unchecked items can carry over; the list is archived and a new one starts. History of past trips (date, store, items, amounts). "I'm going shopping" notifies other adults, but notifications are a later spec: flag how to handle it. Do not invent product behaviour beyond docs/product; list open points as questions for the product owner."
 
-**Sources**: [shopping.md](../../docs/product/shopping.md), [finance.md](../../docs/product/finance.md) (expenses, stores, categories), [houses-and-members.md](../../docs/product/houses-and-members.md) (roles, onboarding step "Shopping"), [00-overview.md](../../docs/product/00-overview.md), [notifications.md](../../docs/product/notifications.md), [ui-ux.md](../../docs/product/ui-ux.md), [data-model.md](../../docs/architecture/data-model.md) (shopping), [architecture.md](../../docs/architecture/architecture.md) (realtime shopping list), [spec 003](../003-money/spec.md), [constitution](../../.specify/memory/constitution.md).
+**Sources**: [shopping.md](../../docs/product/shopping.md), [finance.md](../../docs/product/finance.md) (expenses, stores, categories), [houses-and-members.md](../../docs/product/houses-and-members.md) (roles, onboarding step "Shopping"), [00-overview.md](../../docs/product/00-overview.md), [notifications.md](../../docs/product/notifications.md), [ui-ux.md](../../docs/product/ui-ux.md), [data-model.md](../../docs/architecture/data-model.md) (shopping), [architecture.md](../../docs/architecture/architecture.md) (realtime shopping list), [spec 003](../003-money/spec.md), [spec 006](../006-app-shell/spec.md), [constitution](../../.specify/memory/constitution.md).
 
 ## Overview
 
@@ -31,7 +31,11 @@ Today the household's shopping list lives in a WhatsApp group: someone writes "w
 
 ## Clarifications
 
-*(Filled in after the product owner answers the questions below.)*
+### Session 2026-12-12
+
+- Q: Before the notifications spec exists, what does "I'm going shopping" do? → A: The list and the home screen show "<name> is going shopping" to the other adults, live, until the trip is finished or they tap "Not going after all". The phone notification is added by the notifications spec. (AC-6.1, FR-020)
+- Q: Must the list work in a store with no reception and sync later? → A: No. Phase 1 is online only: a change that can't be saved says so clearly and can be tried again. Working offline and syncing later is out of scope. (AC-1.7)
+- Q: Which expense category does a quick list's trip go to? → A: Supermarket by default, changeable on the finish form. (AC-4.3)
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -45,14 +49,15 @@ During the week, an adult notices the milk is finished, opens the Supermarket li
 
 **Acceptance Scenarios**:
 
-1. **AC-1.1** — **Given** an adult on the home screen, **When** they open Shopping, **Then** they see the house's lists with the Supermarket list first, and opening a list shows its current items grouped by type (AC-3.3), with the number of items.
+1. **AC-1.1** — **Given** an adult, **When** they open Shopping from the app's menu (the drawer on phones, the sidebar on computers, after Money, as in spec 006), **Then** they see the house's lists with the Supermarket list first, and opening a list shows its current items grouped by type (AC-3.3), with the number of items.
 2. **AC-1.2** — **Given** a current list, **When** an adult types an item name, **Then** Homi suggests matching items while they type: the list's regular items and items the house has put on any list before, those used most often first, leaving out items already on the current list. One tap on a suggestion adds it with its group (and default quantity, for a regular item).
 3. **AC-1.3** — **Given** a typed name with no suggestion picked, **When** the adult adds it, **Then** it is added with the group that name had last time in this house, or "Other" when the name is new; the group can be changed on the item.
 4. **AC-1.4** — **Given** an item on the current list, **When** an adult adds or changes its quantity (free text, up to 20 characters, for example "2" or "1 kg") or its note (up to 100 characters), **Then** they are shown on the item everywhere.
 5. **AC-1.5** — **Given** an item on the current list, **When** an adult removes it, **Then** it disappears from the list, a message offers "Undo" for a few seconds, and removing a regular item only removes it from this list, not from the regular items.
 6. **AC-1.6** — **Given** two adults of the same house with the same list open, **When** one adds, changes, removes or checks an item, **Then** the other sees the change within a few seconds without refreshing, and nobody outside the house receives it.
-7. **AC-1.7** — **Given** a change that could not be saved (for example, no connection), **When** it fails, **Then** the person is told the change wasn't saved and can try again; the list never shows a change as saved when it wasn't. [NEEDS CLARIFICATION: is "online only, with a clear 'not saved' message" enough for phase 1, or must checking items work in a store with no reception and sync later? See Question 2.]
+7. **AC-1.7** — **Given** a change that could not be saved (for example, no connection), **When** it fails, **Then** the person is told the change wasn't saved and can try again; the list never shows a change as saved when it wasn't. Phase 1 works online only; nothing is kept on the phone to send later.
 8. **AC-1.8** — **Given** the same item name already on the current list, **When** an adult tries to add it again, **Then** Homi shows the existing item instead of adding a second one, so its quantity can be changed.
+9. **AC-1.9** — **Given** an adult on any screen with the "+" button, **When** they tap it and choose "Shopping item" (or it opens straight away when it's the only kind, as in spec 006, AC-1.6), **Then** they can add an item to the Supermarket list's current list, with the same suggestions as AC-1.2, and can pick another list before saving.
 
 ---
 
@@ -110,7 +115,7 @@ On the way home, an adult creates a quick list "Eggs and milk", adds the two ite
 
 1. **AC-4.1** — **Given** an adult in Shopping, **When** they create a quick list, **Then** they give it a name (up to 40 characters, optional; "Quick list" and the date when empty) and it starts empty, without regular items.
 2. **AC-4.2** — **Given** a quick list, **When** adults add, change, remove and check items, **Then** it behaves like a current list (User Stories 1 and 2), live on every phone.
-3. **AC-4.3** — **Given** a quick list, **When** an adult finishes it, **Then** the finish form is the same as AC-2.4 and AC-2.5, with the category defaulting to Supermarket and changeable on the form; unchecked items can be added to a recurring list's current list instead of carried over; then the quick list is archived and no new list starts. [NEEDS CLARIFICATION: which expense category a quick list's trip goes to. See Question 3.]
+3. **AC-4.3** — **Given** a quick list, **When** an adult finishes it, **Then** the finish form is the same as AC-2.4 and AC-2.5, with the category defaulting to Supermarket and changeable on the form; unchecked items can be added to a recurring list's current list instead of carried over; then the quick list is archived and no new list starts.
 4. **AC-4.4** — **Given** a quick list, **When** an adult deletes it before finishing, **Then** it disappears and can be restored from "Deleted" in shopping settings.
 
 ---
@@ -136,13 +141,13 @@ An adult wants to know when they last bought nappies and how much last week's tr
 
 Before leaving for the supermarket, an adult taps "I'm going shopping", so their partner can add last-minute items.
 
-**Why this priority**: The product docs say this notifies the other adults. Phone notifications and the in-app notification list arrive with the notifications spec. How much of this belongs here is the product owner's choice.
+**Why this priority**: The product docs say this notifies the other adults. Phone notifications and the in-app notification list arrive with the notifications spec. Until then, this spec shows a live sign instead (product owner, 2026-12-12).
 
 **Independent Test**: On a preview link, as House A's first adult, tap "I'm going shopping" on the Supermarket list; as the second adult, see that the first adult is shopping when opening Shopping or the home screen; finish the trip and see the sign disappear.
 
 **Acceptance Scenarios**:
 
-1. **AC-6.1** — **Given** a current list, **When** an adult taps "I'm going shopping", **Then** [NEEDS CLARIFICATION: what happens before the notifications spec exists. See Question 1. Proposed: the list and the home screen show "<name> is going shopping" to the other adults, live, until the trip is finished or they tap "Not going after all"; the phone notification is added by the notifications spec.]
+1. **AC-6.1** — **Given** a current list, **When** an adult taps "I'm going shopping", **Then** the list and the home screen show "<name> is going shopping" to the other adults, live, until the trip is finished or they tap "Not going after all"; the phone notification is added by the notifications spec.
 2. **AC-6.2** — **Given** an adult who taps "I'm going shopping", **When** it is shown, **Then** it is never shown as news to that adult themself (overview: nobody is notified of their own action).
 
 ---
@@ -176,7 +181,7 @@ Shopping lists, items and trips belong to one house and are seen and changed onl
 1. **AC-8.1** — **Given** any shopping action or page, **When** someone who is not an active adult or admin of the house tries it, **Then** it is refused and nothing is shown or changed, checked by the app and by the database.
 2. **AC-8.2** — **Given** live updates to a list, **When** they are delivered, **Then** only signed-in active adults and admins of that list's house receive them.
 3. **AC-8.3** — **Given** any change in this spec, **When** it is saved, **Then** it is in the house's audit log (who, when, before and after).
-4. **AC-8.4** — **Given** production with the `shopping` release switch off, **When** anyone opens a shopping page, **Then** they see the not-found page and the home screen shows no shopping entry; on previews and locally the switch is on.
+4. **AC-8.4** — **Given** production with the `shopping` release switch off, **When** anyone opens a shopping page, **Then** they see the not-found page, the menu shows no Shopping, and "+" offers no shopping item; on previews and locally the switch is on.
 
 ---
 
@@ -233,6 +238,7 @@ Shopping lists, items and trips belong to one house and are seen and changed onl
 - **FR-017**: Every new table MUST follow spec 001's household-table rules, and isolation tests MUST prove that no member can read, change or receive live updates of another house's shopping.
 - **FR-018**: All new screens MUST be in Hebrew and English, mobile-first, built from the shared components; amounts and dates follow the app's formats.
 - **FR-019**: The feature MUST sit behind its own release switch (`shopping`): off in production until the product owner approves it, on locally and on previews.
+- **FR-020**: "I'm going shopping" MUST show a live sign with the shopper's name on the list and the home screen to the house's other adults, until the trip is finished or the shopper cancels it.
 
 ### Key Entities
 
@@ -257,8 +263,9 @@ Shopping lists, items and trips belong to one house and are seen and changed onl
 
 ## Out of Scope
 
-- **Phone notifications and the in-app notification list**, including the notification for "I'm going shopping": the notifications spec ([notifications.md](../../docs/product/notifications.md#catalog)). This spec's part depends on Question 1.
-- **The bottom bar, the + button and the Today screen** ("current shopping list at a glance"): their own spec. Shopping is reached from the home screen here, as money was in spec 003.
+- **Phone notifications and the in-app notification list**, including the notification for "I'm going shopping": the notifications spec ([notifications.md](../../docs/product/notifications.md#catalog)). This spec shows only a live sign (AC-6.1).
+- **Working offline**: checking or adding items with no connection and syncing later. Phase 1 is online only, with a clear "not saved" message (AC-1.7).
+- **The Today screen** ("current shopping list at a glance"): its own spec. Shopping is reached from the app's menu and the "+" button built in spec 006.
 - **Spending per store and the average per trip**: the finance dashboard, milestone 3.
 - **Phase 2**: "Do the shopping" as a task linked to a list; item prices and real store price comparison.
 - **Celebrations** when the shopping is finished: milestone 3.
@@ -275,6 +282,6 @@ Shopping lists, items and trips belong to one house and are seen and changed onl
 - **"Undo" for removed items** works as for expenses (spec 003); removed items are not listed under "Deleted", since a removed item is simply added again. Deleted lists are.
 - **A changed list category** applies only to trips finished afterwards; past expenses keep their category.
 - **Shopping depends on money**: the `shopping` switch is turned on in production only when `finance` is on, and finishing a trip creates expenses through the finance module in the same transaction (data-model.md).
-- **The home screen** (spec 002's placeholder) gets a "Shopping" entry, until the Today screen spec places the list at a glance.
+- **Shopping in the app frame** (spec 006, [ui-ux.md](../../docs/product/ui-ux.md)): Shopping is listed in the menu after Money; "+" adds a shopping item to the Supermarket list by default (AC-1.9, default assumed; confirm or change). The home screen shows the "going shopping" sign until the Today screen spec places the list at a glance.
 - **Seeded test data** gains a Supermarket list with regular items, a current list and two finished trips for House A, so the preview can be tested without setting it up; House B stays empty for isolation tests.
 - **The independent-workflow trial** (product owner, 2026-12-11) changes how the tasks of this spec are reviewed and merged, not what the feature does; it is decided in its own docs change before tasks start.
