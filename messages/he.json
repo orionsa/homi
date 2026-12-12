@@ -192,7 +192,8 @@
       "quickAdd": "כפתור הוספה מהירה",
       "sectionTabs": "סרגל אזורים",
       "pageBody": "רוחב ועמודות",
-      "centeredCard": "כרטיס במרכז"
+      "centeredCard": "כרטיס במרכז",
+      "shoppingItemRow": "שורת פריט קנייה"
     },
     "rows": {
       "weights": "עובי",
@@ -249,7 +250,9 @@
       "formWidth": "טופס ברוחב קריא",
       "card": "מסך מבקרים או הגדרה ראשונה",
       "memberLabels": "שמות פרטיים, ושם מלא כשהשם הפרטי חוזר",
-      "undoProgress": "ביטול שמראה שהוא עובד"
+      "undoProgress": "ביטול שמראה שהוא עובד",
+      "shoppingList": "ברשימה: הכול, מהפעם הקודמת, פריט בלי פרטים, מושבת",
+      "shoppingMode": "מצב קנייה: לא סומן, בעגלה, מושבת"
     },
     "samples": {
       "text": "שלום, בית",
@@ -340,7 +343,11 @@
       "summaryTitle": "סיכום",
       "lastRow": "השורה האחרונה",
       "cardTitle": "כניסה ל-Homi",
-      "undoWithProgress": "הודעה עם ביטול איטי"
+      "undoWithProgress": "הודעה עם ביטול איטי",
+      "tomatoes": "עגבניות",
+      "tomatoesQuantity": "1 ק״ג",
+      "tomatoesNote": "בשלות, לסלט",
+      "longItem": "פיתות מקמח מלא מהמאפייה שליד השוק, הקטנות"
     }
   },
   "palettes": {
@@ -434,7 +441,13 @@
     "other": "אחר"
   },
   "shopping": {
-    "supermarketList": "סופרמרקט"
+    "supermarketList": "סופרמרקט",
+    "item": {
+      "notMust": "לא הכרחי",
+      "carriedOver": "מהפעם הקודמת",
+      "addedBy": "נוסף על ידי {name}",
+      "edit": "עריכת {name}"
+    }
   },
   "money": {
     "sections": {
