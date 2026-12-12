@@ -249,7 +249,8 @@
       "formWidth": "A form at a readable width",
       "card": "A visitors' screen or a setup step",
       "memberLabels": "First names, and full names when a first name repeats",
-      "undoProgress": "An undo that shows it's working"
+      "undoProgress": "An undo that shows it's working",
+      "wrap": "A long name beside its buttons"
     },
     "samples": {
       "text": "Hello, home",
@@ -340,7 +341,10 @@
       "summaryTitle": "Summary",
       "lastRow": "The last row",
       "cardTitle": "Sign in to Homi",
-      "undoWithProgress": "Message with a slow Undo"
+      "undoWithProgress": "Message with a slow Undo",
+      "longCategory": "Kids, school and after-school",
+      "hideCategory": "Hide {name}",
+      "showCategory": "Show {name}"
     }
   },
   "palettes": {

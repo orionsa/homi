@@ -249,7 +249,8 @@
       "formWidth": "טופס ברוחב קריא",
       "card": "מסך מבקרים או הגדרה ראשונה",
       "memberLabels": "שמות פרטיים, ושם מלא כשהשם הפרטי חוזר",
-      "undoProgress": "ביטול שמראה שהוא עובד"
+      "undoProgress": "ביטול שמראה שהוא עובד",
+      "wrap": "שם ארוך, ליד הכפתורים"
     },
     "samples": {
       "text": "שלום, בית",
@@ -340,7 +341,10 @@
       "summaryTitle": "סיכום",
       "lastRow": "השורה האחרונה",
       "cardTitle": "כניסה ל-Homi",
-      "undoWithProgress": "הודעה עם ביטול איטי"
+      "undoWithProgress": "הודעה עם ביטול איטי",
+      "longCategory": "חוגים, צהרונים ושיעורים פרטיים",
+      "hideCategory": "הסתרת {name}",
+      "showCategory": "הצגת {name}"
     }
   },
   "palettes": {

@@ -2,7 +2,16 @@
 
 import { useTranslations } from "next-intl";
 
-import { ArrowLeft, Button, Plus, type ButtonSize, type ButtonVariant } from "@/ui";
+import {
+  ArrowLeft,
+  Button,
+  Eye,
+  EyeOff,
+  IconButton,
+  Plus,
+  type ButtonSize,
+  type ButtonVariant,
+} from "@/ui";
 
 import { GalleryRow, GallerySection } from "./GallerySection";
 
@@ -20,7 +29,7 @@ const variants: { variant: ButtonVariant; text: "primary" | "secondary" | "ghost
   { variant: "danger", text: "danger" },
 ];
 
-/** Button: every variant in every size, loading, disabled, with an icon, as a link, full width. */
+/** Button: every variant in every size, loading, disabled, with an icon, as a link, wrapping, full width. */
 export function ButtonSection() {
   const t = useTranslations("gallery");
   const demo = useTranslations("home.demo");
@@ -63,6 +72,23 @@ export function ButtonSection() {
         <Button variant="secondary" href="#gallery-top">
           {t("samples.toTop")}
         </Button>
+      </GalleryRow>
+      {/* `wrap`: a typed name goes onto more lines and the buttons stay beside it
+          (money's categories; the eye hides, the open eye shows again). */}
+      <GalleryRow label={t("rows.wrap")}>
+        <div className="flex w-64 items-center gap-1">
+          <Button variant="ghost" href="#gallery-top" wrap>
+            {t("samples.longCategory")}
+          </Button>
+          <IconButton
+            icon={EyeOff}
+            label={t("samples.hideCategory", { name: t("samples.longCategory") })}
+          />
+          <IconButton
+            icon={Eye}
+            label={t("samples.showCategory", { name: t("samples.longCategory") })}
+          />
+        </div>
       </GalleryRow>
       <GalleryRow label={t("rows.fullWidth")}>
         <Button variant="primary" fullWidth>
