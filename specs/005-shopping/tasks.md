@@ -101,7 +101,7 @@ description: "Tasks for spec 005 — Shopping lists"
   - **Tests**: integration "005 AC-2.5 a trip's amounts become a must and a nice-to-have expense, source shopping" (both, one 0, the maximum), "005 AC-5.3 expenses by source show their current amount and deleted state" (after an edit and a delete); a category or store of another house is refused.
   - **How to test manually**: `npm run test:integration -- finance-shopping`: passes.
 
-- [ ] T006 Add items to the shopping module: lists, the current trip, suggestions, add, change, remove, check
+- [x] T006 Add items to the shopping module: lists, the current trip, suggestions, add, change, remove, check
   - **Blocked by**: T004
   - **Covers**: AC-1.1 (module part), AC-1.2 (module part), AC-1.3 (module part), AC-1.4 (module part), AC-1.5 (module part), AC-1.8 (module part), AC-2.2 (module part)
   - **Files**: src/modules/shopping/queries/{listLists,getCurrentTrip,suggestItems}.ts, src/modules/shopping/commands/{addItem,updateItem,removeItem,setChecked}.ts, src/modules/shopping/index.ts, schemas.ts, tests/integration/shopping-items.test.ts
@@ -114,6 +114,7 @@ description: "Tasks for spec 005 — Shopping lists"
     - Everything refuses a finished trip (`not_current`).
   - **Tests**: integration "005 AC-1.1 lists come main first, each with its item count", "005 AC-1.2 suggestions rank by use and leave out items already on the list", "005 AC-1.3 a typed name gets its last group or Other", "005 AC-1.4 quantity and note are saved within their limits", "005 AC-1.5 removing a regular item from the list keeps it regular, and undo brings it back", "005 AC-1.8 adding a name already on the list returns the existing item" (also two adds in parallel: one item), "005 AC-2.2 checking records who and when, unchecking clears both"; a finished trip refuses every change.
   - **How to test manually**: `npm run test:integration -- shopping-items`: passes.
+  - **As built**: also `src/modules/shopping/items.ts` (the item shape and the "current trip" and lock checks the commands share). `getCurrentTrip` and `suggestItems` take the list id as `unknown`; a malformed id is `not-found` there, `invalid` (Zod) in commands. Inside a group, items come in the order added; checking a checked item keeps the first check; `restoreItem` after the same name was re-added is `name-taken` (decisions-for-you.md). Bad input throws Zod's error, which actions turn into `invalid`, as in money.
 
 - [ ] T007 [P] Add the large Checkbox and ShoppingItemRow to src/ui/components/
   - **Blocked by**: T001
