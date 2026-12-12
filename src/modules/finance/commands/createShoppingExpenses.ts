@@ -4,6 +4,7 @@ import { requireMember } from "../current";
 import { refusalsAsFinanceErrors } from "../errors";
 import { writeExpenseMonths } from "../expense-months";
 import { assertActiveAdult } from "../members";
+import { FinanceError } from "../errors";
 import { createShoppingExpensesSchema } from "../schemas";
 import { assertCategoryInHouse } from "./category-check";
 import { assertStoreInHouse } from "./stores";
@@ -24,8 +25,13 @@ export type ShoppingExpenses = {
  * ordinary expenses from then on: edited and deleted in money like any other.
  *
  * Called by `shopping.finishTrip` inside its transaction, so the trip and
- * its expenses are saved together or not at all. The category, store and
- * payer are checked like any expense's.
+ * its expenses are saved together or not at all; finishTrip's lock on the
+ * trip keeps two finishes apart. As a second guard, a trip that already has
+ * expenses here (deleted ones included) is refused with "already-recorded",
+ * so a month is never counted twice. The category, store and payer are
+ * checked like any expense's: the payer must be an active adult. A hidden
+ * store is accepted (past trips keep theirs); not offering hidden stores
+ * for new trips is the store picker's job (T013).
  */
 export async function createShoppingExpenses(
   tx: Transaction,
@@ -36,6 +42,14 @@ export async function createShoppingExpenses(
   await assertCategoryInHouse(tx, house.id, trip.categoryId);
   await assertStoreInHouse(tx, house.id, trip.storeId);
   await assertActiveAdult(tx, trip.paidBy);
+  const recorded = await tx
+    .selectFrom("finance.expenses")
+    .select("id")
+    .where("house_id", "=", house.id)
+    .where("source", "=", "shopping")
+    .where("source_id", "=", trip.tripId)
+    .executeTakeFirst();
+  if (recorded) throw new FinanceError("already-recorded");
 
   const create = async (amount: number, isMust: boolean): Promise<string | null> => {
     if (amount === 0) return null;

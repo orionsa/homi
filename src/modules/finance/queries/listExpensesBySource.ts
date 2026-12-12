@@ -19,7 +19,9 @@ export type SourcedExpense = {
  * The expenses that came from some records of another module, as they are
  * now in money (spec 005, AC-5.3; research R5): shopping history shows a
  * trip's amounts from here, so history and money never disagree. Deleted
- * expenses are included, marked. Only the caller's house.
+ * expenses are included, marked. Only the caller's house. Sorted by record,
+ * then must before nice-to-have. At most 500 records at a time: a longer
+ * history is read page by page.
  */
 export async function listExpensesBySource(
   tx: Transaction,
@@ -36,8 +38,10 @@ export async function listExpensesBySource(
     .where("house_id", "=", house.id)
     .where("source", "=", from)
     .where("source_id", "in", ids)
+    .orderBy("source_id")
     .orderBy("is_must", "desc")
     .orderBy("created_at")
+    .orderBy("id")
     .execute();
   return rows.map((row) => ({
     id: row.id,

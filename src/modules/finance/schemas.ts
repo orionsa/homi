@@ -142,7 +142,9 @@ export const createShoppingExpensesSchema = z.object({
 export type CreateShoppingExpensesInput = z.input<typeof createShoppingExpensesSchema>;
 
 /** The sources an expense can come from (finance.expenses.source). */
-export const expenseSourceSchema = z.enum(["manual", "recurring", "shopping", "task"]);
+/** Where an expense came from (finance.expenses.source). */
+export const EXPENSE_SOURCES = ["manual", "recurring", "shopping", "task"] as const;
+export const expenseSourceSchema = z.enum(EXPENSE_SOURCES);
 export type ExpenseSource = z.infer<typeof expenseSourceSchema>;
 
 /** Changing an expense (AC-1.6): any of its fields; what isn't given stays as it is. */

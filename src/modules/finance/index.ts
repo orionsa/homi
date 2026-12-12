@@ -153,4 +153,5 @@ export {
   typedAmountSchema,
   type DefaultCategoryKey,
   type PaymentMethodInput,
+  EXPENSE_SOURCES,
 } from "./schemas";

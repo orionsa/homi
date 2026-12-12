@@ -7,6 +7,7 @@ import { MAX_AGOROT } from "@/lib/money";
 import {
   createShoppingExpenses,
   createStore,
+  deleteCategory,
   deleteExpense,
   FinanceError,
   getExpense,
@@ -25,6 +26,8 @@ let adult: MoneyMember;
 let other: MoneyMember;
 let store: string;
 let otherStore: string;
+let kidId: string;
+let removedId: string;
 
 const as = <T>(member: TestMember, step: Parameters<typeof withUserTransaction<T>>[1]) =>
   withUserTransaction(member.user, step, fixtures.db);
@@ -46,6 +49,8 @@ beforeAll(async () => {
   other = await fixtures.moneyHouse("Other money house");
   store = await as(adult, (tx) => createStore(tx, "Shufersal"));
   otherStore = await as(other, (tx) => createStore(tx, "Rami Levy"));
+  kidId = await fixtures.kidIn(adult.houseId, "Shopping kid");
+  removedId = (await fixtures.removedMemberWithLogin(adult.houseId, "Shopping leaver")).memberId;
 });
 
 afterAll(() => fixtures.cleanUp());
@@ -112,6 +117,30 @@ describe("createShoppingExpenses (research R4)", () => {
     await expect(refused({ mustAmount: -1 })).rejects.toThrow();
     await expect(refused({ notMustAmount: MAX_AGOROT + 1 })).rejects.toThrow();
     await expect(refused({ mustAmount: 10.5 })).rejects.toThrow();
+  });
+
+  it("refuses a kid or a removed member as payer, and a deleted category", async () => {
+    const refused = (overrides: Record<string, unknown>) =>
+      as(adult, (tx) => createShoppingExpenses(tx, trip(overrides)));
+    for (const paidBy of [kidId, removedId]) {
+      await expect(refused({ paidBy })).rejects.toEqual(new FinanceError("invalid-member"));
+    }
+    const gone = adult.categories.gifts_events!;
+    await as(adult, (tx) => deleteCategory(tx, gone));
+    await expect(refused({ categoryId: gone })).rejects.toEqual(new FinanceError("invalid"));
+  });
+
+  it("refuses a second set of expenses for the same trip, even after they were deleted", async () => {
+    const input = trip();
+    const ids = await as(adult, (tx) => createShoppingExpenses(tx, input));
+    await expect(as(adult, (tx) => createShoppingExpenses(tx, input))).rejects.toEqual(
+      new FinanceError("already-recorded"),
+    );
+    await as(adult, (tx) => deleteExpense(tx, ids.mustExpenseId!));
+    await as(adult, (tx) => deleteExpense(tx, ids.notMustExpenseId!));
+    await expect(as(adult, (tx) => createShoppingExpenses(tx, input))).rejects.toEqual(
+      new FinanceError("already-recorded"),
+    );
   });
 });
 
