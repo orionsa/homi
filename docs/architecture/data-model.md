@@ -11,6 +11,7 @@ The tables behind Homi, one Postgres schema per module. This is the design-level
 - 2026-12-07: `identity.accept_invite` gives a joiner who chose no colour the lowest one no active member of the house uses (migration 0011, spec 002 T012).
 - 2026-12-08: finance fixed for spec 003 (plan): categories by default key; `expense_months.refunded` and the commit-time check; bill periods worked out instead of stored ahead; covered months on expenses; `resumes_on` for restored bills and income; composite keys inside the house; setup step `money`. Exact rules: [spec 003 data-model.md](../../specs/003-money/data-model.md).
 - 2026-12-12: shopping for spec 005 (plan): "cycles" are now `trips` and `trip_items`, the word the spec and screens use; names with a `name_key`; going-shopping columns; the trip keeps the ids of its expenses; setup step `shopping`. Exact rules: [spec 005 data-model.md](../../specs/005-shopping/data-model.md).
+- 2026-12-12: shopping schema built (spec 005, T002, migration 0014): the four tables, their rules, `shopping.add_main_list` for the Supermarket list, setup step `shopping`, switch `shopping`. `name_key` is a generated column (`lower(name)`) rather than a trigger.
 
 ## Conventions (every table)
 

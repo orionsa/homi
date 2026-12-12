@@ -43,6 +43,16 @@ export const FINANCE_TABLES = [
 
 export type FinanceTable = (typeof FINANCE_TABLES)[number];
 
+/** Every shopping table (spec 005, data-model.md), in an order that respects their references. */
+export const SHOPPING_TABLES = [
+  "shopping.lists",
+  "shopping.regular_items",
+  "shopping.trips",
+  "shopping.trip_items",
+] as const;
+
+export type ShoppingTable = (typeof SHOPPING_TABLES)[number];
+
 /** One row in a finance table: its id, and the columns that made it (house_id included). */
 export type FinanceRow = { id: string; values: Record<string, unknown> };
 
@@ -264,6 +274,42 @@ export class Fixtures {
     return rows;
   }
 
+  /**
+   * One row in every shopping table of a house (spec 005), written directly,
+   * so tests can try to read and change them as someone else. The list is a
+   * quick list, so it doesn't clash with the house's Supermarket list.
+   */
+  async shoppingRowsIn(houseId: string): Promise<Record<ShoppingTable, FinanceRow>> {
+    const house = { house_id: houseId };
+    const rows = {} as Record<ShoppingTable, FinanceRow>;
+    const add = (table: ShoppingTable, values: Record<string, unknown>) => {
+      rows[table] = { id: randomUUID(), values: { ...house, ...values } };
+      return rows[table].id;
+    };
+    const list = add("shopping.lists", {
+      kind: "quick",
+      name: `Isolation ${randomUUID().slice(0, 8)}`,
+    });
+    add("shopping.regular_items", { list_id: list, name: "Milk", group_key: "dairy" });
+    const trip = add("shopping.trips", { list_id: list });
+    add("shopping.trip_items", {
+      trip_id: trip,
+      name: "Milk",
+      group_key: "dairy",
+      regular_item_id: rows["shopping.regular_items"].id,
+    });
+
+    await this.db.transaction().execute(async (tx) => {
+      for (const table of SHOPPING_TABLES) {
+        await tx
+          .insertInto(table)
+          .values({ id: rows[table].id, ...rows[table].values } as never)
+          .execute();
+      }
+    });
+    return rows;
+  }
+
   /** Puts an email on the allowlist of people who may create a house (spec 002). */
   async allowHouseCreation(email: string): Promise<void> {
     await sql`insert into platform.house_creators (email) values (${email.toLowerCase()})`.execute(
@@ -329,6 +375,11 @@ export class Fixtures {
           await sql`delete from integration_household.household_notes where house_id = any(${this.houses}::uuid[])`
             .execute(connection)
             .catch(() => undefined);
+          for (const table of [...SHOPPING_TABLES].reverse()) {
+            await sql`delete from ${sql.table(table)} where house_id = any(${this.houses}::uuid[])`.execute(
+              connection,
+            );
+          }
           for (const table of [...FINANCE_TABLES].reverse()) {
             await sql`delete from ${sql.table(table)} where house_id = any(${this.houses}::uuid[])`.execute(
               connection,

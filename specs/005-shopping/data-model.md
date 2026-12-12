@@ -9,7 +9,7 @@ Exact SQL is written in the tasks; this file fixes the fields, rules and states.
 
 **Common to every table below** (not repeated): `id`, `house_id`, `created_at/by`, `updated_at/by`, `deleted_at/by`; a unique constraint on `(house_id, id)` for composite keys inside the house (decision #61).
 
-**Names:** trimmed, inner spaces collapsed, kept as typed. Each has a `name_key` next to it: lowercase, single spaces, set by a trigger from the name. Uniqueness and suggestions use `name_key` (R3).
+**Names:** trimmed, inner spaces collapsed, kept as typed. Each has a `name_key` next to it: lowercase, single spaces, a generated column (`lower(name)`; the name already has single spaces). Uniqueness and suggestions use `name_key` (R3). *(As built in T002: a generated column instead of a trigger, the same result with less code.)*
 
 **Money:** amounts are `bigint` agorot, 0 to 999,999,999 (spec 003, R1; 0 allowed here, AC-2.4).
 
@@ -75,6 +75,8 @@ A trip is a list's current list until it's finished, then an entry in history.
 
 ## Live updates (Realtime)
 
+In migration 0015 (T003).
+
 - **Trigger** `shopping.announce_change` on `trips` and `trip_items` (after insert or update): calls `realtime.send(payload, 'changed', 'shopping:' || house_id, true)` with `payload = { list_id, trip_id }`. It's a security definer function owned by the migration's role, so members need no rights on Realtime's tables.
 - **Policy** on `realtime.messages`, for select by `authenticated`: `extension = 'broadcast'`, `realtime.topic()` is `shopping:` followed by a house id, and `platform.is_member_of` that id. No insert policy, so phones can't send.
 - **Setting:** Realtime's "Allow public access" is off (both projects; `supabase/config.toml` locally).
@@ -94,7 +96,10 @@ Function details are in [contracts/shopping-module.md](contracts/shopping-module
 
 ## Migration 0014_shopping.sql
 
-The schema and its grants, the four tables and their rules, the trigger and policy above, the new setup step and switch, and, for every existing house, its Supermarket list (with the house's `supermarket` category, if any) and its first trip (AC-3.7).
+The schema and its grants, the four tables and their rules, the new setup step and switch, and, for every existing house, its Supermarket list (with the house's `supermarket` category, if any) and its first trip (AC-3.7).
+
+- **`shopping.add_main_list(house, category)`** adds a house's Supermarket list and its first trip, once. The category is passed in by the caller (money's `supermarket` category, or null), so shopping's SQL never reads finance's tables. The migration, the seed (whose test houses are created after the migrations run) and `setUpHouseShopping` (T004) all use it.
+- **The live-update trigger and policy** are in migration 0015 (T003), not 0014: 0014 is applied to the test database before the live-update proof is merged, and an applied migration is never edited.
 
 ## Suggested items for the setup step (R9)
 

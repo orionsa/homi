@@ -43,9 +43,10 @@ description: "Tasks for spec 005 — Shopping lists"
 
 **Independent test**: `npm run test:db && npm run test:integration && npm run test:unit` pass, including the new `005 AC-…` tests.
 
-- [ ] T002 Add the shopping schema, its rules, the setup step and the `shopping` switch in supabase/migrations/0014_shopping.sql
+- [x] T002 Add the shopping schema, its rules, the setup step and the `shopping` switch in supabase/migrations/0014_shopping.sql
   - **Blocked by**: T001
   - **Covers**: AC-3.7 (database part), AC-8.1 (database part), AC-8.3 (database part)
+  - **As built**: `name_key` is a generated column (`lower(name)`) instead of a trigger, with the same result. `shopping.add_main_list(house, category)` takes money's Supermarket category as an argument, so shopping's SQL never reads finance's tables; the migration, the seed and (from T004) `setUpHouseShopping` pass it in. Receipt amounts and quantities are domains (`shopping.receipt_amount`, `shopping.quantity`). A finished trip also keeps its list and "going" fields unchanged. tests/integration/release.test.ts checks that every switch in `FEATURES` has its row. The migration's step for existing houses can't run in CI, whose database starts empty: it was checked locally by applying 0014 to a database at 0013 with three houses (one with a Supermarket category, one whose Supermarket category was deleted, one deleted house).
   - **Files**: supabase/migrations/0014_shopping.sql, supabase/tests/shopping.test.sql, src/lib/db/types.ts (regenerated with `npm run db:types`), src/lib/release.ts (`FEATURES` gains `shopping`) and its test, src/modules/identity/schemas.ts (`setupStepSchema` accepts `shopping`) and its test, scripts/seed.ts (both test houses get their Supermarket list through `shopping.add_main_list`, after the categories) and tests/integration/seed.test.ts, tests/integration/isolation.test.ts (every shopping table), tests/integration/fixtures.ts (clean-up of shopping rows; one row in every shopping table for isolation), docs/architecture/data-model.md (change log, only if anything differs from PR #90), docs/architecture/architecture.md (change log)
   - **Acceptance criteria**:
     - Schema `shopping` with the four tables of [data-model.md](data-model.md), each through `platform.enable_household_table`, each with `unique (house_id, id)`.
