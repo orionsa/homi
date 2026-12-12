@@ -6,6 +6,7 @@ import { getDb, type Database } from "@/lib/db/client";
 import { withSystemTransaction, type Transaction } from "@/lib/db/transaction";
 import { log } from "@/lib/log";
 
+import { financeIncome } from "./financeIncome";
 import { heartbeat } from "./heartbeat";
 
 /**
@@ -21,6 +22,8 @@ export type Job = (tx: Transaction) => Promise<void>;
 /** Every job the endpoint can run, by the name in its address. */
 export const JOBS: Readonly<Record<string, Job>> = {
   heartbeat,
+  // Spec 003: recurring income, every hour at minute 5 (migration 0013).
+  "finance-income": financeIncome,
 };
 
 /** The job with this name, or undefined. Only the registry's own names count. */

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatDate, formatMoney, formatMonth, isolate } from "./format";
+import { formatDate, formatDay, formatMoney, formatMonth, isolate } from "./format";
 
 const JERUSALEM = "Asia/Jerusalem";
 
@@ -104,5 +104,17 @@ describe("formatMonth", () => {
     for (const bad of ["2027-13", "2027-00", "2027-3", "0000-01", "2027-03-01", ""]) {
       expect(() => formatMonth(bad, "en"), bad).toThrow(RangeError);
     }
+  });
+});
+
+describe("formatDay", () => {
+  it("shows a day as day/month/year, like every date", () => {
+    expect(formatDay("2027-03-02")).toBe("02/03/2027");
+    expect(formatDay("2028-02-29")).toBe("29/02/2028");
+  });
+
+  it("refuses anything that isn't a day", () => {
+    expect(() => formatDay("2027-03")).toThrow(RangeError);
+    expect(() => formatDay("")).toThrow(RangeError);
   });
 });

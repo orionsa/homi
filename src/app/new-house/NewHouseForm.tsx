@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 
 import {
   Button,
@@ -20,7 +20,8 @@ import { createHouseAction, type NewHouseState } from "./actions";
  * The house step's form: name, emoji, colour (shown on the whole page as you
  * pick it, AC-1.3) and cover photo.
  */
-export function NewHouseForm() {
+/** `totalSteps`: 3, or 4 with "Money basics" (spec 003). */
+export function NewHouseForm({ totalSteps }: { totalSteps: number }) {
   const t = useTranslations("newHouse");
   const photo = useTranslations("photoPicker");
   const palettes = useTranslations("palettes");
@@ -29,19 +30,36 @@ export function NewHouseForm() {
   const [emoji, setEmoji] = useState<string | null>("🏠");
   const [palette, setPalette] = useState<PaletteId>("teal");
 
-  // The whole page takes the chosen colour at once; back to the page's own on leaving.
+  // Sent and not refused: the house is being created with the chosen colour,
+  // so leaving the page keeps it. An answer (only ever an error, since
+  // success moves on to the next step) means it wasn't.
+  const sent = useRef(false);
+  useEffect(() => {
+    sent.current = false;
+  }, [state]);
+
+  // The whole page takes the chosen colour at once; back to the page's own on
+  // leaving without creating the house. After creating it, the app already
+  // has the house's colour from the server: putting the old one back would
+  // hide it until a reload.
   useEffect(() => {
     const html = document.documentElement;
     const before = html.dataset.palette;
     html.dataset.palette = palette;
     return () => {
-      if (before) html.dataset.palette = before;
+      if (before && !sent.current) html.dataset.palette = before;
     };
   }, [palette]);
 
   return (
-    <form action={action} className="flex flex-col gap-6">
-      <Steps current={1} total={3} label={t("steps", { current: 1, total: 3 })} />
+    <form
+      action={action}
+      onSubmit={() => {
+        sent.current = true;
+      }}
+      className="flex flex-col gap-6"
+    >
+      <Steps current={1} total={totalSteps} label={t("steps", { current: 1, total: totalSteps })} />
       <Text variant="title" as="h1">
         {t("title")}
       </Text>

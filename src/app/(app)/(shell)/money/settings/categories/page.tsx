@@ -1,0 +1,66 @@
+import { getTranslations } from "next-intl/server";
+
+import { withUserTransaction } from "@/lib/db/transaction";
+import { listCategories } from "@/modules/finance";
+import { Button, Card, Chip, Text } from "@/ui";
+
+import { MoneyScreen } from "../../MoneyScreen";
+
+import { categoryNamer, moneyPage } from "../../money-server";
+import { CategoryForm } from "./CategoryForm";
+import { CategoryRowActions } from "./CategoryRowActions";
+
+/**
+ * The house's categories (spec 003, AC-7.1–7.5; contracts/routes.md
+ * `/money/settings/categories`): every category in the house's order, with
+ * up and down, hide or show, and its page to rename, change its look or
+ * delete it; and a form to add one.
+ */
+export default async function CategoriesPage() {
+  const { user } = await moneyPage();
+  const t = await getTranslations("money");
+  const nameOf = await categoryNamer();
+  const categories = await withUserTransaction(user, (tx) =>
+    listCategories(tx, { includeHidden: true }),
+  );
+  return (
+    <MoneyScreen title={t("categoriesPage.title")} section="settings" back="/money/settings">
+      <ol className="flex flex-col gap-2" aria-label={t("categoriesPage.title")}>
+        {categories.map((category, index) => {
+          const name = nameOf(category);
+          return (
+            <li
+              key={category.id}
+              // One line: a long name goes onto more lines beside the buttons
+              // (spec 006, AC-2.7).
+              className="flex items-center justify-between gap-2"
+            >
+              <div className="flex min-w-0 flex-1 items-center gap-2">
+                <span aria-hidden="true">{category.emoji}</span>
+                <Button href={`/money/settings/categories/${category.id}`} variant="ghost" wrap>
+                  {name}
+                </Button>
+                {category.hidden ? <Chip tone="neutral">{t("categoriesPage.hidden")}</Chip> : null}
+              </div>
+              <CategoryRowActions
+                categoryId={category.id}
+                name={name}
+                hidden={category.hidden}
+                first={index === 0}
+                last={index === categories.length - 1}
+              />
+            </li>
+          );
+        })}
+      </ol>
+      <Card as="section" labelledBy="add-category">
+        <div className="flex flex-col gap-4">
+          <Text variant="subtitle" as="h2" id="add-category">
+            {t("categoriesPage.addTitle")}
+          </Text>
+          <CategoryForm />
+        </div>
+      </Card>
+    </MoneyScreen>
+  );
+}

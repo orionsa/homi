@@ -4,6 +4,7 @@ import en from "../../../messages/en.json" with { type: "json" };
 import he from "../../../messages/he.json" with { type: "json" };
 import { addKidTo, expect, houseOfTwo, slowNetwork, test, type E2eNewcomer } from "../fixtures";
 import { isHebrew, isWide, signInWithForm } from "../helpers";
+import { moneyHouse, seededExpensePath } from "./money-screens";
 
 // Spec 006, T005 (AC-3.1, AC-3.2): on a slow connection, every tap shows it's
 // working within a tenth of a second. Every request is held for 2 seconds
@@ -295,6 +296,45 @@ test.describe("006 feedback on a slow connection", () => {
     await page.mouse.move(1, 1);
     // Then it closes after the usual time.
     await expect(toast).toBeHidden({ timeout: 10_000 });
+    await stop();
+  });
+  test("006 AC-3.2 undoing a deleted expense shows progress and brings it back", async ({
+    page,
+    newcomer,
+    outsider,
+  }, testInfo) => {
+    test.setTimeout(60_000);
+    const hebrew = isHebrew(testInfo.project.use.locale);
+    const house = await moneyHouse("בית הביטול", newcomer, outsider, hebrew ? "he" : "en");
+    const expense = seededExpensePath(house);
+    await signIn(page, newcomer, expense);
+    await page.waitForLoadState("networkidle");
+    await page.getByRole("button", { name: hebrew ? "מחיקת ההוצאה" : "Delete expense" }).click();
+    await page.waitForURL((url) => url.pathname === "/money");
+    const row = page
+      .locator('[aria-labelledby="month-expenses"]')
+      .getByRole("listitem")
+      .filter({ hasText: "Weekly shop" });
+    await expect(row).toHaveCount(0);
+    // Marks this page: a reload would lose it.
+    await page.evaluate(() => ((window as unknown as { homiStay: boolean }).homiStay = true));
+
+    const stop = await slowNetwork(page, DELAY_MS);
+    const toast = page.locator('[data-slot="toast"]').last();
+    await expect(toast).toContainText(hebrew ? "ההוצאה נמחקה" : "Expense deleted");
+    await startTiming(page, '[data-testid="toast-pending"]');
+    await toast.getByRole("button", { name: hebrew ? "ביטול" : "Undo" }).click();
+    expect(await shownAfter(page)).toBeLessThan(WITHIN_MS);
+    await expect(toast).toContainText(hebrew ? "מבטל…" : "Undoing…");
+    // Then done, and the expense is back on this screen without a reload.
+    await expect(toast).toContainText(hebrew ? "ההוצאה הוחזרה" : "Expense restored", {
+      timeout: 15_000,
+    });
+    // Already back when the message says so: well within one held request (2 s).
+    await expect(row).toHaveCount(1, { timeout: 500 });
+    expect(await page.evaluate(() => (window as unknown as { homiStay?: boolean }).homiStay)).toBe(
+      true,
+    );
     await stop();
   });
 });

@@ -1,7 +1,7 @@
 "use client";
 
-import { usePathname } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 
 import {
   NavDrawer,
@@ -13,7 +13,8 @@ import {
   type QuickAddKind,
 } from "@/ui";
 
-import { currentEntryId, onQuickAddScreen } from "./navigation";
+import { currentEntryId, onQuickAddScreen, quickAddHref } from "./navigation";
+import { setScreenRefresher } from "./screen-refresh";
 
 export type ShellItem = Omit<NavListItem, "current"> & { matches: string[] };
 
@@ -45,7 +46,27 @@ export function ShellClient({
   children,
 }: ShellClientProps) {
   const pathname = usePathname();
+  const search = useSearchParams().toString();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const router = useRouter();
+
+  // Refreshes the screen for "Undo" and says when it's shown (AC-3.2): a
+  // refresh inside a transition keeps it pending until the new screen is in.
+  const [refreshing, startRefresh] = useTransition();
+  const waitingForRefresh = useRef<(() => void)[]>([]);
+  useEffect(() => {
+    if (!refreshing) for (const resolve of waitingForRefresh.current.splice(0)) resolve();
+  }, [refreshing]);
+  useEffect(() => {
+    setScreenRefresher(
+      () =>
+        new Promise<void>((resolve) => {
+          waitingForRefresh.current.push(resolve);
+          startRefresh(() => router.refresh());
+        }),
+    );
+    return () => setScreenRefresher(null);
+  }, [router]);
 
   useEffect(() => {
     const wide = window.matchMedia(WIDE);
@@ -73,15 +94,22 @@ export function ShellClient({
     signOut: { label: labels.signOut, action: "/sign-out" },
   };
   const onQuickAdd = onQuickAddScreen(kinds, pathname);
+  // "+" comes back to the screen it was opened from.
+  const kindsHere = kinds.map((kind) => ({
+    ...kind,
+    href: quickAddHref(kind.href, pathname, search),
+  }));
 
   return (
     <NavMenuProvider label={labels.menu} onOpen={() => setDrawerOpen(true)}>
       <SideNav
         {...list}
-        quickAdd={<QuickAddButton kinds={kinds} label={labels.add} variant="labelled" />}
+        quickAdd={<QuickAddButton kinds={kindsHere} label={labels.add} variant="labelled" />}
       />
       <div className="min-h-dvh lg:ps-64">{children}</div>
-      {onQuickAdd ? null : <QuickAddButton kinds={kinds} label={labels.add} variant="floating" />}
+      {onQuickAdd ? null : (
+        <QuickAddButton kinds={kindsHere} label={labels.add} variant="floating" />
+      )}
       <NavDrawer
         open={drawerOpen}
         onOpenChange={setDrawerOpen}

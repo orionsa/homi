@@ -6,8 +6,8 @@ import { expect, test } from "../fixtures";
 // Spec 006, T003 (AC-1.3): on a production-mode build (HOMI_ENV=production,
 // playwright.config.ts "production-mode"), the navigation lists only what the
 // production switches allow: Today and Profile always, the house's items with
-// the `houses` switch, and no Money (it isn't on the frame until task T007,
-// and `finance` is off in production). With nothing to add, there's no "+".
+// the `houses` switch, and no Money (`finance` is off in production). With
+// nothing to add, there's no "+" (AC-1.6).
 //
 // Production offers only Google sign-in, so the member's session is made with
 // Supabase's own library against the local test login and handed to the

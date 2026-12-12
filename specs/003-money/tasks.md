@@ -133,10 +133,11 @@ description: "Tasks for spec 003 — Money"
 
 **Independent test**: quickstart Scenario 1.
 
-- [ ] T008 [US1] Add expenses to the finance module
+- [x] T008 [US1] Add expenses to the finance module
   - **Blocked by**: T003, T004
   - **Covers**: AC-1.2 (module part), AC-1.3, AC-1.6 (module part), AC-1.7 (module part), AC-9.3 (expenses part)
   - **Files**: src/modules/finance/commands/{createExpense,updateExpense,deleteExpense,restoreExpense}.ts, queries/{getExpense,listMonthExpenses,listDeleted}.ts, src/modules/finance/expense-months.ts (writes an expense's month rows from `splitOverMonths` and `refundShares`, the one place that does), schemas.ts, index.ts, tests/integration/finance-expenses.test.ts
+  - **As built**: also src/modules/finance/members.ts (payer and "for whom" checks, through `identity.listMembers`) and commands/{category-check,for-whom,load-expense}.ts (shared steps; `lockExpense` locks the expense's row). `updateExpense` already refuses `below-refunds`, since it recounts refund shares. tests/integration/fixtures.ts gains `moneyHouse` (a house with the default categories) and `kidIn`.
   - **Acceptance criteria**:
     - As in [contracts/finance-module.md](contracts/finance-module.md) for these names, with Zod checks for `data-model.md` `expenses.amount`, `expenses.description`, `expenses.payment_method`, and a payer and "for whom" who are active members (`invalid-member`).
     - Defaults: must, today in the house's time zone (`todayIn`), the caller as payer, no payment method, source `manual`.
@@ -146,10 +147,11 @@ description: "Tasks for spec 003 — Money"
   - **Tests**: integration "003 AC-1.2 an expense saved with amount and category gets today, the caller, must and manual", "003 AC-1.3 amounts are stored and added exactly to the agora" (₪0.01, the maximum, three expenses summing exactly), "003 AC-1.6 changing the date moves the expense to its new month", "003 AC-1.7 a deleted expense leaves the month and comes back unchanged", "003 AC-9.3 an adult and an admin can do every expense action"; a payer from another house or a kid as payer is refused.
   - **How to test manually**: `npm run test:integration`: passes.
 
-- [ ] T009 [US1] Build quick add, the month's list, the expense page and "Deleted" in src/app/(app)/money/
+- [x] T009 [US1] Build quick add, the month's list, the expense page and "Deleted" in src/app/(app)/money/
   - **Blocked by**: T006, T007, T008
   - **Covers**: AC-1.1, AC-1.2, AC-1.4 (date, payer, method, description and for-whom part), AC-1.5, AC-1.6, AC-1.7, AC-1.9 (manual part), AC-9.5 (screens part)
   - **Files**: src/app/(app)/money/page.tsx (the month: MonthSwitcher, the list, the category filter; the summary arrives in T010), src/app/(app)/money/expenses/new/ (page, form, action), src/app/(app)/money/expenses/[id]/ (page, form, actions), src/app/(app)/money/settings/page.tsx, src/app/(app)/money/settings/deleted/ (page, action), src/app/(app)/money/revalidate.ts (the money pages to refresh after a change), src/app/(app)/page.tsx ("Money" link and "+ Expense", only when released), messages/*.json, tests/e2e/money-expenses.spec.ts, tests/e2e/fixtures.ts (a house with a few expenses, removed afterwards), src/app/(app)/money/*.test.ts (pages and actions answer "page not found" with the switch off in production)
+  - **As built**: `src/app/(app)/money/money-server.ts` holds `moneyPage()`, `moneyAction()`, `revalidateMoney()`, `moneyErrorOf()` and `categoryNamer()` (instead of a separate revalidate.ts); `release-gate.test.ts` checks every money page and action goes through them. The expense form is one component for adding and editing (`expenses/ExpenseForm.tsx`); the category filter is `&category=<id>` in the address. New in `@/ui`: `Select` (paid by, payment method; in the gallery) and Button's `expanded`/`controls`; `formatDay` in src/lib/format.ts. tests/e2e/fixtures.ts gains `addDefaultCategories` and `addExpenseTo`; tests/e2e/helpers.ts gains `hydrated`.
   - **Acceptance criteria**:
     - Routes `/money`, `/money/expenses/new`, `/money/expenses/[id]`, `/money/settings`, `/money/settings/deleted` as in [contracts/routes.md](contracts/routes.md).
     - Quick add as in research R13: amount focused with the decimal keypad, the category grid, must selected, Save; "More details" on the same page without losing what was typed; back to where you came from (`?back=`, same-site only) with a toast.
@@ -169,10 +171,11 @@ description: "Tasks for spec 003 — Money"
 
 **Independent test**: quickstart Scenario 2.
 
-- [ ] T010 [US2] Show the month summary and seed House A's month of money in src/modules/finance/queries/getMonthSummary.ts and src/app/(app)/money/
+- [x] T010 [US2] Show the month summary and seed House A's month of money in src/modules/finance/queries/getMonthSummary.ts and src/app/(app)/money/
   - **Blocked by**: T005, T009
   - **Covers**: AC-2.1, AC-2.2, AC-2.3, AC-2.4, AC-2.5, AC-1.5 (estimate and expected marks part)
   - **Files**: src/modules/finance/queries/{getMonthSummary,loadBillParts}.ts (the house's bills, versions and stored periods into `billPeriods`; shared with the bills tasks), queries/listMonthExpenses.ts (unpaid bill parts listed, marked), index.ts, src/app/(app)/money/page.tsx (SummaryTiles, must vs. nice-to-have, "By category" filtering the list), scripts/seed.ts (House A's month of money, research R16, with the hand-worked totals written in a comment), tests/integration/seed.test.ts, tests/integration/finance-summary.test.ts, tests/e2e/money-summary.spec.ts, messages/*.json, README.md (test data: House A's money)
+  - **As built**: the bills are read by queries/loadBills.ts (`loadBills`, `periodsOf`, `billPartsIn`; shared with the bills tasks) instead of loadBillParts.ts. The seeded month is in scripts/seed-money.ts (`seedMoney(tx, house, members, today)`, ids fixed per house), called by scripts/seed.ts for House A; the integration test seeds a house of its own with it and checks the hand-worked totals, and the e2e tests do the same (`seedMoneyIn` in tests/e2e/fixtures.ts). The month's list gains bill rows (`kind: "bill"`); "By category" is the category filter (the list says which category it shows, with "All"). Measured locally: the money screen on the seeded month loads in about 170 ms (the plan's goal is a second).
   - **Acceptance criteria**:
     - `getMonthSummary(tx, month)` as in the contract: real amounts summed in SQL from `expense_months` (`amount − refunded`) of expenses not deleted, income entries of the month, bill parts from `billPeriods`, put together by `summarizeMonth`.
     - The seed writes rows directly in the same shape the module writes (month rows and refund shares that pass the commit-time check), all amounts made up; running the seed twice gives the same data.
@@ -188,10 +191,11 @@ description: "Tasks for spec 003 — Money"
 
 **Independent test**: quickstart Scenario 3.
 
-- [ ] T011 [US3] Add setting up, listing and confirming bills to the finance module
+- [x] T011 [US3] Add setting up, listing and confirming bills to the finance module
   - **Blocked by**: T010
   - **Covers**: AC-3.1 (module part), AC-3.2, AC-3.3 (module part), AC-3.5, AC-3.6 (module part), AC-3.7 (module part), AC-3.11 (module part)
   - **Files**: src/modules/finance/commands/{createBill,confirmBillPeriod}.ts, queries/{listBills,getBill,getBillPeriod,listWaitingBills}.ts, schemas.ts, index.ts, tests/integration/finance-bills.test.ts, tests/integration/finance-confirm-race.test.ts
+  - **As built**: shared steps in commands/bill-versions.ts (`setBillVersionFrom`, used for "from now on" later) and queries/billSummary.ts (a bill as lists show it). A fixed bill counted in the month paid counts in its expense's own month (its date); spread bills and every variable bill count in the months the payment covers. `getExpense` gains `bill` (the bill and due month an expense came from).
   - **Acceptance criteria**:
     - As in the contract, with Zod checks for `data-model.md` `recurring_expenses.name`, `recurring_expenses.frequency`, `recurring_expenses.counting`, `recurring_expenses.spread_side` (set exactly for spread), `recurring_expenses.ends_on`, `recurring_expense_versions.amount`; defaults by frequency (AC-3.1).
     - `confirmBillPeriod` as in research R6: locks the bill, creates the expense once (source `recurring`, `source_id` the period, its months through `splitOverMonths`), returns `alreadyPaid` the second time. For a variable bill, the months covered are changeable, and the bill's amount from the next period follows the real bill (research R7), recorded as the adult's change.
@@ -199,20 +203,22 @@ description: "Tasks for spec 003 — Money"
   - **Tests**: integration "003 AC-3.1 a bill is saved with its fields and frequency defaults", "003 AC-3.2 a fixed bill counts as expected from the 1st", "003 AC-3.3 Paid creates one expense from the bill", "003 AC-3.5 a variable bill shows estimates until entered", "003 AC-3.6 waiting bills are listed from their due date", "003 AC-3.7 entering ₪900 makes January and February ₪450 and the next estimate ₪450", "003 AC-3.11 the bills list shows amount, frequency, next date and kind"; "SC-004 two confirmations at once make one expense" (two connections).
   - **How to test manually**: `npm run test:integration`: passes.
 
-- [ ] T012 [US3] Build the bills screens and the "Bills waiting for you" card in src/app/(app)/money/bills/
+- [x] T012 [US3] Build the bills screens and the "Bills waiting for you" card in src/app/(app)/money/bills/
   - **Blocked by**: T011
   - **Covers**: AC-3.1, AC-3.3, AC-3.4, AC-3.6, AC-3.7, AC-3.11, AC-1.9
   - **Files**: src/app/(app)/money/bills/ (list, new, [id] view, [id]/[month] with "Paid" and "Enter amount"), src/app/(app)/money/page.tsx and src/app/(app)/page.tsx (the waiting card, through `ChecklistCard`, only when released and not empty), src/app/(app)/money/expenses/[id]/page.tsx (link to the bill), messages/*.json, tests/e2e/money-bills.spec.ts
+  - **As built**: the waiting card is its own component (money/bills/WaitingBills.tsx, with a one-tap `PaidButton` for fixed bills) rather than ChecklistCard, since "Paid" happens on the card. "Paid" and "Enter amount" call their action from the form's own submit handler, so the message and the move away still happen after the confirmed payment's form leaves the page. tests/e2e/fixtures.ts gains `addBillTo`; tests/e2e/money-dates.ts holds the tests' month arithmetic.
   - **Acceptance criteria**:
     - Routes `/money/bills`, `/money/bills/new`, `/money/bills/[id]`, `/money/bills/[id]/[YYYY-MM]` as in [contracts/routes.md](contracts/routes.md), without "just this one", skip, stop, delete and past periods (T014).
     - The new-bill form shows a spread bill's per-month amount as you type ("₪840 every 2 months = ₪420 a month") and changes the counting default when the frequency changes.
   - **Tests**: e2e "003 AC-3.1 setting up a bill with frequency defaults", "003 AC-3.3 Paid from the waiting card", "003 AC-3.4 a spread bill's months add up to the bill", "003 AC-3.6 the waiting card on home and money", "003 AC-3.7 enter amount replaces the estimates", "003 AC-3.11 the bills list", "003 AC-1.9 an expense from a bill links to it".
   - **How to test manually**: quickstart Scenario 3, steps 1–4.
 
-- [ ] T013 [US3] Add "just this one", "from now on", skipping, stopping, deleting and past periods to the finance module
+- [x] T013 [US3] Add "just this one", "from now on", skipping, stopping, deleting and past periods to the finance module
   - **Blocked by**: T011
   - **Covers**: AC-1.8 (module part), AC-3.8 (module part), AC-3.9, AC-3.10 (module part)
   - **Files**: src/modules/finance/commands/{updateBill,skipBillPeriod,restoreBillPeriod,confirmPastBillPeriods,deleteBill,restoreBill}.ts, commands/updateExpense.ts (`scope` for an expense from a bill), commands/{deleteExpense,restoreExpense}.ts (a bill's period back to waiting, or `paid-again`), queries/listDeleted.ts (bills and skipped periods), index.ts, tests/integration/finance-bill-changes.test.ts
+  - **As built**: `updateBill`, `skipBillPeriod` and `restoreBillPeriod` share commands/updateBill.ts; `deleteBill` and `restoreBill` share commands/deleteBill.ts; commands/bill-expense.ts puts a payment back to waiting when its expense is deleted and confirms it again on restore (`paid-again` if paid meanwhile). `updateBill` needs a payment's month only for amount, category, must, payer or method; a name or end date ("stop") changes the bill itself. "Deleted" lists bills and skipped payments (kind `period`, id `<billId>/<YYYY-MM>`); its restore action knows both.
   - **Acceptance criteria**:
     - As in the contract and research R5, R7, R10, with `data-model.md` `recurring_periods.payment_method` (`none` for "no method this time").
     - "From now on" adds or updates a version from that due month; earlier periods never change. "Just this one" writes only the period's row.
@@ -220,10 +226,11 @@ description: "Tasks for spec 003 — Money"
   - **Tests**: integration "003 AC-1.8 from now on on a bill's expense changes the bill from that period", "003 AC-3.8 just this one and from now on never change earlier periods", "003 AC-3.9 a stopped bill adds and estimates nothing after its end", "003 AC-3.10 a deleted bill disappears, keeps its expenses, and restores from this month"; skip and restore a period; "Mark them all as paid" confirms each past period with its own date; deleting and restoring a bill's expense.
   - **How to test manually**: `npm run test:integration`: passes.
 
-- [ ] T014 [US3] Build bill changes, skipping, stopping, deleting and past periods in src/app/(app)/money/bills/
+- [x] T014 [US3] Build bill changes, skipping, stopping, deleting and past periods in src/app/(app)/money/bills/
   - **Blocked by**: T012, T013
   - **Covers**: AC-1.8, AC-3.8, AC-3.9, AC-3.10
   - **Files**: src/app/(app)/money/bills/[id]/ (change with SegmentedControl, stop, delete with "Undo"), src/app/(app)/money/bills/[id]/[month]/ (skip, "just this one"), src/app/(app)/money/bills/new/ (past first date: how many periods, "Mark them all as paid"), src/app/(app)/money/expenses/[id]/ (the scope question for an expense from a bill), src/app/(app)/money/settings/deleted/ (bills and skipped periods), messages/*.json, tests/e2e/money-bill-changes.spec.ts
+  - **As built**: the bill's page has "Change the bill" (`ChangeBillForm`: which payment, "just this one" or "from now on"; only changed fields are sent, so an untouched former payer stays), "Stop the bill" (an end date) and "Delete bill" with "Undo"; a payment's page has "Skip this payment" and "Change just this payment". The new-bill form counts the payments a past first date adds and offers "Mark them all as paid" (confirmed in the same transaction). Forms that stay on the page after saving handle each result once (a `useRef` guard), so a refresh doesn't repeat the message.
   - **Acceptance criteria**: as in [contracts/routes.md](contracts/routes.md) for these routes; the scope question appears only when amount, category, must, payer or payment method change.
   - **Tests**: e2e "003 AC-1.8 editing a bill's expense asks just this one or from now on", "003 AC-3.8 from now on leaves this month alone", "003 AC-3.9 stopping a bill", "003 AC-3.10 deleting and restoring a bill"; a past first date offers "Mark them all as paid".
   - **How to test manually**: quickstart Scenario 3, steps 5–7.
@@ -236,28 +243,31 @@ description: "Tasks for spec 003 — Money"
 
 **Independent test**: quickstart Scenario 4.
 
-- [ ] T015 [US4] Add income and the `finance-income` job to the finance module in supabase/migrations/0013_finance_income_job.sql
+- [x] T015 [US4] Add income and the `finance-income` job to the finance module in supabase/migrations/0013_finance_income_job.sql
   - **Blocked by**: T010
   - **Covers**: AC-4.1 (module part), AC-4.2, AC-4.3 (module part), AC-4.4 (module part), AC-4.5 (module part), AC-4.6 (module part), AC-9.5 (job part)
   - **Files**: src/modules/finance/commands/{createRecurringIncome,updateRecurringIncome,deleteRecurringIncome,restoreRecurringIncome,addOneOffIncome,updateIncomeEntry,deleteIncomeEntry,restoreIncomeEntry,addDueIncome,addDueIncomeForAllHouses}.ts, queries/{listMonthIncome,listRecurringIncome,listDeleted}.ts, schemas.ts, index.ts, src/lib/jobs/registry.ts (`finance-income`), supabase/migrations/0013_finance_income_job.sql (`cron.schedule` at minute 5 every hour through `platform.call_job`), tests/integration/finance-income.test.ts, tests/integration/jobs.test.ts, docs/architecture/architecture.md (jobs table, change log)
+  - **As built**: the commands are grouped in commands/income.ts (recurring income and `addDueIncomeForAllHouses`) and commands/incomeEntries.ts (one-off income and entries); the queries in queries/income.ts (also `getIncomeEntry`, `getRecurringIncome`); `addDueIncome` is src/modules/finance/income-due.ts. The job is src/lib/jobs/financeIncome.ts (`financeIncomeJob(homiEnv)`, so the production check can be tested). New in identity: `listActiveMemberIds(tx, houseId)` and `listHousesForJobs(tx)`. One-off income belongs to the caller unless another adult or the household is chosen. "Deleted" lists recurring income (`income`) and entries (`incomeEntry`).
   - **Acceptance criteria**:
     - As in the contract and research R8, with Zod checks for `data-model.md` `incomes.name`, `incomes.ends_month`, `income_versions.amount`, `income_entries.amount`, `income_entries.description`, and an owner who is an active adult or admin, or the household.
     - Creating or restoring recurring income adds its due entries at once. The job adds every missing entry for every house that isn't deleted, skips members who aren't active, never brings back a deleted entry, and in production adds nothing while `finance` is off. Its rows and audit entries have no member as actor.
   - **Tests**: integration "003 AC-4.1 recurring income is saved and this month's entry appears", "003 AC-4.2 the job adds each month once, also when run twice and after missed days" (SC-004), "003 AC-4.3 one-off income counts in its date's month", "003 AC-4.4 just this month and from now on", "003 AC-4.5 an entry can be edited, deleted and restored", "003 AC-4.6 stopping and deleting income behave like bills", "003 AC-9.5 the job adds nothing in production while finance is off".
   - **How to test manually**: `npm run test:integration`: passes. Locally, `npm run job -- finance-income` twice: the second run adds nothing.
 
-- [ ] T016 [US4] Build the income screens in src/app/(app)/money/income/
+- [x] T016 [US4] Build the income screens in src/app/(app)/money/income/
   - **Blocked by**: T015
   - **Covers**: AC-4.1, AC-4.3, AC-4.4, AC-4.5, AC-4.6
   - **Files**: src/app/(app)/money/income/ (month list, new, entries/[id], recurring/[id]), src/app/(app)/money/page.tsx (link to income), src/app/(app)/money/settings/deleted/ (income kinds), messages/*.json, tests/e2e/money-income.spec.ts
+  - **As built**: shared pieces in money/income/income-server.ts (whose-choices with "the household", month choices) and money/UndoDelete.tsx (delete with "Undo", given the delete and restore actions; used by the income pages). An entry's "just this month / from now on" question shows only when its amount changes. Recurring income's amount changes from one month's entry; its own page changes its name, whose and end month.
   - **Acceptance criteria**: routes `/money/income`, `/money/income/new`, `/money/income/entries/[id]`, `/money/income/recurring/[id]` as in [contracts/routes.md](contracts/routes.md).
   - **Tests**: e2e "003 AC-4.1 setting up a contribution", "003 AC-4.3 adding a bonus", "003 AC-4.4 changing an entry just this month", "003 AC-4.5 the month's income list", "003 AC-4.6 stopping recurring income".
   - **How to test manually**: quickstart Scenario 4, steps 1–4.
 
-- [ ] T017 [US4] End income on removal and add the "Choose a new payer" card in src/app/(app)/members/actions.ts and src/app/(app)/profile/actions.ts
+- [x] T017 [US4] End income on removal and add the "Choose a new payer" card in src/app/(app)/members/actions.ts and src/app/(app)/profile/actions.ts
   - **Blocked by**: T014, T016
   - **Covers**: AC-4.7, AC-4.8
   - **Files**: src/modules/finance/commands/endIncomeOf.ts, queries/listBillsNeedingPayer.ts, index.ts, src/app/(app)/members/actions.ts and src/app/(app)/profile/actions.ts (`finance.endIncomeOf` before identity's call, same transaction; research R9), src/app/(app)/page.tsx and src/app/(app)/money/page.tsx (the card), src/app/(app)/money/bills/ ("former member"), messages/*.json, tests/integration/finance-removal.test.ts, tests/unit or tests/integration/removal-callers.test.ts (every caller of `removeMember` and `leaveHouse` in src/app also calls `endIncomeOf`), tests/e2e/money-removal.spec.ts
+  - **As built**: `endIncomeOf` sits with the other income commands (commands/income.ts). The callers check is src/app/removal-callers.test.ts (a unit test reading the source). The card is money/bills/NeedPayer.tsx; its "Choose a payer" opens the bill's change form, where the payer is picked "from now on".
   - **Acceptance criteria**: as in research R9: income ends with the removal month, entries already added stay, the audit entries name the person who removed (or left); bills keep counting and can be confirmed, with "former member" and the card until a payer is picked "from now on".
   - **Tests**: integration "003 AC-4.7 removing or leaving ends the member's income in the same change" (both paths, audit actor checked); the callers test; e2e "003 AC-4.8 bills of a removed payer wait on Choose a new payer until one is picked".
   - **How to test manually**: quickstart Scenario 4, step 5.
@@ -270,18 +280,20 @@ description: "Tasks for spec 003 — Money"
 
 **Independent test**: quickstart Scenario 5.
 
-- [ ] T018 [US5] Add refunds to the finance module
+- [x] T018 [US5] Add refunds to the finance module
   - **Blocked by**: T010
   - **Covers**: AC-5.1 (module part), AC-5.2 (module part), AC-5.3, AC-5.4, AC-5.5 (module part), AC-5.6 (module part), AC-5.7 (module part)
   - **Files**: src/modules/finance/commands/{addRefund,updateRefund,deleteRefund,restoreRefund}.ts, commands/updateExpense.ts (`below-refunds`), src/modules/finance/expense-months.ts (refund shares), queries/{getExpense,listDeleted}.ts, schemas.ts, index.ts, tests/integration/finance-refunds.test.ts
+  - **As built**: the four commands are in commands/refunds.ts; `getRefund` (with how much this refund may be at most) is queries/getRefund.ts; `getExpense` gains `refunds`. `updateExpense`'s `below-refunds` was already there from T008. "Deleted" lists refunds of expenses that aren't deleted (`refund`).
   - **Acceptance criteria**: as in the contract and research R3, with `data-model.md` `refunds.amount`, `refunds.description`; the expense's row is locked before any refund or amount change; `refund-too-large` carries what's left; refunds of a deleted expense count nowhere and come back with it.
   - **Tests**: integration "003 AC-5.1 a refund is saved with amount, date and description", "003 AC-5.2 a refund over what's left is refused with the remaining amount" (also two refunds at once), "003 AC-5.3 a refund lowers its expense's months, not its own", "003 AC-5.4 a refund follows its expense's category, must and tags", "003 AC-5.5 paid, refunded and final cost", "003 AC-5.6 the amount can't go below the refunds", "003 AC-5.7 editing, deleting and restoring a refund recount the months".
   - **How to test manually**: `npm run test:integration`: passes.
 
-- [ ] T019 [US5] Build the refund screens in src/app/(app)/money/expenses/[id]/refund/ and src/app/(app)/money/refunds/
+- [x] T019 [US5] Build the refund screens in src/app/(app)/money/expenses/[id]/refund/ and src/app/(app)/money/refunds/
   - **Blocked by**: T018
   - **Covers**: AC-5.1, AC-5.2, AC-5.5, AC-5.6, AC-5.7
   - **Files**: src/app/(app)/money/expenses/[id]/refund/ (page, form, action), src/app/(app)/money/refunds/[id]/, src/app/(app)/money/expenses/[id]/page.tsx (paid, refunded, final cost; its refunds; "Refund"), src/app/(app)/money/settings/deleted/ (refunds), messages/*.json, tests/e2e/money-refunds.spec.ts
+  - **As built**: one form for adding and changing a refund (money/refunds/RefundForm.tsx, with how much can still be refunded under the amount); deleting uses money/UndoDelete.tsx. The expense page's "Refunds" card shows paid, refunded and final cost, its refunds, and "Refund" while something is left to refund.
   - **Acceptance criteria**: routes as in [contracts/routes.md](contracts/routes.md); the refund form shows how much can still be refunded.
   - **Tests**: e2e "003 AC-5.1 adding a refund", "003 AC-5.2 too large a refund is refused with what's left", "003 AC-5.5 the expense shows paid, refunded and final cost", "003 AC-5.6 lowering below the refunds is refused", "003 AC-5.7 deleting and restoring a refund".
   - **How to test manually**: quickstart Scenario 5.
@@ -294,18 +306,20 @@ description: "Tasks for spec 003 — Money"
 
 **Independent test**: quickstart Scenario 6.
 
-- [ ] T020 [US6] Add tags to the finance module
+- [x] T020 [US6] Add tags to the finance module
   - **Blocked by**: T018
   - **Covers**: AC-6.1 (module part), AC-6.2 (module part), AC-6.3 (module part), AC-6.4, AC-6.5 (module part), AC-6.6 (module part), AC-6.7 (module part)
   - **Files**: src/modules/finance/commands/{createTag,renameTag,archiveTag,unarchiveTag,deleteTag,restoreTag,setExpenseTags}.ts, queries/{searchTags,listTags,getTagSummary,listDeleted}.ts, schemas.ts, index.ts, tests/integration/finance-tags.test.ts
+  - **As built**: the commands are in commands/tags.ts (`writeExpenseTags` is the one place that writes an expense's tags; `createExpense` and `updateExpense` take `tagIds`), the queries in queries/tags.ts. Creating a tag whose name exists in another case returns the existing tag (taking it out of the archive). `getExpense` gains `tags`; "Deleted" lists tags (`tag`).
   - **Acceptance criteria**: as in the contract and research R11, R14, with `data-model.md` `tags.name` (an existing name in another case picks the existing tag); bills never pass tags on; a tag's totals use final costs over all months and never include bills' expected or estimated amounts.
   - **Tests**: integration "003 AC-6.1 typing suggests unarchived tags and another case picks the same tag", "003 AC-6.2 any number of tags, also on a bill's expense", "003 AC-6.3 a tag's total by category, month and must, refunds included", "003 AC-6.4 an expense with two tags counts fully in both", "003 AC-6.5 renaming keeps names unique ignoring case", "003 AC-6.6 an archived tag isn't suggested but stays on its expenses", "003 AC-6.7 a tag in use can't be deleted".
   - **How to test manually**: `npm run test:integration`: passes.
 
-- [ ] T021 [US6] Build the tags field, the tags list and the tag page in src/app/(app)/money/tags/
+- [x] T021 [US6] Build the tags field, the tags list and the tag page in src/app/(app)/money/tags/
   - **Blocked by**: T020
   - **Covers**: AC-6.1, AC-6.2, AC-6.3, AC-6.5, AC-6.6, AC-6.7, AC-1.4 (tags part)
   - **Files**: src/app/(app)/money/tags/ (list, [id]), the tags field (Combobox) in src/app/(app)/money/expenses/new/ and src/app/(app)/money/expenses/[id]/, src/app/(app)/money/page.tsx (link to tags), src/app/(app)/money/settings/deleted/ (tags), messages/*.json, tests/e2e/money-tags.spec.ts
+  - **As built**: the tags list opens each tag's page; renaming, archiving and deleting are on the tag's page below what it cost (`ManageTag`), rather than on the list. A tag in use shows why it can't be deleted and offers "Archive". The tags field in "More details" creates new names when the expense is saved. tests/e2e/fixtures.ts gains `addTagTo`.
   - **Acceptance criteria**: routes `/money/tags`, `/money/tags/[id]` as in [contracts/routes.md](contracts/routes.md); deleting a tag in use offers "Archive" instead.
   - **Tests**: e2e "003 AC-1.4 more details sets tags", "003 AC-6.1 creating and picking a tag while adding an expense", "003 AC-6.2 removing a tag from an expense", "003 AC-6.3 the tag page's totals", "003 AC-6.5 renaming a tag", "003 AC-6.6 archiving and unarchiving", "003 AC-6.7 delete offers archive for a tag in use".
   - **How to test manually**: quickstart Scenario 6.
@@ -318,18 +332,20 @@ description: "Tasks for spec 003 — Money"
 
 **Independent test**: quickstart Scenario 7.
 
-- [ ] T022 [US7] Build category settings in src/modules/finance/ and src/app/(app)/money/settings/categories/
+- [x] T022 [US7] Build category settings in src/modules/finance/ and src/app/(app)/money/settings/categories/
   - **Blocked by**: T014, T019
   - **Covers**: AC-7.2, AC-7.3, AC-7.4, AC-7.5
   - **Files**: src/modules/finance/commands/{createCategory,updateCategory,reorderCategories,setCategoryHidden,deleteCategory,restoreCategory}.ts, queries/listDeleted.ts, schemas.ts, index.ts, src/app/(app)/money/settings/categories/ (page, forms, actions; EmojiPicker and ColorPicker from spec 002), src/app/(app)/money/settings/deleted/ (categories), messages/*.json, tests/integration/finance-categories.test.ts, tests/e2e/money-categories.spec.ts
+  - **As built**: commands/categories.ts (also `isCategoryInUse`, for the delete form); src/modules/finance/default-names.ts reads the default names from messages/*.json, so a new name can't take one (a default category given its own name back is translated again). The list page has up and down, hide and show per category and an "Add a category" form; each category's own page (`/money/settings/categories/[id]`, an address the contract didn't list) renames it, changes its emoji and colour, and deletes it, asking where to move what's in it. New icons in `@/ui`: ChevronUp, ChevronDown. "Deleted" lists categories (`category`, with `defaultKey` for a default one's name).
   - **Acceptance criteria**: as in the contract and research R11, with `data-model.md` `categories.name` (also not a default category's Hebrew or English name), `categories.emoji`, `categories.color`, `categories.sort_order`, `categories.hidden`; `deleteCategory` moves every expense, bill version and period change first, each an audited update, in one transaction.
   - **Tests**: integration "003 AC-7.2 a new or renamed category keeps its name in both languages", "003 AC-7.3 reordering changes pickers and ties", "003 AC-7.4 a hidden category stays on expenses and in totals", "003 AC-7.5 deleting a category in use moves everything first"; e2e of the same four on the settings screen.
   - **How to test manually**: quickstart Scenario 7, steps 1–3.
 
-- [ ] T023 [US7] Add stores, the store field and store settings in src/modules/finance/ and src/app/(app)/money/settings/stores/
+- [x] T023 [US7] Add stores, the store field and store settings in src/modules/finance/ and src/app/(app)/money/settings/stores/
   - **Blocked by**: T022
   - **Covers**: AC-7.6, AC-1.4 (store part)
   - **Files**: src/modules/finance/commands/{createStore,renameStore,setStoreHidden}.ts, queries/listStores.ts, schemas.ts, index.ts, the store field (Combobox) in src/app/(app)/money/expenses/new/ and src/app/(app)/money/expenses/[id]/, src/app/(app)/money/settings/stores/, messages/*.json, tests/integration/finance-stores.test.ts, tests/e2e/money-stores.spec.ts
+  - **As built**: commands/stores.ts and queries/listStores.ts; `createExpense` and `updateExpense` take `storeId` (null for none); `getExpense` gains `store`. Typing a store the house already has (in another case, or hidden) picks it and shows it again.
   - **Acceptance criteria**: as in the contract, with `data-model.md` `stores.name`, `stores.hidden`.
   - **Tests**: integration "003 AC-7.6 a store name in another case picks the same store"; e2e "003 AC-1.4 more details sets a store", "003 AC-7.6 renaming and hiding a store".
   - **How to test manually**: quickstart Scenario 7, step 4.
@@ -342,10 +358,11 @@ description: "Tasks for spec 003 — Money"
 
 **Independent test**: quickstart Scenario 8.
 
-- [ ] T024 [US8] Build the "Money basics" step in src/app/(app)/setup/money/
+- [x] T024 [US8] Build the "Money basics" step in src/app/(app)/setup/money/
   - **Blocked by**: T017
   - **Covers**: AC-8.1, AC-8.2, AC-8.3, AC-8.4
   - **Files**: src/modules/finance/commands/saveMoneyBasics.ts, index.ts, src/modules/identity/schemas.ts (`setupStepSchema` + `money`), src/modules/identity/queries/getSetupChecklist.ts (the `money` step for admins, house-wide), src/app/(app)/setup/money/ (page, form, action), src/app/(app)/setup/next-step.ts (+ test: after members, to money when released), src/app/(app)/page.tsx (leaves `money` out of the checklist while finance isn't released), messages/*.json, tests/integration/finance-money-basics.test.ts, tests/e2e/setup-money.spec.ts, docs/architecture/data-model.md (identity: setup step `money`, change log) if not already written
+  - **As built**: the common bills and their suggested settings are in src/app/(app)/setup/money/common-bills.ts; their names and the contributions' names are sent in the person's language (stored as typed). src/app/(app)/setup/next-step.ts gains `afterMembersStep`, `visibleSteps` (leaves "money" out while finance isn't released) and `stepCount` (4 steps with Money basics, 3 without); the house step, "you" and members pages show it. Spec 002's tests for the guided steps and the checklist (tests/e2e/create-house.spec.ts, setup-members.spec.ts, tests/integration/houses.test.ts) now include the fourth step. `release-gate.test.ts` also checks /setup/money.
   - **Acceptance criteria**: route `/setup/money` as in [contracts/routes.md](contracts/routes.md); the common bills and their suggested settings from the spec's Assumptions; `saveMoneyBasics` creates each filled-in line in one transaction and finishes the step through `identity.finishSetupStep`.
   - **Tests**: e2e "003 AC-8.1 after the members step comes Money basics, skippable", "003 AC-8.2 a contribution per adult and the common bills with their settings", "003 AC-8.4 a house from before shows Money basics in the checklist"; integration "003 AC-8.3 filled-in lines become income and bills, empty ones are ignored".
   - **How to test manually**: quickstart Scenario 8.
@@ -358,10 +375,11 @@ description: "Tasks for spec 003 — Money"
 
 **Independent test**: quickstart Scenario 9.
 
-- [ ] T025 [US9] Check roles, isolation, audit and the release switch across all of money in tests/integration/finance-access.test.ts
+- [x] T025 [US9] Check roles, isolation, audit and the release switch across all of money in tests/integration/finance-access.test.ts
   - **Blocked by**: T021, T023, T024
   - **Covers**: AC-9.1, AC-9.2, AC-9.3, AC-9.4, AC-9.5
   - **Files**: tests/integration/finance-access.test.ts (every command and query as admin, adult, another house's member, a newcomer and a removed member), tests/integration/finance-audit.test.ts (every change kind, the job's included), tests/e2e/production/guards.spec.ts (money addresses answer 404 in a production-mode build), src/app/(app)/money/*.test.ts if a page or action was missed, docs/architecture/architecture.md (change log)
+  - **As built**: one file, tests/integration/finance-access.test.ts, holds the role, isolation and audit checks (AC-9.1–9.4), driven by tables of every read, list, change and create; the job's "no actor" entries are checked in finance-income.test.ts. The production-mode check is tests/e2e/production/money.spec.ts: production offers only Google sign-in, so the member's session cookies are made with Supabase's own library against the local test login.
   - **Acceptance criteria**: SC-005 and SC-006: every action succeeds for admins and adults of the house and is refused for everyone else, with nothing of another house revealed; every change is in the audit log with who (or no actor for the job), when and what changed; with `finance` off in production every money address is "page not found", the home screen shows no money, and the checklist has no "Money basics".
   - **Tests**: integration "003 AC-9.1 no command or query reaches another house's money", "003 AC-9.2 newcomers and removed members are refused everything", "003 AC-9.3 admins and adults can do every money action", "003 AC-9.4 every money change is in the audit log with its actor"; e2e (production mode) "003 AC-9.5 money addresses are not found while finance is off".
   - **How to test manually**: quickstart Scenario 9.

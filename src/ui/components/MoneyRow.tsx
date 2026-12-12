@@ -23,8 +23,12 @@ export type MoneyRowProps = {
   detail?: string;
   /** The category's emoji at the start of the row. */
   emoji?: string;
-  /** Who paid (or whose income): their avatar, named for screen readers. */
-  person?: { name: string; color: MemberColor; photoUrl?: string };
+  /**
+   * Who paid (or whose income): their avatar, named for screen readers, and
+   * `label` beside it: their first name, or their full name when it clashes
+   * (memberLabels, spec 006 AC-4.1).
+   */
+  person?: { name: string; label?: string; color: MemberColor; photoUrl?: string };
   /** Status chips under the label. */
   statuses?: readonly MoneyRowStatus[];
   /** Where pressing the row goes, for example the expense's page. */
@@ -60,16 +64,21 @@ export function MoneyRow({
         <span className="truncate text-body text-foreground">
           <UserText truncate>{label}</UserText>
         </span>
-        {detail ? (
-          <span className="truncate text-caption text-muted-foreground">{detail}</span>
-        ) : null}
-        {statuses.length > 0 ? (
-          <span className="flex flex-wrap gap-1">
-            {statuses.map((status) => (
-              <Chip key={status.label} tone={status.tone}>
-                {status.label}
-              </Chip>
-            ))}
+        {/* On a computer the detail and the chips share a line (spec 006, AC-2.4). */}
+        {detail || statuses.length > 0 ? (
+          <span className="flex min-w-0 flex-col gap-1 lg:flex-row lg:flex-wrap lg:items-center lg:gap-x-3">
+            {detail ? (
+              <span className="truncate text-caption text-muted-foreground">{detail}</span>
+            ) : null}
+            {statuses.length > 0 ? (
+              <span className="flex min-w-0 flex-wrap gap-1">
+                {statuses.map((status) => (
+                  <Chip key={status.label} tone={status.tone} wrap>
+                    {status.label}
+                  </Chip>
+                ))}
+              </span>
+            ) : null}
           </span>
         ) : null}
       </span>
@@ -77,7 +86,28 @@ export function MoneyRow({
         <bdi dir="ltr" className="text-body font-medium whitespace-nowrap text-foreground">
           {formatMoney(amount)}
         </bdi>
-        {person ? <Avatar size="sm" {...person} /> : null}
+        {person ? (
+          <span className="flex max-w-32 min-w-0 items-center gap-1">
+            {person.label ? (
+              // Screen readers hear the avatar's full name; this is for the eyes.
+              <span
+                aria-hidden="true"
+                className="min-w-0 truncate text-caption text-muted-foreground"
+                data-testid="money-row-person"
+              >
+                <UserText truncate>{person.label}</UserText>
+              </span>
+            ) : null}
+            <span className="shrink-0">
+              <Avatar
+                size="sm"
+                name={person.name}
+                color={person.color}
+                photoUrl={person.photoUrl}
+              />
+            </span>
+          </span>
+        ) : null}
       </span>
     </Link>
   );

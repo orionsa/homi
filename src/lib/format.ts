@@ -81,3 +81,14 @@ export function formatMonth(month: string, locale: string): string {
     timeZone: "UTC",
   }).format(firstDay);
 }
+
+/**
+ * A day in the house's calendar ("2027-03-02", src/lib/months.ts) shown like
+ * every other date: "02/03/2027". A day isn't a moment, so no time zone is
+ * involved.
+ */
+export function formatDay(day: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day);
+  if (!match) throw new RangeError("formatDay expects a day as YYYY-MM-DD");
+  return `${match[3]}/${match[2]}/${match[1]}`;
+}

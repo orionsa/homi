@@ -22,11 +22,121 @@ export {
   type MonthSummary,
   type RealPart,
 } from "./arithmetic/summarizeMonth";
+export {
+  createCategory,
+  deleteCategory,
+  isCategoryInUse,
+  reorderCategories,
+  restoreCategory,
+  setCategoryHidden,
+  updateCategory,
+} from "./commands/categories";
+export { confirmBillPeriod, type ConfirmResult } from "./commands/confirmBillPeriod";
+export { createBill } from "./commands/createBill";
+export { confirmPastBillPeriods } from "./commands/confirmPastBillPeriods";
+export { createExpense } from "./commands/createExpense";
+export {
+  addDueIncomeForAllHouses,
+  createRecurringIncome,
+  deleteRecurringIncome,
+  endIncomeOf,
+  restoreRecurringIncome,
+  updateRecurringIncome,
+} from "./commands/income";
+export {
+  addOneOffIncome,
+  deleteIncomeEntry,
+  restoreIncomeEntry,
+  updateIncomeEntry,
+} from "./commands/incomeEntries";
+export { deleteBill, restoreBill } from "./commands/deleteBill";
+export { deleteExpense } from "./commands/deleteExpense";
+export { addRefund, deleteRefund, restoreRefund, updateRefund } from "./commands/refunds";
+export { restoreExpense } from "./commands/restoreExpense";
+export { createStore, renameStore, setStoreHidden } from "./commands/stores";
+export {
+  archiveTag,
+  createTag,
+  deleteTag,
+  renameTag,
+  restoreTag,
+  setExpenseTags,
+  unarchiveTag,
+} from "./commands/tags";
+export { saveMoneyBasics } from "./commands/saveMoneyBasics";
 export { setUpHouseMoney } from "./commands/setUpHouseMoney";
+export { restoreBillPeriod, skipBillPeriod, updateBill } from "./commands/updateBill";
+export { updateExpense } from "./commands/updateExpense";
 export { FINANCE_ERROR_CODES, FinanceError, isFinanceError, type FinanceErrorCode } from "./errors";
+export type { BillSummary } from "./queries/billSummary";
+export {
+  getBill,
+  getBillPeriod,
+  type BillDetails,
+  type BillPeriodDetails,
+  type BillPeriodView,
+} from "./queries/getBill";
+export { getExpense, type ExpenseDetails } from "./queries/getExpense";
+export {
+  getIncomeEntry,
+  getRecurringIncome,
+  listMonthIncome,
+  listRecurringIncome,
+  type IncomeEntry,
+  type RecurringIncome,
+} from "./queries/income";
+export { getRefund, type RefundDetails } from "./queries/getRefund";
+export { listBills } from "./queries/listBills";
+export { getTagSummary, listTags, searchTags, type Tag, type TagSummary } from "./queries/tags";
+export { listBillsNeedingPayer } from "./queries/listBillsNeedingPayer";
+export { listStores, type Store } from "./queries/listStores";
+export { listWaitingBills, type WaitingBill } from "./queries/listWaitingBills";
 export { listCategories, type Category } from "./queries/listCategories";
 export {
+  DELETED_KINDS,
+  listDeleted,
+  type DeletedKind,
+  type DeletedRecord,
+} from "./queries/listDeleted";
+export { getMonthSummary } from "./queries/getMonthSummary";
+export {
+  listMonthExpenses,
+  type MonthBillRow,
+  type MonthExpense,
+  type MonthListItem,
+} from "./queries/listMonthExpenses";
+export {
   agorotSchema,
+  amountSchema,
+  billNameSchema,
+  confirmPeriodSchema,
+  countingSchema,
+  createBillSchema,
+  moneyBasicsSchema,
+  type MoneyBasicsInput,
+  createCategorySchema,
+  updateCategorySchema,
+  refundSchema,
+  updateRefundSchema,
+  type RefundInput,
+  createRecurringIncomeSchema,
+  oneOffIncomeSchema,
+  updateIncomeEntrySchema,
+  updateRecurringIncomeSchema,
+  type CreateRecurringIncomeInput,
+  type OneOffIncomeInput,
+  createExpenseSchema,
+  frequencySchema,
+  scopeSchema,
+  updateBillSchema,
+  type Scope,
+  type UpdateBillInput,
+  spreadSideSchema,
+  type ConfirmPeriodInput,
+  type CreateBillInput,
+  updateExpenseSchema,
+  type CreateExpenseInput,
+  type UpdateExpenseInput,
   categoryNameSchema,
   daySchema,
   DEFAULT_CATEGORY_KEYS,

@@ -13,6 +13,7 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { test as base, type Page, type Route } from "@playwright/test";
 import postgres from "postgres";
 
+import { seedMoney } from "../../scripts/seed-money.ts";
 import { SEED_HOUSES } from "../../scripts/seed.ts";
 
 import { isHebrew } from "./helpers";
@@ -244,6 +245,124 @@ export async function addKidTo(houseId: string, name: string): Promise<string> {
     await sql.end();
   }
   return id;
+}
+
+/** The default money categories for a house made straight in the database (spec 003). */
+export async function addDefaultCategories(houseId: string): Promise<void> {
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    await sql`select finance.add_default_categories(${houseId}::uuid)`;
+  } finally {
+    await sql.end();
+  }
+}
+
+/**
+ * An expense counted in its date's month, written straight in the database
+ * the way the finance module writes it (the expense and its month row in one
+ * transaction, so the commit-time check passes). Returns its id.
+ */
+export async function addExpenseTo(
+  houseId: string,
+  expense: {
+    paidBy: string;
+    category: string;
+    amount: number;
+    paidOn: string;
+    description?: string;
+    isMust?: boolean;
+  },
+): Promise<string> {
+  const id = randomUUID();
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    await sql.begin(async (tx) => {
+      await tx`
+        insert into finance.expenses
+          (id, house_id, amount, category_id, is_must, paid_on, paid_by, description)
+        select ${id}, ${houseId}, ${expense.amount}, c.id, ${expense.isMust ?? true},
+               ${expense.paidOn}, ${expense.paidBy}, ${expense.description ?? null}
+        from finance.categories c
+        where c.house_id = ${houseId} and c.default_key = ${expense.category}`;
+      await tx`
+        insert into finance.expense_months (house_id, expense_id, month, amount)
+        values (${houseId}, ${id}, date_trunc('month', ${expense.paidOn}::date)::date, ${expense.amount})`;
+    });
+  } finally {
+    await sql.end();
+  }
+  return id;
+}
+
+/** A tag of a house, on the given expenses, written straight in the database (spec 003). */
+export async function addTagTo(
+  houseId: string,
+  name: string,
+  expenseIds: string[] = [],
+): Promise<string> {
+  const id = randomUUID();
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    await sql`insert into finance.tags (id, house_id, name) values (${id}, ${houseId}, ${name})`;
+    for (const expenseId of expenseIds) {
+      await sql`
+        insert into finance.expense_tags (house_id, expense_id, tag_id)
+        values (${houseId}, ${expenseId}, ${id})`;
+    }
+  } finally {
+    await sql.end();
+  }
+  return id;
+}
+
+/** A recurring bill written straight in the database, with its first version (spec 003). */
+export async function addBillTo(
+  houseId: string,
+  bill: {
+    name: string;
+    amount: number;
+    category: string;
+    payerId: string;
+    frequency: "monthly" | "bimonthly" | "yearly";
+    firstDueOn: string;
+    isFixed: boolean;
+    spreadSide?: "before" | "from_payment";
+  },
+): Promise<string> {
+  const id = randomUUID();
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    await sql.begin(async (tx) => {
+      await tx`
+        insert into finance.recurring_expenses
+          (id, house_id, name, frequency, counting, spread_side, is_fixed, first_due_on)
+        values (${id}, ${houseId}, ${bill.name}, ${bill.frequency},
+                ${bill.spreadSide ? "spread" : "paid_month"}, ${bill.spreadSide ?? null},
+                ${bill.isFixed}, ${bill.firstDueOn})`;
+      await tx`
+        insert into finance.recurring_expense_versions
+          (house_id, recurring_expense_id, effective_from, amount, category_id, is_must, payer_id)
+        select ${houseId}, ${id}, date_trunc('month', ${bill.firstDueOn}::date)::date, ${bill.amount},
+               c.id, true, ${bill.payerId}
+        from finance.categories c where c.house_id = ${houseId} and c.default_key = ${bill.category}`;
+    });
+  } finally {
+    await sql.end();
+  }
+  return id;
+}
+
+/** The seeded month of example money (scripts/seed-money.ts) in a house of its own, with a kid. */
+export async function seedMoneyIn(house: E2eHouse): Promise<void> {
+  const kidId = await addKidTo(house.houseId, "Kid");
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    await sql.begin((tx) =>
+      seedMoney(tx, house.houseId, { adminId: house.adminId, adultId: house.adultId, kidId }),
+    );
+  } finally {
+    await sql.end();
+  }
 }
 
 /** The size in bytes of a stored photo, from its address in the app ("/photos/…"), or null. */

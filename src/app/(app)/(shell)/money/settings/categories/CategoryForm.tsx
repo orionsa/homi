@@ -1,0 +1,109 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
+import { useActionState, useEffect, useRef, useState } from "react";
+
+import { Button, ColorPicker, EmojiPicker, Input, Text, toast, type MemberColor } from "@/ui";
+
+import { addCategoryAction, saveCategoryAction, type CategoryFormState } from "./actions";
+
+/**
+ * A category's name, emoji and colour (spec 003, AC-7.2): adding one, or
+ * changing one (`categoryId`). The name shows as typed in both languages.
+ */
+export function CategoryForm({
+  categoryId,
+  name = "",
+  emoji = null,
+  color = 1,
+}: {
+  categoryId?: string;
+  name?: string;
+  emoji?: string | null;
+  color?: MemberColor;
+}) {
+  const t = useTranslations("money.categoriesPage");
+  const errors = useTranslations("financeErrors");
+  const router = useRouter();
+  const [state, action, pending] = useActionState<CategoryFormState, FormData>(
+    categoryId ? saveCategoryAction : addCategoryAction,
+    null,
+  );
+  const [chosenEmoji, setChosenEmoji] = useState<string | null>(emoji);
+  const [chosenColor, setChosenColor] = useState<MemberColor>(color);
+  const [emojiMissing, setEmojiMissing] = useState(false);
+  const handled = useRef<unknown>(null);
+
+  useEffect(() => {
+    if (state && "done" in state && handled.current !== state) {
+      handled.current = state;
+      toast({ message: categoryId ? t("saved") : t("added"), tone: "success" });
+      // Adding: the form's fields empty by themselves after it's sent (React
+      // resets a form after its action); the list above shows the new one.
+      if (categoryId) router.push(state.to);
+      else router.refresh();
+    }
+  }, [state, router, t, categoryId]);
+
+  const error = state && "error" in state ? state.error : null;
+  return (
+    <form
+      action={action}
+      onSubmit={(event) => {
+        setEmojiMissing(chosenEmoji === null);
+        if (chosenEmoji === null) event.preventDefault();
+      }}
+      className="flex flex-col gap-6"
+    >
+      {categoryId ? (
+        <>
+          <input type="hidden" name="categoryId" value={categoryId} />
+          <input type="hidden" name="initial_name" value={name} />
+        </>
+      ) : null}
+      <Input label={t("name")} name="name" defaultValue={name} maxLength={30} required />
+      <div className="flex flex-col gap-1">
+        <EmojiPicker
+          legend={t("emoji")}
+          value={chosenEmoji}
+          onChange={(next) => {
+            setChosenEmoji(next);
+            setEmojiMissing(false);
+          }}
+          name="emoji"
+          noneLabel={t("noEmoji")}
+          otherLabel={t("otherEmoji")}
+          invalidMessage={t("oneEmoji")}
+        />
+        {emojiMissing ? (
+          <div role="alert">
+            <Text tone="danger" variant="caption">
+              {t("chooseEmoji")}
+            </Text>
+          </div>
+        ) : null}
+      </div>
+      <ColorPicker
+        legend={t("color")}
+        value={chosenColor}
+        onChange={setChosenColor}
+        colorName={(number) => t("colorName", { number })}
+        name="color"
+      />
+      {error ? (
+        <div role="alert">
+          <Text tone="danger">{errors(error.code, { remaining: "" })}</Text>
+        </div>
+      ) : null}
+      <Button
+        type="submit"
+        variant={categoryId ? "primary" : "secondary"}
+        loading={pending}
+        fullWidth
+      >
+        {categoryId ? t("save") : t("add")}
+      </Button>
+    </form>
+  );
+}

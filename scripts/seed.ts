@@ -14,6 +14,8 @@
 import { fileURLToPath } from "node:url";
 import postgres from "postgres";
 
+import { seedMoney } from "./seed-money.ts";
+
 /** The documented seed (data-model.md). Fixed ids so re-running updates in place. */
 export const SEED_HOUSES = [
   { id: "5eed0000-0000-4000-8000-00000000000a", name: "Test House A" },
@@ -224,6 +226,13 @@ export async function seed(settings: SeedSettings): Promise<void> {
       for (const house of SEED_HOUSES) {
         await tx`select finance.add_default_categories(${house.id}::uuid)`;
       }
+      // Spec 003: a month of example money for House A (research R16); House B stays empty.
+      const memberId = (name: string) => SEED_MEMBERS.find((m) => m.displayName === name)!.id;
+      await seedMoney(tx, SEED_HOUSES[0].id, {
+        adminId: memberId("Admin A"),
+        adultId: memberId("Adult A"),
+        kidId: memberId("Kid A"),
+      });
     });
   } finally {
     await sql.end();

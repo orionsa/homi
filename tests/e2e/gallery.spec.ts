@@ -39,6 +39,8 @@ const COMPONENTS = [
   "Combobox",
   "MoneyRow",
   "SummaryTiles",
+  // Spec 003, T009.
+  "Select",
   // Spec 006, T002.
   "NavDrawer",
   "SideNav",
@@ -450,7 +452,7 @@ test.describe("gallery", () => {
     // hidden (sr-only) inside its label, which is the tap area; a photo
     // picker's file fields are hidden and opened by its button (spec 002).
     const controls = page.locator(
-      "main :is(button, a, input:not([type=hidden]):not([type=radio]):not([type=file]), [role=checkbox], label:has(> input[type=radio]))",
+      "main :is(button, a, select, input:not([type=hidden]):not([type=radio]):not([type=file]), [role=checkbox], label:has(> input[type=radio]))",
     );
     expect(await controls.count()).toBeGreaterThanOrEqual(60);
     for (const control of await controls.all()) {
@@ -480,7 +482,7 @@ test.describe("gallery", () => {
     const usable =
       (await page
         .locator(
-          "main :is(button:enabled, a[href], input:enabled:not([type=hidden]):not([type=radio]):not([type=file]))",
+          "main :is(button:enabled, a[href], select:enabled, input:enabled:not([type=hidden]):not([type=radio]):not([type=file]))",
         )
         .count()) + radioGroups;
     const reached = new Set<string>();

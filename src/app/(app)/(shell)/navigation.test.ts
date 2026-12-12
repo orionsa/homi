@@ -8,6 +8,7 @@ import {
   NAV_ENTRIES,
   onQuickAddScreen,
   QUICK_ADD_ENTRIES,
+  quickAddHref,
   visibleEntries,
 } from "./navigation";
 
@@ -20,9 +21,10 @@ const only =
     on.includes(feature);
 
 describe("006 AC-1.2 the navigation's list", () => {
-  it("lists today, then house settings, members and profile, in that order", () => {
+  it("lists today and money, then house settings, members and profile, in that order", () => {
     expect(NAV_ENTRIES.map((entry) => [entry.id, entry.group, entry.href])).toEqual([
       ["today", "parts", "/"],
+      ["money", "parts", "/money"],
       ["houseSettings", "house", "/settings/house"],
       ["members", "house", "/members"],
       ["profile", "house", "/profile"],
@@ -41,6 +43,7 @@ describe("006 AC-1.3 items follow the release switches", () => {
   it("shows everything when every switch allows it", () => {
     expect(visibleEntries(NAV_ENTRIES, allOn).map((entry) => entry.id)).toEqual([
       "today",
+      "money",
       "houseSettings",
       "members",
       "profile",
@@ -54,9 +57,15 @@ describe("006 AC-1.3 items follow the release switches", () => {
     ]);
   });
 
-  it("has no money item and no quick-add kind until money is on the frame (task T007)", () => {
-    expect(NAV_ENTRIES.some((entry) => entry.feature === "finance")).toBe(false);
-    expect(visibleEntries(QUICK_ADD_ENTRIES, allOn)).toEqual([]);
+  it("shows money and the expense kind only with finance on (task T007)", () => {
+    const withoutMoney = only("foundation", "houses");
+    expect(visibleEntries(NAV_ENTRIES, withoutMoney).map((entry) => entry.id)).not.toContain(
+      "money",
+    );
+    expect(visibleEntries(QUICK_ADD_ENTRIES, withoutMoney)).toEqual([]);
+    expect(visibleEntries(QUICK_ADD_ENTRIES, only("finance")).map((kind) => kind.id)).toEqual([
+      "expense",
+    ]);
   });
 });
 
@@ -66,6 +75,9 @@ describe("006 AC-1.8 the current item", () => {
     expect(currentEntryId(NAV_ENTRIES, "/members/kids/new")).toBe("members");
     expect(currentEntryId(NAV_ENTRIES, "/settings/house")).toBe("houseSettings");
     expect(currentEntryId(NAV_ENTRIES, "/profile")).toBe("profile");
+    expect(currentEntryId(NAV_ENTRIES, "/money")).toBe("money");
+    // Money's own settings are Money, not House settings.
+    expect(currentEntryId(NAV_ENTRIES, "/money/settings/categories")).toBe("money");
   });
 
   it("marks today only on / itself", () => {
@@ -95,5 +107,15 @@ describe("006 AC-1.6 where quick add's own screens are", () => {
     expect(onQuickAddScreen(kinds, "/money/expenses/new")).toBe(true);
     expect(onQuickAddScreen(kinds, "/money")).toBe(false);
     expect(onQuickAddScreen([], "/")).toBe(false);
+  });
+
+  it("comes back to the screen it was opened from", () => {
+    expect(quickAddHref("/money/expenses/new", "/members/1")).toBe(
+      "/money/expenses/new?back=%2Fmembers%2F1",
+    );
+    // With the month being looked at.
+    expect(quickAddHref("/money/expenses/new", "/money", "month=2026-09")).toBe(
+      "/money/expenses/new?back=%2Fmoney%3Fmonth%3D2026-09",
+    );
   });
 });

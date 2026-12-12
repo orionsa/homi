@@ -69,6 +69,8 @@ Created by `npm run setup:local` (and by `npm run seed`), locally and on the tes
 
 `npm run db:reset` wipes the local database back to the migrations plus this test data.
 
+**Money (spec 003).** Test House A also gets a month of made-up money around the current month (Israel time): last month's and this month's expenses (one next month), a refund on last month's flight, the tag "Greece 2026", a fixed monthly mortgage (last month paid, this month expected), a variable electricity bill every 2 months (one real bill, now estimated) and three monthly incomes. The totals it gives are written out in `scripts/seed-money.ts`. Each seed run rebuilds exactly this; money added by hand that isn't linked to these bills or incomes stays. Test House B has only the default categories.
+
 ### Local database
 
 Local Supabase (database, sign-in, storage) runs in Docker. With Docker Desktop open:

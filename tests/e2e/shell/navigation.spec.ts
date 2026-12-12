@@ -17,6 +17,7 @@ function wordsFor(hebrew: boolean) {
         close: "סגירה",
         back: "חזרה",
         today: "היום",
+        money: "כסף",
         houseSettings: "הגדרות הבית",
         members: "בני הבית",
         profile: "פרופיל",
@@ -30,6 +31,7 @@ function wordsFor(hebrew: boolean) {
         close: "Close",
         back: "Back",
         today: "Today",
+        money: "Money",
         houseSettings: "House settings",
         members: "Members",
         profile: "Profile",
@@ -111,9 +113,12 @@ test.describe("006 the frame", () => {
     // The logo and the house's name above the list.
     await expect(landmark.getByRole("img", { name: "Homi" })).toBeVisible();
     await expect(landmark.getByTestId("nav-house")).toContainText("Test House A");
-    // Today; then the house's items; then sign-out, last.
+    // Today and money; then the house's items; then sign-out, last. On a
+    // computer the "+" with its kind's name is at the top (task T007).
     await expect(landmark.getByRole("link")).toHaveText([
+      ...(isWide(page) ? [isHebrew(testInfo.project.use.locale) ? "הוצאה" : "Expense"] : []),
       words.today,
+      words.money,
       words.houseSettings,
       words.members,
       words.profile,
@@ -132,16 +137,16 @@ test.describe("006 the frame", () => {
   });
 
   test("006 AC-1.3 items follow the release switches", async ({ page, member }, testInfo) => {
-    // Outside production every switch is on: the house's items are listed.
+    // Outside production every switch is on: the house's items and money are listed.
     // (Production with switches off: tests/e2e/production/shell.spec.ts.)
     const words = wordsFor(isHebrew(testInfo.project.use.locale));
     await signIn(page, member);
     const navigation = await openNavigation(page);
     await expect(navigation.getByRole("link", { name: words.members })).toBeVisible();
     await expect(navigation.getByRole("link", { name: words.houseSettings })).toBeVisible();
-    // No money until money is on the frame (task T007), and nothing to add.
-    await expect(navigation.getByRole("link", { name: /^(כסף|Money)$/ })).toHaveCount(0);
-    await expect(page.locator('[data-testid^="quick-add-"]')).toHaveCount(0);
+    // Money (task T007), and an expense to add with "+".
+    await expect(navigation.getByRole("link", { name: words.money })).toBeVisible();
+    await expect(page.locator('[data-testid^="quick-add-"]:visible')).toHaveCount(1);
   });
 
   test("006 AC-1.4 choosing an item closes the drawer and opens the screen", async ({
@@ -281,15 +286,24 @@ test.describe("006 the frame", () => {
       if (hebrew) expect(content.x + content.width).toBeLessThanOrEqual(box.x + 1);
       else expect(content.x).toBeGreaterThanOrEqual(box.x + box.width - 1);
     }
+    // The "+" with its kind's name at the top (an expense, task T007), then the items.
     await expect(sidebar.getByRole("link")).toHaveText([
+      hebrew ? "הוצאה" : "Expense",
       words.today,
+      words.money,
       words.houseSettings,
       words.members,
       words.profile,
     ]);
     // Every item is reached with Tab, in order, with a focus ring.
     await sidebar.getByRole("link", { name: words.today }).focus();
-    for (const name of [words.houseSettings, words.members, words.profile, words.signOut]) {
+    for (const name of [
+      words.money,
+      words.houseSettings,
+      words.members,
+      words.profile,
+      words.signOut,
+    ]) {
       await page.keyboard.press("Tab");
       const focused = page.locator(":focus");
       await expect(focused).toHaveText(name);

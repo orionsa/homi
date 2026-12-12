@@ -326,21 +326,23 @@ description: "Tasks for spec 006 — App shell, navigation and desktop layout"
 
 **Independent Test**: money's manual checklist, round 2, on a phone and on a computer (spec SC-003). Quickstart Scenarios 2, 3 (step 4), 4 (step 3), 5 (step 2) and 6.
 
-- [ ] T007 [US5] Move money onto the frame in PR #82: src/app/(app)/(shell)/money/
+- [x] T007 [US5] Move money onto the frame in PR #82: src/app/(app)/(shell)/money/
   - **Blocked by**: T003, T004, T005 (and T006 if it has code). Done as commits in PR #82 after it's updated from `main`.
   - **Covers**: AC-1.6, AC-1.7, AC-2.3, AC-2.4, AC-2.5, AC-2.7, AC-3.2, AC-4.1, AC-5.1, AC-5.2
   - **Files** (in PR #82's branch):
     - **Moves:** src/app/(app)/money/ → src/app/(app)/(shell)/money/ (its own commit, moves only).
     - **Navigation:** src/app/(app)/(shell)/navigation.ts (Money item and the expense quick-add kind, both on `finance`; see `data-model.md` NavItem and QuickAddKind).
-    - **Screens:** every money page gets `TopBar`, `PageBody`, `SectionTabs`, `Columns` (month, tag), rows (bills, income, tags, categories, stores, deleted) and `FormWidth` (expense, bill, income, refund and category forms, and the Money basics setup step).
+    - **Screens:** every money page gets `TopBar`, `PageBody`, `SectionTabs`, `Columns` (month, tag), rows (bills, income, tags, categories, stores, deleted) and `FormWidth` (expense, bill, income, refund and category forms). As built: one `MoneyScreen` in the money folder draws the top bar, section bar and content for every money page. The Money basics setup step is in `CenteredCard`, like the other setup steps (narrower than `FormWidth`).
     - **Rows and undo:**
       - src/ui/components/MoneyRow.tsx (the payer's label from `memberLabels`);
-      - src/app/(app)/(shell)/money/UndoDelete.tsx (the pending toast).
+      - src/app/(app)/(shell)/money/UndoDelete.tsx (the pending toast; as built, `useUndoToast` there is shared by deleting an expense and a bill too, and a failed undo says so). The screen is refreshed by the frame (src/app/(app)/(shell)/screen-refresh.ts, registered by ShellClient), so "restored" is shown only once the record is back on the screen.
+      - As built: src/app/(app)/(shell)/money/member-label.ts (first names for money's lists).
     - **Home:** home's money cards in the Today columns.
     - **Tests:**
       - tests/e2e/shell/layouts.spec.ts (+ every money screen);
       - tests/e2e/shell/quick-add.spec.ts (+ the expense kind);
       - tests/e2e/shell/money-sections.spec.ts;
+      - tests/e2e/shell/feedback.spec.ts (+ undoing a deleted expense), tests/e2e/shell/money-screens.ts (every money screen of a seeded house);
       - money's existing e2e tests use the navigation helpers.
     - **Docs:** specs/006-app-shell/tasks.md (ticked in #82).
   - **Acceptance criteria**:
@@ -351,7 +353,7 @@ description: "Tasks for spec 006 — App shell, navigation and desktop layout"
       - management lists are rows;
       - forms are at most 640 px.
     - **Section bar:** every money screen has it, with the current section marked.
-    - **First names:** the month's list and an expense show the payer's first name next to the avatar.
+    - **First names:** the month's list and an expense show the payer's first name next to the avatar. As built: the month's list and income show it; an expense's own page names the payer in its "Paid by" field, with no avatar.
     - **Undo:** "ביטול" after deleting an expense stays with "מבטל…" until the expense is back on the screen, with no refresh.
     - **Sizes:** no money screen overflows or overlaps from 320 to 1440 px.
   - **Tests**: end-to-end:

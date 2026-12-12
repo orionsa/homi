@@ -40,6 +40,7 @@ import {
   PalettePickerSection,
   StepsSection,
 } from "./sections/PickersSection";
+import { SelectSection } from "./sections/SelectSection";
 import {
   CenteredCardSection,
   NavDrawerSection,
@@ -119,6 +120,7 @@ export default async function ComponentGalleryPage() {
       <ComboboxSection />
       <MoneyRowSection />
       <SummaryTilesSection />
+      <SelectSection />
       <NavDrawerSection />
       <SideNavSection />
       <TopBarSection />

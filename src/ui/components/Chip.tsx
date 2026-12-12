@@ -37,6 +37,12 @@ export type ChipProps = Colour &
     selected?: boolean;
     /** Text a person typed (a tag's name): keeps its own direction, cut with "…" when too long. */
     userText?: boolean;
+    /**
+     * Long text that may wrap onto a second line rather than stick out of a
+     * narrow column, for example "of which ₪120.00 is estimated or expected"
+     * beside the month's list on a computer (spec 006, AC-2.7).
+     */
+    wrap?: boolean;
     /** The chip's text. */
     children: string;
   };
@@ -61,6 +67,7 @@ export function Chip({
   onRemove,
   removeLabel,
   userText = false,
+  wrap = false,
   children,
 }: ChipProps) {
   const colour = selected
@@ -70,7 +77,12 @@ export function Chip({
       : toneClass[tone ?? "neutral"];
   return (
     <Badge
-      className={cn(colour, onRemove && "pe-0", userText && "max-w-full")}
+      className={cn(
+        colour,
+        onRemove && "pe-0",
+        (userText || wrap) && "max-w-full",
+        wrap && "shrink py-1 whitespace-normal",
+      )}
       data-selected={selected || undefined}
     >
       {icon ? <IconGlyph icon={icon} /> : null}

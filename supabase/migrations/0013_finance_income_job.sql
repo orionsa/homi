@@ -1,0 +1,12 @@
+-- Spec 003, T015: the `finance-income` job (research R8).
+--
+-- Every hour, at minute 5, Supabase Cron asks the app to add each house's
+-- recurring income entries that are due and missing
+-- (src/lib/jobs/financeIncome.ts). Hourly, so a new month's income appears
+-- within an hour of midnight in the house's time zone in summer and winter;
+-- running often is harmless, it only fills gaps. In production the job adds
+-- nothing while the `finance` release switch is off.
+--
+-- Scheduling by name replaces an existing schedule of the same name, so this
+-- is safe to apply again.
+select cron.schedule('finance-income', '5 * * * *', $$select platform.call_job('finance-income')$$);
