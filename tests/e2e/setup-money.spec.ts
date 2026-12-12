@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test";
 
 import { expect, houseOfTwo, test, type E2eNewcomer } from "./fixtures";
 import { hydrated, signInTo } from "./helpers";
+import { thisMonth } from "./money-dates";
 
 // Spec 003, T024: "Money basics" in the guided steps and the checklist (User
 // Story 8). In Hebrew on both language projects, as a new member starts in
@@ -51,6 +52,10 @@ test("003 AC-8.2 a contribution per adult and the common bills with their settin
   await expect(page.getByLabel("ארנונה: כל כמה זמן")).toHaveValue("bimonthly");
   await expect(page.getByLabel("ארנונה: סכום")).toHaveValue("fixed");
   await expect(page.getByLabel("אינטרנט: כל כמה זמן")).toHaveValue("monthly");
+  // The first payment is suggested on the 10th of this month, so the bills count now.
+  await expect(
+    page.getByRole("group", { name: "משכנתא או שכירות" }).locator("input[type=date]"),
+  ).toHaveValue(`${thisMonth()}-10`);
 
   await page.getByLabel(/ההשתתפות החודשית של/).fill("12000");
   await page
@@ -69,6 +74,11 @@ test("003 AC-8.2 a contribution per adult and the common bills with their settin
   );
   await expect(page.getByRole("listitem").filter({ hasText: "חשמל" })).toContainText("₪840.00");
   await expect(page.getByRole("listitem").filter({ hasText: "ארנונה" })).toHaveCount(0);
+  // This month already counts the mortgage.
+  await page.goto("/money");
+  await expect(page.locator("section[aria-labelledby=month-expenses]")).toContainText(
+    "משכנתא או שכירות",
+  );
   await page.goto("/money/income");
   await expect(
     page.locator("section[aria-labelledby=recurring-income]").getByRole("listitem"),

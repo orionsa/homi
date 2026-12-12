@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 
 import { withUserTransaction } from "@/lib/db/transaction";
-import { addMonths, monthOf, todayIn } from "@/lib/months";
+import { monthOf, todayIn } from "@/lib/months";
 import { listCategories } from "@/modules/finance";
 import { listMembers } from "@/modules/identity";
 import { Button, CenteredCard, Steps, Text } from "@/ui";
@@ -41,7 +41,7 @@ export default async function MoneyBasicsPage() {
       <MoneyBasicsForm
         adults={adults.map((adult) => ({ id: adult.id, name: adult.displayName }))}
         categoryIds={{ housing, bills }}
-        firstDueOn={`${addMonths(monthOf(todayIn(house.timeZone)), 1)}-10`}
+        firstDueOn={`${monthOf(todayIn(house.timeZone))}-10`}
       />
       <Button href="/" variant="ghost" fullWidth>
         {t("skip")}

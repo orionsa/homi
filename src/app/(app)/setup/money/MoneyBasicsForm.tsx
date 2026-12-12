@@ -23,7 +23,11 @@ export function MoneyBasicsForm({
   adults: readonly { id: string; name: string }[];
   /** The house's "housing" and "bills" categories. */
   categoryIds: { housing: string; bills: string };
-  /** The suggested first payment date: the 10th of next month. */
+  /**
+   * The suggested first payment date: the 10th of this month, so the bills
+   * count in the month the house starts using money (after the 10th, this
+   * month's payment waits on "Bills waiting for you").
+   */
   firstDueOn: string;
 }) {
   const t = useTranslations("setup.money");
