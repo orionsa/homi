@@ -91,6 +91,7 @@ export { getTagSummary, listTags, searchTags, type Tag, type TagSummary } from "
 export { listBillsNeedingPayer } from "./queries/listBillsNeedingPayer";
 export { listStores, type Store } from "./queries/listStores";
 export { listWaitingBills, type WaitingBill } from "./queries/listWaitingBills";
+export { findDefaultCategory } from "./queries/findDefaultCategory";
 export { listCategories, type Category } from "./queries/listCategories";
 export {
   DELETED_KINDS,

@@ -408,6 +408,33 @@
     "loans": "Loans",
     "other": "Other"
   },
+  "shoppingErrors": {
+    "not-allowed": "You can't do that.",
+    "not-found": "This wasn't found. It may have been deleted.",
+    "name-taken": "That name is already in use.",
+    "already-finished": "This shopping trip was already finished.",
+    "nothing-checked": "Check what you bought before finishing.",
+    "main-list": "The Supermarket list can't be deleted.",
+    "not-current": "This list was finished in the meantime, so it can't change anymore.",
+    "invalid": "Something here isn't right. Check it and try again."
+  },
+  "shoppingGroups": {
+    "produce": "Fruit and vegetables",
+    "dairy": "Dairy and eggs",
+    "bakery": "Bread and bakery",
+    "meat_fish": "Meat and fish",
+    "pantry": "Pantry",
+    "frozen": "Frozen",
+    "drinks": "Drinks",
+    "snacks": "Snacks and sweets",
+    "cleaning": "Cleaning and household",
+    "personal_care": "Personal care and pharmacy",
+    "baby": "Baby",
+    "other": "Other"
+  },
+  "shopping": {
+    "supermarketList": "Supermarket"
+  },
   "money": {
     "sections": {
       "label": "Money sections",

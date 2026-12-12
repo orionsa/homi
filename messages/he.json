@@ -408,6 +408,33 @@
     "loans": "הלוואות",
     "other": "אחר"
   },
+  "shoppingErrors": {
+    "not-allowed": "אין לך הרשאה לעשות את זה.",
+    "not-found": "לא מצאנו את זה. ייתכן שזה נמחק.",
+    "name-taken": "השם הזה כבר בשימוש.",
+    "already-finished": "הקנייה הזאת כבר הסתיימה.",
+    "nothing-checked": "סמנו מה קניתם לפני הסיום.",
+    "main-list": "אי אפשר למחוק את רשימת הסופרמרקט.",
+    "not-current": "הרשימה הזאת הסתיימה בינתיים, אז אי אפשר לשנות אותה.",
+    "invalid": "משהו כאן לא תקין. בדקו ונסו שוב."
+  },
+  "shoppingGroups": {
+    "produce": "פירות וירקות",
+    "dairy": "מוצרי חלב וביצים",
+    "bakery": "לחם ומאפים",
+    "meat_fish": "בשר ודגים",
+    "pantry": "מזווה",
+    "frozen": "קפואים",
+    "drinks": "משקאות",
+    "snacks": "חטיפים ומתוקים",
+    "cleaning": "ניקיון ובית",
+    "personal_care": "טיפוח ובית מרקחת",
+    "baby": "תינוקות",
+    "other": "אחר"
+  },
+  "shopping": {
+    "supermarketList": "סופרמרקט"
+  },
   "money": {
     "sections": {
       "label": "חלקי הכסף",
