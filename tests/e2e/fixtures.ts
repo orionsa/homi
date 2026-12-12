@@ -36,6 +36,14 @@ const FINANCE_TABLES_REFERRING_FIRST = [
   "finance.categories",
 ] as const;
 
+/** Every shopping table (spec 005), the ones that refer to others first. Fixed names, never input. */
+const SHOPPING_TABLES_REFERRING_FIRST = [
+  "shopping.trip_items",
+  "shopping.trips",
+  "shopping.regular_items",
+  "shopping.lists",
+] as const;
+
 export type E2eMember = {
   email: string;
   password: string;
@@ -156,6 +164,11 @@ export async function removeNewcomer(newcomer: E2eNewcomer): Promise<void> {
       await tx`set local session_replication_role = replica`;
       if (houses.length > 0) {
         await tx`delete from platform.audit_log where house_id = any(${houses})`;
+        // Spec 005: a house made through the app has shopping rows (its
+        // Supermarket list). Every shopping table, the referring ones first.
+        for (const table of SHOPPING_TABLES_REFERRING_FIRST) {
+          await tx.unsafe(`delete from ${table} where house_id = any($1)`, [houses]);
+        }
         // Spec 003: a house made through the app has money rows (its default
         // categories). Every finance table, the referring ones first.
         for (const table of FINANCE_TABLES_REFERRING_FIRST) {

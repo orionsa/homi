@@ -70,6 +70,7 @@ Homi is one Next.js app on Vercel, backed by Supabase, organised as a modular mo
 - 2026-12-11: Money on the frame (spec 006, T007): money's screens moved into the `(shell)` route group (addresses didn't change). Money has an item in the navigation and the expense is the "+"'s one kind, both on the `finance` switch. Every money screen is drawn by `MoneyScreen` (top bar, money's section bar, content), and an Undo after a delete keeps its message open, "Undoing…", until the record is back on the screen: the frame refreshes the screen and says when it's shown (`screen-refresh.ts`).
 - 2026-12-12: Realtime shopping list: private broadcasts with ids only, and screens reload from the server (spec 005 plan, decision #68).
 - 2026-12-12: The `shopping` schema and release switch (spec 005, T002, migrations 0014 and 0015). Shopping's SQL takes money's ids as arguments and never reads finance's tables (`shopping.add_main_list(house, category)`). Nothing visible yet.
+- 2026-12-12: The `shopping` module's first code (spec 005, T004): its errors (codes written with dashes, like finance's), the 12 item groups in their fixed order, the name rule (`normalizeName`, `nameKey`, the same as the database's `name_key`), input schemas, and `setUpHouseShopping`, which the new-house action calls after `setUpHouseMoney` in the same transaction. Finance gains `findDefaultCategory`.
 
 ## At a glance
 
@@ -131,7 +132,8 @@ src/modules/finance/
 1. Other code imports only `src/modules/<module>/index.ts`. The `boundaries` check (dependency-cruiser, `npm run check:boundaries`) fails on any deeper import across modules, on `src/ui` importing a module, and on circular imports.
 2. A module's SQL touches only its own schema. Foreign keys across schemas are allowed only to `identity.houses` and `identity.members` (every row belongs to a house and points to members).
 3. Cross-module effects are **direct calls** to public functions. When both sides must succeed together, the caller passes its transaction so they commit or roll back as one. Examples:
-    - `shopping.finishCycle()` calls `finance.createShoppingExpenses()` in the same transaction.
+    - `shopping.finishTrip()` calls `finance.createShoppingExpenses()` in the same transaction.
+    - The new-house action calls `finance.setUpHouseMoney()` and then `shopping.setUpHouseShopping()`, which reads money's Supermarket category through `finance.findDefaultCategory()`.
     - The daily documents job calls `tasks.createRenewalTask()`.
     - `identity.removeMember()` calls `tasks.returnOpenTasksToPool()`.
 4. Screens that combine modules (Today, the weekly digest) compose public query functions, never tables.
