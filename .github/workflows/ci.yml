@@ -225,8 +225,9 @@ jobs:
     name: e2e
     runs-on: ubuntu-latest
     # Spec 006 added the desktop projects; installing WebKit's system packages
-    # alone can take 10 minutes on a slow runner.
-    timeout-minutes: 35
+    # alone can take 10 minutes on a slow runner. Spec 005 brought the suite to
+    # over 1,000 tests (about 32 minutes of tests on a slow runner), so 50.
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
