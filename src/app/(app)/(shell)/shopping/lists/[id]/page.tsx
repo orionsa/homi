@@ -51,6 +51,11 @@ export default async function ListPage({
             </Button>
           ) : null}
           {list.list.kind === "recurring" ? (
+            <Button href={`/shopping/history?list=${list.list.id}`} variant="ghost">
+              {t("history.open")}
+            </Button>
+          ) : null}
+          {list.list.kind === "recurring" ? (
             <Button
               href={`/shopping/lists/${list.list.id}/settings`}
               variant="ghost"
