@@ -489,6 +489,90 @@ export async function checkedItemsOf(
   }
 }
 
+/** A list's current trip, and whether the trip given is finished (spec 005, T013). */
+export async function currentTripOf(listId: string): Promise<string> {
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    const [row] = await sql<{ id: string }[]>`
+      select id from shopping.trips
+      where list_id = ${listId} and finished_at is null and deleted_at is null`;
+    return row!.id;
+  } finally {
+    await sql.end();
+  }
+}
+
+/** A trip's expenses in money, must first (spec 005, AC-2.5). */
+export async function tripExpensesOf(
+  tripId: string,
+): Promise<{ id: string; amount: number; isMust: boolean; storeName: string | null }[]> {
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    const rows = await sql<
+      { id: string; amount: string; is_must: boolean; store_name: string | null }[]
+    >`
+      select e.id, e.amount, e.is_must, s.name as store_name
+      from finance.expenses e left join finance.stores s on s.id = e.store_id
+      where e.source = 'shopping' and e.source_id = ${tripId} and e.deleted_at is null
+      order by e.is_must desc`;
+    return rows.map((row) => ({
+      id: row.id,
+      amount: Number(row.amount),
+      isMust: row.is_must,
+      storeName: row.store_name,
+    }));
+  } finally {
+    await sql.end();
+  }
+}
+
+/** Whether a trip is finished (spec 005, T013). */
+export async function isFinished(tripId: string): Promise<boolean> {
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    const [row] = await sql<{ finished: boolean }[]>`
+      select finished_at is not null as finished from shopping.trips where id = ${tripId}`;
+    return row!.finished;
+  } finally {
+    await sql.end();
+  }
+}
+
+/** Adds an unchecked item to a trip, as another phone would (the change is announced live; spec 005, T013). */
+export async function addTripItem(
+  houseId: string,
+  tripId: string,
+  item: { name: string; group: string },
+): Promise<void> {
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    await sql`
+      insert into shopping.trip_items (house_id, trip_id, name, group_key)
+      values (${houseId}, ${tripId}, ${item.name}, ${item.group})`;
+  } finally {
+    await sql.end();
+  }
+}
+
+/**
+ * Changes a list's money category for a test (spec 005, T013): "none" takes
+ * it away, "hidden" hides it in money settings and keeps it on the list.
+ */
+export async function setListCategory(listId: string, change: "none" | "hidden"): Promise<void> {
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    if (change === "none") {
+      await sql`update shopping.lists set category_id = null where id = ${listId}`;
+    } else {
+      await sql`
+        update finance.categories set hidden = true
+        where id = (select category_id from shopping.lists where id = ${listId})`;
+    }
+  } finally {
+    await sql.end();
+  }
+}
+
 /** The size in bytes of a stored photo, from its address in the app ("/photos/…"), or null. */
 export async function storedPhotoBytes(address: string): Promise<number | null> {
   const name = address.replace(/^\/photos\//, "");

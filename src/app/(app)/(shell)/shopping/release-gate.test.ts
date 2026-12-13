@@ -56,3 +56,21 @@ describe("the shopping release switches", () => {
     }
   });
 });
+
+describe("the trip link on a money expense (T013)", () => {
+  const MONEY = join(process.cwd(), "src/app/(app)/(shell)/money");
+
+  it("shows only while shopping is released, and money's screens never import shopping", () => {
+    const page = source(join(MONEY, "expenses/[id]/page.tsx"));
+    // The link is built only when the expense came from shopping and the switch is on.
+    expect(page).toMatch(
+      /source === "shopping" && expense\.sourceId && \(await isReleased\("shopping"\)\)\s*\?\s*`\/shopping\/trips\/\$\{expense\.sourceId\}`\s*:\s*null/,
+    );
+    // Money's screens don't depend on shopping: they work with it switched off.
+    // (Money's delete-category action does call shopping, to move the lists
+    // that use the category: research R6, T014.)
+    for (const path of filesUnder(MONEY).filter((file) => file.endsWith(".tsx"))) {
+      expect(source(path), path).not.toMatch(/from "@\/modules\/shopping/);
+    }
+  });
+});

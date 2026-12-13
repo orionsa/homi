@@ -347,7 +347,8 @@
       "tomatoes": "Tomatoes",
       "tomatoesQuantity": "1 kg",
       "tomatoesNote": "Ripe ones, for a salad",
-      "longItem": "Whole wheat pita bread from the bakery near the market, the small ones"
+      "longItem": "Whole wheat pita bread from the bakery near the market, the small ones",
+      "zeroAllowed": "Not-must amount (0 allowed)"
     }
   },
   "palettes": {
@@ -486,6 +487,37 @@
       "back": "Back to the list",
       "inCart": "In the cart ({count})",
       "allInCart": "Everything is in the cart."
+    },
+    "finish": {
+      "title": "Finish shopping",
+      "open": "Finish shopping",
+      "store": "Store",
+      "storeCreate": "Add {name}",
+      "storeRemove": "Remove {name}",
+      "storeRequired": "Choose a store, or type a new one.",
+      "must": "Must amount",
+      "mustHint": "What the house needed, from the receipt. 0 if nothing.",
+      "notMust": "Not-must amount",
+      "notMustHint": "The extras. 0 if nothing.",
+      "category": "Category",
+      "categoryHint": "This list has no category in money; choose one for this trip.",
+      "categoryChoose": "Choose a category",
+      "categoryRequired": "Choose a category.",
+      "paidBy": "Paid by you, {date}",
+      "carryTitle": "Not bought",
+      "carryText": "Ticked items go on the next list.",
+      "save": "Finish and add to money",
+      "noCostTitle": "No cost for this trip?",
+      "noCostText": "The trip is finished without adding an expense to money.",
+      "noCostConfirm": "Finish with no cost",
+      "cancel": "Cancel",
+      "done": "Shopping finished: {amount} added to money. {list} has a new list.",
+      "doneNoCost": "Shopping finished. {list} has a new list.",
+      "alreadyFinished": "This trip was already finished",
+      "alreadyFinishedText": "Someone finished it a moment ago, so nothing was added.",
+      "alreadyFinishedMaybeMine": "The trip was finished. Check money to see whether the amounts were added before trying again.",
+      "toNewList": "Go to the new list",
+      "nothingChecked": "Tick what you bought in shopping mode first."
     }
   },
   "money": {

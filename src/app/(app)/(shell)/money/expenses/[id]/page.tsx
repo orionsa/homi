@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { withUserTransaction } from "@/lib/db/transaction";
 import { formatDay, formatMoney } from "@/lib/format";
 import { monthOf } from "@/lib/months";
+import { isReleased } from "@/lib/release";
 import {
   EXPENSE_SOURCES,
   getExpense,
@@ -23,7 +24,9 @@ import { DeleteExpense } from "./DeleteExpense";
  * One expense (spec 003, AC-1.6, AC-1.7, AC-1.9; contracts/routes.md
  * `/money/expenses/[id]`): every field, editable; where it came from; and
  * "Delete" with "Undo". Another house's expense, a deleted one or an unknown
- * id: "page not found" (AC-9.1).
+ * id: "page not found" (AC-9.1). An expense from a shopping trip links to the
+ * trip in shopping's history while shopping is released (spec 005, AC-2.8);
+ * the address is built here, so money never imports shopping.
  */
 export default async function ExpensePage({ params }: { params: Promise<{ id: string }> }) {
   const { user } = await moneyPage();
@@ -47,11 +50,23 @@ export default async function ExpensePage({ params }: { params: Promise<{ id: st
   const { expense, data } = loaded;
   const back = `/money?month=${monthOf(expense.paidOn)}`;
   const source = EXPENSE_SOURCES.find((each) => each === expense.source) ?? "manual";
+  const tripHref =
+    source === "shopping" && expense.sourceId && (await isReleased("shopping"))
+      ? `/shopping/trips/${expense.sourceId}`
+      : null;
 
   return (
     <MoneyScreen title={t("expense.title")} section="month" back={back} form>
       <div className="flex flex-col gap-1">
-        <Text tone="muted">{t(`expense.source.${source}`)}</Text>
+        {tripHref ? (
+          <div>
+            <Button href={tripHref} variant="ghost" size="sm">
+              {t("expense.source.shopping")}
+            </Button>
+          </div>
+        ) : (
+          <Text tone="muted">{t(`expense.source.${source}`)}</Text>
+        )}
         {expense.bill && !expense.bill.deleted ? (
           <div>
             <Button href={`/money/bills/${expense.bill.id}`} variant="ghost" size="sm">

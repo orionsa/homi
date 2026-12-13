@@ -92,3 +92,8 @@ export async function loadList(
     groupOptions: GROUP_KEYS.map((key) => ({ value: key, label: groupName(key) })),
   };
 }
+
+/** Whether anything is in the cart: "Finish shopping" shows only then (spec, edge cases). */
+export function hasChecked(list: LoadedList): boolean {
+  return list.groups.some((group) => group.items.some((item) => item.checked));
+}
