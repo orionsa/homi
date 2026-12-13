@@ -55,7 +55,7 @@ export async function addItemAction(
 /** Changes an item's quantity, note or group (AC-1.3, AC-1.4). */
 export async function updateItemAction(
   listId: string,
-  input: { itemId: string; quantity: string; note: string; group: string },
+  input: { itemId: string; quantity?: string; note?: string; group?: string },
 ): Promise<null | ShoppingActionError> {
   const user = await shoppingAction(`/shopping/lists/${listId}`);
   try {

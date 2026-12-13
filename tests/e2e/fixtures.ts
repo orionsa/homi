@@ -392,14 +392,23 @@ export async function addShoppingTo(
   {
     items = [],
     regulars = [],
+    otherLists = [],
   }: {
     items?: { name: string; group: string; quantity?: string; note?: string; addedBy?: string }[];
     regulars?: { name: string; group: string; quantity?: string }[];
+    /** Other recurring lists, each with an empty trip, made before Supermarket and ordered before it. */
+    otherLists?: string[];
   } = {},
 ): Promise<E2eShoppingList> {
   const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
   try {
     return await sql.begin(async (tx) => {
+      for (const name of otherLists) {
+        const [other] = await tx<{ id: string }[]>`
+          insert into shopping.lists (house_id, kind, name, sort_order, created_at)
+          values (${houseId}, 'recurring', ${name}, -1, now() - interval '1 day') returning id`;
+        await tx`insert into shopping.trips (house_id, list_id) values (${houseId}, ${other!.id})`;
+      }
       await tx`
         select shopping.add_main_list(${houseId}::uuid, (
           select id from finance.categories

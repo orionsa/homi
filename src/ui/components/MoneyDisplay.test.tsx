@@ -61,6 +61,28 @@ describe("comboboxItems", () => {
       { id: "m1", name: "Milk" },
     ]);
   });
+
+  it("005 AC-1.3 with createFirst, a typed name that's a suggestion comes first, not the most used", () => {
+    const items = [
+      { id: "c1", name: "Chocolate milk" },
+      { id: "m1", name: "Milk" },
+    ];
+    expect(comboboxItems(items, [], " MILK ", { createFirst: true })).toEqual([
+      { id: "m1", name: "Milk" },
+      { id: "c1", name: "Chocolate milk" },
+    ]);
+    // Without createFirst the order stays as given.
+    expect(comboboxItems(items, [], "milk").map((item) => item.id)).toEqual(["c1", "m1"]);
+  });
+
+  it("shows at most six suggestions, or as many as the field asks for", () => {
+    const many = Array.from({ length: 10 }, (_, index) => ({
+      id: `i${index}`,
+      name: `Item ${index}`,
+    }));
+    expect(comboboxItems(many, [], "item")).toHaveLength(7);
+    expect(comboboxItems(many, [], "item", { maxSuggestions: 8 })).toHaveLength(9);
+  });
 });
 
 describe("Combobox", () => {

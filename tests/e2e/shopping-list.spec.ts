@@ -33,6 +33,7 @@ const TEXT = {
     restored: "חזר לרשימה",
     undo: "ביטול",
     close: "סגירה",
+    tryAgain: "לנסות שוב",
     notSaved: "לא נשמר. אפשר לנסות שוב.",
     alreadyOnList: "הפריט כבר ברשימה. אפשר לשנות כאן את הכמות.",
     groups: {
@@ -49,6 +50,8 @@ const TEXT = {
     soap: "סבון כלים",
     batteries: "סוללות",
     bigOne: "הגדול",
+    pharmacy: "בית מרקחת",
+    noItems: "אין פריטים",
   },
   en: {
     title: "Shopping",
@@ -65,6 +68,7 @@ const TEXT = {
     restored: "Back on the list",
     undo: "Undo",
     close: "Close",
+    tryAgain: "Try again",
     notSaved: "Not saved. Try again.",
     alreadyOnList: "This is already on the list. You can change its quantity here.",
     groups: {
@@ -81,6 +85,8 @@ const TEXT = {
     soap: "Dish soap",
     batteries: "Batteries",
     bigOne: "The big one",
+    pharmacy: "Pharmacy",
+    noItems: "No items",
   },
 };
 
@@ -143,6 +149,8 @@ test("005 AC-1.1 Shopping lists Supermarket first and the list groups its items"
       { name: text.tomatoes, group: "produce" },
       { name: text.bread, group: "bakery" },
     ],
+    // Older and ordered before it, yet Supermarket still comes first.
+    otherLists: [text.pharmacy],
   });
   await signInTo(page, newcomer, "/shopping");
   await hydrated(page);
@@ -150,6 +158,9 @@ test("005 AC-1.1 Shopping lists Supermarket first and the list groups its items"
   const lists = page.getByRole("list", { name: text.lists }).getByRole("listitem");
   await expect(lists.first()).toContainText(text.supermarket);
   await expect(lists.first()).toContainText(text.count(3));
+  await expect(lists).toHaveCount(2);
+  await expect(lists.nth(1)).toContainText(text.pharmacy);
+  await expect(lists.nth(1)).toContainText(text.noItems);
 
   await lists.first().getByRole("button").click();
   await page.waitForURL((url) => url.pathname === `/shopping/lists/${list.listId}`);
@@ -222,6 +233,8 @@ test("005 AC-1.3 a new typed item lands in Other and its group can change", asyn
   await addField(page, text).press("Enter");
   await expect(groupOf(page, text.groups.other)).toContainText(text.batteries);
   await expect(addField(page, text)).toHaveValue("");
+  // Ready for the next item: the field keeps the focus (and a phone its keyboard).
+  await expect(addField(page, text)).toBeFocused();
 
   await itemRow(page, text.batteries).click();
   await sheet(page).getByLabel(text.group).selectOption({ label: text.groups.cleaning });
@@ -293,27 +306,39 @@ test("005 AC-1.7 an add, change, remove or undo that fails says it wasn't saved"
     items: [{ name: text.milk, group: "dairy" }],
   });
   await openList(page, newcomer, list);
-  const notSaved = page.getByText(text.notSaved).last();
+  // Each failure's own message: the one before is closed first (Escape closes the newest).
+  // Found by its element: while a sheet is open, what's outside it is hidden
+  // from the accessibility tree that role queries read.
+  const notSaved = page.locator("li").filter({ hasText: text.notSaved });
+  const tryAgain = notSaved.getByText(text.tryAgain, { exact: true });
+  const closeMessage = async () => {
+    await page.keyboard.press("Escape");
+    await expect(notSaved).toHaveCount(0);
+  };
   let allowActions = await failActions(page);
 
   // Adding.
   await addField(page, text).fill(text.batteries);
   await addField(page, text).press("Enter");
-  await expect(notSaved).toBeVisible();
+  await expect(notSaved).toHaveCount(1);
+  await expect(tryAgain).toBeVisible();
   await expect(itemRow(page, text.batteries)).toHaveCount(0);
+  await closeMessage();
 
   // Changing: the sheet stays open with what was typed.
   await itemRow(page, text.milk).click();
   await sheet(page).getByLabel(text.quantity).fill("5");
   await sheet(page).getByRole("button", { name: text.save }).click();
-  await expect(notSaved).toBeVisible();
-  await expect(sheet(page)).toBeVisible();
+  await expect(notSaved).toHaveCount(1);
   await expect(sheet(page).getByLabel(text.quantity)).toHaveValue("5");
-
-  // Removing.
-  await sheet(page).getByRole("button", { name: text.remove }).click();
+  await closeMessage();
   await expect(sheet(page)).toBeVisible();
-  // (Escape would close the "Not saved" message first: it's on top.)
+
+  // Removing: the sheet stays open, the item stays.
+  await sheet(page).getByRole("button", { name: text.remove }).click();
+  await expect(notSaved).toHaveCount(1);
+  await closeMessage();
+  await expect(sheet(page)).toBeVisible();
   await sheet(page).getByRole("button", { name: text.close }).click();
   await expect(itemRow(page, text.milk)).toBeVisible();
   await expect(itemRow(page, text.milk)).not.toContainText("5");
@@ -328,10 +353,14 @@ test("005 AC-1.7 an add, change, remove or undo that fails says it wasn't saved"
   await expect(itemRow(page, text.milk)).toHaveCount(0);
   allowActions = await failActions(page);
   await page.getByRole("button", { name: text.undo }).click();
-  await expect(notSaved).toBeVisible();
+  await expect(notSaved).toHaveCount(1);
   await expect(itemRow(page, text.milk)).toHaveCount(0);
   expect(await tripItemsOf(list.tripId)).toEqual([]);
+  // "Try again" once the connection is back undoes it.
   await allowActions();
+  await tryAgain.click();
+  await expect(itemRow(page, text.milk)).toBeVisible();
+  expect((await tripItemsOf(list.tripId)).map((item) => item.name)).toEqual([text.milk]);
 });
 
 test("005 AC-1.8 adding the same name opens the existing item", async ({

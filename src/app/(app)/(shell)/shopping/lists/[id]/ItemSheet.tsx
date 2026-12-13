@@ -1,7 +1,6 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { isolate } from "@/lib/format";
@@ -45,7 +44,6 @@ export function ItemSheet({
   const t = useTranslations("shopping");
   const common = useTranslations("common");
   const errors = useTranslations("shoppingErrors");
-  const router = useRouter();
   const notSaved = useNotSaved();
   const [quantity, setQuantity] = useState(item.quantity ?? "");
   const [note, setNote] = useState(item.note ?? "");
@@ -55,12 +53,18 @@ export function ItemSheet({
   async function save() {
     setBusy("save");
     try {
-      const result = await updateItemAction(listId, { itemId: item.id, quantity, note, group });
+      // Only what changed, so someone else's change to another field stays.
+      const result = await updateItemAction(listId, {
+        itemId: item.id,
+        ...(quantity !== (item.quantity ?? "") ? { quantity } : {}),
+        ...(note !== (item.note ?? "") ? { note } : {}),
+        ...(group !== item.group ? { group } : {}),
+      });
       if (result) {
         notSaved(() => void save(), result.error.code);
         return;
       }
-      router.refresh();
+      await refreshScreen();
       onClose();
     } catch {
       notSaved(() => void save());
@@ -74,13 +78,24 @@ export function ItemSheet({
     try {
       const result = await restoreItemAction(listId, item.id);
       if (result) {
-        updateToast(toastId, { message: errors(result.error.code), tone: "danger" });
+        // Someone added the same name meanwhile: theirs stays (AC-1.8).
+        const code = result.error.code;
+        const message =
+          code === "name-taken"
+            ? t("item.alreadyBack", { name: isolate(item.name) })
+            : errors(code);
+        updateToast(toastId, { message, tone: "danger", action: undefined });
         return;
       }
       await refreshScreen();
       updateToast(toastId, { message: restored, tone: "success" });
     } catch {
-      updateToast(toastId, { message: t("notSaved"), tone: "danger" });
+      // No answer: "Try again" undoes once more.
+      updateToast(toastId, {
+        message: t("notSaved"),
+        tone: "danger",
+        action: { label: t("tryAgain"), pendingLabel: common("undoing"), onPress: restore },
+      });
     }
   }
 
@@ -92,8 +107,8 @@ export function ItemSheet({
         notSaved(() => void remove(), result.error.code);
         return;
       }
+      await refreshScreen();
       onClose();
-      router.refresh();
       toast({
         message: t("item.removed", { name: isolate(item.name) }),
         action: { label: t("undo"), pendingLabel: common("undoing"), onPress: restore },

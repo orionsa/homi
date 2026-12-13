@@ -1,7 +1,6 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { isolate } from "@/lib/format";
@@ -16,6 +15,7 @@ import {
   type SelectOption,
 } from "@/ui";
 
+import { refreshScreen } from "../../../screen-refresh";
 import { addItemAction, suggestAction } from "./actions";
 import { ItemSheet } from "./ItemSheet";
 import type { ShownGroup } from "./shown";
@@ -43,14 +43,15 @@ export function ListView({
   groupOptions: SelectOption[];
 }) {
   const t = useTranslations("shopping");
-  const router = useRouter();
   const notSaved = useNotSaved();
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
-  const [adding, setAdding] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
   const [existing, setExisting] = useState(false);
   const typing = useRef<ReturnType<typeof setTimeout> | null>(null);
   const latest = useRef("");
+  // An add in progress: a second Enter waits for it. The field stays enabled,
+  // so the phone's keyboard stays open for the next item.
+  const adding = useRef(false);
 
   useEffect(() => () => clearTimeout(typing.current ?? undefined), []);
 
@@ -82,15 +83,17 @@ export function ListView({
       name: suggestion?.name ?? choice.name,
       ...(suggestion?.regularItemId ? { regularItemId: suggestion.regularItemId } : {}),
     };
+    if (adding.current) return;
+    adding.current = true;
     setSuggestions([]);
-    setAdding(true);
     try {
       const result = await addItemAction(listId, input);
       if ("error" in result) {
         notSaved(() => add(choice), result.error.code);
         return;
       }
-      router.refresh();
+      // Done once the list shows it.
+      await refreshScreen();
       if (result.existing) {
         // The name is on the list already: open it, so its quantity can change (AC-1.8).
         setExisting(true);
@@ -99,7 +102,7 @@ export function ListView({
     } catch {
       notSaved(() => add(choice));
     } finally {
-      setAdding(false);
+      adding.current = false;
     }
   }
 
@@ -122,7 +125,7 @@ export function ListView({
         createLabel={(name) => t("add.create", { name: isolate(name) })}
         removeLabel={(name) => name}
         maxLength={60}
-        disabled={adding}
+        maxSuggestions={8}
       />
       <div aria-live="polite">
         <Text tone="muted">{count}</Text>
@@ -168,7 +171,8 @@ export function ListView({
           item={open}
           existing={existing}
           groupOptions={groupOptions}
-          onClose={() => setOpenId(null)}
+          // A late "Try again" from an item closed earlier never closes another one.
+          onClose={() => setOpenId((shown) => (shown === open.id ? null : shown))}
         />
       ) : null}
     </div>
