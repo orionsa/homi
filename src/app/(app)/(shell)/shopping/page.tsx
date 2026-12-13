@@ -2,11 +2,11 @@ import { getTranslations } from "next-intl/server";
 
 import { withUserTransaction } from "@/lib/db/transaction";
 import { listLists } from "@/modules/shopping";
-import { PageBody, TopBar } from "@/ui";
+import { Button, PageBody, Settings, TopBar } from "@/ui";
 
 import { ListCard } from "./ListCard";
 import { LiveRefresh } from "./LiveRefresh";
-import { listName } from "./list-name";
+import { isTyped, listName } from "./list-name";
 import { shoppingPage } from "./shopping-server";
 
 /**
@@ -32,12 +32,17 @@ export default async function ShoppingPage() {
               <ListCard
                 href={`/shopping/lists/${list.id}`}
                 name={listName(list, words, house.timeZone)}
-                userName={!list.isMain && list.name !== null}
+                userName={isTyped(list)}
                 count={t("itemCount", { count: list.itemCount })}
               />
             </li>
           ))}
         </ul>
+        <div>
+          <Button href="/shopping/settings" variant="ghost" icon={Settings}>
+            {t("settings.open")}
+          </Button>
+        </div>
       </PageBody>
     </>
   );

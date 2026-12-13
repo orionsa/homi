@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 
-import { Button, PageBody, TopBar } from "@/ui";
+import { Button, PageBody, Settings, TopBar } from "@/ui";
 
 import { LiveRefresh } from "../../LiveRefresh";
 import { shoppingPage } from "../../shopping-server";
@@ -12,7 +12,7 @@ import { hasChecked, loadList } from "./load";
  * `/shopping/lists/[id]`): its current items grouped in the fixed order,
  * with the number of items; the add field; each item opens a sheet; the way
  * into shopping mode (T012), and "Finish shopping" once something is checked
- * (T013). "I'm going shopping" comes in T018.
+ * (T013); a recurring list's settings (T015). "I'm going shopping" comes in T018.
  */
 export default async function ListPage({
   params,
@@ -44,6 +44,15 @@ export default async function ListPage({
           {hasChecked(list) ? (
             <Button href={`/shopping/lists/${list.list.id}/finish`} variant="secondary">
               {t("finish.open")}
+            </Button>
+          ) : null}
+          {list.list.kind === "recurring" ? (
+            <Button
+              href={`/shopping/lists/${list.list.id}/settings`}
+              variant="ghost"
+              icon={Settings}
+            >
+              {t("listSettings.open")}
             </Button>
           ) : null}
         </div>

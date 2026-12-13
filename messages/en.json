@@ -533,7 +533,8 @@
       "restore": "Restore",
       "restoreName": "Restore {name}",
       "restored": "{name} is back.",
-      "back": "Back to Shopping"
+      "back": "Back to Shopping",
+      "restoreNameTaken": "Another list is called {name} now. Rename that one first, then restore this one."
     },
     "listSettings": {
       "title": "List settings",

@@ -9,7 +9,7 @@ import { listMembers } from "@/modules/identity";
 import { GROUP_KEYS, getCurrentTrip, isShoppingError, type CurrentTrip } from "@/modules/shopping";
 import { memberLabels, type MemberColor, type SelectOption } from "@/ui";
 
-import { listName } from "../../list-name";
+import { isTyped, listName } from "../../list-name";
 import type { ShownGroup } from "./shown";
 
 export type LoadedList = {
@@ -86,7 +86,7 @@ export async function loadList(
       { supermarket: t("supermarketList"), quickList: (date) => t("quickListName", { date }) },
       timeZone,
     ),
-    userText: !trip.list.isMain && trip.list.name !== null,
+    userText: isTyped(trip.list),
     count: t("itemCount", { count: trip.itemCount }),
     groups,
     groupOptions: GROUP_KEYS.map((key) => ({ value: key, label: groupName(key) })),

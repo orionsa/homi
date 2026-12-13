@@ -533,7 +533,8 @@
       "restore": "שחזור",
       "restoreName": "שחזור {name}",
       "restored": "{name} חזרה.",
-      "back": "חזרה לקניות"
+      "back": "חזרה לקניות",
+      "restoreNameTaken": "רשימה אחרת נקראת עכשיו {name}. קודם משנים את השם שלה, ואז משחזרים את זו."
     },
     "listSettings": {
       "title": "הגדרות רשימה",
