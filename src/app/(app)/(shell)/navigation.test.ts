@@ -10,6 +10,7 @@ import {
   QUICK_ADD_ENTRIES,
   quickAddHref,
   visibleEntries,
+  type Released,
 } from "./navigation";
 
 // Spec 006, T003 (contracts/navigation.md): the lists, their switches and the current item.
@@ -68,6 +69,20 @@ describe("006 AC-1.3 items follow the release switches", () => {
     expect(visibleEntries(QUICK_ADD_ENTRIES, only("finance")).map((kind) => kind.id)).toEqual([
       "expense",
     ]);
+  });
+});
+
+describe("005 AC-1.9 Shopping item in quick add", () => {
+  it("005 AC-1.9 lists Shopping item after Expense, only when both shopping and finance are on", () => {
+    const ids = (released: Released) =>
+      visibleEntries(QUICK_ADD_ENTRIES, released).map((kind) => kind.id);
+    expect(ids(only("foundation", "houses", "finance", "shopping"))).toEqual([
+      "expense",
+      "shopping",
+    ]);
+    expect(ids(only("foundation", "houses", "shopping"))).toEqual([]);
+    expect(ids(only("foundation", "houses", "finance"))).toEqual(["expense"]);
+    expect(QUICK_ADD_ENTRIES.find((kind) => kind.id === "shopping")?.href).toBe("/shopping/add");
   });
 });
 

@@ -41,12 +41,13 @@ export async function suggestAction(listId: string, text: string): Promise<Sugge
 export async function addItemAction(
   listId: string,
   input: { tripId: string; name: string; regularItemId?: string },
-): Promise<{ itemId: string; existing: boolean } | ShoppingActionError> {
+): Promise<{ itemId: string; existing: boolean; name: string } | ShoppingActionError> {
   const user = await shoppingAction(`/shopping/lists/${listId}`);
   try {
     const added = await withUserTransaction(user, (tx) => addItem(tx, input));
     revalidateShopping();
-    return { itemId: added.item.id, existing: added.existing };
+    // The name as stored: "milk" typed may be "Milk" already on the list.
+    return { itemId: added.item.id, existing: added.existing, name: added.item.name };
   } catch (error) {
     return { error: shoppingErrorOf(error) };
   }
