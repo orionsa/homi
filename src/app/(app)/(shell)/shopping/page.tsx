@@ -5,6 +5,7 @@ import { listLists } from "@/modules/shopping";
 import { PageBody, TopBar } from "@/ui";
 
 import { ListCard } from "./ListCard";
+import { LiveRefresh } from "./LiveRefresh";
 import { listName } from "./list-name";
 import { shoppingPage } from "./shopping-server";
 
@@ -24,6 +25,7 @@ export default async function ShoppingPage() {
     <>
       <TopBar title={t("title")} />
       <PageBody>
+        <LiveRefresh houseId={house.id} />
         <ul className="flex flex-col gap-3" aria-label={t("listsLabel")}>
           {lists.map((list) => (
             <li key={list.id}>

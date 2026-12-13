@@ -153,8 +153,9 @@ description: "Tasks for spec 005 — Shopping lists"
   - **Tests**: e2e on both phone profiles, Hebrew and English: "005 AC-1.1 Shopping lists Supermarket first and the list groups its items", "005 AC-1.2 a suggestion adds an item in one tap", "005 AC-1.3 a new typed item lands in Other and its group can change", "005 AC-1.4 quantity and note show on the item", "005 AC-1.5 undo brings a removed item back", "005 AC-1.7 an add, change, remove or undo that fails says it wasn't saved" (the action's request blocked), "005 AC-1.8 adding the same name opens the existing item", "005 AC-3.3 groups show in the fixed order"; e2e in tests/e2e/shell/ (phone and computer size) "005 AC-1.1 Shopping is in the menu after Money and opens the list"; unit "005 AC-8.4 shopping pages and actions answer page not found when shopping or finance is off in production" (release-gate test over every file).
   - **How to test manually**: quickstart Scenario 1, steps 1, 3, 4, 5 and 6 (with one browser; the live part is T009).
 
-- [ ] T009 [US1] Refresh the list live when it changes on another phone
+- [x] T009 [US1] Refresh the list live when it changes on another phone
   - **Blocked by**: T003, T008
+  - **As built**: the parts that need no browser (which messages count, combining bursts) are in shopping/live-refresh.ts, tested on their own; `LiveRefresh.tsx` joins the channel and listens for waking and coming back online. The e2e tests (tests/e2e/shopping-live.spec.ts) cover adding, changing and removing on one phone and the other way round, the list counts on Shopping, a phone that was offline, and a third phone in another house whose screen never refreshes. **Checking** an item is left to T012's shopping-mode tests: the list page doesn't show ticks yet, and the same message is sent for every change. CI's e2e job starts Realtime (.github/workflows/ci.yml).
   - **Covers**: AC-1.6
   - **Files**: src/app/(app)/(shell)/shopping/LiveRefresh.tsx (+ test), shopping/page.tsx and shopping/lists/[id]/page.tsx (use it), tests/e2e/shopping-live.spec.ts, docs/architecture/architecture.md (change log)
   - **Acceptance criteria** (research R2):
