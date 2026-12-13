@@ -32,6 +32,13 @@ describe("ShoppingItemRow", () => {
     );
   });
 
+  it("005 AC-1.6 on the list, an item checked in shopping mode says it's in the cart", () => {
+    expect(render(<ShoppingItemRow mode="list" {...full} inCartLabel="In the cart" />)).toContain(
+      ">In the cart<",
+    );
+    expect(render(<ShoppingItemRow mode="list" {...full} />)).not.toContain("In the cart");
+  });
+
   it("005 AC-2.1 the row's chips have accessible names: not-must, carried over, added by", () => {
     const html = render(<ShoppingItemRow mode="list" {...full} />);
     expect(html).toContain(">Not-must<");

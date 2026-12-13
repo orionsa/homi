@@ -10,6 +10,8 @@ export type ShownItem = {
   note: string | null;
   isNotMust: boolean;
   carriedOver: boolean;
+  /** In the cart (shopping mode, AC-2.2). */
+  checked: boolean;
   addedBy?: ShoppingItemPerson;
 };
 

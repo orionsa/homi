@@ -76,6 +76,7 @@ export function ListView({
                     note={item.note}
                     notMustLabel={item.isNotMust ? t("item.notMust") : undefined}
                     carriedOverLabel={item.carriedOver ? t("item.carriedOver") : undefined}
+                    inCartLabel={item.checked ? t("item.inCart") : undefined}
                     addedBy={item.addedBy}
                     onOpen={() => {
                       setExisting(false);
