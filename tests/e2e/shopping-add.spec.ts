@@ -128,6 +128,8 @@ test("005 AC-1.8 quick add opens on the list given, and a name already there ope
   await page.getByRole("combobox", { name: text.add }).press("Enter");
   await page.waitForURL((url) => url.pathname === "/shopping");
   await expect.poll(() => messages(page)).toContain(text.added(text.pharmacy, text.plasters));
+  // Shopping has settled (on iOS its arrival can still be finishing, and would cut the next visit short).
+  await hydrated(page);
 
   // The same name again: not added twice; Pharmacy opens with it showing.
   await page.goto(path);
