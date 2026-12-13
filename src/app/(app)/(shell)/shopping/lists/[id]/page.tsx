@@ -9,6 +9,7 @@ import { memberLabels, PageBody, TopBar, type MemberColor } from "@/ui";
 
 import { listName } from "../../list-name";
 import { shoppingPage } from "../../shopping-server";
+import { LiveRefresh } from "../../LiveRefresh";
 import { ListView } from "./ListView";
 import type { ShownGroup } from "./shown";
 
@@ -80,6 +81,7 @@ export default async function ListPage({ params }: { params: Promise<{ id: strin
         userText={!trip.list.isMain && trip.list.name !== null}
       />
       <PageBody>
+        <LiveRefresh houseId={house.id} listId={trip.list.id} />
         <ListView
           listId={trip.list.id}
           tripId={trip.trip.id}
