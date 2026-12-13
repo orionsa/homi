@@ -473,7 +473,12 @@
     },
     "notSaved": "Not saved. Try again.",
     "tryAgain": "Try again",
-    "undo": "Undo"
+    "undo": "Undo",
+    "quickAdd": {
+      "list": "List",
+      "added": "Added to {list}: {name}",
+      "noLists": "There's no list to add to."
+    }
   },
   "money": {
     "sections": {
@@ -1045,6 +1050,8 @@
     "add": "Add",
     "back": "Back",
     "expense": "Expense",
-    "addExpense": "Add expense"
+    "addExpense": "Add expense",
+    "shoppingItem": "Shopping item",
+    "addShoppingItem": "Add shopping item"
   }
 }

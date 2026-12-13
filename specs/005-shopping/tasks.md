@@ -164,8 +164,9 @@ description: "Tasks for spec 005 — Shopping lists"
   - **Tests**: unit: bursts are combined, messages for other lists are ignored; e2e with two browser contexts "005 AC-1.6 an item added on one phone shows on the other without refreshing" (add, change and remove; checking is in T012's "005 AC-1.6 …" shopping-mode test), and a House B context sees nothing change.
   - **How to test manually**: quickstart Scenario 1, step 2 (two browsers, one in a private window): the change shows within 3 seconds.
 
-- [ ] T010 [US1] Add "Shopping item" to "+" at /shopping/add
+- [x] T010 [US1] Add "Shopping item" to "+" at /shopping/add
   - **Blocked by**: T008
+  - **As built**: no new actions file: the page reuses the list page's actions, and its add field is the list page's, moved into `lists/[id]/AddItemField.tsx` and used by both (`shopping/add/QuickAddItem.tsx` keys it by list, so each list gets its own suggestions). A name already on the list isn't added twice: the list opens with that item's sheet showing (`/shopping/lists/<id>?existing=<item id>`, AC-1.8). After a quick add the field takes no second add while leaving; if the list was finished meanwhile, the screen is drawn again so the next add goes to its new current list. With two kinds released, "+" opens a menu, so the spec 006 tests that went straight to the expense (tests/e2e/shell/quick-add.spec.ts, shell/navigation.spec.ts, money-expenses.spec.ts) now choose "Expense" from it (`quickAdd` in tests/e2e/helpers.ts). The kinds are listed in specs/006-app-shell/contracts/navigation.md.
   - **Covers**: AC-1.9
   - **Files**: src/app/(app)/(shell)/shopping/add/ (page, form, action), src/app/(app)/(shell)/navigation.ts (`QUICK_ADD_ENTRIES` gains "Shopping item", when released) and navigation.test.ts, messages/*.json, tests/e2e/shopping-add.spec.ts
   - **Acceptance criteria**:

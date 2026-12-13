@@ -10,7 +10,7 @@ import {
   type E2eHouse,
   type E2eNewcomer,
 } from "./fixtures";
-import { goTo, hydrated, isHebrew, signInTo, watchCspViolations } from "./helpers";
+import { goTo, hydrated, isHebrew, quickAdd, signInTo, watchCspViolations } from "./helpers";
 
 // Spec 003, T009: adding, seeing, changing, deleting and restoring expenses
 // (User Story 1), on both phone profiles and in both languages. Each test has
@@ -151,8 +151,8 @@ test("003 AC-1.1 quick add opens with the amount focused and must selected", asy
   await signInTo(page, newcomer, "/");
   await hydrated(page);
 
-  // The frame's "+" (spec 006): one kind, so straight to the new expense.
-  await page.getByTestId("quick-add-floating").click();
+  // The frame's "+" (spec 006), then "Expense" (shopping items are the other kind).
+  await quickAdd(page, "expense");
   await page.waitForURL(/\/money\/expenses\/new/);
   await hydrated(page);
   const amount = page.getByLabel(text.amount);
