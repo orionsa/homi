@@ -10,12 +10,15 @@ export function ListCard({
   name,
   userName,
   count,
+  going,
 }: {
   href: string;
   name: string;
   /** The name is one a person typed: it keeps its own direction. */
   userName: boolean;
   count: string;
+  /** "<name> is going shopping" or "You're going shopping" (AC-6.1), if anyone is. */
+  going?: string;
 }) {
   const router = useRouter();
   return (
@@ -25,6 +28,7 @@ export function ListCard({
           {name}
         </Text>
         <Text tone="muted">{count}</Text>
+        {going ? <Text tone="accent">{going}</Text> : null}
       </div>
     </Card>
   );

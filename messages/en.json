@@ -636,6 +636,14 @@
       "none": "Nothing.",
       "show": "Show",
       "thisList": "This list"
+    },
+    "going": {
+      "go": "I'm going shopping",
+      "cancel": "Not going after all",
+      "me": "You're going shopping",
+      "meTo": "You're going shopping: {list}",
+      "other": "{name} is going shopping",
+      "otherTo": "{name} is going shopping: {list}"
     }
   },
   "money": {

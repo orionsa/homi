@@ -1,7 +1,8 @@
 import { getTranslations } from "next-intl/server";
 
-import { Button, PageBody, Settings, TopBar } from "@/ui";
+import { Button, firstWord, PageBody, Settings, TopBar } from "@/ui";
 
+import { GoingSign } from "../../GoingSign";
 import { LiveRefresh } from "../../LiveRefresh";
 import { shoppingPage } from "../../shopping-server";
 import { ListView } from "./ListView";
@@ -14,7 +15,8 @@ import { ListEnded } from "./ListEnded";
  * `/shopping/lists/[id]`): its current items grouped in the fixed order,
  * with the number of items; the add field; each item opens a sheet; the way
  * into shopping mode (T012), and "Finish shopping" once something is checked
- * (T013); a recurring list's settings (T015), a quick list's "Delete" (T016). "I'm going shopping" comes in T018.
+ * (T013); a recurring list's settings (T015), a quick list's "Delete" (T016);
+ * "I'm going shopping" and its sign (T018). "I'm going shopping" comes in T018.
  */
 export default async function ListPage({
   params,
@@ -24,7 +26,7 @@ export default async function ListPage({
   // `?existing=<item id>`: quick add found the name already here (AC-1.8).
   searchParams: Promise<{ existing?: string | string[] }>;
 }) {
-  const { user, house } = await shoppingPage();
+  const { user, member, house } = await shoppingPage();
   const { id } = await params;
   const { existing } = await searchParams;
   const t = await getTranslations("shopping");
@@ -41,10 +43,27 @@ export default async function ListPage({
       />
       <PageBody>
         <LiveRefresh houseId={house.id} listId={list.list.id} />
+        {/* "I'm going shopping" (AC-6.1): the sign, or the button when nobody is going. */}
+        {list.shopper ? (
+          <GoingSign
+            listId={list.list.id}
+            tripId={list.tripId}
+            shopper={{
+              firstName: firstWord(list.shopper.name),
+              isMe: list.shopper.id === member.id,
+            }}
+          />
+        ) : null}
         <div className="flex flex-wrap gap-2">
           <Button href={`/shopping/lists/${list.list.id}/shop`} variant="secondary">
             {t("shop.open")}
           </Button>
+          <GoingSign
+            listId={list.list.id}
+            tripId={list.tripId}
+            shopper={null}
+            offer={!list.shopper}
+          />
           {hasChecked(list) ? (
             <Button href={`/shopping/lists/${list.list.id}/finish`} variant="secondary">
               {t("finish.open")}

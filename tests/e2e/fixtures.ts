@@ -648,7 +648,8 @@ export async function addFinishedTrip(
           finished_at = ${trip.finishedAt}, finished_by = ${trip.finishedBy},
           store_id = ${storeId}, category_id = ${current!.category_id},
           must_amount = ${trip.must}, not_must_amount = ${trip.notMust},
-          must_expense_id = ${mustExpenseId}, not_must_expense_id = ${notMustExpenseId}
+          must_expense_id = ${mustExpenseId}, not_must_expense_id = ${notMustExpenseId},
+          going_by = null, going_since = null
         where id = ${tripId}`;
       if (current!.kind === "quick") {
         await tx`update shopping.lists set archived_at = ${trip.finishedAt} where id = ${listId}`;
