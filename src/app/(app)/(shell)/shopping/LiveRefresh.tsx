@@ -7,7 +7,7 @@ import { useEffect } from "react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 
 import { houseChannels, type OpenChannel } from "./house-channels";
-import { combineBursts, isForScreen, onEachJoin, unlessOffline } from "./live-refresh";
+import { combineBursts, isForScreen, refreshesOnJoin, unlessOffline } from "./live-refresh";
 
 /** Channels still closing, by house: a new one for the house waits for it. */
 const closing = new Map<string, Promise<unknown>>();
@@ -78,7 +78,9 @@ export function LiveRefresh({
       onMessage: (payload) => {
         if (isForScreen(payload, listId)) bursts.request();
       },
-      onJoined: onEachJoin(() => bursts.request(), catchUpOnFirstJoin),
+      onJoined: (again) => {
+        if (refreshesOnJoin(again, catchUpOnFirstJoin)) bursts.request();
+      },
     });
 
     const onWake = () => {

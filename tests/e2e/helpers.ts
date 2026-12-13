@@ -196,7 +196,7 @@ export function firstJoin(page: Page, houseId: string): Promise<string> {
  * opens the address again, as a person would.
  */
 export async function openAfterSave(page: Page, path: string): Promise<void> {
-  // A screen can redraw a few times in a row (a live channel joining, then a
+  // A screen can redraw a few times in a row (a shopping screen's live channel joining, then a
   // change arriving), so it waits for the page to settle and tries again.
   for (let attempt = 1; ; attempt += 1) {
     try {

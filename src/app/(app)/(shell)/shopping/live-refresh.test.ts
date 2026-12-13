@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   combineBursts,
   isForScreen,
-  onEachJoin,
+  refreshesOnJoin,
   REFRESH_EVERY_MS,
   unlessOffline,
 } from "./live-refresh";
@@ -77,19 +77,14 @@ describe("005 AC-1.6 live updates on a shopping screen", () => {
     guarded();
     expect(refresh).toHaveBeenCalledTimes(1);
   });
+});
 
-  it("005 AC-6.1 the home screen refreshes on a reconnect, not on its first join", () => {
-    const refresh = vi.fn();
-    const home = onEachJoin(refresh, false);
-    home();
-    expect(refresh).not.toHaveBeenCalled();
-    home();
-    expect(refresh).toHaveBeenCalledTimes(1);
-
-    const shopping = vi.fn();
-    const screen = onEachJoin(shopping, true);
-    screen();
-    screen();
-    expect(shopping).toHaveBeenCalledTimes(2);
+describe("005 AC-6.1 the home screen's live sign", () => {
+  it("005 AC-6.1 the home screen refreshes on a reconnect, not on the channel's first join", () => {
+    expect(refreshesOnJoin(false, false)).toBe(false);
+    expect(refreshesOnJoin(true, false)).toBe(true);
+    // Shopping's screens catch up on every join.
+    expect(refreshesOnJoin(false, true)).toBe(true);
+    expect(refreshesOnJoin(true, true)).toBe(true);
   });
 });
