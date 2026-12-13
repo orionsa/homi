@@ -63,7 +63,10 @@ export default async function HomePage() {
   const cover = housesOn ? photoUrl(house.coverPhotoPath) : undefined;
   const financeOn = await isReleased("finance");
   // Spec 003 (AC-8.4): "Money basics" is on the checklist only while money is released.
-  const steps = visibleSteps(allSteps, financeOn);
+  const steps = visibleSteps(allSteps, {
+    finance: financeOn,
+    shopping: await shoppingReleased(),
+  });
   // Spec 003 (AC-3.6): bills whose payment date has come, until an adult confirms them.
   const waiting: WaitingBill[] = financeOn ? await withUserTransaction(user, listWaitingBills) : [];
   // Spec 003 (AC-4.8): bills whose payer left the house.

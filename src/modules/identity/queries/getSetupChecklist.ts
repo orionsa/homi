@@ -12,6 +12,9 @@ import { getCurrentMember } from "./getCurrentMember";
  * Spec 003 (AC-8.4): also the house's "money" step ("Money basics") for
  * admins, including houses made before it existed. The app leaves it out
  * while the `finance` feature isn't released.
+ *
+ * Spec 005 (AC-7.3): also the house's "shopping" step, the same way; left
+ * out while shopping isn't released.
  */
 export async function getSetupChecklist(tx: Transaction): Promise<SetupStep[]> {
   const current = await getCurrentMember(tx);
@@ -29,5 +32,6 @@ export async function getSetupChecklist(tx: Transaction): Promise<SetupStep[]> {
   if (!done("you", current.member.id)) steps.push("you");
   if (current.member.role === "admin" && !done("members", null)) steps.push("members");
   if (current.member.role === "admin" && !done("money", null)) steps.push("money");
+  if (current.member.role === "admin" && !done("shopping", null)) steps.push("shopping");
   return steps;
 }
