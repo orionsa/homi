@@ -20,16 +20,26 @@ function filesUnder(folder: string): string[] {
 
 describe("lists follow a deleted category", () => {
   it("every caller of deleteCategory moves the shopping lists in the same transaction", () => {
+    // Every file outside finance that imports deleteCategory from the module,
+    // whatever it calls its transaction; tests aside.
     const callers = filesUnder(APP)
-      .filter((path) => /\.tsx?$/.test(path) && !path.endsWith(".test.ts"))
+      .filter((path) => /\.tsx?$/.test(path) && !/\.test\.tsx?$/.test(path))
       .filter((path) => !path.includes(join("src", "modules", "finance")))
-      .filter((path) => /\bdeleteCategory\(tx\b/.test(readFileSync(path, "utf8")));
+      .filter((path) =>
+        /import \{[^}]*\bdeleteCategory\b[^}]*\} from "@\/modules\/finance"/.test(
+          readFileSync(path, "utf8"),
+        ),
+      );
     expect(callers.length).toBeGreaterThan(0);
     for (const path of callers) {
       const source = readFileSync(path, "utf8");
-      expect(source, path).toMatch(
-        /await deleteCategory\(tx, (\w+), ([^;]+)\);\s+await moveListsToCategory\(tx, \1, /,
-      );
+      const calls = source.match(/\bdeleteCategory\(/g) ?? [];
+      const followed =
+        source.match(
+          /await deleteCategory\((\w+), (\w+), ([^;]+)\);\s+await moveListsToCategory\(\1, \2, /g,
+        ) ?? [];
+      // Each call is followed by the move, with the same transaction and category.
+      expect(followed.length, path).toBe(calls.length);
     }
   });
 });

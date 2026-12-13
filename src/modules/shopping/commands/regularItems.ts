@@ -23,6 +23,9 @@ async function recurringListOf(tx: Transaction, houseId: string, listId: string)
     .where("house_id", "=", houseId)
     .where("kind", "=", "recurring")
     .where("deleted_at", "is", null)
+    // Shared: several item changes may run together, but not beside deleting
+    // the list, which would leave a live item under a deleted list.
+    .forShare()
     .executeTakeFirst();
   if (!list) throw new ShoppingError("not-found");
 }
@@ -35,7 +38,7 @@ export async function saveRegularItem(tx: Transaction, input: unknown): Promise<
   const values = {
     name: item.name,
     group_key: item.group,
-    is_not_must: item.isNotMust,
+    ...(item.isNotMust !== undefined ? { is_not_must: item.isNotMust } : {}),
     ...(item.defaultQuantity !== undefined ? { default_quantity: item.defaultQuantity } : {}),
   };
   return refusalsAsShoppingErrors(async () => {

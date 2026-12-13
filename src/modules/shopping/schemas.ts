@@ -124,10 +124,14 @@ export const createListSchema = z.object({
 });
 export type CreateListInput = z.input<typeof createListSchema>;
 
-/** updateList (AC-3.5): only the fields given change. */
+/**
+ * updateList (AC-3.5): only the fields given change. The name may be empty
+ * (null) only for Supermarket, which then shows its translated name; the
+ * command refuses it for any other list.
+ */
 export const updateListSchema = z.object({
   listId: idSchema,
-  name: listNameSchema.optional(),
+  name: quickListNameSchema.optional(),
   categoryId: idSchema.optional(),
 });
 export type UpdateListInput = z.input<typeof updateListSchema>;
@@ -148,6 +152,7 @@ export const saveRegularItemSchema = z.object({
   name: itemNameSchema,
   group: groupKeySchema,
   defaultQuantity: quantitySchema.optional(),
-  isNotMust: z.boolean().default(false),
+  /** Left out: false for a new item, unchanged for an existing one. */
+  isNotMust: z.boolean().optional(),
 });
 export type SaveRegularItemInput = z.input<typeof saveRegularItemSchema>;

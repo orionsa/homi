@@ -29,7 +29,7 @@ async function lockList(tx: Transaction, houseId: string, listId: unknown, delet
   const id = idSchema.parse(listId);
   const list = await tx
     .selectFrom("shopping.lists")
-    .select(["id", "kind", "is_main", "deleted_at"])
+    .select(["id", "kind", "is_main", "category_id", "deleted_at"])
     .where("id", "=", id)
     .where("house_id", "=", houseId)
     .where("deleted_at", deleted ? "is not" : "is", null)
@@ -74,7 +74,13 @@ export async function updateList(tx: Transaction, input: unknown): Promise<void>
   const change = updateListSchema.parse(input);
   const list = await lockList(tx, house.id, change.listId);
   if (list.kind !== "recurring") throw new ShoppingError("not-found");
-  if (change.categoryId !== undefined) await assertVisibleCategory(tx, change.categoryId);
+  // Only Supermarket may go without a name (its translated one shows).
+  if (change.name === null && !list.is_main) throw new ShoppingError("invalid");
+  // A new category must be visible; the list's own one keeps working even
+  // when hidden (spec edge cases), so a form sending it back is fine.
+  if (change.categoryId !== undefined && change.categoryId !== list.category_id) {
+    await assertVisibleCategory(tx, change.categoryId);
+  }
   if (change.name === undefined && change.categoryId === undefined) return;
   await refusalsAsShoppingErrors(() =>
     tx
@@ -199,6 +205,14 @@ export async function moveListsToCategory(
   const { house } = await requireMember(tx);
   const from = idSchema.parse(fromId);
   const to = toId === undefined || toId === null || toId === "" ? null : idSchema.parse(toId);
+  if (to !== null) {
+    // Another of the house's categories, still there (hidden is fine): never
+    // the one deleted, another house's, or a made-up id.
+    const categories = await listCategories(tx, { includeHidden: true });
+    if (to === from || !categories.some((category) => category.id === to)) {
+      throw new ShoppingError("not-found");
+    }
+  }
   await refusalsAsShoppingErrors(() =>
     tx
       .updateTable("shopping.lists")
