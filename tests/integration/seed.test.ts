@@ -3,6 +3,7 @@ import { parseEnv } from "node:util";
 import postgres from "postgres";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 
+import { seedShoppingId } from "../../scripts/seed-shopping.ts";
 import { generateSecret } from "../../scripts/setup-local.ts";
 import {
   SEED_HOUSES,
@@ -261,7 +262,7 @@ describe("seed", () => {
       from shopping.trips t
       join finance.expenses e on e.id = t.must_expense_id
       where t.house_id = ${houseA!} and t.finished_at is not null
-        and t.id in (select trip_id from shopping.trip_items where name in ('Rice', 'Hummus', 'Sunscreen'))
+        and t.id = any(${["trip-l", "trip-quick", "trip-t"].map((key) => seedShoppingId(houseA!, key))}::uuid[])
       order by e.paid_on`;
     expect(finished).toEqual([
       { amount: 45230, month_offset: 1, source: "shopping", same: true },

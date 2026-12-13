@@ -164,20 +164,15 @@ const creates: [string, (tx: Transaction, cats: Record<string, string>) => Promi
   ["setUpHouseShopping", (tx) => shopping.setUpHouseShopping(tx)],
 ];
 
-/** A fingerprint of everything in a house's shopping, to prove nothing changed. */
+/** A fingerprint of every whole row of a house's shopping, to prove nothing changed. */
 async function fingerprint(houseId: string): Promise<string> {
   const { rows } = await sql<{ t: string }>`
     select string_agg(t, '|' order by t) as t from (
-      select 'l' || id || coalesce(name, '') || sort_order || coalesce(category_id::text, '')
-        || coalesce(deleted_at::text, '') || coalesce(archived_at::text, '') as t
-        from shopping.lists where house_id = ${houseId}
-      union all select 't' || id || coalesce(finished_at::text, '') || coalesce(going_by::text, '')
-        || coalesce(deleted_at::text, '') from shopping.trips where house_id = ${houseId}
-      union all select 'i' || id || name || coalesce(quantity, '') || group_key
-        || coalesce(checked_at::text, '') || coalesce(deleted_at::text, '')
-        from shopping.trip_items where house_id = ${houseId}
-      union all select 'r' || id || name || group_key || sort_order || coalesce(deleted_at::text, '')
-        from shopping.regular_items where house_id = ${houseId}
+      select 'l' || to_jsonb(l)::text as t from shopping.lists l where house_id = ${houseId}
+      union all select 't' || to_jsonb(t)::text from shopping.trips t where house_id = ${houseId}
+      union all select 'i' || to_jsonb(i)::text from shopping.trip_items i where house_id = ${houseId}
+      union all select 'r' || to_jsonb(r)::text
+        from shopping.regular_items r where house_id = ${houseId}
     ) everything`.execute(fixtures.db);
   return rows[0]?.t ?? "";
 }
@@ -271,12 +266,22 @@ describe("who can do what with shopping", () => {
       );
       expect(["not-found", "invalid"], `${name}: ${result}`).toContain(result);
     }
-    for (const [name, create] of creates) {
-      // With the other house's category: refused; anything else lands in one's own house.
-      await as(otherHouse.user, (tx) => create(tx, house.categories)).catch((error: unknown) => {
-        expect(error, name).toBeInstanceOf(ShoppingError);
-      });
-    }
+    // A new list with the other house's category: refused.
+    const refusal = await as(otherHouse.user, (tx) =>
+      shopping.createList(tx, { name: `New ${unique()}`, categoryId: house.categories.health }),
+    ).then(
+      () => "done",
+      (error: unknown) => (error instanceof ShoppingError ? error.code : String(error)),
+    );
+    expect(["not-found", "invalid"], `createList: ${refusal}`).toContain(refusal);
+    // Anything else lands in one's own house.
+    const quick = await as(otherHouse.user, (tx) =>
+      shopping.createQuickList(tx, { name: `Quick ${unique()}` }),
+    );
+    await as(otherHouse.user, (tx) => shopping.setUpHouseShopping(tx));
+    const { rows: placed } = await sql<{ house_id: string }>`
+      select house_id from shopping.lists where id = ${quick}`.execute(fixtures.db);
+    expect(placed).toEqual([{ house_id: otherHouse.houseId }]);
     expect(await fingerprint(house.houseId)).toBe(before);
   });
 
@@ -372,12 +377,25 @@ describe("who can do what with shopping", () => {
     for (const [, change] of changes) {
       await as(person.user, (tx) => change(tx, own, house.categories));
     }
-    const { rows } = await sql<{ table_name: string; action: string; actors: string[] }>`
-      select table_name, action, array_agg(distinct coalesce(actor_member_id::text, 'none')) as actors
+    const until = new Date();
+    const { rows } = await sql<{
+      table_name: string;
+      action: string;
+      actors: string[];
+      first: Date;
+      last: Date;
+    }>`
+      select table_name, action, array_agg(distinct coalesce(actor_member_id::text, 'none')) as actors,
+        min(at) as first, max(at) as last
       from platform.audit_log
       where house_id = ${house.houseId} and table_name like 'shopping.%' and at >= ${since}
       group by table_name, action`.execute(fixtures.db);
     const seen = new Map(rows.map((row) => [`${row.table_name} ${row.action}`, row.actors]));
+    // When: every row is stamped with the time of the change (within this test).
+    for (const row of rows) {
+      expect(new Date(row.first).getTime()).toBeGreaterThanOrEqual(since.getTime() - 1000);
+      expect(new Date(row.last).getTime()).toBeLessThanOrEqual(until.getTime() + 1000);
+    }
     // Each kind of record, created, changed, deleted and restored, by this person.
     for (const expected of [
       "shopping.lists insert",

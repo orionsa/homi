@@ -1,5 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 
+import { seedShoppingId } from "../../../scripts/seed-shopping.ts";
+import { SEED_HOUSES } from "../../../scripts/seed.ts";
 import { expect, test } from "../fixtures";
 
 // Spec 005, T020 (AC-8.4): on a production-mode build (HOMI_ENV=production,
@@ -7,29 +9,34 @@ import { expect, test } from "../fixtures";
 // it is until the product owner turns it on, every shopping address answers
 // "page not found", and the menu, "+", the home screen and the setup
 // checklist offer no shopping, even to a signed-in member of a house with
-// lists. (`finance` is off here too; that shopping needs both switches is
-// checked in src/app/(app)/(shell)/shopping/release-gate.test.ts.)
+// lists. The addresses use House A's real seeded list and trip, which the
+// member can open with the switch on. (`finance` is off here too, and
+// switches are shared by every test running at the same time, so this can't
+// tell the two apart; that shopping needs both switches is checked in
+// src/app/(app)/(shell)/shopping/release-gate.test.ts.)
 //
 // Production offers only Google sign-in, so the member's session is made
 // with Supabase's own library against the local test login and handed to the
 // browser as the same cookies the app would set (as in money.spec.ts).
 
-const SOME_ID = "00000000-0000-4000-8000-000000000000";
+const houseA = SEED_HOUSES.find((house) => house.name === "Test House A")!.id;
+const LIST = seedShoppingId(houseA, "list-pharmacy");
+const TRIP = seedShoppingId(houseA, "trip-l");
 
 const SHOPPING_ADDRESSES = [
   "/shopping",
-  `/shopping/lists/${SOME_ID}`,
-  `/shopping/lists/${SOME_ID}/shop`,
-  `/shopping/lists/${SOME_ID}/finish`,
-  `/shopping/lists/${SOME_ID}/settings`,
+  `/shopping/lists/${LIST}`,
+  `/shopping/lists/${LIST}/shop`,
+  `/shopping/lists/${LIST}/finish`,
+  `/shopping/lists/${LIST}/settings`,
   "/shopping/lists/new",
   "/shopping/quick/new",
   "/shopping/settings",
   "/shopping/history",
-  `/shopping/history?list=${SOME_ID}`,
-  `/shopping/trips/${SOME_ID}`,
+  `/shopping/history?list=${LIST}`,
+  `/shopping/trips/${TRIP}`,
   "/shopping/add",
-  `/shopping/add?list=${SOME_ID}&back=/`,
+  `/shopping/add?list=${LIST}&back=/`,
   "/setup/shopping",
 ];
 
