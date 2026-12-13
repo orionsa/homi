@@ -185,7 +185,7 @@ description: "Tasks for spec 005 — Shopping lists"
 
 **Independent test**: quickstart Scenario 2.
 
-- [ ] T011 [US2] Add finishing a trip to the shopping module
+- [x] T011 [US2] Add finishing a trip to the shopping module
   - **Blocked by**: T005, T006
   - **Covers**: AC-2.5 (module part), AC-2.6 (module part), AC-2.7 (module part), AC-2.9 (module part)
   - **Files**: src/modules/shopping/commands/finishTrip.ts, src/modules/shopping/commands/next-trip.ts (starts a trip from regular items and carried-over items, the one place that does), src/modules/shopping/index.ts, schemas.ts, tests/integration/shopping-finish.test.ts, tests/integration/shopping-finish-race.test.ts
@@ -198,6 +198,7 @@ description: "Tasks for spec 005 — Shopping lists"
     - Any failure rolls everything back.
   - **Tests**: integration "005 AC-2.5 finishing creates the expenses, archives the trip and starts the next list in one change" (and a forced failure leaves nothing changed), "005 AC-2.6 a trip with no cost creates no expense", "005 AC-2.7 the next list is the regular items plus the carried-over ones, each once" (SC-004), "005 AC-2.9 two finishes at the same moment create one set of expenses" (parallel, SC-003); an `addItem` or `setChecked` at the same moment as `finishTrip` is refused with `not_current` (T002's database guard, through the module); a trip finished at 00:30 Israel time gets the new day.
   - **How to test manually**: `npm run test:integration -- shopping-finish`: passes.
+  - **As built**: `finishTrip` returns `{ mustExpenseId, notMustExpenseId, nextTripId }`. The amounts are typed text or agorot (`receiptAmountSchema` in schemas.ts: `parseShekels`, with 0 allowed). A recurring list always uses its own category; `categoryId` is used only by a list without one (a quick list in T016, or a house with no Supermarket category), and with neither the finish is `invalid`. Finance's refusals become shopping's: `already-recorded` → `already-finished`, another house's category → `not-found`, another house's store → `invalid` (as for any expense), a caller who isn't an active adult → `not-allowed`. Carry-over ids that aren't unchecked items of the trip are skipped. In the next trip, a carried-over item that is also a regular item (it came from one still on the list, or has its name) keeps the carried-over quantity and note, is linked to the regular item and takes its current name, so a regular item renamed mid-trip is there once. `newStoreName` is checked with money's `storeNameSchema`. A quick list starts no next trip (T016 archives it). Tests: tests/integration/shopping-finish.test.ts (the forced failure is a trigger made for that test only) and shopping-finish-race.test.ts.
 
 - [x] T012 [US2] Build shopping mode at /shopping/lists/[id]/shop
   - **Blocked by**: T009
