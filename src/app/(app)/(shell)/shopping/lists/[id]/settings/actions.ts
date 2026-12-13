@@ -3,9 +3,8 @@
 import { withUserTransaction, type SignedInUser } from "@/lib/db/transaction";
 import {
   deleteList,
-  getListSettings,
+  moveRegularItem,
   removeRegularItem,
-  reorderRegularItems,
   saveRegularItem,
   updateList,
 } from "@/modules/shopping";
@@ -41,7 +40,7 @@ async function saved(
 /** Renames the list (Supermarket's may be emptied) or changes its category (AC-3.5). */
 export async function updateListAction(
   listId: string,
-  input: { name: string; categoryId: string },
+  input: { name?: string; categoryId?: string },
 ): Promise<Result> {
   const user = await shoppingAction(here(listId));
   return saved(user, (tx) => updateList(tx, { listId, ...input }));
@@ -77,14 +76,7 @@ export async function moveRegularItemAction(
   by: -1 | 1,
 ): Promise<Result> {
   const user = await shoppingAction(here(listId));
-  return saved(user, async (tx) => {
-    const ids = (await getListSettings(tx, listId)).regularItems.map((item) => item.id);
-    const from = ids.indexOf(regularItemId);
-    const to = from + by;
-    if (from === -1 || to < 0 || to >= ids.length) return;
-    [ids[from], ids[to]] = [ids[to]!, ids[from]!];
-    await reorderRegularItems(tx, listId, ids);
-  });
+  return saved(user, (tx) => moveRegularItem(tx, listId, regularItemId, by));
 }
 
 /** Deletes the list, not Supermarket (AC-3.6); "Undo" restores it. */

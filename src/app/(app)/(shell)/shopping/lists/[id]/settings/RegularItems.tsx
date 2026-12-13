@@ -1,17 +1,14 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState, useTransition, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 
 import { isolate } from "@/lib/format";
 import {
   BottomSheet,
   Button,
   Checkbox,
-  ChevronDown,
-  ChevronUp,
   Chip,
-  IconButton,
   Input,
   Select,
   Text,
@@ -22,6 +19,7 @@ import {
 } from "@/ui";
 
 import { useNotSaved } from "../not-saved";
+import { OrderButtons } from "../../../settings/OrderButtons";
 import { moveRegularItemAction, removeRegularItemAction, saveRegularItemAction } from "./actions";
 
 export type ShownRegularItem = {
@@ -50,19 +48,7 @@ export function RegularItems({
   groupOptions: SelectOption[];
 }) {
   const t = useTranslations("shopping.listSettings");
-  const notSaved = useNotSaved();
   const [open, setOpen] = useState<ShownRegularItem | null>(null);
-  const [pending, startTransition] = useTransition();
-
-  const move = (item: ShownRegularItem, by: -1 | 1) =>
-    startTransition(async () => {
-      try {
-        const result = await moveRegularItemAction(listId, item.id, by);
-        if (result) notSaved(() => move(item, by), result.error.code);
-      } catch {
-        notSaved(() => move(item, by));
-      }
-    });
 
   return (
     <div className="flex flex-col gap-4">
@@ -94,22 +80,12 @@ export function RegularItems({
                   </span>
                 </Button>
               </div>
-              <div className="flex shrink-0 items-center gap-1">
-                <IconButton
-                  icon={ChevronUp}
-                  label={t("moveUp", { name: item.name })}
-                  variant="ghost"
-                  disabled={index === 0 || pending}
-                  onClick={() => move(item, -1)}
-                />
-                <IconButton
-                  icon={ChevronDown}
-                  label={t("moveDown", { name: item.name })}
-                  variant="ghost"
-                  disabled={index === items.length - 1 || pending}
-                  onClick={() => move(item, 1)}
-                />
-              </div>
+              <OrderButtons
+                name={item.name}
+                place={index + 1}
+                count={items.length}
+                move={(by) => moveRegularItemAction(listId, item.id, by)}
+              />
             </li>
           ))}
         </ol>
@@ -123,7 +99,9 @@ export function RegularItems({
           listId={listId}
           item={open}
           groupOptions={groupOptions}
-          onClose={() => setOpen(null)}
+          // Only this item's sheet: a late "Try again" mustn't close another one.
+          onClose={() => setOpen((shown) => (shown?.id === open.id ? null : shown))}
+          onRemoved={() => document.getElementById("add-regular-name")?.focus()}
         />
       ) : null}
     </div>
@@ -274,11 +252,14 @@ function RegularItemSheet({
   item,
   groupOptions,
   onClose,
+  onRemoved,
 }: {
   listId: string;
   item: ShownRegularItem;
   groupOptions: SelectOption[];
   onClose: () => void;
+  /** After removing: the focus goes to the add form (the item's row is gone). */
+  onRemoved: () => void;
 }) {
   const t = useTranslations("shopping.listSettings");
   const common = useTranslations("common");
@@ -302,6 +283,8 @@ function RegularItemSheet({
       }
       toast({ message: t("removed", { name: isolate(item.name) }), tone: "success" });
       onClose();
+      // After the sheet has given the focus back.
+      setTimeout(onRemoved, 0);
     } catch {
       notSaved(() => void remove());
     } finally {

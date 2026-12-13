@@ -534,10 +534,10 @@
       "restoreName": "Restore {name}",
       "restored": "{name} is back.",
       "back": "Back to Shopping",
-      "restoreNameTaken": "Another list is called {name} now. Rename that one first, then restore this one."
+      "restoreNameTaken": "Another list is called {name} now. Rename that one first, then restore this one.",
+      "movedTo": "{name}: place {place} of {count}."
     },
     "listSettings": {
-      "title": "List settings",
       "open": "List settings",
       "back": "Back to the list",
       "detailsTitle": "Name and category",
@@ -569,7 +569,9 @@
       "moveDown": "Move {name} down",
       "deleteList": "Delete list",
       "deleted": "{name} deleted.",
-      "deletedBack": "{name} is back."
+      "deletedBack": "{name} is back.",
+      "categoryChoose": "Choose a category",
+      "categoryRequired": "Choose a category."
     },
     "newList": {
       "title": "New list",
@@ -578,7 +580,9 @@
       "category": "Category in money",
       "categoryHint": "Trips of this list are added to money in this category.",
       "create": "Add list",
-      "created": "{name} added. Add its regular items here."
+      "created": "{name} added. Add its regular items here.",
+      "categoryChoose": "Choose a category",
+      "categoryRequired": "Choose a category."
     }
   },
   "money": {

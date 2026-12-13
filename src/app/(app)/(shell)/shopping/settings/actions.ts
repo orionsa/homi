@@ -1,7 +1,7 @@
 "use server";
 
 import { withUserTransaction } from "@/lib/db/transaction";
-import { listLists, reorderLists, restoreList } from "@/modules/shopping";
+import { moveList, restoreList } from "@/modules/shopping";
 
 import type { ShoppingActionError } from "../lists/[id]/actions";
 import { revalidateShopping, shoppingAction, shoppingErrorOf } from "../shopping-server";
@@ -20,16 +20,7 @@ export async function moveListAction(
 ): Promise<null | ShoppingActionError> {
   const user = await shoppingAction("/shopping/settings");
   try {
-    await withUserTransaction(user, async (tx) => {
-      const ids = (await listLists(tx))
-        .filter((list) => list.kind === "recurring" && !list.isMain)
-        .map((list) => list.id);
-      const from = ids.indexOf(listId);
-      const to = from + by;
-      if (from === -1 || to < 0 || to >= ids.length) return;
-      [ids[from], ids[to]] = [ids[to]!, ids[from]!];
-      await reorderLists(tx, ids);
-    });
+    await withUserTransaction(user, (tx) => moveList(tx, listId, by));
   } catch (error) {
     return { error: shoppingErrorOf(error) };
   }

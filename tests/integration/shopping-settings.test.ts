@@ -13,7 +13,9 @@ import {
   getListSettings,
   listDeleted,
   listLists,
+  moveList,
   moveListsToCategory,
+  moveRegularItem,
   removeRegularItem,
   reorderLists,
   reorderRegularItems,
@@ -425,6 +427,52 @@ describe("regular items (AC-3.1, AC-3.2)", () => {
     await expect(
       as(adult, (tx) => saveRegularItem(tx, { listId, name: "Milk", group: "dairy" })),
     ).rejects.toEqual(refusal("not-found"));
+  });
+});
+
+describe("moving one place (T015)", () => {
+  it("005 AC-3.1 a regular item moves one place, and two moves at once both count", async () => {
+    const listId = await as(adult, (tx) =>
+      createList(tx, { name: "Moves", categoryId: adult.categories.supermarket }),
+    );
+    const ids: string[] = [];
+    for (const name of ["A", "B", "C"]) {
+      ids.push(await as(adult, (tx) => saveRegularItem(tx, { listId, name, group: "other" })));
+    }
+    const names = async () =>
+      (await as(adult, (tx) => getListSettings(tx, listId))).regularItems.map((item) => item.name);
+    await as(adult, (tx) => moveRegularItem(tx, listId, ids[2], -1));
+    expect(await names()).toEqual(["A", "C", "B"]);
+    // At an end nothing moves.
+    await as(adult, (tx) => moveRegularItem(tx, listId, ids[0], -1));
+    expect(await names()).toEqual(["A", "C", "B"]);
+    // Two at once: each waits for the other, so both moves happen.
+    await Promise.all([
+      as(adult, (tx) => moveRegularItem(tx, listId, ids[1], -1)),
+      as(adult, (tx) => moveRegularItem(tx, listId, ids[0], 1)),
+    ]);
+    expect((await names()).sort()).toEqual(["A", "B", "C"]);
+    expect(await names()).not.toEqual(["A", "C", "B"]);
+    await expect(as(other, (tx) => moveRegularItem(tx, listId, ids[0], 1))).rejects.toEqual(
+      refusal("not-found"),
+    );
+  });
+
+  it("005 AC-3.5 a list moves one place; Supermarket can't be moved", async () => {
+    const order = async () =>
+      (await as(adult, (tx) => listLists(tx)))
+        .filter((list) => list.kind === "recurring" && !list.isMain)
+        .map((list) => list.id);
+    const before = await order();
+    const last = before.at(-1)!;
+    await as(adult, (tx) => moveList(tx, last, -1));
+    const after = await order();
+    expect(after.indexOf(last)).toBe(before.length - 2);
+    await as(adult, (tx) => moveList(tx, after[0]!, -1));
+    expect(await order()).toEqual(after);
+    await expect(as(adult, (tx) => moveList(tx, mainListId, 1))).rejects.toEqual(
+      refusal("not-found"),
+    );
   });
 });
 

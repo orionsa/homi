@@ -125,6 +125,41 @@ export async function reorderLists(tx: Transaction, listIds: unknown): Promise<v
 }
 
 /**
+ * Moves a recurring list other than Supermarket one place up (-1) or down
+ * (1) in the order (AC-3.5). The lists are locked before the order is read,
+ * so two moves at once happen one after the other. At an end, nothing moves.
+ */
+export async function moveList(tx: Transaction, listId: unknown, by: -1 | 1): Promise<void> {
+  const { house } = await requireMember(tx);
+  const id = idSchema.parse(listId);
+  const lists = await tx
+    .selectFrom("shopping.lists")
+    .select("id")
+    .where("house_id", "=", house.id)
+    .where("kind", "=", "recurring")
+    .where("is_main", "=", false)
+    .where("deleted_at", "is", null)
+    .orderBy("sort_order")
+    .orderBy("created_at")
+    .orderBy("id")
+    .forUpdate()
+    .execute();
+  const ids = lists.map((list) => list.id);
+  const from = ids.indexOf(id);
+  if (from === -1) throw new ShoppingError("not-found");
+  const to = from + by;
+  if (to < 0 || to >= ids.length) return;
+  [ids[from], ids[to]] = [ids[to]!, ids[from]!];
+  for (const [index, each] of ids.entries()) {
+    await tx
+      .updateTable("shopping.lists")
+      .set({ sort_order: index + 1 })
+      .where("id", "=", each)
+      .execute();
+  }
+}
+
+/**
  * Deletes a list other than Supermarket (`main-list`), recurring or quick
  * (AC-3.6, AC-4.4): the list, its current trip and its regular items go
  * together, marked with the same moment, so `restoreList` brings back

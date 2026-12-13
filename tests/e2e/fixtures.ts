@@ -575,6 +575,20 @@ export async function setListCategory(listId: string, change: "none" | "hidden")
   }
 }
 
+/** A list's money category, by its default key (spec 005, T015). */
+export async function listCategoryKeyOf(listId: string): Promise<string | null> {
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    const [row] = await sql<{ key: string | null }[]>`
+      select c.default_key as key from shopping.lists l
+      left join finance.categories c on c.id = l.category_id
+      where l.id = ${listId}`;
+    return row!.key;
+  } finally {
+    await sql.end();
+  }
+}
+
 /** The size in bytes of a stored photo, from its address in the app ("/photos/…"), or null. */
 export async function storedPhotoBytes(address: string): Promise<number | null> {
   const name = address.replace(/^\/photos\//, "");

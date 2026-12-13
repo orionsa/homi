@@ -11,7 +11,10 @@ import { updateListAction } from "./actions";
 /**
  * A recurring list's name and money category (spec 005, AC-3.5). Supermarket's
  * name may be left empty: it then shows "Supermarket" in each person's
- * language. A new category applies to trips finished from now on.
+ * language. A new category applies to trips finished from now on. Only what
+ * was changed here is sent, so someone else's change to the other field
+ * stays; a list left with no category (its category was deleted) is asked
+ * for one.
  */
 export function ListDetailsForm({
   listId,
@@ -23,25 +26,32 @@ export function ListDetailsForm({
   listId: string;
   isMain: boolean;
   name: string;
-  categoryId: string;
+  /** Null: the list has none, and one is chosen here. */
+  categoryId: string | null;
   categoryOptions: SelectOption[];
 }) {
   const t = useTranslations("shopping.listSettings");
   const errors = useTranslations("shoppingErrors");
   const notSaved = useNotSaved();
   const [name, setName] = useState(savedName);
-  const [categoryId, setCategoryId] = useState(savedCategoryId);
+  const [categoryId, setCategoryId] = useState(savedCategoryId ?? "");
   const [error, setError] = useState<string | undefined>();
+  const [categoryError, setCategoryError] = useState<string | undefined>();
   const [saving, setSaving] = useState(false);
 
   async function save() {
     setSaving(true);
     try {
-      const result = await updateListAction(listId, { name, categoryId });
+      const result = await updateListAction(listId, {
+        ...(name !== savedName ? { name } : {}),
+        ...(categoryId !== (savedCategoryId ?? "") ? { categoryId } : {}),
+      });
       if (result) {
         const code = result.error.code;
-        if (code === "name-taken" || code === "invalid") setError(errors(code));
-        else notSaved(() => void save(), code);
+        if (code === "name-taken" || code === "invalid") {
+          setError(errors(code));
+          document.getElementById("list-name")?.focus();
+        } else notSaved(() => void save(), code);
         return;
       }
       toast({ message: t("saved"), tone: "success" });
@@ -57,6 +67,11 @@ export function ListDetailsForm({
     if (!isMain && name.trim() === "") {
       setError(errors("invalid"));
       document.getElementById("list-name")?.focus();
+      return;
+    }
+    if (categoryId === "") {
+      setCategoryError(t("categoryRequired"));
+      document.getElementById("list-category")?.focus();
       return;
     }
     void save();
@@ -78,11 +93,20 @@ export function ListDetailsForm({
         required={!isMain}
       />
       <Select
+        id="list-category"
         label={t("category")}
         hint={t("categoryHint")}
-        options={categoryOptions}
+        options={
+          savedCategoryId === null
+            ? [{ value: "", label: t("categoryChoose") }, ...categoryOptions]
+            : categoryOptions
+        }
         value={categoryId}
-        onChange={(event) => setCategoryId(event.target.value)}
+        error={categoryError}
+        onChange={(event) => {
+          setCategoryId(event.target.value);
+          setCategoryError(undefined);
+        }}
       />
       <div>
         <Button type="submit" loading={saving}>

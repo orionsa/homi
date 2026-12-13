@@ -8,7 +8,6 @@ import { Card, FormWidth, PageBody, Text, TopBar } from "@/ui";
 
 import { categoryNamer } from "../../../../money/money-server";
 import { isTyped, listName } from "../../../list-name";
-import { LiveRefresh } from "../../../LiveRefresh";
 import { shoppingPage } from "../../../shopping-server";
 import { DeleteListButton } from "./DeleteListButton";
 import { ListDetailsForm } from "./ListDetailsForm";
@@ -59,7 +58,6 @@ export default async function ListSettingsPage({ params }: { params: Promise<{ i
         userText={isTyped(settings)}
       />
       <PageBody>
-        <LiveRefresh houseId={house.id} listId={settings.id} />
         <Card as="section" labelledBy="list-details">
           <div className="flex flex-col gap-4">
             <Text variant="subtitle" as="h2" id="list-details">
@@ -70,8 +68,7 @@ export default async function ListSettingsPage({ params }: { params: Promise<{ i
                 listId={settings.id}
                 isMain={settings.isMain}
                 name={settings.name ?? ""}
-                // A list left with no category (its category was deleted) chooses one here.
-                categoryId={settings.categoryId ?? categoryOptions[0]?.value ?? ""}
+                categoryId={settings.categoryId}
                 categoryOptions={categoryOptions}
               />
             </FormWidth>

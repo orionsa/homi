@@ -6,10 +6,10 @@ import { todayIn } from "@/lib/months";
 import { listDeleted, listLists } from "@/modules/shopping";
 import { Button, Card, PageBody, Plus, Text, TopBar, UserText } from "@/ui";
 
-import { LiveRefresh } from "../LiveRefresh";
 import { isTyped, listName } from "../list-name";
 import { shoppingPage } from "../shopping-server";
-import { ListOrderButtons } from "./ListOrderButtons";
+import { moveListAction } from "./actions";
+import { OrderButtons } from "./OrderButtons";
 import { RestoreListButton } from "./RestoreListButton";
 
 /**
@@ -35,7 +35,6 @@ export default async function ShoppingSettingsPage() {
     <>
       <TopBar title={t("settings.title")} back={{ href: "/shopping", label: t("settings.back") }} />
       <PageBody>
-        <LiveRefresh houseId={house.id} />
         <Card as="section" labelledBy="shopping-lists">
           <div className="flex flex-col gap-3">
             <Text variant="subtitle" as="h2" id="shopping-lists">
@@ -56,11 +55,11 @@ export default async function ShoppingSettingsPage() {
                       </Button>
                     </div>
                     {list.isMain ? null : (
-                      <ListOrderButtons
-                        listId={list.id}
+                      <OrderButtons
                         name={name}
-                        first={place === 0}
-                        last={place === movable.length - 1}
+                        place={place + 1}
+                        count={movable.length}
+                        move={moveListAction.bind(null, list.id)}
                       />
                     )}
                   </li>

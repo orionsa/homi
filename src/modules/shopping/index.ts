@@ -6,12 +6,18 @@ export { finishTrip, type FinishedTrip } from "./commands/finishTrip";
 export {
   createList,
   deleteList,
+  moveList,
   moveListsToCategory,
   reorderLists,
   restoreList,
   updateList,
 } from "./commands/lists";
-export { removeRegularItem, reorderRegularItems, saveRegularItem } from "./commands/regularItems";
+export {
+  moveRegularItem,
+  removeRegularItem,
+  reorderRegularItems,
+  saveRegularItem,
+} from "./commands/regularItems";
 export { removeItem, restoreItem } from "./commands/removeItem";
 export { setChecked } from "./commands/setChecked";
 export { setUpHouseShopping } from "./commands/setUpHouseShopping";

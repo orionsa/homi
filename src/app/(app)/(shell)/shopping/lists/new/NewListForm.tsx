@@ -28,6 +28,7 @@ export function NewListForm({
   const [name, setName] = useState("");
   const [categoryId, setCategoryId] = useState(defaultCategoryId);
   const [error, setError] = useState<string | undefined>();
+  const [categoryError, setCategoryError] = useState<string | undefined>();
   const [saving, setSaving] = useState(false);
 
   async function save() {
@@ -37,8 +38,10 @@ export function NewListForm({
       if ("error" in result) {
         const code = result.error.code;
         // A name problem shows on the name; anything else as a message.
-        if (code === "name-taken" || code === "invalid") setError(errors(code));
-        else notSaved(() => void save(), code);
+        if (code === "name-taken" || code === "invalid") {
+          setError(errors(code));
+          document.getElementById("new-list-name")?.focus();
+        } else notSaved(() => void save(), code);
         setSaving(false);
         return;
       }
@@ -55,6 +58,11 @@ export function NewListForm({
     if (name.trim() === "") {
       setError(errors("invalid"));
       document.getElementById("new-list-name")?.focus();
+      return;
+    }
+    if (categoryId === "") {
+      setCategoryError(t("categoryRequired"));
+      document.getElementById("new-list-category")?.focus();
       return;
     }
     void save();
@@ -75,11 +83,20 @@ export function NewListForm({
         required
       />
       <Select
+        id="new-list-category"
         label={t("category")}
         hint={t("categoryHint")}
-        options={categoryOptions}
+        options={
+          defaultCategoryId === ""
+            ? [{ value: "", label: t("categoryChoose") }, ...categoryOptions]
+            : categoryOptions
+        }
         value={categoryId}
-        onChange={(event) => setCategoryId(event.target.value)}
+        error={categoryError}
+        onChange={(event) => {
+          setCategoryId(event.target.value);
+          setCategoryError(undefined);
+        }}
       />
       <div>
         <Button type="submit" loading={saving}>

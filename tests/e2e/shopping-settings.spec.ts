@@ -6,6 +6,7 @@ import {
   currentTripOf,
   expect,
   houseOfTwo,
+  listCategoryKeyOf,
   test,
   tripItemsOf,
   type E2eNewcomer,
@@ -40,6 +41,9 @@ const TEXT = {
     deleteList: "מחיקת הרשימה",
     deleted: "נמחקו",
     restore: (name: string) => `שחזור ${name}`,
+    nameTaken: "השם הזה כבר בשימוש.",
+    produce: "פירות וירקות",
+    newItem: "הוספת פריט",
     undo: "ביטול",
     health: "בריאות",
     dairy: "מוצרי חלב וביצים",
@@ -74,6 +78,9 @@ const TEXT = {
     deleteList: "Delete list",
     deleted: "Deleted",
     restore: (name: string) => `Restore ${name}`,
+    nameTaken: "That name is already in use.",
+    produce: "Fruit and vegetables",
+    newItem: "Add shopping item",
     undo: "Undo",
     health: "Health",
     dairy: "Dairy and eggs",
@@ -163,17 +170,36 @@ test("005 AC-3.1 regular items can be added, changed, marked not-must and reorde
     text.notMust,
   );
 
-  // Reorder: Bamba up to the top, the first move by keyboard.
+  // Reorder by keyboard: Bamba up twice. The focus stays on its button as it
+  // moves, and goes to "down" once it reaches the top.
   await expect.poll(() => regularNames(page, text)).toEqual([text.bread, text.oatMilk, text.bamba]);
   await page.getByRole("button", { name: text.moveUp(text.bamba) }).focus();
   await page.keyboard.press("Enter");
   await expect.poll(() => regularNames(page, text)).toEqual([text.bread, text.bamba, text.oatMilk]);
-  await page.getByRole("button", { name: text.moveUp(text.bamba) }).click();
+  await expect(page.getByRole("button", { name: text.moveUp(text.bamba) })).toBeFocused();
+  await page.keyboard.press("Enter");
   await expect.poll(() => regularNames(page, text)).toEqual([text.bamba, text.bread, text.oatMilk]);
+  await expect(page.getByRole("button", { name: text.moveDown(text.bamba) })).toBeFocused();
   await expect(page.getByRole("button", { name: text.edit(text.oatMilk) })).toContainText(
-    text.dairy,
+    `2 · ${text.dairy}`,
   );
-  await expect(page.getByRole("button", { name: text.edit(text.oatMilk) })).toContainText("2");
+
+  // A name already there (ignoring case and spaces) is refused, on the name.
+  await form.getByLabel(text.name, { exact: true }).fill(`  ${text.bamba.toUpperCase()} `);
+  await form.getByRole("button", { name: text.add, exact: true }).click();
+  await expect(form.getByText(text.nameTaken)).toBeVisible();
+  await expect(form.getByLabel(text.name, { exact: true })).toBeFocused();
+
+  // Changing the name and group in its sheet.
+  await page.getByRole("button", { name: text.edit(text.oatMilk) }).click();
+  const oatSheet = page.getByRole("dialog");
+  await oatSheet.getByLabel(text.name, { exact: true }).fill(`${text.oatMilk} 2`);
+  await oatSheet.getByLabel(text.itemGroup).selectOption({ label: text.produce });
+  await oatSheet.getByRole("button", { name: text.save, exact: true }).click();
+  await expect(oatSheet).toHaveCount(0);
+  await expect(page.getByRole("button", { name: text.edit(`${text.oatMilk} 2`) })).toContainText(
+    `2 · ${text.produce}`,
+  );
 
   // Remove one.
   await page.getByRole("button", { name: text.edit(text.bread) }).click();
@@ -238,6 +264,14 @@ test("005 AC-3.4 a new recurring list appears with its category", async ({
   );
   await expect(page.getByLabel(text.name, { exact: true }).first()).toHaveValue(text.pharmacy);
 
+  // The same name again is refused, on the name field.
+  await page.goto("/shopping/lists/new");
+  await hydrated(page);
+  await page.getByLabel(text.name, { exact: true }).fill(text.pharmacy.toUpperCase());
+  await page.getByRole("button", { name: text.addList }).click();
+  await expect(page.getByText(text.nameTaken)).toBeVisible();
+  await expect(page.getByLabel(text.name, { exact: true })).toBeFocused();
+
   // And on Shopping, after Supermarket.
   await page.goto("/shopping");
   await hydrated(page);
@@ -246,7 +280,7 @@ test("005 AC-3.4 a new recurring list appears with its category", async ({
   expect(lists[1]).toContain(text.pharmacy);
 });
 
-test("005 AC-3.5 renaming and reordering lists shows everywhere", async ({
+test("005 AC-3.5 renaming, recategorising and reordering lists shows everywhere", async ({
   page,
   newcomer,
   outsider,
@@ -256,12 +290,17 @@ test("005 AC-3.5 renaming and reordering lists shows everywhere", async ({
     otherLists: [text.pharmacy, text.market],
   });
   const [pharmacy] = list.others;
-  // Rename Pharmacy.
+  // Rename Pharmacy and move it to Health; its own page shows the new name.
   await open(page, newcomer, `/shopping/lists/${pharmacy!.listId}/settings`);
   const name = page.getByLabel(text.name, { exact: true }).first();
   await name.fill(text.pharmacyRenamed);
+  await page.getByLabel(text.category).selectOption({ label: text.health });
   await page.getByRole("button", { name: text.save, exact: true }).first().click();
   await expect(page.getByText(text.saved, { exact: true })).toBeVisible();
+  expect(await listCategoryKeyOf(pharmacy!.listId)).toBe("health");
+  await page.goto(`/shopping/lists/${pharmacy!.listId}`);
+  await hydrated(page);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(text.pharmacyRenamed);
 
   // Rename Supermarket, then empty it again: the translated name is back.
   await page.goto(`/shopping/lists/${list.listId}/settings`);
@@ -274,6 +313,11 @@ test("005 AC-3.5 renaming and reordering lists shows everywhere", async ({
   await page.goto("/shopping");
   await hydrated(page);
   expect((await shoppingLists(page))[0]).toContain("Weekly");
+  await page.goto(`/shopping/lists/${list.listId}`);
+  await hydrated(page);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Weekly");
+  // The category didn't change: only the name was sent.
+  expect(await listCategoryKeyOf(list.listId)).toBe("supermarket");
   await page.goto(`/shopping/lists/${list.listId}/settings`);
   await hydrated(page);
   await page.getByLabel(text.name, { exact: true }).first().fill("");
@@ -284,9 +328,17 @@ test("005 AC-3.5 renaming and reordering lists shows everywhere", async ({
   await page.goto("/shopping/settings");
   await hydrated(page);
   await page.getByRole("button", { name: text.moveUp(text.market) }).click();
-  await expect(page.getByRole("button", { name: text.moveUp(text.market) })).toBeDisabled();
+  const order = page.getByRole("list", { name: text.lists }).getByRole("listitem");
+  await expect
+    .poll(() => order.allInnerTexts())
+    .toEqual([
+      expect.stringContaining(text.supermarket),
+      expect.stringContaining(text.market),
+      expect.stringContaining(text.pharmacyRenamed),
+    ]);
   await page.goto("/shopping");
   await hydrated(page);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   const lists = await shoppingLists(page);
   // Supermarket's translated name again, then the new order.
   expect(lists[0]).toContain(text.supermarket);

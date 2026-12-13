@@ -534,10 +534,10 @@
       "restoreName": "שחזור {name}",
       "restored": "{name} חזרה.",
       "back": "חזרה לקניות",
-      "restoreNameTaken": "רשימה אחרת נקראת עכשיו {name}. קודם משנים את השם שלה, ואז משחזרים את זו."
+      "restoreNameTaken": "רשימה אחרת נקראת עכשיו {name}. קודם משנים את השם שלה, ואז משחזרים את זו.",
+      "movedTo": "{name}: מקום {place} מתוך {count}."
     },
     "listSettings": {
-      "title": "הגדרות רשימה",
       "open": "הגדרות רשימה",
       "back": "חזרה לרשימה",
       "detailsTitle": "שם וקטגוריה",
@@ -569,7 +569,9 @@
       "moveDown": "הזזת {name} למטה",
       "deleteList": "מחיקת הרשימה",
       "deleted": "{name} נמחקה.",
-      "deletedBack": "{name} חזרה."
+      "deletedBack": "{name} חזרה.",
+      "categoryChoose": "בחירת קטגוריה",
+      "categoryRequired": "צריך לבחור קטגוריה."
     },
     "newList": {
       "title": "רשימה חדשה",
@@ -578,7 +580,9 @@
       "category": "קטגוריה בכספים",
       "categoryHint": "הקניות של הרשימה הזאת יתווספו לכספים בקטגוריה הזאת.",
       "create": "הוספת רשימה",
-      "created": "{name} נוספה. כאן מוסיפים לה פריטים קבועים."
+      "created": "{name} נוספה. כאן מוסיפים לה פריטים קבועים.",
+      "categoryChoose": "בחירת קטגוריה",
+      "categoryRequired": "צריך לבחור קטגוריה."
     }
   },
   "money": {
