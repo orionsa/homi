@@ -2,6 +2,7 @@
 // contracts/shopping-module.md). Other code imports only from here
 // ("@/modules/shopping").
 export { addItem, type AddedItem } from "./commands/addItem";
+export { createQuickList } from "./commands/createQuickList";
 export { finishTrip, type FinishedTrip } from "./commands/finishTrip";
 export {
   createList,
@@ -39,12 +40,14 @@ export { nameKey, normalizeName } from "./names";
 export {
   addItemSchema,
   createListSchema,
+  createQuickListSchema,
   finishTripSchema,
   saveRegularItemSchema,
   updateListSchema,
   updateItemSchema,
   type AddItemInput,
   type CreateListInput,
+  type CreateQuickListInput,
   type FinishTripInput,
   type SaveRegularItemInput,
   type UpdateListInput,
