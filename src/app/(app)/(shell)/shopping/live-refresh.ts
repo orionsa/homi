@@ -57,3 +57,17 @@ export function combineBursts(
     },
   };
 }
+
+/**
+ * A refresh only while the phone is online. Offline, Next.js would turn a
+ * failed refresh into a full page load, which shows the browser's "no
+ * internet" page instead of the list; coming back online refreshes anyway.
+ */
+export function unlessOffline(
+  refresh: () => void,
+  isOnline: () => boolean = () => navigator.onLine,
+): () => void {
+  return () => {
+    if (isOnline()) refresh();
+  };
+}

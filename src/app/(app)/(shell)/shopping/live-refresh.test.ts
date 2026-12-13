@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { combineBursts, isForScreen, REFRESH_EVERY_MS } from "./live-refresh";
+import { combineBursts, isForScreen, REFRESH_EVERY_MS, unlessOffline } from "./live-refresh";
 
 describe("005 AC-1.6 live updates on a shopping screen", () => {
   beforeEach(() => vi.useFakeTimers());
@@ -25,17 +25,19 @@ describe("005 AC-1.6 live updates on a shopping screen", () => {
   });
 
   it("005 AC-1.6 never refreshes more than once every 500 ms", () => {
-    const refresh = vi.fn();
-    const { request } = combineBursts(refresh);
+    const at: number[] = [];
+    const { request } = combineBursts(() => at.push(Date.now()));
     // A change every 100 ms for 3 seconds.
     for (let ms = 0; ms < 3000; ms += 100) {
       request();
       vi.advanceTimersByTime(100);
     }
     vi.advanceTimersByTime(REFRESH_EVERY_MS);
-    const times = refresh.mock.calls.length;
-    expect(times).toBeGreaterThanOrEqual(6);
-    expect(times).toBeLessThanOrEqual(3000 / REFRESH_EVERY_MS + 1);
+    expect(at.length).toBeGreaterThanOrEqual(6);
+    // Every refresh at least 500 ms after the one before.
+    for (let i = 1; i < at.length; i += 1) {
+      expect(at[i]! - at[i - 1]!).toBeGreaterThanOrEqual(REFRESH_EVERY_MS);
+    }
   });
 
   it("005 AC-1.6 stopping cancels a refresh still waiting", () => {
@@ -57,5 +59,16 @@ describe("005 AC-1.6 live updates on a shopping screen", () => {
     expect(isForScreen(null, undefined)).toBe(false);
     expect(isForScreen("list-a", "list-a")).toBe(false);
     expect(isForScreen({ list_id: 7 }, undefined)).toBe(false);
+  });
+
+  it("005 AC-1.6 offline, no refresh is tried (coming back online refreshes)", () => {
+    const refresh = vi.fn();
+    let online = false;
+    const guarded = unlessOffline(refresh, () => online);
+    guarded();
+    expect(refresh).not.toHaveBeenCalled();
+    online = true;
+    guarded();
+    expect(refresh).toHaveBeenCalledTimes(1);
   });
 });

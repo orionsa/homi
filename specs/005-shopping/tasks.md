@@ -155,13 +155,13 @@ description: "Tasks for spec 005 — Shopping lists"
 
 - [x] T009 [US1] Refresh the list live when it changes on another phone
   - **Blocked by**: T003, T008
-  - **As built**: the parts that need no browser (which messages count, combining bursts) are in shopping/live-refresh.ts, tested on their own; `LiveRefresh.tsx` joins the channel and listens for waking and coming back online. The e2e tests (tests/e2e/shopping-live.spec.ts) cover adding, changing and removing on one phone and the other way round, the list counts on Shopping, a phone that was offline, and a third phone in another house whose screen never refreshes. **Checking** an item is left to T012's shopping-mode tests: the list page doesn't show ticks yet, and the same message is sent for every change. CI's e2e job starts Realtime (.github/workflows/ci.yml).
+  - **As built**: the parts that need no browser (which messages count, combining bursts, not refreshing offline) are in shopping/live-refresh.ts, and the shared channel per house in shopping/house-channels.ts, each tested on their own; `LiveRefresh.tsx` opens the channel (sign-in token first) and listens for waking and coming back online. Every join refreshes, the first too. The e2e tests (tests/e2e/shopping-live.spec.ts) cover adding, changing and removing on one phone and the other way round, the list counts on Shopping and a list reached by tapping (no page load), the first join accepted, a phone that was offline, and a third phone in another house whose screen never refreshes. **Checking** an item is left to T012's shopping-mode tests: the list page doesn't show ticks yet, and the same message is sent for every change. CI's e2e job starts Realtime (.github/workflows/ci.yml).
   - **Covers**: AC-1.6
   - **Files**: src/app/(app)/(shell)/shopping/LiveRefresh.tsx (+ test), shopping/page.tsx and shopping/lists/[id]/page.tsx (use it), tests/e2e/shopping-live.spec.ts, docs/architecture/architecture.md (change log)
   - **Acceptance criteria** (research R2):
     - `LiveRefresh` joins `shopping:<house>` as a private channel and refreshes the screen when a message is for the list it shows (any list on `/shopping`), at most once every 500 ms.
     - It also refreshes when the phone wakes, comes back online or rejoins the channel, and leaves the channel when the screen closes.
-  - **Tests**: unit: bursts are combined, messages for other lists are ignored; e2e with two browser contexts "005 AC-1.6 an item added on one phone shows on the other without refreshing" (add, change, remove and check), and a House B context sees nothing change.
+  - **Tests**: unit: bursts are combined, messages for other lists are ignored; e2e with two browser contexts "005 AC-1.6 an item added on one phone shows on the other without refreshing" (add, change and remove; checking is in T012's "005 AC-1.6 …" shopping-mode test), and a House B context sees nothing change.
   - **How to test manually**: quickstart Scenario 1, step 2 (two browsers, one in a private window): the change shows within 3 seconds.
 
 - [ ] T010 [US1] Add "Shopping item" to "+" at /shopping/add

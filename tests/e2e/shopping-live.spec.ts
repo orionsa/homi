@@ -42,19 +42,21 @@ const TEXT = {
 
 const languageOf = (testInfo: TestInfo) => (isHebrew(testInfo.project.use.locale) ? "he" : "en");
 
-/** Resolves once the page's Realtime connection has joined the house's channel. */
-function joinedChannel(page: Page, houseId: string): Promise<void> {
+/**
+ * Resolves with the answer to the page's first join of the house's channel:
+ * "ok", or "error" when it was refused (for example, sent before the sign-in
+ * token reached Realtime).
+ */
+function firstJoin(page: Page, houseId: string): Promise<string> {
   return new Promise((resolve) => {
     page.on("websocket", (socket) => {
       socket.on("framereceived", ({ payload }) => {
         const text = typeof payload === "string" ? payload : payload.toString();
-        if (
-          text.includes(`"realtime:shopping:${houseId}"`) &&
-          text.includes('"phx_reply"') &&
-          text.includes('"status":"ok"')
-        ) {
-          resolve();
+        if (!text.includes(`"realtime:shopping:${houseId}"`) || !text.includes('"phx_reply"')) {
+          return;
         }
+        const status = /"status":"(\w+)"/.exec(text)?.[1];
+        if (status) resolve(status);
       });
     });
   });
@@ -93,10 +95,11 @@ async function openLive(
   houseId: string,
   listId: string,
 ) {
-  const joined = joinedChannel(page, houseId);
+  const joined = firstJoin(page, houseId);
   await signInTo(page, login, `/shopping/lists/${listId}`);
   await hydrated(page);
-  await joined;
+  // Joined at the first try, with the member's sign-in.
+  expect(await joined).toBe("ok");
 }
 
 const row = (page: Page, name: string) =>
@@ -159,7 +162,9 @@ test("005 AC-1.6 an item added on one phone shows on the other without refreshin
     await second.getByRole("combobox", { name: text.add }).press("Enter");
     await expect(row(page, text.bread)).toBeVisible({ timeout: SHOWS_WITHIN });
 
-    // The other house heard nothing: its screen never refreshed, while phone 2's did.
+    // The other house's phone, on its own house's channel, never refreshed
+    // while phone 2's did. (That nobody outside House A may even join House A's
+    // channel is proved in tests/integration/realtime.test.ts, AC-8.2.)
     await outside.waitForTimeout(SHOWS_WITHIN);
     expect(secondRefreshes.count()).toBeGreaterThan(0);
     expect(outsideRefreshes.count()).toBe(0);
@@ -172,7 +177,7 @@ test("005 AC-1.6 an item added on one phone shows on the other without refreshin
   }
 });
 
-test("005 AC-1.6 Shopping's list counts follow changes on another phone", async ({
+test("005 AC-1.6 Shopping's counts and a list reached by tapping follow changes on another phone", async ({
   page,
   browser,
   newcomer,
@@ -187,10 +192,10 @@ test("005 AC-1.6 Shopping's list counts follow changes on another phone", async 
   try {
     // Phone 2 shows Shopping; phone 1 adds to the Supermarket list.
     const second = await secondContext.newPage();
-    const joined = joinedChannel(second, house.houseId);
+    const joined = firstJoin(second, house.houseId);
     await signInTo(second, outsider, "/shopping");
     await hydrated(second);
-    await joined;
+    expect(await joined).toBe("ok");
     const card = second.getByRole("main").getByRole("listitem").first();
     await expect(card).toContainText(language === "he" ? "אין פריטים" : "No items");
 
@@ -201,6 +206,24 @@ test("005 AC-1.6 Shopping's list counts follow changes on another phone", async 
     await expect(card).toContainText(language === "he" ? "פריט אחד" : "1 item", {
       timeout: SHOWS_WITHIN,
     });
+
+    // Phone 2 taps into the list (no page load): changes still arrive there.
+    await card.getByRole("button").click();
+    await second.waitForURL((url) => url.pathname === `/shopping/lists/${list.listId}`);
+    await expect(row(second, text.milk)).toBeVisible();
+    await second.waitForTimeout(1_000);
+    await page.getByRole("combobox", { name: text.add }).fill(text.bread);
+    await page.getByRole("combobox", { name: text.add }).press("Enter");
+    await expect(row(second, text.bread)).toBeVisible({ timeout: SHOWS_WITHIN });
+    // And back on Shopping by tapping Back, the count follows again.
+    await second.getByRole("link", { name: language === "he" ? "חזרה" : "Back" }).click();
+    await second.waitForURL((url) => url.pathname === "/shopping");
+    await page.getByRole("combobox", { name: text.add }).fill(text.other);
+    await page.getByRole("combobox", { name: text.add }).press("Enter");
+    await expect(second.getByRole("main").getByRole("listitem").first()).toContainText(
+      language === "he" ? "3 פריטים" : "3 items",
+      { timeout: SHOWS_WITHIN },
+    );
   } finally {
     await secondContext.close();
   }
@@ -232,6 +255,8 @@ test("005 AC-1.6 a phone that was offline catches up when it's back online", asy
     await second.waitForTimeout(1_000);
     await expect(row(second, text.milk)).toHaveCount(0);
 
+    // Still the list, not the browser's "no internet" page.
+    await expect(second.getByRole("combobox", { name: text.add })).toBeVisible();
     // Back online: it refreshes by itself.
     await secondContext.setOffline(false);
     await expect(row(second, text.milk)).toBeVisible({ timeout: SHOWS_WITHIN });
