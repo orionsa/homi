@@ -23,7 +23,14 @@ const ARRIVES_WITHIN = 5000;
 const QUIET_FOR = 2500;
 
 type Heard = { listId: string; tripId: string };
-type Listener = { client: SupabaseClient; channel: RealtimeChannel; heard: Heard[] };
+type JoinStatus = "SUBSCRIBED" | "CHANNEL_ERROR" | "TIMED_OUT";
+type Listener = {
+  client: SupabaseClient;
+  channel: RealtimeChannel;
+  heard: Heard[];
+  /** How the join ended: joined, or refused. */
+  status: JoinStatus;
+};
 const listeners: Listener[] = [];
 
 function client(): SupabaseClient {
@@ -35,7 +42,7 @@ function client(): SupabaseClient {
 /**
  * A phone listening on `shopping:<house>`: signed in as the member, or signed
  * out, on the private channel (as the app does) or a public one of the same
- * name. Resolves once joined; a refused join resolves too, hearing nothing.
+ * name. Resolves once the join is decided: joined, or refused.
  */
 async function listen(
   houseId: string,
@@ -56,13 +63,14 @@ async function listen(
   channel.on("broadcast", { event: "changed" }, ({ payload }) => {
     heard.push({ listId: payload.list_id, tripId: payload.trip_id });
   });
-  await new Promise<void>((resolve) => {
-    channel.subscribe((status) => {
-      if (status !== "SUBSCRIBED" && status !== "CHANNEL_ERROR" && status !== "TIMED_OUT") return;
-      resolve();
+  const status = await new Promise<JoinStatus>((resolve) => {
+    channel.subscribe((state) => {
+      if (state === "SUBSCRIBED" || state === "CHANNEL_ERROR" || state === "TIMED_OUT") {
+        resolve(state);
+      }
     });
   });
-  const listener = { client: supabase, channel, heard };
+  const listener = { client: supabase, channel, heard, status };
   listeners.push(listener);
   return listener;
 }
@@ -107,6 +115,13 @@ describe("live updates (research R2)", () => {
     const signedOut = await listen(adultA.houseId, null);
     const signedOutPublic = await listen(adultA.houseId, null, { isPrivate: false });
     const otherHousePublic = await listen(adultA.houseId, adminB, { isPrivate: false });
+    // The member joins; the private joins of others are refused; the public
+    // channels of the same name are joined, but are other channels.
+    expect(adult.status).toBe("SUBSCRIBED");
+    expect(otherHouse.status).toBe("CHANNEL_ERROR");
+    expect(signedOut.status).toBe("CHANNEL_ERROR");
+    expect(signedOutPublic.status).toBe("SUBSCRIBED");
+    expect(otherHousePublic.status).toBe("SUBSCRIBED");
 
     await as(adultA, (tx) => addItem(tx, { tripId: tripA, name: "Live milk" }));
 
@@ -128,24 +143,32 @@ describe("live updates (research R2)", () => {
         throw new Error("roll back");
       }),
     ).rejects.toThrow("roll back");
+    // A change that is kept, after it: only that one is heard.
+    await as(adultA, (tx) => addItem(tx, { tripId: tripA, name: "Kept" }));
+    await until(() => adult.heard.length > 0, ARRIVES_WITHIN);
     await quiet();
-    expect(adult.heard).toEqual([]);
+    expect(adult.heard).toHaveLength(1);
   });
 
   it("005 AC-8.2 nobody can send on a house's channel from a phone", async () => {
     const adult = await listen(adultA.houseId, adultA);
     const sender = await listen(adultA.houseId, partnerA);
+    expect([adult.status, sender.status]).toEqual(["SUBSCRIBED", "SUBSCRIBED"]);
     await sender.channel.send({
       type: "broadcast",
       event: "changed",
-      payload: { list_id: listA, trip_id: tripA },
+      payload: { list_id: listA, trip_id: "sent-from-a-phone" },
     });
+    // A real change, after it: only that one is heard.
+    await as(adultA, (tx) => addItem(tx, { tripId: tripA, name: "Real change" }));
+    await until(() => adult.heard.length > 0, ARRIVES_WITHIN);
     await quiet();
-    expect(adult.heard).toEqual([]);
+    expect(adult.heard).toEqual([{ listId: listA, tripId: tripA }]);
   });
 
   it("005 AC-8.2 a member removed while listening is cut off when their sign-in is renewed", async () => {
     const partner = await listen(adultA.houseId, partnerA);
+    expect(partner.status).toBe("SUBSCRIBED");
     await as(adultA, (tx) => addItem(tx, { tripId: tripA, name: "Before leaving" }));
     await until(() => partner.heard.length > 0, ARRIVES_WITHIN);
     expect(partner.heard).toHaveLength(1);

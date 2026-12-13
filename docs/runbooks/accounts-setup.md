@@ -18,8 +18,8 @@ The list of every setting and where it lives is the source of truth: [specs/001-
 - 2026-12-04: Part 4.6: scheduled jobs: the app's address and job secret in each Supabase project's Vault, and Vercel's bypass secret so the test project's timer gets past the preview sign-in (task T026, decision #43).
 - 2026-12-04: Part 4.5: the fixed test address needs a Vercel deploy hook (`VERCEL_TEST_DEPLOY_HOOK`): the first merge produced no `test` deployment without one (decision #42).
 - 2026-12-06: Part 6.1: the public key is a long `age1pq1...` line with today's age (post-quantum), and the key is made outside the repository folder.
-- 2026-12-13: Part 2.7: Realtime's "Allow public access to channels" is off on both projects, for shopping's live updates (spec 005, T003).
 - 2026-12-06: Part 6: the backup's Drive access can be set up now, while the Google app is still in Testing; until it's published, reconnect it every 7 days (6.3). Part 1.6 also covers the nightly backup's failure emails (task T036, decision #49).
+- 2026-12-13: Part 2.7: Realtime's "Allow public access to channels" is off on both projects, for shopping's live updates (spec 005, T003).
 
 ## Ground rules
 

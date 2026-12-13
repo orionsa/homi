@@ -315,17 +315,24 @@ select is_empty(
   '005 AC-8.2 nobody may send on Realtime from a phone: there is no insert policy');
 
 -- The announcement: on the house's topic, only the list and the trip.
-insert into shopping.trip_items (house_id, trip_id, name, group_key)
-select '11111111-0000-4000-8000-000000000051', t.id, 'Announced', 'other'
-from shopping.trips t join shopping.lists l on l.id = t.list_id
-where l.house_id = '11111111-0000-4000-8000-000000000051' and l.is_main and t.finished_at is null;
+create temp table announced on commit drop as
+with added as (
+  insert into shopping.trip_items (house_id, trip_id, name, group_key)
+  select '11111111-0000-4000-8000-000000000051', t.id, 'Announced', 'other'
+  from shopping.trips t join shopping.lists l on l.id = t.list_id
+  where l.house_id = '11111111-0000-4000-8000-000000000051' and l.is_main and t.finished_at is null
+  returning trip_id
+)
+select a.trip_id, t.list_id from added a join shopping.trips t on t.id = a.trip_id;
 select results_eq(
-  $$ select m.event, m.private, (select array_agg(k order by k) from jsonb_object_keys(m.payload) k)
+  $$ select m.event, m.private, (select array_agg(k order by k) from jsonb_object_keys(m.payload) k),
+            m.payload ->> 'list_id'
      from realtime.messages m
      where m.topic = 'shopping:11111111-0000-4000-8000-000000000051'
-     order by m.inserted_at desc limit 1 $$,
-  $$ values ('changed'::text, true, array['id', 'list_id', 'trip_id']) $$,
-  '005 AC-8.2 an item added is announced privately on its house''s topic, with only the list and trip ids (and Realtime''s own message id)');
+       and m.payload ->> 'trip_id' = (select trip_id::text from announced)
+     limit 1 $$,
+  $$ select 'changed'::text, true, array['id', 'list_id', 'trip_id'], list_id::text from announced $$,
+  '005 AC-8.2 an item added is announced privately on its house''s topic, with only its list and trip ids (and Realtime''s own message id)');
 
 -- Who may receive: members of that house only.
 select set_config('request.jwt.claims',
