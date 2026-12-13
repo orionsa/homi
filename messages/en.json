@@ -425,6 +425,7 @@
     "nothing-checked": "Check what you bought before finishing.",
     "main-list": "The Supermarket list can't be deleted.",
     "not-current": "This list was finished in the meantime, so it can't change anymore.",
+    "someone-going": "Someone else is going shopping already. Refresh to see who.",
     "invalid": "Something here isn't right. Check it and try again."
   },
   "shoppingGroups": {

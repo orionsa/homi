@@ -1,8 +1,8 @@
 import { getTranslations } from "next-intl/server";
 
 import { withUserTransaction } from "@/lib/db/transaction";
-import { listLists } from "@/modules/shopping";
 import { isolate } from "@/lib/format";
+import { listLists } from "@/modules/shopping";
 import { Button, firstWord, PageBody, Plus, Settings, TopBar } from "@/ui";
 
 import { ListCard } from "./ListCard";

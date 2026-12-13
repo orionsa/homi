@@ -57,6 +57,19 @@ describe("the shopping release switches", () => {
   });
 });
 
+describe("the going-shopping signs on the home screen (T018)", () => {
+  it("005 AC-8.4 the home screen loads going-shopping signs and live refresh only while shopping is released", () => {
+    const home = source(join(process.cwd(), "src/app/(app)/(shell)/page.tsx"));
+    expect(home).toMatch(/const shoppingOn = await shoppingReleased\(\);/);
+    // The only database read of shopping, behind the switches.
+    expect(home.match(/goingShopping\b/g)?.length).toBe(2); // the import and the call
+    expect(home).toMatch(/shoppingOn \? await withUserTransaction\(user, goingShopping\) : \[\]/);
+    // The live channel joins only while released.
+    expect(home.match(/<LiveRefresh\b/g)?.length).toBe(1);
+    expect(home).toMatch(/\{shoppingOn \? <LiveRefresh houseId=\{house\.id\} \/> : null\}/);
+  });
+});
+
 describe("the trip link on a money expense (T013)", () => {
   const MONEY = join(process.cwd(), "src/app/(app)/(shell)/money");
 

@@ -47,8 +47,9 @@ export function GoingSign({
       else router.refresh();
     } catch {
       notSaved(() => void save(going));
+    } finally {
+      setSaving(false);
     }
-    setSaving(false);
   }
 
   if (!shopper) {
@@ -69,15 +70,23 @@ export function GoingSign({
       ? t("otherTo", { name: isolate(shopper.firstName), list })
       : t("other", { name: isolate(shopper.firstName) });
 
-  return (
-    <Card {...(href && !shopper.isMe ? { onPress: () => router.push(href) } : {})}>
-      <div className="flex flex-wrap items-center justify-between gap-2" role="status">
+  // Text only inside the card: on the home screen the card is a button
+  // (Card's onPress), and a button holds no blocks or live regions. The sign
+  // isn't announced: it appears on a refresh, already filled in.
+  if (!shopper.isMe) {
+    return (
+      <Card {...(href ? { onPress: () => router.push(href) } : {})}>
         <Text>{words}</Text>
-        {shopper.isMe ? (
-          <Button variant="ghost" size="sm" loading={saving} onClick={() => void save(false)}>
-            {t("cancel")}
-          </Button>
-        ) : null}
+      </Card>
+    );
+  }
+  return (
+    <Card>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <Text>{words}</Text>
+        <Button variant="ghost" size="sm" loading={saving} onClick={() => void save(false)}>
+          {t("cancel")}
+        </Button>
       </div>
     </Card>
   );

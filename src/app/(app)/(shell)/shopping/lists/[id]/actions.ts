@@ -125,7 +125,7 @@ export async function setCheckedAction(
 export async function setGoingAction(
   listId: string,
   tripId: string,
-  going: boolean,
+  going: unknown,
 ): Promise<ShoppingActionError | null> {
   const user = await shoppingAction(`/shopping/lists/${listId}`);
   try {

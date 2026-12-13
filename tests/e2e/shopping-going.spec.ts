@@ -94,6 +94,13 @@ test("005 AC-6.1 others see who is going shopping, live, until finished or cance
     await shopping.goto("/shopping");
     await hydrated(shopping);
     expect(await joined).toBe("ok");
+    // A third tab on the list itself, still offering "I'm going shopping".
+    const onList = await secondContext.newPage();
+    const listJoined = firstJoin(onList, house.houseId);
+    await onList.goto(`/shopping/lists/${list.listId}`);
+    await hydrated(onList);
+    expect(await listJoined).toBe("ok");
+    await expect(onList.getByRole("button", { name: text.go })).toBeVisible();
     await openLive(page, newcomer, house.houseId, `/shopping/lists/${list.listId}`);
 
     await page.getByRole("button", { name: text.go }).click();
@@ -102,11 +109,11 @@ test("005 AC-6.1 others see who is going shopping, live, until finished or cance
     await expect(main(shopping).getByText(text.other(first(house.adminName)))).toBeVisible({
       timeout: SHOWS_WITHIN,
     });
-    // On the list, the adult sees the sign instead of the button.
-    await shopping.goto(`/shopping/lists/${list.listId}`);
-    await hydrated(shopping);
-    await expect(main(shopping).getByText(text.other(first(house.adminName)))).toBeVisible();
-    await expect(shopping.getByRole("button", { name: text.go })).toHaveCount(0);
+    // On the open list, the sign replaces the button, live.
+    await expect(main(onList).getByText(text.other(first(house.adminName)))).toBeVisible({
+      timeout: SHOWS_WITHIN,
+    });
+    await expect(onList.getByRole("button", { name: text.go })).toHaveCount(0);
 
     // "Not going after all": gone at once.
     await page.getByRole("button", { name: text.cancel }).click();
@@ -114,6 +121,8 @@ test("005 AC-6.1 others see who is going shopping, live, until finished or cance
     await expect(page.getByRole("button", { name: text.go })).toBeVisible();
 
     // Going again, then the trip is finished (on another phone): gone too.
+    // The fixture writes the finished trip as finishTrip does (going cleared);
+    // that finishTrip itself clears it is in tests/integration/shopping-going.test.ts.
     await page.getByRole("button", { name: text.go }).click();
     await expect(main(home).getByText(sign)).toBeVisible({ timeout: SHOWS_WITHIN });
     await addFinishedTrip(house.houseId, list.listId, {

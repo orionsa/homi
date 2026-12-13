@@ -16,7 +16,7 @@ import { ListEnded } from "./ListEnded";
  * with the number of items; the add field; each item opens a sheet; the way
  * into shopping mode (T012), and "Finish shopping" once something is checked
  * (T013); a recurring list's settings (T015), a quick list's "Delete" (T016);
- * "I'm going shopping" and its sign (T018). "I'm going shopping" comes in T018.
+ * "I'm going shopping" and its sign (T018).
  */
 export default async function ListPage({
   params,

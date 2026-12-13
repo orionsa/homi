@@ -1,10 +1,13 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { ZodError } from "zod";
 
 import { withUserTransaction } from "@/lib/db/transaction";
 import { createStore } from "@/modules/finance";
 import { removeMember } from "@/modules/identity";
 import {
   addItem,
+  createList,
+  deleteList,
   finishTrip,
   getCurrentTrip,
   goingShopping,
@@ -62,6 +65,14 @@ describe("going shopping (R8)", () => {
     ]);
     // Another house sees nothing.
     expect(await as(other, (tx) => goingShopping(tx))).toEqual([]);
+    // Someone else's sign isn't taken over, even from a screen that still
+    // offers "I'm going shopping".
+    await expect(as(adult, (tx) => setGoing(tx, tripId, true))).rejects.toEqual(
+      refusal("someone-going"),
+    );
+    expect((await as(adult, (tx) => getCurrentTrip(tx, mainListId))).shopper).toMatchObject({
+      id: partner.memberId,
+    });
 
     // "Not going after all" by someone else changes nothing; by the shopper, it clears.
     await as(adult, (tx) => setGoing(tx, tripId, false));
@@ -92,6 +103,26 @@ describe("going shopping (R8)", () => {
     await expect(as(other, (tx) => setGoing(tx, tripId, true))).rejects.toEqual(
       refusal("not-found"),
     );
+    // "Not going after all" from a stale screen once it's finished.
+    await expect(as(partner, (tx) => setGoing(tx, tripId, false))).rejects.toEqual(
+      refusal("not-current"),
+    );
+  });
+
+  it("refuses anything but true or false, and a deleted list's trip", async () => {
+    const tripId = await tripOf(mainListId);
+    await expect(as(adult, (tx) => setGoing(tx, tripId, "false"))).rejects.toBeInstanceOf(ZodError);
+    await expect(as(adult, (tx) => setGoing(tx, tripId, 0))).rejects.toBeInstanceOf(ZodError);
+    expect(await as(adult, (tx) => goingShopping(tx))).toEqual([]);
+
+    const pharmacy = await as(adult, (tx) =>
+      createList(tx, { name: "Going pharmacy", categoryId: adult.categories.health }),
+    );
+    const pharmacyTrip = await tripOf(pharmacy);
+    await as(adult, (tx) => deleteList(tx, pharmacy));
+    await expect(as(adult, (tx) => setGoing(tx, pharmacyTrip, true))).rejects.toEqual(
+      refusal("not-found"),
+    );
   });
 
   it("005 AC-6.2 the shopper never sees their own going as news", async () => {
@@ -115,5 +146,13 @@ describe("going shopping (R8)", () => {
     await as(admin, (tx) => removeMember(tx, leaving.memberId));
     expect(await as(adult, (tx) => goingShopping(tx))).toEqual([]);
     expect((await as(adult, (tx) => getCurrentTrip(tx, mainListId))).shopper).toBeNull();
+    const main = (await as(adult, (tx) => listLists(tx))).find((each) => each.isMain)!;
+    expect(main.shopper).toBeNull();
+    // A former member's sign doesn't block anyone else from going.
+    await as(adult, (tx) => setGoing(tx, tripId, true));
+    expect(await as(adult, (tx) => goingShopping(tx))).toEqual([
+      expect.objectContaining({ isMe: true }),
+    ]);
+    await as(adult, (tx) => setGoing(tx, tripId, false));
   });
 });
