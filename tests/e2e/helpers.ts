@@ -169,3 +169,23 @@ export async function quickAdd(page: Page, kind: keyof typeof QUICK_ADD_KINDS): 
   await page.getByTestId(isWide(page) ? "quick-add-labelled" : "quick-add-floating").click();
   await page.getByRole("menuitem", { name: QUICK_ADD_KINDS[kind] }).click();
 }
+
+/**
+ * Spec 005 (T009): resolves with the answer to the page's first join of the house's channel:
+ * "ok", or "error" when it was refused (for example, sent before the sign-in
+ * token reached Realtime).
+ */
+export function firstJoin(page: Page, houseId: string): Promise<string> {
+  return new Promise((resolve) => {
+    page.on("websocket", (socket) => {
+      socket.on("framereceived", ({ payload }) => {
+        const text = typeof payload === "string" ? payload : payload.toString();
+        if (!text.includes(`"realtime:shopping:${houseId}"`) || !text.includes('"phx_reply"')) {
+          return;
+        }
+        const status = /"status":"(\w+)"/.exec(text)?.[1];
+        if (status) resolve(status);
+      });
+    });
+  });
+}

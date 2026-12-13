@@ -52,7 +52,12 @@ export function ShoppingItemRowSection() {
             />
           </li>
           <li>
-            <ShoppingItemRow mode="list" name={demo("eggs")} onOpen={open(demo("eggs"))} />
+            <ShoppingItemRow
+              mode="list"
+              name={demo("eggs")}
+              inCartLabel={item("inCart")}
+              onOpen={open(demo("eggs"))}
+            />
           </li>
           <li>
             <ShoppingItemRow
