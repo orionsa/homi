@@ -446,8 +446,34 @@
       "notMust": "Not-must",
       "carriedOver": "Carried over",
       "addedBy": "Added by {name}",
-      "edit": "Edit {name}"
-    }
+      "edit": "Edit {name}",
+      "quantity": "Quantity",
+      "quantityHint": "For example 2 or 1 kg",
+      "note": "Note",
+      "group": "Group",
+      "save": "Save",
+      "remove": "Remove from the list",
+      "removed": "Removed from the list: {name}",
+      "restored": "Back on the list: {name}",
+      "alreadyOnList": "This is already on the list. You can change its quantity here.",
+      "alreadyBack": "Someone added {name} again, so it's already on the list."
+    },
+    "title": "Shopping",
+    "listsLabel": "Lists",
+    "quickListName": "Quick list · {date}",
+    "itemCount": "{count, plural, =0 {No items} one {1 item} other {# items}}",
+    "back": "Back",
+    "add": {
+      "label": "Add an item",
+      "create": "Add {name}"
+    },
+    "empty": {
+      "title": "Nothing on the list yet",
+      "text": "Add what the house needs."
+    },
+    "notSaved": "Not saved. Try again.",
+    "tryAgain": "Try again",
+    "undo": "Undo"
   },
   "money": {
     "sections": {
@@ -1012,6 +1038,7 @@
     "menu": "Menu",
     "today": "Today",
     "money": "Money",
+    "shopping": "Shopping",
     "houseSettings": "House settings",
     "members": "Members",
     "profile": "Profile",

@@ -378,6 +378,83 @@ export async function seedMoneyIn(house: E2eHouse): Promise<void> {
   }
 }
 
+/** A house's Supermarket list and its current trip (spec 005). */
+export type E2eShoppingList = { listId: string; tripId: string };
+
+/**
+ * A house's Supermarket list with its current trip, items on it and regular
+ * items of the list, written straight in the database (spec 005, T008). Needs
+ * the house's money categories first (addDefaultCategories). Removed with the
+ * house by removeNewcomer.
+ */
+export async function addShoppingTo(
+  houseId: string,
+  {
+    items = [],
+    regulars = [],
+    otherLists = [],
+  }: {
+    items?: { name: string; group: string; quantity?: string; note?: string; addedBy?: string }[];
+    regulars?: { name: string; group: string; quantity?: string }[];
+    /** Other recurring lists, each with an empty trip, made before Supermarket and ordered before it. */
+    otherLists?: string[];
+  } = {},
+): Promise<E2eShoppingList> {
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    return await sql.begin(async (tx) => {
+      for (const name of otherLists) {
+        const [other] = await tx<{ id: string }[]>`
+          insert into shopping.lists (house_id, kind, name, sort_order, created_at)
+          values (${houseId}, 'recurring', ${name}, -1, now() - interval '1 day') returning id`;
+        await tx`insert into shopping.trips (house_id, list_id) values (${houseId}, ${other!.id})`;
+      }
+      await tx`
+        select shopping.add_main_list(${houseId}::uuid, (
+          select id from finance.categories
+          where house_id = ${houseId} and default_key = 'supermarket' and deleted_at is null))`;
+      const [row] = await tx<{ list_id: string; trip_id: string }[]>`
+        select l.id as list_id, t.id as trip_id from shopping.lists l
+        join shopping.trips t on t.list_id = l.id and t.finished_at is null and t.deleted_at is null
+        where l.house_id = ${houseId} and l.is_main`;
+      const list = { listId: row!.list_id, tripId: row!.trip_id };
+      for (const [index, regular] of regulars.entries()) {
+        await tx`
+          insert into shopping.regular_items
+            (house_id, list_id, name, group_key, default_quantity, sort_order)
+          values (${houseId}, ${list.listId}, ${regular.name}, ${regular.group},
+                  ${regular.quantity ?? null}, ${index})`;
+      }
+      for (const item of items) {
+        await tx`
+          insert into shopping.trip_items
+            (house_id, trip_id, name, group_key, quantity, note, created_by)
+          values (${houseId}, ${list.tripId}, ${item.name}, ${item.group},
+                  ${item.quantity ?? null}, ${item.note ?? null}, ${item.addedBy ?? null})`;
+      }
+      return list;
+    });
+  } finally {
+    await sql.end();
+  }
+}
+
+/** The names on a trip that aren't removed, for checking what was saved (spec 005). */
+export async function tripItemsOf(
+  tripId: string,
+): Promise<{ name: string; group: string; quantity: string | null; note: string | null }[]> {
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    return await sql<
+      { name: string; group: string; quantity: string | null; note: string | null }[]
+    >`
+      select name, group_key as group, quantity, note from shopping.trip_items
+      where trip_id = ${tripId} and deleted_at is null order by created_at, id`;
+  } finally {
+    await sql.end();
+  }
+}
+
 /** The size in bytes of a stored photo, from its address in the app ("/photos/…"), or null. */
 export async function storedPhotoBytes(address: string): Promise<number | null> {
   const name = address.replace(/^\/photos\//, "");

@@ -20,6 +20,7 @@ import {
   Plus,
   Settings,
   Share2,
+  ShoppingCart,
   Trash2,
   Users,
   Wallet,
@@ -69,6 +70,7 @@ export {
 export const navIcons = {
   today: House,
   money: Wallet,
+  shopping: ShoppingCart,
   houseSettings: Settings,
   members: Users,
   profile: CircleUser,
