@@ -107,10 +107,11 @@ New or changed in this spec:
 
 ```text
 supabase/
-├── config.toml                        # Realtime: no public channels locally
-├── migrations/0014_shopping.sql       # schema, tables, rules, broadcast trigger,
-│                                      # realtime.messages policy, setup step, switch,
+├── migrations/0014_shopping.sql       # schema, tables, rules, setup step, switch,
 │                                      # Supermarket list for existing houses
+├── migrations/0015_shopping_rules.sql # tighter rules (T002 review)
+├── migrations/0016_shopping_realtime.sql # broadcast trigger, realtime.messages policy (T003)
+│                                      # (config.toml has no public-channel setting locally)
 └── tests/shopping.test.sql            # pgTAP: every rule in data-model.md
 
 scripts/seed.ts (+ seed-shopping.ts)   # House A's lists and trips (R14)

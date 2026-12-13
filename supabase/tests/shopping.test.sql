@@ -2,7 +2,7 @@
 -- research R1, R3, R4, R6). Rows are this test's own, so it passes with or
 -- without the seed data.
 begin;
-select plan(72);
+select plan(82);
 
 insert into auth.users (id, email) values
   ('a0000000-0000-4000-8000-000000000051', 'shop-admin-a@example.com'),
@@ -301,6 +301,62 @@ select is_empty(
         or not exists (select 1 from shopping.trips t join shopping.lists l on l.id = t.list_id
                        where l.house_id = h.id and l.is_main and t.finished_at is null and t.deleted_at is null) $$,
   'add_main_list over every house leaves each with exactly one Supermarket list and a current trip (the migration''s step itself was checked by hand: tasks.md, T002 "As built")');
+
+-- ---- Live updates (AC-8.2; migration 0016) -------------------------------------------
+
+select has_trigger('shopping', 'trips', 'announce_change', 'a change to a trip is announced');
+select has_trigger('shopping', 'trip_items', 'announce_change', 'a change to an item is announced');
+select ok(exists (select 1 from pg_policies where schemaname = 'realtime' and tablename = 'messages'
+                  and policyname = 'shopping_members_receive' and cmd = 'SELECT' and roles = '{authenticated}'),
+  '005 AC-8.2 signed-in users may receive a house''s announcements, under a policy');
+select is_empty(
+  $$ select policyname from pg_policies where schemaname = 'realtime' and tablename = 'messages'
+     and cmd in ('INSERT', 'UPDATE', 'DELETE', 'ALL') $$,
+  '005 AC-8.2 nobody may send on Realtime from a phone: there is no insert policy');
+
+-- The announcement: on the house's topic, only the list and the trip.
+create temp table announced on commit drop as
+with added as (
+  insert into shopping.trip_items (house_id, trip_id, name, group_key)
+  select '11111111-0000-4000-8000-000000000051', t.id, 'Announced', 'other'
+  from shopping.trips t join shopping.lists l on l.id = t.list_id
+  where l.house_id = '11111111-0000-4000-8000-000000000051' and l.is_main and t.finished_at is null
+  returning trip_id
+)
+select a.trip_id, t.list_id from added a join shopping.trips t on t.id = a.trip_id;
+select results_eq(
+  $$ select m.event, m.private, (select array_agg(k order by k) from jsonb_object_keys(m.payload) k),
+            m.payload ->> 'list_id'
+     from realtime.messages m
+     where m.topic = 'shopping:11111111-0000-4000-8000-000000000051'
+       and m.payload ->> 'trip_id' = (select trip_id::text from announced)
+     limit 1 $$,
+  $$ select 'changed'::text, true, array['id', 'list_id', 'trip_id'], list_id::text from announced $$,
+  '005 AC-8.2 an item added is announced privately on its house''s topic, with only its list and trip ids (and Realtime''s own message id)');
+
+-- Who may receive: members of that house only.
+select set_config('request.jwt.claims',
+  '{"sub": "b0000000-0000-4000-8000-000000000051", "email": "shop-adult-a@example.com", "role": "authenticated"}', true);
+set local role authenticated;
+select ok(shopping.may_receive('shopping:11111111-0000-4000-8000-000000000051'),
+  '005 AC-8.2 a member of House A may receive House A''s announcements');
+select ok(not shopping.may_receive('shopping:22222222-0000-4000-8000-000000000052'),
+  '005 AC-8.2 a member of House A may not receive House B''s');
+select ok(not shopping.may_receive('shopping:not-a-house') and not shopping.may_receive('money:11111111-0000-4000-8000-000000000051'),
+  '005 AC-8.2 a malformed or other topic is refused, not an error');
+reset role;
+select set_config('request.jwt.claims',
+  '{"sub": "e0000000-0000-4000-8000-000000000051", "email": "shop-removed@example.com", "role": "authenticated"}', true);
+set local role authenticated;
+select ok(not shopping.may_receive('shopping:11111111-0000-4000-8000-000000000051'),
+  '005 AC-8.2 a removed member may not receive the house''s announcements');
+reset role;
+select set_config('request.jwt.claims',
+  '{"sub": "c0000000-0000-4000-8000-000000000051", "email": "shop-newcomer@example.com", "role": "authenticated"}', true);
+set local role authenticated;
+select ok(not shopping.may_receive('shopping:11111111-0000-4000-8000-000000000051'),
+  '005 AC-8.2 a newcomer without a house may not receive them');
+reset role;
 
 -- ---- The release switch (FR-019) --------------------------------------------------------
 
