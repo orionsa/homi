@@ -1,3 +1,5 @@
+import { sql } from "kysely";
+
 import type { Transaction } from "@/lib/db/transaction";
 import { finishSetupStep } from "@/modules/identity";
 
@@ -78,15 +80,17 @@ export async function saveShoppingSetup(tx: Transaction, input: unknown): Promis
       if (added) order += 1;
       // A regular item of that name already: it stays as it is, and goes on
       // the current list as it would on a new one.
+      // (Found by the database's own lower case, as the unique index compares.)
       const regular =
         added ??
         (await tx
           .selectFrom("shopping.regular_items")
           .select(["id", "name", "group_key", "default_quantity", "is_not_must"])
           .where("list_id", "=", list.id)
-          .where("name_key", "=", nameKey(item.name))
+          .where("name_key", "=", sql<string>`lower(${item.name})`)
           .where("deleted_at", "is", null)
-          .executeTakeFirstOrThrow());
+          .executeTakeFirst());
+      if (!regular) continue;
       await tx
         .insertInto("shopping.trip_items")
         .values({

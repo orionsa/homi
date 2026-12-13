@@ -99,13 +99,18 @@ test("005 AC-7.1 the admin can add their own item and change an item's group or 
   await own.getByLabel("פריט", { exact: true }).fill("  אוכל   לכלב ");
   await own.getByRole("button", { name: "הוספת פריט" }).click();
   await expect(own.getByText("הפריט הזה כבר ברשימה.")).toBeVisible();
+  // A suggested name typed by hand ticks that item, in its own group.
+  await own.getByLabel("פריט", { exact: true }).fill("ביצים");
+  await own.getByRole("button", { name: "הוספת פריט" }).click();
+  await expect(page.getByRole("checkbox", { name: "ביצים" })).toBeChecked();
+  await expect(page.getByLabel("ביצים: קבוצה")).toHaveValue("dairy");
 
   await page.getByRole("button", { name: SAVE }).click();
   await page.waitForURL((url) => url.pathname === "/");
   await expect(page.getByText("מוצרי הקנייה נשמרו", { exact: true })).toBeVisible();
 
   const items = await supermarketItems(page);
-  expect(items).toHaveLength(3);
+  expect(items).toHaveLength(4);
   expect(items.find((text) => text.includes("חלב"))).toContain("2");
   // Tomatoes went to Other, as chosen.
   await expect(section(page, "אחר").getByText("עגבניות")).toBeVisible();

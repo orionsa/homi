@@ -1046,7 +1046,7 @@
       "ownTaken": "That's on the list already.",
       "save": "Save shopping items",
       "saved": "Shopping items saved",
-      "notMust": "Not a must",
+      "notMust": "{name} · not a must",
       "items": {
         "cucumbers": "Cucumbers",
         "tomatoes": "Tomatoes",

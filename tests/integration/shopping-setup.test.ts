@@ -8,6 +8,8 @@ import {
   getCurrentTrip,
   getListSettings,
   listLists,
+  removeItem,
+  removeRegularItem,
   saveRegularItem,
   saveShoppingSetup,
   setUpHouseShopping,
@@ -156,11 +158,59 @@ describe("the Shopping setup step", () => {
       ["Milk", "other", "3 cartons"],
       ["Hamster food", "pantry", null],
     ]);
-    // Saving nothing still finishes the step; a bad group is refused.
+    // A bad group is refused.
     await expect(
       as(third, (tx) => saveShoppingSetup(tx, { items: [{ name: "Tea", group: "candy" }] })),
     ).rejects.toThrow();
-    await as(third, (tx) => saveShoppingSetup(tx, { items: [] }));
-    expect(await as(third, getSetupChecklist)).not.toContain("shopping");
+  });
+
+  it("saving with nothing ticked finishes the step", async () => {
+    const fresh = await fixtures.moneyHouse("Empty setup house");
+    await sql`update identity.members set role = 'admin' where id = ${fresh.memberId}`.execute(
+      fixtures.db,
+    );
+    await as(fresh, (tx) => setUpHouseShopping(tx));
+    expect(await as(fresh, getSetupChecklist)).toContain("shopping");
+    await as(fresh, (tx) => saveShoppingSetup(tx, { items: [] }));
+    expect(await as(fresh, getSetupChecklist)).not.toContain("shopping");
+    const main = (await as(fresh, (tx) => listLists(tx))).find((list) => list.isMain)!;
+    expect(main.itemCount).toBe(0);
+  });
+
+  it("a removed regular item or list item of the same name comes back once", async () => {
+    const house = await fixtures.moneyHouse("Removed setup house");
+    await sql`update identity.members set role = 'admin' where id = ${house.memberId}`.execute(
+      fixtures.db,
+    );
+    await as(house, (tx) => setUpHouseShopping(tx));
+    const main = (await as(house, (tx) => listLists(tx))).find((list) => list.isMain)!.id;
+    // Tea was a regular item and was removed; coffee is a regular item taken off this list.
+    const tea = await as(house, (tx) =>
+      saveRegularItem(tx, { listId: main, name: "Tea", group: "pantry" }),
+    );
+    await as(house, (tx) => removeRegularItem(tx, tea));
+    await as(house, (tx) => saveRegularItem(tx, { listId: main, name: "Coffee", group: "pantry" }));
+    const { trip } = await as(house, (tx) => getCurrentTrip(tx, main));
+    const { item } = await as(house, (tx) => addItem(tx, { tripId: trip.id, name: "Coffee" }));
+    await as(house, (tx) => removeItem(tx, item.id));
+
+    await as(house, (tx) =>
+      saveShoppingSetup(tx, {
+        items: [
+          { name: "Tea", group: "drinks" },
+          { name: "Coffee", group: "pantry" },
+        ],
+      }),
+    );
+    const settings = await as(house, (tx) => getListSettings(tx, main));
+    expect(settings.regularItems.map((each) => [each.name, each.group])).toEqual([
+      ["Coffee", "pantry"],
+      ["Tea", "drinks"],
+    ]);
+    const { groups } = await as(house, (tx) => getCurrentTrip(tx, main));
+    expect(groups.flatMap((group) => group.items.map((each) => each.name)).sort()).toEqual([
+      "Coffee",
+      "Tea",
+    ]);
   });
 });

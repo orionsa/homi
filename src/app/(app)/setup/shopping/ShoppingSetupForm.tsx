@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 
 import { Button, Card, Checkbox, Input, Select, Text, toast } from "@/ui";
 
@@ -39,6 +39,9 @@ export function ShoppingSetupForm({
   const [own, setOwn] = useState<Own[]>([]);
   const [ownName, setOwnName] = useState("");
   const [ownGroup, setOwnGroup] = useState("other");
+  /** Whether the admin chose the own item's group (else a suggested name keeps its own). */
+  const [groupPicked, setGroupPicked] = useState(false);
+  const ownNameField = useRef<HTMLDivElement>(null);
   const [ownError, setOwnError] = useState<string | undefined>();
   const [nextId, setNextId] = useState(1);
   const [saving, setSaving] = useState(false);
@@ -72,13 +75,18 @@ export function ShoppingSetupForm({
     // A suggested item typed in by hand is ticked rather than added twice.
     const match = suggested.find((item) => sameName(item.name, name));
     if (match) {
-      setChosen((now) => ({ ...now, [match.key]: { group: ownGroup, quantity: "" } }));
+      setChosen((now) => ({
+        ...now,
+        [match.key]: { group: groupPicked ? ownGroup : match.group, quantity: "" },
+      }));
     } else {
       setOwn((now) => [...now, { id: nextId, name, group: ownGroup, quantity: "" }]);
       setNextId((id) => id + 1);
     }
     setOwnName("");
     setOwnError(undefined);
+    setOwnGroup("other");
+    setGroupPicked(false);
   }
 
   async function save() {
@@ -156,7 +164,7 @@ export function ShoppingSetupForm({
                     <Checkbox
                       checked={picked !== undefined}
                       onCheckedChange={(ticked) => tick(item, ticked)}
-                      label={item.isNotMust ? `${item.name} · ${t("notMust")}` : item.name}
+                      label={item.isNotMust ? t("notMust", { name: item.name }) : item.name}
                     />
                     {picked ? details(item.name, picked, (part) => change(item.key, part)) : null}
                   </div>
@@ -177,7 +185,11 @@ export function ShoppingSetupForm({
               <Checkbox
                 checked
                 userText
-                onCheckedChange={() => setOwn((now) => now.filter((each) => each.id !== item.id))}
+                onCheckedChange={() => {
+                  setOwn((now) => now.filter((each) => each.id !== item.id));
+                  // The box goes away: focus moves to the name field below.
+                  ownNameField.current?.querySelector("input")?.focus();
+                }}
                 label={item.name}
               />
               {details(item.name, item, (part) =>
@@ -188,21 +200,26 @@ export function ShoppingSetupForm({
             </div>
           ))}
           <form onSubmit={addOwn} className="flex flex-col gap-3" noValidate>
-            <Input
-              label={t("ownName")}
-              value={ownName}
-              maxLength={60}
-              error={ownError}
-              onChange={(event) => {
-                setOwnName(event.target.value);
-                setOwnError(undefined);
-              }}
-            />
+            <div ref={ownNameField}>
+              <Input
+                label={t("ownName")}
+                value={ownName}
+                maxLength={60}
+                error={ownError}
+                onChange={(event) => {
+                  setOwnName(event.target.value);
+                  setOwnError(undefined);
+                }}
+              />
+            </div>
             <Select
               label={t("ownGroup")}
               value={ownGroup}
               options={groupOptions}
-              onChange={(event) => setOwnGroup(event.target.value)}
+              onChange={(event) => {
+                setOwnGroup(event.target.value);
+                setGroupPicked(true);
+              }}
             />
             <Button type="submit" variant="secondary">
               {t("addOwn")}

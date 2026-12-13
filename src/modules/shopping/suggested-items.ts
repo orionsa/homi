@@ -4,7 +4,7 @@ import type { GroupKey } from "./groups";
  * The suggested items of the "Shopping" setup step (spec 005, AC-7.1;
  * research R9; data-model.md "Suggested items for the setup step"), in the
  * order shown within their group. Each name is translated in
- * messages/*.json "shopping.setup.items"; the admin's language decides the
+ * messages/*.json "setup.shopping.items"; the admin's language decides the
  * names that are saved.
  */
 export type SuggestedItem = {

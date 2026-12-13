@@ -62,11 +62,10 @@ export default async function HomePage() {
   const allSteps: SetupStep[] = housesOn ? await withUserTransaction(user, getSetupChecklist) : [];
   const cover = housesOn ? photoUrl(house.coverPhotoPath) : undefined;
   const financeOn = await isReleased("finance");
-  // Spec 003 (AC-8.4): "Money basics" is on the checklist only while money is released.
-  const steps = visibleSteps(allSteps, {
-    finance: financeOn,
-    shopping: await shoppingReleased(),
-  });
+  const shoppingOn = await shoppingReleased();
+  // Spec 003 (AC-8.4) and spec 005 (AC-8.4): "Money basics" and "Shopping" are on
+  // the checklist only while released.
+  const steps = visibleSteps(allSteps, { finance: financeOn, shopping: shoppingOn });
   // Spec 003 (AC-3.6): bills whose payment date has come, until an adult confirms them.
   const waiting: WaitingBill[] = financeOn ? await withUserTransaction(user, listWaitingBills) : [];
   // Spec 003 (AC-4.8): bills whose payer left the house.
@@ -74,7 +73,6 @@ export default async function HomePage() {
     ? await withUserTransaction(user, listBillsNeedingPayer)
     : [];
   // Spec 005 (AC-6.1): who is going shopping, while shopping is released.
-  const shoppingOn = await shoppingReleased();
   const going: GoingShopping[] = shoppingOn ? await withUserTransaction(user, goingShopping) : [];
   const shopping = await getTranslations("shopping");
   const names = {
