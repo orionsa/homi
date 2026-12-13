@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 
 import { withUserTransaction } from "@/lib/db/transaction";
 import { listLists } from "@/modules/shopping";
-import { Button, PageBody, Settings, TopBar } from "@/ui";
+import { Button, PageBody, Plus, Settings, TopBar } from "@/ui";
 
 import { ListCard } from "./ListCard";
 import { LiveRefresh } from "./LiveRefresh";
@@ -11,7 +11,9 @@ import { shoppingPage } from "./shopping-server";
 
 /**
  * Shopping (spec 005, AC-1.1; contracts/routes.md `/shopping`): the house's
- * lists, the Supermarket list first, each with its number of items.
+ * lists, the Supermarket list first, then the other recurring lists and the
+ * open quick lists (AC-4.1), each with its number of items. "+ Quick list"
+ * and Shopping settings.
  */
 export default async function ShoppingPage() {
   const { user, house } = await shoppingPage();
@@ -38,7 +40,10 @@ export default async function ShoppingPage() {
             </li>
           ))}
         </ul>
-        <div>
+        <div className="flex flex-wrap gap-2">
+          <Button href="/shopping/quick/new" variant="secondary" icon={Plus}>
+            {t("quickNew.open")}
+          </Button>
           <Button href="/shopping/settings" variant="ghost" icon={Settings}>
             {t("settings.open")}
           </Button>

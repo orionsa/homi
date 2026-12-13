@@ -5,6 +5,7 @@ import { Button, PageBody, Settings, TopBar } from "@/ui";
 import { LiveRefresh } from "../../LiveRefresh";
 import { shoppingPage } from "../../shopping-server";
 import { ListView } from "./ListView";
+import { DeleteListButton } from "./settings/DeleteListButton";
 import { hasChecked, loadList } from "./load";
 
 /**
@@ -12,7 +13,7 @@ import { hasChecked, loadList } from "./load";
  * `/shopping/lists/[id]`): its current items grouped in the fixed order,
  * with the number of items; the add field; each item opens a sheet; the way
  * into shopping mode (T012), and "Finish shopping" once something is checked
- * (T013); a recurring list's settings (T015). "I'm going shopping" comes in T018.
+ * (T013); a recurring list's settings (T015), a quick list's "Delete" (T016). "I'm going shopping" comes in T018.
  */
 export default async function ListPage({
   params,
@@ -54,7 +55,10 @@ export default async function ListPage({
             >
               {t("listSettings.open")}
             </Button>
-          ) : null}
+          ) : (
+            // A quick list has no settings; it can be deleted before it's finished (AC-4.4).
+            <DeleteListButton listId={list.list.id} name={list.title} />
+          )}
         </div>
         <ListView
           listId={list.list.id}
