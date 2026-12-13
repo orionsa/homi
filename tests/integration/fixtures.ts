@@ -325,11 +325,12 @@ export class Fixtures {
   }
 
   /** A login that isn't in any house (AC-1.8). */
-  async loginWithoutHouse(): Promise<SignedInUser> {
+  async loginWithoutHouse(): Promise<SignedInUser & { email: string; password: string }> {
     const email = `it-${randomUUID()}@example.com`;
-    const id = await createLogin(email, randomBytes(18).toString("base64url"));
+    const password = randomBytes(18).toString("base64url");
+    const id = await createLogin(email, password);
     this.logins.push(id);
-    return { id, email };
+    return { id, email, password };
   }
 
   /**

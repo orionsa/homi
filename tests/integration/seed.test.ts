@@ -205,4 +205,71 @@ describe("seed", () => {
     expect(a.incomes).toBeGreaterThanOrEqual(3);
     expect(b).toMatchObject({ expenses: 0, bills: 0, incomes: 0 });
   });
+
+  it("005 the seed gives Test House A example lists and trips, and Test House B only Supermarket", async () => {
+    const [houseA, houseB] = SEED_HOUSES.map((house) => house.id);
+    const lists = await sql<
+      {
+        house_id: string;
+        kind: string;
+        is_main: boolean;
+        name: string | null;
+        finished: boolean;
+        regulars: number;
+      }[]
+    >`
+      select l.house_id, l.kind, l.is_main, l.name, l.archived_at is not null as finished,
+        (select count(*)::int from shopping.regular_items r
+         where r.list_id = l.id and r.deleted_at is null) as regulars
+      from shopping.lists l
+      where l.house_id = any(${[houseA!, houseB!]}::uuid[]) and l.deleted_at is null
+        and (l.is_main or l.name in ('Pharmacy', 'Before the trip'))
+      order by l.is_main desc, l.name`;
+    const of = (house: string) => lists.filter((list) => list.house_id === house);
+    // House B: only its Supermarket list from the seed (anything on it was added by hand).
+    expect(of(houseB!)).toEqual([expect.objectContaining({ is_main: true })]);
+    expect(of(houseA!)).toEqual([
+      expect.objectContaining({ is_main: true }),
+      expect.objectContaining({ kind: "quick", name: "Before the trip", finished: true }),
+      expect.objectContaining({ kind: "recurring", name: "Pharmacy", regulars: 2 }),
+    ]);
+    // Supermarket's 15 regular items (plus any added by hand while testing).
+    expect(of(houseA!)[0]!.regulars).toBeGreaterThanOrEqual(15);
+
+    // Supermarket's current list: 8 items, 3 in the cart.
+    const [current] = await sql<{ items: number; checked: number }[]>`
+      select count(*)::int as items, count(i.checked_at)::int as checked
+      from shopping.trip_items i
+      join shopping.trips t on t.id = i.trip_id
+      join shopping.lists l on l.id = t.list_id
+      where l.house_id = ${houseA!} and l.is_main and t.finished_at is null
+        and i.deleted_at is null and i.id in (
+          select id from shopping.trip_items where name in
+            ('Milk', 'Eggs', 'Bread', 'Cucumbers', 'Tomatoes', 'Hummus', 'Toilet paper', 'Bamba'))`;
+    expect(current).toEqual({ items: 8, checked: 3 });
+
+    // Three finished trips, each the money seed's expense: last month and this month.
+    const finished = await sql<
+      { amount: number; month_offset: number; source: string; same: boolean }[]
+    >`
+      select t.must_amount::int as amount,
+        (extract(year from age(date_trunc('month', now() at time zone 'Asia/Jerusalem'),
+                              date_trunc('month', e.paid_on))) * 12
+         + extract(month from age(date_trunc('month', now() at time zone 'Asia/Jerusalem'),
+                                  date_trunc('month', e.paid_on))))::int as month_offset,
+        e.source, e.amount = t.must_amount and e.source_id = t.id as same
+      from shopping.trips t
+      join finance.expenses e on e.id = t.must_expense_id
+      where t.house_id = ${houseA!} and t.finished_at is not null
+        and t.id in (select trip_id from shopping.trip_items where name in ('Rice', 'Hummus', 'Sunscreen'))
+      order by e.paid_on`;
+    expect(finished).toEqual([
+      { amount: 45230, month_offset: 1, source: "shopping", same: true },
+      { amount: 12000, month_offset: 1, source: "shopping", same: true },
+      { amount: 51240, month_offset: 0, source: "shopping", same: true },
+    ]);
+    const [inB] = await sql<{ trips: number }[]>`
+      select count(*)::int as trips from shopping.trips where house_id = ${houseB!} and finished_at is not null`;
+    expect(inB!.trips).toBe(0);
+  });
 });

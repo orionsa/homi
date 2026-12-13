@@ -15,6 +15,7 @@ import { fileURLToPath } from "node:url";
 import postgres from "postgres";
 
 import { seedMoney } from "./seed-money.ts";
+import { seedShopping } from "./seed-shopping.ts";
 
 /** The documented seed (data-model.md). Fixed ids so re-running updates in place. */
 export const SEED_HOUSES = [
@@ -241,6 +242,11 @@ export async function seed(settings: SeedSettings): Promise<void> {
         adminId: memberId("Admin A"),
         adultId: memberId("Adult A"),
         kidId: memberId("Kid A"),
+      });
+      // Spec 005: example lists and trips for House A (research R14); House B keeps only Supermarket.
+      await seedShopping(tx, SEED_HOUSES[0].id, {
+        adminId: memberId("Admin A"),
+        adultId: memberId("Adult A"),
       });
     });
   } finally {
