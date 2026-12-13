@@ -1,10 +1,10 @@
 import { getTranslations } from "next-intl/server";
 
-import { PageBody, Text, TopBar } from "@/ui";
+import { Button, PageBody, Text, TopBar } from "@/ui";
 
 import { LiveRefresh } from "../../../LiveRefresh";
 import { shoppingPage } from "../../../shopping-server";
-import { loadList } from "../load";
+import { hasChecked, loadList } from "../load";
 import { ShopView } from "./ShopView";
 
 /**
@@ -12,7 +12,7 @@ import { ShopView } from "./ShopView";
  * `/shopping/lists/[id]/shop`): the items to buy with large checkboxes, by
  * group in the fixed order, "not-must" marked; what's checked moves to "In
  * the cart" below. The add field stays, and other phones' changes show live.
- * "Finish shopping" comes in T013.
+ * "Finish shopping" shows below once something is in the cart (T013).
  */
 export default async function ShopPage({ params }: { params: Promise<{ id: string }> }) {
   const { user, house } = await shoppingPage();
@@ -36,6 +36,11 @@ export default async function ShopPage({ params }: { params: Promise<{ id: strin
           groups={list.groups}
           groupOptions={list.groupOptions}
         />
+        {hasChecked(list) ? (
+          <div>
+            <Button href={`/shopping/lists/${list.list.id}/finish`}>{t("finish.open")}</Button>
+          </div>
+        ) : null}
       </PageBody>
     </>
   );

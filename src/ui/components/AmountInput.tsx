@@ -94,8 +94,8 @@ export function AmountInput({
   );
 }
 
-/** `parseShekels`, with 0 accepted when the field allows it. */
-function read(typed: string, allowZero: boolean): ParsedAmount {
+/** `parseShekels`, with 0 accepted when the field allows it. Exported for its tests. */
+export function read(typed: string, allowZero: boolean): ParsedAmount {
   const parsed = parseShekels(typed);
   return allowZero && !parsed.ok && parsed.error === "zero" ? { ok: true, agorot: 0 } : parsed;
 }

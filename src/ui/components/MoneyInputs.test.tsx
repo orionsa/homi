@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { AmountInput } from "./AmountInput";
+import { AmountInput, read } from "./AmountInput";
 import { CategoryPicker } from "./CategoryPicker";
 import { MonthSwitcher } from "./MonthSwitcher";
 import { SegmentedControl } from "./SegmentedControl";
@@ -50,6 +50,16 @@ describe("AmountInput", () => {
     expect(withError).toContain('aria-invalid="true"');
     expect(withError).toMatch(/aria-describedby="[^"]*-error"/);
     expect(withError).toContain("Refund too large");
+  });
+
+  it("005 AC-2.4 takes 0 only where it's allowed (a receipt's must or not-must part)", () => {
+    expect(read("0", false)).toEqual({ ok: false, error: "zero" });
+    expect(read("0", true)).toEqual({ ok: true, agorot: 0 });
+    expect(read("0.00", true)).toEqual({ ok: true, agorot: 0 });
+    expect(read("12.50", true)).toEqual({ ok: true, agorot: 1250 });
+    // Everything else is still refused, as without it.
+    expect(read("", true)).toEqual({ ok: false, error: "empty" });
+    expect(read("-1", true)).toEqual({ ok: false, error: "negative" });
   });
 
   it("can take the focus when it appears", () => {

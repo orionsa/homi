@@ -1,0 +1,39 @@
+"use server";
+
+import { withUserTransaction } from "@/lib/db/transaction";
+import { finishTrip } from "@/modules/shopping";
+
+import { revalidateShopping, shoppingAction, shoppingErrorOf } from "../../../shopping-server";
+import { revalidateMoney } from "../../../../money/money-server";
+import type { ShoppingActionError } from "../actions";
+
+/**
+ * Finishes the list's current trip (spec 005, AC-2.5–2.7, AC-2.9; research
+ * R4): the expenses in money, the trip archived and the next list started,
+ * in one change. The module checks everything again; a refusal comes back
+ * as its code (for example "already-finished" when someone was first).
+ */
+export async function finishTripAction(
+  listId: string,
+  input: {
+    tripId: string;
+    storeId?: string;
+    newStoreName?: string;
+    /** In agorot (or as typed); the module reads and checks both. */
+    mustAmount: number | string;
+    notMustAmount: number | string;
+    categoryId?: string;
+    carryOverItemIds: string[];
+  },
+): Promise<{ finished: true } | ShoppingActionError> {
+  const user = await shoppingAction(`/shopping/lists/${listId}/finish`);
+  try {
+    await withUserTransaction(user, (tx) => finishTrip(tx, input));
+    revalidateShopping();
+    // Money's month and expenses show the new expenses.
+    revalidateMoney();
+    return { finished: true };
+  } catch (error) {
+    return { error: shoppingErrorOf(error) };
+  }
+}

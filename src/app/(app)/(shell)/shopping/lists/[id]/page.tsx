@@ -5,14 +5,14 @@ import { Button, PageBody, TopBar } from "@/ui";
 import { LiveRefresh } from "../../LiveRefresh";
 import { shoppingPage } from "../../shopping-server";
 import { ListView } from "./ListView";
-import { loadList } from "./load";
+import { hasChecked, loadList } from "./load";
 
 /**
  * A list (spec 005, AC-1.1–1.5, AC-1.8, AC-3.3; contracts/routes.md
  * `/shopping/lists/[id]`): its current items grouped in the fixed order,
  * with the number of items; the add field; each item opens a sheet; the way
- * into shopping mode (T012). "I'm going shopping" and "Finish shopping" come
- * in later tasks (T018, T013).
+ * into shopping mode (T012), and "Finish shopping" once something is checked
+ * (T013). "I'm going shopping" comes in T018.
  */
 export default async function ListPage({
   params,
@@ -41,6 +41,11 @@ export default async function ListPage({
           <Button href={`/shopping/lists/${list.list.id}/shop`} variant="secondary">
             {t("shop.open")}
           </Button>
+          {hasChecked(list) ? (
+            <Button href={`/shopping/lists/${list.list.id}/finish`} variant="secondary">
+              {t("finish.open")}
+            </Button>
+          ) : null}
         </div>
         <ListView
           listId={list.list.id}
