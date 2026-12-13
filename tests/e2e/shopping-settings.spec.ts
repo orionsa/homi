@@ -12,7 +12,7 @@ import {
   type E2eNewcomer,
   type E2eShoppingList,
 } from "./fixtures";
-import { hydrated, isHebrew, signInTo } from "./helpers";
+import { hydrated, isHebrew, openAfterSave, signInTo, toastsGone } from "./helpers";
 
 // Spec 005, T015: a list's settings, a new list and Shopping settings
 // (AC-3.1, 3.2, 3.4–3.6), on both phone profiles and in both languages.
@@ -139,6 +139,7 @@ test("005 AC-3.1 regular items can be added, changed, marked not-must and reorde
   newcomer,
   outsider,
 }, testInfo) => {
+  test.setTimeout(90_000);
   const text = TEXT[languageOf(testInfo)];
   const list = await house(newcomer, outsider, testInfo, {
     regulars: [{ name: text.bread, group: "bakery" }],
@@ -157,10 +158,12 @@ test("005 AC-3.1 regular items can be added, changed, marked not-must and reorde
   await form.getByRole("button", { name: text.add, exact: true }).click();
   await expect(page.getByRole("button", { name: text.edit(text.oatMilk) })).toBeVisible();
   await form.getByLabel(text.name, { exact: true }).fill(text.bamba);
+  await toastsGone(page);
   await form.getByRole("button", { name: text.add, exact: true }).click();
   await expect(page.getByRole("button", { name: text.edit(text.bamba) })).toBeVisible();
 
   // Change Bamba: not-must.
+  await toastsGone(page);
   await page.getByRole("button", { name: text.edit(text.bamba) }).click();
   const sheet = page.getByRole("dialog");
   await sheet.getByRole("checkbox", { name: text.itemNotMust }).click();
@@ -186,11 +189,13 @@ test("005 AC-3.1 regular items can be added, changed, marked not-must and reorde
 
   // A name already there (ignoring case and spaces) is refused, on the name.
   await form.getByLabel(text.name, { exact: true }).fill(`  ${text.bamba.toUpperCase()} `);
+  await toastsGone(page);
   await form.getByRole("button", { name: text.add, exact: true }).click();
   await expect(form.getByText(text.nameTaken)).toBeVisible();
   await expect(form.getByLabel(text.name, { exact: true })).toBeFocused();
 
   // Changing the name and group in its sheet.
+  await toastsGone(page);
   await page.getByRole("button", { name: text.edit(text.oatMilk) }).click();
   const oatSheet = page.getByRole("dialog");
   await oatSheet.getByLabel(text.name, { exact: true }).fill(`${text.oatMilk} 2`);
@@ -202,6 +207,7 @@ test("005 AC-3.1 regular items can be added, changed, marked not-must and reorde
   );
 
   // Remove one.
+  await toastsGone(page);
   await page.getByRole("button", { name: text.edit(text.bread) }).click();
   await page.getByRole("dialog").getByRole("button", { name: text.remove }).click();
   await expect(page.getByRole("button", { name: text.edit(text.bread) })).toHaveCount(0);
@@ -369,11 +375,11 @@ test("005 AC-3.6 a deleted list comes back from Deleted, and Supermarket has no 
   await expect(page.getByRole("main").getByText(text.pharmacy)).toBeVisible();
 
   // Deleted again; restored from Shopping settings → Deleted, with its current list.
-  await page.goto(`/shopping/lists/${pharmacy!.listId}/settings`);
+  await openAfterSave(page, `/shopping/lists/${pharmacy!.listId}/settings`);
   await hydrated(page);
   await page.getByRole("button", { name: text.deleteList }).click();
   await page.waitForURL((url) => url.pathname === "/shopping");
-  await page.goto("/shopping/settings");
+  await openAfterSave(page, "/shopping/settings");
   await hydrated(page);
   await page.getByRole("button", { name: text.restore(text.pharmacy) }).click();
   await expect(page.getByRole("button", { name: text.restore(text.pharmacy) })).toHaveCount(0);
