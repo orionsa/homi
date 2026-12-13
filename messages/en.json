@@ -456,7 +456,8 @@
       "removed": "Removed from the list: {name}",
       "restored": "Back on the list: {name}",
       "alreadyOnList": "This is already on the list. You can change its quantity here.",
-      "alreadyBack": "Someone added {name} again, so it's already on the list."
+      "alreadyBack": "Someone added {name} again, so it's already on the list.",
+      "inCart": "In the cart"
     },
     "title": "Shopping",
     "listsLabel": "Lists",

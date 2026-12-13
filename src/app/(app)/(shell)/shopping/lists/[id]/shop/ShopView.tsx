@@ -1,7 +1,8 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { startTransition, useOptimistic, useState } from "react";
+import { useRouter } from "next/navigation";
+import { startTransition, useEffect, useOptimistic, useRef, useState } from "react";
 
 import { EmptyState, ListChecks, ShoppingItemRow, Text, type SelectOption } from "@/ui";
 
@@ -14,11 +15,18 @@ import type { ShownGroup, ShownItem } from "../shown";
 
 type Check = { id: string; checked: boolean };
 
+/** Focus target: the cart's heading. */
+const CART = "cart";
+
 /**
  * Shopping mode's items (spec 005, AC-2.1–2.3, AC-1.7; research R11). A tick
  * shows at once (`useOptimistic`); the server saves it, and the screen is
  * drawn again from the server's data. If it isn't saved, the tick goes back
  * and a message says so.
+ *
+ * A ticked item moves (into the cart, or back to its group), so the keyboard
+ * focus moves with the person's place: to the next item of the part they
+ * were in, else the cart's heading. The cart's count is announced.
  */
 export function ShopView({
   listId,
@@ -32,7 +40,12 @@ export function ShopView({
   groupOptions: SelectOption[];
 }) {
   const t = useTranslations("shopping");
+  const router = useRouter();
   const notSaved = useNotSaved();
+  // The checkbox to focus once the screen is drawn again (null: leave the focus be).
+  const focusNext = useRef<string | null>(null);
+  // Whether each item is checked as last drawn from the server's data.
+  const saved = useRef(new Map<string, boolean>());
   const [openId, setOpenId] = useState<string | null>(null);
   const [existing, setExisting] = useState(false);
   // Ticks not yet saved, on top of what the server says.
@@ -49,7 +62,32 @@ export function ShopView({
     .filter((group) => group.items.length > 0);
   const inCart = items.filter(isChecked);
 
-  function check(item: ShownItem, checked: boolean) {
+  useEffect(() => {
+    saved.current = new Map(items.map((item) => [item.id, item.checked]));
+  });
+  useEffect(() => {
+    const target = focusNext.current;
+    if (target === null) return;
+    focusNext.current = null;
+    const element =
+      target === CART
+        ? document.getElementById("shop-cart-place")
+        : document.querySelector<HTMLElement>(`[data-item="${target}"] [role="checkbox"]`);
+    element?.focus();
+  });
+
+  /** Where the focus goes when `item` leaves the part it's in: the item after it, or before it, else the cart. */
+  function placeAfter(item: ShownItem): string {
+    const part = isChecked(item) ? inCart : toBuy.flatMap((group) => group.items);
+    const at = part.findIndex((each) => each.id === item.id);
+    return (part[at + 1] ?? part[at - 1])?.id ?? CART;
+  }
+
+  function check(item: ShownItem, checked: boolean, retry = false) {
+    // "Try again" on an older message: only if the item isn't that way already.
+    if (retry && saved.current.get(item.id) === checked) return;
+    const box = document.querySelector(`[data-item="${item.id}"] [role="checkbox"]`);
+    if (box && box === document.activeElement) focusNext.current = placeAfter(item);
     startTransition(async () => {
       addCheck({ id: item.id, checked });
       try {
@@ -58,9 +96,13 @@ export function ShopView({
         // Waiting for a separate refresh here would wait for this very
         // transition to end.
         const result = await setCheckedAction(listId, item.id, checked);
-        if (result) notSaved(() => check(item, checked), result.error.code);
+        if (result) {
+          notSaved(() => check(item, checked, true), result.error.code);
+          // Finished or removed meanwhile: show the list as it is now.
+          router.refresh();
+        }
       } catch {
-        notSaved(() => check(item, checked));
+        notSaved(() => check(item, checked, true));
       }
     });
   }
@@ -75,7 +117,7 @@ export function ShopView({
   }
 
   const row = (item: ShownItem) => (
-    <li key={item.id}>
+    <li key={item.id} data-item={item.id}>
       <ShoppingItemRow
         mode="shop"
         name={item.name}
@@ -116,9 +158,12 @@ export function ShopView({
             </section>
           ))}
           <section aria-labelledby="shop-cart" className="flex flex-col gap-1 border-t pt-4">
-            <Text as="h2" variant="label" tone="muted" id="shop-cart">
-              {t("shop.inCart", { count: inCart.length })}
-            </Text>
+            {/* Announced as it changes; focusable, for the focus to land on. */}
+            <div aria-live="polite" id="shop-cart-place" tabIndex={-1} className="outline-none">
+              <Text as="h2" variant="label" tone="muted" id="shop-cart">
+                {t("shop.inCart", { count: inCart.length })}
+              </Text>
+            </div>
             {inCart.length > 0 ? <ul className="flex flex-col">{inCart.map(row)}</ul> : null}
           </section>
         </>
