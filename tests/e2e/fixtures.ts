@@ -579,6 +579,89 @@ export async function addQuickListTo(
   }
 }
 
+/**
+ * Finishes a list's current trip straight in the database, the way
+ * `finishTrip` does (spec 005, T017): the items given on it (those marked
+ * bought are checked), a store, the expenses in money with their month rows
+ * (none for 0), the trip finished at `finishedAt` by `finishedBy`, and the
+ * list's next trip (a quick list is archived instead). Returns the trip's id
+ * and its expenses' ids.
+ */
+export async function addFinishedTrip(
+  houseId: string,
+  listId: string,
+  trip: {
+    finishedBy: string;
+    storeName: string;
+    /** In agorot. */
+    must: number;
+    notMust: number;
+    finishedAt: Date;
+    items: { name: string; group: string; bought: boolean }[];
+  },
+): Promise<{ tripId: string; mustExpenseId: string | null; notMustExpenseId: string | null }> {
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    return await sql.begin(async (tx) => {
+      const [current] = await tx<{ id: string; kind: string; category_id: string | null }[]>`
+        select t.id, l.kind, coalesce(l.category_id, (
+          select id from finance.categories
+          where house_id = ${houseId} and default_key = 'supermarket')) as category_id
+        from shopping.trips t join shopping.lists l on l.id = t.list_id
+        where t.list_id = ${listId} and t.finished_at is null and t.deleted_at is null`;
+      const tripId = current!.id;
+      for (const item of trip.items) {
+        await tx`
+          insert into shopping.trip_items
+            (house_id, trip_id, name, group_key, checked_at, checked_by)
+          values (${houseId}, ${tripId}, ${item.name}, ${item.group},
+                  ${item.bought ? trip.finishedAt : null}, ${item.bought ? trip.finishedBy : null})`;
+      }
+      const [store] = await tx<{ id: string }[]>`
+        insert into finance.stores (house_id, name) values (${houseId}, ${trip.storeName})
+        on conflict do nothing returning id`;
+      const storeId =
+        store?.id ??
+        (
+          await tx<{ id: string }[]>`
+            select id from finance.stores where house_id = ${houseId} and name = ${trip.storeName}`
+        )[0]!.id;
+      const paidOn = trip.finishedAt.toISOString().slice(0, 10);
+      const expense = async (amount: number, isMust: boolean) => {
+        if (amount === 0) return null;
+        const id = randomUUID();
+        await tx`
+          insert into finance.expenses
+            (id, house_id, amount, category_id, is_must, paid_on, paid_by, store_id,
+             source, source_id)
+          values (${id}, ${houseId}, ${amount}, ${current!.category_id}, ${isMust}, ${paidOn},
+                  ${trip.finishedBy}, ${storeId}, 'shopping', ${tripId})`;
+        await tx`
+          insert into finance.expense_months (house_id, expense_id, month, amount)
+          values (${houseId}, ${id}, date_trunc('month', ${paidOn}::date)::date, ${amount})`;
+        return id;
+      };
+      const mustExpenseId = await expense(trip.must, true);
+      const notMustExpenseId = await expense(trip.notMust, false);
+      await tx`
+        update shopping.trips set
+          finished_at = ${trip.finishedAt}, finished_by = ${trip.finishedBy},
+          store_id = ${storeId}, category_id = ${current!.category_id},
+          must_amount = ${trip.must}, not_must_amount = ${trip.notMust},
+          must_expense_id = ${mustExpenseId}, not_must_expense_id = ${notMustExpenseId}
+        where id = ${tripId}`;
+      if (current!.kind === "quick") {
+        await tx`update shopping.lists set archived_at = ${trip.finishedAt} where id = ${listId}`;
+      } else {
+        await tx`insert into shopping.trips (house_id, list_id) values (${houseId}, ${listId})`;
+      }
+      return { tripId, mustExpenseId, notMustExpenseId };
+    });
+  } finally {
+    await sql.end();
+  }
+}
+
 /** Whether a list is archived (a finished quick list) or deleted (spec 005, T016). */
 export async function listStateOf(
   listId: string,

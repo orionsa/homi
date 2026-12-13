@@ -291,7 +291,7 @@ description: "Tasks for spec 005 — Shopping lists"
 
 **Independent test**: quickstart Scenario 5.
 
-- [ ] T017 [US5] Build history and the trip page
+- [x] T017 [US5] Build history and the trip page
   - **Blocked by**: T016
   - **Covers**: AC-5.1, AC-5.2, AC-5.3, AC-5.4
   - **Files**: src/modules/shopping/queries/{listTrips,getTrip}.ts, src/modules/shopping/index.ts, src/app/(app)/(shell)/shopping/history/, shopping/trips/[id]/, shopping/page.tsx and shopping/lists/[id]/page.tsx ("History" links), messages/*.json, tests/integration/shopping-history.test.ts, tests/e2e/shopping-history.spec.ts
@@ -300,6 +300,7 @@ description: "Tasks for spec 005 — Shopping lists"
     - `getTrip`: bought and not-bought items, links to `/money/expenses/<id>`, "changed in money" when the current amount differs from what was typed, "deleted in money" when deleted.
   - **Tests**: integration and e2e "005 AC-5.1 history lists trips newest first with store, shopper and amounts", "005 AC-5.2 a trip shows bought and not-bought items and links to its expenses", "005 AC-5.3 a trip shows its expense's new amount, or that it was deleted, after a change in money", "005 AC-5.4 history shows every list's trips and filters by list".
   - **How to test manually**: quickstart Scenario 5; then the money link from T013 (an expense's "came from: shopping trip") opens its trip.
+  - **As built**: `listTrips(tx, { listId?, after? })` returns `{ trips, hasMore }`, 50 trips a page (`TRIPS_PER_PAGE`), "Older trips" going on after the last one shown. Each trip has `must` and `notMust` as `TripAmount` (the expense's id, its amount now, what was typed, `changed`, `deleted`) and a `total` of what isn't deleted; a 0 amount has no expense and shows ₪0.00. Trips of a deleted list are left out and come back with it. `getTrip` adds `bought` and `notBought`, grouped in AC-3.3's order. The history filter offers the recurring lists (a quick list has one trip); `?list=` or `?after=` that aren't ids are ignored. Rows reuse `MoneyRow` (the total, "date · store · who", the finisher's avatar, chips for each side and "changed in money"); the trip page links each amount to its expense, except a deleted one (money shows a deleted expense as "page not found"). Shared words in `shopping/trip-shown.ts`. "History" sits on Shopping and on a recurring list (filtered to it). New e2e fixture: `addFinishedTrip`.
 
 ---
 
