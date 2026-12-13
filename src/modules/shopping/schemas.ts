@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { MAX_AGOROT, parseShekels } from "@/lib/money";
+import { storeNameSchema } from "@/modules/finance";
 
 import { GROUP_KEYS } from "./groups";
 import { normalizeName } from "./names";
@@ -100,7 +101,8 @@ export const finishTripSchema = z
   .object({
     tripId: idSchema,
     storeId: idSchema.optional(),
-    newStoreName: z.string().optional(),
+    // Money's rule for a store's name (finance checks it again when adding it).
+    newStoreName: storeNameSchema.optional(),
     mustAmount: receiptAmountSchema,
     notMustAmount: receiptAmountSchema,
     categoryId: idSchema.optional(),

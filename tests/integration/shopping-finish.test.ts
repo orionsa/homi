@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 
 import { sql } from "kysely";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { ZodError } from "zod";
 
 import { withUserTransaction } from "@/lib/db/transaction";
 import { createStore } from "@/modules/finance";
@@ -293,10 +294,11 @@ describe("finishTrip (research R4)", () => {
 
     const items = await nextItems(adult, listId);
     expect(items.map((item) => item.name).sort()).toEqual(
-      ["Batteries", "Bread", "Chocolate", "milk"].sort(),
+      ["Batteries", "Bread", "Chocolate", "Milk"].sort(),
     );
+    // As carried over, by the regular item's name.
     expect(items).toContainEqual({
-      name: "milk",
+      name: "Milk",
       quantity: "3",
       note: "Low fat",
       isNotMust: false,
@@ -320,7 +322,7 @@ describe("finishTrip (research R4)", () => {
     const { rows } = await sql<{ regular: string | null }>`
       select i.regular_item_id as regular from shopping.trip_items i
       join shopping.trips t on t.id = i.trip_id
-      where t.list_id = ${listId} and t.finished_at is null and i.name = 'milk'`.execute(
+      where t.list_id = ${listId} and t.finished_at is null and i.name = 'Milk'`.execute(
       fixtures.db,
     );
     const { rows: regular } = await sql<{ id: string }>`
@@ -377,19 +379,120 @@ describe("finishTrip (research R4)", () => {
       as(adult, (tx) => finishTrip(tx, finish({ tripId, storeId: otherStore }))),
       // As for any expense, finance calls another house's store invalid.
     ).rejects.toEqual(new ShoppingError("invalid"));
-    for (const amount of ["-1", "1.234", "10000000", "abc", ""]) {
+    for (const amount of ["-1", "1.234", "10000000", "abc", "", -1, 1.5, 1_000_000_000]) {
       await expect(
         as(adult, (tx) => finishTrip(tx, finish({ tripId, mustAmount: amount }))),
-      ).rejects.toThrow();
+      ).rejects.toBeInstanceOf(ZodError);
     }
-    // A store and a new store name together, or neither, is refused.
-    await expect(
-      as(adult, (tx) => finishTrip(tx, finish({ tripId, newStoreName: "Both" }))),
-    ).rejects.toThrow();
-    await expect(
-      as(adult, (tx) => finishTrip(tx, finish({ tripId, storeId: undefined }))),
-    ).rejects.toThrow();
+    // A store and a new store name together, or neither, or an empty new name, is refused.
+    for (const store of [
+      { newStoreName: "Both" },
+      { storeId: undefined },
+      { storeId: undefined, newStoreName: "   " },
+      { storeId: undefined, newStoreName: "x".repeat(41) },
+    ]) {
+      await expect(
+        as(adult, (tx) => finishTrip(tx, finish({ tripId, ...store }))),
+      ).rejects.toBeInstanceOf(ZodError);
+    }
     expect(await expensesOf(tripId)).toEqual([]);
     expect((await tripRow(tripId)).finished_at).toBeNull();
+  });
+
+  it("a list's own category is used; a list without one uses the category given", async () => {
+    // A recurring list ignores a category given.
+    const { tripId } = await recurringList(adult, "Own category");
+    await fill(adult, tripId, [{ name: "Item", checked: true }]);
+    await as(adult, (tx) =>
+      finishTrip(tx, finish({ tripId, categoryId: adult.categories.home_maintenance })),
+    );
+    expect((await expensesOf(tripId)).map((expense) => expense.category_id)).toEqual([
+      adult.categories.supermarket,
+      adult.categories.supermarket,
+    ]);
+
+    // A list without a category (a house with no Supermarket category) needs one.
+    const { listId, tripId: bare } = await recurringList(adult, "No category");
+    await sql`update shopping.lists set category_id = null where id = ${listId}`.execute(
+      fixtures.db,
+    );
+    await fill(adult, bare, [{ name: "Item", checked: true }]);
+    await expect(as(adult, (tx) => finishTrip(tx, finish({ tripId: bare })))).rejects.toEqual(
+      new ShoppingError("invalid"),
+    );
+    // Another house's category is refused.
+    await expect(
+      as(adult, (tx) =>
+        finishTrip(tx, finish({ tripId: bare, categoryId: other.categories.supermarket })),
+      ),
+    ).rejects.toBeInstanceOf(ShoppingError);
+    await as(adult, (tx) =>
+      finishTrip(tx, finish({ tripId: bare, categoryId: adult.categories.home_maintenance })),
+    );
+    expect((await expensesOf(bare)).map((expense) => expense.category_id)).toEqual([
+      adult.categories.home_maintenance,
+      adult.categories.home_maintenance,
+    ]);
+    expect((await tripRow(bare)).category_id).toBe(adult.categories.home_maintenance);
+  });
+
+  it("a member who has left the house can't finish a trip", async () => {
+    const leaver = await fixtures.removedMemberWithLogin(adult.houseId, "Left");
+    const { tripId } = await recurringList(adult, "Leaver");
+    await fill(adult, tripId, [{ name: "Item", checked: true }]);
+    await expect(as(leaver, (tx) => finishTrip(tx, finish({ tripId })))).rejects.toEqual(
+      new ShoppingError("not-allowed"),
+    );
+    expect((await tripRow(tripId)).finished_at).toBeNull();
+  });
+
+  it("005 AC-2.7 a regular item renamed mid-trip and carried over is on the next list once, by its new name", async () => {
+    const { listId, tripId } = await recurringList(adult, "Renamed", [
+      { name: "Milk", group: "dairy" },
+      { name: "Bread", group: "bakery" },
+    ]);
+    // On the trip from the regular items (as the previous finish put them there).
+    const { rows: regulars } = await sql<{ id: string; name: string }>`
+      select id, name from shopping.regular_items where list_id = ${listId}`.execute(fixtures.db);
+    const regularId = (name: string) => regulars.find((each) => each.name === name)!.id;
+    const ids: Record<string, string> = {};
+    for (const name of ["Milk", "Bread"]) {
+      const { item } = await as(adult, (tx) =>
+        addItem(tx, { tripId, name, regularItemId: regularId(name) }),
+      );
+      ids[name] = item.id;
+    }
+    await fill(adult, tripId, [{ name: "Eggs", checked: true }]);
+    // Milk is renamed; Bread is removed from the regular items and added again.
+    await sql`update shopping.regular_items set name = 'Oat milk' where id = ${regularId("Milk")}`.execute(
+      fixtures.db,
+    );
+    await sql`update shopping.regular_items set deleted_at = now() where id = ${regularId("Bread")}`.execute(
+      fixtures.db,
+    );
+    await sql`
+      insert into shopping.regular_items (house_id, list_id, name, group_key, sort_order)
+      values (${adult.houseId}, ${listId}, 'Bread', 'bakery', 5)`.execute(fixtures.db);
+
+    await as(adult, (tx) =>
+      finishTrip(tx, finish({ tripId, carryOverItemIds: [ids.Milk, ids.Bread] })),
+    );
+
+    const { rows } = await sql<{ name: string; regular: string; carried: boolean }>`
+      select i.name, r.name as regular, i.carried_over as carried
+      from shopping.trip_items i
+      join shopping.trips t on t.id = i.trip_id
+      join shopping.regular_items r on r.id = i.regular_item_id
+      where t.list_id = ${listId} and t.finished_at is null and i.deleted_at is null
+        and r.deleted_at is null
+      order by i.name`.execute(fixtures.db);
+    expect(rows).toEqual([
+      { name: "Bread", regular: "Bread", carried: true },
+      { name: "Oat milk", regular: "Oat milk", carried: true },
+    ]);
+    expect((await nextItems(adult, listId)).map((item) => item.name).sort()).toEqual([
+      "Bread",
+      "Oat milk",
+    ]);
   });
 });

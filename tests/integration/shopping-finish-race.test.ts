@@ -96,6 +96,22 @@ describe("finishing at the same moment (research R4)", () => {
     }
   });
 
+  it("005 AC-2.9 a finish holds the trip locked until it commits", async () => {
+    // The trigger keep_finished_trip guards the outcome too; this shows the
+    // lock itself (research R4): nothing else can take the trip meanwhile.
+    const { tripId } = await tripWithItems("Lock");
+    const finishing = slowFinish(tripId);
+    await wait(150);
+    await expect(
+      fixtures.db
+        .transaction()
+        .execute((tx) =>
+          sql`select id from shopping.trips where id = ${tripId} for update nowait`.execute(tx),
+        ),
+    ).rejects.toMatchObject({ code: "55P03" });
+    await expect(finishing).resolves.toBeDefined();
+  });
+
   it("an add at the same moment as a finish is refused as not current", async () => {
     const { tripId } = await tripWithItems("Add race");
     const finishing = slowFinish(tripId);
