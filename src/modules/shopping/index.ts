@@ -27,6 +27,7 @@ export type { TripItem } from "./items";
 export { getCurrentTrip, type CurrentTrip, type ShownItem } from "./queries/getCurrentTrip";
 export { getListSettings, type ListSettings, type RegularItem } from "./queries/getListSettings";
 export { listDeleted, type DeletedList } from "./queries/listDeleted";
+export { listEnded } from "./queries/listEnded";
 export { listLists, type ListSummary } from "./queries/listLists";
 export { SUGGEST_FROM, suggestItems, type Suggestion } from "./queries/suggestItems";
 export {

@@ -35,6 +35,13 @@ const TEXT = {
     save: "סיום והוספה לכספים",
     done: "הקנייה הסתיימה",
     moveTo: "להוסיף אל",
+    moveNowhere: "לא להוסיף",
+    supermarketCategory: "סופר ופארם",
+    finishedHere: "הרשימה המהירה הזאת הסתיימה",
+    toShopping: "חזרה לקניות",
+    quantity: "כמות",
+    saveItem: "שמירה",
+    remove: "הסרה מהרשימה",
     supermarket: "סופרמרקט",
     pharmacy: "בית מרקחת",
     health: "בריאות",
@@ -61,6 +68,13 @@ const TEXT = {
     save: "Finish and add to money",
     done: "Shopping finished",
     moveTo: "Add them to",
+    moveNowhere: "Don't add them",
+    supermarketCategory: "Supermarket and pharmacy",
+    finishedHere: "This quick list is finished",
+    toShopping: "Back to Shopping",
+    quantity: "Quantity",
+    saveItem: "Save",
+    remove: "Remove from the list",
     supermarket: "Supermarket",
     pharmacy: "Pharmacy",
     health: "Health",
@@ -198,6 +212,53 @@ test("005 AC-4.2 a quick list's items are shared live like any list", async ({
     await second.getByRole("combobox", { name: text.add }).fill(text.balloons);
     await second.getByRole("combobox", { name: text.add }).press("Enter");
     await expect(row(page, text.balloons)).toBeVisible({ timeout: 3_000 });
+
+    // Changing and removing show on the other phone too.
+    await row(page, text.candles).click();
+    const sheet = page.getByRole("dialog");
+    await sheet.getByLabel(text.quantity).fill("12");
+    await sheet.getByRole("button", { name: text.saveItem }).click();
+    await expect(sheet).toBeHidden();
+    await expect(row(second, text.candles)).toContainText("12", { timeout: 3_000 });
+    await row(page, text.balloons).click();
+    await sheet.getByRole("button", { name: text.remove }).click();
+    await expect(row(second, text.balloons)).toHaveCount(0, { timeout: 3_000 });
+  } finally {
+    await secondContext.close();
+  }
+});
+
+test("005 AC-4.3 a quick list finished on another phone says so on this one", async ({
+  page,
+  browser,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  test.setTimeout(90_000);
+  const text = TEXT[languageOf(testInfo)];
+  const { made } = await house(newcomer, outsider, testInfo);
+  const quick = await addQuickListTo(made.houseId, {
+    name: text.party,
+    items: [{ name: text.candles, group: "other", checkedBy: made.adminId }],
+  });
+  const secondContext = await phone(browser, testInfo);
+  try {
+    // Phone 2 has the finish form open; phone 1 finishes.
+    const second = await secondContext.newPage();
+    const joined = firstJoin(second, made.houseId);
+    await signInTo(second, outsider, `/shopping/lists/${quick.listId}/finish`);
+    await hydrated(second);
+    expect(await joined).toBe("ok");
+    await signInTo(page, newcomer, `/shopping/lists/${quick.listId}/finish`);
+    await hydrated(page);
+    await fill(page, text, "30", "0");
+    await page.getByRole("button", { name: text.save }).click();
+    await page.waitForURL((url) => url.pathname === "/shopping");
+
+    await expect(second.getByText(text.finishedHere)).toBeVisible({ timeout: 3_000 });
+    await second.getByRole("link", { name: text.toShopping }).click();
+    await second.waitForURL((url) => url.pathname === "/shopping");
+    expect(await tripExpensesOf(quick.tripId)).toHaveLength(1);
   } finally {
     await secondContext.close();
   }
@@ -224,7 +285,7 @@ test("005 AC-4.3 finishing a quick list uses the chosen category and archives it
 
   // The category starts on Supermarket and can be changed.
   const category = page.getByLabel(text.category, { exact: true });
-  await expect(category.locator("option:checked")).not.toHaveText(text.health);
+  await expect(category.locator("option:checked")).toHaveText(text.supermarketCategory);
   await category.selectOption({ label: text.health });
   await fill(page, text, "30", "0");
   await page.getByRole("button", { name: text.save }).click();
@@ -268,7 +329,11 @@ test("005 AC-4.3 a quick list's unchecked items go to the chosen recurring list,
 
   // Recurring lists only, Supermarket first.
   const moveTo = page.getByLabel(text.moveTo, { exact: true });
-  await expect(moveTo.locator("option")).toHaveText([text.supermarket, text.pharmacy]);
+  await expect(moveTo.locator("option")).toHaveText([
+    text.supermarket,
+    text.pharmacy,
+    text.moveNowhere,
+  ]);
   await moveTo.selectOption({ label: text.pharmacy });
   await page.getByRole("checkbox", { name: text.balloons }).uncheck();
   await fill(page, text, "50", "0");

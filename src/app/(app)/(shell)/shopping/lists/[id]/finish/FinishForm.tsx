@@ -40,7 +40,7 @@ type Choice = { id: string; name: string };
  *
  * A quick list (AC-4.3) chooses its category, starting on Supermarket; its
  * ticked unchecked items go to the recurring list chosen here, Supermarket
- * first. It has no next list: afterwards Shopping, where it's gone.
+ * first, or nowhere. It has no next list: afterwards Shopping, where it's gone.
  */
 export function FinishForm({
   listId,
@@ -120,7 +120,7 @@ export function FinishForm({
         notMustAmount: notMust,
         ...(category ? {} : { categoryId }),
         carryOverItemIds: carried,
-        ...(quick && carried.length > 0 ? { moveToListId: moveTo } : {}),
+        ...(quick && moveTo !== "" && carried.length > 0 ? { moveToListId: moveTo } : {}),
       });
       if ("error" in result) {
         if (result.error.code === "already-finished") {
@@ -294,7 +294,10 @@ export function FinishForm({
             <Select
               id="finish-move-to"
               label={t("moveTo")}
-              options={quick.lists.map((each) => ({ value: each.id, label: each.name }))}
+              options={[
+                ...quick.lists.map((each) => ({ value: each.id, label: each.name })),
+                { value: "", label: t("moveNowhere") },
+              ]}
               value={moveTo}
               onChange={(event) => setMoveTo(event.target.value)}
             />

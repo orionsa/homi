@@ -7,6 +7,7 @@ import { shoppingPage } from "../../shopping-server";
 import { ListView } from "./ListView";
 import { DeleteListButton } from "./settings/DeleteListButton";
 import { hasChecked, loadList } from "./load";
+import { ListEnded } from "./ListEnded";
 
 /**
  * A list (spec 005, AC-1.1–1.5, AC-1.8, AC-3.3; contracts/routes.md
@@ -27,7 +28,9 @@ export default async function ListPage({
   const { id } = await params;
   const { existing } = await searchParams;
   const t = await getTranslations("shopping");
-  const list = await loadList(user, house.timeZone, id);
+  const loaded = await loadList(user, house.timeZone, id);
+  if ("ended" in loaded) return <ListEnded ended={loaded.ended} />;
+  const list = loaded;
 
   return (
     <>

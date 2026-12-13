@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { ZodError } from "zod";
 
 import { withUserTransaction } from "@/lib/db/transaction";
-import { createStore } from "@/modules/finance";
+import { createStore, setCategoryHidden } from "@/modules/finance";
 import {
   addItem,
   createQuickList,
@@ -11,6 +11,7 @@ import {
   finishTrip,
   getCurrentTrip,
   listDeleted,
+  listEnded,
   listLists,
   restoreList,
   setChecked,
@@ -144,11 +145,45 @@ describe("quick lists (R7)", () => {
       fixtures.db,
     );
     expect(trips[0]!.n).toBe("1");
-    // A quick list needs a category chosen.
+    // A quick list needs a category chosen, and one that's offered: not hidden.
     const second = await quickList("No category", [{ name: "Ice", checked: true }]);
     await expect(
       as(adult, (tx) => finishTrip(tx, finish(second.tripId, { categoryId: undefined }))),
     ).rejects.toEqual(refusal("invalid"));
+    const health = adult.categories.health!;
+    await as(adult, (tx) => setCategoryHidden(tx, health, true));
+    try {
+      await expect(
+        as(adult, (tx) => finishTrip(tx, finish(second.tripId, { categoryId: health }))),
+      ).rejects.toEqual(refusal("not-found"));
+    } finally {
+      await as(adult, (tx) => setCategoryHidden(tx, health, false));
+    }
+  });
+
+  it("005 AC-4.3 without a list chosen, a quick list's unchecked items go nowhere", async () => {
+    const before = await names(mainListId);
+    const { tripId, itemIds } = await quickList("Errands", [
+      { name: "Stamps", checked: true },
+      { name: "Envelopes" },
+    ]);
+    await as(adult, (tx) =>
+      finishTrip(tx, finish(tripId, { carryOverItemIds: [itemIds.Envelopes] })),
+    );
+    expect(await names(mainListId)).toEqual(before);
+  });
+
+  it("a screen left on a finished or deleted list learns which (listEnded)", async () => {
+    const finished = await quickList("Done soon", [{ name: "Tea", checked: true }]);
+    await as(adult, (tx) => finishTrip(tx, finish(finished.tripId)));
+    const deleted = await quickList("Gone soon", []);
+    await as(adult, (tx) => deleteList(tx, deleted.listId));
+    expect(await as(partner, (tx) => listEnded(tx, finished.listId))).toBe("finished");
+    expect(await as(partner, (tx) => listEnded(tx, deleted.listId))).toBe("deleted");
+    expect(await as(partner, (tx) => listEnded(tx, mainListId))).toBeNull();
+    // Another house's list is none of their business.
+    expect(await as(other, (tx) => listEnded(tx, finished.listId))).toBeNull();
+    expect(await as(adult, (tx) => listEnded(tx, "not an id"))).toBeNull();
   });
 
   it("005 AC-4.3 a quick list's unchecked items go to the chosen recurring list, skipping names already there", async () => {
@@ -173,7 +208,7 @@ describe("quick lists (R7)", () => {
     const main = await as(adult, (tx) => getCurrentTrip(tx, mainListId));
     const items = main.groups.flatMap((group) => group.items);
     expect(items.map((item) => item.name).sort()).toEqual(["Candles", "Napkins"]);
-    // As it was: quantity, and who added it.
+    // As it was (quantity); added by whoever finished, as carried-over items are.
     expect(items.find((item) => item.name === "Candles")).toMatchObject({
       quantity: "12",
       createdBy: adult.memberId,

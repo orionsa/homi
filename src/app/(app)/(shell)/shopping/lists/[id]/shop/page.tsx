@@ -5,6 +5,7 @@ import { Button, PageBody, Text, TopBar } from "@/ui";
 import { LiveRefresh } from "../../../LiveRefresh";
 import { shoppingPage } from "../../../shopping-server";
 import { hasChecked, loadList } from "../load";
+import { ListEnded } from "../ListEnded";
 import { ShopView } from "./ShopView";
 
 /**
@@ -18,7 +19,9 @@ export default async function ShopPage({ params }: { params: Promise<{ id: strin
   const { user, house } = await shoppingPage();
   const { id } = await params;
   const t = await getTranslations("shopping");
-  const list = await loadList(user, house.timeZone, id);
+  const loaded = await loadList(user, house.timeZone, id);
+  if ("ended" in loaded) return <ListEnded ended={loaded.ended} />;
+  const list = loaded;
 
   return (
     <>

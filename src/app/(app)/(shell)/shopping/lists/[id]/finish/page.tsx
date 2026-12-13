@@ -12,6 +12,7 @@ import { LiveRefresh } from "../../../LiveRefresh";
 import { listName } from "../../../list-name";
 import { shoppingPage } from "../../../shopping-server";
 import { loadList } from "../load";
+import { ListEnded } from "../ListEnded";
 import { FinishForm } from "./FinishForm";
 
 /**
@@ -26,7 +27,9 @@ export default async function FinishPage({ params }: { params: Promise<{ id: str
   const { user, house } = await shoppingPage();
   const { id } = await params;
   const t = await getTranslations("shopping");
-  const list = await loadList(user, house.timeZone, id);
+  const loaded = await loadList(user, house.timeZone, id);
+  if ("ended" in loaded) return <ListEnded ended={loaded.ended} />;
+  const list = loaded;
   const isQuick = list.list.kind === "quick";
   const { stores, categories, lists } = await withUserTransaction(user, async (tx) => ({
     stores: await listStores(tx),

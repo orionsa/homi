@@ -521,6 +521,7 @@
       "quickCategoryHint": "Supermarket unless you choose another for this trip.",
       "quickCarryText": "Ticked items are added to the list you choose below.",
       "moveTo": "Add them to",
+      "moveNowhere": "Don't add them",
       "quickDone": "Shopping finished: {amount} added to money. {list} is done.",
       "quickDoneNoCost": "Shopping finished. {list} is done.",
       "toShopping": "Back to Shopping"
@@ -597,6 +598,13 @@
       "name": "Name (optional)",
       "nameHint": "Without a name it's called Quick list and today's date.",
       "create": "Create quick list"
+    },
+    "ended": {
+      "finished": "This quick list is finished",
+      "finishedText": "It's no longer on Shopping.",
+      "deleted": "This list was deleted",
+      "deletedText": "It can be restored from Shopping settings → Deleted.",
+      "toShopping": "Back to Shopping"
     }
   },
   "money": {

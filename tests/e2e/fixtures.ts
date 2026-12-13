@@ -544,7 +544,7 @@ export async function tripExpensesOf(tripId: string): Promise<
 
 /**
  * A quick list with its one trip and the items given (spec 005, T016),
- * made by the member given. Items with `checkedBy` are in the cart.
+ * added straight in the database. Items with `checkedBy` are in the cart.
  */
 export async function addQuickListTo(
   houseId: string,
