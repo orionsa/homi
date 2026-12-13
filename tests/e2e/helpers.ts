@@ -189,3 +189,30 @@ export function firstJoin(page: Page, houseId: string): Promise<string> {
     });
   });
 }
+
+/**
+ * Opens an address right after a save. The save's own refresh can still be on
+ * its way (WebKit is slower to finish it) and interrupt the new page; then it
+ * opens the address again, as a person would.
+ */
+export async function openAfterSave(page: Page, path: string): Promise<void> {
+  try {
+    await page.goto(path);
+  } catch (error) {
+    if (!String(error).includes("is interrupted by another navigation")) throw error;
+    await page.goto(path);
+  }
+}
+
+/**
+ * Waits until no toast is showing. On a small phone a toast covers the bottom
+ * of the screen for a few seconds (5, or 8 with Undo), and a tap there
+ * lands on the toast.
+ */
+export async function toastsGone(page: Page): Promise<void> {
+  // A pointer resting on a toast keeps it open: move it out of the way first.
+  await page.mouse.move(0, 0);
+  await expect(
+    page.getByRole("region", { name: /התראות|Notifications/ }).getByRole("listitem"),
+  ).toHaveCount(0, { timeout: 15_000 });
+}
