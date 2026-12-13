@@ -18,6 +18,7 @@ function wordsFor(hebrew: boolean) {
         back: "חזרה",
         today: "היום",
         money: "כסף",
+        shopping: "קניות",
         houseSettings: "הגדרות הבית",
         members: "בני הבית",
         profile: "פרופיל",
@@ -32,6 +33,7 @@ function wordsFor(hebrew: boolean) {
         back: "Back",
         today: "Today",
         money: "Money",
+        shopping: "Shopping",
         houseSettings: "House settings",
         members: "Members",
         profile: "Profile",
@@ -113,12 +115,13 @@ test.describe("006 the frame", () => {
     // The logo and the house's name above the list.
     await expect(landmark.getByRole("img", { name: "Homi" })).toBeVisible();
     await expect(landmark.getByTestId("nav-house")).toContainText("Test House A");
-    // Today and money; then the house's items; then sign-out, last. On a
+    // Today, money and shopping (spec 005); then the house's items; then sign-out, last. On a
     // computer the "+" with its kind's name is at the top (task T007).
     await expect(landmark.getByRole("link")).toHaveText([
       ...(isWide(page) ? [isHebrew(testInfo.project.use.locale) ? "הוצאה" : "Expense"] : []),
       words.today,
       words.money,
+      words.shopping,
       words.houseSettings,
       words.members,
       words.profile,
@@ -146,6 +149,8 @@ test.describe("006 the frame", () => {
     await expect(navigation.getByRole("link", { name: words.houseSettings })).toBeVisible();
     // Money (task T007), and an expense to add with "+".
     await expect(navigation.getByRole("link", { name: words.money })).toBeVisible();
+    // Shopping (spec 005, T008), released with money.
+    await expect(navigation.getByRole("link", { name: words.shopping })).toBeVisible();
     await expect(page.locator('[data-testid^="quick-add-"]:visible')).toHaveCount(1);
   });
 
@@ -291,6 +296,7 @@ test.describe("006 the frame", () => {
       hebrew ? "הוצאה" : "Expense",
       words.today,
       words.money,
+      words.shopping,
       words.houseSettings,
       words.members,
       words.profile,
@@ -299,6 +305,7 @@ test.describe("006 the frame", () => {
     await sidebar.getByRole("link", { name: words.today }).focus();
     for (const name of [
       words.money,
+      words.shopping,
       words.houseSettings,
       words.members,
       words.profile,

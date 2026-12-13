@@ -21,10 +21,11 @@ const only =
     on.includes(feature);
 
 describe("006 AC-1.2 the navigation's list", () => {
-  it("lists today and money, then house settings, members and profile, in that order", () => {
+  it("lists today, money and shopping, then house settings, members and profile, in that order", () => {
     expect(NAV_ENTRIES.map((entry) => [entry.id, entry.group, entry.href])).toEqual([
       ["today", "parts", "/"],
       ["money", "parts", "/money"],
+      ["shopping", "parts", "/shopping"],
       ["houseSettings", "house", "/settings/house"],
       ["members", "house", "/members"],
       ["profile", "house", "/profile"],
@@ -44,6 +45,7 @@ describe("006 AC-1.3 items follow the release switches", () => {
     expect(visibleEntries(NAV_ENTRIES, allOn).map((entry) => entry.id)).toEqual([
       "today",
       "money",
+      "shopping",
       "houseSettings",
       "members",
       "profile",
@@ -66,6 +68,29 @@ describe("006 AC-1.3 items follow the release switches", () => {
     expect(visibleEntries(QUICK_ADD_ENTRIES, only("finance")).map((kind) => kind.id)).toEqual([
       "expense",
     ]);
+  });
+});
+
+describe("005 AC-1.1 Shopping in the menu", () => {
+  it("005 AC-1.1 shows Shopping after Money, only when both shopping and finance are on", () => {
+    const ids = (released: (feature: Feature) => boolean) =>
+      visibleEntries(NAV_ENTRIES, released).map((entry) => entry.id);
+    expect(ids(only("foundation", "houses", "finance", "shopping"))).toEqual([
+      "today",
+      "money",
+      "shopping",
+      "houseSettings",
+      "members",
+      "profile",
+    ]);
+    expect(ids(only("foundation", "houses", "finance"))).not.toContain("shopping");
+    // Shopping is released only after money; without money it stays hidden.
+    expect(ids(only("foundation", "houses", "shopping"))).not.toContain("shopping");
+  });
+
+  it("marks Shopping current on its screens", () => {
+    expect(currentEntryId(NAV_ENTRIES, "/shopping")).toBe("shopping");
+    expect(currentEntryId(NAV_ENTRIES, "/shopping/lists/abc")).toBe("shopping");
   });
 });
 

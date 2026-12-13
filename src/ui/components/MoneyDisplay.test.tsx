@@ -49,6 +49,18 @@ describe("comboboxItems", () => {
     expect(comboboxItems(tags, chosen, "")).not.toContainEqual({ id: "t1", name: "Summer trip" });
     expect(comboboxItems(tags, chosen, "camping")).toEqual([]);
   });
+
+  it("005 AC-1.3 with createFirst, 'Create' comes first, so Enter adds what was typed", () => {
+    const items = [{ id: "m1", name: "Milk" }];
+    expect(comboboxItems(items, [], "mil", { createFirst: true })).toEqual([
+      { id: null, name: "mil" },
+      { id: "m1", name: "Milk" },
+    ]);
+    // The exact name of a suggestion is that suggestion, not a new one.
+    expect(comboboxItems(items, [], "milk", { createFirst: true })).toEqual([
+      { id: "m1", name: "Milk" },
+    ]);
+  });
 });
 
 describe("Combobox", () => {

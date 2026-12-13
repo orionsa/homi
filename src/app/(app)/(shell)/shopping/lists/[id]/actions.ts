@@ -1,0 +1,98 @@
+"use server";
+
+import { withUserTransaction } from "@/lib/db/transaction";
+import {
+  addItem,
+  removeItem,
+  restoreItem,
+  suggestItems,
+  updateItem,
+  type ShoppingErrorCode,
+  type Suggestion,
+} from "@/modules/shopping";
+
+import { revalidateShopping, shoppingAction, shoppingErrorOf } from "../../shopping-server";
+
+/**
+ * The list page's actions (spec 005, T008; contracts/routes.md
+ * `/shopping/lists/[id]`). Each checks the release switches and the session,
+ * then calls the shopping module in one user transaction; the module checks
+ * everything again. Refusals come back as translation keys; anything else
+ * fails the request, and the screen says it wasn't saved (research R11).
+ */
+
+export type ShoppingActionError = { error: { code: ShoppingErrorCode } };
+
+/** What the add field suggests while typing (AC-1.2; research R3). */
+export async function suggestAction(listId: string, text: string): Promise<Suggestion[]> {
+  const user = await shoppingAction(`/shopping/lists/${listId}`);
+  try {
+    return await withUserTransaction(user, (tx) => suggestItems(tx, listId, text));
+  } catch (error) {
+    shoppingErrorOf(error);
+    return [];
+  }
+}
+
+/**
+ * Adds an item (AC-1.2, AC-1.3, AC-1.8): a suggestion or a typed name. A name
+ * already on the list comes back as `existing`, so the screen opens it.
+ */
+export async function addItemAction(
+  listId: string,
+  input: { tripId: string; name: string; regularItemId?: string },
+): Promise<{ itemId: string; existing: boolean } | ShoppingActionError> {
+  const user = await shoppingAction(`/shopping/lists/${listId}`);
+  try {
+    const added = await withUserTransaction(user, (tx) => addItem(tx, input));
+    revalidateShopping();
+    return { itemId: added.item.id, existing: added.existing };
+  } catch (error) {
+    return { error: shoppingErrorOf(error) };
+  }
+}
+
+/** Changes an item's quantity, note or group (AC-1.3, AC-1.4). */
+export async function updateItemAction(
+  listId: string,
+  input: { itemId: string; quantity: string; note: string; group: string },
+): Promise<null | ShoppingActionError> {
+  const user = await shoppingAction(`/shopping/lists/${listId}`);
+  try {
+    await withUserTransaction(user, (tx) => updateItem(tx, input));
+    revalidateShopping();
+    return null;
+  } catch (error) {
+    return { error: shoppingErrorOf(error) };
+  }
+}
+
+/** Removes an item from the list; "Undo" brings it back (AC-1.5). */
+export async function removeItemAction(
+  listId: string,
+  itemId: string,
+): Promise<null | ShoppingActionError> {
+  const user = await shoppingAction(`/shopping/lists/${listId}`);
+  try {
+    await withUserTransaction(user, (tx) => removeItem(tx, itemId));
+    revalidateShopping();
+    return null;
+  } catch (error) {
+    return { error: shoppingErrorOf(error) };
+  }
+}
+
+/** "Undo" after removing an item (AC-1.5). */
+export async function restoreItemAction(
+  listId: string,
+  itemId: string,
+): Promise<null | ShoppingActionError> {
+  const user = await shoppingAction(`/shopping/lists/${listId}`);
+  try {
+    await withUserTransaction(user, (tx) => restoreItem(tx, itemId));
+    revalidateShopping();
+    return null;
+  } catch (error) {
+    return { error: shoppingErrorOf(error) };
+  }
+}

@@ -446,8 +446,33 @@
       "notMust": "לא הכרחי",
       "carriedOver": "מהפעם הקודמת",
       "addedBy": "נוסף על ידי {name}",
-      "edit": "עריכת {name}"
-    }
+      "edit": "עריכת {name}",
+      "quantity": "כמות",
+      "quantityHint": "למשל 2 או 1 ק״ג",
+      "note": "הערה",
+      "group": "קבוצה",
+      "save": "שמירה",
+      "remove": "הסרה מהרשימה",
+      "removed": "הוסר מהרשימה: {name}",
+      "restored": "חזר לרשימה: {name}",
+      "alreadyOnList": "הפריט כבר ברשימה. אפשר לשנות כאן את הכמות."
+    },
+    "title": "קניות",
+    "listsLabel": "רשימות",
+    "quickListName": "רשימה מהירה · {date}",
+    "itemCount": "{count, plural, =0 {אין פריטים} one {פריט אחד} other {# פריטים}}",
+    "back": "חזרה",
+    "add": {
+      "label": "הוספת פריט",
+      "create": "הוספת {name}"
+    },
+    "empty": {
+      "title": "הרשימה עדיין ריקה",
+      "text": "אפשר להוסיף מה שצריך בבית."
+    },
+    "notSaved": "לא נשמר. אפשר לנסות שוב.",
+    "tryAgain": "לנסות שוב",
+    "undo": "ביטול"
   },
   "money": {
     "sections": {
@@ -1012,6 +1037,7 @@
     "menu": "תפריט",
     "today": "היום",
     "money": "כסף",
+    "shopping": "קניות",
     "houseSettings": "הגדרות הבית",
     "members": "בני הבית",
     "profile": "פרופיל",
