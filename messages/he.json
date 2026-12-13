@@ -473,7 +473,12 @@
     },
     "notSaved": "לא נשמר. אפשר לנסות שוב.",
     "tryAgain": "לנסות שוב",
-    "undo": "ביטול"
+    "undo": "ביטול",
+    "quickAdd": {
+      "list": "רשימה",
+      "added": "נוסף לרשימה {list}: {name}",
+      "alreadyOn": "{name} כבר ברשימה {list}"
+    }
   },
   "money": {
     "sections": {
@@ -1045,6 +1050,8 @@
     "add": "הוספה",
     "back": "חזרה",
     "expense": "הוצאה",
-    "addExpense": "הוספת הוצאה"
+    "addExpense": "הוספת הוצאה",
+    "shoppingItem": "פריט לקנייה",
+    "addShoppingItem": "הוספת פריט לקנייה"
   }
 }
