@@ -477,7 +477,7 @@
     "quickAdd": {
       "list": "רשימה",
       "added": "נוסף לרשימה {list}: {name}",
-      "alreadyOn": "{name} כבר ברשימה {list}"
+      "noLists": "אין רשימה להוסיף אליה."
     }
   },
   "money": {

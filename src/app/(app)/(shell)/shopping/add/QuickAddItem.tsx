@@ -15,6 +15,8 @@ type ListChoice = { id: string; tripId: string; name: string };
  * Quick add's form (spec 005, AC-1.9): which list (the Supermarket list
  * unless another was given or picked), then the add field. Once the item is
  * saved: a message saying where it went, and back where the person came from.
+ * A name already on that list isn't added again: the list opens with that
+ * item showing, so its quantity can be changed (AC-1.8).
  */
 export function QuickAddItem({
   lists,
@@ -30,13 +32,18 @@ export function QuickAddItem({
   const [listId, setListId] = useState(initialListId);
   const list = lists.find((each) => each.id === listId) ?? lists[0]!;
 
-  function added({ name, existing }: Added) {
-    const words = { name: isolate(name), list: isolate(list.name) };
-    toast({
-      message: existing ? t("quickAdd.alreadyOn", words) : t("quickAdd.added", words),
-      tone: existing ? "neutral" : "success",
-    });
-    router.push(back);
+  function added({ itemId, name, existing }: Added): "done" {
+    if (existing) {
+      router.push(`/shopping/lists/${list.id}?existing=${encodeURIComponent(itemId)}`);
+    } else {
+      toast({
+        message: t("quickAdd.added", { name: isolate(name), list: isolate(list.name) }),
+        tone: "success",
+      });
+      router.push(back);
+    }
+    // Leaving the screen: the field takes no second add meanwhile.
+    return "done";
   }
 
   return (

@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { withUserTransaction } from "@/lib/db/transaction";
 import { safeNext } from "@/lib/safe-next";
 import { listLists } from "@/modules/shopping";
-import { FormWidth, PageBody, TopBar } from "@/ui";
+import { EmptyState, FormWidth, ListChecks, PageBody, TopBar } from "@/ui";
 
 import { listName } from "../list-name";
 import { shoppingPage } from "../shopping-server";
@@ -52,7 +52,10 @@ export default async function QuickAddShoppingItemPage({
               initialListId={chosen.id}
               back={back}
             />
-          ) : null}
+          ) : (
+            // Every house has its Supermarket list; this is only a safety net.
+            <EmptyState icon={ListChecks} title={t("quickAdd.noLists")} />
+          )}
         </FormWidth>
       </PageBody>
     </>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { isolate } from "@/lib/format";
@@ -19,8 +20,11 @@ export type Added = { itemId: string; existing: boolean; name: string };
  * The add field (spec 005, AC-1.2, AC-1.3, AC-1.8, AC-1.9): suggestions as
  * you type (one tap adds one), Enter adds what was typed. Adding waits for
  * the server; `onAdded` runs once it's saved (the list page shows it, quick
- * add goes back). If it isn't saved, it says so (AC-1.7). Used on a list's
- * page and in quick add.
+ * add goes back). `onAdded` returns "done" when the field is finished with
+ * (quick add leaves the screen): it then takes no more adds. If an add isn't
+ * saved, it says so (AC-1.7); when the list was finished meanwhile, the
+ * screen is drawn again, so the next add goes to the list's new current list.
+ * Used on a list's page and in quick add.
  */
 export function AddItemField({
   listId,
@@ -29,9 +33,10 @@ export function AddItemField({
 }: {
   listId: string;
   tripId: string;
-  onAdded: (added: Added) => Promise<void> | void;
+  onAdded: (added: Added) => Promise<"done" | void> | "done" | void;
 }) {
   const t = useTranslations("shopping");
+  const router = useRouter();
   const notSaved = useNotSaved();
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
   const typing = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -71,17 +76,21 @@ export function AddItemField({
     if (adding.current) return;
     adding.current = true;
     setSuggestions([]);
+    let done = false;
     try {
       const result = await addItemAction(listId, input);
       if ("error" in result) {
         notSaved(() => add(choice), result.error.code);
+        // Finished in the meantime: fetch the list's new current list.
+        if (result.error.code === "not-current") router.refresh();
         return;
       }
-      await onAdded({ ...result, name });
+      done = (await onAdded(result)) === "done";
     } catch {
       notSaved(() => add(choice));
     } finally {
-      adding.current = false;
+      // Once done, the field stays blocked: a second tap can't add again.
+      adding.current = done;
     }
   }
 

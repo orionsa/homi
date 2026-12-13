@@ -477,7 +477,7 @@
     "quickAdd": {
       "list": "List",
       "added": "Added to {list}: {name}",
-      "alreadyOn": "{name} is already on {list}"
+      "noLists": "There's no list to add to."
     }
   },
   "money": {

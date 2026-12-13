@@ -21,16 +21,19 @@ export function ListView({
   count,
   groups,
   groupOptions,
+  existingId,
 }: {
   listId: string;
   tripId: string;
   count: string;
   groups: ShownGroup[];
   groupOptions: SelectOption[];
+  /** An item already on the list that quick add tried to add again: shown open (AC-1.8). */
+  existingId?: string;
 }) {
   const t = useTranslations("shopping");
-  const [openId, setOpenId] = useState<string | null>(null);
-  const [existing, setExisting] = useState(false);
+  const [openId, setOpenId] = useState<string | null>(existingId ?? null);
+  const [existing, setExisting] = useState(existingId !== undefined);
 
   const items = groups.flatMap((group) => group.items);
   const open = items.find((item) => item.id === openId) ?? null;
@@ -93,7 +96,11 @@ export function ListView({
           existing={existing}
           groupOptions={groupOptions}
           // A late "Try again" from an item closed earlier never closes another one.
-          onClose={() => setOpenId((shown) => (shown === open.id ? null : shown))}
+          onClose={() => {
+            setOpenId((shown) => (shown === open.id ? null : shown));
+            // Closed: a reload doesn't open it again.
+            if (existingId) window.history.replaceState(null, "", window.location.pathname);
+          }}
         />
       ) : null}
     </div>

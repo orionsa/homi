@@ -1,4 +1,4 @@
-import type { TestInfo } from "@playwright/test";
+import type { Page, TestInfo } from "@playwright/test";
 
 import {
   addDefaultCategories,
@@ -13,8 +13,9 @@ import { hydrated, isHebrew, quickAdd, signInTo } from "./helpers";
 
 // Spec 005, T010 (AC-1.9): "+" → "Shopping item" adds to the Supermarket
 // list from any screen, with the same suggestions as the list, or to another
-// list picked first; then back where it was opened. Each test has a house of
-// its own: the newcomer is its admin.
+// list picked first; then back where it was opened. A name already on the
+// list opens that list with the item showing (AC-1.8). Each test has a house
+// of its own: the newcomer is its admin.
 
 const TEXT = {
   he: {
@@ -27,8 +28,9 @@ const TEXT = {
     milkTyped: "חל",
     plasters: "פלסטרים",
     added: (list: string, name: string) => `נוסף לרשימה ${list}: ${name}`,
-    alreadyOn: (list: string, name: string) => `${name} כבר ברשימה ${list}`,
+    alreadyOnList: "הפריט כבר ברשימה. אפשר לשנות כאן את הכמות.",
     members: "בני הבית",
+    close: "סגירה",
   },
   en: {
     title: "Add shopping item",
@@ -40,8 +42,9 @@ const TEXT = {
     milkTyped: "Mi",
     plasters: "Plasters",
     added: (list: string, name: string) => `Added to ${list}: ${name}`,
-    alreadyOn: (list: string, name: string) => `${name} is already on ${list}`,
+    alreadyOnList: "This is already on the list. You can change its quantity here.",
     members: "Members",
+    close: "Close",
   },
 };
 
@@ -49,6 +52,10 @@ const languageOf = (testInfo: TestInfo) => (isHebrew(testInfo.project.use.locale
 
 /** Typed names keep their own direction inside messages: isolation marks aside. */
 const plain = (text: string | null) => (text ?? "").replace(/[⁦-⁩]/g, "");
+
+/** Every message on screen, isolation marks aside (other live regions may come after the toast). */
+const messages = async (page: Page) =>
+  (await page.getByRole("status").allTextContents()).map(plain).join("\n");
 
 async function shoppingHouse(newcomer: E2eNewcomer, outsider: E2eNewcomer, testInfo: TestInfo) {
   const text = TEXT[languageOf(testInfo)];
@@ -87,9 +94,7 @@ test("005 AC-1.9 plus adds a shopping item to Supermarket, or to the list picked
   await page.getByRole("option", { name: text.milk, exact: true }).click();
   // Back on Members, with a message saying where it went.
   await page.waitForURL((url) => url.pathname === "/members");
-  await expect
-    .poll(async () => plain(await page.getByRole("status").last().textContent()))
-    .toContain(text.added(text.supermarket, text.milk));
+  await expect.poll(() => messages(page)).toContain(text.added(text.supermarket, text.milk));
   expect(await tripItemsOf(list.tripId)).toEqual([
     { name: text.milk, group: "dairy", quantity: "2", note: null },
   ]);
@@ -106,7 +111,7 @@ test("005 AC-1.9 plus adds a shopping item to Supermarket, or to the list picked
   expect((await tripItemsOf(list.tripId)).map((item) => item.name)).toEqual([text.milk]);
 });
 
-test("005 AC-1.9 quick add opens on the list given, and a name already there isn't added twice", async ({
+test("005 AC-1.8 quick add opens on the list given, and a name already there opens that item", async ({
   page,
   newcomer,
   outsider,
@@ -117,21 +122,30 @@ test("005 AC-1.9 quick add opens on the list given, and a name already there isn
   const path = `/shopping/add?list=${pharmacy.listId}&back=${encodeURIComponent("/shopping")}`;
   await signInTo(page, newcomer, path, "/shopping/add");
   await hydrated(page);
+  // AC-1.9: the list given is the one chosen.
   await expect(page.getByLabel(text.list).locator("option:checked")).toHaveText(text.pharmacy);
+  await page.getByRole("combobox", { name: text.add }).fill(text.plasters);
+  await page.getByRole("combobox", { name: text.add }).press("Enter");
+  await page.waitForURL((url) => url.pathname === "/shopping");
+  await expect.poll(() => messages(page)).toContain(text.added(text.pharmacy, text.plasters));
 
-  for (const attempt of [1, 2]) {
-    await page.getByRole("combobox", { name: text.add }).fill(text.plasters);
-    await page.getByRole("combobox", { name: text.add }).press("Enter");
-    await page.waitForURL((url) => url.pathname === "/shopping");
-    if (attempt === 1) {
-      await page.goto(path);
-      await hydrated(page);
-    }
-  }
-  await expect
-    .poll(async () => plain(await page.getByRole("status").last().textContent()))
-    .toContain(text.alreadyOn(text.pharmacy, text.plasters));
+  // The same name again: not added twice; Pharmacy opens with it showing.
+  await page.goto(path);
+  await hydrated(page);
+  await page.getByRole("combobox", { name: text.add }).fill(text.plasters);
+  await page.getByRole("combobox", { name: text.add }).press("Enter");
+  await page.waitForURL((url) => url.pathname === `/shopping/lists/${pharmacy.listId}`);
+  const sheet = page.getByRole("dialog", { name: text.plasters });
+  await expect(sheet).toBeVisible();
+  await expect(sheet.getByText(text.alreadyOnList)).toBeVisible();
   expect((await tripItemsOf(pharmacy.tripId)).map((item) => item.name)).toEqual([text.plasters]);
+  // Closed, it doesn't open again on a reload.
+  await sheet.getByRole("button", { name: text.close }).first().click();
+  await expect(sheet).toBeHidden();
+  await expect.poll(() => new URL(page.url()).search).toBe("");
+  await page.reload();
+  await hydrated(page);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 
   // An address on another site is never followed back.
   await page.goto(`/shopping/add?back=${encodeURIComponent("https://example.com/")}`);
