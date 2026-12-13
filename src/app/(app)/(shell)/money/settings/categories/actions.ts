@@ -10,6 +10,7 @@ import {
   setCategoryHidden,
   updateCategory,
 } from "@/modules/finance";
+import { moveListsToCategory } from "@/modules/shopping";
 
 import type { MoneyFormError } from "../../expenses/actions";
 import { moneyAction, moneyErrorOf, revalidateMoney } from "../../money-server";
@@ -104,11 +105,20 @@ export async function setCategoryHiddenAction(
   return null;
 }
 
-/** Deletes a category, moving what's in it first when asked to (AC-7.5). */
+/**
+ * Deletes a category, moving what's in it first when asked to (AC-7.5). The
+ * shopping lists that use it follow, in the same change (spec 005 edge case,
+ * research R6): to the category chosen, or to none when nothing was moved, so
+ * their finish form asks. Money calls shopping here, never the other way;
+ * the finance module itself doesn't know about shopping.
+ */
 export async function deleteCategoryAction(categoryId: string, moveTo: string): Promise<Result> {
   const user = await moneyAction(`/money/settings/categories/${categoryId}`);
   try {
-    await withUserTransaction(user, (tx) => deleteCategory(tx, categoryId, moveTo || undefined));
+    await withUserTransaction(user, async (tx) => {
+      await deleteCategory(tx, categoryId, moveTo || undefined);
+      await moveListsToCategory(tx, categoryId, moveTo || null);
+    });
   } catch (error) {
     return { error: moneyErrorOf(error) };
   }

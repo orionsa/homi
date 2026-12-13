@@ -28,7 +28,7 @@ The public functions of `src/modules/shopping/index.ts`, and the finance functio
 | `finishTrip(tx, input)` | tripId, storeId or newStoreName, mustAmount, notMustAmount, categoryId?, carryOverItemIds, moveToListId? (quick) | R4, in one transaction | AC-2.4–2.7, 2.9, 4.3 |
 | `createList(tx, input)` / `updateList(tx, input)` | name, categoryId; for update also listId | recurring lists | AC-3.4, 3.5 |
 | `reorderLists(tx, listIds)` | — | recurring lists' order | AC-3.5 |
-| `deleteList(tx, listId)` / `restoreList(tx, listId)` | — | refuses the main list (`main_list`) | AC-3.6, 4.4 |
+| `deleteList(tx, listId)` / `restoreList(tx, listId)` | — | refuses the main list (`main-list`) | AC-3.6, 4.4 |
 | `createQuickList(tx, { name? })` | — | the list and its trip | AC-4.1 |
 | `saveRegularItem(tx, input)` / `removeRegularItem` / `reorderRegularItems` | listId, name, group, defaultQuantity?, isNotMust | applies from the next trip | AC-3.1, 3.2 |
 | `moveListsToCategory(tx, fromId, toId)` | — | called by money's delete-category action after `finance.deleteCategory` (R6) | edge case |
