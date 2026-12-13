@@ -9,7 +9,7 @@ import {
   type E2eHouse,
   type E2eNewcomer,
 } from "./fixtures";
-import { hydrated, isHebrew, signInTo } from "./helpers";
+import { hydrated, isHebrew, openAfterSave, signInTo } from "./helpers";
 import { addMonths, shown, thisMonth } from "./money-dates";
 
 // Spec 003, T014: changing bills "just this one" or "from now on",
@@ -108,15 +108,6 @@ async function houseWithGym(
  * can still be on its way after its message shows, and would interrupt the
  * first attempt (seen on the iPhone projects in CI): then it's opened again.
  */
-async function openAfterSave(page: Page, path: string) {
-  try {
-    await page.goto(path);
-  } catch (error) {
-    if (!String(error).includes("is interrupted by another navigation")) throw error;
-    await page.goto(path);
-  }
-}
-
 async function paymentAmount(page: Page, billId: string, month: string) {
   await openAfterSave(page, `/money/bills/${billId}/${month}`);
   return page.locator("main").getByText(/^₪/).first();

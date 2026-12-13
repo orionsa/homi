@@ -119,3 +119,44 @@ export async function reorderRegularItems(
       .execute();
   }
 }
+
+/**
+ * Moves a regular item one place up (-1) or down (1) in its list (AC-3.1).
+ * The items are locked before the order is read, so two moves at once happen
+ * one after the other. At an end, nothing moves.
+ */
+export async function moveRegularItem(
+  tx: Transaction,
+  listId: unknown,
+  regularItemId: unknown,
+  by: -1 | 1,
+): Promise<void> {
+  const { house } = await requireMember(tx);
+  const list = idSchema.parse(listId);
+  const id = idSchema.parse(regularItemId);
+  await recurringListOf(tx, house.id, list);
+  const items = await tx
+    .selectFrom("shopping.regular_items")
+    .select("id")
+    .where("list_id", "=", list)
+    .where("house_id", "=", house.id)
+    .where("deleted_at", "is", null)
+    .orderBy("sort_order")
+    .orderBy("created_at")
+    .orderBy("id")
+    .forUpdate()
+    .execute();
+  const ids = items.map((item) => item.id);
+  const from = ids.indexOf(id);
+  if (from === -1) throw new ShoppingError("not-found");
+  const to = from + by;
+  if (to < 0 || to >= ids.length) return;
+  [ids[from], ids[to]] = [ids[to]!, ids[from]!];
+  for (const [index, each] of ids.entries()) {
+    await tx
+      .updateTable("shopping.regular_items")
+      .set({ sort_order: index + 1 })
+      .where("id", "=", each)
+      .execute();
+  }
+}
