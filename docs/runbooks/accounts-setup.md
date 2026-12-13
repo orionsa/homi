@@ -190,7 +190,7 @@ Supabase → your avatar → **Account preferences → Access Tokens → Generat
 
 ### 2.7 Realtime: private channels only
 
-First needed by spec 005, T003 (live updates on shopping lists). In each project (`homi-test` and `homi-prod`): **Realtime → Settings**.
+First needed by spec 005, T003 (live updates on shopping lists). In each project (`homi-test` and `homi-prod`): **Realtime → Settings** (in some versions of the dashboard: **Project Settings → Realtime**).
 
 - **Allow public access to channels:** **off** (the switch is grey), then **Save**. With it off, only private channels exist: a phone joins a house's channel only when it's signed in and the database says it's a member of that house.
 - A yellow note **"No Realtime RLS policies found"** may appear. Don't click **Create policy**: migration 0016 adds the rule. The note goes away once that migration has reached the project (`homi-test` when the task's pull request runs, `homi-prod` when the shopping phase reaches `main`).
