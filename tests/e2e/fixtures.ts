@@ -417,10 +417,12 @@ export async function addShoppingTo(
   try {
     return await sql.begin(async (tx) => {
       const others: { listId: string; tripId: string }[] = [];
-      for (const name of otherLists) {
+      for (const [index, name] of otherLists.entries()) {
+        // In the order given, each in a place of its own.
         const [other] = await tx<{ id: string }[]>`
           insert into shopping.lists (house_id, kind, name, sort_order, created_at)
-          values (${houseId}, 'recurring', ${name}, -1, now() - interval '1 day') returning id`;
+          values (${houseId}, 'recurring', ${name}, ${index - otherLists.length},
+                  now() - interval '1 day') returning id`;
         const [trip] = await tx<{ id: string }[]>`
           insert into shopping.trips (house_id, list_id) values (${houseId}, ${other!.id}) returning id`;
         others.push({ listId: other!.id, tripId: trip!.id });
