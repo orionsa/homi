@@ -5,6 +5,7 @@ import {
   addItem,
   removeItem,
   restoreItem,
+  setChecked,
   suggestItems,
   updateItem,
   type ShoppingErrorCode,
@@ -91,6 +92,22 @@ export async function restoreItemAction(
   const user = await shoppingAction(`/shopping/lists/${listId}`);
   try {
     await withUserTransaction(user, (tx) => restoreItem(tx, itemId));
+    revalidateShopping();
+    return null;
+  } catch (error) {
+    return { error: shoppingErrorOf(error) };
+  }
+}
+
+/** Checks an item in shopping mode, or unchecks it (AC-2.2): who and when are recorded. */
+export async function setCheckedAction(
+  listId: string,
+  itemId: string,
+  checked: boolean,
+): Promise<null | ShoppingActionError> {
+  const user = await shoppingAction(`/shopping/lists/${listId}/shop`);
+  try {
+    await withUserTransaction(user, (tx) => setChecked(tx, itemId, checked));
     revalidateShopping();
     return null;
   } catch (error) {

@@ -47,6 +47,8 @@ export type ShoppingItemRowProps = Mode & {
   notMustLabel?: string;
   /** Shown as a chip when given, already translated: "Carried over". */
   carriedOverLabel?: string;
+  /** On the list: shown as a chip when given, already translated: "In the cart" (checked in shopping mode). */
+  inCartLabel?: string;
   /** Who added it. */
   addedBy?: ShoppingItemPerson;
   /** Opens the item (its quantity, note and group). */
@@ -56,17 +58,21 @@ export type ShoppingItemRowProps = Mode & {
 
 /**
  * One item of a shopping list (spec 005, AC-2.1; research R12): its name,
- * quantity and note, "not-must" and "carried over" chips, and who added it.
+ * quantity and note, "in the cart", "not-must" and "carried over" chips, and
+ * who added it.
  * On the list the whole row opens the item; in shopping mode the large
  * checkbox (56 × 56, named by the item) ticks it, and a pencil button opens
  * it. Typed text keeps its own direction; the row is laid out with start and
  * end only, so it mirrors in Hebrew.
  */
 export function ShoppingItemRow(props: ShoppingItemRowProps) {
-  const { name, quantity, note, notMustLabel, carriedOverLabel, addedBy, onOpen } = props;
+  const { name, quantity, note, notMustLabel, carriedOverLabel, inCartLabel, addedBy, onOpen } =
+    props;
   const detailsId = useId();
   const disabled = props.disabled ?? false;
-  const chips = [notMustLabel, carriedOverLabel].filter((chip): chip is string => !!chip);
+  const chips = [inCartLabel, notMustLabel, carriedOverLabel].filter(
+    (chip): chip is string => !!chip,
+  );
 
   const details =
     quantity || note || chips.length > 0 || addedBy ? (

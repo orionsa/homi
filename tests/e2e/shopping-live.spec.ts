@@ -9,7 +9,7 @@ import {
   removeNewcomer,
   test,
 } from "./fixtures";
-import { hydrated, isHebrew, signInTo } from "./helpers";
+import { firstJoin, hydrated, isHebrew, signInTo } from "./helpers";
 
 // Spec 005, T009 (AC-1.6): a change on one phone shows on another phone of
 // the house without refreshing, through the house's private Realtime channel
@@ -41,26 +41,6 @@ const TEXT = {
 };
 
 const languageOf = (testInfo: TestInfo) => (isHebrew(testInfo.project.use.locale) ? "he" : "en");
-
-/**
- * Resolves with the answer to the page's first join of the house's channel:
- * "ok", or "error" when it was refused (for example, sent before the sign-in
- * token reached Realtime).
- */
-function firstJoin(page: Page, houseId: string): Promise<string> {
-  return new Promise((resolve) => {
-    page.on("websocket", (socket) => {
-      socket.on("framereceived", ({ payload }) => {
-        const text = typeof payload === "string" ? payload : payload.toString();
-        if (!text.includes(`"realtime:shopping:${houseId}"`) || !text.includes('"phx_reply"')) {
-          return;
-        }
-        const status = /"status":"(\w+)"/.exec(text)?.[1];
-        if (status) resolve(status);
-      });
-    });
-  });
-}
 
 /** Counts the screen's refreshes: each fetches the page's server data again. */
 function countRefreshes(page: Page): { count: () => number } {
