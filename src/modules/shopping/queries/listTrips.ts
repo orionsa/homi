@@ -1,3 +1,4 @@
+import { sql } from "kysely";
 import { z } from "zod";
 
 import type { Transaction } from "@/lib/db/transaction";
@@ -71,8 +72,8 @@ type TripRow = {
 /**
  * Finished trips of every list of the house, quick lists included, newest
  * first (spec 005, AC-5.1, AC-5.4; research R5), or of one list. Each with
- * its date, store, who finished it, and money's current amounts. Trips of a
- * deleted list are left out (they come back with it). One page at a time:
+ * its date, store, who finished it, and money's current amounts. A deleted
+ * list's trips stay (AC-3.6). One page at a time:
  * `after` is the last trip of the page before. `hasMore` says whether older
  * trips remain.
  */
@@ -86,21 +87,14 @@ export async function listTrips(
   let query = tripQuery(tx, house.id);
   if (listId) query = query.where("t.list_id", "=", listId);
   if (after) {
-    const from = await tx
-      .selectFrom("shopping.trips")
-      .select(["finished_at", "id"])
-      .where("id", "=", after)
-      .where("house_id", "=", house.id)
-      .executeTakeFirst();
-    if (from?.finished_at) {
-      const at = from.finished_at;
-      query = query.where((eb) =>
-        eb.or([
-          eb("t.finished_at", "<", at),
-          eb.and([eb("t.finished_at", "=", at), eb("t.id", "<", from.id)]),
-        ]),
-      );
-    }
+    // Compared in the database, which keeps microseconds (a JS Date doesn't).
+    // An id that isn't a finished trip of the house starts from the newest.
+    query = query.where(
+      sql<boolean>`(t.finished_at, t.id) < coalesce((
+        select (a.finished_at, a.id) from shopping.trips a
+        where a.id = ${after} and a.house_id = ${house.id} and a.finished_at is not null
+      ), ('infinity'::timestamptz, ${after}::uuid))`,
+    );
   }
   const rows = await query
     .orderBy("t.finished_at", "desc")
@@ -111,7 +105,10 @@ export async function listTrips(
   return { trips: await summaries(tx, page), hasMore: rows.length > TRIPS_PER_PAGE };
 }
 
-/** The house's finished, undeleted trips of undeleted lists, with their list. */
+/**
+ * The house's finished, undeleted trips with their list. A deleted list's
+ * trips stay (AC-3.6, FR-012), so its expenses' links in money still work.
+ */
 export function tripQuery(tx: Transaction, houseId: string) {
   return tx
     .selectFrom("shopping.trips as t")
@@ -134,8 +131,7 @@ export function tripQuery(tx: Transaction, houseId: string) {
     .where("t.house_id", "=", houseId)
     .where("l.house_id", "=", houseId)
     .where("t.finished_at", "is not", null)
-    .where("t.deleted_at", "is", null)
-    .where("l.deleted_at", "is", null);
+    .where("t.deleted_at", "is", null);
 }
 
 /** Trips as history shows them, with money's amounts, the store and who finished. */

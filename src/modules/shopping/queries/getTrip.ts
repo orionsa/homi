@@ -17,8 +17,8 @@ export type TripDetails = TripSummary & {
  * One finished trip (spec 005, AC-5.2, AC-5.3; research R5): as in history,
  * plus its items, split into bought (checked) and not bought, with its
  * expenses' ids and money's current amounts ("changed in money", "deleted in
- * money"). A trip of another house, an unfinished one, one of a deleted
- * list, or an id that isn't one: `not-found`.
+ * money"). A deleted list's trips stay (AC-3.6). A trip of another house,
+ * an unfinished one, or an id that isn't one: `not-found`.
  */
 export async function getTrip(tx: Transaction, tripId: unknown): Promise<TripDetails> {
   const { house } = await requireMember(tx);

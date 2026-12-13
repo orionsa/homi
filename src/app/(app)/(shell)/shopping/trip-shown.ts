@@ -2,7 +2,7 @@ import "server-only";
 
 import { getTranslations } from "next-intl/server";
 
-import { formatDay, formatMoney } from "@/lib/format";
+import { formatDay, formatMoney, isolate } from "@/lib/format";
 import { todayIn } from "@/lib/months";
 import { photoUrl } from "@/lib/photos/paths";
 import type { TripAmount, TripSummary } from "@/modules/shopping";
@@ -33,13 +33,14 @@ export async function tripWords(timeZone: string) {
   return {
     listTitle: (trip: TripSummary) => listName(trip.list, words, timeZone),
     day: (trip: TripSummary) => formatDay(todayIn(timeZone, trip.finishedAt)),
+    // Typed names keep their own direction inside the line (isolate).
     who: (trip: TripSummary) =>
       trip.finishedBy
         ? trip.finishedBy.former
-          ? h("former", { name: trip.finishedBy.name })
-          : trip.finishedBy.name
+          ? h("former", { name: isolate(trip.finishedBy.name) })
+          : isolate(trip.finishedBy.name)
         : h("unknown"),
-    store: (trip: TripSummary) => trip.storeName ?? h("noStore"),
+    store: (trip: TripSummary) => (trip.storeName ? isolate(trip.storeName) : h("noStore")),
     person: (trip: TripSummary) =>
       trip.finishedBy
         ? {

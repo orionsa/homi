@@ -31,6 +31,8 @@ const TEXT = {
     notMust: "לא הכרחי",
     changed: "שונה בכספים",
     inMoney: "בכספים",
+    total: "סה״כ",
+    show: "הצגה",
     changedFrom: "שונה בכספים (היה ₪412.30)",
     deleted: "נמחק בכספים",
     notMustDeleted: "לא הכרחי: נמחק בכספים",
@@ -59,6 +61,8 @@ const TEXT = {
     notMust: "Not-must",
     changed: "Changed in money",
     inMoney: "In money",
+    total: "Total",
+    show: "Show",
     changedFrom: "Changed in money (was ₪412.30)",
     deleted: "Deleted in money",
     notMustDeleted: "Not-must: deleted in money",
@@ -243,8 +247,13 @@ test("005 AC-5.3 a trip shows its expense's new amount, or that it was deleted, 
     "₪400.00",
   );
   await expect(page.getByText(text.deleted, { exact: true })).toBeVisible();
-  // The total counts what's in money now: ₪400.00.
-  await expect(page.getByRole("region", { name: text.inMoney })).toContainText("₪400.00");
+  // The total counts what's in money now: ₪400.00 (not ₪458.90 with the deleted one).
+  const total = page
+    .getByRole("region", { name: text.inMoney })
+    .getByText(text.total, { exact: true })
+    .locator("..");
+  await expect(total).toContainText("₪400.00");
+  await expect(total).not.toContainText("₪458.90");
 
   // History says the same.
   await page.goto("/shopping/history");
@@ -253,6 +262,8 @@ test("005 AC-5.3 a trip shows its expense's new amount, or that it was deleted, 
   expect(row).toContain(text.changed);
   expect(row).toContain(text.notMustDeleted);
   expect(row).toContain("₪400.00");
+  expect(row).not.toContain("₪458.90");
+  expect(row).not.toContain("₪471.20");
 });
 
 test("005 AC-5.4 history shows every list's trips and filters by list", async ({
@@ -276,6 +287,7 @@ test("005 AC-5.4 history shows every list's trips and filters by list", async ({
   expect(all[3]).toContain(text.supermarket);
 
   await page.getByLabel(text.filter, { exact: true }).selectOption({ label: text.pharmacy });
+  await page.getByRole("button", { name: text.show }).click();
   await page.waitForURL((url) => url.searchParams.get("list") === supermarket.others[0]!.listId);
   await expect.poll(async () => (await rows(page, text)).length).toBe(1);
   expect((await rows(page, text))[0]).toContain(text.superPharm);

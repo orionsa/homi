@@ -623,7 +623,7 @@
       "notMustDeleted": "Not-must: deleted in money",
       "changed": "Changed in money",
       "former": "{name} (former member)",
-      "unknown": "someone",
+      "unknown": "Deleted member",
       "noStore": "No store",
       "mustLabel": "Must",
       "notMustLabel": "Not-must",
@@ -633,7 +633,9 @@
       "total": "Total",
       "bought": "Bought",
       "notBought": "Not bought",
-      "none": "Nothing."
+      "none": "Nothing.",
+      "show": "Show",
+      "thisList": "This list"
     }
   },
   "money": {

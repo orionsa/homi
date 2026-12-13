@@ -623,7 +623,7 @@
       "notMustDeleted": "לא הכרחי: נמחק בכספים",
       "changed": "שונה בכספים",
       "former": "{name} (כבר לא בבית)",
-      "unknown": "מישהו",
+      "unknown": "חבר/ה שנמחק/ה",
       "noStore": "בלי חנות",
       "mustLabel": "הכרחי",
       "notMustLabel": "לא הכרחי",
@@ -633,7 +633,9 @@
       "total": "סה״כ",
       "bought": "נקנו",
       "notBought": "לא נקנו",
-      "none": "אין."
+      "none": "אין.",
+      "show": "הצגה",
+      "thisList": "הרשימה הזאת"
     }
   },
   "money": {

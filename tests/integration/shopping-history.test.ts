@@ -1,7 +1,8 @@
+import { sql } from "kysely";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { withUserTransaction } from "@/lib/db/transaction";
-import { createStore, deleteExpense, updateExpense } from "@/modules/finance";
+import { createStore, deleteExpense, listExpensesBySource, updateExpense } from "@/modules/finance";
 import {
   addItem,
   createList,
@@ -141,8 +142,10 @@ describe("history (R5)", () => {
       groups.flatMap((group) => group.items.map((item) => item.name)).sort();
     expect(names(shown.bought)).toEqual(["Bread", "Chocolate"]);
     expect(names(shown.notBought)).toEqual(["Eggs"]);
-    expect(shown.must.expenseId).toEqual(expect.any(String));
-    expect(shown.notMust.expenseId).toEqual(expect.any(String));
+    // The links go to the trip's own expenses in money.
+    const expenses = await as(partner, (tx) => listExpensesBySource(tx, "shopping", [second]));
+    expect(shown.must.expenseId).toBe(expenses.find((each) => each.isMust)!.id);
+    expect(shown.notMust.expenseId).toBe(expenses.find((each) => !each.isMust)!.id);
     // Not another house's trip, an open one, or something that isn't an id.
     const open = (await as(adult, (tx) => getCurrentTrip(tx, mainListId))).trip.id;
     await expect(as(other, (tx) => getTrip(tx, second))).rejects.toEqual(refusal("not-found"));
@@ -170,19 +173,14 @@ describe("history (R5)", () => {
     expect(trips[1]!.list).toMatchObject({ kind: "quick", name: "Party" });
     const pharmacy = await as(adult, (tx) => listTrips(tx, { listId: pharmacyId }));
     expect(pharmacy.trips.map((each) => each.id)).toEqual([pharmacyTrip]);
-    // A deleted list's trips leave history, and come back with it.
+    // A deleted list's past trips stay (AC-3.6), so money's links to them still work.
     await as(adult, (tx) => deleteList(tx, pharmacyId));
     try {
-      expect((await as(adult, (tx) => listTrips(tx))).trips.map((each) => each.id)).not.toContain(
-        pharmacyTrip,
-      );
-      await expect(as(adult, (tx) => getTrip(tx, pharmacyTrip))).rejects.toEqual(
-        refusal("not-found"),
-      );
+      expect((await as(adult, (tx) => listTrips(tx))).trips[0]!.id).toBe(pharmacyTrip);
+      expect((await as(adult, (tx) => getTrip(tx, pharmacyTrip))).list.id).toBe(pharmacyId);
     } finally {
       await as(adult, (tx) => restoreList(tx, pharmacyId));
     }
-    expect((await as(adult, (tx) => listTrips(tx))).trips[0]!.id).toBe(pharmacyTrip);
   });
 
   it("history comes a page at a time, newest first", async () => {
@@ -192,5 +190,24 @@ describe("history (R5)", () => {
     const rest = await as(adult, (tx) => listTrips(tx, { after: all[1] }));
     expect(rest.trips.map((each) => each.id)).toEqual(all.slice(2));
     expect(rest.hasMore).toBe(false);
+  });
+
+  it("history's pages miss no trip finished within the same millisecond", async () => {
+    const all = (await as(adult, (tx) => listTrips(tx))).trips.map((each) => each.id);
+    // The two oldest trips a few microseconds apart: the database keeps them, a JS Date can't.
+    const [older, oldest] = all.slice(-2);
+    // A finished trip is guarded by a trigger; set up straight, past it (test only).
+    await fixtures.db.transaction().execute(async (trx) => {
+      await sql`set local session_replication_role = replica`.execute(trx);
+      await sql`update shopping.trips set finished_at = '2026-01-01 10:00:00.123456+00'
+        where id = ${older}`.execute(trx);
+      await sql`update shopping.trips set finished_at = '2026-01-01 10:00:00.123100+00'
+        where id = ${oldest}`.execute(trx);
+    });
+    const rest = await as(adult, (tx) => listTrips(tx, { after: older }));
+    expect(rest.trips.map((each) => each.id)).toEqual([oldest]);
+    // An id that isn't a trip of the house starts from the newest.
+    const fromOther = await as(other, (tx) => listTrips(tx, { after: older }));
+    expect(fromOther.trips).toHaveLength(1);
   });
 });

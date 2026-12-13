@@ -3,12 +3,11 @@ import { z } from "zod";
 
 import { withUserTransaction } from "@/lib/db/transaction";
 import { listLists, listTrips } from "@/modules/shopping";
-import { Button, EmptyState, ListChecks, MoneyRow, PageBody, TopBar } from "@/ui";
+import { Button, EmptyState, ListChecks, MoneyRow, PageBody, Select, TopBar } from "@/ui";
 
 import { listName } from "../list-name";
 import { shoppingPage } from "../shopping-server";
 import { tripWords } from "../trip-shown";
-import { HistoryFilter } from "./HistoryFilter";
 
 const idParam = z.string().uuid();
 
@@ -40,6 +39,20 @@ export default async function HistoryPage({
     supermarket: t("supermarketList"),
     quickList: (date: string) => t("quickListName", { date }),
   };
+  const options = [
+    { value: "", label: h("allLists") },
+    ...lists
+      .filter((list) => list.kind === "recurring")
+      .map((list) => ({ value: list.id, label: listName(list, names, house.timeZone) })),
+  ];
+  // A list not offered (a finished quick list, a deleted list) still shows as chosen.
+  const shownTrip = page.trips[0];
+  if (listId && !options.some((option) => option.value === listId)) {
+    options.push({
+      value: listId,
+      label: shownTrip ? words.listTitle(shownTrip) : h("thisList"),
+    });
+  }
   const last = page.trips.at(-1);
   const olderHref = last
     ? `/shopping/history?${new URLSearchParams({ ...(listId ? { list: listId } : {}), after: last.id })}`
@@ -49,15 +62,21 @@ export default async function HistoryPage({
     <>
       <TopBar title={h("title")} back={{ href: "/shopping", label: t("back") }} />
       <PageBody>
-        <HistoryFilter
-          value={listId ?? ""}
-          options={[
-            { value: "", label: h("allLists") },
-            ...lists
-              .filter((list) => list.kind === "recurring")
-              .map((list) => ({ value: list.id, label: listName(list, names, house.timeZone) })),
-          ]}
-        />
+        {/* A plain form: choosing a list changes nothing until "Show" (WCAG 3.2.2). */}
+        <form action="/shopping/history" method="get" className="flex items-end gap-2">
+          <div className="min-w-0 flex-1">
+            <Select
+              id="history-list"
+              name="list"
+              label={h("filter")}
+              options={options}
+              defaultValue={listId ?? ""}
+            />
+          </div>
+          <Button type="submit" variant="secondary">
+            {h("show")}
+          </Button>
+        </form>
         {page.trips.length === 0 ? (
           <EmptyState icon={ListChecks} title={after ? h("noOlder") : h("empty")} />
         ) : (
