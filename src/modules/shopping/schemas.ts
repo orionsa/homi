@@ -116,3 +116,38 @@ export const finishTripSchema = z
     message: "Either storeId or newStoreName",
   });
 export type FinishTripInput = z.input<typeof finishTripSchema>;
+
+/** createList (AC-3.4): a recurring list's name and money category. */
+export const createListSchema = z.object({
+  name: listNameSchema,
+  categoryId: idSchema,
+});
+export type CreateListInput = z.input<typeof createListSchema>;
+
+/** updateList (AC-3.5): only the fields given change. */
+export const updateListSchema = z.object({
+  listId: idSchema,
+  name: listNameSchema.optional(),
+  categoryId: idSchema.optional(),
+});
+export type UpdateListInput = z.input<typeof updateListSchema>;
+
+/** An order of ids (lists or regular items): each once, at most 200. */
+export const orderSchema = idSchema
+  .array()
+  .max(200)
+  .refine((ids) => new Set(ids).size === ids.length, { message: "Each id once" });
+
+/**
+ * saveRegularItem (AC-3.1): a new regular item of a recurring list, or a
+ * change to one (`regularItemId`). "" clears the default quantity.
+ */
+export const saveRegularItemSchema = z.object({
+  listId: idSchema,
+  regularItemId: idSchema.optional(),
+  name: itemNameSchema,
+  group: groupKeySchema,
+  defaultQuantity: quantitySchema.optional(),
+  isNotMust: z.boolean().default(false),
+});
+export type SaveRegularItemInput = z.input<typeof saveRegularItemSchema>;

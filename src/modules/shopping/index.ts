@@ -3,12 +3,27 @@
 // ("@/modules/shopping").
 export { addItem, type AddedItem } from "./commands/addItem";
 export { finishTrip, type FinishedTrip } from "./commands/finishTrip";
+export {
+  createList,
+  deleteList,
+  moveListsToCategory,
+  reorderLists,
+  restoreList,
+  updateList,
+} from "./commands/lists";
+export {
+  removeRegularItem,
+  reorderRegularItems,
+  saveRegularItem,
+} from "./commands/regularItems";
 export { removeItem, restoreItem } from "./commands/removeItem";
 export { setChecked } from "./commands/setChecked";
 export { setUpHouseShopping } from "./commands/setUpHouseShopping";
 export { updateItem } from "./commands/updateItem";
 export type { TripItem } from "./items";
 export { getCurrentTrip, type CurrentTrip, type ShownItem } from "./queries/getCurrentTrip";
+export { getListSettings, type ListSettings, type RegularItem } from "./queries/getListSettings";
+export { listDeleted, type DeletedList } from "./queries/listDeleted";
 export { listLists, type ListSummary } from "./queries/listLists";
 export { SUGGEST_FROM, suggestItems, type Suggestion } from "./queries/suggestItems";
 export {
@@ -21,9 +36,15 @@ export { DEFAULT_GROUP, GROUP_KEYS, groupOrder, isGroupKey, type GroupKey } from
 export { nameKey, normalizeName } from "./names";
 export {
   addItemSchema,
+  createListSchema,
   finishTripSchema,
+  saveRegularItemSchema,
+  updateListSchema,
   updateItemSchema,
   type AddItemInput,
+  type CreateListInput,
   type FinishTripInput,
+  type SaveRegularItemInput,
+  type UpdateListInput,
   type UpdateItemInput,
 } from "./schemas";
