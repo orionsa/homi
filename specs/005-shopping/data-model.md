@@ -78,8 +78,11 @@ A trip is a list's current list until it's finished, then an entry in history.
 In migration 0016 (T003).
 
 - **Trigger** `shopping.announce_change` on `trips` and `trip_items` (after insert or update): calls `realtime.send(payload, 'changed', 'shopping:' || house_id, true)` with `payload = { list_id, trip_id }`. It's a security definer function owned by the migration's role, so members need no rights on Realtime's tables.
-- **Policy** on `realtime.messages`, for select by `authenticated`: `extension = 'broadcast'`, `realtime.topic()` is `shopping:` followed by a house id, and `platform.is_member_of` that id. No insert policy, so phones can't send.
-- **Setting:** Realtime's "Allow public access" is off (both projects; `supabase/config.toml` locally).
+- **Policy** `shopping_members_receive` on `realtime.messages`, for select by `authenticated`: `extension = 'broadcast'` and `shopping.may_receive(realtime.topic())`, which is true when the topic is exactly `shopping:` followed by a house id and `platform.is_member_of` that id (a malformed topic is refused, not an error). No insert policy, so phones can't send. Realtime adds its own message `id` to the payload.
+- **One message per changed row:** finishing a trip that carries over items sends a few; phones combine bursts into one refresh. `realtime.send` never fails the change itself (it turns its own errors into warnings).
+- **Later policies on `realtime.messages`:** Postgres joins them with OR, so another module's policy must, like this one, check its own topic prefix and refuse everything else.
+- **When it's checked:** Realtime applies the policy when a phone joins the channel and when its sign-in is renewed, not on every message (T003, measured locally).
+- **Setting:** Realtime's "Allow public access" is off on both projects (setup guide, 2.7). The local Supabase has no such setting in `config.toml`; the app and the tests always join private channels, and the tests show a public channel of the same name hears nothing.
 
 ## finance (additions)
 
