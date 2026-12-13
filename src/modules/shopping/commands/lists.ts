@@ -17,7 +17,7 @@ import { createListSchema, idSchema, orderSchema, updateListSchema } from "../sc
  */
 
 /** A visible category of the caller's house, or `not-found`. */
-async function assertVisibleCategory(tx: Transaction, categoryId: string): Promise<void> {
+export async function assertVisibleCategory(tx: Transaction, categoryId: string): Promise<void> {
   const categories = await listCategories(tx);
   if (!categories.some((category) => category.id === categoryId)) {
     throw new ShoppingError("not-found");

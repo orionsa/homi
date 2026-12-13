@@ -111,11 +111,21 @@ export const finishTripSchema = z
       .max(500)
       .default([])
       .transform((ids) => [...new Set(ids)]),
+    /**
+     * A quick list only (AC-4.3): the recurring list whose current list gets
+     * the chosen unchecked items (`carryOverItemIds`), names already there
+     * skipped. Left out, they aren't kept.
+     */
+    moveToListId: idSchema.optional(),
   })
   .refine((finish) => (finish.storeId === undefined) !== (finish.newStoreName === undefined), {
     message: "Either storeId or newStoreName",
   });
 export type FinishTripInput = z.input<typeof finishTripSchema>;
+
+/** createQuickList (AC-4.1): an optional name; empty shows "Quick list" and the date. */
+export const createQuickListSchema = z.object({ name: quickListNameSchema.default("") });
+export type CreateQuickListInput = z.input<typeof createQuickListSchema>;
 
 /** createList (AC-3.4): a recurring list's name and money category. */
 export const createListSchema = z.object({

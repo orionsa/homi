@@ -37,6 +37,10 @@ type Choice = { id: string; name: string };
  *
  * The form stays with the trip it was opened for: when the page refreshes
  * onto a newer trip (someone finished this one), it says so (AC-2.9).
+ *
+ * A quick list (AC-4.3) chooses its category, starting on Supermarket; its
+ * ticked unchecked items go to the recurring list chosen here, Supermarket
+ * first, or nowhere. It has no next list: afterwards Shopping, where it's gone.
  */
 export function FinishForm({
   listId,
@@ -49,6 +53,7 @@ export function FinishForm({
   unchecked,
   canFinish,
   nothingChecked,
+  quick,
 }: {
   listId: string;
   tripId: string;
@@ -63,6 +68,8 @@ export function FinishForm({
   /** Something is checked; otherwise `nothingChecked` is shown instead of the form. */
   canFinish: boolean;
   nothingChecked: ReactNode;
+  /** For a quick list: the category to start on and the recurring lists, Supermarket first. */
+  quick?: { categoryId: string; lists: Choice[] };
 }) {
   const t = useTranslations("shopping.finish");
   const amountErrors = useTranslations("amountErrors");
@@ -71,7 +78,8 @@ export function FinishForm({
   const [store, setStore] = useState<ComboboxChoice[]>([]);
   const [must, setMust] = useState<number | null>(null);
   const [notMust, setNotMust] = useState<number | null>(null);
-  const [categoryId, setCategoryId] = useState(category?.id ?? "");
+  const [categoryId, setCategoryId] = useState(category?.id ?? quick?.categoryId ?? "");
+  const [moveTo, setMoveTo] = useState(quick?.lists[0]?.id ?? "");
   const [leftBehind, setLeftBehind] = useState<ReadonlySet<string>>(() => new Set());
   const [errors, setErrors] = useState<{ store?: string; category?: string }>({});
   const [askNoCost, setAskNoCost] = useState(false);
@@ -84,7 +92,8 @@ export function FinishForm({
   const finishedMeanwhile = tripId !== openedFor;
   const told = alreadyFinished || (finishedMeanwhile ? "other" : false);
   const alreadyHeading = useRef<HTMLHeadingElement>(null);
-  const listHref = `/shopping/lists/${listId}`;
+  // A quick list has no next list to go to; Shopping, where it's gone, instead.
+  const afterHref = quick ? "/shopping" : `/shopping/lists/${listId}`;
 
   // The values as they are now, for "Try again" after a lost answer.
   const saveNow = useRef<() => Promise<void>>(async () => undefined);
@@ -100,6 +109,7 @@ export function FinishForm({
   async function save() {
     const chosen = store[0];
     if (!chosen || must === null || notMust === null || saving) return;
+    const carried = unchecked.filter((item) => !leftBehind.has(item.id)).map((item) => item.id);
     setSaving(true);
     try {
       const result = await finishTripAction(listId, {
@@ -109,9 +119,8 @@ export function FinishForm({
         mustAmount: must,
         notMustAmount: notMust,
         ...(category ? {} : { categoryId }),
-        carryOverItemIds: unchecked
-          .filter((item) => !leftBehind.has(item.id))
-          .map((item) => item.id),
+        carryOverItemIds: carried,
+        ...(quick && moveTo !== "" && carried.length > 0 ? { moveToListId: moveTo } : {}),
       });
       if ("error" in result) {
         if (result.error.code === "already-finished") {
@@ -121,15 +130,19 @@ export function FinishForm({
         return;
       }
       const total = must + notMust;
+      const list = isolate(listTitle);
       toast({
-        message:
-          total === 0
-            ? t("doneNoCost", { list: isolate(listTitle) })
-            : t("done", { list: isolate(listTitle), amount: formatMoney(total) }),
+        message: quick
+          ? total === 0
+            ? t("quickDoneNoCost", { list })
+            : t("quickDone", { list, amount: formatMoney(total) })
+          : total === 0
+            ? t("doneNoCost", { list })
+            : t("done", { list, amount: formatMoney(total) }),
         tone: "success",
       });
-      // The list's next trip; the form stays blocked while the screen changes.
-      router.push(listHref);
+      // The list's next trip (or Shopping); the form stays blocked while the screen changes.
+      router.push(afterHref);
     } catch {
       // The finish may have been saved even so; a retry then finds it finished.
       answerLost.current = true;
@@ -181,7 +194,7 @@ export function FinishForm({
             {told === "maybeMine" ? t("alreadyFinishedMaybeMine") : t("alreadyFinishedText")}
           </Text>
           <div>
-            <Button href={listHref}>{t("toNewList")}</Button>
+            <Button href={afterHref}>{quick ? t("toShopping") : t("toNewList")}</Button>
           </div>
         </div>
       </Card>
@@ -237,8 +250,12 @@ export function FinishForm({
         <Select
           id="finish-category"
           label={t("category")}
-          hint={t("categoryHint")}
-          options={[{ value: "", label: t("categoryChoose") }, ...categoryOptions]}
+          hint={quick ? t("quickCategoryHint") : t("categoryHint")}
+          options={
+            quick && quick.categoryId !== ""
+              ? categoryOptions
+              : [{ value: "", label: t("categoryChoose") }, ...categoryOptions]
+          }
           value={categoryId}
           error={errors.category}
           onChange={(event) => {
@@ -255,7 +272,7 @@ export function FinishForm({
             {t("carryTitle")}
           </Text>
           <Text tone="muted" variant="caption">
-            {t("carryText")}
+            {quick ? t("quickCarryText") : t("carryText")}
           </Text>
           {unchecked.map((item) => (
             <Checkbox
@@ -273,6 +290,18 @@ export function FinishForm({
               }
             />
           ))}
+          {quick ? (
+            <Select
+              id="finish-move-to"
+              label={t("moveTo")}
+              options={[
+                ...quick.lists.map((each) => ({ value: each.id, label: each.name })),
+                { value: "", label: t("moveNowhere") },
+              ]}
+              value={moveTo}
+              onChange={(event) => setMoveTo(event.target.value)}
+            />
+          ) : null}
         </fieldset>
       ) : null}
 

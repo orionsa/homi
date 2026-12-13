@@ -6,7 +6,13 @@ import { notFound } from "next/navigation";
 import { withUserTransaction, type SignedInUser } from "@/lib/db/transaction";
 import { photoUrl } from "@/lib/photos/paths";
 import { listMembers } from "@/modules/identity";
-import { GROUP_KEYS, getCurrentTrip, isShoppingError, type CurrentTrip } from "@/modules/shopping";
+import {
+  GROUP_KEYS,
+  getCurrentTrip,
+  isShoppingError,
+  listEnded,
+  type CurrentTrip,
+} from "@/modules/shopping";
 import { memberLabels, type MemberColor, type SelectOption } from "@/ui";
 
 import { isTyped, listName } from "../../list-name";
@@ -24,17 +30,22 @@ export type LoadedList = {
   groupOptions: SelectOption[];
 };
 
+/** A list of the house that was finished (a quick list) or deleted while a screen showed it. */
+export type EndedList = { ended: "finished" | "deleted" };
+
 /**
  * A list's current items for the list page and shopping mode (spec 005,
  * T008, T012): grouped in AC-3.3's order, with who added each, whether it's
  * checked, and the words the screens need. Another house's list, or one
- * that isn't there, is "page not found".
+ * that isn't there, is "page not found". A list of the house that was
+ * finished or deleted comes back as `EndedList`, so a screen left open on it
+ * (it refreshes live) says so (`ListEnded`).
  */
 export async function loadList(
   user: SignedInUser,
   timeZone: string,
   listId: string,
-): Promise<LoadedList> {
+): Promise<LoadedList | EndedList> {
   const t = await getTranslations("shopping");
   const groupName = await getTranslations("shoppingGroups");
 
@@ -45,8 +56,10 @@ export async function loadList(
       members: await listMembers(tx),
     }));
   } catch (error) {
-    if (isShoppingError(error) && error.code === "not-found") notFound();
-    throw error;
+    if (!isShoppingError(error) || error.code !== "not-found") throw error;
+    const ended = await withUserTransaction(user, (tx) => listEnded(tx, listId));
+    if (ended) return { ended };
+    notFound();
   }
   const { trip, members } = loaded;
   // First names, or full names when two current members share one (spec 006, AC-4.1).

@@ -505,16 +505,29 @@ export async function currentTripOf(listId: string): Promise<string> {
 }
 
 /** A trip's expenses in money, must first (spec 005, AC-2.5). */
-export async function tripExpensesOf(
-  tripId: string,
-): Promise<{ id: string; amount: number; isMust: boolean; storeName: string | null }[]> {
+export async function tripExpensesOf(tripId: string): Promise<
+  {
+    id: string;
+    amount: number;
+    isMust: boolean;
+    storeName: string | null;
+    categoryKey: string | null;
+  }[]
+> {
   const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
   try {
     const rows = await sql<
-      { id: string; amount: string; is_must: boolean; store_name: string | null }[]
+      {
+        id: string;
+        amount: string;
+        is_must: boolean;
+        store_name: string | null;
+        category_key: string | null;
+      }[]
     >`
-      select e.id, e.amount, e.is_must, s.name as store_name
+      select e.id, e.amount, e.is_must, s.name as store_name, c.default_key as category_key
       from finance.expenses e left join finance.stores s on s.id = e.store_id
+      left join finance.categories c on c.id = e.category_id
       where e.source = 'shopping' and e.source_id = ${tripId} and e.deleted_at is null
       order by e.is_must desc`;
     return rows.map((row) => ({
@@ -522,7 +535,60 @@ export async function tripExpensesOf(
       amount: Number(row.amount),
       isMust: row.is_must,
       storeName: row.store_name,
+      categoryKey: row.category_key,
     }));
+  } finally {
+    await sql.end();
+  }
+}
+
+/**
+ * A quick list with its one trip and the items given (spec 005, T016),
+ * added straight in the database. Items with `checkedBy` are in the cart.
+ */
+export async function addQuickListTo(
+  houseId: string,
+  {
+    name = null,
+    items = [],
+  }: {
+    name?: string | null;
+    items?: { name: string; group: string; checkedBy?: string }[];
+  } = {},
+): Promise<{ listId: string; tripId: string }> {
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    return await sql.begin(async (tx) => {
+      const [list] = await tx<{ id: string }[]>`
+        insert into shopping.lists (house_id, kind, name)
+        values (${houseId}, 'quick', ${name}) returning id`;
+      const [trip] = await tx<{ id: string }[]>`
+        insert into shopping.trips (house_id, list_id) values (${houseId}, ${list!.id})
+        returning id`;
+      for (const item of items) {
+        await tx`
+          insert into shopping.trip_items
+            (house_id, trip_id, name, group_key, checked_at, checked_by)
+          values (${houseId}, ${trip!.id}, ${item.name}, ${item.group},
+                  ${item.checkedBy ? new Date() : null}, ${item.checkedBy ?? null})`;
+      }
+      return { listId: list!.id, tripId: trip!.id };
+    });
+  } finally {
+    await sql.end();
+  }
+}
+
+/** Whether a list is archived (a finished quick list) or deleted (spec 005, T016). */
+export async function listStateOf(
+  listId: string,
+): Promise<{ archived: boolean; deleted: boolean }> {
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    const [row] = await sql<{ archived: boolean; deleted: boolean }[]>`
+      select archived_at is not null as archived, deleted_at is not null as deleted
+      from shopping.lists where id = ${listId}`;
+    return row!;
   } finally {
     await sql.end();
   }

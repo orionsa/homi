@@ -6,8 +6,10 @@ import { createShoppingExpenses, createStore, isFinanceError } from "@/modules/f
 
 import { requireMember } from "../current";
 import { refusalsAsShoppingErrors, ShoppingError } from "../errors";
-import { TRIP_ITEM_COLUMNS, toTripItem } from "../items";
+import { TRIP_ITEM_COLUMNS, toTripItem, type TripItem } from "../items";
+import { nameKey } from "../names";
 import { finishTripSchema } from "../schemas";
+import { assertVisibleCategory } from "./lists";
 import { startNextTrip } from "./next-trip";
 
 export type FinishedTrip = {
@@ -22,7 +24,8 @@ export type FinishedTrip = {
  * Finishes a trip (spec 005, AC-2.5–2.7, AC-2.9; research R4), all in the
  * caller's one transaction, so any failure leaves nothing changed:
  *
- * 1. Locks the trip. A finished one is `already-finished`: two adults
+ * 1. Locks the list, then the trip (the order deleting a list uses, so the
+ *    two never wait on each other). A finished one is `already-finished`: two adults
  *    finishing at the same moment create one set of expenses (AC-2.9). A trip
  *    with nothing checked is `nothing-checked`.
  * 2. A new store name is added to the house's stores first (finance's
@@ -35,11 +38,30 @@ export type FinishedTrip = {
  * 5. A recurring list starts its next trip: the regular items plus the
  *    unchecked items chosen to carry over, each name once (AC-2.7). Ids that
  *    aren't unchecked items of this trip (checked, or removed meanwhile) are
- *    skipped.
+ *    skipped. A quick list is archived instead, and the unchecked items
+ *    chosen go to the recurring list given, if any (AC-4.3).
  */
 export async function finishTrip(tx: Transaction, input: unknown): Promise<FinishedTrip> {
   const { house, member } = await requireMember(tx);
   const finish = finishTripSchema.parse(input);
+
+  // The trip's list (a trip never changes list), locked before the trip.
+  const listOf = await tx
+    .selectFrom("shopping.trips")
+    .select("list_id")
+    .where("id", "=", finish.tripId)
+    .where("house_id", "=", house.id)
+    .executeTakeFirst();
+  if (!listOf) throw new ShoppingError("not-found");
+  const list = await tx
+    .selectFrom("shopping.lists")
+    .select(["id", "kind", "category_id"])
+    .where("id", "=", listOf.list_id)
+    .where("house_id", "=", house.id)
+    .where("deleted_at", "is", null)
+    .forUpdate()
+    .executeTakeFirst();
+  if (!list) throw new ShoppingError("not-found");
 
   const trip = await tx
     .selectFrom("shopping.trips")
@@ -51,15 +73,6 @@ export async function finishTrip(tx: Transaction, input: unknown): Promise<Finis
     .executeTakeFirst();
   if (!trip) throw new ShoppingError("not-found");
   if (trip.finished_at !== null) throw new ShoppingError("already-finished");
-
-  const list = await tx
-    .selectFrom("shopping.lists")
-    .select(["id", "kind", "category_id"])
-    .where("id", "=", trip.list_id)
-    .where("house_id", "=", house.id)
-    .where("deleted_at", "is", null)
-    .executeTakeFirst();
-  if (!list) throw new ShoppingError("not-found");
 
   const items = (
     await tx
@@ -76,6 +89,8 @@ export async function finishTrip(tx: Transaction, input: unknown): Promise<Finis
   // The list's own category; a list without one (a quick list) uses the one chosen.
   const categoryId = list.category_id ?? finish.categoryId;
   if (!categoryId) throw new ShoppingError("invalid");
+  // A chosen category must be one offered: visible, of the house.
+  if (!list.category_id) await assertVisibleCategory(tx, categoryId);
 
   const expenses = await asShoppingErrors(async () => {
     const storeId = finish.storeId ?? (await createStore(tx, finish.newStoreName));
@@ -111,7 +126,24 @@ export async function finishTrip(tx: Transaction, input: unknown): Promise<Finis
   );
 
   let nextTripId: string | null = null;
-  if (list.kind === "recurring") {
+  if (list.kind === "quick") {
+    // A quick list has one trip: finished, it leaves Shopping (R7, AC-4.3).
+    await tx
+      .updateTable("shopping.lists")
+      .set({ archived_at: sql<Date>`now()` })
+      .where("id", "=", list.id)
+      .execute();
+    if (finish.moveToListId) {
+      const chosen = new Set(finish.carryOverItemIds);
+      await moveToRecurringList(tx, {
+        houseId: house.id,
+        listId: finish.moveToListId,
+        items: items.filter((item) => item.checkedAt === null && chosen.has(item.id)),
+      });
+    }
+  } else if (finish.moveToListId) {
+    throw new ShoppingError("invalid");
+  } else {
     const carry = new Set(finish.carryOverItemIds);
     nextTripId = await startNextTrip(tx, {
       houseId: house.id,
@@ -125,6 +157,73 @@ export async function finishTrip(tx: Transaction, input: unknown): Promise<Finis
     notMustExpenseId: expenses.notMustExpenseId,
     nextTripId,
   };
+}
+
+/**
+ * A quick list's unchecked items added to a recurring list's current list
+ * (AC-4.3): as they were (group, quantity, note, not-must), except names
+ * already there, which are skipped, also when someone adds the same name at
+ * the same moment. The audit columns name whoever finished, as for
+ * carried-over items. If that list is being finished at the same moment, its
+ * next list gets them.
+ */
+async function moveToRecurringList(
+  tx: Transaction,
+  { houseId, listId, items }: { houseId: string; listId: string; items: TripItem[] },
+): Promise<void> {
+  const currentTrip = () =>
+    tx
+      .selectFrom("shopping.trips as t")
+      .innerJoin("shopping.lists as l", "l.id", "t.list_id")
+      .select("t.id")
+      .where("l.id", "=", listId)
+      .where("l.house_id", "=", houseId)
+      .where("l.kind", "=", "recurring")
+      .where("l.deleted_at", "is", null)
+      .where("t.finished_at", "is", null)
+      .where("t.deleted_at", "is", null)
+      // Waits for a finish of that list in progress; the list row stays free.
+      .forUpdate("t")
+      .executeTakeFirst();
+  // Read again once: a finish that was in progress has started the next trip.
+  const target = (await currentTrip()) ?? (await currentTrip());
+  if (!target) throw new ShoppingError("not-found");
+  if (items.length === 0) return;
+  const there = await tx
+    .selectFrom("shopping.trip_items")
+    .select("name")
+    .where("trip_id", "=", target.id)
+    .where("deleted_at", "is", null)
+    .execute();
+  const names = new Set(there.map((row) => nameKey(row.name)));
+  const rows = items
+    .filter((item) => {
+      const key = nameKey(item.name);
+      if (names.has(key)) return false;
+      names.add(key);
+      return true;
+    })
+    .map((item) => ({
+      house_id: houseId,
+      trip_id: target.id,
+      name: item.name,
+      group_key: item.group,
+      quantity: item.quantity,
+      note: item.note,
+      is_not_must: item.isNotMust,
+    }));
+  if (rows.length > 0) {
+    await refusalsAsShoppingErrors(() =>
+      tx
+        .insertInto("shopping.trip_items")
+        .values(rows)
+        // Someone adding the same name meanwhile: theirs stays, as in addItem.
+        .onConflict((conflict) =>
+          conflict.columns(["trip_id", "name_key"]).where("deleted_at", "is", null).doNothing(),
+        )
+        .execute(),
+    );
+  }
 }
 
 /**
