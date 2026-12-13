@@ -378,8 +378,12 @@ export async function seedMoneyIn(house: E2eHouse): Promise<void> {
   }
 }
 
-/** A house's Supermarket list and its current trip (spec 005). */
-export type E2eShoppingList = { listId: string; tripId: string };
+/** A house's Supermarket list and its current trip (spec 005), and the other lists made with it. */
+export type E2eShoppingList = {
+  listId: string;
+  tripId: string;
+  others: { listId: string; tripId: string }[];
+};
 
 /**
  * A house's Supermarket list with its current trip, items on it and regular
@@ -403,11 +407,14 @@ export async function addShoppingTo(
   const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
   try {
     return await sql.begin(async (tx) => {
+      const others: { listId: string; tripId: string }[] = [];
       for (const name of otherLists) {
         const [other] = await tx<{ id: string }[]>`
           insert into shopping.lists (house_id, kind, name, sort_order, created_at)
           values (${houseId}, 'recurring', ${name}, -1, now() - interval '1 day') returning id`;
-        await tx`insert into shopping.trips (house_id, list_id) values (${houseId}, ${other!.id})`;
+        const [trip] = await tx<{ id: string }[]>`
+          insert into shopping.trips (house_id, list_id) values (${houseId}, ${other!.id}) returning id`;
+        others.push({ listId: other!.id, tripId: trip!.id });
       }
       await tx`
         select shopping.add_main_list(${houseId}::uuid, (
@@ -417,7 +424,7 @@ export async function addShoppingTo(
         select l.id as list_id, t.id as trip_id from shopping.lists l
         join shopping.trips t on t.list_id = l.id and t.finished_at is null and t.deleted_at is null
         where l.house_id = ${houseId} and l.is_main`;
-      const list = { listId: row!.list_id, tripId: row!.trip_id };
+      const list = { listId: row!.list_id, tripId: row!.trip_id, others };
       for (const [index, regular] of regulars.entries()) {
         await tx`
           insert into shopping.regular_items

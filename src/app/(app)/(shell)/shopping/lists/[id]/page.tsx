@@ -20,9 +20,17 @@ import type { ShownGroup } from "./shown";
  * Shopping mode, "I'm going shopping" and "Finish shopping" come in later
  * tasks (T012, T018, T013).
  */
-export default async function ListPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function ListPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  // `?existing=<item id>`: quick add found the name already here (AC-1.8).
+  searchParams: Promise<{ existing?: string | string[] }>;
+}) {
   const { user, house } = await shoppingPage();
   const { id } = await params;
+  const { existing } = await searchParams;
   const t = await getTranslations("shopping");
   const groupName = await getTranslations("shoppingGroups");
 
@@ -88,6 +96,7 @@ export default async function ListPage({ params }: { params: Promise<{ id: strin
           count={t("itemCount", { count: trip.itemCount })}
           groups={groups}
           groupOptions={GROUP_KEYS.map((key) => ({ value: key, label: groupName(key) }))}
+          existingId={typeof existing === "string" ? existing : undefined}
         />
       </PageBody>
     </>

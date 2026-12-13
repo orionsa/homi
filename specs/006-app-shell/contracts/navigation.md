@@ -42,7 +42,8 @@ What the drawer (phones) and the sidebar (computers) list, in what order, and wh
 | Kind | Hebrew | English | Address | Shown when | Added by |
 | --- | --- | --- | --- | --- | --- |
 | Expense | הוצאה | Expense | `/money/expenses/new` | `finance` switch | T007 (in #82) |
-| Task, event, shopping item | | | (their specs) | their switches | later specs |
+| Shopping item | פריט לקנייה | Shopping item | `/shopping/add` | `shopping` and `finance` switches | spec 005, T010 |
+| Task, event | | | (their specs) | their switches | later specs |
 
 **Rules (spec AC-1.6):**
 

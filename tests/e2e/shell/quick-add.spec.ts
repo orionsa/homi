@@ -4,9 +4,11 @@ import { expect, test } from "../fixtures";
 import { hydrated, isHebrew, isWide, signInWithForm } from "../helpers";
 import { moneyHouse, moneyScreensOf } from "./money-screens";
 
-// Spec 006, T003 and T007: "+" for quick add. Today the one kind is an
-// expense, so "+" goes straight to the new expense (AC-1.6), and comes back
-// to the screen it was opened from. With nothing to add (money off in
+// Spec 006, T003 and T007: "+" for quick add. With money and shopping on (as
+// here), there are two kinds, an expense and a shopping item (spec 005,
+// T010), so "+" opens a menu of them (AC-1.6); quick add comes back to the
+// screen it was opened from. One kind alone goes straight to its screen
+// (the QuickAddButton's own tests); with nothing to add (money off in
 // production) there's no "+": tests/e2e/production/shell.spec.ts checks that.
 
 // Every money screen in one test: more time than the usual 30 seconds.
@@ -42,12 +44,16 @@ test("006 AC-1.6 plus opens quick add for an expense from every framed screen", 
     // "+" while typing, by design; leave the field first.
     await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
     await expect(plus(page), path).toBeVisible();
-    await expect(plus(page), path).toHaveAccessibleName(hebrew ? "הוספת הוצאה" : "Add expense");
+    await expect(plus(page), path).toHaveAccessibleName(hebrew ? "הוספה" : "Add");
   }
 
-  // From a screen outside money: straight to the new expense, and back again.
+  // From a screen outside money: the menu, then the new expense, and back again.
   await page.goto("/members");
+  await hydrated(page);
   await plus(page).click();
+  const kinds = page.getByRole("menuitem");
+  await expect(kinds).toHaveText(hebrew ? ["הוצאה", "פריט לקנייה"] : ["Expense", "Shopping item"]);
+  await kinds.first().click();
   await page.waitForURL((url) => url.pathname === "/money/expenses/new");
   expect(new URL(page.url()).searchParams.get("back")).toBe("/members");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(

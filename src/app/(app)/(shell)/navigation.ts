@@ -84,12 +84,13 @@ export const NAV_ENTRIES: readonly NavEntry[] = [
 ];
 
 export type QuickAddEntry = {
-  id: "expense";
+  id: "expense" | "shopping";
   /** Keys in the `navigation` messages: the kind's name and "Add …". */
-  labelKey: "expense";
-  addLabelKey: "addExpense";
+  labelKey: "expense" | "shoppingItem";
+  addLabelKey: "addExpense" | "addShoppingItem";
   href: string;
-  feature: Feature;
+  /** Shown only when every switch named is on. */
+  feature: Feature | readonly Feature[];
 };
 
 /** What "+" can add (contracts/navigation.md, "Quick add"). */
@@ -100,6 +101,14 @@ export const QUICK_ADD_ENTRIES: readonly QuickAddEntry[] = [
     addLabelKey: "addExpense",
     href: "/money/expenses/new",
     feature: "finance",
+  },
+  {
+    // Spec 005, AC-1.9: to the Supermarket list, or another picked there.
+    id: "shopping",
+    labelKey: "shoppingItem",
+    addLabelKey: "addShoppingItem",
+    href: "/shopping/add",
+    feature: ["shopping", "finance"],
   },
 ];
 

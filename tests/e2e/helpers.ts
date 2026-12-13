@@ -153,3 +153,19 @@ export async function signOutFromNavigation(page: Page): Promise<void> {
   const navigation = await openNavigation(page);
   await navigation.getByRole("button", { name: /^(יציאה|Sign out)$/ }).click();
 }
+
+/** The quick-add kinds' names in the "+" menu, in both languages. */
+const QUICK_ADD_KINDS = {
+  expense: /^(הוצאה|Expense)$/,
+  shopping: /^(פריט לקנייה|Shopping item)$/,
+};
+
+/**
+ * "+" and then a kind (spec 006, AC-1.6). With money and shopping both on (as
+ * locally and on previews), "+" opens a menu of the two kinds (spec 005,
+ * T010); the floating "+" on phones, the sidebar's on computers.
+ */
+export async function quickAdd(page: Page, kind: keyof typeof QUICK_ADD_KINDS): Promise<void> {
+  await page.getByTestId(isWide(page) ? "quick-add-labelled" : "quick-add-floating").click();
+  await page.getByRole("menuitem", { name: QUICK_ADD_KINDS[kind] }).click();
+}
