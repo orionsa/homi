@@ -398,7 +398,16 @@ export async function addShoppingTo(
     regulars = [],
     otherLists = [],
   }: {
-    items?: { name: string; group: string; quantity?: string; note?: string; addedBy?: string }[];
+    items?: {
+      name: string;
+      group: string;
+      quantity?: string;
+      note?: string;
+      addedBy?: string;
+      notMust?: boolean;
+      /** A member id: the item is in the cart, checked by them. */
+      checkedBy?: string;
+    }[];
     regulars?: { name: string; group: string; quantity?: string }[];
     /** Other recurring lists, each with an empty trip, made before Supermarket and ordered before it. */
     otherLists?: string[];
@@ -435,9 +444,12 @@ export async function addShoppingTo(
       for (const item of items) {
         await tx`
           insert into shopping.trip_items
-            (house_id, trip_id, name, group_key, quantity, note, created_by)
+            (house_id, trip_id, name, group_key, quantity, note, created_by, is_not_must,
+             checked_at, checked_by)
           values (${houseId}, ${list.tripId}, ${item.name}, ${item.group},
-                  ${item.quantity ?? null}, ${item.note ?? null}, ${item.addedBy ?? null})`;
+                  ${item.quantity ?? null}, ${item.note ?? null}, ${item.addedBy ?? null},
+                  ${item.notMust ?? false}, ${item.checkedBy ? new Date() : null},
+                  ${item.checkedBy ?? null})`;
       }
       return list;
     });
@@ -457,6 +469,21 @@ export async function tripItemsOf(
     >`
       select name, group_key as group, quantity, note from shopping.trip_items
       where trip_id = ${tripId} and deleted_at is null order by created_at, id`;
+  } finally {
+    await sql.end();
+  }
+}
+
+/** The checked items of a trip that aren't removed, with who checked them (spec 005, AC-2.2). */
+export async function checkedItemsOf(
+  tripId: string,
+): Promise<{ name: string; checkedBy: string }[]> {
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    return await sql<{ name: string; checkedBy: string }[]>`
+      select name, checked_by as "checkedBy" from shopping.trip_items
+      where trip_id = ${tripId} and deleted_at is null and checked_at is not null
+      order by name`;
   } finally {
     await sql.end();
   }

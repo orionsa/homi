@@ -478,6 +478,13 @@
       "list": "List",
       "added": "Added to {list}: {name}",
       "noLists": "There's no list to add to."
+    },
+    "shop": {
+      "open": "Shopping mode",
+      "intro": "Shopping mode: tick what goes in the cart.",
+      "back": "Back to the list",
+      "inCart": "In the cart ({count})",
+      "allInCart": "Everything is in the cart."
     }
   },
   "money": {

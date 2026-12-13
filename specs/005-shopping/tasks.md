@@ -199,7 +199,7 @@ description: "Tasks for spec 005 — Shopping lists"
   - **Tests**: integration "005 AC-2.5 finishing creates the expenses, archives the trip and starts the next list in one change" (and a forced failure leaves nothing changed), "005 AC-2.6 a trip with no cost creates no expense", "005 AC-2.7 the next list is the regular items plus the carried-over ones, each once" (SC-004), "005 AC-2.9 two finishes at the same moment create one set of expenses" (parallel, SC-003); an `addItem` or `setChecked` at the same moment as `finishTrip` is refused with `not_current` (T002's database guard, through the module); a trip finished at 00:30 Israel time gets the new day.
   - **How to test manually**: `npm run test:integration -- shopping-finish`: passes.
 
-- [ ] T012 [US2] Build shopping mode at /shopping/lists/[id]/shop
+- [x] T012 [US2] Build shopping mode at /shopping/lists/[id]/shop
   - **Blocked by**: T009
   - **Covers**: AC-2.1, AC-2.2, AC-2.3, AC-1.7 (checking part)
   - **Files**: src/app/(app)/(shell)/shopping/lists/[id]/shop/ (page, list, actions), shopping/lists/[id]/page.tsx ("Shopping mode" button), messages/*.json, tests/e2e/shopping-mode.spec.ts
@@ -208,6 +208,7 @@ description: "Tasks for spec 005 — Shopping lists"
     - Checking shows at once (`useOptimistic`); if the action fails, the tick is undone and a toast says "Not saved. Try again" with a button (research R11).
   - **Tests**: e2e "005 AC-2.1 shopping mode shows large checkboxes by group with not-must marked", "005 AC-2.2 a checked item moves into the cart and back, and the other phone sees it", "005 AC-2.3 an item can be added in shopping mode", "005 AC-1.7 a check that fails is undone and says so".
   - **How to test manually**: quickstart Scenario 2, steps 1 and 2.
+  - **As built**: the page is `shop/page.tsx` with its client part `shop/ShopView.tsx`; the check action `setCheckedAction` sits with the list's other actions in `lists/[id]/actions.ts` (no `shop/actions.ts`). The list page and shopping mode load the list through one helper, `lists/[id]/load.ts`. A tick shows at once with `useOptimistic` and is saved by the action, whose answer brings the screen's new data (`revalidatePath`), so the tick stays without a separate refresh. Groups whose items are all in the cart are hidden; "In the cart (n)" lists checked items in the groups' order. The e2e fixture `addShoppingTo` can now seed not-must and checked items, and `checkedItemsOf` reads who checked what. "Finish shopping" comes in T013.
 
 - [ ] T013 [US2] Build the finish form and the expense's link back to its trip
   - **Blocked by**: T011, T012
