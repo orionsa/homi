@@ -538,6 +538,41 @@ export async function isFinished(tripId: string): Promise<boolean> {
   }
 }
 
+/** Adds an unchecked item to a trip, as another phone would (the change is announced live; spec 005, T013). */
+export async function addTripItem(
+  houseId: string,
+  tripId: string,
+  item: { name: string; group: string },
+): Promise<void> {
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    await sql`
+      insert into shopping.trip_items (house_id, trip_id, name, group_key)
+      values (${houseId}, ${tripId}, ${item.name}, ${item.group})`;
+  } finally {
+    await sql.end();
+  }
+}
+
+/**
+ * Changes a list's money category for a test (spec 005, T013): "none" takes
+ * it away, "hidden" hides it in money settings and keeps it on the list.
+ */
+export async function setListCategory(listId: string, change: "none" | "hidden"): Promise<void> {
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    if (change === "none") {
+      await sql`update shopping.lists set category_id = null where id = ${listId}`;
+    } else {
+      await sql`
+        update finance.categories set hidden = true
+        where id = (select category_id from shopping.lists where id = ${listId})`;
+    }
+  } finally {
+    await sql.end();
+  }
+}
+
 /** The size in bytes of a stored photo, from its address in the app ("/photos/…"), or null. */
 export async function storedPhotoBytes(address: string): Promise<number | null> {
   const name = address.replace(/^\/photos\//, "");

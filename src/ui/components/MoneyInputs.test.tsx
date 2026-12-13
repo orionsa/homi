@@ -62,6 +62,36 @@ describe("AmountInput", () => {
     expect(read("-1", true)).toEqual({ ok: false, error: "negative" });
   });
 
+  it("005 AC-2.4 the field itself shows 0 as fine with allowZero, and says what's wrong on a submit", () => {
+    const zero = (allowZero: boolean) =>
+      render(
+        <AmountInput
+          label="Must"
+          errorMessage={(error) => `error: ${error}`}
+          defaultValue={0}
+          allowZero={allowZero}
+          required
+          showError
+        />,
+      );
+    expect(zero(true)).not.toContain("error:");
+    expect(zero(false)).toContain("error: zero");
+    // An untouched required field says so once the form is submitted (showError),
+    // not before.
+    const empty = (showError: boolean) =>
+      render(
+        <AmountInput
+          label="Must"
+          errorMessage={(error) => `error: ${error}`}
+          required
+          allowZero
+          showError={showError}
+        />,
+      );
+    expect(empty(true)).toContain("error: empty");
+    expect(empty(false)).not.toContain("error:");
+  });
+
   it("can take the focus when it appears", () => {
     const focused = render(<AmountInput label="Amount" errorMessage={noopMessage} autoFocus />);
     expect(focused.toLowerCase()).toContain("autofocus");

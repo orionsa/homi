@@ -515,6 +515,7 @@
       "doneNoCost": "Shopping finished. {list} has a new list.",
       "alreadyFinished": "This trip was already finished",
       "alreadyFinishedText": "Someone finished it a moment ago, so nothing was added.",
+      "alreadyFinishedMaybeMine": "The trip was finished. Check money to see whether the amounts were added before trying again.",
       "toNewList": "Go to the new list",
       "nothingChecked": "Tick what you bought in shopping mode first."
     }

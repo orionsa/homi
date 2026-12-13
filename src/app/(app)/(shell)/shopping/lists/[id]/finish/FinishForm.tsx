@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 
 import { formatMoney, isolate } from "@/lib/format";
 import {
@@ -30,6 +30,13 @@ type Choice = { id: string; name: string };
  * unchecked items, all ticked to carry over. Both amounts 0 asks first
  * (AC-2.6). Saved as one change; afterwards the new list, with a message.
  * If someone finished first, it says so and links to the new list.
+ *
+ * Carry-over keeps the items the adult *unticked*, not the ticked ones: an
+ * item added while the form is open (the page refreshes live) arrives ticked,
+ * like the rest (FR-010).
+ *
+ * The form stays with the trip it was opened for: when the page refreshes
+ * onto a newer trip (someone finished this one), it says so (AC-2.9).
  */
 export function FinishForm({
   listId,
@@ -40,6 +47,8 @@ export function FinishForm({
   categoryOptions,
   today,
   unchecked,
+  canFinish,
+  nothingChecked,
 }: {
   listId: string;
   tripId: string;
@@ -51,6 +60,9 @@ export function FinishForm({
   /** Today in the house's time zone, as shown: "13/12/2026". */
   today: string;
   unchecked: Choice[];
+  /** Something is checked; otherwise `nothingChecked` is shown instead of the form. */
+  canFinish: boolean;
+  nothingChecked: ReactNode;
 }) {
   const t = useTranslations("shopping.finish");
   const amountErrors = useTranslations("amountErrors");
@@ -60,28 +72,30 @@ export function FinishForm({
   const [must, setMust] = useState<number | null>(null);
   const [notMust, setNotMust] = useState<number | null>(null);
   const [categoryId, setCategoryId] = useState(category?.id ?? "");
-  const [carry, setCarry] = useState(() => new Set(unchecked.map((item) => item.id)));
+  const [leftBehind, setLeftBehind] = useState<ReadonlySet<string>>(() => new Set());
   const [errors, setErrors] = useState<{ store?: string; category?: string }>({});
   const [askNoCost, setAskNoCost] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [alreadyFinished, setAlreadyFinished] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  /** "mine" when a retry after a lost answer finds it finished: maybe by this phone. */
+  const [alreadyFinished, setAlreadyFinished] = useState<false | "other" | "maybeMine">(false);
+  const answerLost = useRef(false);
+  const [openedFor] = useState(tripId);
+  const finishedMeanwhile = tripId !== openedFor;
+  const told = alreadyFinished || (finishedMeanwhile ? "other" : false);
+  const alreadyHeading = useRef<HTMLHeadingElement>(null);
   const listHref = `/shopping/lists/${listId}`;
 
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const missing = {
-      store: store.length === 0 ? t("storeRequired") : undefined,
-      category: categoryId === "" ? t("categoryRequired") : undefined,
-    };
-    setErrors(missing);
-    // The amount fields say what's wrong with them; nothing is sent until both are right.
-    if (missing.store || missing.category || must === null || notMust === null) return;
-    if (must === 0 && notMust === 0) {
-      setAskNoCost(true);
-      return;
-    }
-    void save();
-  }
+  // The values as they are now, for "Try again" after a lost answer.
+  const saveNow = useRef<() => Promise<void>>(async () => undefined);
+  useEffect(() => {
+    saveNow.current = save;
+  });
+  const retry = () => void saveNow.current();
+
+  useEffect(() => {
+    if (told) alreadyHeading.current?.focus();
+  }, [told]);
 
   async function save() {
     const chosen = store[0];
@@ -89,17 +103,20 @@ export function FinishForm({
     setSaving(true);
     try {
       const result = await finishTripAction(listId, {
-        tripId,
+        tripId: openedFor,
         ...(chosen.id === null ? { newStoreName: chosen.name } : { storeId: chosen.id }),
         // Whole agorot, as AmountInput read them (never a fraction).
         mustAmount: must,
         notMustAmount: notMust,
         ...(category ? {} : { categoryId }),
-        carryOverItemIds: unchecked.filter((item) => carry.has(item.id)).map((item) => item.id),
+        carryOverItemIds: unchecked
+          .filter((item) => !leftBehind.has(item.id))
+          .map((item) => item.id),
       });
       if ("error" in result) {
-        if (result.error.code === "already-finished") setAlreadyFinished(true);
-        else notSaved(() => void save(), result.error.code);
+        if (result.error.code === "already-finished") {
+          setAlreadyFinished(answerLost.current ? "maybeMine" : "other");
+        } else notSaved(retry, result.error.code);
         setSaving(false);
         return;
       }
@@ -114,19 +131,55 @@ export function FinishForm({
       // The list's next trip; the form stays blocked while the screen changes.
       router.push(listHref);
     } catch {
-      notSaved(() => void save());
+      // The finish may have been saved even so; a retry then finds it finished.
+      answerLost.current = true;
+      notSaved(retry);
       setSaving(false);
     }
   }
 
-  if (alreadyFinished) {
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const missing = {
+      store: store.length === 0 ? t("storeRequired") : undefined,
+      category: categoryId === "" ? t("categoryRequired") : undefined,
+    };
+    setErrors(missing);
+    setSubmitted(true);
+    // The amount fields say what's wrong with them; nothing is sent until all is right,
+    // and the first field to fix gets the focus.
+    const first = missing.store
+      ? "finish-store"
+      : must === null
+        ? "finish-must"
+        : notMust === null
+          ? "finish-not-must"
+          : missing.category
+            ? "finish-category"
+            : null;
+    if (first) {
+      document.getElementById(first)?.focus();
+      return;
+    }
+    if (must === 0 && notMust === 0) {
+      setAskNoCost(true);
+      return;
+    }
+    void save();
+  }
+
+  if (told) {
     return (
       <Card as="section" labelledBy="finish-already">
         <div className="flex flex-col gap-3">
-          <Text variant="subtitle" as="h2" id="finish-already">
-            {t("alreadyFinished")}
+          <h2 id="finish-already" ref={alreadyHeading} tabIndex={-1} className="outline-none">
+            <Text variant="subtitle" as="span">
+              {t("alreadyFinished")}
+            </Text>
+          </h2>
+          <Text tone="muted">
+            {told === "maybeMine" ? t("alreadyFinishedMaybeMine") : t("alreadyFinishedText")}
           </Text>
-          <Text tone="muted">{t("alreadyFinishedText")}</Text>
           <div>
             <Button href={listHref}>{t("toNewList")}</Button>
           </div>
@@ -135,34 +188,31 @@ export function FinishForm({
     );
   }
 
+  if (!canFinish) return nothingChecked;
+
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-5">
-      <div className="flex flex-col gap-1">
-        <Combobox
-          label={t("store")}
-          options={stores}
-          value={store}
-          onChange={(value) => {
-            setStore(value);
-            setErrors((shown) => ({ ...shown, store: undefined }));
-          }}
-          createLabel={(name) => t("storeCreate", { name: isolate(name) })}
-          removeLabel={(name) => t("storeRemove", { name })}
-          maxLength={40}
-        />
-        <div role="alert">
-          {errors.store ? (
-            <Text tone="danger" variant="caption">
-              {errors.store}
-            </Text>
-          ) : null}
-        </div>
-      </div>
+      <Combobox
+        id="finish-store"
+        label={t("store")}
+        options={stores}
+        value={store}
+        error={errors.store}
+        onChange={(value) => {
+          setStore(value);
+          setErrors((shown) => ({ ...shown, store: undefined }));
+        }}
+        createLabel={(name) => t("storeCreate", { name: isolate(name) })}
+        removeLabel={(name) => t("storeRemove", { name })}
+        maxLength={40}
+      />
       <AmountInput
         label={t("must")}
         hint={t("mustHint")}
         errorMessage={(reason) => amountErrors(reason)}
         onValueChange={setMust}
+        showError={submitted}
+        id="finish-must"
         required
         allowZero
       />
@@ -171,6 +221,8 @@ export function FinishForm({
         hint={t("notMustHint")}
         errorMessage={(reason) => amountErrors(reason)}
         onValueChange={setNotMust}
+        showError={submitted}
+        id="finish-not-must"
         required
         allowZero
       />
@@ -183,6 +235,7 @@ export function FinishForm({
         </div>
       ) : (
         <Select
+          id="finish-category"
           label={t("category")}
           hint={t("categoryHint")}
           options={[{ value: "", label: t("categoryChoose") }, ...categoryOptions]}
@@ -209,12 +262,12 @@ export function FinishForm({
               key={item.id}
               label={item.name}
               userText
-              checked={carry.has(item.id)}
+              checked={!leftBehind.has(item.id)}
               onCheckedChange={(checked) =>
-                setCarry((shown) => {
+                setLeftBehind((shown) => {
                   const next = new Set(shown);
-                  if (checked) next.add(item.id);
-                  else next.delete(item.id);
+                  if (checked) next.delete(item.id);
+                  else next.add(item.id);
                   return next;
                 })
               }
@@ -235,7 +288,7 @@ export function FinishForm({
         description={t("noCostText")}
         confirmLabel={t("noCostConfirm")}
         cancelLabel={t("cancel")}
-        onConfirm={() => void save()}
+        onConfirm={retry}
       />
     </form>
   );

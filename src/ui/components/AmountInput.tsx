@@ -27,6 +27,8 @@ export type AmountInputProps = {
   required?: boolean;
   /** 0 is an amount too (a receipt with nothing in one part, spec 005 AC-2.4); otherwise it's refused. */
   allowZero?: boolean;
+  /** Show the field's own error now, as if it had been left (a form's submit). */
+  showError?: boolean;
   /** Takes the keyboard focus when it appears, for example when a quick-add sheet opens. */
   autoFocus?: boolean;
   disabled?: boolean;
@@ -51,6 +53,7 @@ export function AmountInput({
   onValueChange,
   required = false,
   allowZero = false,
+  showError = false,
   autoFocus = false,
   disabled = false,
   id,
@@ -62,7 +65,7 @@ export function AmountInput({
 
   const parsed = read(text, allowZero);
   const ownError =
-    left && !parsed.ok && (required || parsed.error !== "empty")
+    (left || showError) && !parsed.ok && (required || parsed.error !== "empty")
       ? errorMessage(parsed.error)
       : undefined;
 

@@ -56,3 +56,19 @@ describe("the shopping release switches", () => {
     }
   });
 });
+
+describe("the trip link on a money expense (T013)", () => {
+  const MONEY = join(process.cwd(), "src/app/(app)/(shell)/money");
+
+  it("shows only while shopping is released, and money never imports shopping", () => {
+    const page = source(join(MONEY, "expenses/[id]/page.tsx"));
+    // The link is built only when the expense came from shopping and the switch is on.
+    expect(page).toMatch(
+      /source === "shopping" && expense\.sourceId && \(await isReleased\("shopping"\)\)\s*\?\s*`\/shopping\/trips\/\$\{expense\.sourceId\}`\s*:\s*null/,
+    );
+    // Finance never depends on shopping (constitution I): no money screen imports it.
+    for (const path of filesUnder(MONEY)) {
+      expect(source(path), path).not.toMatch(/from "@\/modules\/shopping/);
+    }
+  });
+});

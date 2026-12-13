@@ -35,6 +35,10 @@ export type ComboboxProps = {
    */
   name?: string;
   hint?: string;
+  /** What's wrong, shown under the field and tied to it (aria-invalid). */
+  error?: string;
+  /** The text field's id, for focusing it from a form. */
+  id?: string;
   disabled?: boolean;
   /** Told each time the typed text changes, to load suggestions for it (shopping items, spec 005). */
   onTextChange?: (text: string) => void;
@@ -121,15 +125,20 @@ export function Combobox({
   maxLength,
   name,
   hint,
+  error,
+  id: givenId,
   disabled = false,
   onTextChange,
   keepTypedOnBlur = true,
   createFirst = false,
   maxSuggestions,
 }: ComboboxProps) {
-  const id = useId();
+  const ownId = useId();
+  const id = givenId ?? ownId;
   const listId = `${id}-list`;
   const hintId = `${id}-hint`;
+  const errorId = `${id}-error`;
+  const describedBy = [hint ? hintId : null, error ? errorId : null].filter(Boolean).join(" ");
   const [text, setText] = useState("");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
@@ -197,7 +206,9 @@ export function Combobox({
       <label htmlFor={id} className="text-start text-label font-medium text-foreground">
         {label}
       </label>
-      <div className="flex min-h-12 flex-wrap items-center gap-1 rounded-lg border border-input bg-card px-2 py-1 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring">
+      <div
+        className={`flex min-h-12 flex-wrap items-center gap-1 rounded-lg border ${error ? "border-danger" : "border-input"} bg-card px-2 py-1 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring`}
+      >
         {value.map((choice, index) => {
           const key = `${choice.id ?? "new"}-${choice.name}`;
           const icon = choice.id === null ? Plus : undefined;
@@ -226,7 +237,8 @@ export function Combobox({
           aria-controls={listId}
           aria-autocomplete="list"
           aria-activedescendant={expanded ? optionId(activeIndex) : undefined}
-          aria-describedby={hint ? hintId : undefined}
+          aria-describedby={describedBy || undefined}
+          aria-invalid={error ? true : undefined}
           autoComplete="off"
           maxLength={maxLength}
           disabled={disabled}
@@ -246,6 +258,11 @@ export function Combobox({
       {hint ? (
         <p id={hintId} className="text-start text-caption text-muted-foreground">
           {hint}
+        </p>
+      ) : null}
+      {error ? (
+        <p id={errorId} role="alert" className="text-start text-caption text-danger">
+          {error}
         </p>
       ) : null}
       <ul

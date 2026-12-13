@@ -1,12 +1,14 @@
-import type { Browser, BrowserContext, Page, TestInfo } from "@playwright/test";
+import type { Browser, BrowserContext, Page, Route, TestInfo } from "@playwright/test";
 
 import {
   addDefaultCategories,
   addShoppingTo,
+  addTripItem,
   currentTripOf,
   expect,
   houseOfTwo,
   isFinished,
+  setListCategory,
   test,
   tripExpensesOf,
   tripItemsOf,
@@ -43,6 +45,11 @@ const TEXT = {
     tomatoes: "עגבניות",
     soap: "סבון כלים",
     shufersal: "שופרסל",
+    enterAmount: "הזינו סכום.",
+    categoryPick: "קטגוריה",
+    categoryRequired: "צריך לבחור קטגוריה.",
+    cancel: "ביטול",
+    bread: "לחם",
   },
   en: {
     finish: "Finish shopping",
@@ -65,6 +72,11 @@ const TEXT = {
     tomatoes: "Tomatoes",
     soap: "Dish soap",
     shufersal: "Shufersal",
+    enterAmount: "Enter an amount.",
+    categoryPick: "Category",
+    categoryRequired: "Choose a category.",
+    cancel: "Cancel",
+    bread: "Bread",
   },
 };
 
@@ -120,6 +132,15 @@ async function fill(page: Page, text: Text, must: string, notMust: string) {
   await page.getByLabel(text.notMust, { exact: true }).fill(notMust);
 }
 
+/** Counts the server actions the page sends from now on. */
+function actionsSent(page: Page): () => number {
+  let count = 0;
+  page.on("request", (request) => {
+    if (request.method() === "POST" && request.headers()["next-action"]) count += 1;
+  });
+  return () => count;
+}
+
 /** The carry-over checkbox of an item. */
 const carry = (page: Page, text: Text, name: string) =>
   page.getByRole("group", { name: text.carryTitle }).getByRole("checkbox", { name, exact: true });
@@ -161,12 +182,52 @@ test("005 AC-2.4 the finish form asks for store and both amounts and shows categ
   await expect(carry(page, text, text.soap)).toBeChecked();
   await expect(carry(page, text, text.milk)).toHaveCount(0);
 
-  // Nothing is sent without a store.
-  await page.getByLabel(text.must, { exact: true }).fill("10");
-  await page.getByLabel(text.notMust, { exact: true }).fill("0");
+  // Nothing is sent until the store and both amounts are given: each says
+  // what's missing, and the store gets the focus.
+  const sent = actionsSent(page);
   await page.getByRole("button", { name: text.save }).click();
   await expect(page.getByText(text.storeRequired)).toBeVisible();
+  await expect(page.getByText(text.enterAmount)).toHaveCount(2);
+  await expect(page.getByRole("combobox", { name: text.store })).toBeFocused();
+  // A store but no amounts: the must amount gets the focus.
+  const store = page.getByRole("combobox", { name: text.store });
+  await store.fill(text.shufersal);
+  await page.getByRole("option", { name: new RegExp(text.shufersal) }).click();
+  await page.getByRole("button", { name: text.save }).click();
+  await expect(page.getByLabel(text.must, { exact: true })).toBeFocused();
+  expect(sent()).toBe(0);
   expect(await isFinished(list.tripId)).toBe(false);
+});
+
+test("005 AC-2.4 a list with no category asks for one; a hidden one still works", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = TEXT[languageOf(testInfo)];
+  const { list } = await shoppingHouse(newcomer, outsider, text, testInfo);
+
+  // Hidden in money settings: shown as the list's category, no choice asked.
+  await setListCategory(list.listId, "hidden");
+  await openFinish(page, newcomer, list, text);
+  await expect(page.getByText(text.category, { exact: true })).toBeVisible();
+  await expect(page.getByLabel(text.categoryPick, { exact: true })).toHaveCount(0);
+
+  // None: a choice, required, and the expenses go there.
+  await setListCategory(list.listId, "none");
+  await page.reload();
+  await hydrated(page);
+  const picker = page.getByLabel(text.categoryPick, { exact: true });
+  await expect(picker).toBeVisible();
+  await fill(page, text, "15", "0");
+  await page.getByRole("button", { name: text.save }).click();
+  await expect(page.getByText(text.categoryRequired)).toBeVisible();
+  await expect(picker).toBeFocused();
+  expect(await isFinished(list.tripId)).toBe(false);
+  await picker.selectOption({ index: 1 });
+  await page.getByRole("button", { name: text.save }).click();
+  await page.waitForURL((url) => url.pathname === `/shopping/lists/${list.listId}`);
+  expect(await tripExpensesOf(list.tripId)).toHaveLength(1);
 });
 
 test("005 AC-2.5 finishing shows two expenses in money", async ({
@@ -211,7 +272,14 @@ test("005 AC-2.6 no cost asks to confirm and creates no expense", async ({
 
   const dialog = page.getByRole("alertdialog", { name: text.noCostTitle });
   await expect(dialog).toBeVisible();
+  // Cancel: nothing is finished and the form stays as it was.
+  await dialog.getByRole("button", { name: text.cancel }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByLabel(text.must, { exact: true })).toHaveValue("0");
   expect(await isFinished(list.tripId)).toBe(false);
+
+  await page.getByRole("button", { name: text.save }).click();
+  await expect(dialog).toBeVisible();
   await dialog.getByRole("button", { name: text.noCostConfirm }).click();
   await page.waitForURL((url) => url.pathname === `/shopping/lists/${list.listId}`);
   expect(await isFinished(list.tripId)).toBe(true);
@@ -229,14 +297,40 @@ test("005 AC-2.7 unticked items are left off the next list", async ({
   await fill(page, text, "20", "0");
   await carry(page, text, text.soap).click();
   await expect(carry(page, text, text.soap)).not.toBeChecked();
+  // One amount 0 and the other not: saved without asking (AC-2.6 asks only for both 0).
   await page.getByRole("button", { name: text.save }).click();
   await page.waitForURL((url) => url.pathname === `/shopping/lists/${list.listId}`);
+  await expect(page.getByRole("alertdialog")).toHaveCount(0);
 
   expect((await tripItemsOf(await currentTripOf(list.listId))).map((item) => item.name)).toEqual([
     text.tomatoes,
   ]);
   await expect(row(page, text.tomatoes)).toContainText(text.carriedOver);
   await expect(row(page, text.soap)).toHaveCount(0);
+});
+
+test("005 AC-2.7 an item added while the form is open is offered, ticked, and carried over", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = TEXT[languageOf(testInfo)];
+  const { house, list } = await shoppingHouse(newcomer, outsider, text, testInfo);
+  await openFinish(page, newcomer, list, text);
+  await fill(page, text, "20", "0");
+  await carry(page, text, text.soap).click();
+
+  // The other adult adds bread meanwhile: it arrives ticked; the untick stays.
+  await addTripItem(house.houseId, list.tripId, { name: text.bread, group: "bakery" });
+  await expect(carry(page, text, text.bread)).toBeChecked({ timeout: 15_000 });
+  await expect(carry(page, text, text.soap)).not.toBeChecked();
+  await expect(page.getByLabel(text.must, { exact: true })).toHaveValue("20");
+
+  await page.getByRole("button", { name: text.save }).click();
+  await page.waitForURL((url) => url.pathname === `/shopping/lists/${list.listId}`);
+  expect(
+    (await tripItemsOf(await currentTripOf(list.listId))).map((item) => item.name).sort(),
+  ).toEqual([text.tomatoes, text.bread].sort());
 });
 
 test("005 AC-2.8 a trip's expense says it came from a shopping trip and links to it", async ({
@@ -274,20 +368,62 @@ test("005 AC-2.9 the second phone is told the trip was already finished", async 
   const otherContext = await phone(browser, testInfo);
   try {
     const other = await otherContext.newPage();
-    // Both phones open the form.
+    // Both phones open the form and fill it in.
     await openFinish(page, newcomer, list, text);
     await openFinish(other, outsider, list, text);
     await fill(page, text, "100", "10");
     await fill(other, text, "100", "10");
+    // The second phone hears nothing live yet (its refreshes are held), so it saves too.
+    const held: Route[] = [];
+    await other.route("**/*", (route) =>
+      route.request().method() === "GET" && route.request().headers()["rsc"]
+        ? void held.push(route)
+        : route.fallback(),
+    );
 
     await page.getByRole("button", { name: text.save }).click();
     await page.waitForURL((url) => url.pathname === `/shopping/lists/${list.listId}`);
     await other.getByRole("button", { name: text.save }).click();
 
-    // Told so, with a way to the new list; one set of expenses.
-    await expect(other.getByRole("heading", { name: text.alreadyFinished })).toBeVisible();
+    // Told so, with the focus on it and a way to the new list; one set of expenses.
+    const told = other.getByRole("heading", { name: text.alreadyFinished });
+    await expect(told).toBeVisible();
+    await expect(told).toBeFocused();
+    for (const route of held) await route.continue().catch(() => undefined);
+    await other.unroute("**/*");
     await other.getByRole("link", { name: text.toNewList }).click();
     await other.waitForURL((url) => url.pathname === `/shopping/lists/${list.listId}`);
+    expect(await tripExpensesOf(list.tripId)).toHaveLength(2);
+  } finally {
+    await otherContext.close();
+  }
+});
+
+test("005 AC-2.9 a phone with the form open is told live when someone else finishes", async ({
+  page,
+  browser,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  test.setTimeout(90_000);
+  const text = TEXT[languageOf(testInfo)];
+  const { list } = await shoppingHouse(newcomer, outsider, text, testInfo);
+  const otherContext = await phone(browser, testInfo);
+  try {
+    const other = await otherContext.newPage();
+    await openFinish(page, newcomer, list, text);
+    await openFinish(other, outsider, list, text);
+    await fill(other, text, "100", "10");
+
+    await fill(page, text, "100", "10");
+    await page.getByRole("button", { name: text.save }).click();
+    await page.waitForURL((url) => url.pathname === `/shopping/lists/${list.listId}`);
+
+    // The second phone's form gives way to the message, without a tap.
+    await expect(other.getByRole("heading", { name: text.alreadyFinished })).toBeVisible({
+      timeout: 15_000,
+    });
+    await expect(other.getByRole("button", { name: text.save })).toHaveCount(0);
     expect(await tripExpensesOf(list.tripId)).toHaveLength(2);
   } finally {
     await otherContext.close();

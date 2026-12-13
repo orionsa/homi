@@ -145,6 +145,28 @@ describe("Combobox", () => {
     expect(disabled).toMatch(/<input[^>]*role="combobox"[^>]*disabled=""/);
   });
 
+  it("shows an error under the field, tied to it, and takes a given id (the finish form, spec 005)", () => {
+    const withError = render(
+      <Combobox
+        id="finish-store"
+        label="Store"
+        options={tags}
+        value={[]}
+        onChange={noop}
+        createLabel={(name) => name}
+        removeLabel={(name) => `Remove ${name}`}
+        maxLength={40}
+        error="Choose a store"
+      />,
+    );
+    expect(withError).toMatch(
+      /<input(?=[^>]*id="finish-store")(?=[^>]*aria-invalid="true")(?=[^>]*aria-describedby="finish-store-error")[^>]*>/,
+    );
+    expect(withError).toContain('<p id="finish-store-error" role="alert"');
+    expect(withError).toContain("Choose a store");
+    expect(html).not.toContain("aria-invalid");
+  });
+
   it("limits a new name to the database's length", () => {
     expect(html).toContain('maxLength="40"');
   });

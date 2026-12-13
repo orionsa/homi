@@ -7,6 +7,7 @@ import { listCategories, listStores } from "@/modules/finance";
 import { Button, EmptyState, FormWidth, ListChecks, PageBody, TopBar } from "@/ui";
 
 import { categoryNamer } from "../../../../money/money-server";
+import { LiveRefresh } from "../../../LiveRefresh";
 import { shoppingPage } from "../../../shopping-server";
 import { loadList } from "../load";
 import { FinishForm } from "./FinishForm";
@@ -25,7 +26,9 @@ export default async function FinishPage({ params }: { params: Promise<{ id: str
   const list = await loadList(user, house.timeZone, id);
   const { stores, categories } = await withUserTransaction(user, async (tx) => ({
     stores: await listStores(tx),
-    categories: await listCategories(tx),
+    // Hidden ones too: a hidden category still works for the lists that use it
+    // (spec edge cases); only visible ones are offered as a choice.
+    categories: await listCategories(tx, { includeHidden: true }),
   }));
   const nameOf = await categoryNamer();
 
@@ -41,29 +44,33 @@ export default async function FinishPage({ params }: { params: Promise<{ id: str
         back={{ href: `/shopping/lists/${list.list.id}`, label: t("shop.back") }}
       />
       <PageBody>
+        {/* An item added meanwhile is offered for carrying over too (FR-010). */}
+        <LiveRefresh houseId={house.id} listId={list.list.id} />
         <FormWidth>
-          {items.some((item) => item.checked) ? (
-            <FinishForm
-              listId={list.list.id}
-              tripId={list.tripId}
-              listTitle={list.title}
-              stores={stores.map(({ id: storeId, name }) => ({ id: storeId, name }))}
-              category={category ? { id: category.id, name: nameOf(category) } : null}
-              categoryOptions={categories.map((each) => ({ value: each.id, label: nameOf(each) }))}
-              today={formatDay(todayIn(house.timeZone))}
-              unchecked={unchecked.map((item) => ({ id: item.id, name: item.name }))}
-            />
-          ) : (
-            <EmptyState
-              icon={ListChecks}
-              title={t("finish.nothingChecked")}
-              action={
-                <Button href={shopHref} variant="secondary">
-                  {t("shop.open")}
-                </Button>
-              }
-            />
-          )}
+          <FinishForm
+            listId={list.list.id}
+            tripId={list.tripId}
+            listTitle={list.title}
+            stores={stores.map(({ id: storeId, name }) => ({ id: storeId, name }))}
+            category={category ? { id: category.id, name: nameOf(category) } : null}
+            categoryOptions={categories
+              .filter((each) => !each.hidden)
+              .map((each) => ({ value: each.id, label: nameOf(each) }))}
+            today={formatDay(todayIn(house.timeZone))}
+            unchecked={unchecked.map((item) => ({ id: item.id, name: item.name }))}
+            canFinish={items.some((item) => item.checked)}
+            nothingChecked={
+              <EmptyState
+                icon={ListChecks}
+                title={t("finish.nothingChecked")}
+                action={
+                  <Button href={shopHref} variant="secondary">
+                    {t("shop.open")}
+                  </Button>
+                }
+              />
+            }
+          />
         </FormWidth>
       </PageBody>
     </>
