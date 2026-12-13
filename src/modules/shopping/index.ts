@@ -2,6 +2,7 @@
 // contracts/shopping-module.md). Other code imports only from here
 // ("@/modules/shopping").
 export { addItem, type AddedItem } from "./commands/addItem";
+export { finishTrip, type FinishedTrip } from "./commands/finishTrip";
 export { removeItem, restoreItem } from "./commands/removeItem";
 export { setChecked } from "./commands/setChecked";
 export { setUpHouseShopping } from "./commands/setUpHouseShopping";
@@ -20,7 +21,9 @@ export { DEFAULT_GROUP, GROUP_KEYS, groupOrder, isGroupKey, type GroupKey } from
 export { nameKey, normalizeName } from "./names";
 export {
   addItemSchema,
+  finishTripSchema,
   updateItemSchema,
   type AddItemInput,
+  type FinishTripInput,
   type UpdateItemInput,
 } from "./schemas";

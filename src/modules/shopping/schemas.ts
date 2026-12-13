@@ -1,5 +1,8 @@
 import { z } from "zod";
 
+import { MAX_AGOROT, parseShekels } from "@/lib/money";
+import { storeNameSchema } from "@/modules/finance";
+
 import { GROUP_KEYS } from "./groups";
 import { normalizeName } from "./names";
 
@@ -70,3 +73,46 @@ export const updateItemSchema = z.object({
   group: groupKeySchema.optional(),
 });
 export type UpdateItemInput = z.input<typeof updateItemSchema>;
+
+/**
+ * A receipt amount at finish (data-model.md trips.must_amount and
+ * not_must_amount): agorot from code, or what a person typed, read by
+ * `parseShekels`. 0 is allowed here (a trip with nothing in that part),
+ * up to ₪9,999,999.99.
+ */
+export const receiptAmountSchema = z.union([
+  z.number().int().min(0).max(MAX_AGOROT),
+  z.string().transform((typed, context) => {
+    const parsed = parseShekels(typed);
+    if (parsed.ok) return parsed.agorot;
+    if (parsed.error === "zero") return 0;
+    context.addIssue({ code: "custom", message: parsed.error });
+    return z.NEVER;
+  }),
+]);
+
+/**
+ * finishTrip (contracts/shopping-module.md; research R4): the store (one the
+ * house has, or a new name), both amounts, and the unchecked items to carry
+ * over. `categoryId` is for a list without a category of its own (a quick
+ * list, T016); a recurring list's own category is always used.
+ */
+export const finishTripSchema = z
+  .object({
+    tripId: idSchema,
+    storeId: idSchema.optional(),
+    // Money's rule for a store's name (finance checks it again when adding it).
+    newStoreName: storeNameSchema.optional(),
+    mustAmount: receiptAmountSchema,
+    notMustAmount: receiptAmountSchema,
+    categoryId: idSchema.optional(),
+    carryOverItemIds: idSchema
+      .array()
+      .max(500)
+      .default([])
+      .transform((ids) => [...new Set(ids)]),
+  })
+  .refine((finish) => (finish.storeId === undefined) !== (finish.newStoreName === undefined), {
+    message: "Either storeId or newStoreName",
+  });
+export type FinishTripInput = z.input<typeof finishTripSchema>;
