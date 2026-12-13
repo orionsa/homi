@@ -232,7 +232,7 @@ description: "Tasks for spec 005 — Shopping lists"
 
 **Independent test**: quickstart Scenario 3.
 
-- [ ] T014 [US3] Add lists and regular items to the shopping module, and lists that follow a deleted category
+- [x] T014 [US3] Add lists and regular items to the shopping module, and lists that follow a deleted category
   - **Blocked by**: T011
   - **Covers**: AC-3.1 (module part), AC-3.2 (module part), AC-3.4 (module part), AC-3.5 (module part), AC-3.6 (module part)
   - **Files**: src/modules/shopping/commands/{lists,regularItems,moveListsToCategory}.ts, src/modules/shopping/queries/{getListSettings,listDeleted}.ts, src/modules/shopping/index.ts, schemas.ts, src/app/(app)/(shell)/money/settings/categories/actions.ts (calls `shopping.moveListsToCategory` right after `finance.deleteCategory`, same transaction) and a test that every caller of `deleteCategory` does, tests/integration/shopping-settings.test.ts
@@ -243,6 +243,7 @@ description: "Tasks for spec 005 — Shopping lists"
     - Deleting the main list is refused (`main_list`); a deleted list takes its current trip and regular items with it; restoring brings them back unchanged; past trips and expenses stay.
   - **Tests**: integration "005 AC-3.1 a regular item's name is unique in its list ignoring case and spaces", "005 AC-3.2 changing regular items leaves the current list alone and shapes the next", "005 AC-3.4 a new list has a name, a category and an empty current list", "005 AC-3.5 a changed category applies to trips finished afterwards only", "005 AC-3.6 Supermarket can't be deleted; another list is deleted and restored unchanged"; deleting a category moves the lists that use it.
   - **How to test manually**: `npm run test:integration -- shopping-settings`: passes.
+  - **As built**: `moveListsToCategory` sits in `commands/lists.ts` with the other list commands (no file of its own). A list's category must be a visible category of the house, else `not-found`; another house's list is `not-found` too. `reorderLists` takes exactly the recurring lists other than Supermarket and `reorderRegularItems` exactly the list's items, each once, else `invalid`. `deleteList` marks the list, its current trip and its regular items with the same moment, and `restoreList` brings back exactly what has that moment (compared in the database, which keeps microseconds); a restored list whose name was taken meanwhile is `name-taken`. Money's delete-category action calls `moveListsToCategory` right after `deleteCategory` in one transaction; with nothing to move to (a category used only by lists), the lists are left with no category and their finish form asks for one. Deleted lists follow too, so a restored one never points at a deleted category. A source-level test (money/settings/categories/lists-follow.test.ts) checks every caller of `deleteCategory`.
 
 - [ ] T015 [US3] Build the list's settings, a new list and Shopping settings
   - **Blocked by**: T013, T014

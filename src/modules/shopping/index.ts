@@ -11,11 +11,7 @@ export {
   restoreList,
   updateList,
 } from "./commands/lists";
-export {
-  removeRegularItem,
-  reorderRegularItems,
-  saveRegularItem,
-} from "./commands/regularItems";
+export { removeRegularItem, reorderRegularItems, saveRegularItem } from "./commands/regularItems";
 export { removeItem, restoreItem } from "./commands/removeItem";
 export { setChecked } from "./commands/setChecked";
 export { setUpHouseShopping } from "./commands/setUpHouseShopping";

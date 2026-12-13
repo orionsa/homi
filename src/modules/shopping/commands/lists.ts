@@ -159,24 +159,26 @@ export async function deleteList(tx: Transaction, listId: unknown): Promise<void
 export async function restoreList(tx: Transaction, listId: unknown): Promise<void> {
   const { house } = await requireMember(tx);
   const list = await lockList(tx, house.id, listId, true);
-  const deletedAt = list.deleted_at!;
+  // Compared in the database: a moment read into JavaScript loses its microseconds.
+  const deletedWithList = sql<Date>`(select deleted_at from shopping.lists where id = ${list.id})`;
   await refusalsAsShoppingErrors(async () => {
-    await tx
-      .updateTable("shopping.lists")
-      .set({ deleted_at: null })
-      .where("id", "=", list.id)
-      .execute();
     await tx
       .updateTable("shopping.trips")
       .set({ deleted_at: null })
       .where("list_id", "=", list.id)
-      .where("deleted_at", "=", deletedAt)
+      .where("deleted_at", "=", deletedWithList)
       .execute();
     await tx
       .updateTable("shopping.regular_items")
       .set({ deleted_at: null })
       .where("list_id", "=", list.id)
-      .where("deleted_at", "=", deletedAt)
+      .where("deleted_at", "=", deletedWithList)
+      .execute();
+    // The list last: until now its moment marks what was deleted with it.
+    await tx
+      .updateTable("shopping.lists")
+      .set({ deleted_at: null })
+      .where("id", "=", list.id)
       .execute();
   });
 }
