@@ -66,7 +66,9 @@ describe("the going-shopping signs on the home screen (T018)", () => {
     expect(home).toMatch(/shoppingOn \? await withUserTransaction\(user, goingShopping\) : \[\]/);
     // The live channel joins only while released.
     expect(home.match(/<LiveRefresh\b/g)?.length).toBe(1);
-    expect(home).toMatch(/\{shoppingOn \? <LiveRefresh houseId=\{house\.id\} \/> : null\}/);
+    expect(home).toMatch(
+      /\{shoppingOn \? <LiveRefresh houseId=\{house\.id\} catchUpOnFirstJoin=\{false\} \/> : null\}/,
+    );
   });
 });
 

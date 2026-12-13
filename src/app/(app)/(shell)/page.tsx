@@ -115,7 +115,7 @@ export default async function HomePage() {
                   </div>
                 </div>
               </Card>
-              {shoppingOn ? <LiveRefresh houseId={house.id} /> : null}
+              {shoppingOn ? <LiveRefresh houseId={house.id} catchUpOnFirstJoin={false} /> : null}
               {going.map((sign) => (
                 <GoingSign
                   key={sign.listId}

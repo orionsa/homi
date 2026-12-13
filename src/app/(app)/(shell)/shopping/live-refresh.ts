@@ -71,3 +71,19 @@ export function unlessOffline(
     if (isOnline()) refresh();
   };
 }
+
+/**
+ * What to do when the house's channel joins. Each join after the first is a
+ * reconnect, after which changes may have been missed, so it refreshes. The
+ * first join refreshes too unless `catchUpOnFirstJoin` is false: then a
+ * change made in the second or so between drawing the screen and joining
+ * shows at the next change, wake or visit instead (the home screen, which
+ * would otherwise be drawn twice on every visit).
+ */
+export function onEachJoin(refresh: () => void, catchUpOnFirstJoin: boolean): () => void {
+  let joined = false;
+  return () => {
+    if (joined || catchUpOnFirstJoin) refresh();
+    joined = true;
+  };
+}

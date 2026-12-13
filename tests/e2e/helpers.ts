@@ -196,11 +196,18 @@ export function firstJoin(page: Page, houseId: string): Promise<string> {
  * opens the address again, as a person would.
  */
 export async function openAfterSave(page: Page, path: string): Promise<void> {
-  try {
-    await page.goto(path);
-  } catch (error) {
-    if (!String(error).includes("is interrupted by another navigation")) throw error;
-    await page.goto(path);
+  // A screen can redraw a few times in a row (a live channel joining, then a
+  // change arriving), so it waits for the page to settle and tries again.
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      await page.goto(path);
+      return;
+    } catch (error) {
+      if (attempt === 4 || !String(error).includes("is interrupted by another navigation")) {
+        throw error;
+      }
+      await page.waitForLoadState("networkidle").catch(() => undefined);
+    }
   }
 }
 

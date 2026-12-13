@@ -7,7 +7,7 @@ import { useEffect } from "react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 
 import { houseChannels, type OpenChannel } from "./house-channels";
-import { combineBursts, isForScreen, unlessOffline } from "./live-refresh";
+import { combineBursts, isForScreen, onEachJoin, unlessOffline } from "./live-refresh";
 
 /** Channels still closing, by house: a new one for the house waits for it. */
 const closing = new Map<string, Promise<unknown>>();
@@ -55,11 +55,21 @@ const channels = houseChannels(openHouseChannel);
  * It also refreshes when the phone wakes, comes back online or the channel
  * joins (the first time too: a change made between drawing the screen and
  * joining would otherwise be missed), since changes may have been missed
- * meanwhile.
+ * meanwhile. The home screen passes `catchUpOnFirstJoin={false}`: it is
+ * opened far more often than Shopping, and drawing it twice on every visit
+ * costs more than a sign missed for a second (it shows at the next change).
  * Offline it doesn't try: coming back online refreshes.
  * It stops listening when the screen closes. It shows nothing.
  */
-export function LiveRefresh({ houseId, listId }: { houseId: string; listId?: string }) {
+export function LiveRefresh({
+  houseId,
+  listId,
+  catchUpOnFirstJoin = true,
+}: {
+  houseId: string;
+  listId?: string;
+  catchUpOnFirstJoin?: boolean;
+}) {
   const router = useRouter();
 
   useEffect(() => {
@@ -68,7 +78,7 @@ export function LiveRefresh({ houseId, listId }: { houseId: string; listId?: str
       onMessage: (payload) => {
         if (isForScreen(payload, listId)) bursts.request();
       },
-      onJoined: () => bursts.request(),
+      onJoined: onEachJoin(() => bursts.request(), catchUpOnFirstJoin),
     });
 
     const onWake = () => {
@@ -84,7 +94,7 @@ export function LiveRefresh({ houseId, listId }: { houseId: string; listId?: str
       bursts.stop();
       stopListening();
     };
-  }, [houseId, listId, router]);
+  }, [houseId, listId, catchUpOnFirstJoin, router]);
 
   return null;
 }
