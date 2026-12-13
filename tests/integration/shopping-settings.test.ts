@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { ZodError } from "zod";
 
 import { withUserTransaction } from "@/lib/db/transaction";
-import { createStore, deleteCategory, setCategoryHidden } from "@/modules/finance";
+import { createExpense, createStore, deleteCategory, setCategoryHidden } from "@/modules/finance";
 import {
   addItem,
   createList,
@@ -159,14 +159,38 @@ describe("recurring lists (AC-3.4–3.6)", () => {
     expect(lists.find((list) => list.id === listId)!.name).toBe("The butcher");
   });
 
+  it("005 AC-3.5 a list whose category is hidden keeps it and can still be renamed", async () => {
+    const kids = adult.categories.kids_education!;
+    const listId = await as(adult, (tx) => createList(tx, { name: "School", categoryId: kids }));
+    await as(adult, (tx) => setCategoryHidden(tx, kids, true));
+    try {
+      // A settings form sends the category back as it is.
+      await as(adult, (tx) =>
+        updateList(tx, { listId, name: "School supplies", categoryId: kids }),
+      );
+      expect(await as(adult, (tx) => getListSettings(tx, listId))).toMatchObject({
+        name: "School supplies",
+        categoryId: kids,
+      });
+    } finally {
+      await as(adult, (tx) => setCategoryHidden(tx, kids, false));
+    }
+  });
+
   it("005 AC-3.5 Supermarket can be renamed; the other lists can be reordered, Supermarket staying first", async () => {
     await as(adult, (tx) => updateList(tx, { listId: mainListId, name: "Weekly shop" }));
     expect((await as(adult, (tx) => getListSettings(tx, mainListId))).name).toBe("Weekly shop");
+    // Empty: back to the translated "Supermarket". Only Supermarket may go without a name.
+    await as(adult, (tx) => updateList(tx, { listId: mainListId, name: "  " }));
+    expect((await as(adult, (tx) => getListSettings(tx, mainListId))).name).toBeNull();
 
     const others = (await as(adult, (tx) => listLists(tx)))
       .filter((list) => list.kind === "recurring" && !list.isMain)
       .map((list) => list.id);
     expect(others.length).toBeGreaterThan(1);
+    await expect(
+      as(adult, (tx) => updateList(tx, { listId: others[0], name: "" })),
+    ).rejects.toEqual(refusal("invalid"));
     const reversed = [...others].reverse();
     await as(adult, (tx) => reorderLists(tx, reversed));
     const lists = await as(adult, (tx) => listLists(tx));
@@ -196,6 +220,11 @@ describe("recurring lists (AC-3.4–3.6)", () => {
     await as(adult, (tx) =>
       saveRegularItem(tx, { listId, name: "Dates", group: "produce", defaultQuantity: "1 kg" }),
     );
+    // Removed before the list is deleted: it stays removed after the restore.
+    const olives = await as(adult, (tx) =>
+      saveRegularItem(tx, { listId, name: "Olives", group: "pantry" }),
+    );
+    await as(adult, (tx) => removeRegularItem(tx, olives));
     const finished = await shopAndFinish(listId, "33");
     const tripId = await currentTripId(listId);
     await as(adult, (tx) => addItem(tx, { tripId, name: "Figs" }));
@@ -229,6 +258,10 @@ describe("recurring lists (AC-3.4–3.6)", () => {
     expect((await itemNames(listId)).sort()).toEqual(itemsBefore);
     expect(await currentTripId(listId)).toBe(tripId);
     expect((await as(adult, (tx) => listDeleted(tx))).map((list) => list.id)).not.toContain(listId);
+    const { rows: pastAfter } = await sql<{ deleted_at: Date | null }>`
+      select deleted_at from shopping.trips where id = ${finished}`.execute(fixtures.db);
+    expect(pastAfter[0]!.deleted_at).toBeNull();
+    expect(await expenseCategories(finished)).toHaveLength(1);
   });
 
   it("005 AC-3.6 a restored list whose name was taken meanwhile is refused", async () => {
@@ -321,6 +354,23 @@ describe("regular items (AC-3.1, AC-3.2)", () => {
         isNotMust: false,
       }),
     );
+    // Left out, the not-must mark stays as it was.
+    await as(adult, (tx) =>
+      saveRegularItem(tx, {
+        listId,
+        regularItemId: cucumbers,
+        name: "Cucumbers",
+        group: "produce",
+      }),
+    );
+    await as(adult, (tx) =>
+      saveRegularItem(tx, { listId, regularItemId: tomatoes, name: "Tomatoes", group: "produce" }),
+    );
+    expect(
+      (await as(adult, (tx) => getListSettings(tx, listId))).regularItems.map(
+        (item) => item.isNotMust,
+      ),
+    ).toEqual([false, false]);
     await as(adult, (tx) => reorderRegularItems(tx, listId, [cucumbers, tomatoes]));
     expect(
       (await as(adult, (tx) => getListSettings(tx, listId))).regularItems.map((item) => item.name),
@@ -367,7 +417,7 @@ describe("regular items (AC-3.1, AC-3.2)", () => {
     expect((await itemNames(listId)).sort()).toEqual(["Challah", "Wine"]);
   });
 
-  it("a quick list or a deleted list has no regular items", async () => {
+  it("a deleted list has no regular items to change", async () => {
     const listId = await as(adult, (tx) =>
       createList(tx, { name: "Short-lived", categoryId: adult.categories.supermarket }),
     );
@@ -384,19 +434,34 @@ describe("lists follow a deleted category (research R6)", () => {
     const live = await as(adult, (tx) => createList(tx, { name: "Camping", categoryId: leisure }));
     const gone = await as(adult, (tx) => createList(tx, { name: "Picnic", categoryId: leisure }));
     await as(adult, (tx) => deleteList(tx, gone));
+    // In use, so money asks where its expenses go; the lists go there too.
+    const expense = await as(adult, (tx) =>
+      createExpense(tx, { amount: 1200, categoryId: leisure }),
+    );
 
-    // As money's delete-category action does: in one transaction.
+    // As money's delete-category action does: the same target, in one transaction.
+    const moveTo = adult.categories.other!;
     await as(adult, async (tx) => {
-      await deleteCategory(tx, leisure, undefined);
-      await moveListsToCategory(tx, leisure, adult.categories.other);
+      await deleteCategory(tx, leisure, moveTo);
+      await moveListsToCategory(tx, leisure, moveTo);
     });
-    expect((await as(adult, (tx) => getListSettings(tx, live))).categoryId).toBe(
-      adult.categories.other,
-    );
+    const { rows } = await sql<{ category_id: string }>`
+      select category_id from finance.expenses where id = ${expense}`.execute(fixtures.db);
+    expect(rows[0]!.category_id).toBe(moveTo);
+    expect((await as(adult, (tx) => getListSettings(tx, live))).categoryId).toBe(moveTo);
     await as(adult, (tx) => restoreList(tx, gone));
-    expect((await as(adult, (tx) => getListSettings(tx, gone))).categoryId).toBe(
-      adult.categories.other,
-    );
+    expect((await as(adult, (tx) => getListSettings(tx, gone))).categoryId).toBe(moveTo);
+  });
+
+  it("lists are only ever moved to another category of the house", async () => {
+    const car = adult.categories.car!;
+    const listId = await as(adult, (tx) => createList(tx, { name: "Garage", categoryId: car }));
+    for (const target of [other.categories.car, car, "00000000-0000-4000-8000-000000000000"]) {
+      await expect(as(adult, (tx) => moveListsToCategory(tx, car, target))).rejects.toEqual(
+        refusal("not-found"),
+      );
+    }
+    expect((await as(adult, (tx) => getListSettings(tx, listId))).categoryId).toBe(car);
   });
 
   it("with nothing to move to, the lists are left with no category, and another house's lists are untouched", async () => {
