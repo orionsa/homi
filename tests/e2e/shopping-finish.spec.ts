@@ -252,8 +252,9 @@ test("005 AC-2.8 a trip's expense says it came from a shopping trip and links to
   await page.waitForURL((url) => url.pathname === `/shopping/lists/${list.listId}`);
 
   const [expense] = await tripExpensesOf(list.tripId);
+  // Not "hydrated": until T017 adds the trip page, Next keeps fetching the
+  // link's missing page ahead of a tap, so the network never goes quiet.
   await page.goto(`/money/expenses/${expense!.id}`);
-  await hydrated(page);
   // History's trip page comes in T017; the link is there already.
   await expect(page.getByRole("link", { name: text.fromTrip })).toHaveAttribute(
     "href",
