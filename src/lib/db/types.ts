@@ -438,6 +438,156 @@ export interface ShoppingTrips {
   updated_by: string | null;
 }
 
+export interface TasksComments {
+  author_id: string;
+  body: string;
+  created_at: Generated<Timestamp>;
+  created_by: string | null;
+  deleted_at: Timestamp | null;
+  deleted_by: string | null;
+  edited_at: Timestamp | null;
+  house_id: string;
+  id: Generated<string>;
+  task_id: string;
+  updated_at: Generated<Timestamp>;
+  updated_by: string | null;
+}
+
+export interface TasksEventParticipants {
+  created_at: Generated<Timestamp>;
+  created_by: string | null;
+  deleted_at: Timestamp | null;
+  deleted_by: string | null;
+  event_id: string;
+  guest_name: string | null;
+  house_id: string;
+  id: Generated<string>;
+  member_id: string | null;
+  updated_at: Generated<Timestamp>;
+  updated_by: string | null;
+}
+
+export interface TasksEvents {
+  created_at: Generated<Timestamp>;
+  created_by: string | null;
+  deleted_at: Timestamp | null;
+  deleted_by: string | null;
+  end_on: Timestamp | null;
+  ends_at: Timestamp | null;
+  house_id: string;
+  id: Generated<string>;
+  kind: string;
+  location: string | null;
+  note: string | null;
+  start_on: Timestamp | null;
+  starts_at: Timestamp | null;
+  title: string;
+  updated_at: Generated<Timestamp>;
+  updated_by: string | null;
+}
+
+export interface TasksSeries {
+  assignee_id: string | null;
+  created_at: Generated<Timestamp>;
+  created_by: string | null;
+  deleted_at: Timestamp | null;
+  deleted_by: string | null;
+  description: string | null;
+  end_count: number | null;
+  end_time: string | null;
+  ends_on: Timestamp | null;
+  event_id: string | null;
+  for_whom: Generated<string[]>;
+  frequency: string;
+  house_id: string;
+  id: Generated<string>;
+  interval: Generated<number>;
+  location: string | null;
+  month_day: number | null;
+  month_week: number | null;
+  month_weekday: number | null;
+  start_time: string | null;
+  starts_on: Timestamp;
+  title: string;
+  type: string;
+  updated_at: Generated<Timestamp>;
+  updated_by: string | null;
+  weekdays: number[] | null;
+}
+
+export interface TasksSeriesAcceptances {
+  created_at: Generated<Timestamp>;
+  created_by: string | null;
+  deleted_at: Timestamp | null;
+  deleted_by: string | null;
+  house_id: string;
+  id: Generated<string>;
+  member_id: string;
+  series_id: string;
+  updated_at: Generated<Timestamp>;
+  updated_by: string | null;
+}
+
+export interface TasksSeriesRotation {
+  created_at: Generated<Timestamp>;
+  created_by: string | null;
+  deleted_at: Timestamp | null;
+  deleted_by: string | null;
+  house_id: string;
+  id: Generated<string>;
+  member_id: string;
+  position: number;
+  series_id: string;
+  updated_at: Generated<Timestamp>;
+  updated_by: string | null;
+}
+
+export interface TasksTaskForWhom {
+  created_at: Generated<Timestamp>;
+  created_by: string | null;
+  deleted_at: Timestamp | null;
+  deleted_by: string | null;
+  house_id: string;
+  id: Generated<string>;
+  member_id: string;
+  task_id: string;
+  updated_at: Generated<Timestamp>;
+  updated_by: string | null;
+}
+
+export interface TasksTasks {
+  assigned_by: string | null;
+  assignee_id: string | null;
+  cancelled_at: Timestamp | null;
+  cancelled_by: string | null;
+  created_at: Generated<Timestamp>;
+  created_by: string | null;
+  decline_reason: string | null;
+  declined_by: string | null;
+  deleted_at: Timestamp | null;
+  deleted_by: string | null;
+  description: string | null;
+  detached: Generated<boolean>;
+  done_at: Timestamp | null;
+  done_by: string | null;
+  due_on: Timestamp | null;
+  ends_at: Timestamp | null;
+  event_id: string | null;
+  house_id: string;
+  id: Generated<string>;
+  location: string | null;
+  occurrence_number: number | null;
+  occurs_on: Timestamp | null;
+  series_id: string | null;
+  starts_at: Timestamp | null;
+  status: Generated<string>;
+  status_before_done: string | null;
+  title: string;
+  type: string;
+  updated_at: Generated<Timestamp>;
+  updated_by: string | null;
+}
+
 export interface DB {
   "finance.categories": FinanceCategories;
   "finance.expense_for_whom": FinanceExpenseForWhom;
@@ -466,4 +616,12 @@ export interface DB {
   "shopping.regular_items": ShoppingRegularItems;
   "shopping.trip_items": ShoppingTripItems;
   "shopping.trips": ShoppingTrips;
+  "tasks.comments": TasksComments;
+  "tasks.event_participants": TasksEventParticipants;
+  "tasks.events": TasksEvents;
+  "tasks.series": TasksSeries;
+  "tasks.series_acceptances": TasksSeriesAcceptances;
+  "tasks.series_rotation": TasksSeriesRotation;
+  "tasks.task_for_whom": TasksTaskForWhom;
+  "tasks.tasks": TasksTasks;
 }

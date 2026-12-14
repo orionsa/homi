@@ -53,6 +53,20 @@ export const SHOPPING_TABLES = [
 
 export type ShoppingTable = (typeof SHOPPING_TABLES)[number];
 
+/** Every tasks table (spec 007, data-model.md), in an order that respects their references. */
+export const TASKS_TABLES = [
+  "tasks.events",
+  "tasks.event_participants",
+  "tasks.series",
+  "tasks.series_rotation",
+  "tasks.series_acceptances",
+  "tasks.tasks",
+  "tasks.task_for_whom",
+  "tasks.comments",
+] as const;
+
+export type TasksTable = (typeof TASKS_TABLES)[number];
+
 /** One row in a finance table: its id, and the columns that made it (house_id included). */
 export type FinanceRow = { id: string; values: Record<string, unknown> };
 
@@ -311,6 +325,55 @@ export class Fixtures {
     return rows;
   }
 
+  /**
+   * One row in every tasks table of a house (spec 007), written directly, so
+   * tests can try to read and change them as someone else. `memberId` is an
+   * active member of that house: the assignee, the rotation, the author.
+   */
+  async tasksRowsIn(houseId: string, memberId: string): Promise<Record<TasksTable, FinanceRow>> {
+    const house = { house_id: houseId };
+    const rows = {} as Record<TasksTable, FinanceRow>;
+    const add = (table: TasksTable, values: Record<string, unknown>) => {
+      rows[table] = { id: randomUUID(), values: { ...house, ...values } };
+      return rows[table].id;
+    };
+    const event = add("tasks.events", {
+      title: "Holiday meal",
+      kind: "all_day",
+      start_on: "2027-01-01",
+    });
+    add("tasks.event_participants", { event_id: event, guest_name: "Grandma" });
+    const series = add("tasks.series", {
+      frequency: "weekly",
+      weekdays: [0, 3],
+      starts_on: "2027-01-03",
+      type: "todo",
+      title: "Take out the trash",
+    });
+    add("tasks.series_rotation", { series_id: series, member_id: memberId, position: 0 });
+    add("tasks.series_acceptances", { series_id: series, member_id: memberId });
+    const task = add("tasks.tasks", {
+      type: "todo",
+      title: "Fix the sink",
+      status: "accepted",
+      assignee_id: memberId,
+      assigned_by: memberId,
+      event_id: event,
+    });
+    add("tasks.task_for_whom", { task_id: task, member_id: memberId });
+    add("tasks.comments", { task_id: task, author_id: memberId, body: "Need a new washer" });
+
+    await this.db.transaction().execute(async (tx) => {
+      for (const table of TASKS_TABLES) {
+        await tx
+          .insertInto(table)
+          .values({ id: rows[table].id, ...rows[table].values } as never)
+          .execute();
+      }
+    });
+    return rows;
+  }
+
   /** Puts an email on the allowlist of people who may create a house (spec 002). */
   async allowHouseCreation(email: string): Promise<void> {
     await sql`insert into platform.house_creators (email) values (${email.toLowerCase()})`.execute(
@@ -377,6 +440,11 @@ export class Fixtures {
           await sql`delete from integration_household.household_notes where house_id = any(${this.houses}::uuid[])`
             .execute(connection)
             .catch(() => undefined);
+          for (const table of [...TASKS_TABLES].reverse()) {
+            await sql`delete from ${sql.table(table)} where house_id = any(${this.houses}::uuid[])`.execute(
+              connection,
+            );
+          }
           for (const table of [...SHOPPING_TABLES].reverse()) {
             await sql`delete from ${sql.table(table)} where house_id = any(${this.houses}::uuid[])`.execute(
               connection,

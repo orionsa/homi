@@ -32,7 +32,7 @@ No setup task: the plan (PR #115) and this list are the setup. Nothing new to in
 
 **Independent test**: `npm run test:db && npm run test:integration && npm run test:unit` pass, including the new `007 AC-…` tests.
 
-- [ ] T001 Add the tasks schema, its rules and the `tasks` switch in supabase/migrations/0017_tasks.sql
+- [x] T001 Add the tasks schema, its rules and the `tasks` switch in supabase/migrations/0017_tasks.sql
   - **Blocked by**: none (the plan, PR #115, is merged)
   - **Covers**: AC-10.1 (database part), AC-10.2 (database part)
   - **Files**: supabase/migrations/0017_tasks.sql, supabase/tests/tasks.test.sql, src/lib/db/types.ts (regenerated with `npm run db:types`), src/lib/release.ts (`FEATURES` gains `tasks`) and its test, tests/integration/isolation.test.ts (every new table), tests/integration/fixtures.ts and tests/e2e/fixtures.ts (clean-up of tasks rows; one row in every new table for isolation), docs/architecture/data-model.md and architecture.md (change log, only if anything differs from the plan)

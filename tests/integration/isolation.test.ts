@@ -10,9 +10,11 @@ import {
   requireSupabaseApi,
   SHOPPING_TABLES,
   signIn,
+  TASKS_TABLES,
   type FinanceRow,
   type FinanceTable,
   type ShoppingTable,
+  type TasksTable,
   type TestMember,
 } from "./fixtures";
 
@@ -447,6 +449,123 @@ describe("house isolation: shopping (spec 005)", () => {
         apikey: inject("anonKey"),
         Authorization: `Bearer ${token}`,
         "Accept-Profile": "shopping",
+      },
+    });
+    expect(read.status).toBe(406);
+    expect(((await read.json()) as { code: string }).code).toBe("PGRST106");
+  });
+});
+
+// Spec 007, T001 (AC-10.1): every tasks table is isolated. A member of house A
+// finds none of house B's tasks, events, series or comments, changes none,
+// and can't add any; newcomers and removed members see none at all. (Spec
+// 007's database tests check the composite keys and the rules row by row.)
+describe("house isolation: tasks (spec 007)", () => {
+  let rowsOfB: Record<TasksTable, FinanceRow>;
+  let removedFromB: TestMember;
+
+  beforeAll(async () => {
+    rowsOfB = await fixtures.tasksRowsIn(memberB.houseId, memberB.memberId);
+    removedFromB = await fixtures.removedMemberWithLogin(memberB.houseId, "Tasks B removed");
+  });
+
+  it("007 AC-10.1 a member of House A can't read or change House B's tasks rows: reads", async () => {
+    await withUserTransaction(
+      memberA.user,
+      async (tx) => {
+        for (const table of TASKS_TABLES) {
+          const found = await sql`
+            select id from ${sql.table(table)}
+            where house_id = ${memberB.houseId} or id = ${rowsOfB[table].id}`.execute(tx);
+          expect(found.rows, table).toEqual([]);
+        }
+      },
+      fixtures.db,
+    );
+  });
+
+  it("007 AC-10.1 a member of House A can't read or change House B's tasks rows: changes and soft deletes", async () => {
+    await withUserTransaction(
+      memberA.user,
+      async (tx) => {
+        for (const table of TASKS_TABLES) {
+          const updated = await sql`
+            update ${sql.table(table)} set updated_at = now() where id = ${rowsOfB[table].id}`.execute(
+            tx,
+          );
+          expect(updated.numAffectedRows, table).toBe(0n);
+          expect(await softDelete(tx, table, rowsOfB[table].id), table).toBe(false);
+        }
+      },
+      fixtures.db,
+    );
+    for (const table of TASKS_TABLES) {
+      const [row] = (
+        await sql<{ deleted: boolean }>`
+          select deleted_at is not null as deleted from ${sql.table(table)}
+          where id = ${rowsOfB[table].id}`.execute(fixtures.db)
+      ).rows;
+      expect(row, table).toEqual({ deleted: false });
+    }
+  });
+
+  it("007 AC-10.1 a member of House A can't read or change House B's tasks rows: adding", async () => {
+    for (const table of TASKS_TABLES) {
+      await expect(
+        withUserTransaction(
+          memberA.user,
+          (tx) =>
+            tx
+              .insertInto(table)
+              .values(rowsOfB[table].values as never)
+              .execute(),
+          fixtures.db,
+        ),
+        table,
+      ).rejects.toThrow(/row-level security/);
+    }
+  });
+
+  it("007 AC-10.1 a newcomer and a removed member see no tasks rows", async () => {
+    const newcomer = await fixtures.loginWithoutHouse();
+    for (const user of [newcomer, removedFromB.user]) {
+      await withUserTransaction(
+        user,
+        async (tx) => {
+          for (const table of TASKS_TABLES) {
+            const found = await sql`select id from ${sql.table(table)}`.execute(tx);
+            expect(found.rows, table).toEqual([]);
+            const updated = await sql`
+              update ${sql.table(table)} set updated_at = now() where id = ${rowsOfB[table].id}`.execute(
+              tx,
+            );
+            expect(updated.numAffectedRows, table).toBe(0n);
+            expect(await softDelete(tx, table, rowsOfB[table].id), table).toBe(false);
+          }
+        },
+        fixtures.db,
+      );
+      await expect(
+        withUserTransaction(
+          user,
+          (tx) =>
+            tx
+              .insertInto("tasks.tasks")
+              .values({ house_id: memberB.houseId, type: "todo", title: "Mine" })
+              .execute(),
+          fixtures.db,
+        ),
+      ).rejects.toThrow(/row-level security/);
+    }
+  });
+
+  it("007 AC-10.1 the REST API exposes no tasks", async () => {
+    const token = await signIn(memberB);
+    const read = await fetch(`${inject("supabaseUrl")}/rest/v1/tasks`, {
+      headers: {
+        apikey: inject("anonKey"),
+        Authorization: `Bearer ${token}`,
+        "Accept-Profile": "tasks",
       },
     });
     expect(read.status).toBe(406);
