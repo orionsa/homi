@@ -16,7 +16,8 @@ const hebrewOf = (testInfo: TestInfo) => testInfo.project.use.locale !== "en-US"
  */
 const openGallery = async (page: Page, testInfo: TestInfo) => {
   await page.goto(`/dev/ui?lang=${hebrewOf(testInfo) ? "he" : "en"}`);
-  await expect(page.locator("main img")).toHaveCount(5);
+  // Five photos up to spec 006, three more in the photo grid (spec 007).
+  await expect(page.locator("main img")).toHaveCount(8);
 };
 const section = (page: Page, component: string) =>
   page.locator(`section[aria-labelledby="gallery-${component}"]`);
