@@ -32,15 +32,27 @@ function text(formData: FormData, name: string): string | undefined {
   return typeof value === "string" ? value : undefined;
 }
 
-/** The task as the form sent it (TaskForm). */
+/**
+ * The task as the form sent it (TaskForm): a to-do with its due date, or an
+ * appointment with its date, times and place (AC-3.1).
+ */
 function taskFrom(formData: FormData) {
-  return {
+  const common = {
     title: String(formData.get("title") ?? ""),
-    dueOn: text(formData, "dueOn") || null,
     assigneeId: text(formData, "assigneeId") ?? "",
     description: text(formData, "description") ?? "",
     forWhom: formData.getAll("forWhom").map(String),
   };
+  return text(formData, "type") === "appointment"
+    ? {
+        ...common,
+        type: "appointment" as const,
+        date: text(formData, "date") ?? "",
+        startTime: text(formData, "startTime") ?? "",
+        endTime: text(formData, "endTime") ?? "",
+        location: text(formData, "location") ?? "",
+      }
+    : { ...common, type: "todo" as const, dueOn: text(formData, "dueOn") || null };
 }
 
 /** Adds a task (AC-1.1, AC-1.5) or saves changes to one (AC-1.9); then back where the person came from. */
@@ -55,7 +67,11 @@ export async function saveTaskAction(
   try {
     await withUserTransaction(user, async (tx) => {
       if (taskId) {
-        await updateTask(tx, taskId, { ...task, seenStatus: text(formData, "seenStatus") });
+        await updateTask(tx, taskId, {
+          ...task,
+          seenStatus: text(formData, "seenStatus"),
+          confirmDrop: formData.get("confirmDrop") === "yes",
+        });
       } else {
         await createTask(tx, task);
       }

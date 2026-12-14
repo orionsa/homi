@@ -30,7 +30,7 @@ export default async function TasksPage({
 }: {
   searchParams: Promise<{ view?: string | string[] }>;
 }) {
-  const { user } = await tasksPage();
+  const { user, house } = await tasksPage();
   const params = await searchParams;
   const view: TaskView = TASK_VIEWS.find((each) => each === params.view) ?? "mine";
   const t = await getTranslations("tasks");
@@ -39,7 +39,7 @@ export default async function TasksPage({
     waiting: view === "mine" ? await listWaitingForMe(tx) : [],
     members: await listMembers(tx),
   }));
-  const rowOf = await taskRowMaker(members);
+  const rowOf = await taskRowMaker(members, house.timeZone);
   const people = peopleNames(members);
 
   return (

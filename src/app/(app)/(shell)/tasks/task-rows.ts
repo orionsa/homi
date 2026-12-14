@@ -2,11 +2,12 @@ import "server-only";
 
 import { getTranslations } from "next-intl/server";
 
-import { formatDay } from "@/lib/format";
 import { photoUrl } from "@/lib/photos/paths";
 import type { HouseMember } from "@/modules/identity";
 import type { TaskPerson, TaskSummary } from "@/modules/tasks";
 import { isMemberColor, memberLabels, type TaskRowMark, type TaskRowProps } from "@/ui";
+
+import { taskWhen } from "./task-when";
 
 /**
  * Turns the tasks module's rows into TaskRow's props (spec 007, AC-4.4):
@@ -14,7 +15,7 @@ import { isMemberColor, memberLabels, type TaskRowMark, type TaskRowProps } from
  * money, spec 006 AC-4.1) or "Open", who it's for, and its marks: "Overdue",
  * "Waiting for <name>", "Declined by <name>" with the reason, "Cancelled".
  */
-export async function taskRowMaker(members: readonly HouseMember[]) {
+export async function taskRowMaker(members: readonly HouseMember[], timeZone: string) {
   const t = await getTranslations("tasks");
   const labels = memberLabels(members);
   const nameOf = (person: TaskPerson) =>
@@ -44,7 +45,7 @@ export async function taskRowMaker(members: readonly HouseMember[]) {
       title: task.title,
       type: task.type,
       typeLabel: t(`type.${task.type}`),
-      when: task.dueOn ? formatDay(task.dueOn) : undefined,
+      when: taskWhen(task, timeZone),
       assignee: task.assignee
         ? {
             name: task.assignee.name,

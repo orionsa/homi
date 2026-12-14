@@ -14,6 +14,7 @@ export { listDeletedTasks, type DeletedTask } from "./queries/listDeletedTasks";
 export { DONE_PAGE_SIZE, listTasks } from "./queries/listTasks";
 export { countWaitingForMe, listWaitingForMe } from "./queries/listWaitingForMe";
 export type { TaskPerson, TaskSummary } from "./queries/task-rows";
+export { localDayAndTime, sameLocalDay, zonedMoment, type Time } from "./times";
 export {
   addDays,
   daysOfWeek,

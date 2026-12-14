@@ -4,15 +4,21 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useRef, useState, type FormEvent } from "react";
 
-import { Button, Checkbox, Input, Select, TextArea, toast } from "@/ui";
+import { Button, Checkbox, Dialog, Input, SegmentedControl, Select, TextArea, toast } from "@/ui";
 
 import { saveTaskAction, type TaskFormState } from "./actions";
 import { TaskErrorText } from "./TaskError";
 
 export type TaskFormValues = {
+  type: "todo" | "appointment";
   title: string;
-  /** "" for no due date. */
+  /** A to-do's due date; "" for none. */
   dueOn: string;
+  /** An appointment's date, start and end on the house's clocks, and place; "" for none. */
+  date: string;
+  startTime: string;
+  endTime: string;
+  location: string;
   /** "" for nobody. */
   assigneeId: string;
   description: string;
@@ -38,10 +44,14 @@ export type TaskFormProps = {
 /**
  * A task's form (spec 007, AC-1.1, AC-1.5, AC-1.9; research R11).
  *
- * Quick add first: the title (focused), the due date and who does it, then
- * Save, so a to-do is saved in a few seconds. "More details" opens the rest
- * on the same page: who it's for and a description. The details are only
- * hidden while closed, never removed, so nothing typed is lost.
+ * Quick add first: the title (focused), the type, the date (and for an
+ * appointment its times and place, AC-3.1) and who does it, then Save, so a
+ * to-do is saved in a few seconds. "More details" opens the rest on the same
+ * page: who it's for and a description. The details are only hidden while
+ * closed, never removed, so nothing typed is lost.
+ *
+ * Changing an appointment into a to-do drops its times and place, so the
+ * form asks first (AC-3.3); the server refuses it without that answer too.
  */
 export function TaskForm({
   taskId,
@@ -53,11 +63,17 @@ export function TaskForm({
   detailsOpen = false,
 }: TaskFormProps) {
   const t = useTranslations("tasks.form");
+  const types = useTranslations("tasks.type");
   const router = useRouter();
   const [state, action, pending] = useActionState<TaskFormState, FormData>(saveTaskAction, null);
   const [open, setOpen] = useState(detailsOpen);
   const [forWhom, setForWhom] = useState<string[]>(values.forWhom);
   const [titleMissing, setTitleMissing] = useState(false);
+  const [type, setType] = useState(values.type);
+  const [whenMissing, setWhenMissing] = useState<"date" | "start" | null>(null);
+  const [askDrop, setAskDrop] = useState(false);
+  const [dropConfirmed, setDropConfirmed] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
 
   // Each saved result is handled once: the effect runs again when the page
   // refreshes, and must not show the message twice.
@@ -71,17 +87,39 @@ export function TaskForm({
   }, [state, router, t]);
 
   function checkBeforeSending(event: FormEvent<HTMLFormElement>) {
-    const title = String(new FormData(event.currentTarget).get("title") ?? "").trim();
+    const data = new FormData(event.currentTarget);
+    const title = String(data.get("title") ?? "").trim();
     setTitleMissing(title === "");
-    if (title === "") event.preventDefault();
+    let missing: "date" | "start" | null = null;
+    if (type === "appointment") {
+      if (!data.get("date")) missing = "date";
+      else if (!data.get("startTime")) missing = "start";
+    }
+    setWhenMissing(missing);
+    if (title === "" || missing) {
+      event.preventDefault();
+      return;
+    }
+    // An appointment becoming a to-do: ask before its time and place go.
+    if (taskId && values.type === "appointment" && type === "todo" && !dropConfirmed) {
+      event.preventDefault();
+      setAskDrop(true);
+    }
   }
 
   const error = state && "error" in state ? state.error : null;
   return (
-    <form action={action} onSubmit={checkBeforeSending} className="flex flex-col gap-6" noValidate>
+    <form
+      ref={formRef}
+      action={action}
+      onSubmit={checkBeforeSending}
+      className="flex flex-col gap-6"
+      noValidate
+    >
       {taskId ? <input type="hidden" name="taskId" value={taskId} /> : null}
       {seenStatus ? <input type="hidden" name="seenStatus" value={seenStatus} /> : null}
       <input type="hidden" name="back" value={back} />
+      {dropConfirmed ? <input type="hidden" name="confirmDrop" value="yes" /> : null}
       <Input
         label={t("title")}
         name="title"
@@ -92,7 +130,60 @@ export function TaskForm({
         error={titleMissing ? t("titleMissing") : undefined}
         onChange={() => setTitleMissing(false)}
       />
-      <Input label={t("dueOn")} type="date" name="dueOn" defaultValue={values.dueOn} />
+      <SegmentedControl
+        legend={t("type")}
+        options={[
+          { value: "todo", label: types("todo") },
+          { value: "appointment", label: types("appointment") },
+        ]}
+        value={type}
+        onChange={(chosen) => {
+          setType(chosen);
+          setWhenMissing(null);
+        }}
+        name="type"
+      />
+      {/* Hidden, never removed, so switching back and forth keeps what was typed. */}
+      <div hidden={type !== "todo"}>
+        <Input
+          label={t("dueOn")}
+          type="date"
+          name="dueOn"
+          defaultValue={values.dueOn || values.date}
+        />
+      </div>
+      <div hidden={type !== "appointment"} className="flex flex-col gap-6">
+        <Input
+          label={t("date")}
+          type="date"
+          name="date"
+          defaultValue={values.date || values.dueOn}
+          error={whenMissing === "date" ? t("dateMissing") : undefined}
+        />
+        <div className="grid grid-cols-2 gap-3">
+          <Input
+            label={t("startTime")}
+            type="time"
+            name="startTime"
+            dir="ltr"
+            defaultValue={values.startTime}
+            error={whenMissing === "start" ? t("startMissing") : undefined}
+          />
+          <Input
+            label={t("endTime")}
+            type="time"
+            name="endTime"
+            dir="ltr"
+            defaultValue={values.endTime}
+          />
+        </div>
+        <Input
+          label={t("location")}
+          name="location"
+          defaultValue={values.location}
+          maxLength={200}
+        />
+      </div>
       <Select
         label={t("assignee")}
         name="assigneeId"
@@ -147,6 +238,19 @@ export function TaskForm({
       <Button type="submit" loading={pending} fullWidth>
         {t("save")}
       </Button>
+      <Dialog
+        open={askDrop}
+        onOpenChange={setAskDrop}
+        title={t("dropTitle")}
+        description={t("dropText")}
+        confirmLabel={t("dropConfirm")}
+        cancelLabel={t("dropCancel")}
+        onConfirm={() => {
+          setDropConfirmed(true);
+          // Sent once the hidden answer is on the form.
+          setTimeout(() => formRef.current?.requestSubmit(), 0);
+        }}
+      />
     </form>
   );
 }

@@ -12,6 +12,10 @@ export type LockedTask = {
   status: TaskStatus;
   assigneeId: string | null;
   statusBeforeDone: TaskStatus | null;
+  dueOn: string | null;
+  startsAt: Date | null;
+  endsAt: Date | null;
+  location: string | null;
 };
 
 /**
@@ -28,7 +32,18 @@ export async function lockTask(
 ): Promise<LockedTask> {
   const row = await tx
     .selectFrom("tasks.tasks")
-    .select(["id", "type", "status", "assignee_id", "status_before_done", "deleted_at"])
+    .select([
+      "id",
+      "type",
+      "status",
+      "assignee_id",
+      "status_before_done",
+      sql<string | null>`due_on::text`.as("due_on"),
+      "starts_at",
+      "ends_at",
+      "location",
+      "deleted_at",
+    ])
     .where("id", "=", id)
     .where("house_id", "=", houseId)
     .forUpdate()
@@ -41,6 +56,10 @@ export async function lockTask(
     status: row.status as TaskStatus,
     assigneeId: row.assignee_id,
     statusBeforeDone: row.status_before_done as TaskStatus | null,
+    dueOn: row.due_on,
+    startsAt: row.starts_at === null ? null : new Date(row.starts_at),
+    endsAt: row.ends_at === null ? null : new Date(row.ends_at),
+    location: row.location,
   };
 }
 

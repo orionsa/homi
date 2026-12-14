@@ -4,11 +4,13 @@ import { requireMember } from "../current";
 import { refusalsAsTaskErrors } from "../errors";
 import { assertActiveMembers } from "../members";
 import { createTaskSchema } from "../schemas";
+import { appointmentTimes } from "./appointment-times";
 import { assignmentOf } from "./assignment";
 import { writeForWhom } from "./task-store";
 
 /**
- * Adds a task (spec 007, AC-1.1, AC-1.2, AC-1.4; contracts/tasks-module.md).
+ * Adds a to-do or an appointment (spec 007, AC-1.1, AC-1.2, AC-1.4, AC-3.1;
+ * contracts/tasks-module.md).
  * Only the title is needed. With no assignee it's Open, in the open pool;
  * choosing yourself makes it Accepted, another adult Waiting for their
  * answer (AC-2.1). Who created it is recorded by the
@@ -28,6 +30,15 @@ export async function createTask(tx: Transaction, input: unknown): Promise<strin
     member.id,
   );
 
+  // A to-do has a due date; an appointment a start, an end and a place (AC-3.1).
+  const when =
+    task.type === "todo"
+      ? { due_on: task.dueOn ?? null }
+      : {
+          ...appointmentTimes(task.date, task.startTime, task.endTime, house.timeZone),
+          location: task.location ?? null,
+        };
+
   return refusalsAsTaskErrors(async () => {
     const { id } = await tx
       .insertInto("tasks.tasks")
@@ -36,7 +47,7 @@ export async function createTask(tx: Transaction, input: unknown): Promise<strin
         type: task.type,
         title: task.title,
         description: task.description ?? null,
-        due_on: task.dueOn ?? null,
+        ...when,
         status: "open",
         ...assignment,
       })

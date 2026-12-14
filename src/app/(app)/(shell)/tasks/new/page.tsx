@@ -16,10 +16,10 @@ import { TasksScreen } from "../TasksScreen";
 export default async function NewTaskPage({
   searchParams,
 }: {
-  searchParams: Promise<{ back?: string | string[] }>;
+  searchParams: Promise<{ back?: string | string[]; type?: string | string[] }>;
 }) {
   const { user, member } = await tasksPage();
-  const { back: backParam } = await searchParams;
+  const { back: backParam, type } = await searchParams;
   const back = safeNext(typeof backParam === "string" ? backParam : undefined, "/tasks");
   const t = await getTranslations("tasks.form");
   const data = await withUserTransaction(user, (tx) => taskFormData(tx, member, t("me")));
@@ -28,7 +28,18 @@ export default async function NewTaskPage({
       <TaskForm
         {...data}
         back={back}
-        values={{ title: "", dueOn: "", assigneeId: "", description: "", forWhom: [] }}
+        values={{
+          type: type === "appointment" ? "appointment" : "todo",
+          title: "",
+          dueOn: "",
+          date: "",
+          startTime: "",
+          endTime: "",
+          location: "",
+          assigneeId: "",
+          description: "",
+          forWhom: [],
+        }}
       />
     </TasksScreen>
   );

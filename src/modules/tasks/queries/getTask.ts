@@ -15,6 +15,8 @@ import {
 /** One task with everything its page shows (contracts/routes.md `/tasks/[id]`). */
 export type TaskDetail = TaskSummary & {
   description: string | null;
+  /** An appointment's place (AC-3.1). */
+  location: string | null;
   createdBy: TaskPerson | null;
   doneBy: TaskPerson | null;
   cancelledBy: TaskPerson | null;
@@ -29,6 +31,7 @@ export async function getTask(tx: Transaction, id: string): Promise<TaskDetail> 
   const row = await selectTaskColumns(tx.selectFrom("tasks.tasks"))
     .select([
       "tasks.tasks.description",
+      "tasks.tasks.location",
       "tasks.tasks.created_by",
       "tasks.tasks.done_by",
       "tasks.tasks.cancelled_by",
@@ -48,6 +51,7 @@ export async function getTask(tx: Transaction, id: string): Promise<TaskDetail> 
   return {
     ...summary!,
     description: row.description,
+    location: row.location,
     createdBy: person(row.created_by),
     doneBy: person(row.done_by),
     cancelledBy: person(row.cancelled_by),

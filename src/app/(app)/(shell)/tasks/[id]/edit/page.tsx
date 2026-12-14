@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
 import { withUserTransaction } from "@/lib/db/transaction";
-import { getTask, isTaskError } from "@/modules/tasks";
+import { getTask, isTaskError, localDayAndTime } from "@/modules/tasks";
 
 import { taskFormData } from "../../form-data";
 import { TaskForm } from "../../TaskForm";
@@ -11,7 +11,7 @@ import { TasksScreen } from "../../TasksScreen";
 
 /** Editing a task (spec 007, AC-1.9; contracts/routes.md `/tasks/[id]/edit`): back to the task afterwards. */
 export default async function EditTaskPage({ params }: { params: Promise<{ id: string }> }) {
-  const { user, member } = await tasksPage();
+  const { user, member, house } = await tasksPage();
   const { id } = await params;
   const t = await getTranslations("tasks.form");
   const loaded = await withUserTransaction(user, async (tx) => {
@@ -24,6 +24,8 @@ export default async function EditTaskPage({ params }: { params: Promise<{ id: s
   });
   if (!loaded) notFound();
   const { task, data } = loaded;
+  const start = task.startsAt ? localDayAndTime(task.startsAt, house.timeZone) : null;
+  const end = task.endsAt ? localDayAndTime(task.endsAt, house.timeZone) : null;
   // The task's own assignee stays offered, so saving other changes never changes them.
   const assignees =
     task.assignee && !data.assignees.some((person) => person.id === task.assignee!.id)
@@ -39,8 +41,13 @@ export default async function EditTaskPage({ params }: { params: Promise<{ id: s
         back={`/tasks/${task.id}`}
         detailsOpen
         values={{
+          type: task.type,
           title: task.title,
           dueOn: task.dueOn ?? "",
+          date: start?.day ?? "",
+          startTime: start?.time ?? "",
+          endTime: end?.time ?? "",
+          location: task.location ?? "",
           assigneeId: task.assignee?.id ?? "",
           description: task.description ?? "",
           forWhom: task.forWhom.map((person) => person.id),

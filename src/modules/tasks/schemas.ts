@@ -162,30 +162,68 @@ const optionalMemberSchema = z.preprocess(
   idSchema.nullable(),
 );
 
-/**
- * A new task (AC-1.1, AC-1.2, AC-1.4; data-model.md `tasks.tasks`). Only the
- * title is needed: with no assignee it's Open, in the open pool.
- */
-export const createTaskSchema = z.object({
-  type: z.literal("todo").default("todo"),
+/** What every task has, whatever its type (AC-1.1). */
+const taskFields = {
   title: titleSchema,
-  /** A to-do's due date, in the house's time zone; none means undated. */
-  dueOn: daySchema.nullable().optional(),
   description: descriptionSchema.optional(),
   forWhom: forWhomSchema.optional(),
   /** Who does it: the caller (Accepted), another adult (Waiting), or nobody (Open). */
   assigneeId: optionalMemberSchema.optional(),
-});
+};
+
+/** An optional end time; empty means none. */
+const optionalTimeSchema = z.preprocess(
+  (value) => (value === "" ? null : value),
+  timeSchema.nullable(),
+);
+
+/**
+ * A new task (AC-1.1–1.4, AC-3.1; data-model.md `tasks.tasks`). Only the
+ * title is needed for a to-do (the type when none is given): with no
+ * assignee it's Open, in the open pool. An appointment needs a date and a
+ * start time on the house's clocks; its end time and place are optional.
+ */
+export const createTaskSchema = z.preprocess(
+  (value) =>
+    typeof value === "object" && value !== null && !("type" in value)
+      ? { ...value, type: "todo" }
+      : value,
+  z.discriminatedUnion("type", [
+    z.object({
+      type: z.literal("todo"),
+      ...taskFields,
+      /** A to-do's due date, in the house's time zone; none means undated. */
+      dueOn: daySchema.nullable().optional(),
+    }),
+    z.object({
+      type: z.literal("appointment"),
+      ...taskFields,
+      date: daySchema,
+      startTime: timeSchema,
+      endTime: optionalTimeSchema.optional(),
+      location: locationSchema.optional(),
+    }),
+  ]),
+);
 export type CreateTaskInput = z.input<typeof createTaskSchema>;
 
 /**
- * Changes to a task (AC-1.9): only the fields given change, and the later
+ * Changes to a task (AC-1.9, AC-3.3): only the fields given change, and the later
  * save wins (research R3). A change of assignee is a status change, so it
  * carries the status the person saw (`seenStatus`).
  */
 export const updateTaskSchema = z.object({
+  /** A new type (AC-3.3): an appointment needs a start time then. */
+  type: taskTypeSchema.optional(),
   title: titleSchema.optional(),
   dueOn: daySchema.nullable().optional(),
+  /** An appointment's date, start, end and place, on the house's clocks. */
+  date: daySchema.optional(),
+  startTime: timeSchema.optional(),
+  endTime: optionalTimeSchema.optional(),
+  location: locationSchema.optional(),
+  /** The person confirmed dropping the time and place (an appointment becoming a to-do, AC-3.3). */
+  confirmDrop: z.boolean().optional(),
   description: descriptionSchema.optional(),
   forWhom: forWhomSchema.optional(),
   assigneeId: optionalMemberSchema.optional(),

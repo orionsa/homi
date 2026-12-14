@@ -3,13 +3,14 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { withUserTransaction } from "@/lib/db/transaction";
-import { formatDate, formatDay } from "@/lib/format";
+import { formatDate } from "@/lib/format";
 import { listMembers } from "@/modules/identity";
 import { getTask, isTaskError, type TaskPerson } from "@/modules/tasks";
 import { Card, Chip, Text, UserText, type ChipTone } from "@/ui";
 
 import { peopleNames } from "../task-rows";
 import { TaskButtons } from "../TaskButtons";
+import { taskWhen } from "../task-when";
 import { tasksPage } from "../tasks-server";
 import { TasksScreen } from "../TasksScreen";
 
@@ -49,7 +50,13 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
   const fields: { label: string; value: ReactNode }[] = [
     { label: t("page.type"), value: t(`type.${task.type}`) },
   ];
-  if (task.dueOn) fields.push({ label: t("page.due"), value: formatDay(task.dueOn) });
+  const when = taskWhen(task, house.timeZone);
+  if (when) {
+    fields.push({ label: t(task.type === "todo" ? "page.due" : "page.when"), value: when });
+  }
+  if (task.location) {
+    fields.push({ label: t("page.location"), value: <UserText>{task.location}</UserText> });
+  }
   fields.push({
     label: t("page.assignee"),
     value: task.assignee ? (

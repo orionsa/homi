@@ -175,7 +175,7 @@ No setup task: the plan (PR #115) and this list are the setup. Nothing new to in
 
 **Independent test**: quickstart Scenario 3.
 
-- [ ] T009 [US3] Add appointments: times in the house's zone, location, and changing the type
+- [x] T009 [US3] Add appointments: times in the house's zone, location, and changing the type
   - **Blocked by**: T008
   - **Covers**: AC-3.1, AC-3.2, AC-3.3
   - **Files**: src/modules/tasks/commands/{createTask,updateTask}.ts, src/modules/tasks/times.ts (+ times.test.ts: local date and time ↔ UTC in the house's zone, same-day check), src/modules/tasks/schemas.ts, src/app/(app)/(shell)/tasks/{TaskForm.tsx,[id]/page.tsx}, messages/*.json, tests/integration/tasks-appointments.test.ts, tests/e2e/tasks-appointments.spec.ts
@@ -188,6 +188,7 @@ No setup task: the plan (PR #115) and this list are the setup. Nothing new to in
     - Add an appointment Tuesday 16:00–16:30 at "Herzl 1 clinic", for a kid: it shows the date as day/month/year and 24-hour times.
     - Try an end time before the start: refused.
     - Change it to a to-do: Homi asks before dropping the time and place.
+  - **As built**: the type is a choice at the top of the form (To-do / Appointment); both sets of fields stay on the page, only hidden, so switching back and forth keeps what was typed. Beside the listed files: `commands/appointment-times.ts` (date and clock times → UTC, `bad-times`), `tasks/task-when.ts` (the "12/01/2027 · 16:00–16:30" text every screen shows), and Input's `time` type in `@/ui`. A time that doesn't exist on the house's clocks (the hour skipped when summer time starts) moves forward; one that happens twice takes the first.
 
 ---
 

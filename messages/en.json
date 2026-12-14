@@ -734,7 +734,18 @@
       "save": "Save",
       "added": "Task added",
       "saved": "Changes saved",
-      "titleMissing": "Give the task a title."
+      "titleMissing": "Give the task a title.",
+      "type": "Type",
+      "date": "Date",
+      "startTime": "Starts",
+      "endTime": "Ends (optional)",
+      "location": "Place (optional)",
+      "dropTitle": "Change to a to-do?",
+      "dropText": "The time and the place will be removed. The date stays as the due date.",
+      "dropConfirm": "Change it",
+      "dropCancel": "Keep it",
+      "startMissing": "An appointment needs a start time.",
+      "dateMissing": "An appointment needs a date."
     },
     "page": {
       "type": "Type",
@@ -750,7 +761,9 @@
       "askedBy": "Asked by {name}",
       "waitingFor": "Waiting for {name}",
       "declinedBy": "Declined by {name}",
-      "declinedReason": "Reason: {reason}"
+      "declinedReason": "Reason: {reason}",
+      "when": "When",
+      "location": "Place"
     },
     "actions": {
       "markDone": "Mark done",

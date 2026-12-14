@@ -10,7 +10,7 @@ export type InputProps = {
   hint?: string;
   /** What's wrong; shown in red under the field and announced with it. */
   error?: string;
-  type?: "text" | "email" | "password" | "tel" | "url" | "search" | "number" | "date";
+  type?: "text" | "email" | "password" | "tel" | "url" | "search" | "number" | "date" | "time";
   disabled?: boolean;
   /** Something inside the box at the start of the line, such as "₪". */
   startAdornment?: ReactNode;

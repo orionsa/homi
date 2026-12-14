@@ -734,7 +734,18 @@
       "save": "שמירה",
       "added": "המשימה נוספה",
       "saved": "השינויים נשמרו",
-      "titleMissing": "צריך לתת למשימה שם."
+      "titleMissing": "צריך לתת למשימה שם.",
+      "type": "סוג",
+      "date": "תאריך",
+      "startTime": "מתחילה",
+      "endTime": "נגמרת (לא חובה)",
+      "location": "מקום (לא חובה)",
+      "dropTitle": "להפוך למשימה?",
+      "dropText": "השעה והמקום יימחקו. התאריך יישאר כתאריך היעד.",
+      "dropConfirm": "כן, להפוך",
+      "dropCancel": "להשאיר",
+      "startMissing": "לפגישה צריך שעת התחלה.",
+      "dateMissing": "לפגישה צריך תאריך."
     },
     "page": {
       "type": "סוג",
@@ -750,7 +761,9 @@
       "askedBy": "ביקש/ה: {name}",
       "waitingFor": "מחכה ל{name}",
       "declinedBy": "{name} סירב/ה",
-      "declinedReason": "הסיבה: {reason}"
+      "declinedReason": "הסיבה: {reason}",
+      "when": "מתי",
+      "location": "מקום"
     },
     "actions": {
       "markDone": "סימון כבוצעה",
