@@ -11,7 +11,8 @@ import type { Day, Month } from "@/lib/months";
  *   row for the whole week, broken at the week's edge (AC-5.4).
  * - Each day lists its bars, then its to-dos, then its timed items in time
  *   order (AC-5.2, AC-5.3).
- * - In the month, a day shows at most two things and "+N more" (AC-5.6).
+ * - In the month, a day shows at most two things and "+N more" (AC-5.6); a
+ *   day keeps room only for the bar rows it uses.
  */
 
 /** What the layout needs to know about an item; anything else rides along. */
@@ -64,7 +65,12 @@ export type WeekLayout<T extends CalendarItem> = {
 export type MonthDayLayout<T extends CalendarItem> = DayLayout<T> & {
   /** Whether the day is in the month shown (the grid's first and last weeks reach into others). */
   inMonth: boolean;
-  /** The to-dos and timed items that fit, after the week's bar rows. */
+  /**
+   * The bar rows this day keeps: up to its lowest drawn bar, so its bars line
+   * up with their other days; 0 when no bar is drawn on it.
+   */
+  barRows: number;
+  /** The to-dos and timed items that fit, after the day's bar rows. */
   shown: T[];
   /** How many of the day's things don't fit: hidden bars and items. */
   more: number;
@@ -149,6 +155,8 @@ export function layoutWeek<T extends CalendarItem>(items: readonly T[], start: D
   const bars: BarSegment<T>[] = [];
   for (const item of items.filter((each) => each.kind === "bar").sort(barOrder)) {
     const end = item.endDay ?? item.startDay;
+    // A bar that ends before it starts is a mistake upstream: leave it out rather than draw nonsense.
+    if (end < item.startDay) continue;
     if (end < start || item.startDay > last) continue;
     const first = item.startDay < start ? start : item.startDay;
     const final = end > last ? last : end;
@@ -197,19 +205,22 @@ export function layoutMonth<T extends CalendarItem>(
     month,
     weeks: weeksOfMonth(month).map((start) => {
       const week = layoutWeek(items, start);
-      // The week's bar rows that fit are kept on every day of the week, so bars line up.
+      // The bar rows that fit; each day keeps only the rows down to its own lowest bar.
       const barRows = Math.min(week.rows, perDay);
       return {
         start: week.start,
         rows: barRows,
         bars: week.bars.filter((bar) => bar.row < barRows),
         days: week.days.map((day) => {
+          const drawn = day.bars.filter((bar) => bar.row < barRows);
+          const dayRows = drawn.length === 0 ? 0 : Math.max(...drawn.map((bar) => bar.row)) + 1;
           const singles = [...day.todos, ...day.timed];
-          const shown = singles.slice(0, Math.max(0, perDay - barRows));
-          const hiddenBars = day.bars.filter((bar) => bar.row >= barRows).length;
+          const shown = singles.slice(0, Math.max(0, perDay - dayRows));
+          const hiddenBars = day.bars.length - drawn.length;
           return {
             ...day,
             inMonth: day.day.startsWith(month),
+            barRows: dayRows,
             shown,
             more: hiddenBars + singles.length - shown.length,
             all: [...day.bars.map((bar) => bar.item), ...singles],

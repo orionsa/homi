@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { cn } from "../lib/utils";
 import {
   entryColours,
@@ -6,7 +8,6 @@ import {
   type CalendarBar,
   type CalendarEntry,
 } from "./calendar-entry";
-import Link from "next/link";
 
 export type CalendarWeekDay = {
   /** "2026-12-16". */
@@ -110,8 +111,8 @@ export function CalendarWeek({
               );
             })}
             <div className="flex flex-col gap-1 lg:px-1">
-              {[...day.todos, ...day.timed].map((entry) => (
-                <EntryLink key={entry.id} entry={entry} />
+              {[...day.todos, ...day.timed].map((entry, position) => (
+                <EntryLink key={`${position}-${entry.id}`} entry={entry} />
               ))}
               {empty ? (
                 <p className="text-caption text-muted-foreground lg:hidden">{emptyLabel}</p>

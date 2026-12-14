@@ -21,7 +21,9 @@ export type CalendarMonthDay = {
   inMonth: boolean;
   /** The bars covering this day (from the layout rule). */
   bars: readonly CalendarBar[];
-  /** What fits after the week's bar rows. */
+  /** The bar rows this day keeps, down to its lowest bar (from the layout rule). */
+  barRows: number;
+  /** What fits after the day's bar rows. */
   shown: readonly CalendarEntry[];
   /** Already translated, when some don't fit: "+2 more" (AC-5.6). */
   moreLabel?: string;
@@ -71,7 +73,9 @@ export function CalendarMonth({
   closeLabel,
   emptyLabel,
 }: CalendarMonthProps) {
-  const [open, setOpen] = useState<CalendarMonthDay | null>(null);
+  // The open day by its date, so its list follows new data while it's open.
+  const [openDay, setOpenDay] = useState<string | null>(null);
+  const open = weeks.flatMap((week) => week.days).find((day) => day.day === openDay) ?? null;
   return (
     <section aria-label={label} className="flex flex-col">
       <div aria-hidden="true" className="grid grid-cols-7 border-b border-border">
@@ -92,7 +96,7 @@ export function CalendarMonth({
               <button
                 key={day.day}
                 type="button"
-                onClick={() => setOpen(day)}
+                onClick={() => setOpenDay(day.day)}
                 aria-current={isToday ? "date" : undefined}
                 className={cn(
                   "flex min-h-24 min-w-0 flex-col gap-0.5 pb-1 text-start hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
@@ -116,7 +120,7 @@ export function CalendarMonth({
                   {Number(day.day.slice(8))}
                 </span>
                 <span aria-hidden="true" className="flex w-full flex-col gap-0.5">
-                  {Array.from({ length: week.rows }, (_, row) => {
+                  {Array.from({ length: day.barRows }, (_, row) => {
                     const bar = day.bars.find((each) => each.row === row);
                     if (!bar) return <span key={row} className="h-5" />;
                     const first = index === bar.startIndex;
@@ -137,9 +141,9 @@ export function CalendarMonth({
                       </span>
                     );
                   })}
-                  {day.shown.map((entry) => (
+                  {day.shown.map((entry, position) => (
                     <span
-                      key={entry.id}
+                      key={`${position}-${entry.id}`}
                       className={cn(
                         "mx-0.5 flex h-5 items-center gap-1 overflow-hidden rounded px-1 text-[0.6875rem] leading-none",
                         entryColours(entry),
@@ -164,14 +168,14 @@ export function CalendarMonth({
       ))}
       <BottomSheet
         open={open !== null}
-        onOpenChange={(next) => (next ? undefined : setOpen(null))}
+        onOpenChange={(next) => (next ? undefined : setOpenDay(null))}
         title={open?.label ?? ""}
         closeLabel={closeLabel}
       >
         {open && open.all.length > 0 ? (
           <ul className="flex flex-col gap-1">
-            {open.all.map((entry) => (
-              <li key={entry.id}>
+            {open.all.map((entry, position) => (
+              <li key={`${position}-${entry.id}`}>
                 <EntryLink entry={entry} className="text-body" />
               </li>
             ))}

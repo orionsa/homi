@@ -152,8 +152,33 @@ describe("a month", () => {
     expect(monday.shown).toEqual([]);
     expect(monday.more).toBe(2);
     expect(monday.all.map((item) => item.id)).toEqual(["one", "b-second", "c-third", "sink"]);
-    // Tuesday has room on no row either: the week's two bar rows are kept on every day.
-    expect(week.days[2]!.more).toBe(1);
+    // Tuesday has only the first bar: one row kept, room for its to-do.
+    expect(week.days[2]!.barRows).toBe(1);
+    expect(week.days[2]!.shown.map((item) => item.id)).toEqual(["tuesday"]);
+    expect(week.days[2]!.more).toBe(0);
+  });
+
+  it("007 AC-5.6 a day without bars uses both places, even in a week with bars", () => {
+    const month = layoutMonth(
+      [
+        bar("long", "2026-12-13", "2026-12-16"),
+        bar("overlap", "2026-12-15", "2026-12-16"),
+        timed("dentist", "2026-12-18", "16:00"),
+        todo("one", "2026-12-17"),
+        todo("two", "2026-12-17"),
+      ],
+      "2026-12",
+    );
+    const week = month.weeks[2]!;
+    expect(week.rows).toBe(2);
+    expect(week.days[5]!.barRows).toBe(0);
+    expect(week.days[5]!.shown.map((item) => item.id)).toEqual(["dentist"]);
+    expect(week.days[4]!.shown.map((item) => item.id)).toEqual(["one", "two"]);
+    expect(week.days[4]!.more).toBe(0);
+  });
+
+  it("a bar that ends before it starts is left out", () => {
+    expect(layoutWeek([bar("wrong", "2026-12-16", "2026-12-14")], WEEK).bars).toEqual([]);
   });
 
   it("a quiet week leaves both places for the day's items", () => {

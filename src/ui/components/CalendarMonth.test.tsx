@@ -17,6 +17,7 @@ const week: CalendarMonthWeek = {
       label: `Day ${day}`,
       inMonth: index >= 2,
       bars: [],
+      barRows: 0,
       shown: busy ? [entry("a"), entry("b")] : [],
       moreLabel: busy ? "+1 more" : undefined,
       all: busy ? [entry("a"), entry("b"), entry("c")] : [],
