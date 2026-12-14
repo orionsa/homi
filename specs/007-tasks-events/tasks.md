@@ -72,7 +72,7 @@ No setup task: the plan (PR #115) and this list are the setup. Nothing new to in
   - **How to test manually**: `/dev/ui?lang=he` and `?lang=en&theme=dark`: the rows and the photo grid look right and mirror correctly.
   - **As built**: a photo opens full size in a `BottomSheet` (Dialog is the confirm-or-cancel component). A done row's title is muted and struck through and its type icon dims; the avatar stays at full strength, because dimmed initials fail the contrast check.
 
-- [ ] T004 [P] Add CalendarWeek, CalendarMonth and the calendar layout rule
+- [x] T004 [P] Add CalendarWeek, CalendarMonth and the calendar layout rule
   - **Blocked by**: none
   - **Covers**: AC-5.1 (component part), AC-5.4 (component part), AC-5.6 (component part)
   - **Files**: src/modules/tasks/rules/calendar-layout.ts (+ calendar-layout.test.ts) — pure, no database, src/ui/components/CalendarWeek.tsx, CalendarMonth.tsx (+ tests), src/ui/index.ts, src/app/dev/ui/sections/CalendarSection.tsx (gallery, with a busy made-up month), messages/*.json, tests/e2e/gallery.spec.ts (also at desktop size for these two), docs/architecture/ui-components.md, docs/architecture/decisions.md only if the approach differs from #77
@@ -83,6 +83,7 @@ No setup task: the plan (PR #115) and this list are the setup. Nothing new to in
     - Items take a member colour or neutral, a faded state, and a link; right-to-left mirrored; axe passes.
   - **Tests**: unit "007 AC-5.1 weeks and months start on Sunday", "007 AC-5.4 a multi-day event is one bar across its days, broken at the week's edge", "007 AC-5.6 a day with more items than fit shows how many more"; the gallery checks at phone and desktop size.
   - **How to test manually**: `/dev/ui?lang=he`: the calendar section's week is a list on a phone and seven columns on a computer; the month shows bars and "+N more", which opens the day.
+  - **As built**: the components take plain, already-translated data (`@/ui` can't use the tasks module); the page runs `layoutWeek` / `layoutMonth` (exported from `@/modules/tasks`) and passes the result in. In the month a day is one 44 px button that opens its list, where each thing is a link: the cells are too small for a 44 px target per thing, so an item in the month opens with one tap more (AC-5.5). The desktop-size check is in the gallery test (it widens the phone page to 1440 px), since the desktop projects run only the frame's tests. In the week's columns a bar's title shows on its first day only.
 
 **Checkpoint**: the database, the status rules and the components are ready; nothing visible yet.
 

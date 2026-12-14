@@ -195,7 +195,9 @@
       "centeredCard": "Centred card",
       "shoppingItemRow": "Shopping item row",
       "taskRow": "Task row",
-      "photoGrid": "Photo grid"
+      "photoGrid": "Photo grid",
+      "calendarWeek": "Calendar week",
+      "calendarMonth": "Calendar month"
     },
     "rows": {
       "weights": "Weights",
@@ -257,7 +259,9 @@
       "shoppingMode": "Shopping mode: not checked, in the cart, disabled",
       "taskRows": "Tasks in a list",
       "photoGrid": "Photos, with remove and add",
-      "photoGridReadOnly": "Photos only"
+      "photoGridReadOnly": "Photos only",
+      "calendarWeek": "A busy week (a list on a phone, columns on a computer)",
+      "calendarMonth": "A busy month: bars across days and \"+N more\""
     },
     "samples": {
       "text": "Hello, home",
@@ -316,7 +320,7 @@
       "month": "Month",
       "quarter": "Quarter",
       "year": "Year",
-      "groceries": "Weekly shop",
+      "groceries": "Big shop",
       "electricity": "Electricity",
       "refundedShoes": "Running shoes",
       "oldPhone": "Phone plan",
@@ -364,7 +368,13 @@
       "dueYesterday": "Sun 14/12",
       "doneWhen": "Mon 15/12",
       "forNoam": "For Noam",
-      "forAll": "For Noam and Yael"
+      "forAll": "For Noam and Yael",
+      "grandma": "Grandma visits",
+      "schoolTrip": "School trip",
+      "parentsMeeting": "Parents' meeting",
+      "packing": "Pack for the trip",
+      "plumber": "Plumber",
+      "birthday": "Noa's birthday"
     }
   },
   "palettes": {
@@ -698,6 +708,14 @@
       "photo": "Photo {number} of {count}",
       "remove": "Remove photo {number}",
       "add": "Add photo",
+      "close": "Close"
+    },
+    "calendar": {
+      "today": "Today",
+      "nothing": "Nothing planned",
+      "more": "+{count} more",
+      "things": "{count, plural, one {# thing} other {# things}}",
+      "week": "Week of {day}",
       "close": "Close"
     }
   },

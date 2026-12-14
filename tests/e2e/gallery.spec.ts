@@ -51,9 +51,11 @@ const COMPONENTS = [
   "CenteredCard",
   // Spec 005, T007.
   "ShoppingItemRow",
-  // Spec 007, T003.
+  // Spec 007, T003 and T004.
   "TaskRow",
   "PhotoGrid",
+  "CalendarWeek",
+  "CalendarMonth",
 ] as const;
 
 const PALETTES = ["teal", "indigo", "rose", "amber", "emerald", "slate"] as const;
@@ -471,6 +473,66 @@ test.describe("gallery", () => {
     // The other switches are kept.
     await expect(page.locator("html")).toHaveAttribute("lang", lang);
     await expect(page.locator("html")).toHaveClass(/\blight\b/);
+  });
+
+  test("007 AC-5.1 AC-5.4 AC-5.6 the calendar at phone and desktop size", async ({
+    page,
+  }, testInfo) => {
+    const lang = languageOf(testInfo);
+    const hebrew = lang === "he";
+    await openGallery(page, { lang });
+    const week = section(page, "CalendarWeek");
+    const days = week.getByRole("listitem");
+    const month = section(page, "CalendarMonth");
+    await expect(days).toHaveCount(7);
+
+    // On a phone the week is a list: each day below the one before, Sunday first.
+    const top = async (index: number) => (await days.nth(index).boundingBox())!.y;
+    expect(await top(1)).toBeGreaterThan(await top(0));
+    await expect(days.nth(0)).toContainText(hebrew ? "יום ראשון" : "Sunday");
+    await expect(days.nth(3)).toHaveAttribute("aria-current", "date");
+    // Wednesday: the school trip, then the sink, then the dentist and the meeting in time order.
+    await expect(days.nth(3).getByRole("link")).toHaveText([
+      hebrew ? "טיול שנתי" : "School trip",
+      hebrew ? "לתקן את הכיור" : "Fix the sink",
+      /16:00–16:30/,
+      /19:00–20:00/,
+    ]);
+
+    // The month: Sunday first; 3 December has three to-dos, two shown and "+1 more",
+    // and tapping the day lists them all.
+    const third = month.getByRole("button", {
+      name: hebrew ? /^יום חמישי, 3 בדצמבר,/ : /^Thursday, December 3,/,
+    });
+    await expect(third).toContainText(hebrew ? "עוד 1+" : "+1 more");
+    await third.click();
+    const list = page.getByRole("dialog");
+    await expect(list.getByRole("link")).toHaveCount(3);
+    expect(await axeViolations(page)).toEqual([]);
+    await page.keyboard.press("Escape");
+    await expect(list).toBeHidden();
+
+    // On a computer the week is seven columns side by side, Sunday at the start,
+    // and the vacation is one bar: its pieces on one line, touching.
+    await page.setViewportSize({ width: 1440, height: 900 });
+    expect(await top(6)).toBe(await top(0));
+    const x = async (index: number) => (await days.nth(index).boundingBox())!.x;
+    if (hebrew) expect(await x(0)).toBeGreaterThan(await x(6));
+    else expect(await x(0)).toBeLessThan(await x(6));
+    const vacation = week.getByRole("link", { name: hebrew ? "חופשה במלון" : "Hotel vacation" });
+    await expect(vacation).toHaveCount(3);
+    const boxes = await Promise.all((await vacation.all()).map((piece) => piece.boundingBox()));
+    expect(new Set(boxes.map((box) => box!.y)).size).toBe(1);
+    expect(await axeViolations(page)).toEqual([]);
+    // The calendar's controls are still at least 44 × 44.
+    for (const control of [
+      ...(await week.getByRole("link").all()),
+      ...(await month.getByRole("button").all()),
+    ]) {
+      const box = (await control.boundingBox())!;
+      expect(box.width).toBeGreaterThanOrEqual(44);
+      expect(box.height).toBeGreaterThanOrEqual(44);
+    }
   });
 
   test("AC-3.6 accessibility and tap targets", async ({ page }, testInfo) => {

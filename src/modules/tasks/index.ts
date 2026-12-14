@@ -3,6 +3,22 @@
 // from here ("@/modules/tasks").
 export { releaseMemberTasks } from "./commands/releaseMemberTasks";
 export {
+  addDays,
+  daysOfWeek,
+  layoutMonth,
+  layoutWeek,
+  MONTH_ITEMS_PER_DAY,
+  weekdayOf,
+  weeksOfMonth,
+  weekStartOf,
+  type BarSegment,
+  type CalendarItem,
+  type DayLayout,
+  type MonthDayLayout,
+  type MonthLayout,
+  type WeekLayout,
+} from "./rules/calendar-layout";
+export {
   fromDatabaseError,
   isTaskError,
   refusalsAsTaskErrors,

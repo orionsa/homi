@@ -195,7 +195,9 @@
       "centeredCard": "כרטיס במרכז",
       "shoppingItemRow": "שורת פריט קנייה",
       "taskRow": "שורת משימה",
-      "photoGrid": "רשת תמונות"
+      "photoGrid": "רשת תמונות",
+      "calendarWeek": "לוח שנה: שבוע",
+      "calendarMonth": "לוח שנה: חודש"
     },
     "rows": {
       "weights": "עובי",
@@ -257,7 +259,9 @@
       "shoppingMode": "מצב קנייה: לא סומן, בעגלה, מושבת",
       "taskRows": "משימות ברשימה",
       "photoGrid": "תמונות, עם הסרה והוספה",
-      "photoGridReadOnly": "תמונות בלבד"
+      "photoGridReadOnly": "תמונות בלבד",
+      "calendarWeek": "שבוע עמוס (רשימה בטלפון, עמודות במחשב)",
+      "calendarMonth": "חודש עמוס: פסים לאורך ימים ו\"עוד N+\""
     },
     "samples": {
       "text": "שלום, בית",
@@ -316,7 +320,7 @@
       "month": "חודש",
       "quarter": "רבעון",
       "year": "שנה",
-      "groceries": "קניות השבוע",
+      "groceries": "קנייה גדולה",
       "electricity": "חשמל",
       "refundedShoes": "נעלי ריצה",
       "oldPhone": "חבילת סלולר",
@@ -364,7 +368,13 @@
       "dueYesterday": "א׳ 14/12",
       "doneWhen": "ב׳ 15/12",
       "forNoam": "עבור נועם",
-      "forAll": "עבור נועם ויעל"
+      "forAll": "עבור נועם ויעל",
+      "grandma": "סבתא מגיעה",
+      "schoolTrip": "טיול שנתי",
+      "parentsMeeting": "אסיפת הורים",
+      "packing": "לארוז לטיול",
+      "plumber": "אינסטלטור",
+      "birthday": "יום ההולדת של נועה"
     }
   },
   "palettes": {
@@ -698,6 +708,14 @@
       "photo": "תמונה {number} מתוך {count}",
       "remove": "הסרת תמונה {number}",
       "add": "הוספת תמונה",
+      "close": "סגירה"
+    },
+    "calendar": {
+      "today": "היום",
+      "nothing": "אין כלום",
+      "more": "עוד {count}+",
+      "things": "{count, plural, one {דבר אחד} other {# דברים}}",
+      "week": "השבוע של {day}",
       "close": "סגירה"
     }
   },

@@ -17,6 +17,18 @@ export {
 } from "./components/Avatar";
 export { BottomSheet, type BottomSheetProps } from "./components/BottomSheet";
 export { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from "./components/Button";
+export {
+  CalendarMonth,
+  type CalendarMonthDay,
+  type CalendarMonthProps,
+  type CalendarMonthWeek,
+} from "./components/CalendarMonth";
+export {
+  CalendarWeek,
+  type CalendarWeekDay,
+  type CalendarWeekProps,
+} from "./components/CalendarWeek";
+export { type CalendarBar, type CalendarEntry } from "./components/calendar-entry";
 export { Card, type CardPadding, type CardProps } from "./components/Card";
 export { CenteredCard, type CenteredCardProps } from "./components/CenteredCard";
 export {

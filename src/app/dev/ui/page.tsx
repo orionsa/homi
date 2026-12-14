@@ -42,6 +42,7 @@ import {
 } from "./sections/PickersSection";
 import { ShoppingItemRowSection } from "./sections/ShoppingSection";
 import { PhotoGridSection, TaskRowSection } from "./sections/TasksSection";
+import { CalendarMonthSection, CalendarWeekSection } from "./sections/CalendarSection";
 import { SelectSection } from "./sections/SelectSection";
 import {
   CenteredCardSection,
@@ -126,6 +127,8 @@ export default async function ComponentGalleryPage() {
       <ShoppingItemRowSection />
       <TaskRowSection />
       <PhotoGridSection />
+      <CalendarWeekSection />
+      <CalendarMonthSection />
       <NavDrawerSection />
       <SideNavSection />
       <TopBarSection />
