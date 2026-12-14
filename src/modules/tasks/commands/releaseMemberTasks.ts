@@ -16,7 +16,8 @@ import { idSchema } from "../schemas";
  * - They leave every rotation; the others keep their order (AC-9.4).
  * - A series they were the fixed assignee of makes its later occurrences open.
  *
- * Done and cancelled tasks, comments, "for whom" and events are unchanged:
+ * Deleted tasks and series are released too, so a restored one is open. Done
+ * and cancelled tasks, comments, "for whom" and events are unchanged:
  * history keeps their name, shown as "former member".
  */
 export async function releaseMemberTasks(tx: Transaction, memberId: string): Promise<void> {
@@ -29,7 +30,7 @@ export async function releaseMemberTasks(tx: Transaction, memberId: string): Pro
     .where("house_id", "=", house.id)
     .where("assignee_id", "=", member)
     .where("status", "in", ["waiting", "accepted"])
-    .where("deleted_at", "is", null)
+    // Deleted ones too: restored later, they mustn't wait for someone who has gone.
     .execute();
 
   await tx
@@ -45,6 +46,6 @@ export async function releaseMemberTasks(tx: Transaction, memberId: string): Pro
     .set({ assignee_id: null })
     .where("house_id", "=", house.id)
     .where("assignee_id", "=", member)
-    .where("deleted_at", "is", null)
+    // Deleted series too, for the same reason.
     .execute();
 }

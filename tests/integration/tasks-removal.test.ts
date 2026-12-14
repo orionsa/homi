@@ -103,6 +103,7 @@ describe("removing and leaving (AC-10.3)", () => {
       assigned_by: admin.memberId,
       status: "accepted",
     });
+    const deleted = await addTask({ ...assigned, status: "accepted", deleted_at: new Date() });
     const rotating = await addSeries([admin.memberId, removed.memberId, other.memberId]);
     const fixed = await addSeries([], removed.memberId);
 
@@ -111,7 +112,8 @@ describe("removing and leaving (AC-10.3)", () => {
       await removeMember(tx, removed.memberId);
     });
 
-    for (const id of [waiting, accepted]) {
+    // A deleted task too: restored later, it's open rather than waiting for someone who left.
+    for (const id of [waiting, accepted, deleted]) {
       expect(await statusOf(id)).toEqual({
         status: "open",
         assignee_id: null,
