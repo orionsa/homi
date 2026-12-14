@@ -15,7 +15,7 @@ import {
   type E2eHouse,
   type E2eNewcomer,
 } from "./fixtures";
-import { firstJoin, hydrated, isHebrew, signInTo } from "./helpers";
+import { firstJoin, hydrated, isHebrew, openAfterSave, signInTo } from "./helpers";
 
 // Spec 005, T016: quick lists (AC-4.1–4.4), on both phone profiles and in
 // both languages. Each test has a house of its own.
@@ -167,7 +167,7 @@ test("005 AC-4.1 a quick list without a name shows Quick list and the date", asy
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(unnamed);
 
   // With a name.
-  await page.goto("/shopping/quick/new");
+  await openAfterSave(page, "/shopping/quick/new");
   await hydrated(page);
   await page.getByLabel(text.name).fill(`  ${text.party}  `);
   await page.getByRole("button", { name: text.create }).click();
@@ -175,7 +175,7 @@ test("005 AC-4.1 a quick list without a name shows Quick list and the date", asy
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(text.party);
 
   // Both on Shopping, after Supermarket.
-  await page.goto("/shopping");
+  await openAfterSave(page, "/shopping");
   await hydrated(page);
   const shown = await shoppingLists(page, text);
   expect(shown.indexOf(text.supermarket)).toBeLessThan(shown.indexOf(unnamed));
@@ -365,13 +365,13 @@ test("005 AC-4.4 a deleted quick list comes back from Deleted", async ({
   expect(await shoppingLists(page, text)).not.toContain(text.party);
   expect(await listStateOf(quick.listId)).toEqual({ archived: false, deleted: true });
 
-  await page.goto("/shopping/settings");
+  await openAfterSave(page, "/shopping/settings");
   await hydrated(page);
   await page.getByRole("button", { name: text.restore(text.party) }).click();
   await expect(page.getByRole("button", { name: text.restore(text.party) })).toHaveCount(0);
-  await page.goto("/shopping");
+  await openAfterSave(page, "/shopping");
   await hydrated(page);
   expect(await shoppingLists(page, text)).toContain(text.party);
-  await page.goto(`/shopping/lists/${quick.listId}`);
+  await openAfterSave(page, `/shopping/lists/${quick.listId}`);
   await expect(row(page, text.candles)).toBeVisible();
 });

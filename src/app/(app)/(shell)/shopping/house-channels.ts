@@ -15,9 +15,11 @@ export type HouseListener = {
   onMessage: (payload: unknown) => void;
   /**
    * The channel joined: changes made before it (since the screen was drawn,
-   * or during a break) may have been missed.
+   * or during a break) may have been missed. `again` is true when the
+   * channel had joined before (a reconnect), even if this screen started
+   * listening after that first join.
    */
-  onJoined: () => void;
+  onJoined: (again: boolean) => void;
 };
 
 export type OpenChannel = (
@@ -32,6 +34,7 @@ export function houseChannels(open: OpenChannel, lingerMs: number = LINGER_MS) {
   type House = {
     listeners: Set<HouseListener>;
     channel: { close: () => void };
+    joined: boolean;
     closing: ReturnType<typeof setTimeout> | null;
   };
   const houses = new Map<string, House>();
@@ -42,11 +45,21 @@ export function houseChannels(open: OpenChannel, lingerMs: number = LINGER_MS) {
       let house = houses.get(houseId);
       if (!house) {
         const listeners = new Set<HouseListener>();
-        const channel = open(houseId, {
+        const opening: House = {
+          listeners,
+          channel: { close: () => undefined },
+          joined: false,
+          closing: null,
+        };
+        opening.channel = open(houseId, {
           onMessage: (payload) => listeners.forEach((each) => each.onMessage(payload)),
-          onJoined: () => listeners.forEach((each) => each.onJoined()),
+          onJoined: () => {
+            const again = opening.joined;
+            opening.joined = true;
+            listeners.forEach((each) => each.onJoined(again));
+          },
         });
-        house = { listeners, channel, closing: null };
+        house = opening;
         houses.set(houseId, house);
       }
       if (house.closing) {
