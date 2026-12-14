@@ -59,12 +59,20 @@ export async function listTasks(
   }
 
   if (tab === "done") {
-    if (filters.before) {
+    // The page after the one that ended with `before`. If that task is no longer
+    // done or cancelled (put back meanwhile), start again from the newest.
+    const before = filters.before
+      ? await tx
+          .selectFrom("tasks.tasks")
+          .select(["id", sql<Date>`coalesce(done_at, cancelled_at)`.as("finished_at")])
+          .where("id", "=", filters.before)
+          .where("house_id", "=", house.id)
+          .where("status", "in", ["done", "cancelled"])
+          .executeTakeFirst()
+      : undefined;
+    if (before) {
       query = query.where(
-        sql<boolean>`(${finishedAt}, tasks.tasks.id) < (
-          select coalesce(before.done_at, before.cancelled_at), before.id
-          from tasks.tasks as before
-          where before.id = ${filters.before} and before.house_id = ${house.id})`,
+        sql<boolean>`(${finishedAt}, tasks.tasks.id) < (${before.finished_at}::timestamptz, ${before.id}::uuid)`,
       );
     }
     query = query

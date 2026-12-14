@@ -82,12 +82,13 @@ describe("the order (AC-4.2)", () => {
       .execute();
     const undatedNew = await make({ title: "Undated, newer" });
     const dueLater = await make({ title: "Due on the 12th", dueOn: "2030-05-12" });
-    // 08:00 in Israel on the 11th is after the 11th's start (00:00 in Israel).
+    // 01:00 in Israel on the 11th (22:00 UTC on the 10th): after the 11th's start in
+    // Israel (00:00 there), but before it if a due date were read as UTC midnight.
     const appointment = await make({
       type: "appointment",
-      title: "Dentist on the 11th",
+      title: "Early on the 11th",
       date: "2030-05-11",
-      startTime: "08:00",
+      startTime: "01:00",
     });
     const dueSameDay = await make({ title: "Due on the 11th", dueOn: "2030-05-11" });
     const dueEarlier = await make({ title: "Due on the 1st", dueOn: "2030-05-01" });
@@ -133,6 +134,17 @@ describe("the order (AC-4.2)", () => {
     expect(ids(first)).toEqual(newestFirst.slice(0, DONE_PAGE_SIZE));
     const second = await as(house, (tx) => listTasks(tx, "done", { before: first.at(-1)?.id }));
     expect(ids(second)).toEqual(newestFirst.slice(DONE_PAGE_SIZE));
+
+    // The page's last task is put back ("Not done after all"): "Older tasks"
+    // starts again from the newest rather than showing nothing.
+    const last = first.at(-1)!.id;
+    await fixtures.db
+      .updateTable("tasks.tasks")
+      .set({ status: "accepted", done_at: null, done_by: null, status_before_done: null })
+      .where("id", "=", last)
+      .execute();
+    const again = await as(house, (tx) => listTasks(tx, "done", { before: last }));
+    expect(ids(again)[0]).toBe(newestFirst[0]);
   });
 });
 
