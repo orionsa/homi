@@ -193,7 +193,9 @@
       "sectionTabs": "סרגל אזורים",
       "pageBody": "רוחב ועמודות",
       "centeredCard": "כרטיס במרכז",
-      "shoppingItemRow": "שורת פריט קנייה"
+      "shoppingItemRow": "שורת פריט קנייה",
+      "taskRow": "שורת משימה",
+      "photoGrid": "רשת תמונות"
     },
     "rows": {
       "weights": "עובי",
@@ -252,7 +254,10 @@
       "memberLabels": "שמות פרטיים, ושם מלא כשהשם הפרטי חוזר",
       "undoProgress": "ביטול שמראה שהוא עובד",
       "shoppingList": "ברשימה: הכול, מהפעם הקודמת, פריט בלי פרטים, מושבת",
-      "shoppingMode": "מצב קנייה: לא סומן, בעגלה, מושבת"
+      "shoppingMode": "מצב קנייה: לא סומן, בעגלה, מושבת",
+      "taskRows": "משימות ברשימה",
+      "photoGrid": "תמונות, עם הסרה והוספה",
+      "photoGridReadOnly": "תמונות בלבד"
     },
     "samples": {
       "text": "שלום, בית",
@@ -348,7 +353,18 @@
       "tomatoesQuantity": "1 ק״ג",
       "tomatoesNote": "בשלות, לסלט",
       "longItem": "פיתות מקמח מלא מהמאפייה שליד השוק, הקטנות",
-      "zeroAllowed": "סכום לא הכרחי (אפשר 0)"
+      "zeroAllowed": "סכום לא הכרחי (אפשר 0)",
+      "fixSink": "לתקן את הכיור",
+      "dentist": "רופא שיניים לנועם",
+      "bookHotel": "להזמין מלון",
+      "trash": "להוריד את הזבל",
+      "vacation": "חופשה במלון",
+      "dueThursday": "ה׳ 18/12",
+      "dentistWhen": "ג׳ 16/12 · 16:00–16:30",
+      "dueYesterday": "א׳ 14/12",
+      "doneWhen": "ב׳ 15/12",
+      "forNoam": "עבור נועם",
+      "forAll": "עבור נועם ויעל"
     }
   },
   "palettes": {
@@ -663,6 +679,26 @@
       "meTo": "את/ה בדרך לקניות: {list}",
       "other": "{name} בדרך לקניות",
       "otherTo": "{name} בדרך לקניות: {list}"
+    }
+  },
+  "tasks": {
+    "type": {
+      "todo": "משימה",
+      "appointment": "פגישה"
+    },
+    "row": {
+      "open": "פתוחה",
+      "overdue": "באיחור",
+      "declinedBy": "{name} סירב/ה",
+      "waitingFor": "מחכה ל{name}",
+      "cancelled": "בוטלה",
+      "forWhom": "עבור {names}"
+    },
+    "photos": {
+      "photo": "תמונה {number} מתוך {count}",
+      "remove": "הסרת תמונה {number}",
+      "add": "הוספת תמונה",
+      "close": "סגירה"
     }
   },
   "money": {

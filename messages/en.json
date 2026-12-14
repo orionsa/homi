@@ -193,7 +193,9 @@
       "sectionTabs": "Section bar",
       "pageBody": "Widths and columns",
       "centeredCard": "Centred card",
-      "shoppingItemRow": "Shopping item row"
+      "shoppingItemRow": "Shopping item row",
+      "taskRow": "Task row",
+      "photoGrid": "Photo grid"
     },
     "rows": {
       "weights": "Weights",
@@ -252,7 +254,10 @@
       "memberLabels": "First names, and full names when a first name repeats",
       "undoProgress": "An undo that shows it's working",
       "shoppingList": "On the list: everything, carried over, a bare item, disabled",
-      "shoppingMode": "Shopping mode: not checked, in the cart, disabled"
+      "shoppingMode": "Shopping mode: not checked, in the cart, disabled",
+      "taskRows": "Tasks in a list",
+      "photoGrid": "Photos, with remove and add",
+      "photoGridReadOnly": "Photos only"
     },
     "samples": {
       "text": "Hello, home",
@@ -348,7 +353,18 @@
       "tomatoesQuantity": "1 kg",
       "tomatoesNote": "Ripe ones, for a salad",
       "longItem": "Whole wheat pita bread from the bakery near the market, the small ones",
-      "zeroAllowed": "Not-must amount (0 allowed)"
+      "zeroAllowed": "Not-must amount (0 allowed)",
+      "fixSink": "Fix the sink",
+      "dentist": "Dentist for Noam",
+      "bookHotel": "Book the hotel",
+      "trash": "Take out the trash",
+      "vacation": "Hotel vacation",
+      "dueThursday": "Thu 18/12",
+      "dentistWhen": "Tue 16/12 · 16:00–16:30",
+      "dueYesterday": "Sun 14/12",
+      "doneWhen": "Mon 15/12",
+      "forNoam": "For Noam",
+      "forAll": "For Noam and Yael"
     }
   },
   "palettes": {
@@ -663,6 +679,26 @@
       "meTo": "You're going shopping: {list}",
       "other": "{name} is going shopping",
       "otherTo": "{name} is going shopping: {list}"
+    }
+  },
+  "tasks": {
+    "type": {
+      "todo": "To-do",
+      "appointment": "Appointment"
+    },
+    "row": {
+      "open": "Open",
+      "overdue": "Overdue",
+      "declinedBy": "Declined by {name}",
+      "waitingFor": "Waiting for {name}",
+      "cancelled": "Cancelled",
+      "forWhom": "For {names}"
+    },
+    "photos": {
+      "photo": "Photo {number} of {count}",
+      "remove": "Remove photo {number}",
+      "add": "Add photo",
+      "close": "Close"
     }
   },
   "money": {

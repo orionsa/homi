@@ -60,7 +60,7 @@ No setup task: the plan (PR #115) and this list are the setup. Nothing new to in
   - **How to test manually**: `npm run test:unit -- status && npm run test:integration -- tasks-removal`: pass.
   - **As built**: error codes follow finance's and shopping's: `not-allowed` and `invalid` instead of the plan's `refused`. The page buttons come from `allowedButtons(task, callerId)`. "Not done after all" opens the task when its assignee has left since (status.ts). A series whose fixed assignee leaves gets no assignee, so its later occurrences start open.
 
-- [ ] T003 [P] Add TaskRow and PhotoGrid to src/ui/components/
+- [x] T003 [P] Add TaskRow and PhotoGrid to src/ui/components/
   - **Blocked by**: none
   - **Covers**: AC-4.4 (component part)
   - **Files**: src/ui/components/TaskRow.tsx (+ TaskRow.test.tsx), src/ui/components/PhotoGrid.tsx (+ PhotoGrid.test.tsx), src/ui/index.ts, src/app/dev/ui/sections/TasksSection.tsx (gallery), messages/*.json, tests/e2e/gallery.spec.ts, docs/architecture/ui-components.md (components table, change log)
@@ -70,6 +70,7 @@ No setup task: the plan (PR #115) and this list are the setup. Nothing new to in
     - Mirrored right-to-left, in the gallery in every state (light and dark), passing the axe check.
   - **Tests**: unit "007 AC-4.4 a task row shows title, type, when, assignee and for whom" and the marks have accessible names; PhotoGrid's remove button names its photo; the gallery's size and axe checks over the new entries.
   - **How to test manually**: `/dev/ui?lang=he` and `?lang=en&theme=dark`: the rows and the photo grid look right and mirror correctly.
+  - **As built**: a photo opens full size in a `BottomSheet` (Dialog is the confirm-or-cancel component). A done row's title is muted and struck through and its type icon dims; the avatar stays at full strength, because dimmed initials fail the contrast check.
 
 - [ ] T004 [P] Add CalendarWeek, CalendarMonth and the calendar layout rule
   - **Blocked by**: none

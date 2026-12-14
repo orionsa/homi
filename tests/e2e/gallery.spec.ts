@@ -51,15 +51,18 @@ const COMPONENTS = [
   "CenteredCard",
   // Spec 005, T007.
   "ShoppingItemRow",
+  // Spec 007, T003.
+  "TaskRow",
+  "PhotoGrid",
 ] as const;
 
 const PALETTES = ["teal", "indigo", "rose", "amber", "emerald", "slate"] as const;
 
 /**
  * Photos in the gallery: three avatars with a photo, the photo picker's
- * sample, and the cover photo (spec 002).
+ * sample, and the cover photo (spec 002); three in the photo grid (spec 007).
  */
-const PHOTOS_IN_GALLERY = 5;
+const PHOTOS_IN_GALLERY = 8;
 
 const LIGHT_BACKGROUND = "rgb(255, 255, 255)";
 const DARK_BACKGROUND = "rgb(15, 17, 21)";
@@ -192,6 +195,28 @@ test.describe("gallery", () => {
       shopping.getByRole("button", { name: hebrew ? "עריכת חלב" : "Edit Milk" }),
     ).toBeVisible();
     await expect(shopping.getByText(hebrew ? "לא הכרחי" : "Not-must")).toHaveCount(2);
+
+    // TaskRow (spec 007, AC-4.4): six rows, each one link; "Open" on the
+    // two with no assignee, the marks as text.
+    const taskRows = section(page, "TaskRow").getByRole("link");
+    await expect(taskRows).toHaveCount(6);
+    await expect(
+      section(page, "TaskRow").getByText(hebrew ? "פתוחה" : "Open", { exact: true }),
+    ).toHaveCount(2);
+    await expect(section(page, "TaskRow").getByText(hebrew ? "באיחור" : "Overdue")).toBeVisible();
+
+    // PhotoGrid (spec 007): a photo opens full size; remove takes it away.
+    const grid = section(page, "PhotoGrid");
+    await grid.getByRole("button", { name: hebrew ? "תמונה 1 מתוך 2" : "Photo 1 of 2" }).click();
+    const viewer = page.getByRole("dialog", { name: hebrew ? "תמונה 1 מתוך 2" : "Photo 1 of 2" });
+    await expect(viewer.locator("img")).toBeVisible();
+    await viewer.getByRole("button", { name: hebrew ? "סגירה" : "Close" }).click();
+    await expect(viewer).toBeHidden();
+    await grid.getByRole("button", { name: hebrew ? "הסרת תמונה 2" : "Remove photo 2" }).click();
+    await expect(grid.locator("img")).toHaveCount(2);
+    await expect(
+      grid.getByRole("button", { name: hebrew ? "הוספת תמונה" : "Add photo" }),
+    ).toBeVisible();
 
     // Overlays open from their sections; each toast tone and one with Undo.
     await expect(section(page, "BottomSheet").getByRole("button")).toHaveCount(1);

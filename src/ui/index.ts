@@ -53,6 +53,7 @@ export { NavDrawer, type NavDrawerProps } from "./components/NavDrawer";
 export { NavList, type NavListItem, type NavListProps } from "./components/NavList";
 export { Columns, FormWidth, PageBody, type ColumnsProps } from "./components/PageBody";
 export { PalettePicker, type PalettePickerProps } from "./components/PalettePicker";
+export { PhotoGrid, type GridPhoto, type PhotoGridProps } from "./components/PhotoGrid";
 export { PhotoPicker, type PhotoPickerProps } from "./components/PhotoPicker";
 export {
   QuickAddButton,
@@ -74,6 +75,7 @@ export {
 export { SideNav, type SideNavProps } from "./components/SideNav";
 export { Steps, type StepsProps } from "./components/Steps";
 export { SummaryTiles, type SummaryTilesProps } from "./components/SummaryTiles";
+export { TaskRow, type TaskRowMark, type TaskRowProps } from "./components/TaskRow";
 export {
   Toaster,
   toast,
@@ -100,6 +102,7 @@ export {
   ArrowLeft,
   ArrowRight,
   Banknote,
+  CalendarClock,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -108,6 +111,7 @@ export {
   Eye,
   EyeOff,
   House,
+  ImagePlus,
   Link2,
   ListChecks,
   LogIn,
