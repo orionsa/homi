@@ -85,7 +85,7 @@ const section = (page: Page, component: string) =>
   page.locator(`section[aria-labelledby="gallery-${component}"]`);
 
 /** Runs the axe accessibility checks on the page; returns what failed, readably. */
-async function axeViolations(page: Page, rules?: string[]) {
+async function axeViolations(page: Page, rules?: string[], include?: string[]) {
   // Wait for overlays to finish fading in: mid-animation colours are blends.
   await page.waitForFunction(() =>
     document
@@ -98,6 +98,8 @@ async function axeViolations(page: Page, rules?: string[]) {
   );
   let builder = new AxeBuilder({ page });
   if (rules) builder = builder.withRules(rules);
+  // Only these parts of the page: the whole gallery is slow to check in WebKit.
+  for (const selector of include ?? []) builder = builder.include(selector);
   const { violations } = await builder.analyze();
   return violations.map(
     (violation) =>
@@ -478,10 +480,16 @@ test.describe("gallery", () => {
   test("007 AC-5.1 AC-5.4 AC-5.6 the calendar at phone and desktop size", async ({
     page,
   }, testInfo) => {
+    // WebKit is slow to check accessibility; the other accessibility test needs the same.
+    test.setTimeout(90_000);
     const lang = languageOf(testInfo);
     const hebrew = lang === "he";
     await openGallery(page, { lang });
     const week = section(page, "CalendarWeek");
+    const calendarParts = [
+      'section[aria-labelledby="gallery-CalendarWeek"]',
+      'section[aria-labelledby="gallery-CalendarMonth"]',
+    ];
     const days = week.getByRole("listitem");
     const month = section(page, "CalendarMonth");
     await expect(days).toHaveCount(7);
@@ -508,7 +516,7 @@ test.describe("gallery", () => {
     await third.click();
     const list = page.getByRole("dialog");
     await expect(list.getByRole("link")).toHaveCount(3);
-    expect(await axeViolations(page)).toEqual([]);
+    expect(await axeViolations(page, undefined, ['[role="dialog"]'])).toEqual([]);
     await page.keyboard.press("Escape");
     await expect(list).toBeHidden();
 
@@ -523,7 +531,7 @@ test.describe("gallery", () => {
     await expect(vacation).toHaveCount(3);
     const boxes = await Promise.all((await vacation.all()).map((piece) => piece.boundingBox()));
     expect(new Set(boxes.map((box) => box!.y)).size).toBe(1);
-    expect(await axeViolations(page)).toEqual([]);
+    expect(await axeViolations(page, undefined, calendarParts)).toEqual([]);
     // The calendar's controls are still at least 44 × 44.
     for (const control of [
       ...(await week.getByRole("link").all()),

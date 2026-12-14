@@ -320,7 +320,7 @@
       "month": "חודש",
       "quarter": "רבעון",
       "year": "שנה",
-      "groceries": "קנייה גדולה",
+      "groceries": "קניות השבוע",
       "electricity": "חשמל",
       "refundedShoes": "נעלי ריצה",
       "oldPhone": "חבילת סלולר",
@@ -374,7 +374,8 @@
       "parentsMeeting": "אסיפת הורים",
       "packing": "לארוז לטיול",
       "plumber": "אינסטלטור",
-      "birthday": "יום ההולדת של נועה"
+      "birthday": "יום ההולדת של נועה",
+      "bigShop": "קנייה גדולה"
     }
   },
   "palettes": {

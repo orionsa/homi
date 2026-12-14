@@ -320,7 +320,7 @@
       "month": "Month",
       "quarter": "Quarter",
       "year": "Year",
-      "groceries": "Big shop",
+      "groceries": "Weekly shop",
       "electricity": "Electricity",
       "refundedShoes": "Running shoes",
       "oldPhone": "Phone plan",
@@ -374,7 +374,8 @@
       "parentsMeeting": "Parents' meeting",
       "packing": "Pack for the trip",
       "plumber": "Plumber",
-      "birthday": "Noa's birthday"
+      "birthday": "Noa's birthday",
+      "bigShop": "Big shop"
     }
   },
   "palettes": {

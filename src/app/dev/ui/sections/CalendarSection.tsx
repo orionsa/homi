@@ -49,7 +49,7 @@ async function sampleItems(): Promise<Item[]> {
       faded: true,
     }),
     item("packing", "todo", "2026-12-17", t("packing"), { openLabel: open }),
-    item("groceries", "todo", "2026-12-03", t("groceries"), { color: 12 }),
+    item("groceries", "todo", "2026-12-03", t("bigShop"), { color: 12 }),
     item("trash", "todo", "2026-12-03", t("trash"), { color: 9 }),
     item("hotel", "todo", "2026-12-03", t("bookHotel"), { color: 6 }),
     item("birthday", "bar", "2026-12-28", t("birthday"), { endDay: "2026-12-28" }),
