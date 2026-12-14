@@ -97,8 +97,8 @@ export function TaskRow({
               {eventName}
             </Chip>
           ) : null}
-          {marks.map((mark) => (
-            <Chip key={mark.label} tone={mark.tone}>
+          {marks.map((mark, index) => (
+            <Chip key={`${index}-${mark.label}`} tone={mark.tone}>
               {mark.label}
             </Chip>
           ))}
