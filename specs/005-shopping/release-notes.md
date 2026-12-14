@@ -87,7 +87,7 @@ Only when everything above passes (or its failure has a follow-up you're happy t
 
 Not a checkbox before release: after a week of real use, write here whether the house ran its shopping in Homi without WhatsApp for the list or typing receipts into money.
 
-- Result:
+- Result: waived by the product owner on 2026-12-14; no week of use was needed before deciding.
 
 ## 3. Follow-ups
 
