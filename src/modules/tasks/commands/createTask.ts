@@ -6,6 +6,7 @@ import { assertActiveMembers } from "../members";
 import { createTaskSchema } from "../schemas";
 import { appointmentTimes } from "./appointment-times";
 import { assignmentOf } from "./assignment";
+import { assertLiveEvent } from "./event-store";
 import { writeForWhom } from "./task-store";
 
 /**
@@ -13,8 +14,8 @@ import { writeForWhom } from "./task-store";
  * contracts/tasks-module.md).
  * Only the title is needed. With no assignee it's Open, in the open pool;
  * choosing yourself makes it Accepted, another adult Waiting for their
- * answer (AC-2.1). Who created it is recorded by the
- * database (`created_by`).
+ * answer (AC-2.1). Added from an event, it's an ordinary task linked to it
+ * (AC-6.3). Who created it is recorded by the database (`created_by`).
  *
  * @returns the new task's id
  */
@@ -23,6 +24,7 @@ export async function createTask(tx: Transaction, input: unknown): Promise<strin
   const task = createTaskSchema.parse(input);
   const forWhom = task.forWhom ?? [];
   await assertActiveMembers(tx, house.id, forWhom);
+  if (task.eventId) await assertLiveEvent(tx, house.id, task.eventId);
   const assignment = await assignmentOf(
     tx,
     { status: "open", assigneeId: null },
@@ -47,6 +49,7 @@ export async function createTask(tx: Transaction, input: unknown): Promise<strin
         type: task.type,
         title: task.title,
         description: task.description ?? null,
+        event_id: task.eventId ?? null,
         ...when,
         status: "open",
         ...assignment,

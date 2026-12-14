@@ -156,11 +156,14 @@ export const forWhomSchema = idSchema
   .max(50)
   .transform((ids) => [...new Set(ids)]);
 
-/** An optional member: an id, or null (or "") for nobody. */
-const optionalMemberSchema = z.preprocess(
+/** An optional id: an id, or null (or "") for none. */
+const optionalIdSchema = z.preprocess(
   (value) => (value === "" ? null : value),
   idSchema.nullable(),
 );
+
+/** An optional member: an id, or null (or "") for nobody. */
+const optionalMemberSchema = optionalIdSchema;
 
 /** What every task has, whatever its type (AC-1.1). */
 const taskFields = {
@@ -169,6 +172,8 @@ const taskFields = {
   forWhom: forWhomSchema.optional(),
   /** Who does it: the caller (Accepted), another adult (Waiting), or nobody (Open). */
   assigneeId: optionalMemberSchema.optional(),
+  /** The event it belongs to (AC-6.3); null or "" for none. */
+  eventId: optionalIdSchema.optional(),
 };
 
 /** An optional end time; empty means none. */
@@ -227,6 +232,8 @@ export const updateTaskSchema = z.object({
   description: descriptionSchema.optional(),
   forWhom: forWhomSchema.optional(),
   assigneeId: optionalMemberSchema.optional(),
+  /** Links the task to an event, or (null) unlinks it, changing nothing else (AC-6.4). */
+  eventId: optionalIdSchema.optional(),
   seenStatus: taskStatusSchema.optional(),
 });
 export type UpdateTaskInput = z.input<typeof updateTaskSchema>;
@@ -274,3 +281,42 @@ export const taskFiltersSchema = z
   })
   .catch({});
 export type TaskFilters = z.infer<typeof taskFiltersSchema>;
+
+/** What every event has, whatever its kind (AC-6.1, AC-6.2). */
+const eventFields = {
+  title: eventTitleSchema,
+  location: locationSchema.optional(),
+  note: eventNoteSchema.optional(),
+  /** Members taking part, kids included; each once. */
+  participants: forWhomSchema.optional(),
+  /** Guests by name, who have no account; each once. */
+  guests: guestNameSchema
+    .array()
+    .max(50)
+    .transform((names) => [...new Set(names)])
+    .optional(),
+};
+
+/**
+ * An event (AC-6.1; data-model.md `tasks.events`), added or saved whole:
+ * a time slot (a date, a start time on the house's clocks and an optional
+ * end), all day on one date, or a range of days. Editing replaces every
+ * field, participants and guests included (AC-6.2).
+ */
+export const eventInputSchema = z.discriminatedUnion("kind", [
+  z.object({
+    kind: z.literal("slot"),
+    ...eventFields,
+    date: daySchema,
+    startTime: timeSchema,
+    endTime: optionalTimeSchema.optional(),
+  }),
+  z.object({ kind: z.literal("all_day"), ...eventFields, date: daySchema }),
+  z.object({ kind: z.literal("days"), ...eventFields, startOn: daySchema, endOn: daySchema }),
+]);
+export type EventInput = z.input<typeof eventInputSchema>;
+
+/** Which events (contracts/routes.md `/events?view=`): upcoming, or past (AC-6.5). */
+export const eventListSchema = z
+  .object({ past: z.boolean().default(false) })
+  .default({ past: false });

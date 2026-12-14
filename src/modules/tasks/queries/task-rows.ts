@@ -33,6 +33,8 @@ export type TaskSummary = {
   /** The last decline, until someone takes or assigns the task (AC-2.5). */
   declined: { by: TaskPerson | null; reason: string | null } | null;
   forWhom: TaskPerson[];
+  /** The event it's linked to, while the event isn't deleted (AC-6.3, AC-6.6). */
+  event: { id: string; title: string } | null;
   /** A to-do due before today, not yet done or cancelled (AC-1.11). */
   overdue: boolean;
   doneAt: Date | null;
@@ -59,6 +61,7 @@ export function selectTaskColumns(query: TaskQuery) {
     "tasks.tasks.done_at",
     "tasks.tasks.cancelled_at",
     "tasks.tasks.created_at",
+    "tasks.tasks.event_id",
   ]);
 }
 
@@ -77,6 +80,7 @@ export type TaskColumns = {
   done_at: Date | string | null;
   cancelled_at: Date | string | null;
   created_at: Date | string;
+  event_id: string | null;
 };
 
 const BEFORE_DONE: readonly string[] = ["open", "waiting", "accepted"];
@@ -109,6 +113,22 @@ export async function forWhomOf(
   return byTask;
 }
 
+/** The titles of the events named, by id, only those not deleted (AC-6.6). */
+async function liveEventTitles(
+  tx: Transaction,
+  eventIds: Iterable<string | null>,
+): Promise<Map<string, string>> {
+  const ids = [...new Set([...eventIds].filter((id): id is string => id !== null))];
+  if (ids.length === 0) return new Map();
+  const rows = await tx
+    .selectFrom("tasks.events")
+    .select(["id", "title"])
+    .where("id", "in", ids)
+    .where("deleted_at", "is", null)
+    .execute();
+  return new Map(rows.map((row) => [row.id, row.title]));
+}
+
 /** Labels for the members named, by id, through identity (former members included). */
 export async function peopleOf(
   tx: Transaction,
@@ -137,7 +157,15 @@ export async function toSummaries(
     ...rows.flatMap((row) => [row.assignee_id, row.assigned_by, row.declined_by]),
     ...[...forWhom.values()].flat(),
   ]);
+  const events = await liveEventTitles(
+    tx,
+    rows.map((row) => row.event_id),
+  );
   const today = todayIn(timeZone);
+  const eventOf = (id: string | null) => {
+    const title = id === null ? undefined : events.get(id);
+    return id !== null && title !== undefined ? { id, title } : null;
+  };
   return rows.map((row) => ({
     id: row.id,
     type: row.type as TaskType,
@@ -153,6 +181,7 @@ export async function toSummaries(
     forWhom: (forWhom.get(row.id) ?? [])
       .map(person)
       .filter((each): each is TaskPerson => each !== null),
+    event: eventOf(row.event_id),
     overdue:
       row.type === "todo" &&
       row.due_on !== null &&

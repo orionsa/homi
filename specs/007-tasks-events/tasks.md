@@ -218,7 +218,7 @@ No setup task: the plan (PR #115) and this list are the setup. Nothing new to in
 
 **Independent test**: quickstart Scenario 6.
 
-- [ ] T011 [US6] Add events to the tasks module: events, participants, guests, linked tasks
+- [x] T011 [US6] Add events to the tasks module: events, participants, guests, linked tasks
   - **Blocked by**: T009
   - **Covers**: AC-6.1 (module part), AC-6.2 (module part), AC-6.3 (module part), AC-6.4 (module part), AC-6.5 (module part), AC-6.6 (module part), AC-6.7 (module part)
   - **Files**: src/modules/tasks/commands/{createEvent,updateEvent,deleteEvent}.ts, src/modules/tasks/commands/{createTask,updateTask}.ts (`eventId`), src/modules/tasks/queries/{listEvents,getEvent,listDeletedEvents,listTasks,getTask}.ts, src/modules/tasks/index.ts, src/modules/tasks/schemas.ts, tests/integration/events.test.ts
@@ -230,6 +230,7 @@ No setup task: the plan (PR #115) and this list are the setup. Nothing new to in
     - Delete and restore events; their linked tasks stay.
   - **Tests**: integration "007 AC-6.1 an event can be a time slot, all day or a range of days, with its fields", "007 AC-6.2 participants are members, kids included, and guest names", "007 AC-6.3 a task added from an event is an ordinary task linked to it", "007 AC-6.4 linking and unlinking a task changes nothing else on it", "007 AC-6.5 upcoming events soonest first, past newest first", "007 AC-6.6 a deleted event's tasks stay without its name and get it back on restore", "007 AC-6.7 an event has no owner and no status".
   - **How to test manually**: `npm run test:integration -- events`: passes.
+  - **As built**: an event is saved whole (`eventInputSchema`, one shape per kind), so editing replaces every field and the participants. Linking and unlinking is `updateTask(tx, id, { eventId })`. Shared pieces: `commands/event-store.ts` (the lock, the columns per kind, the participants) and `queries/event-rows.ts`. Participants are listed members first, then guests, each by name. The past list shows the latest 100 events (no paging yet).
 
 - [ ] T012 [US6] Build Events, the event form and the event page, with "Event" in "+" and the menu
   - **Blocked by**: T010, T011

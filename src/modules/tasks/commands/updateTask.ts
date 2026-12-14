@@ -8,6 +8,7 @@ import { idSchema, updateTaskSchema } from "../schemas";
 import { localDayAndTime } from "../times";
 import { appointmentTimes } from "./appointment-times";
 import { assignmentOf } from "./assignment";
+import { assertLiveEvent } from "./event-store";
 import { assertSeen, lockTask, writeForWhom, type LockedTask } from "./task-store";
 
 /**
@@ -20,6 +21,9 @@ import { assertSeen, lockTask, writeForWhom, type LockedTask } from "./task-stor
  * date, which then needs a start time; an appointment's date becomes the
  * to-do's due date, and its times and place are dropped only when the
  * person confirmed (`type-change-needs-confirm` otherwise).
+ *
+ * Linking a task to an event or unlinking it (`eventId`, AC-6.4) changes
+ * nothing else on the task.
  */
 export async function updateTask(tx: Transaction, id: string, input: unknown): Promise<void> {
   const { member, house } = await requireMember(tx);
@@ -32,6 +36,8 @@ export async function updateTask(tx: Transaction, id: string, input: unknown): P
     const added = changes.forWhom.filter((memberId) => !current.has(memberId));
     await assertActiveMembers(tx, house.id, added);
   }
+
+  if (changes.eventId) await assertLiveEvent(tx, house.id, changes.eventId);
 
   let assignment = null;
   if (changes.assigneeId !== undefined && changes.assigneeId !== task.assigneeId) {
@@ -47,6 +53,7 @@ export async function updateTask(tx: Transaction, id: string, input: unknown): P
       .set({
         ...(changes.title !== undefined ? { title: changes.title } : {}),
         ...(changes.description !== undefined ? { description: changes.description } : {}),
+        ...(changes.eventId !== undefined ? { event_id: changes.eventId } : {}),
         ...when,
         ...assignment,
       })
