@@ -4,9 +4,9 @@ import type { Transaction } from "@/lib/db/transaction";
 import { listMembers } from "@/modules/identity";
 
 /**
- * What the task form offers (spec 007, AC-1.1, AC-1.4): who can do it (for
- * now the person themself, "Me"; others come with assigning, T008) and who
- * it can be for (every active member, kids included).
+ * What the task form offers (spec 007, AC-1.1, AC-1.4, AC-2.1): who can do
+ * it (the person themself first, as "Me", then the house's other adults and
+ * admins) and who it can be for (every active member, kids included).
  */
 export async function taskFormData(
   tx: Transaction,
@@ -18,7 +18,12 @@ export async function taskFormData(
 }> {
   const active = await listMembers(tx);
   return {
-    assignees: [{ id: me.id, name: meLabel }],
+    assignees: [
+      { id: me.id, name: meLabel },
+      ...active
+        .filter((member) => member.id !== me.id && member.hasLogin && member.role !== "kid")
+        .map((member) => ({ id: member.id, name: member.displayName })),
+    ],
     members: active.map((member) => ({ id: member.id, name: member.displayName })),
   };
 }

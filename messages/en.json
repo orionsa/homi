@@ -377,7 +377,8 @@
       "birthday": "Noa's birthday",
       "bigShop": "Big shop",
       "note": "Description",
-      "noteHint": "Several lines are fine"
+      "noteHint": "Several lines are fine",
+      "waitingCount": "{count, plural, one {# task waiting for your answer} other {# tasks waiting for your answer}}"
     }
   },
   "palettes": {
@@ -745,7 +746,11 @@
       "createdBy": "Added by {name}",
       "doneBy": "Done by {name}, {date}",
       "cancelledBy": "Cancelled by {name}, {date}",
-      "formerMember": "{name} (former member)"
+      "formerMember": "{name} (former member)",
+      "askedBy": "Asked by {name}",
+      "waitingFor": "Waiting for {name}",
+      "declinedBy": "Declined by {name}",
+      "declinedReason": "Reason: {reason}"
     },
     "actions": {
       "markDone": "Mark done",
@@ -780,7 +785,8 @@
       "waitingFor": "Waiting for {name}",
       "cancelled": "Cancelled",
       "forWhom": "For {names}",
-      "nobody": "No one"
+      "nobody": "No one",
+      "declinedWithReason": "Declined by {name}: {reason}"
     },
     "photos": {
       "photo": "Photo {number} of {count}",
@@ -795,6 +801,26 @@
       "things": "{count, plural, one {# thing} other {# things}}",
       "week": "Week of {day}",
       "close": "Close"
+    },
+    "waitingTitle": "Waiting for my answer",
+    "answer": {
+      "accept": "Accept",
+      "decline": "Decline",
+      "accepted": "Accepted: it's in My tasks",
+      "declined": "Declined",
+      "sheetTitle": "Decline this task?",
+      "reason": "Why? (optional)",
+      "reasonHint": "The person who asked will see it.",
+      "confirm": "Decline",
+      "close": "Close"
+    },
+    "changed": {
+      "accepted": "{name} just took this task.",
+      "waiting": "This task is now waiting for {name}.",
+      "open": "This task is back in the open pool.",
+      "done": "Someone just marked this task done.",
+      "cancelled": "Someone just cancelled this task.",
+      "someone": "Someone"
     }
   },
   "money": {
@@ -1434,6 +1460,7 @@
     "task": "Task",
     "addTask": "Add task",
     "shoppingItem": "Shopping item",
-    "addShoppingItem": "Add shopping item"
+    "addShoppingItem": "Add shopping item",
+    "waitingCount": "{count, plural, one {# task waiting for your answer} other {# tasks waiting for your answer}}"
   }
 }

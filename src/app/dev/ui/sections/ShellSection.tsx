@@ -42,6 +42,15 @@ function useSampleNavigation() {
       current: true,
     },
     {
+      id: "tasks",
+      label: nav("tasks"),
+      icon: "tasks",
+      href: "#gallery-TaskRow",
+      group: "parts",
+      current: false,
+      count: { value: 2, label: t("samples.waitingCount", { count: 2 }) },
+    },
+    {
       id: "money",
       label: nav("money"),
       icon: "money",

@@ -791,8 +791,10 @@ export async function addTaskTo(
   task: {
     title: string;
     dueOn?: string;
-    status?: "open" | "accepted";
+    status?: "open" | "waiting" | "accepted";
     assigneeId?: string;
+    /** Who asked; by default the assignee themself. */
+    assignedBy?: string;
   },
 ): Promise<string> {
   const id = randomUUID();
@@ -801,7 +803,8 @@ export async function addTaskTo(
     await sql`
       insert into tasks.tasks (id, house_id, type, title, due_on, status, assignee_id, assigned_by)
       values (${id}, ${houseId}, 'todo', ${task.title}, ${task.dueOn ?? null},
-              ${task.status ?? "open"}, ${task.assigneeId ?? null}, ${task.assigneeId ?? null})`;
+              ${task.status ?? "open"}, ${task.assigneeId ?? null},
+              ${task.assignedBy ?? task.assigneeId ?? null})`;
   } finally {
     await sql.end();
   }

@@ -150,7 +150,7 @@ No setup task: the plan (PR #115) and this list are the setup. Nothing new to in
   - **How to test manually**: `npm run test:integration -- tasks-answers tasks-race`: pass.
   - **As built**: a person answering a task that has since gone to someone else is told `not-assignee`; when its status moved (taken back, done), `changed`. The race test reassigns the task to the asker (Accepted), so the partner's accept is `changed`.
 
-- [ ] T008 [US2] Build "Waiting for my answer", Accept and Decline, and the menu's waiting count
+- [x] T008 [US2] Build "Waiting for my answer", Accept and Decline, and the menu's waiting count
   - **Blocked by**: T006, T007
   - **Covers**: AC-2.1, AC-2.2, AC-2.3, AC-2.4, AC-2.5, AC-2.6, AC-2.7
   - **Files**: src/app/(app)/(shell)/tasks/{page.tsx,actions.ts,TaskForm.tsx (any adult as assignee),[id]/page.tsx,DeclineSheet.tsx}, src/app/(app)/(shell)/layout.tsx and navigation.ts (the count on Tasks, only when `tasks` is released), src/ui/components/NavList.tsx and SideNav.tsx only if a count badge is missing (with a gallery entry), messages/*.json, tests/e2e/tasks-answers.spec.ts
@@ -165,6 +165,7 @@ No setup task: the plan (PR #115) and this list are the setup. Nothing new to in
     - Adult 1 assigns another; adult 2 declines with "I'm abroad that week". The task and its open-pool row show "Declined by <adult 2>" and the reason.
     - Reassign an accepted task to adult 1: it's waiting for adult 1.
     - Both phones on one open task, "I'll take it" on both: one wins, the other is told.
+  - **As built**: NavList had no count, so items gained `count` (with a gallery sample). Accept and Decline are `AnswerButtons.tsx`, used on the rows and the task page. The person is told who changed a task from the names the page already has (`TaskError.tsx`). The e2e test names combine the criteria of one flow.
 
 ---
 

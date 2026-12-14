@@ -2,7 +2,9 @@ import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
 import { requireMember } from "@/lib/auth";
+import { withUserTransaction } from "@/lib/db/transaction";
 import { FEATURES, isReleased, type Feature } from "@/lib/release";
+import { countWaitingForMe } from "@/modules/tasks";
 
 import { NAV_ENTRIES, QUICK_ADD_ENTRIES, visibleEntries } from "./navigation";
 import { ShellClient } from "./ShellClient";
@@ -14,17 +16,21 @@ import { ShellClient } from "./ShellClient";
  * they have none of it (AC-1.9).
  *
  * The navigation's facts are read here on the server (the house, which
- * switches are on, what "+" can add) and handed to the browser part as plain
- * values; the browser part marks the current item from the address.
+ * switches are on, what "+" can add, how many tasks wait for the person's
+ * answer) and handed to the browser part as plain values; the browser part
+ * marks the current item from the address.
  */
 export default async function ShellLayout({ children }: { children: ReactNode }) {
-  const { house } = await requireMember();
+  const { user, house } = await requireMember();
   const navigation = await getTranslations("navigation");
   const common = await getTranslations("common");
 
   const switches = new Map<Feature, boolean>();
   for (const feature of FEATURES) switches.set(feature, await isReleased(feature));
   const released = (feature: Feature) => switches.get(feature) === true;
+
+  // Spec 007 (AC-2.2): how many tasks wait for the person's answer, next to Tasks.
+  const waiting = released("tasks") ? await withUserTransaction(user, countWaitingForMe) : 0;
 
   const items = visibleEntries(NAV_ENTRIES, released).map((entry) => ({
     id: entry.id,
@@ -33,6 +39,9 @@ export default async function ShellLayout({ children }: { children: ReactNode })
     href: entry.href,
     group: entry.group,
     matches: entry.matches,
+    ...(entry.id === "tasks" && waiting > 0
+      ? { count: { value: waiting, label: navigation("waitingCount", { count: waiting }) } }
+      : {}),
   }));
   const kinds = visibleEntries(QUICK_ADD_ENTRIES, released).map((entry) => ({
     id: entry.id,

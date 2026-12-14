@@ -4,9 +4,11 @@ import type { ReactNode } from "react";
 
 import { withUserTransaction } from "@/lib/db/transaction";
 import { formatDate, formatDay } from "@/lib/format";
+import { listMembers } from "@/modules/identity";
 import { getTask, isTaskError, type TaskPerson } from "@/modules/tasks";
 import { Card, Chip, Text, UserText, type ChipTone } from "@/ui";
 
+import { peopleNames } from "../task-rows";
 import { TaskButtons } from "../TaskButtons";
 import { tasksPage } from "../tasks-server";
 import { TasksScreen } from "../TasksScreen";
@@ -21,23 +23,26 @@ const STATUS_TONE: Record<string, ChipTone> = {
 
 /**
  * One task (spec 007; contracts/routes.md `/tasks/[id]`): its fields, its
- * status and who did what, and the buttons its status allows the person
- * (AC-1.3, AC-1.6–1.8), with Edit and Delete (AC-1.9, AC-1.10). Another
+ * status and who did what ("Waiting for <name>", who asked, "Declined by
+ * <name>" and why: AC-2.1, AC-2.5, AC-2.7), and the buttons its status
+ * allows the person (AC-1.3, AC-1.6–1.8, AC-2.3, AC-2.4), with Edit and
+ * Delete (AC-1.9, AC-1.10). Another
  * house's task, a deleted one or an unknown id: "page not found".
  */
 export default async function TaskPage({ params }: { params: Promise<{ id: string }> }) {
   const { user, house } = await tasksPage();
   const { id } = await params;
   const t = await getTranslations("tasks");
-  const task = await withUserTransaction(user, async (tx) => {
+  const loaded = await withUserTransaction(user, async (tx) => {
     try {
-      return await getTask(tx, id);
+      return { task: await getTask(tx, id), members: await listMembers(tx) };
     } catch (error) {
       if (isTaskError(error) && error.code === "not-found") return null;
       throw error;
     }
   });
-  if (!task) notFound();
+  if (!loaded) notFound();
+  const { task, members } = loaded;
 
   const nameOf = (person: TaskPerson) =>
     person.former ? t("page.formerMember", { name: person.name }) : person.name;
@@ -47,8 +52,29 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
   if (task.dueOn) fields.push({ label: t("page.due"), value: formatDay(task.dueOn) });
   fields.push({
     label: t("page.assignee"),
-    value: task.assignee ? <UserText>{nameOf(task.assignee)}</UserText> : t("row.open"),
+    value: task.assignee ? (
+      <UserText>
+        {task.status === "waiting"
+          ? t("page.waitingFor", { name: nameOf(task.assignee) })
+          : nameOf(task.assignee)}
+      </UserText>
+    ) : (
+      t("row.open")
+    ),
   });
+  // AC-2.5: the last decline and its reason, until someone takes or assigns it.
+  if (task.status === "open" && task.declined) {
+    fields.push({
+      label: t("page.declinedBy", {
+        name: task.declined.by ? nameOf(task.declined.by) : t("changed.someone"),
+      }),
+      value: task.declined.reason ? (
+        <UserText>{t("page.declinedReason", { reason: task.declined.reason })}</UserText>
+      ) : (
+        "—"
+      ),
+    });
+  }
   if (task.forWhom.length > 0) {
     fields.push({
       label: t("page.forWhom"),
@@ -68,6 +94,10 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
 
   const history: string[] = [];
   if (task.createdBy) history.push(t("page.createdBy", { name: nameOf(task.createdBy) }));
+  // AC-2.1: who asked, while someone else has it.
+  if (task.assignedBy && task.assignee && task.assignedBy.id !== task.assignee.id) {
+    history.push(t("page.askedBy", { name: nameOf(task.assignedBy) }));
+  }
   if (task.status === "done" && task.doneBy && task.doneAt) {
     history.push(
       t("page.doneBy", {
@@ -117,6 +147,7 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
         status={task.status}
         buttons={task.buttons}
         editHref={`/tasks/${task.id}/edit`}
+        people={peopleNames(members)}
       />
     </TasksScreen>
   );

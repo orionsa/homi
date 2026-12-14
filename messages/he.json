@@ -377,7 +377,8 @@
       "birthday": "יום ההולדת של נועה",
       "bigShop": "קנייה גדולה",
       "note": "תיאור",
-      "noteHint": "אפשר כמה שורות"
+      "noteHint": "אפשר כמה שורות",
+      "waitingCount": "{count, plural, one {משימה אחת מחכה לתשובה שלך} other {# משימות מחכות לתשובה שלך}}"
     }
   },
   "palettes": {
@@ -745,7 +746,11 @@
       "createdBy": "נוספה על ידי {name}",
       "doneBy": "בוצעה על ידי {name}, {date}",
       "cancelledBy": "בוטלה על ידי {name}, {date}",
-      "formerMember": "{name} (לשעבר)"
+      "formerMember": "{name} (לשעבר)",
+      "askedBy": "ביקש/ה: {name}",
+      "waitingFor": "מחכה ל{name}",
+      "declinedBy": "{name} סירב/ה",
+      "declinedReason": "הסיבה: {reason}"
     },
     "actions": {
       "markDone": "סימון כבוצעה",
@@ -780,7 +785,8 @@
       "waitingFor": "מחכה ל{name}",
       "cancelled": "בוטלה",
       "forWhom": "עבור {names}",
-      "nobody": "אף אחד"
+      "nobody": "אף אחד",
+      "declinedWithReason": "{name} סירב/ה: {reason}"
     },
     "photos": {
       "photo": "תמונה {number} מתוך {count}",
@@ -795,6 +801,26 @@
       "things": "{count, plural, one {דבר אחד} other {# דברים}}",
       "week": "השבוע של {day}",
       "close": "סגירה"
+    },
+    "waitingTitle": "מחכות לתשובה שלי",
+    "answer": {
+      "accept": "אישור",
+      "decline": "סירוב",
+      "accepted": "אושרה: היא ברשימה שלך",
+      "declined": "סירבת",
+      "sheetTitle": "לסרב למשימה?",
+      "reason": "למה? (לא חובה)",
+      "reasonHint": "מי שביקש/ה יראה את זה.",
+      "confirm": "סירוב",
+      "close": "סגירה"
+    },
+    "changed": {
+      "accepted": "{name} לקח/ה את המשימה הזאת עכשיו.",
+      "waiting": "המשימה מחכה עכשיו ל{name}.",
+      "open": "המשימה חזרה למשימות הפתוחות.",
+      "done": "מישהו סימן עכשיו שהמשימה בוצעה.",
+      "cancelled": "מישהו ביטל עכשיו את המשימה.",
+      "someone": "מישהו"
     }
   },
   "money": {
@@ -1434,6 +1460,7 @@
     "task": "משימה",
     "addTask": "הוספת משימה",
     "shoppingItem": "פריט לקנייה",
-    "addShoppingItem": "הוספת פריט לקנייה"
+    "addShoppingItem": "הוספת פריט לקנייה",
+    "waitingCount": "{count, plural, one {משימה אחת מחכה לתשובה שלך} other {# משימות מחכות לתשובה שלך}}"
   }
 }

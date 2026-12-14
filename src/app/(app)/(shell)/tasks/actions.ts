@@ -3,6 +3,7 @@
 import { withUserTransaction } from "@/lib/db/transaction";
 import { safeNext } from "@/lib/safe-next";
 import {
+  answerTask,
   cancelTask,
   createTask,
   deleteTask,
@@ -86,6 +87,15 @@ async function change(
 /** "I'll take it" (AC-1.3). */
 export async function takeTaskAction(taskId: string): Promise<TaskActionResult> {
   return change(taskId, (tx) => takeTask(tx, taskId));
+}
+
+/** Accept or Decline, with an optional reason (AC-2.3, AC-2.4), by the person it waits for. */
+export async function answerTaskAction(
+  taskId: string,
+  answer: "accept" | "decline",
+  reason?: string,
+): Promise<TaskActionResult> {
+  return change(taskId, (tx) => answerTask(tx, taskId, { answer, reason, seenStatus: "waiting" }));
 }
 
 /** "Mark done" (AC-1.6), from the status the person saw. */

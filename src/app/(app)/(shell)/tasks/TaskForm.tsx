@@ -24,7 +24,7 @@ export type TaskFormProps = {
   taskId?: string;
   /** Its status as the person saw it, sent with a change of assignee (research R3). */
   seenStatus?: string;
-  /** Who can do it: nobody, or the person ("Me"). */
+  /** Who can do it: the person ("Me"), then the house's other adults; "Nobody" is added first. */
   assignees: readonly { id: string; name: string }[];
   /** Who it can be for: every active member, kids included. */
   members: readonly { id: string; name: string }[];

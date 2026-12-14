@@ -16,13 +16,15 @@ import {
   type TaskActionResult,
 } from "./actions";
 import { TakeButton } from "./TakeButton";
-import { TaskErrorText } from "./TaskError";
+import { AnswerButtons } from "./AnswerButtons";
+import { TaskErrorText, type PeopleNames } from "./TaskError";
 import type { TaskFormError } from "./tasks-server";
 import { useTaskUndoToast } from "./useTaskUndoToast";
 
 /**
  * A task's buttons (spec 007; contracts/routes.md `/tasks/[id]`): the ones
- * its status allows the person (AC-1.3, AC-1.6–1.8), then Edit and Delete.
+ * its status allows the person (AC-1.3, AC-1.6–1.8; Accept and Decline only
+ * for the adult it waits for, AC-2.7), then Edit and Delete.
  * Each sends the status the person saw; if the task changed meanwhile, they
  * are told and the page shows it as it is now (research R3). Delete goes
  * back to the list and offers "Undo" (AC-1.10).
@@ -32,11 +34,14 @@ export function TaskButtons({
   status,
   buttons,
   editHref,
+  people,
 }: {
   taskId: string;
   status: TaskStatus;
   buttons: readonly TaskButton[];
   editHref: string;
+  /** Names by member id, to say who changed the task meanwhile. */
+  people: PeopleNames;
 }) {
   const t = useTranslations("tasks.actions");
   const router = useRouter();
@@ -71,9 +76,10 @@ export function TaskButtons({
   const busy = (name: string) => pending && running === name;
   return (
     <div className="flex flex-col gap-3">
-      <TaskErrorText error={error} />
+      <TaskErrorText error={error} people={people} />
+      {buttons.includes("accept") ? <AnswerButtons taskId={taskId} people={people} /> : null}
       <div className="flex flex-wrap gap-2">
-        {buttons.includes("take") ? <TakeButton taskId={taskId} /> : null}
+        {buttons.includes("take") ? <TakeButton taskId={taskId} people={people} /> : null}
         {buttons.includes("markDone") ? (
           <Button
             loading={busy("markDone")}

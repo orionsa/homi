@@ -7,7 +7,7 @@ import { useState, useTransition } from "react";
 import { Button, toast } from "@/ui";
 
 import { takeTaskAction } from "./actions";
-import { TaskErrorText } from "./TaskError";
+import { TaskErrorText, type PeopleNames } from "./TaskError";
 import type { TaskFormError } from "./tasks-server";
 
 /**
@@ -15,7 +15,7 @@ import type { TaskFormError } from "./tasks-server";
  * someone took it a moment before, the person is told and the list is
  * refreshed to show who has it (research R3).
  */
-export function TakeButton({ taskId }: { taskId: string }) {
+export function TakeButton({ taskId, people }: { taskId: string; people: PeopleNames }) {
   const t = useTranslations("tasks");
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -38,7 +38,7 @@ export function TakeButton({ taskId }: { taskId: string }) {
       >
         {t("take")}
       </Button>
-      <TaskErrorText error={error} />
+      <TaskErrorText error={error} people={people} />
     </div>
   );
 }
