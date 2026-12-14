@@ -2,7 +2,7 @@
 
 import { useState, type ChangeEvent } from "react";
 
-import { amountForTyping, parseShekels, type AmountError } from "@/lib/money";
+import { amountForTyping, parseShekels, type AmountError, type ParsedAmount } from "@/lib/money";
 
 import { Input } from "./Input";
 
@@ -25,6 +25,10 @@ export type AmountInputProps = {
   onValueChange?: (agorot: number | null) => void;
   /** An empty field is an error too ("Enter an amount"). */
   required?: boolean;
+  /** 0 is an amount too (a receipt with nothing in one part, spec 005 AC-2.4); otherwise it's refused. */
+  allowZero?: boolean;
+  /** Show the field's own error now, as if it had been left (a form's submit). */
+  showError?: boolean;
   /** Takes the keyboard focus when it appears, for example when a quick-add sheet opens. */
   autoFocus?: boolean;
   disabled?: boolean;
@@ -48,6 +52,8 @@ export function AmountInput({
   defaultValue,
   onValueChange,
   required = false,
+  allowZero = false,
+  showError = false,
   autoFocus = false,
   disabled = false,
   id,
@@ -57,16 +63,16 @@ export function AmountInput({
   );
   const [left, setLeft] = useState(false);
 
-  const parsed = parseShekels(text);
+  const parsed = read(text, allowZero);
   const ownError =
-    left && !parsed.ok && (required || parsed.error !== "empty")
+    (left || showError) && !parsed.ok && (required || parsed.error !== "empty")
       ? errorMessage(parsed.error)
       : undefined;
 
   function change(event: ChangeEvent<HTMLInputElement>) {
     const typed = event.target.value;
     setText(typed);
-    const result = parseShekels(typed);
+    const result = read(typed, allowZero);
     onValueChange?.(result.ok ? result.agorot : null);
   }
 
@@ -89,4 +95,10 @@ export function AmountInput({
       id={id}
     />
   );
+}
+
+/** `parseShekels`, with 0 accepted when the field allows it. Exported for its tests. */
+export function read(typed: string, allowZero: boolean): ParsedAmount {
+  const parsed = parseShekels(typed);
+  return allowZero && !parsed.ok && parsed.error === "zero" ? { ok: true, agorot: 0 } : parsed;
 }

@@ -49,6 +49,40 @@ describe("comboboxItems", () => {
     expect(comboboxItems(tags, chosen, "")).not.toContainEqual({ id: "t1", name: "Summer trip" });
     expect(comboboxItems(tags, chosen, "camping")).toEqual([]);
   });
+
+  it("005 AC-1.3 with createFirst, 'Create' comes first, so Enter adds what was typed", () => {
+    const items = [{ id: "m1", name: "Milk" }];
+    expect(comboboxItems(items, [], "mil", { createFirst: true })).toEqual([
+      { id: null, name: "mil" },
+      { id: "m1", name: "Milk" },
+    ]);
+    // The exact name of a suggestion is that suggestion, not a new one.
+    expect(comboboxItems(items, [], "milk", { createFirst: true })).toEqual([
+      { id: "m1", name: "Milk" },
+    ]);
+  });
+
+  it("005 AC-1.3 with createFirst, a typed name that's a suggestion comes first, not the most used", () => {
+    const items = [
+      { id: "c1", name: "Chocolate milk" },
+      { id: "m1", name: "Milk" },
+    ];
+    expect(comboboxItems(items, [], " MILK ", { createFirst: true })).toEqual([
+      { id: "m1", name: "Milk" },
+      { id: "c1", name: "Chocolate milk" },
+    ]);
+    // Without createFirst the order stays as given.
+    expect(comboboxItems(items, [], "milk").map((item) => item.id)).toEqual(["c1", "m1"]);
+  });
+
+  it("shows at most six suggestions, or as many as the field asks for", () => {
+    const many = Array.from({ length: 10 }, (_, index) => ({
+      id: `i${index}`,
+      name: `Item ${index}`,
+    }));
+    expect(comboboxItems(many, [], "item")).toHaveLength(7);
+    expect(comboboxItems(many, [], "item", { maxSuggestions: 8 })).toHaveLength(9);
+  });
 });
 
 describe("Combobox", () => {
@@ -109,6 +143,28 @@ describe("Combobox", () => {
     expect(disabled).toContain("Summer trip");
     expect(disabled).not.toContain("Remove Summer trip");
     expect(disabled).toMatch(/<input[^>]*role="combobox"[^>]*disabled=""/);
+  });
+
+  it("shows an error under the field, tied to it, and takes a given id (the finish form, spec 005)", () => {
+    const withError = render(
+      <Combobox
+        id="finish-store"
+        label="Store"
+        options={tags}
+        value={[]}
+        onChange={noop}
+        createLabel={(name) => name}
+        removeLabel={(name) => `Remove ${name}`}
+        maxLength={40}
+        error="Choose a store"
+      />,
+    );
+    expect(withError).toMatch(
+      /<input(?=[^>]*id="finish-store")(?=[^>]*aria-invalid="true")(?=[^>]*aria-describedby="finish-store-error")[^>]*>/,
+    );
+    expect(withError).toContain('<p id="finish-store-error" role="alert"');
+    expect(withError).toContain("Choose a store");
+    expect(html).not.toContain("aria-invalid");
   });
 
   it("limits a new name to the database's length", () => {

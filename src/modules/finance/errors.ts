@@ -22,6 +22,8 @@ export const FINANCE_ERROR_CODES = [
   "tag-in-use",
   /** Restoring an expense whose bill period was paid again meanwhile (research R10). */
   "paid-again",
+  /** A shopping trip whose expenses were already saved (spec 005, research R4). */
+  "already-recorded",
   /** The input doesn't meet the rules (an amount, a length, a date …). */
   "invalid",
 ] as const;

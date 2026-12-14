@@ -68,8 +68,8 @@ export const createHouseSchema = z
 export type CreateHouseInput = z.input<typeof createHouseSchema>;
 
 /** identity.setup_steps.step: the onboarding steps of this spec (research R10). */
-/** Onboarding steps (spec 002; spec 003 adds "money", house-wide, admins only). */
-export const setupStepSchema = z.enum(["you", "members", "money"]);
+/** Onboarding steps (spec 002; specs 003 and 005 add "money" and "shopping", house-wide, admins only). */
+export const setupStepSchema = z.enum(["you", "members", "money", "shopping"]);
 export type SetupStep = z.infer<typeof setupStepSchema>;
 
 /** What a member changes about themselves (FR-016, AC-4.2, AC-4.3). */

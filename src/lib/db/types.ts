@@ -357,6 +357,87 @@ export interface PlatformSignInFailures {
   id: Generated<Int8>;
 }
 
+export interface ShoppingLists {
+  archived_at: Timestamp | null;
+  category_id: string | null;
+  created_at: Generated<Timestamp>;
+  created_by: string | null;
+  deleted_at: Timestamp | null;
+  deleted_by: string | null;
+  house_id: string;
+  id: Generated<string>;
+  is_main: Generated<boolean>;
+  kind: string;
+  name: string | null;
+  name_key: Generated<string | null>;
+  sort_order: Generated<number>;
+  updated_at: Generated<Timestamp>;
+  updated_by: string | null;
+}
+
+export interface ShoppingRegularItems {
+  created_at: Generated<Timestamp>;
+  created_by: string | null;
+  default_quantity: string | null;
+  deleted_at: Timestamp | null;
+  deleted_by: string | null;
+  group_key: string;
+  house_id: string;
+  id: Generated<string>;
+  is_not_must: Generated<boolean>;
+  list_id: string;
+  name: string;
+  name_key: Generated<string | null>;
+  sort_order: Generated<number>;
+  updated_at: Generated<Timestamp>;
+  updated_by: string | null;
+}
+
+export interface ShoppingTripItems {
+  carried_over: Generated<boolean>;
+  checked_at: Timestamp | null;
+  checked_by: string | null;
+  created_at: Generated<Timestamp>;
+  created_by: string | null;
+  deleted_at: Timestamp | null;
+  deleted_by: string | null;
+  group_key: string;
+  house_id: string;
+  id: Generated<string>;
+  is_not_must: Generated<boolean>;
+  name: string;
+  name_key: Generated<string | null>;
+  note: string | null;
+  quantity: string | null;
+  regular_item_id: string | null;
+  trip_id: string;
+  updated_at: Generated<Timestamp>;
+  updated_by: string | null;
+}
+
+export interface ShoppingTrips {
+  category_id: string | null;
+  created_at: Generated<Timestamp>;
+  created_by: string | null;
+  deleted_at: Timestamp | null;
+  deleted_by: string | null;
+  finished_at: Timestamp | null;
+  finished_by: string | null;
+  going_by: string | null;
+  going_since: Timestamp | null;
+  house_id: string;
+  id: Generated<string>;
+  list_id: string;
+  must_amount: Int8 | null;
+  must_expense_id: string | null;
+  not_must_amount: Int8 | null;
+  not_must_expense_id: string | null;
+  started_at: Generated<Timestamp>;
+  store_id: string | null;
+  updated_at: Generated<Timestamp>;
+  updated_by: string | null;
+}
+
 export interface DB {
   "finance.categories": FinanceCategories;
   "finance.expense_for_whom": FinanceExpenseForWhom;
@@ -381,4 +462,8 @@ export interface DB {
   "platform.job_runs": PlatformJobRuns;
   "platform.release_switches": PlatformReleaseSwitches;
   "platform.sign_in_failures": PlatformSignInFailures;
+  "shopping.lists": ShoppingLists;
+  "shopping.regular_items": ShoppingRegularItems;
+  "shopping.trip_items": ShoppingTripItems;
+  "shopping.trips": ShoppingTrips;
 }

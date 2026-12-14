@@ -73,6 +73,8 @@ Created by `npm run setup:local` (and by `npm run seed`), locally and on the tes
 
 **Money (spec 003).** Test House A also gets a month of made-up money around the current month (Israel time): last month's and this month's expenses (one next month), a refund on last month's flight, the tag "Greece 2026", a fixed monthly mortgage (last month paid, this month expected), a variable electricity bill every 2 months (one real bill, now estimated) and three monthly incomes. The totals it gives are written out in `scripts/seed-money.ts`. Each seed run rebuilds exactly this; money added by hand that isn't linked to these bills or incomes stays. Test House B has only the default categories.
 
+**Shopping (spec 005).** Test House A also gets made-up shopping: 15 regular items on Supermarket and a current list of 8 (3 in the cart), a "Pharmacy" list, two finished Supermarket trips (last month and this month) and a finished quick list. The finished trips are the money seed's "Weekly shop" and "Pharmacy" expenses, so money's totals don't change. Each seed run rebuilds the seed's own finished trips, quick list and Supermarket items, replacing items of the same names on Supermarket's current list. What you did by hand stays: your trips (with their expenses), stores and lists; a store or regular item you made with a seeded name is used as it is, and the Pharmacy list is made only once. Test House B has only its Supermarket list.
+
 ### Local database
 
 Local Supabase (database, sign-in, storage) runs in Docker. With Docker Desktop open:

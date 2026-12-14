@@ -6,13 +6,14 @@
  * The frame (layout.tsx) filters it by the switches; the browser part
  * (ShellClient.tsx) marks the current item from the address. Tasks, Shopping,
  * Events and Documents join the list when their specs add their screens.
- * Money and the expense kind follow the `finance` switch (task T007).
+ * Money and the expense kind follow the `finance` switch (task T007);
+ * Shopping follows both `shopping` and `finance` (spec 005, T008).
  */
 import type { NavIcon } from "@/ui";
 
 import type { Feature } from "@/lib/release";
 
-export type NavId = "today" | "money" | "houseSettings" | "members" | "profile";
+export type NavId = "today" | "money" | "shopping" | "houseSettings" | "members" | "profile";
 
 export type NavEntry = {
   id: NavId;
@@ -23,8 +24,8 @@ export type NavEntry = {
   href: string;
   /** "parts" of the app first, then the house's items, after a divider. */
   group: "parts" | "house";
-  /** The release switch it needs; none means always shown. */
-  feature?: Feature;
+  /** The release switch it needs (or every one of several); none means always shown. */
+  feature?: Feature | readonly Feature[];
   /**
    * Addresses that count as inside it, for marking it current: the address
    * itself or anything under it. "/" counts only on "/" itself.
@@ -43,6 +44,16 @@ export const NAV_ENTRIES: readonly NavEntry[] = [
     group: "parts",
     feature: "finance",
     matches: ["/money"],
+  },
+  {
+    id: "shopping",
+    labelKey: "shopping",
+    icon: "shopping",
+    href: "/shopping",
+    group: "parts",
+    // Shopping is released only after money (spec 005, Assumptions).
+    feature: ["shopping", "finance"],
+    matches: ["/shopping"],
   },
   {
     id: "houseSettings",
@@ -73,12 +84,13 @@ export const NAV_ENTRIES: readonly NavEntry[] = [
 ];
 
 export type QuickAddEntry = {
-  id: "expense";
+  id: "expense" | "shopping";
   /** Keys in the `navigation` messages: the kind's name and "Add …". */
-  labelKey: "expense";
-  addLabelKey: "addExpense";
+  labelKey: "expense" | "shoppingItem";
+  addLabelKey: "addExpense" | "addShoppingItem";
   href: string;
-  feature: Feature;
+  /** Shown only when every switch named is on. */
+  feature: Feature | readonly Feature[];
 };
 
 /** What "+" can add (contracts/navigation.md, "Quick add"). */
@@ -89,6 +101,14 @@ export const QUICK_ADD_ENTRIES: readonly QuickAddEntry[] = [
     addLabelKey: "addExpense",
     href: "/money/expenses/new",
     feature: "finance",
+  },
+  {
+    // Spec 005, AC-1.9: to the Supermarket list, or another picked there.
+    id: "shopping",
+    labelKey: "shoppingItem",
+    addLabelKey: "addShoppingItem",
+    href: "/shopping/add",
+    feature: ["shopping", "finance"],
   },
 ];
 
@@ -106,11 +126,16 @@ export function quickAddHref(href: string, pathname: string, search = ""): strin
 export type Released = (feature: Feature) => boolean;
 
 /** The entries whose switch allows them, in order. */
-export function visibleEntries<T extends { feature?: Feature }>(
+export function visibleEntries<T extends { feature?: Feature | readonly Feature[] }>(
   entries: readonly T[],
   released: Released,
 ): T[] {
-  return entries.filter((entry) => entry.feature === undefined || released(entry.feature));
+  return entries.filter((entry) => {
+    if (entry.feature === undefined) return true;
+    const needed: readonly Feature[] =
+      typeof entry.feature === "string" ? [entry.feature] : entry.feature;
+    return needed.every(released);
+  });
 }
 
 /** Whether `pathname` is `match` itself or under it. "/" matches only itself. */

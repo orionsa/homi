@@ -18,6 +18,8 @@ function wordsFor(hebrew: boolean) {
         back: "חזרה",
         today: "היום",
         money: "כסף",
+        shopping: "קניות",
+        add: "הוספה",
         houseSettings: "הגדרות הבית",
         members: "בני הבית",
         profile: "פרופיל",
@@ -32,6 +34,8 @@ function wordsFor(hebrew: boolean) {
         back: "Back",
         today: "Today",
         money: "Money",
+        shopping: "Shopping",
+        add: "Add",
         houseSettings: "House settings",
         members: "Members",
         profile: "Profile",
@@ -113,12 +117,16 @@ test.describe("006 the frame", () => {
     // The logo and the house's name above the list.
     await expect(landmark.getByRole("img", { name: "Homi" })).toBeVisible();
     await expect(landmark.getByTestId("nav-house")).toContainText("Test House A");
-    // Today and money; then the house's items; then sign-out, last. On a
-    // computer the "+" with its kind's name is at the top (task T007).
+    // Today, money and shopping (spec 005); then the house's items; then sign-out, last. On a
+    // computer the "+" is at the top: with two kinds (an expense and a shopping
+    // item, spec 005 T010) it's a button that opens their menu, not a link.
+    if (isWide(page)) {
+      await expect(landmark.getByRole("button", { name: words.add })).toBeVisible();
+    }
     await expect(landmark.getByRole("link")).toHaveText([
-      ...(isWide(page) ? [isHebrew(testInfo.project.use.locale) ? "הוצאה" : "Expense"] : []),
       words.today,
       words.money,
+      words.shopping,
       words.houseSettings,
       words.members,
       words.profile,
@@ -146,6 +154,8 @@ test.describe("006 the frame", () => {
     await expect(navigation.getByRole("link", { name: words.houseSettings })).toBeVisible();
     // Money (task T007), and an expense to add with "+".
     await expect(navigation.getByRole("link", { name: words.money })).toBeVisible();
+    // Shopping (spec 005, T008), released with money.
+    await expect(navigation.getByRole("link", { name: words.shopping })).toBeVisible();
     await expect(page.locator('[data-testid^="quick-add-"]:visible')).toHaveCount(1);
   });
 
@@ -286,11 +296,12 @@ test.describe("006 the frame", () => {
       if (hebrew) expect(content.x + content.width).toBeLessThanOrEqual(box.x + 1);
       else expect(content.x).toBeGreaterThanOrEqual(box.x + box.width - 1);
     }
-    // The "+" with its kind's name at the top (an expense, task T007), then the items.
+    // The "+" at the top (a button: two kinds, spec 005 T010), then the items.
+    await expect(sidebar.getByRole("button", { name: words.add })).toBeVisible();
     await expect(sidebar.getByRole("link")).toHaveText([
-      hebrew ? "הוצאה" : "Expense",
       words.today,
       words.money,
+      words.shopping,
       words.houseSettings,
       words.members,
       words.profile,
@@ -299,6 +310,7 @@ test.describe("006 the frame", () => {
     await sidebar.getByRole("link", { name: words.today }).focus();
     for (const name of [
       words.money,
+      words.shopping,
       words.houseSettings,
       words.members,
       words.profile,

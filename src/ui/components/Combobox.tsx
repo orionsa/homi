@@ -35,10 +35,29 @@ export type ComboboxProps = {
    */
   name?: string;
   hint?: string;
+  /** What's wrong, shown under the field and tied to it (aria-invalid). */
+  error?: string;
+  /** The text field's id, for focusing it from a form. */
+  id?: string;
   disabled?: boolean;
+  /** Told each time the typed text changes, to load suggestions for it (shopping items, spec 005). */
+  onTextChange?: (text: string) => void;
+  /**
+   * Leaving the field with a name typed keeps it as a choice (default). Off
+   * for a field that acts at once, such as adding a shopping item: leaving
+   * it then does nothing.
+   */
+  keepTypedOnBlur?: boolean;
+  /**
+   * "Create" comes first, so Enter adds what was typed; the arrow keys reach
+   * the suggestions (adding a shopping item, spec 005 AC-1.3).
+   */
+  createFirst?: boolean;
+  /** How many suggestions are shown at once (default 6). */
+  maxSuggestions?: number;
 };
 
-/** How many suggestions are shown at once. */
+/** How many suggestions are shown at once, unless the field says otherwise. */
 const MAX_SUGGESTIONS = 6;
 
 /** A name as the finance module stores it: spaces around it removed, inner runs made one. */
@@ -51,25 +70,38 @@ const same = (a: string, b: string) => a.toLocaleLowerCase() === b.toLocaleLower
 /**
  * What the list offers for the typed text: the house's names that contain it
  * (ignoring case), leaving out the chosen ones, at most six; then "Create" for
- * a typed name the house doesn't have yet.
+ * a typed name the house doesn't have yet. With `createFirst`, Enter always
+ * means what was typed: "Create" is first, or, when the typed name is one of
+ * the suggestions, that suggestion is (spec 005, AC-1.3).
  */
 export function comboboxItems(
   options: readonly { id: string; name: string }[],
   value: readonly ComboboxChoice[],
   text: string,
+  {
+    createFirst = false,
+    maxSuggestions = MAX_SUGGESTIONS,
+  }: { createFirst?: boolean; maxSuggestions?: number } = {},
 ): ComboboxChoice[] {
   const typed = tidy(text);
   const chosenNames = value.map((choice) => choice.name);
   const suggestions: ComboboxChoice[] = options
     .filter((option) => !chosenNames.some((chosen) => same(chosen, option.name)))
     .filter((option) => option.name.toLocaleLowerCase().includes(typed.toLocaleLowerCase()))
-    .slice(0, MAX_SUGGESTIONS);
+    .slice(0, maxSuggestions);
   // "Create" only for a name that isn't one of the house's already, or chosen.
   const canCreate =
     typed !== "" &&
     !options.some((option) => same(option.name, typed)) &&
     !chosenNames.some((chosen) => same(chosen, typed));
-  return canCreate ? [...suggestions, { id: null, name: typed }] : suggestions;
+  if (!canCreate) {
+    if (!createFirst) return suggestions;
+    const exact = suggestions.findIndex((suggestion) => same(suggestion.name, typed));
+    if (exact <= 0) return suggestions;
+    return [suggestions[exact]!, ...suggestions.filter((_, index) => index !== exact)];
+  }
+  const create: ComboboxChoice = { id: null, name: typed };
+  return createFirst ? [create, ...suggestions] : [...suggestions, create];
 }
 
 /**
@@ -93,16 +125,25 @@ export function Combobox({
   maxLength,
   name,
   hint,
+  error,
+  id: givenId,
   disabled = false,
+  onTextChange,
+  keepTypedOnBlur = true,
+  createFirst = false,
+  maxSuggestions,
 }: ComboboxProps) {
-  const id = useId();
+  const ownId = useId();
+  const id = givenId ?? ownId;
   const listId = `${id}-list`;
   const hintId = `${id}-hint`;
+  const errorId = `${id}-error`;
+  const describedBy = [hint ? hintId : null, error ? errorId : null].filter(Boolean).join(" ");
   const [text, setText] = useState("");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
 
-  const items = comboboxItems(options, value, text);
+  const items = comboboxItems(options, value, text, { createFirst, maxSuggestions });
   const expanded = open && items.length > 0;
   const activeIndex = Math.min(active, items.length - 1);
   const optionId = (index: number) => `${id}-option-${index}`;
@@ -110,6 +151,7 @@ export function Combobox({
   function pick(choice: ComboboxChoice) {
     onChange(multiple ? [...value, choice] : [choice]);
     setText("");
+    onTextChange?.("");
     setActive(0);
     setOpen(multiple);
   }
@@ -121,6 +163,7 @@ export function Combobox({
    */
   function keepTyped() {
     setOpen(false);
+    if (!keepTypedOnBlur) return;
     const typed = tidy(text);
     if (typed === "") return;
     setText("");
@@ -163,7 +206,9 @@ export function Combobox({
       <label htmlFor={id} className="text-start text-label font-medium text-foreground">
         {label}
       </label>
-      <div className="flex min-h-12 flex-wrap items-center gap-1 rounded-lg border border-input bg-card px-2 py-1 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring">
+      <div
+        className={`flex min-h-12 flex-wrap items-center gap-1 rounded-lg border ${error ? "border-danger" : "border-input"} bg-card px-2 py-1 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring`}
+      >
         {value.map((choice, index) => {
           const key = `${choice.id ?? "new"}-${choice.name}`;
           const icon = choice.id === null ? Plus : undefined;
@@ -192,13 +237,15 @@ export function Combobox({
           aria-controls={listId}
           aria-autocomplete="list"
           aria-activedescendant={expanded ? optionId(activeIndex) : undefined}
-          aria-describedby={hint ? hintId : undefined}
+          aria-describedby={describedBy || undefined}
+          aria-invalid={error ? true : undefined}
           autoComplete="off"
           maxLength={maxLength}
           disabled={disabled}
           value={text}
           onChange={(event) => {
             setText(event.target.value);
+            onTextChange?.(event.target.value);
             setActive(0);
             setOpen(true);
           }}
@@ -211,6 +258,11 @@ export function Combobox({
       {hint ? (
         <p id={hintId} className="text-start text-caption text-muted-foreground">
           {hint}
+        </p>
+      ) : null}
+      {error ? (
+        <p id={errorId} role="alert" className="text-start text-caption text-danger">
+          {error}
         </p>
       ) : null}
       <ul

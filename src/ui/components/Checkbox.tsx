@@ -5,6 +5,7 @@ import { useId } from "react";
 
 import { cn } from "../lib/utils";
 import { Checkbox as CheckboxPrimitive, CheckboxIndicator } from "../primitives/checkbox";
+import { UserText } from "./UserText";
 
 export type CheckboxSize = "md" | "lg";
 
@@ -19,6 +20,10 @@ export type CheckboxProps = {
   /** For forms: sent as "on" when checked. */
   name?: string;
   id?: string;
+  /** The label is text a person typed (an item's name): it keeps its own direction and wraps long words. */
+  userText?: boolean;
+  /** The id of more text about the box, read after its name (for example an item's quantity and marks). */
+  describedBy?: string;
 };
 
 // The tap area is the whole 44 × 44 (md) or 56 × 56 (lg) button; the box
@@ -44,6 +49,8 @@ export function Checkbox({
   disabled = false,
   name,
   id: givenId,
+  userText = false,
+  describedBy,
 }: CheckboxProps) {
   const generatedId = useId();
   const id = givenId ?? generatedId;
@@ -57,6 +64,7 @@ export function Checkbox({
         checked={checked}
         onCheckedChange={(state) => onCheckedChange?.(state === true)}
         disabled={disabled}
+        aria-describedby={describedBy}
         className={cn("flex shrink-0 items-center justify-center", classes.button)}
       >
         <span
@@ -78,10 +86,11 @@ export function Checkbox({
         className={cn(
           "flex min-h-11 flex-1 items-center text-start text-foreground",
           disabled ? "cursor-not-allowed" : "cursor-pointer",
+          userText && "min-w-0 break-words",
           classes.text,
         )}
       >
-        {label}
+        {userText ? <UserText>{label}</UserText> : label}
       </label>
     </div>
   );

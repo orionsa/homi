@@ -27,8 +27,11 @@ test("003 AC-8.1 after the members step comes Money basics, skippable", async ({
   await hydrated(page);
   await page.getByRole("button", { name: "סיום" }).click();
   await page.waitForURL("**/setup/money");
-  await expect(page.getByText("שלב 4 מתוך 4")).toBeVisible();
+  await expect(page.getByText("שלב 4 מתוך 5")).toBeVisible();
   await expect(page.getByRole("heading", { name: "בסיס הכסף" })).toBeVisible();
+  // Skipping goes on to "Shopping" (spec 005), skipped too.
+  await page.getByRole("link", { name: "דילוג בינתיים" }).click();
+  await page.waitForURL("**/setup/shopping");
   await page.getByRole("link", { name: "דילוג בינתיים" }).click();
   await page.waitForURL((url) => url.pathname === "/");
   await expect(checklistLinks(page).filter({ hasText: "בסיס הכסף" })).toHaveCount(1);
@@ -64,8 +67,11 @@ test("003 AC-8.2 a contribution per adult and the common bills with their settin
     .fill("4200");
   await page.getByRole("group", { name: "חשמל" }).getByLabel("סכום לכל תשלום").fill("840");
   await page.getByRole("button", { name: "שמירת בסיס הכסף" }).click();
-  await page.waitForURL((url) => url.pathname === "/");
+  // Then "Shopping" (spec 005), skipped here.
+  await page.waitForURL("**/setup/shopping");
   await expect(page.getByText("בסיס הכסף נשמר", { exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "דילוג בינתיים" }).click();
+  await page.waitForURL((url) => url.pathname === "/");
   await expect(checklistLinks(page).filter({ hasText: "בסיס הכסף" })).toHaveCount(0);
 
   await page.goto("/money/bills");

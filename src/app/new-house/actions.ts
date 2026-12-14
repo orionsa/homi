@@ -16,6 +16,7 @@ import { isReleased } from "@/lib/release";
 import { signInUrl } from "@/lib/safe-next";
 import { setUpHouseMoney } from "@/modules/finance";
 import { createHouse, setHouseCover } from "@/modules/identity";
+import { setUpHouseShopping } from "@/modules/shopping";
 
 export type NewHouseState = { error: FormError | "nameRequired" } | null;
 
@@ -23,7 +24,7 @@ export type NewHouseState = { error: FormError | "nameRequired" } | null;
  * The house step (spec 002, US1; contracts/routes.md `/new-house`): creates
  * the house with the person as its admin (AC-1.2), named from their sign-in
  * account until the "you" step (AC-1.4), with its default money categories
- * (spec 003, AC-7.1), then stores the cover photo if one was chosen, and goes
+ * (spec 003, AC-7.1) and its Supermarket list (spec 005, AC-3.7), then stores the cover photo if one was chosen, and goes
  * on to "you". The house exists from here on (FR-004).
  */
 export async function createHouseAction(
@@ -59,6 +60,9 @@ export async function createHouseAction(
       // Spec 003 (AC-7.1): the house's default money categories, in the same
       // change, so a house never exists without them.
       await setUpHouseMoney(tx);
+      // Spec 005 (AC-3.7): its Supermarket list, with the Supermarket
+      // category just added, also in the same change.
+      await setUpHouseShopping(tx);
       return created;
     }));
   } catch (error) {

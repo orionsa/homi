@@ -46,22 +46,24 @@ test("AC-3.6 checkboxes are named by their label, toggled by tap or Space, and a
 }, testInfo) => {
   const hebrew = testInfo.project.use.locale === "he-IL";
   await openAsMember(page, member, "/dev/ui");
-  const milk = page.getByRole("checkbox", { name: hebrew ? "חלב" : "Milk" });
-  const bread = page.getByRole("checkbox", { name: hebrew ? "לחם" : "Bread" });
-  const eggs = page.getByRole("checkbox", { name: hebrew ? "ביצים" : "Eggs" });
+  // The Checkbox section only: the shopping rows below (spec 005) have boxes with the same names.
+  const boxes = page.locator('section[aria-labelledby="gallery-Checkbox"]');
+  const milk = boxes.getByRole("checkbox", { name: hebrew ? "חלב" : "Milk" });
+  const bread = boxes.getByRole("checkbox", { name: hebrew ? "לחם" : "Bread" });
+  const eggs = boxes.getByRole("checkbox", { name: hebrew ? "ביצים" : "Eggs" });
   await expect(milk).toBeChecked();
   await expect(bread).not.toBeChecked();
   await expect(eggs).toBeDisabled();
   // With a mouse, the box and its label show the hand; a disabled one doesn't.
   await expect(milk).toHaveCSS("cursor", "pointer");
-  await expect(page.getByText(hebrew ? "חלב" : "Milk", { exact: true })).toHaveCSS(
+  await expect(boxes.getByText(hebrew ? "חלב" : "Milk", { exact: true })).toHaveCSS(
     "cursor",
     "pointer",
   );
   await expect(eggs).toHaveCSS("cursor", "not-allowed");
 
   // Tapping the label toggles the box.
-  await page.getByText(hebrew ? "לחם" : "Bread", { exact: true }).click();
+  await boxes.getByText(hebrew ? "לחם" : "Bread", { exact: true }).click();
   await expect(bread).toBeChecked();
   // So does the box itself, and Space when it has keyboard focus.
   await milk.click();

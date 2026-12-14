@@ -19,6 +19,7 @@ The list of every setting and where it lives is the source of truth: [specs/001-
 - 2026-12-04: Part 4.5: the fixed test address needs a Vercel deploy hook (`VERCEL_TEST_DEPLOY_HOOK`): the first merge produced no `test` deployment without one (decision #42).
 - 2026-12-06: Part 6.1: the public key is a long `age1pq1...` line with today's age (post-quantum), and the key is made outside the repository folder.
 - 2026-12-06: Part 6: the backup's Drive access can be set up now, while the Google app is still in Testing; until it's published, reconnect it every 7 days (6.3). Part 1.6 also covers the nightly backup's failure emails (task T036, decision #49).
+- 2026-12-13: Part 2.7: Realtime's "Allow public access to channels" is off on both projects, for shopping's live updates (spec 005, T003).
 
 ## Ground rules
 
@@ -186,6 +187,13 @@ Test values go to Vercel's **Preview** environment; production values to **Produ
 ### 2.6 Access token for CI
 
 Supabase → your avatar → **Account preferences → Access Tokens → Generate new token**, named `homi-ci`. Save it in your password manager, then add it as the GitHub secret `SUPABASE_ACCESS_TOKEN`.
+
+### 2.7 Realtime: private channels only
+
+First needed by spec 005, T003 (live updates on shopping lists). In each project (`homi-test` and `homi-prod`): **Realtime → Settings** (in some versions of the dashboard: **Project Settings → Realtime**).
+
+- **Allow public access to channels:** **off** (the switch is grey), then **Save**. With it off, only private channels exist: a phone joins a house's channel only when it's signed in and the database says it's a member of that house.
+- A yellow note **"No Realtime RLS policies found"** may appear. Don't click **Create policy**: migration 0016 adds the rule. The note goes away once that migration has reached the project (`homi-test` when the task's pull request runs, `homi-prod` when the shopping phase reaches `main`).
 
 ---
 
@@ -499,4 +507,5 @@ Tick as you go (in your own notes, not in this file).
 | `BACKUP_AGE_PUBLIC_KEY` | GitHub variable | T036 |
 | `BACKUP_RCLONE_CONFIG` | GitHub secret | T036 |
 | Backup private key | Password manager only | T036 |
+| Realtime public access off (2.7) | `homi-test` and `homi-prod` | Spec 005, T003 |
 | Security features and `main` ruleset | GitHub | When going public |

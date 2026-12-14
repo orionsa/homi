@@ -15,6 +15,7 @@ import { fileURLToPath } from "node:url";
 import postgres from "postgres";
 
 import { seedMoney } from "./seed-money.ts";
+import { seedShopping } from "./seed-shopping.ts";
 
 /** The documented seed (data-model.md). Fixed ids so re-running updates in place. */
 export const SEED_HOUSES = [
@@ -226,12 +227,26 @@ export async function seed(settings: SeedSettings): Promise<void> {
       for (const house of SEED_HOUSES) {
         await tx`select finance.add_default_categories(${house.id}::uuid)`;
       }
+      // Spec 005: the Supermarket list and its first trip, with the house's
+      // Supermarket category. The houses are created after the migrations run,
+      // so migration 0014's step for existing houses doesn't reach them.
+      for (const house of SEED_HOUSES) {
+        await tx`
+          select shopping.add_main_list(${house.id}::uuid, (
+            select id from finance.categories
+            where house_id = ${house.id} and default_key = 'supermarket' and deleted_at is null))`;
+      }
       // Spec 003: a month of example money for House A (research R16); House B stays empty.
       const memberId = (name: string) => SEED_MEMBERS.find((m) => m.displayName === name)!.id;
       await seedMoney(tx, SEED_HOUSES[0].id, {
         adminId: memberId("Admin A"),
         adultId: memberId("Adult A"),
         kidId: memberId("Kid A"),
+      });
+      // Spec 005: example lists and trips for House A (research R14); House B keeps only Supermarket.
+      await seedShopping(tx, SEED_HOUSES[0].id, {
+        adminId: memberId("Admin A"),
+        adultId: memberId("Adult A"),
       });
     });
   } finally {

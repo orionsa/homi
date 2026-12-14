@@ -25,6 +25,7 @@ import {
 } from "@/modules/identity";
 
 import { afterMembersStep, visibleSteps } from "../next-step";
+import { setupReleases } from "../releases";
 
 /** The signed-in person, while the feature is on; otherwise "not found" or sign-in. */
 async function signedIn(path: string) {
@@ -104,5 +105,5 @@ export async function finishMembersStepAction(): Promise<void> {
     return getSetupChecklist(tx);
   });
   revalidatePath("/", "layout");
-  redirect(afterMembersStep(visibleSteps(steps, await isReleased("finance"))));
+  redirect(afterMembersStep(visibleSteps(steps, await setupReleases())));
 }

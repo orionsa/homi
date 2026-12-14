@@ -7,6 +7,7 @@ import { useActionState, useEffect, useRef, useState, type FormEvent } from "rea
 import { parseShekels } from "@/lib/money";
 import { AmountInput, Button, Card, Input, Select, Text, toast } from "@/ui";
 
+import type { NextStep } from "../next-step";
 import { saveMoneyBasicsAction, type MoneyBasicsState } from "./actions";
 import { COMMON_BILLS } from "./common-bills";
 
@@ -19,6 +20,7 @@ export function MoneyBasicsForm({
   adults,
   categoryIds,
   firstDueOn,
+  next,
 }: {
   adults: readonly { id: string; name: string }[];
   /** The house's "housing" and "bills" categories. */
@@ -29,6 +31,8 @@ export function MoneyBasicsForm({
    * month's payment waits on "Bills waiting for you").
    */
   firstDueOn: string;
+  /** Where to go after saving: "Shopping" or home (next-step.ts). */
+  next: NextStep;
 }) {
   const t = useTranslations("setup.money");
   const money = useTranslations("money");
@@ -46,9 +50,9 @@ export function MoneyBasicsForm({
     if (state && "done" in state && handled.current !== state) {
       handled.current = state;
       toast({ message: t("saved"), tone: "success" });
-      router.push("/");
+      router.push(next);
     }
-  }, [state, router, t]);
+  }, [state, router, t, next]);
 
   function checkBeforeSending(event: FormEvent<HTMLFormElement>) {
     const data = new FormData(event.currentTarget);

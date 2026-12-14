@@ -16,7 +16,7 @@ import postgres from "postgres";
 import { seedMoney } from "../../scripts/seed-money.ts";
 import { SEED_HOUSES } from "../../scripts/seed.ts";
 
-import { isHebrew } from "./helpers";
+import { gotoPastRefreshes, isHebrew } from "./helpers";
 
 /** Every finance table (spec 003), the ones that refer to others first. Fixed names, never input. */
 const FINANCE_TABLES_REFERRING_FIRST = [
@@ -34,6 +34,14 @@ const FINANCE_TABLES_REFERRING_FIRST = [
   "finance.tags",
   "finance.stores",
   "finance.categories",
+] as const;
+
+/** Every shopping table (spec 005), the ones that refer to others first. Fixed names, never input. */
+const SHOPPING_TABLES_REFERRING_FIRST = [
+  "shopping.trip_items",
+  "shopping.trips",
+  "shopping.regular_items",
+  "shopping.lists",
 ] as const;
 
 export type E2eMember = {
@@ -156,6 +164,11 @@ export async function removeNewcomer(newcomer: E2eNewcomer): Promise<void> {
       await tx`set local session_replication_role = replica`;
       if (houses.length > 0) {
         await tx`delete from platform.audit_log where house_id = any(${houses})`;
+        // Spec 005: a house made through the app has shopping rows (its
+        // Supermarket list). Every shopping table, the referring ones first.
+        for (const table of SHOPPING_TABLES_REFERRING_FIRST) {
+          await tx.unsafe(`delete from ${table} where house_id = any($1)`, [houses]);
+        }
         // Spec 003: a house made through the app has money rows (its default
         // categories). Every finance table, the referring ones first.
         for (const table of FINANCE_TABLES_REFERRING_FIRST) {
@@ -365,6 +378,383 @@ export async function seedMoneyIn(house: E2eHouse): Promise<void> {
   }
 }
 
+/** A house's Supermarket list and its current trip (spec 005), and the other lists made with it. */
+export type E2eShoppingList = {
+  listId: string;
+  tripId: string;
+  others: { listId: string; tripId: string }[];
+};
+
+/**
+ * A house's Supermarket list with its current trip, items on it and regular
+ * items of the list, written straight in the database (spec 005, T008). Needs
+ * the house's money categories first (addDefaultCategories). Removed with the
+ * house by removeNewcomer.
+ */
+export async function addShoppingTo(
+  houseId: string,
+  {
+    items = [],
+    regulars = [],
+    otherLists = [],
+    goingBy,
+  }: {
+    items?: {
+      name: string;
+      group: string;
+      quantity?: string;
+      note?: string;
+      addedBy?: string;
+      notMust?: boolean;
+      /** A member id: the item is in the cart, checked by them. */
+      checkedBy?: string;
+    }[];
+    regulars?: { name: string; group: string; quantity?: string }[];
+    /** Other recurring lists, each with an empty trip, made before Supermarket and ordered before it. */
+    otherLists?: string[];
+    /** A member id: they tapped "I'm going shopping" on Supermarket (only they can finish, AC-2.4). */
+    goingBy?: string;
+  } = {},
+): Promise<E2eShoppingList> {
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    return await sql.begin(async (tx) => {
+      const others: { listId: string; tripId: string }[] = [];
+      for (const [index, name] of otherLists.entries()) {
+        // In the order given, each in a place of its own.
+        const [other] = await tx<{ id: string }[]>`
+          insert into shopping.lists (house_id, kind, name, sort_order, created_at)
+          values (${houseId}, 'recurring', ${name}, ${index - otherLists.length},
+                  now() - interval '1 day') returning id`;
+        const [trip] = await tx<{ id: string }[]>`
+          insert into shopping.trips (house_id, list_id) values (${houseId}, ${other!.id}) returning id`;
+        others.push({ listId: other!.id, tripId: trip!.id });
+      }
+      await tx`
+        select shopping.add_main_list(${houseId}::uuid, (
+          select id from finance.categories
+          where house_id = ${houseId} and default_key = 'supermarket' and deleted_at is null))`;
+      const [row] = await tx<{ list_id: string; trip_id: string }[]>`
+        select l.id as list_id, t.id as trip_id from shopping.lists l
+        join shopping.trips t on t.list_id = l.id and t.finished_at is null and t.deleted_at is null
+        where l.house_id = ${houseId} and l.is_main`;
+      const list = { listId: row!.list_id, tripId: row!.trip_id, others };
+      for (const [index, regular] of regulars.entries()) {
+        await tx`
+          insert into shopping.regular_items
+            (house_id, list_id, name, group_key, default_quantity, sort_order)
+          values (${houseId}, ${list.listId}, ${regular.name}, ${regular.group},
+                  ${regular.quantity ?? null}, ${index})`;
+      }
+      for (const item of items) {
+        await tx`
+          insert into shopping.trip_items
+            (house_id, trip_id, name, group_key, quantity, note, created_by, is_not_must,
+             checked_at, checked_by)
+          values (${houseId}, ${list.tripId}, ${item.name}, ${item.group},
+                  ${item.quantity ?? null}, ${item.note ?? null}, ${item.addedBy ?? null},
+                  ${item.notMust ?? false}, ${item.checkedBy ? new Date() : null},
+                  ${item.checkedBy ?? null})`;
+      }
+      if (goingBy) {
+        await tx`
+          update shopping.trips set going_by = ${goingBy}, going_since = now()
+          where id = ${list.tripId}`;
+      }
+      return list;
+    });
+  } finally {
+    await sql.end();
+  }
+}
+
+/** The names on a trip that aren't removed, for checking what was saved (spec 005). */
+export async function tripItemsOf(
+  tripId: string,
+): Promise<{ name: string; group: string; quantity: string | null; note: string | null }[]> {
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    return await sql<
+      { name: string; group: string; quantity: string | null; note: string | null }[]
+    >`
+      select name, group_key as group, quantity, note from shopping.trip_items
+      where trip_id = ${tripId} and deleted_at is null order by created_at, id`;
+  } finally {
+    await sql.end();
+  }
+}
+
+/** The checked items of a trip that aren't removed, with who checked them (spec 005, AC-2.2). */
+export async function checkedItemsOf(
+  tripId: string,
+): Promise<{ name: string; checkedBy: string }[]> {
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    return await sql<{ name: string; checkedBy: string }[]>`
+      select name, checked_by as "checkedBy" from shopping.trip_items
+      where trip_id = ${tripId} and deleted_at is null and checked_at is not null
+      order by name`;
+  } finally {
+    await sql.end();
+  }
+}
+
+/** A list's current trip, and whether the trip given is finished (spec 005, T013). */
+export async function currentTripOf(listId: string): Promise<string> {
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    const [row] = await sql<{ id: string }[]>`
+      select id from shopping.trips
+      where list_id = ${listId} and finished_at is null and deleted_at is null`;
+    return row!.id;
+  } finally {
+    await sql.end();
+  }
+}
+
+/** A trip's expenses in money, must first (spec 005, AC-2.5). */
+export async function tripExpensesOf(tripId: string): Promise<
+  {
+    id: string;
+    amount: number;
+    isMust: boolean;
+    storeName: string | null;
+    categoryKey: string | null;
+    description: string | null;
+  }[]
+> {
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    const rows = await sql<
+      {
+        id: string;
+        amount: string;
+        is_must: boolean;
+        store_name: string | null;
+        category_key: string | null;
+        description: string | null;
+      }[]
+    >`
+      select e.id, e.amount, e.is_must, s.name as store_name, c.default_key as category_key,
+        e.description
+      from finance.expenses e left join finance.stores s on s.id = e.store_id
+      left join finance.categories c on c.id = e.category_id
+      where e.source = 'shopping' and e.source_id = ${tripId} and e.deleted_at is null
+      order by e.is_must desc`;
+    return rows.map((row) => ({
+      id: row.id,
+      amount: Number(row.amount),
+      isMust: row.is_must,
+      storeName: row.store_name,
+      categoryKey: row.category_key,
+      description: row.description,
+    }));
+  } finally {
+    await sql.end();
+  }
+}
+
+/**
+ * A quick list with its one trip and the items given (spec 005, T016),
+ * added straight in the database. Items with `checkedBy` are in the cart.
+ */
+export async function addQuickListTo(
+  houseId: string,
+  {
+    name = null,
+    items = [],
+    goingBy,
+  }: {
+    name?: string | null;
+    items?: { name: string; group: string; checkedBy?: string }[];
+    /** A member id: they tapped "I'm going shopping" (only they can finish, AC-2.4). */
+    goingBy?: string;
+  } = {},
+): Promise<{ listId: string; tripId: string }> {
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    return await sql.begin(async (tx) => {
+      const [list] = await tx<{ id: string }[]>`
+        insert into shopping.lists (house_id, kind, name)
+        values (${houseId}, 'quick', ${name}) returning id`;
+      const [trip] = await tx<{ id: string }[]>`
+        insert into shopping.trips (house_id, list_id, going_by, going_since)
+        values (${houseId}, ${list!.id}, ${goingBy ?? null}, ${goingBy ? new Date() : null})
+        returning id`;
+      for (const item of items) {
+        await tx`
+          insert into shopping.trip_items
+            (house_id, trip_id, name, group_key, checked_at, checked_by)
+          values (${houseId}, ${trip!.id}, ${item.name}, ${item.group},
+                  ${item.checkedBy ? new Date() : null}, ${item.checkedBy ?? null})`;
+      }
+      return { listId: list!.id, tripId: trip!.id };
+    });
+  } finally {
+    await sql.end();
+  }
+}
+
+/**
+ * Finishes a list's current trip straight in the database, the way
+ * `finishTrip` does (spec 005, T017): the items given on it (those marked
+ * bought are checked), a store, the expenses in money with their month rows
+ * (none for 0), the trip finished at `finishedAt` by `finishedBy`, and the
+ * list's next trip (a quick list is archived instead). Returns the trip's id
+ * and its expenses' ids.
+ */
+export async function addFinishedTrip(
+  houseId: string,
+  listId: string,
+  trip: {
+    finishedBy: string;
+    storeName: string;
+    /** In agorot. */
+    must: number;
+    notMust: number;
+    finishedAt: Date;
+    items: { name: string; group: string; bought: boolean }[];
+  },
+): Promise<{ tripId: string; mustExpenseId: string | null; notMustExpenseId: string | null }> {
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    return await sql.begin(async (tx) => {
+      const [current] = await tx<{ id: string; kind: string; category_id: string | null }[]>`
+        select t.id, l.kind, coalesce(l.category_id, (
+          select id from finance.categories
+          where house_id = ${houseId} and default_key = 'supermarket')) as category_id
+        from shopping.trips t join shopping.lists l on l.id = t.list_id
+        where t.list_id = ${listId} and t.finished_at is null and t.deleted_at is null`;
+      const tripId = current!.id;
+      for (const item of trip.items) {
+        await tx`
+          insert into shopping.trip_items
+            (house_id, trip_id, name, group_key, checked_at, checked_by)
+          values (${houseId}, ${tripId}, ${item.name}, ${item.group},
+                  ${item.bought ? trip.finishedAt : null}, ${item.bought ? trip.finishedBy : null})`;
+      }
+      const [store] = await tx<{ id: string }[]>`
+        insert into finance.stores (house_id, name) values (${houseId}, ${trip.storeName})
+        on conflict do nothing returning id`;
+      const storeId =
+        store?.id ??
+        (
+          await tx<{ id: string }[]>`
+            select id from finance.stores where house_id = ${houseId} and name = ${trip.storeName}`
+        )[0]!.id;
+      const paidOn = trip.finishedAt.toISOString().slice(0, 10);
+      const expense = async (amount: number, isMust: boolean) => {
+        if (amount === 0) return null;
+        const id = randomUUID();
+        await tx`
+          insert into finance.expenses
+            (id, house_id, amount, category_id, is_must, paid_on, paid_by, store_id,
+             source, source_id)
+          values (${id}, ${houseId}, ${amount}, ${current!.category_id}, ${isMust}, ${paidOn},
+                  ${trip.finishedBy}, ${storeId}, 'shopping', ${tripId})`;
+        await tx`
+          insert into finance.expense_months (house_id, expense_id, month, amount)
+          values (${houseId}, ${id}, date_trunc('month', ${paidOn}::date)::date, ${amount})`;
+        return id;
+      };
+      const mustExpenseId = await expense(trip.must, true);
+      const notMustExpenseId = await expense(trip.notMust, false);
+      await tx`
+        update shopping.trips set
+          finished_at = ${trip.finishedAt}, finished_by = ${trip.finishedBy},
+          store_id = ${storeId}, category_id = ${current!.category_id},
+          must_amount = ${trip.must}, not_must_amount = ${trip.notMust},
+          must_expense_id = ${mustExpenseId}, not_must_expense_id = ${notMustExpenseId},
+          going_by = null, going_since = null
+        where id = ${tripId}`;
+      if (current!.kind === "quick") {
+        await tx`update shopping.lists set archived_at = ${trip.finishedAt} where id = ${listId}`;
+      } else {
+        await tx`insert into shopping.trips (house_id, list_id) values (${houseId}, ${listId})`;
+      }
+      return { tripId, mustExpenseId, notMustExpenseId };
+    });
+  } finally {
+    await sql.end();
+  }
+}
+
+/** Whether a list is archived (a finished quick list) or deleted (spec 005, T016). */
+export async function listStateOf(
+  listId: string,
+): Promise<{ archived: boolean; deleted: boolean }> {
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    const [row] = await sql<{ archived: boolean; deleted: boolean }[]>`
+      select archived_at is not null as archived, deleted_at is not null as deleted
+      from shopping.lists where id = ${listId}`;
+    return row!;
+  } finally {
+    await sql.end();
+  }
+}
+
+/** Whether a trip is finished (spec 005, T013). */
+export async function isFinished(tripId: string): Promise<boolean> {
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    const [row] = await sql<{ finished: boolean }[]>`
+      select finished_at is not null as finished from shopping.trips where id = ${tripId}`;
+    return row!.finished;
+  } finally {
+    await sql.end();
+  }
+}
+
+/** Adds an unchecked item to a trip, as another phone would (the change is announced live; spec 005, T013). */
+export async function addTripItem(
+  houseId: string,
+  tripId: string,
+  item: { name: string; group: string },
+): Promise<void> {
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    await sql`
+      insert into shopping.trip_items (house_id, trip_id, name, group_key)
+      values (${houseId}, ${tripId}, ${item.name}, ${item.group})`;
+  } finally {
+    await sql.end();
+  }
+}
+
+/**
+ * Changes a list's money category for a test (spec 005, T013): "none" takes
+ * it away, "hidden" hides it in money settings and keeps it on the list.
+ */
+export async function setListCategory(listId: string, change: "none" | "hidden"): Promise<void> {
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    if (change === "none") {
+      await sql`update shopping.lists set category_id = null where id = ${listId}`;
+    } else {
+      await sql`
+        update finance.categories set hidden = true
+        where id = (select category_id from shopping.lists where id = ${listId})`;
+    }
+  } finally {
+    await sql.end();
+  }
+}
+
+/** A list's money category, by its default key (spec 005, T015). */
+export async function listCategoryKeyOf(listId: string): Promise<string | null> {
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    const [row] = await sql<{ key: string | null }[]>`
+      select c.default_key as key from shopping.lists l
+      left join finance.categories c on c.id = l.category_id
+      where l.id = ${listId}`;
+    return row!.key;
+  } finally {
+    await sql.end();
+  }
+}
+
 /** The size in bytes of a stored photo, from its address in the app ("/photos/…"), or null. */
 export async function storedPhotoBytes(address: string): Promise<number | null> {
   const name = address.replace(/^\/photos\//, "");
@@ -406,6 +796,19 @@ export const test = base.extend<{
   newcomer: E2eNewcomer;
   outsider: E2eNewcomer;
 }>({
+  /**
+   * Opening an address waits out the app's own refresh. A live screen draws
+   * itself again from the server when its channel joins or a change arrives
+   * (spec 005), and on iPhone (WebKit) that counts as a navigation, which
+   * cuts off a `page.goto` started at the same moment. A person opening a
+   * page then just sees it load; here the address is opened again, up to
+   * four times (`openAfterSave`), and the test still checks what it shows.
+   */
+  page: async ({ page }, provide) => {
+    const goto = page.goto.bind(page);
+    page.goto = (url, options) => gotoPastRefreshes(page, () => goto(url, options));
+    await provide(page);
+  },
   member: async ({}, provide, testInfo) => {
     const member = await createMember(isHebrew(testInfo.project.use.locale) ? "he" : "en");
     await provide(member);

@@ -153,3 +153,80 @@ export async function signOutFromNavigation(page: Page): Promise<void> {
   const navigation = await openNavigation(page);
   await navigation.getByRole("button", { name: /^(יציאה|Sign out)$/ }).click();
 }
+
+/** The quick-add kinds' names in the "+" menu, in both languages. */
+const QUICK_ADD_KINDS = {
+  expense: /^(הוצאה|Expense)$/,
+  shopping: /^(פריט לקנייה|Shopping item)$/,
+};
+
+/**
+ * "+" and then a kind (spec 006, AC-1.6). With money and shopping both on (as
+ * locally and on previews), "+" opens a menu of the two kinds (spec 005,
+ * T010); the floating "+" on phones, the sidebar's on computers.
+ */
+export async function quickAdd(page: Page, kind: keyof typeof QUICK_ADD_KINDS): Promise<void> {
+  await page.getByTestId(isWide(page) ? "quick-add-labelled" : "quick-add-floating").click();
+  await page.getByRole("menuitem", { name: QUICK_ADD_KINDS[kind] }).click();
+}
+
+/**
+ * Spec 005 (T009): resolves with the answer to the page's first join of the house's channel:
+ * "ok", or "error" when it was refused (for example, sent before the sign-in
+ * token reached Realtime).
+ */
+export function firstJoin(page: Page, houseId: string): Promise<string> {
+  return new Promise((resolve) => {
+    page.on("websocket", (socket) => {
+      socket.on("framereceived", ({ payload }) => {
+        const text = typeof payload === "string" ? payload : payload.toString();
+        if (!text.includes(`"realtime:shopping:${houseId}"`) || !text.includes('"phx_reply"')) {
+          return;
+        }
+        const status = /"status":"(\w+)"/.exec(text)?.[1];
+        if (status) resolve(status);
+      });
+    });
+  });
+}
+
+/**
+ * Opens an address right after a save. The save's own refresh can still be on
+ * its way (WebKit is slower to finish it) and interrupt the new page; then it
+ * opens the address again, as a person would.
+ */
+export async function openAfterSave(page: Page, path: string): Promise<void> {
+  await gotoPastRefreshes(page, () => page.goto(path));
+}
+
+/**
+ * Runs a navigation, and runs it again if the app's own refresh interrupted
+ * it. A screen can redraw a few times in a row (a shopping screen's live
+ * channel joining, then a change arriving), so it waits for the page to
+ * settle between tries, and gives up after four.
+ */
+export async function gotoPastRefreshes<T>(page: Page, go: () => Promise<T>): Promise<T> {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      return await go();
+    } catch (error) {
+      if (attempt === 4 || !String(error).includes("is interrupted by another navigation")) {
+        throw error;
+      }
+      await page.waitForLoadState("networkidle").catch(() => undefined);
+    }
+  }
+}
+
+/**
+ * Waits until no toast is showing. On a small phone a toast covers the bottom
+ * of the screen for a few seconds (5, or 8 with Undo), and a tap there
+ * lands on the toast.
+ */
+export async function toastsGone(page: Page): Promise<void> {
+  // A pointer resting on a toast keeps it open: move it out of the way first.
+  await page.mouse.move(0, 0);
+  await expect(
+    page.getByRole("region", { name: /התראות|Notifications/ }).getByRole("listitem"),
+  ).toHaveCount(0, { timeout: 15_000 });
+}

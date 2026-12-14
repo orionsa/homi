@@ -9,7 +9,7 @@ import {
   type E2eHouse,
   type E2eNewcomer,
 } from "./fixtures";
-import { hydrated, isHebrew, signInTo } from "./helpers";
+import { hydrated, isHebrew, openAfterSave, signInTo } from "./helpers";
 import { addMonths, shown, thisMonth } from "./money-dates";
 
 // Spec 003, T014: changing bills "just this one" or "from now on",
@@ -103,8 +103,13 @@ async function houseWithGym(
 }
 
 /** The amount on a payment's page. */
+/**
+ * Opens `path` right after a save. The save's own refresh of the bill page
+ * can still be on its way after its message shows, and would interrupt the
+ * first attempt (seen on the iPhone projects in CI): then it's opened again.
+ */
 async function paymentAmount(page: Page, billId: string, month: string) {
-  await page.goto(`/money/bills/${billId}/${month}`);
+  await openAfterSave(page, `/money/bills/${billId}/${month}`);
   return page.locator("main").getByText(/^₪/).first();
 }
 
@@ -171,7 +176,7 @@ test("003 AC-3.9 stopping a bill", async ({ page, newcomer, outsider }, testInfo
   await stop.getByRole("button", { name: text.stopSave }).click();
   await expect(page.getByText(text.ended, { exact: true })).toBeVisible();
   // Nothing of it counts this month any more.
-  await page.goto("/money");
+  await openAfterSave(page, "/money");
   await expect(
     page.locator("section[aria-labelledby=month-expenses]").getByText("Gym"),
   ).toHaveCount(0);

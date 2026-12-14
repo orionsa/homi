@@ -43,7 +43,7 @@ const DEFAULT_CATEGORIES: { key: DefaultCategoryKey; emoji: string; color: Membe
   { key: "other", emoji: "📦", color: 2 },
 ];
 
-/** AmountInput: empty with a hint, filled, with an error, disabled. */
+/** AmountInput: empty with a hint, 0 where it is allowed, filled, with an error, disabled. */
 export function AmountInputSection() {
   const t = useTranslations("gallery");
   const money = useTranslations("money");
@@ -56,6 +56,13 @@ export function AmountInputSection() {
           <AmountInput
             label={t("samples.price")}
             hint={t("samples.priceHint")}
+            errorMessage={(error) => amountErrors(error)}
+          />
+          <AmountInput
+            label={t("samples.zeroAllowed")}
+            defaultValue={0}
+            allowZero
+            required
             errorMessage={(error) => amountErrors(error)}
           />
           <AmountInput
