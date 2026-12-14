@@ -15,6 +15,7 @@ import { uploadPhoto } from "@/lib/photos/storage";
 import { isReleased } from "@/lib/release";
 import { signInUrl } from "@/lib/safe-next";
 import { endIncomeOf } from "@/modules/finance";
+import { releaseMemberTasks } from "@/modules/tasks";
 import {
   cancelInvite,
   changeRole,
@@ -85,6 +86,10 @@ export async function removeMemberAction(
       // month, in the same change, before identity's own (afterwards the
       // house's money is out of reach for someone who left).
       await endIncomeOf(tx, memberId);
+      // Spec 007 (AC-10.3; decision #76): their waiting and accepted tasks go
+      // back to the open pool and they leave every rotation, before identity's
+      // own change, in the same transaction.
+      await releaseMemberTasks(tx, memberId);
       await removeMember(tx, memberId);
     });
   } catch (error) {

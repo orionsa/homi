@@ -32,7 +32,7 @@ No setup task: the plan (PR #115) and this list are the setup. Nothing new to in
 
 **Independent test**: `npm run test:db && npm run test:integration && npm run test:unit` pass, including the new `007 AC-…` tests.
 
-- [ ] T001 Add the tasks schema, its rules and the `tasks` switch in supabase/migrations/0017_tasks.sql
+- [x] T001 Add the tasks schema, its rules and the `tasks` switch in supabase/migrations/0017_tasks.sql
   - **Blocked by**: none (the plan, PR #115, is merged)
   - **Covers**: AC-10.1 (database part), AC-10.2 (database part)
   - **Files**: supabase/migrations/0017_tasks.sql, supabase/tests/tasks.test.sql, src/lib/db/types.ts (regenerated with `npm run db:types`), src/lib/release.ts (`FEATURES` gains `tasks`) and its test, tests/integration/isolation.test.ts (every new table), tests/integration/fixtures.ts and tests/e2e/fixtures.ts (clean-up of tasks rows; one row in every new table for isolation), docs/architecture/data-model.md and architecture.md (change log, only if anything differs from the plan)
@@ -46,7 +46,7 @@ No setup task: the plan (PR #115) and this list are the setup. Nothing new to in
   - **Tests**: pgTAP (supabase/tests/tasks.test.sql): each check constraint (status and assignee agree; to-do and appointment columns; event kinds; participant member or guest; series rule shapes), each composite key refuses a row pointing into the other house ("007 AC-10.1 …"), the comment author policy, and "007 AC-10.2 a tasks change is in the audit log". Integration "007 AC-10.1 a member of House A can't read or change House B's tasks rows" over every new table (read, insert, update, soft delete). The convention test passes for every new table; release.test.ts finds the `tasks` row.
   - **How to test manually**: `npm run db:reset && npm run test:db`: passes. In local Supabase Studio, the `tasks` schema has the eight tables and the switch `tasks` is off.
 
-- [ ] T002 Start the tasks module: errors, schemas, status rules, and releasing a removed member's tasks
+- [x] T002 Start the tasks module: errors, schemas, status rules, and releasing a removed member's tasks
   - **Blocked by**: T001
   - **Covers**: AC-10.3 (module part)
   - **Files**: src/modules/tasks/{index.ts,errors.ts (+ test),schemas.ts (+ test),current.ts}, src/modules/tasks/rules/status.ts (+ status.test.ts), src/modules/tasks/commands/releaseMemberTasks.ts, src/app/(app)/(shell)/members/actions.ts and profile/actions.ts (call `releaseMemberTasks` before `removeMember` / `leaveHouse`, after `endIncomeOf`), src/app/removal-callers.test.ts (checks `releaseMemberTasks(` too), messages/he.json, messages/en.json (`TaskError` messages), tests/integration/tasks-removal.test.ts, docs/architecture/architecture.md (module structure: tasks' first code, change log), scripts/check-boundaries config only if the new module needs listing
@@ -58,8 +58,9 @@ No setup task: the plan (PR #115) and this list are the setup. Nothing new to in
     - `releaseMemberTasks(tx, memberId)`: the member's Waiting and Accepted tasks become Open with no assignee; their rotation rows are soft-deleted; Done and Cancelled tasks, comments and "for whom" are unchanged (research R10).
   - **Tests**: unit: every pair of status and action in status.test.ts (allowed ones give the table's result, the rest refuse). Integration "007 AC-10.3 a removed member's waiting and accepted tasks go back to the open pool and they leave every rotation" (also for leaving the house); the removal-callers test fails if a caller forgets `releaseMemberTasks`.
   - **How to test manually**: `npm run test:unit -- status && npm run test:integration -- tasks-removal`: pass.
+  - **As built**: error codes follow finance's and shopping's: `not-allowed` and `invalid` instead of the plan's `refused`. The page buttons come from `allowedButtons(task, callerId)`. "Not done after all" opens the task when its assignee has left since (status.ts). A series whose fixed assignee leaves gets no assignee, so its later occurrences start open.
 
-- [ ] T003 [P] Add TaskRow and PhotoGrid to src/ui/components/
+- [x] T003 [P] Add TaskRow and PhotoGrid to src/ui/components/
   - **Blocked by**: none
   - **Covers**: AC-4.4 (component part)
   - **Files**: src/ui/components/TaskRow.tsx (+ TaskRow.test.tsx), src/ui/components/PhotoGrid.tsx (+ PhotoGrid.test.tsx), src/ui/index.ts, src/app/dev/ui/sections/TasksSection.tsx (gallery), messages/*.json, tests/e2e/gallery.spec.ts, docs/architecture/ui-components.md (components table, change log)
@@ -69,8 +70,9 @@ No setup task: the plan (PR #115) and this list are the setup. Nothing new to in
     - Mirrored right-to-left, in the gallery in every state (light and dark), passing the axe check.
   - **Tests**: unit "007 AC-4.4 a task row shows title, type, when, assignee and for whom" and the marks have accessible names; PhotoGrid's remove button names its photo; the gallery's size and axe checks over the new entries.
   - **How to test manually**: `/dev/ui?lang=he` and `?lang=en&theme=dark`: the rows and the photo grid look right and mirror correctly.
+  - **As built**: a photo opens full size in a `BottomSheet` (Dialog is the confirm-or-cancel component). A done row's title is muted and struck through and its type icon dims; the avatar stays at full strength, because dimmed initials fail the contrast check.
 
-- [ ] T004 [P] Add CalendarWeek, CalendarMonth and the calendar layout rule
+- [x] T004 [P] Add CalendarWeek, CalendarMonth and the calendar layout rule
   - **Blocked by**: none
   - **Covers**: AC-5.1 (component part), AC-5.4 (component part), AC-5.6 (component part)
   - **Files**: src/modules/tasks/rules/calendar-layout.ts (+ calendar-layout.test.ts) — pure, no database, src/ui/components/CalendarWeek.tsx, CalendarMonth.tsx (+ tests), src/ui/index.ts, src/app/dev/ui/sections/CalendarSection.tsx (gallery, with a busy made-up month), messages/*.json, tests/e2e/gallery.spec.ts (also at desktop size for these two), docs/architecture/ui-components.md, docs/architecture/decisions.md only if the approach differs from #77
@@ -81,6 +83,7 @@ No setup task: the plan (PR #115) and this list are the setup. Nothing new to in
     - Items take a member colour or neutral, a faded state, and a link; right-to-left mirrored; axe passes.
   - **Tests**: unit "007 AC-5.1 weeks and months start on Sunday", "007 AC-5.4 a multi-day event is one bar across its days, broken at the week's edge", "007 AC-5.6 a day with more items than fit shows how many more"; the gallery checks at phone and desktop size.
   - **How to test manually**: `/dev/ui?lang=he`: the calendar section's week is a list on a phone and seven columns on a computer; the month shows bars and "+N more", which opens the day.
+  - **As built**: the components take plain, already-translated data (`@/ui` can't use the tasks module); the page runs `layoutWeek` / `layoutMonth` (exported from `@/modules/tasks`) and passes the result in. In the month a day is one 44 px button that opens its list, where each thing is a link: the cells are too small for a 44 px target per thing, so an item in the month opens with one tap more (AC-5.5). The desktop-size check is in the gallery test (it widens the phone page to 1440 px), since the desktop projects run only the frame's tests. In the week's columns a bar's title shows on its first day only.
 
 **Checkpoint**: the database, the status rules and the components are ready; nothing visible yet.
 

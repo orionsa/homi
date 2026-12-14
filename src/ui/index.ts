@@ -17,6 +17,18 @@ export {
 } from "./components/Avatar";
 export { BottomSheet, type BottomSheetProps } from "./components/BottomSheet";
 export { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from "./components/Button";
+export {
+  CalendarMonth,
+  type CalendarMonthDay,
+  type CalendarMonthProps,
+  type CalendarMonthWeek,
+} from "./components/CalendarMonth";
+export {
+  CalendarWeek,
+  type CalendarWeekDay,
+  type CalendarWeekProps,
+} from "./components/CalendarWeek";
+export { type CalendarBar, type CalendarEntry } from "./components/calendar-entry";
 export { Card, type CardPadding, type CardProps } from "./components/Card";
 export { CenteredCard, type CenteredCardProps } from "./components/CenteredCard";
 export {
@@ -53,6 +65,7 @@ export { NavDrawer, type NavDrawerProps } from "./components/NavDrawer";
 export { NavList, type NavListItem, type NavListProps } from "./components/NavList";
 export { Columns, FormWidth, PageBody, type ColumnsProps } from "./components/PageBody";
 export { PalettePicker, type PalettePickerProps } from "./components/PalettePicker";
+export { PhotoGrid, type GridPhoto, type PhotoGridProps } from "./components/PhotoGrid";
 export { PhotoPicker, type PhotoPickerProps } from "./components/PhotoPicker";
 export {
   QuickAddButton,
@@ -74,6 +87,7 @@ export {
 export { SideNav, type SideNavProps } from "./components/SideNav";
 export { Steps, type StepsProps } from "./components/Steps";
 export { SummaryTiles, type SummaryTilesProps } from "./components/SummaryTiles";
+export { TaskRow, type TaskRowMark, type TaskRowProps } from "./components/TaskRow";
 export {
   Toaster,
   toast,
@@ -100,6 +114,7 @@ export {
   ArrowLeft,
   ArrowRight,
   Banknote,
+  CalendarClock,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -108,6 +123,7 @@ export {
   Eye,
   EyeOff,
   House,
+  ImagePlus,
   Link2,
   ListChecks,
   LogIn,

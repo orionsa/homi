@@ -26,7 +26,7 @@ A repeating task's rule and template (R5).
 | `assignee_id` | uuid, null | the assignee when there is no rotation |
 | `event_id` | uuid, null | template link to an event |
 
-Checks: monthly has either `month_day` or (`month_week`, `month_weekday`), not both; weekly has weekdays; others have neither; not both `ends_on` (as "until") and `end_count`; `end_time > start_time`.
+Checks: monthly has either `month_day` or (`month_week`, `month_weekday`), not both; weekly has weekdays; others have neither; `ends_on` no earlier than the day before `starts_on` ("from now on" on the first date); a to-do template has no times or location, an appointment template has a start time and `end_time > start_time`. (`ends_on` and `end_count` may both be set: ending a counted series "from now on" sets `ends_on`.)
 
 ## tasks.series_rotation
 

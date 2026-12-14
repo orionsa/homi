@@ -1,0 +1,151 @@
+import { z } from "zod";
+
+import { isDay } from "@/lib/months";
+
+/**
+ * The tasks module's shared input checks (spec 007, data-model.md). Every
+ * value from a request is checked with these before use; the database checks
+ * the same limits again (migration 0017: `tasks.is_line`, `tasks.is_text`).
+ *
+ * Zod counts lengths in UTF-16 units and the database in characters, so an
+ * emoji counts as 2 here and 1 there: the app is slightly stricter, never
+ * looser.
+ */
+
+export const idSchema = z.uuid();
+
+/**
+ * Everything either side counts as a space. JavaScript's `\s` and the
+ * database's `\s` differ: the database also counts U+0085 (next line) and
+ * U+001C–U+001F (separators), so those count as spaces here too (as in
+ * spec 005's names). Otherwise the app would accept a line the database refuses.
+ */
+const SPACES = /[\s\u0085\u001c-\u001f]+/g;
+const EDGE_SPACES = /^[\s\u0085\u001c-\u001f]+|[\s\u0085\u001c-\u001f]+$/g;
+
+/** One line: "  Fix   the sink " → "Fix the sink" (`tasks.is_line`). */
+export function normalizeLine(text: string): string {
+  return text.replace(SPACES, " ").trim();
+}
+
+/** Several lines, trimmed at both ends only (`tasks.is_text`). */
+export function trimText(text: string): string {
+  return text.replace(EDGE_SPACES, "");
+}
+
+/** A required line of 1–max characters. */
+const lineSchema = (maxLength: number) =>
+  z.string().transform(normalizeLine).pipe(z.string().min(1).max(maxLength));
+
+/** An optional line; empty means none (null). */
+const optionalLineSchema = (maxLength: number) =>
+  z
+    .string()
+    .transform(normalizeLine)
+    .pipe(z.string().max(maxLength))
+    .transform((text) => (text === "" ? null : text));
+
+/** A required text of 1–max characters, several lines allowed. */
+const textSchema = (maxLength: number) =>
+  z.string().transform(trimText).pipe(z.string().min(1).max(maxLength));
+
+/** An optional text; empty means none (null). */
+const optionalTextSchema = (maxLength: number) =>
+  z
+    .string()
+    .transform(trimText)
+    .pipe(z.string().max(maxLength))
+    .transform((text) => (text === "" ? null : text));
+
+/** data-model.md `tasks.title`, `series.title`: 1–100 characters, one line. */
+export const titleSchema = lineSchema(100);
+
+/** data-model.md `tasks.description`, `series.description`: up to 2,000 characters. */
+export const descriptionSchema = optionalTextSchema(2000);
+
+/** data-model.md `tasks.location`, `series.location`, `events.location`: up to 200 characters, one line. */
+export const locationSchema = optionalLineSchema(200);
+
+/** data-model.md `tasks.decline_reason`: up to 200 characters (AC-2.4). */
+export const declineReasonSchema = optionalTextSchema(200);
+
+/** data-model.md `comments.body`: 1–1,000 characters (AC-7.1). */
+export const commentBodySchema = textSchema(1000);
+
+/** data-model.md `events.title`: 1–100 characters, one line (AC-6.1). */
+export const eventTitleSchema = lineSchema(100);
+
+/** data-model.md `events.note`: up to 2,000 characters (AC-6.1). */
+export const eventNoteSchema = optionalTextSchema(2000);
+
+/** data-model.md `event_participants.guest_name`: 1–60 characters, one line (AC-6.2). */
+export const guestNameSchema = lineSchema(60);
+
+/** A calendar day, "2026-12-14" (a to-do's due date, an all-day event). */
+export const daySchema = z.string().refine(isDay, { message: "Not a day (YYYY-MM-DD)" });
+
+/** A time of day in the house's time zone, "16:00" (24-hour). */
+export const timeSchema = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
+
+export const TASK_TYPES = ["todo", "appointment"] as const;
+export const taskTypeSchema = z.enum(TASK_TYPES);
+export type TaskType = z.infer<typeof taskTypeSchema>;
+
+export const TASK_STATUSES = ["open", "waiting", "accepted", "done", "cancelled"] as const;
+export const taskStatusSchema = z.enum(TASK_STATUSES);
+export type TaskStatus = z.infer<typeof taskStatusSchema>;
+
+export const EVENT_KINDS = ["slot", "all_day", "days"] as const;
+export const eventKindSchema = z.enum(EVENT_KINDS);
+export type EventKind = z.infer<typeof eventKindSchema>;
+
+/**
+ * A repeating task's rule (data-model.md `series.frequency`, `series.interval`,
+ * `series.weekdays`, `series.month_day`, `series.month_week`,
+ * `series.month_weekday`, `series.ends_on`, `series.end_count`; AC-9.1).
+ */
+export const repeatRuleSchema = z
+  .object({
+    frequency: z.enum(["daily", "weekly", "monthly", "yearly"]),
+    interval: z.number().int().min(1).max(99).default(1),
+    /** Weekly: 0 (Sunday) – 6, each once. */
+    weekdays: z
+      .array(z.number().int().min(0).max(6))
+      .min(1)
+      .max(7)
+      .refine((days) => new Set(days).size === days.length, "each day once")
+      .optional(),
+    /** Monthly on a date: 1–31. */
+    monthDay: z.number().int().min(1).max(31).optional(),
+    /** Monthly on the nth weekday ("the second Tuesday"): week 1–5 and day 0–6. */
+    monthWeek: z.number().int().min(1).max(5).optional(),
+    monthWeekday: z.number().int().min(0).max(6).optional(),
+    startsOn: daySchema,
+    /** The end: never (neither), on a date, or after a number of times. */
+    endsOn: daySchema.optional(),
+    endCount: z.number().int().min(1).max(999).optional(),
+  })
+  .refine((rule) => (rule.frequency === "weekly") === (rule.weekdays !== undefined), {
+    message: "weekly has its days, and only weekly",
+    path: ["weekdays"],
+  })
+  .refine(
+    (rule) =>
+      rule.frequency === "monthly"
+        ? (rule.monthDay === undefined) !== (rule.monthWeek === undefined)
+        : rule.monthDay === undefined && rule.monthWeek === undefined,
+    { message: "monthly has a date or a weekday, not both", path: ["monthDay"] },
+  )
+  .refine((rule) => (rule.monthWeek === undefined) === (rule.monthWeekday === undefined), {
+    message: "the nth weekday has both its week and its day",
+    path: ["monthWeekday"],
+  })
+  .refine((rule) => !(rule.endsOn !== undefined && rule.endCount !== undefined), {
+    message: "one end: a date or a number of times",
+    path: ["endCount"],
+  })
+  .refine((rule) => rule.endsOn === undefined || rule.endsOn >= rule.startsOn, {
+    message: "the end is on or after the first date",
+    path: ["endsOn"],
+  });
+export type RepeatRule = z.infer<typeof repeatRuleSchema>;

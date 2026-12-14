@@ -193,7 +193,11 @@
       "sectionTabs": "Section bar",
       "pageBody": "Widths and columns",
       "centeredCard": "Centred card",
-      "shoppingItemRow": "Shopping item row"
+      "shoppingItemRow": "Shopping item row",
+      "taskRow": "Task row",
+      "photoGrid": "Photo grid",
+      "calendarWeek": "Calendar week",
+      "calendarMonth": "Calendar month"
     },
     "rows": {
       "weights": "Weights",
@@ -252,7 +256,12 @@
       "memberLabels": "First names, and full names when a first name repeats",
       "undoProgress": "An undo that shows it's working",
       "shoppingList": "On the list: everything, carried over, a bare item, disabled",
-      "shoppingMode": "Shopping mode: not checked, in the cart, disabled"
+      "shoppingMode": "Shopping mode: not checked, in the cart, disabled",
+      "taskRows": "Tasks in a list",
+      "photoGrid": "Photos, with remove and add",
+      "photoGridReadOnly": "Photos only",
+      "calendarWeek": "A busy week (a list on a phone, columns on a computer)",
+      "calendarMonth": "A busy month: bars across days and \"+N more\""
     },
     "samples": {
       "text": "Hello, home",
@@ -348,7 +357,25 @@
       "tomatoesQuantity": "1 kg",
       "tomatoesNote": "Ripe ones, for a salad",
       "longItem": "Whole wheat pita bread from the bakery near the market, the small ones",
-      "zeroAllowed": "Not-must amount (0 allowed)"
+      "zeroAllowed": "Not-must amount (0 allowed)",
+      "fixSink": "Fix the sink",
+      "dentist": "Dentist for Noam",
+      "bookHotel": "Book the hotel",
+      "trash": "Take out the trash",
+      "vacation": "Hotel vacation",
+      "dueThursday": "Thu 18/12",
+      "dentistWhen": "Tue 16/12 · 16:00–16:30",
+      "dueYesterday": "Sun 14/12",
+      "doneWhen": "Mon 15/12",
+      "forNoam": "For Noam",
+      "forAll": "For Noam and Yael",
+      "grandma": "Grandma visits",
+      "schoolTrip": "School trip",
+      "parentsMeeting": "Parents' meeting",
+      "packing": "Pack for the trip",
+      "plumber": "Plumber",
+      "birthday": "Noa's birthday",
+      "bigShop": "Big shop"
     }
   },
   "palettes": {
@@ -427,6 +454,19 @@
     "not-current": "This list was finished in the meantime, so it can't change anymore.",
     "someone-going": "Someone else is going shopping already. Refresh to see who.",
     "not-going": "Only the one who tapped \"I'm going shopping\" can finish this trip.",
+    "invalid": "Something here isn't right. Check it and try again."
+  },
+  "tasksErrors": {
+    "not-allowed": "You can't do that.",
+    "not-found": "This wasn't found. It may have been deleted.",
+    "changed": "Someone changed this task a moment ago. Here's how it is now.",
+    "not-assignee": "Only the person it's waiting for can accept or decline it.",
+    "not-adult": "Only an adult of the house can do this task.",
+    "not-author": "Only the person who wrote a comment can change or delete it.",
+    "too-many-photos": "A task or an event can have up to 10 photos.",
+    "bad-times": "The end has to be after the start, on the same day.",
+    "type-change-needs-confirm": "Changing the type removes the time and the place. Confirm to go on.",
+    "series-scope-needed": "Choose: just this one, or from now on.",
     "invalid": "Something here isn't right. Check it and try again."
   },
   "shoppingGroups": {
@@ -650,6 +690,34 @@
       "meTo": "You're going shopping: {list}",
       "other": "{name} is going shopping",
       "otherTo": "{name} is going shopping: {list}"
+    }
+  },
+  "tasks": {
+    "type": {
+      "todo": "To-do",
+      "appointment": "Appointment"
+    },
+    "row": {
+      "open": "Open",
+      "overdue": "Overdue",
+      "declinedBy": "Declined by {name}",
+      "waitingFor": "Waiting for {name}",
+      "cancelled": "Cancelled",
+      "forWhom": "For {names}"
+    },
+    "photos": {
+      "photo": "Photo {number} of {count}",
+      "remove": "Remove photo {number}",
+      "add": "Add photo",
+      "close": "Close"
+    },
+    "calendar": {
+      "today": "Today",
+      "nothing": "Nothing planned",
+      "more": "+{count} more",
+      "things": "{count, plural, one {# thing} other {# things}}",
+      "week": "Week of {day}",
+      "close": "Close"
     }
   },
   "money": {

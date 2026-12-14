@@ -44,6 +44,18 @@ const SHOPPING_TABLES_REFERRING_FIRST = [
   "shopping.lists",
 ] as const;
 
+/** Every tasks table (spec 007), the ones that refer to others first. Fixed names, never input. */
+const TASKS_TABLES_REFERRING_FIRST = [
+  "tasks.comments",
+  "tasks.task_for_whom",
+  "tasks.tasks",
+  "tasks.series_acceptances",
+  "tasks.series_rotation",
+  "tasks.series",
+  "tasks.event_participants",
+  "tasks.events",
+] as const;
+
 export type E2eMember = {
   email: string;
   password: string;
@@ -164,6 +176,10 @@ export async function removeNewcomer(newcomer: E2eNewcomer): Promise<void> {
       await tx`set local session_replication_role = replica`;
       if (houses.length > 0) {
         await tx`delete from platform.audit_log where house_id = any(${houses})`;
+        // Spec 007: a house made in a test may have tasks and events.
+        for (const table of TASKS_TABLES_REFERRING_FIRST) {
+          await tx.unsafe(`delete from ${table} where house_id = any($1)`, [houses]);
+        }
         // Spec 005: a house made through the app has shopping rows (its
         // Supermarket list). Every shopping table, the referring ones first.
         for (const table of SHOPPING_TABLES_REFERRING_FIRST) {

@@ -51,15 +51,20 @@ const COMPONENTS = [
   "CenteredCard",
   // Spec 005, T007.
   "ShoppingItemRow",
+  // Spec 007, T003 and T004.
+  "TaskRow",
+  "PhotoGrid",
+  "CalendarWeek",
+  "CalendarMonth",
 ] as const;
 
 const PALETTES = ["teal", "indigo", "rose", "amber", "emerald", "slate"] as const;
 
 /**
  * Photos in the gallery: three avatars with a photo, the photo picker's
- * sample, and the cover photo (spec 002).
+ * sample, and the cover photo (spec 002); three in the photo grid (spec 007).
  */
-const PHOTOS_IN_GALLERY = 5;
+const PHOTOS_IN_GALLERY = 8;
 
 const LIGHT_BACKGROUND = "rgb(255, 255, 255)";
 const DARK_BACKGROUND = "rgb(15, 17, 21)";
@@ -80,7 +85,7 @@ const section = (page: Page, component: string) =>
   page.locator(`section[aria-labelledby="gallery-${component}"]`);
 
 /** Runs the axe accessibility checks on the page; returns what failed, readably. */
-async function axeViolations(page: Page, rules?: string[]) {
+async function axeViolations(page: Page, rules?: string[], include?: string[]) {
   // Wait for overlays to finish fading in: mid-animation colours are blends.
   await page.waitForFunction(() =>
     document
@@ -93,6 +98,8 @@ async function axeViolations(page: Page, rules?: string[]) {
   );
   let builder = new AxeBuilder({ page });
   if (rules) builder = builder.withRules(rules);
+  // Only these parts of the page: the whole gallery is slow to check in WebKit.
+  for (const selector of include ?? []) builder = builder.include(selector);
   const { violations } = await builder.analyze();
   return violations.map(
     (violation) =>
@@ -192,6 +199,28 @@ test.describe("gallery", () => {
       shopping.getByRole("button", { name: hebrew ? "עריכת חלב" : "Edit Milk" }),
     ).toBeVisible();
     await expect(shopping.getByText(hebrew ? "לא הכרחי" : "Not-must")).toHaveCount(2);
+
+    // TaskRow (spec 007, AC-4.4): six rows, each one link; "Open" on the
+    // two with no assignee, the marks as text.
+    const taskRows = section(page, "TaskRow").getByRole("link");
+    await expect(taskRows).toHaveCount(6);
+    await expect(
+      section(page, "TaskRow").getByText(hebrew ? "פתוחה" : "Open", { exact: true }),
+    ).toHaveCount(2);
+    await expect(section(page, "TaskRow").getByText(hebrew ? "באיחור" : "Overdue")).toBeVisible();
+
+    // PhotoGrid (spec 007): a photo opens full size; remove takes it away.
+    const grid = section(page, "PhotoGrid");
+    await grid.getByRole("button", { name: hebrew ? "תמונה 1 מתוך 2" : "Photo 1 of 2" }).click();
+    const viewer = page.getByRole("dialog", { name: hebrew ? "תמונה 1 מתוך 2" : "Photo 1 of 2" });
+    await expect(viewer.locator("img")).toBeVisible();
+    await viewer.getByRole("button", { name: hebrew ? "סגירה" : "Close" }).click();
+    await expect(viewer).toBeHidden();
+    await grid.getByRole("button", { name: hebrew ? "הסרת תמונה 2" : "Remove photo 2" }).click();
+    await expect(grid.locator("img")).toHaveCount(2);
+    await expect(
+      grid.getByRole("button", { name: hebrew ? "הוספת תמונה" : "Add photo" }),
+    ).toBeVisible();
 
     // Overlays open from their sections; each toast tone and one with Undo.
     await expect(section(page, "BottomSheet").getByRole("button")).toHaveCount(1);
@@ -446,6 +475,72 @@ test.describe("gallery", () => {
     // The other switches are kept.
     await expect(page.locator("html")).toHaveAttribute("lang", lang);
     await expect(page.locator("html")).toHaveClass(/\blight\b/);
+  });
+
+  test("007 AC-5.1 AC-5.4 AC-5.6 the calendar at phone and desktop size", async ({
+    page,
+  }, testInfo) => {
+    // WebKit is slow to check accessibility; the other accessibility test needs the same.
+    test.setTimeout(90_000);
+    const lang = languageOf(testInfo);
+    const hebrew = lang === "he";
+    await openGallery(page, { lang });
+    const week = section(page, "CalendarWeek");
+    const calendarParts = [
+      'section[aria-labelledby="gallery-CalendarWeek"]',
+      'section[aria-labelledby="gallery-CalendarMonth"]',
+    ];
+    const days = week.getByRole("listitem");
+    const month = section(page, "CalendarMonth");
+    await expect(days).toHaveCount(7);
+
+    // On a phone the week is a list: each day below the one before, Sunday first.
+    const top = async (index: number) => (await days.nth(index).boundingBox())!.y;
+    expect(await top(1)).toBeGreaterThan(await top(0));
+    await expect(days.nth(0)).toContainText(hebrew ? "יום ראשון" : "Sunday");
+    await expect(days.nth(3)).toHaveAttribute("aria-current", "date");
+    // Wednesday: the school trip, then the sink, then the dentist and the meeting in time order.
+    await expect(days.nth(3).getByRole("link")).toHaveText([
+      hebrew ? "טיול שנתי" : "School trip",
+      hebrew ? "לתקן את הכיור" : "Fix the sink",
+      /16:00–16:30/,
+      /19:00–20:00/,
+    ]);
+
+    // The month: Sunday first; 3 December has three to-dos, two shown and "+1 more",
+    // and tapping the day lists them all.
+    const third = month.getByRole("button", {
+      name: hebrew ? /^יום חמישי, 3 בדצמבר,/ : /^Thursday, December 3,/,
+    });
+    await expect(third).toContainText(hebrew ? "עוד 1+" : "+1 more");
+    await third.click();
+    const list = page.getByRole("dialog");
+    await expect(list.getByRole("link")).toHaveCount(3);
+    expect(await axeViolations(page, undefined, ['[role="dialog"]'])).toEqual([]);
+    await page.keyboard.press("Escape");
+    await expect(list).toBeHidden();
+
+    // On a computer the week is seven columns side by side, Sunday at the start,
+    // and the vacation is one bar: its pieces on one line, touching.
+    await page.setViewportSize({ width: 1440, height: 900 });
+    expect(await top(6)).toBe(await top(0));
+    const x = async (index: number) => (await days.nth(index).boundingBox())!.x;
+    if (hebrew) expect(await x(0)).toBeGreaterThan(await x(6));
+    else expect(await x(0)).toBeLessThan(await x(6));
+    const vacation = week.getByRole("link", { name: hebrew ? "חופשה במלון" : "Hotel vacation" });
+    await expect(vacation).toHaveCount(3);
+    const boxes = await Promise.all((await vacation.all()).map((piece) => piece.boundingBox()));
+    expect(new Set(boxes.map((box) => box!.y)).size).toBe(1);
+    expect(await axeViolations(page, undefined, calendarParts)).toEqual([]);
+    // The calendar's controls are still at least 44 × 44.
+    for (const control of [
+      ...(await week.getByRole("link").all()),
+      ...(await month.getByRole("button").all()),
+    ]) {
+      const box = (await control.boundingBox())!;
+      expect(box.width).toBeGreaterThanOrEqual(44);
+      expect(box.height).toBeGreaterThanOrEqual(44);
+    }
   });
 
   test("AC-3.6 accessibility and tap targets", async ({ page }, testInfo) => {
