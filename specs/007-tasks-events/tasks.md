@@ -95,7 +95,7 @@ No setup task: the plan (PR #115) and this list are the setup. Nothing new to in
 
 **Independent test**: quickstart Scenario 1.
 
-- [ ] T005 [US1] Add to-dos to the tasks module: create, take, done, not done, cancel, delete, restore, the basic lists
+- [x] T005 [US1] Add to-dos to the tasks module: create, take, done, not done, cancel, delete, restore, the basic lists
   - **Blocked by**: T002
   - **Covers**: AC-1.1 (module part), AC-1.2 (module part), AC-1.3 (module part), AC-1.4 (module part), AC-1.6 (module part), AC-1.7 (module part), AC-1.8 (module part), AC-1.9 (module part), AC-1.10 (module part), AC-1.11 (module part)
   - **Files**: src/modules/tasks/commands/{createTask,updateTask,takeTask,markDone,cancelTask,deleteTask}.ts, src/modules/tasks/queries/{listTasks,getTask,listDeletedTasks}.ts, src/modules/tasks/index.ts, tests/integration/tasks-todos.test.ts

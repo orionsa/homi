@@ -149,3 +149,54 @@ export const repeatRuleSchema = z
     path: ["endsOn"],
   });
 export type RepeatRule = z.infer<typeof repeatRuleSchema>;
+
+/** "For whom" (AC-1.1): any active members of the house, kids included; each once. */
+export const forWhomSchema = idSchema
+  .array()
+  .max(50)
+  .transform((ids) => [...new Set(ids)]);
+
+/** An optional member: an id, or null (or "") for nobody. */
+const optionalMemberSchema = z.preprocess(
+  (value) => (value === "" ? null : value),
+  idSchema.nullable(),
+);
+
+/**
+ * A new task (AC-1.1, AC-1.2, AC-1.4; data-model.md `tasks.tasks`). Only the
+ * title is needed: with no assignee it's Open, in the open pool.
+ */
+export const createTaskSchema = z.object({
+  type: z.literal("todo").default("todo"),
+  title: titleSchema,
+  /** A to-do's due date, in the house's time zone; none means undated. */
+  dueOn: daySchema.nullable().optional(),
+  description: descriptionSchema.optional(),
+  forWhom: forWhomSchema.optional(),
+  /** Who does it: the caller, or nobody (Open). */
+  assigneeId: optionalMemberSchema.optional(),
+});
+export type CreateTaskInput = z.input<typeof createTaskSchema>;
+
+/**
+ * Changes to a task (AC-1.9): only the fields given change, and the later
+ * save wins (research R3). A change of assignee is a status change, so it
+ * carries the status the person saw (`seenStatus`).
+ */
+export const updateTaskSchema = z.object({
+  title: titleSchema.optional(),
+  dueOn: daySchema.nullable().optional(),
+  description: descriptionSchema.optional(),
+  forWhom: forWhomSchema.optional(),
+  assigneeId: optionalMemberSchema.optional(),
+  seenStatus: taskStatusSchema.optional(),
+});
+export type UpdateTaskInput = z.input<typeof updateTaskSchema>;
+
+/** The status the person saw, sent with every action that depends on it (research R3). */
+export const seenStatusSchema = z.object({ seenStatus: taskStatusSchema });
+
+/** The task lists (contracts/routes.md `/tasks`). */
+export const TASK_VIEWS = ["mine", "open", "done"] as const;
+export const taskViewSchema = z.enum(TASK_VIEWS);
+export type TaskView = z.infer<typeof taskViewSchema>;
