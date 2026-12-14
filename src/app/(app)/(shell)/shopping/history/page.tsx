@@ -2,12 +2,13 @@ import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 
 import { withUserTransaction } from "@/lib/db/transaction";
-import { listLists, listTrips } from "@/modules/shopping";
-import { Button, EmptyState, ListChecks, MoneyRow, PageBody, Select, TopBar } from "@/ui";
+import { historyLists, listTrips } from "@/modules/shopping";
+import { Button, EmptyState, ListChecks, MoneyRow, PageBody, TopBar } from "@/ui";
 
 import { listName } from "../list-name";
 import { shoppingPage } from "../shopping-server";
 import { tripWords } from "../trip-shown";
+import { HistoryFilter } from "./HistoryFilter";
 
 const idParam = z.string().uuid();
 
@@ -17,6 +18,8 @@ const idParam = z.string().uuid();
  * included, newest first, or of the list chosen. Each shows its list, date,
  * store, who finished it, the must and not-must amounts and the total, as
  * they are in money now (research R5). A page at a time: "Older trips".
+ * The filter offers every list with trips to show, quick lists included,
+ * and choosing one shows its trips straight away.
  */
 export default async function HistoryPage({
   searchParams,
@@ -31,7 +34,7 @@ export default async function HistoryPage({
   const listId = idParam.safeParse(params.list).data;
   const after = idParam.safeParse(params.after).data;
   const { lists, page } = await withUserTransaction(user, async (tx) => ({
-    lists: await listLists(tx),
+    lists: await historyLists(tx),
     page: await listTrips(tx, { listId, after }),
   }));
   const words = await tripWords(house.timeZone);
@@ -41,11 +44,9 @@ export default async function HistoryPage({
   };
   const options = [
     { value: "", label: h("allLists") },
-    ...lists
-      .filter((list) => list.kind === "recurring")
-      .map((list) => ({ value: list.id, label: listName(list, names, house.timeZone) })),
+    ...lists.map((list) => ({ value: list.id, label: listName(list, names, house.timeZone) })),
   ];
-  // A list not offered (a finished quick list, a deleted list) still shows as chosen.
+  // A list not offered (a deleted list) still shows as chosen.
   const shownTrip = page.trips[0];
   if (listId && !options.some((option) => option.value === listId)) {
     options.push({
@@ -62,21 +63,14 @@ export default async function HistoryPage({
     <>
       <TopBar title={h("title")} back={{ href: "/shopping", label: t("back") }} />
       <PageBody>
-        {/* A plain form: choosing a list changes nothing until "Show" (WCAG 3.2.2). */}
-        <form action="/shopping/history" method="get" className="flex items-end gap-2">
-          <div className="min-w-0 flex-1">
-            <Select
-              id="history-list"
-              name="list"
-              label={h("filter")}
-              options={options}
-              defaultValue={listId ?? ""}
-            />
-          </div>
-          <Button type="submit" variant="secondary">
-            {h("show")}
-          </Button>
-        </form>
+        <HistoryFilter
+          // A new choice (back and forward included) starts from the address's list.
+          key={listId ?? ""}
+          label={h("filter")}
+          hint={h("filterHint")}
+          options={options}
+          value={listId ?? ""}
+        />
         {page.trips.length === 0 ? (
           <EmptyState icon={ListChecks} title={after ? h("noOlder") : h("empty")} />
         ) : (

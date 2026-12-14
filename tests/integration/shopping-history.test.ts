@@ -8,9 +8,9 @@ import {
   createList,
   createQuickList,
   deleteList,
-  finishTrip,
   getCurrentTrip,
   getTrip,
+  historyLists,
   listLists,
   listTrips,
   restoreList,
@@ -20,6 +20,7 @@ import {
 } from "@/modules/shopping";
 
 import { Fixtures, requireSupabaseApi, type TestMember } from "./fixtures";
+import { finishAsShopper } from "./finish-as-shopper";
 
 // Spec 005, T017: history and a trip's page (AC-5.1–5.4; research R5).
 
@@ -50,7 +51,7 @@ async function trip(
     if (item.checked) await as(adult, (tx) => setChecked(tx, added.id, true));
   }
   await as(by, (tx) =>
-    finishTrip(tx, {
+    finishAsShopper(tx, {
       tripId,
       storeId: store,
       mustAmount: amounts.must,
@@ -102,7 +103,7 @@ beforeAll(async () => {
   const { item } = await as(other, (tx) => addItem(tx, { tripId: theirTrip, name: "Tea" }));
   await as(other, (tx) => setChecked(tx, item.id, true));
   await as(other, (tx) =>
-    finishTrip(tx, {
+    finishAsShopper(tx, {
       tripId: theirTrip,
       storeId: theirStore,
       mustAmount: "9",
@@ -181,6 +182,21 @@ describe("history (R5)", () => {
     } finally {
       await as(adult, (tx) => restoreList(tx, pharmacyId));
     }
+  });
+
+  it("005 AC-5.4 the filter offers every list, finished quick lists included", async () => {
+    // An open quick list has no trips to show yet: not offered.
+    await as(adult, (tx) => createQuickList(tx, { name: "Still open" }));
+    const offered = await as(partner, (tx) => historyLists(tx));
+    expect(offered.map((list) => [list.isMain, list.name])).toEqual([
+      [true, null],
+      [false, "Pharmacy"],
+      [false, "Party"],
+    ]);
+    expect(offered.map((list) => list.kind)).toEqual(["recurring", "recurring", "quick"]);
+    // Another house's lists are never offered.
+    const theirs = await as(other, (tx) => historyLists(tx));
+    expect(theirs.map((list) => list.id)).not.toContain(pharmacyId);
   });
 
   it("history comes a page at a time, newest first", async () => {

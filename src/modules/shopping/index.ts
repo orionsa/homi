@@ -34,6 +34,7 @@ export { setGoing } from "./commands/setGoing";
 export { getTrip, type TripDetails } from "./queries/getTrip";
 export { listTrips, TRIPS_PER_PAGE, type TripAmount, type TripSummary } from "./queries/listTrips";
 export { listLists, type ListSummary } from "./queries/listLists";
+export { historyLists, type HistoryList } from "./queries/historyLists";
 export { SUGGEST_FROM, suggestItems, type Suggestion } from "./queries/suggestItems";
 export {
   isShoppingError,

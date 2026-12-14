@@ -9,6 +9,7 @@ Claude ran the checks that need no phone (section 1). The product owner runs the
 ## Change log
 
 - 2026-12-14: First version, with Claude's results (task T021).
+- 2026-12-14: The owner's round 1 of manual tests, and the fixes made on the phase pull request (T022).
 
 ## What "release" means for Shopping lists
 
@@ -52,9 +53,17 @@ This pull request's preview link, following [quickstart.md](quickstart.md). Run 
 - [ ] Scenario 5: history.
 - [ ] Scenario 6: "I'm going shopping".
 - [ ] Scenario 7: the setup step.
-- [ ] Scenario 8: only the house's adults (steps 1 and 2; step 3 is 2.3 below).
+- [ ] Scenario 8: only the house's adults (steps 1–3; step 4 is 2.3 below).
 - [ ] Scenarios 1 and 2 again in English: no Hebrew left on screen, layout reads left to right.
   - Times (SC-001, SC-002) and result:
+  - **Round 1 (2026-12-14), by the owner, on the preview link.** 34 of 41 checks passed, 6 failed, 1 not run (CI, already green on the pull request).
+    - *Live updates and adding*: passed, except "Milk" wasn't suggested. Cause: Milk is already on the seeded list, and suggestions leave out what's there. The quickstart now uses "Yogurt".
+    - *Finishing*: a second adult could open "Finish shopping", and the form disappeared when the first one finished. The owner decided that only the one who tapped "I'm going shopping" finishes, and nobody can finish without tapping it (fixed, T022).
+    - *Both amounts 0*: the owner wants an error, not a "No cost" confirmation (fixed, T022).
+    - *History's filter*: the owner wants every list in it, and the trips shown on choosing, without the "Show" button (fixed, T022).
+    - *Isolation*: Admin B got "not found", as expected. The step about Admin B's open Shopping screen was unclear, and the audit log has no screen. The quickstart now says what to do and where the log is.
+    - *New request*: a description for each expense on the finish form, starting on "קניות" and "קניות שטויות" (added, T022).
+    - Round 2: the failed checks again, plus the fixes.
 
 ### 2.3 Production with the switch still off
 

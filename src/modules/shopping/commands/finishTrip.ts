@@ -26,13 +26,16 @@ export type FinishedTrip = {
  *
  * 1. Locks the list, then the trip (the order deleting a list uses, so the
  *    two never wait on each other). A finished one is `already-finished`: two adults
- *    finishing at the same moment create one set of expenses (AC-2.9). A trip
- *    with nothing checked is `nothing-checked`.
+ *    finishing at the same moment create one set of expenses (AC-2.9). Only
+ *    the adult going shopping on the trip may finish it (AC-2.4): anyone
+ *    else, or anyone while nobody is going, is `not-going`. A trip with
+ *    nothing checked is `nothing-checked`.
  * 2. A new store name is added to the house's stores first (finance's
  *    `createStore`, which finds one of that name instead of adding twice).
  * 3. Finance creates the expenses: one must and one nice-to-have, none for an
  *    amount of 0, in the list's category, paid by the caller today in the
- *    house's time zone (so 00:30 in Israel is the new day).
+ *    house's time zone (so 00:30 in Israel is the new day), each with its
+ *    description from the form (AC-2.5). Both amounts 0 is refused (AC-2.6).
  * 4. The trip is marked finished with its store, category, amounts and
  *    expenses; nobody is "going" on it any more.
  * 5. A recurring list starts its next trip: the regular items plus the
@@ -65,7 +68,7 @@ export async function finishTrip(tx: Transaction, input: unknown): Promise<Finis
 
   const trip = await tx
     .selectFrom("shopping.trips")
-    .select(["id", "list_id", "finished_at"])
+    .select(["id", "list_id", "finished_at", "going_by"])
     .where("id", "=", finish.tripId)
     .where("house_id", "=", house.id)
     .where("deleted_at", "is", null)
@@ -73,6 +76,7 @@ export async function finishTrip(tx: Transaction, input: unknown): Promise<Finis
     .executeTakeFirst();
   if (!trip) throw new ShoppingError("not-found");
   if (trip.finished_at !== null) throw new ShoppingError("already-finished");
+  if (trip.going_by !== member.id) throw new ShoppingError("not-going");
 
   const items = (
     await tx
@@ -98,6 +102,8 @@ export async function finishTrip(tx: Transaction, input: unknown): Promise<Finis
       tripId: trip.id,
       mustAmount: finish.mustAmount,
       notMustAmount: finish.notMustAmount,
+      mustDescription: finish.mustDescription,
+      notMustDescription: finish.notMustDescription,
       categoryId,
       storeId,
       paidBy: member.id,

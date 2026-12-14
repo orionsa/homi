@@ -8,14 +8,16 @@ import { withUserTransaction } from "@/lib/db/transaction";
 import { createStore } from "@/modules/finance";
 import {
   addItem,
-  finishTrip,
   getCurrentTrip,
+  finishTrip,
   setChecked,
+  setGoing,
   setUpHouseShopping,
   ShoppingError,
 } from "@/modules/shopping";
 
 import { Fixtures, requireSupabaseApi, type TestMember } from "./fixtures";
+import { finishAsShopper } from "./finish-as-shopper";
 
 // Spec 005, T011: finishing a trip in the shopping module (research R4):
 // the expenses through finance, the trip archived and the next list started,
@@ -101,9 +103,11 @@ async function expensesOf(tripId: string) {
     store_id: string;
     paid_by: string;
     paid_on: string;
+    description: string | null;
     deleted_at: Date | null;
   }>`
-    select id, amount, is_must, category_id, store_id, paid_by, paid_on::text, deleted_at
+    select id, amount, is_must, category_id, store_id, paid_by, paid_on::text, description,
+      deleted_at
     from finance.expenses where source = 'shopping' and source_id = ${tripId}
     order by is_must desc`.execute(fixtures.db);
   return rows;
@@ -152,8 +156,9 @@ describe("finishTrip (research R4)", () => {
       { name: "Milk", checked: true },
       { name: "Bread", checked: true },
     ]);
+    // The partner is the one going shopping: only they can finish (AC-2.4).
     await sql`
-      update shopping.trips set going_by = ${adult.memberId}, going_since = now()
+      update shopping.trips set going_by = ${partner.memberId}, going_since = now()
       where id = ${tripId}`.execute(fixtures.db);
 
     const finished = await as(partner, (tx) =>
@@ -221,7 +226,7 @@ describe("finishTrip (research R4)", () => {
     try {
       await expect(
         as(adult, (tx) =>
-          finishTrip(tx, finish({ tripId, storeId: undefined, newStoreName: "Never added" })),
+          finishAsShopper(tx, finish({ tripId, storeId: undefined, newStoreName: "Never added" })),
         ),
       ).rejects.toThrow("test: no next trip");
     } finally {
@@ -239,27 +244,70 @@ describe("finishTrip (research R4)", () => {
     expect(stores).toEqual([]);
   });
 
-  it("005 AC-2.6 a trip with no cost creates no expense", async () => {
+  it("005 AC-2.6 a trip with both amounts 0 is refused and stays open", async () => {
     const { listId, tripId } = await recurringList(adult, "Free");
     await fill(adult, tripId, [{ name: "Samples", checked: true }]);
 
-    const finished = await as(adult, (tx) =>
-      finishTrip(tx, finish({ tripId, mustAmount: "0", notMustAmount: 0 })),
-    );
+    await expect(
+      as(adult, (tx) => finishAsShopper(tx, finish({ tripId, mustAmount: "0", notMustAmount: 0 }))),
+    ).rejects.toBeInstanceOf(ZodError);
 
-    expect(finished).toMatchObject({ mustExpenseId: null, notMustExpenseId: null });
     expect(await expensesOf(tripId)).toEqual([]);
-    const trip = await tripRow(tripId);
-    expect(trip.finished_at).toBeInstanceOf(Date);
-    expect([Number(trip.must_amount), Number(trip.not_must_amount)]).toEqual([0, 0]);
-    expect(await currentTripOf(listId)).toBe(finished.nextTripId);
+    expect((await tripRow(tripId)).finished_at).toBeNull();
+    expect(await currentTripOf(listId)).toBe(tripId);
+  });
+
+  it("005 AC-2.4 only the adult going shopping can finish the trip", async () => {
+    const { listId, tripId } = await recurringList(adult, "Who finishes");
+    await fill(adult, tripId, [{ name: "Grapes", checked: true }]);
+
+    // Nobody is going: nobody can finish, not even an admin.
+    await expect(as(adult, (tx) => finishTrip(tx, finish({ tripId })))).rejects.toEqual(
+      new ShoppingError("not-going"),
+    );
+    // Someone else is going: still refused.
+    await as(partner, (tx) => setGoing(tx, tripId, true));
+    await expect(as(adult, (tx) => finishTrip(tx, finish({ tripId })))).rejects.toEqual(
+      new ShoppingError("not-going"),
+    );
+    expect(await expensesOf(tripId)).toEqual([]);
+    expect(await currentTripOf(listId)).toBe(tripId);
+
+    // The one going finishes.
+    await as(partner, (tx) => finishTrip(tx, finish({ tripId })));
+    expect((await tripRow(tripId)).finished_by).toBe(partner.memberId);
+  });
+
+  it("005 AC-2.5 each expense gets its own description, and an empty one none", async () => {
+    const { tripId } = await recurringList(adult, "Described");
+    await fill(adult, tripId, [{ name: "Cheese", checked: true }]);
+    await as(adult, (tx) =>
+      finishAsShopper(
+        tx,
+        finish({ tripId, mustDescription: "  קניות ", notMustDescription: "קניות שטויות" }),
+      ),
+    );
+    expect((await expensesOf(tripId)).map((expense) => expense.description)).toEqual([
+      "קניות",
+      "קניות שטויות",
+    ]);
+
+    const second = await recurringList(adult, "Undescribed");
+    await fill(adult, second.tripId, [{ name: "Cheese", checked: true }]);
+    await as(adult, (tx) =>
+      finishAsShopper(tx, finish({ tripId: second.tripId, mustDescription: "" })),
+    );
+    expect((await expensesOf(second.tripId)).map((expense) => expense.description)).toEqual([
+      null,
+      null,
+    ]);
   });
 
   it("005 AC-2.6 one amount of 0 creates only the other expense", async () => {
     const { tripId } = await recurringList(adult, "Half");
     await fill(adult, tripId, [{ name: "Wine", checked: true }]);
     const finished = await as(adult, (tx) =>
-      finishTrip(tx, finish({ tripId, mustAmount: "0", notMustAmount: "79.90" })),
+      finishAsShopper(tx, finish({ tripId, mustAmount: "0", notMustAmount: "79.90" })),
     );
     expect(finished.mustExpenseId).toBeNull();
     expect((await expensesOf(tripId)).map((expense) => Number(expense.amount))).toEqual([7990]);
@@ -283,7 +331,7 @@ describe("finishTrip (research R4)", () => {
     ]);
 
     await as(adult, (tx) =>
-      finishTrip(
+      finishAsShopper(
         tx,
         finish({
           tripId,
@@ -337,7 +385,7 @@ describe("finishTrip (research R4)", () => {
     await fill(adult, tripId, [{ name: "Milk", checked: true }]);
     // 22:30 UTC on 13 March 2027 is 00:30 on 14 March in Israel (UTC+2).
     vi.useFakeTimers({ toFake: ["Date"], now: new Date("2027-03-13T22:30:00Z") });
-    await as(adult, (tx) => finishTrip(tx, finish({ tripId })));
+    await as(adult, (tx) => finishAsShopper(tx, finish({ tripId })));
     vi.useRealTimers();
     expect((await expensesOf(tripId)).map((expense) => expense.paid_on)).toEqual([
       "2027-03-14",
@@ -348,7 +396,7 @@ describe("finishTrip (research R4)", () => {
   it("refuses a finished trip, a trip with nothing checked, and another house's trip", async () => {
     const { tripId } = await recurringList(adult, "Refusals");
     await fill(adult, tripId, [{ name: "Unchecked" }]);
-    await expect(as(adult, (tx) => finishTrip(tx, finish({ tripId })))).rejects.toEqual(
+    await expect(as(adult, (tx) => finishAsShopper(tx, finish({ tripId })))).rejects.toEqual(
       new ShoppingError("nothing-checked"),
     );
     // Only removed items checked counts as nothing.
@@ -356,16 +404,16 @@ describe("finishTrip (research R4)", () => {
     await sql`update shopping.trip_items set deleted_at = now() where id = ${ids.Removed}`.execute(
       fixtures.db,
     );
-    await expect(as(adult, (tx) => finishTrip(tx, finish({ tripId })))).rejects.toEqual(
+    await expect(as(adult, (tx) => finishAsShopper(tx, finish({ tripId })))).rejects.toEqual(
       new ShoppingError("nothing-checked"),
     );
 
     await fill(adult, tripId, [{ name: "Checked", checked: true }]);
-    await expect(as(other, (tx) => finishTrip(tx, finish({ tripId })))).rejects.toEqual(
+    await expect(as(other, (tx) => finishAsShopper(tx, finish({ tripId })))).rejects.toEqual(
       new ShoppingError("not-found"),
     );
-    await as(adult, (tx) => finishTrip(tx, finish({ tripId })));
-    await expect(as(adult, (tx) => finishTrip(tx, finish({ tripId })))).rejects.toEqual(
+    await as(adult, (tx) => finishAsShopper(tx, finish({ tripId })));
+    await expect(as(adult, (tx) => finishAsShopper(tx, finish({ tripId })))).rejects.toEqual(
       new ShoppingError("already-finished"),
     );
     expect(await expensesOf(tripId)).toHaveLength(2);
@@ -376,12 +424,12 @@ describe("finishTrip (research R4)", () => {
     await fill(adult, tripId, [{ name: "Item", checked: true }]);
     const otherStore = await as(other, (tx) => createStore(tx, "Their store"));
     await expect(
-      as(adult, (tx) => finishTrip(tx, finish({ tripId, storeId: otherStore }))),
+      as(adult, (tx) => finishAsShopper(tx, finish({ tripId, storeId: otherStore }))),
       // As for any expense, finance calls another house's store invalid.
     ).rejects.toEqual(new ShoppingError("invalid"));
     for (const amount of ["-1", "1.234", "10000000", "abc", "", -1, 1.5, 1_000_000_000]) {
       await expect(
-        as(adult, (tx) => finishTrip(tx, finish({ tripId, mustAmount: amount }))),
+        as(adult, (tx) => finishAsShopper(tx, finish({ tripId, mustAmount: amount }))),
       ).rejects.toBeInstanceOf(ZodError);
     }
     // A store and a new store name together, or neither, or an empty new name, is refused.
@@ -392,7 +440,7 @@ describe("finishTrip (research R4)", () => {
       { storeId: undefined, newStoreName: "x".repeat(41) },
     ]) {
       await expect(
-        as(adult, (tx) => finishTrip(tx, finish({ tripId, ...store }))),
+        as(adult, (tx) => finishAsShopper(tx, finish({ tripId, ...store }))),
       ).rejects.toBeInstanceOf(ZodError);
     }
     expect(await expensesOf(tripId)).toEqual([]);
@@ -404,7 +452,7 @@ describe("finishTrip (research R4)", () => {
     const { tripId } = await recurringList(adult, "Own category");
     await fill(adult, tripId, [{ name: "Item", checked: true }]);
     await as(adult, (tx) =>
-      finishTrip(tx, finish({ tripId, categoryId: adult.categories.home_maintenance })),
+      finishAsShopper(tx, finish({ tripId, categoryId: adult.categories.home_maintenance })),
     );
     expect((await expensesOf(tripId)).map((expense) => expense.category_id)).toEqual([
       adult.categories.supermarket,
@@ -417,17 +465,17 @@ describe("finishTrip (research R4)", () => {
       fixtures.db,
     );
     await fill(adult, bare, [{ name: "Item", checked: true }]);
-    await expect(as(adult, (tx) => finishTrip(tx, finish({ tripId: bare })))).rejects.toEqual(
+    await expect(as(adult, (tx) => finishAsShopper(tx, finish({ tripId: bare })))).rejects.toEqual(
       new ShoppingError("invalid"),
     );
     // Another house's category is refused.
     await expect(
       as(adult, (tx) =>
-        finishTrip(tx, finish({ tripId: bare, categoryId: other.categories.supermarket })),
+        finishAsShopper(tx, finish({ tripId: bare, categoryId: other.categories.supermarket })),
       ),
     ).rejects.toBeInstanceOf(ShoppingError);
     await as(adult, (tx) =>
-      finishTrip(tx, finish({ tripId: bare, categoryId: adult.categories.home_maintenance })),
+      finishAsShopper(tx, finish({ tripId: bare, categoryId: adult.categories.home_maintenance })),
     );
     expect((await expensesOf(bare)).map((expense) => expense.category_id)).toEqual([
       adult.categories.home_maintenance,
@@ -440,7 +488,7 @@ describe("finishTrip (research R4)", () => {
     const leaver = await fixtures.removedMemberWithLogin(adult.houseId, "Left");
     const { tripId } = await recurringList(adult, "Leaver");
     await fill(adult, tripId, [{ name: "Item", checked: true }]);
-    await expect(as(leaver, (tx) => finishTrip(tx, finish({ tripId })))).rejects.toEqual(
+    await expect(as(leaver, (tx) => finishAsShopper(tx, finish({ tripId })))).rejects.toEqual(
       new ShoppingError("not-allowed"),
     );
     expect((await tripRow(tripId)).finished_at).toBeNull();
@@ -475,7 +523,7 @@ describe("finishTrip (research R4)", () => {
       values (${adult.houseId}, ${listId}, 'Bread', 'bakery', 5)`.execute(fixtures.db);
 
     await as(adult, (tx) =>
-      finishTrip(tx, finish({ tripId, carryOverItemIds: [ids.Milk, ids.Bread] })),
+      finishAsShopper(tx, finish({ tripId, carryOverItemIds: [ids.Milk, ids.Bread] })),
     );
 
     const { rows } = await sql<{ name: string; regular: string; carried: boolean }>`

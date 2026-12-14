@@ -21,6 +21,8 @@ export const SHOPPING_ERROR_CODES = [
   "not-current",
   /** "I'm going shopping" while another member is going already (AC-6.1). */
   "someone-going",
+  /** Finishing a trip without being the one going shopping on it (AC-2.4). */
+  "not-going",
   /** The input doesn't meet the rules (a length, a group, an amount …). */
   "invalid",
 ] as const;

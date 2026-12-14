@@ -25,6 +25,7 @@ const TEXT = {
     supermarket: "סופרמרקט",
     pharmacy: "בית מרקחת",
     party: "יום הולדת",
+    allLists: "כל הרשימות",
     bought: "נקנו",
     notBought: "לא נקנו",
     must: "הכרחי",
@@ -55,6 +56,7 @@ const TEXT = {
     supermarket: "Supermarket",
     pharmacy: "Pharmacy",
     party: "Birthday",
+    allLists: "All lists",
     bought: "Bought",
     notBought: "Not bought",
     must: "Must",
@@ -102,6 +104,7 @@ type Trips = {
   newer: Awaited<ReturnType<typeof addFinishedTrip>>;
   pharmacy: Awaited<ReturnType<typeof addFinishedTrip>>;
   quick: Awaited<ReturnType<typeof addFinishedTrip>>;
+  partyListId: string;
 };
 
 /**
@@ -154,7 +157,7 @@ async function houseWithTrips(
     finishedAt: new Date(),
     items: [{ name: text.candles, group: "other", bought: true }],
   });
-  return { house, supermarket, older, newer, pharmacy, quick };
+  return { house, supermarket, older, newer, pharmacy, quick, partyListId: party.listId };
 }
 
 /** History's rows, as text, in order. */
@@ -272,7 +275,7 @@ test("005 AC-5.4 history shows every list's trips and filters by list", async ({
   outsider,
 }, testInfo) => {
   const text = TEXT[languageOf(testInfo)];
-  const { supermarket } = await houseWithTrips(newcomer, outsider, text, testInfo);
+  const { supermarket, partyListId } = await houseWithTrips(newcomer, outsider, text, testInfo);
   await signInTo(page, newcomer, "/shopping");
   await hydrated(page);
   await page.getByRole("link", { name: text.history }).click();
@@ -286,9 +289,24 @@ test("005 AC-5.4 history shows every list's trips and filters by list", async ({
   expect(all[2]).toContain(text.pharmacy);
   expect(all[3]).toContain(text.supermarket);
 
-  await page.getByLabel(text.filter, { exact: true }).selectOption({ label: text.pharmacy });
-  await page.getByRole("button", { name: text.show }).click();
+  // Every list is offered, the finished quick list too, and there's no "Show" button.
+  const filter = page.getByLabel(text.filter, { exact: true });
+  await expect(filter.getByRole("option")).toHaveText([
+    text.allLists,
+    text.supermarket,
+    text.pharmacy,
+    text.party,
+  ]);
+  await expect(page.getByRole("button", { name: text.show, exact: true })).toHaveCount(0);
+
+  // Choosing a list shows its trips straight away.
+  await filter.selectOption({ label: text.pharmacy });
   await page.waitForURL((url) => url.searchParams.get("list") === supermarket.others[0]!.listId);
   await expect.poll(async () => (await rows(page, text)).length).toBe(1);
   expect((await rows(page, text))[0]).toContain(text.superPharm);
+
+  await page.getByLabel(text.filter, { exact: true }).selectOption({ label: text.party });
+  await page.waitForURL((url) => url.searchParams.get("list") === partyListId);
+  await expect.poll(async () => (await rows(page, text)).length).toBe(1);
+  expect((await rows(page, text))[0]).toContain(text.party);
 });

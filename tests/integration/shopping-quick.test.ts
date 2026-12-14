@@ -8,7 +8,6 @@ import {
   addItem,
   createQuickList,
   deleteList,
-  finishTrip,
   getCurrentTrip,
   listDeleted,
   listEnded,
@@ -20,6 +19,7 @@ import {
 } from "@/modules/shopping";
 
 import { Fixtures, requireSupabaseApi, type TestMember } from "./fixtures";
+import { finishAsShopper } from "./finish-as-shopper";
 
 // Spec 005, T016: quick lists (AC-4.1–4.4; research R7).
 
@@ -127,7 +127,7 @@ describe("quick lists (R7)", () => {
   it("005 AC-4.3 finishing a quick list uses the chosen category and archives it", async () => {
     const { listId, tripId } = await quickList("Barbecue", [{ name: "Charcoal", checked: true }]);
     const done = await as(adult, (tx) =>
-      finishTrip(tx, finish(tripId, { categoryId: adult.categories.leisure })),
+      finishAsShopper(tx, finish(tripId, { categoryId: adult.categories.leisure })),
     );
     expect(done.nextTripId).toBeNull();
     const { rows } = await sql<{ category_id: string }>`
@@ -148,13 +148,13 @@ describe("quick lists (R7)", () => {
     // A quick list needs a category chosen, and one that's offered: not hidden.
     const second = await quickList("No category", [{ name: "Ice", checked: true }]);
     await expect(
-      as(adult, (tx) => finishTrip(tx, finish(second.tripId, { categoryId: undefined }))),
+      as(adult, (tx) => finishAsShopper(tx, finish(second.tripId, { categoryId: undefined }))),
     ).rejects.toEqual(refusal("invalid"));
     const health = adult.categories.health!;
     await as(adult, (tx) => setCategoryHidden(tx, health, true));
     try {
       await expect(
-        as(adult, (tx) => finishTrip(tx, finish(second.tripId, { categoryId: health }))),
+        as(adult, (tx) => finishAsShopper(tx, finish(second.tripId, { categoryId: health }))),
       ).rejects.toEqual(refusal("not-found"));
     } finally {
       await as(adult, (tx) => setCategoryHidden(tx, health, false));
@@ -168,14 +168,14 @@ describe("quick lists (R7)", () => {
       { name: "Envelopes" },
     ]);
     await as(adult, (tx) =>
-      finishTrip(tx, finish(tripId, { carryOverItemIds: [itemIds.Envelopes] })),
+      finishAsShopper(tx, finish(tripId, { carryOverItemIds: [itemIds.Envelopes] })),
     );
     expect(await names(mainListId)).toEqual(before);
   });
 
   it("a screen left on a finished or deleted list learns which (listEnded)", async () => {
     const finished = await quickList("Done soon", [{ name: "Tea", checked: true }]);
-    await as(adult, (tx) => finishTrip(tx, finish(finished.tripId)));
+    await as(adult, (tx) => finishAsShopper(tx, finish(finished.tripId)));
     const deleted = await quickList("Gone soon", []);
     await as(adult, (tx) => deleteList(tx, deleted.listId));
     expect(await as(partner, (tx) => listEnded(tx, finished.listId))).toBe("finished");
@@ -196,7 +196,7 @@ describe("quick lists (R7)", () => {
       { name: "Balloons" },
     ]);
     await as(adult, (tx) =>
-      finishTrip(
+      finishAsShopper(
         tx,
         finish(tripId, {
           moveToListId: mainListId,
@@ -220,7 +220,7 @@ describe("quick lists (R7)", () => {
     const { item } = await as(adult, (tx) => addItem(tx, { tripId: mainTrip, name: "Soap" }));
     await as(adult, (tx) => setChecked(tx, item.id, true));
     await expect(
-      as(adult, (tx) => finishTrip(tx, finish(mainTrip, { moveToListId: mainListId }))),
+      as(adult, (tx) => finishAsShopper(tx, finish(mainTrip, { moveToListId: mainListId }))),
     ).rejects.toEqual(refusal("invalid"));
 
     const theirs = (await as(other, (tx) => listLists(tx))).find((list) => list.isMain)!.id;
@@ -230,7 +230,10 @@ describe("quick lists (R7)", () => {
     ]);
     await expect(
       as(adult, (tx) =>
-        finishTrip(tx, finish(tripId, { moveToListId: theirs, carryOverItemIds: [itemIds.Glue] })),
+        finishAsShopper(
+          tx,
+          finish(tripId, { moveToListId: theirs, carryOverItemIds: [itemIds.Glue] }),
+        ),
       ),
     ).rejects.toEqual(refusal("not-found"));
     // Nothing was finished: it all rolled back.

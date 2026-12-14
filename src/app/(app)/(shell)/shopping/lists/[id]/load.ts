@@ -13,7 +13,7 @@ import {
   listEnded,
   type CurrentTrip,
 } from "@/modules/shopping";
-import { memberLabels, type MemberColor, type SelectOption } from "@/ui";
+import { firstWord, memberLabels, type MemberColor, type SelectOption } from "@/ui";
 
 import { isTyped, listName } from "../../list-name";
 import type { ShownGroup } from "./shown";
@@ -107,6 +107,19 @@ export async function loadList(
     groupOptions: GROUP_KEYS.map((key) => ({ value: key, label: groupName(key) })),
     shopper: trip.shopper,
   };
+}
+
+/**
+ * Why the caller can't finish (AC-2.4): nobody is going shopping yet, or
+ * someone else is, by first name.
+ */
+export function notGoingText(
+  t: Awaited<ReturnType<typeof getTranslations<"shopping">>>,
+  shopper: LoadedList["shopper"],
+): string {
+  return shopper
+    ? t("finish.notGoingOther", { name: firstWord(shopper.name) })
+    : t("finish.notGoingNobody");
 }
 
 /** Whether anything is in the cart: "Finish shopping" shows only then (spec, edge cases). */

@@ -6,6 +6,7 @@ The shopping list is shared and live, always starts from your regular items, and
 
 - 2026-11-30: Created from the agreed product plan.
 - 2026-12-12: Spec 005 answers: until notifications exist, "I'm going shopping" shows a live sign; lists work online only in phase 1; a quick list's trip defaults to the Supermarket category.
+- 2026-12-14: After the first manual tests: only the person going shopping finishes the trip; each expense gets a description (default "קניות" and "קניות שטויות"); a trip of ₪0 can't be finished; history's list filter offers every list and applies on choosing.
 
 ## Kinds of list
 
@@ -24,16 +25,17 @@ The shopping list is shared and live, always starts from your regular items, and
 2. During the week, anyone adds items (with an optional quantity or note) or removes items not needed this time. It updates live on every phone. Past items are suggested as you type. Changes need a connection: a change that couldn't be saved says so and can be tried again (working offline and syncing later isn't planned yet).
 3. "I'm going shopping" notifies the other adults so they can add last-minute items. Until notifications exist, the list and the home screen show "<name> is going shopping" instead, until the trip ends or they cancel it.
 4. **Shopping mode:** big checkboxes, items grouped by type. Checked items move down into an "in the cart" section.
-5. **Finish shopping:**
+5. **Finish shopping:** only the person who tapped "I'm going shopping" can finish, so tap it first.
     - Pick the store from the house's store list, or add a new one ([finance.md](finance.md#stores)).
-    - Enter the **must** amount and the **not-must** amount by hand (either can be 0).
+    - Enter the **must** amount and the **not-must** amount by hand (either can be 0, but not both).
+    - Each expense has a description, starting on "קניות" (must) and "קניות שטויות" (not-must), and can be changed.
     - The app creates the expense(s) in the list's category (Supermarket by default), with you as payer and today's date ([finance.md](finance.md#expenses)).
 6. **Items left unchecked:** the app asks whether to add them to the next list.
 7. The list is archived and a new current list starts from the regular items, plus any carried-over items.
 
 ## History
 
-Past trips show the date, store, items and amounts.
+Past trips show the date, store, items and amounts. They can be filtered by any list, quick lists included; choosing a list shows its trips at once.
 
 ## Stores
 

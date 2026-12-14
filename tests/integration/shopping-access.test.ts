@@ -6,6 +6,7 @@ import * as shopping from "@/modules/shopping";
 import { ShoppingError } from "@/modules/shopping";
 
 import { Fixtures, requireSupabaseApi, type TestMember } from "./fixtures";
+import { finishAsShopper } from "./finish-as-shopper";
 
 // Spec 005, T020 (SC-005, SC-006; AC-8.1, AC-8.3): every shopping command and
 // query, tried as an admin and an adult of the house (all succeed), as a
@@ -59,7 +60,7 @@ async function recordsIn(by: TestMember, categories: Record<string, string>): Pr
     const quickTrip = (await shopping.getCurrentTrip(tx, quickList)).trip.id;
     const bought = await shopping.addItem(tx, { tripId: quickTrip, name: "Batteries" });
     await shopping.setChecked(tx, bought.item.id, true);
-    await shopping.finishTrip(tx, {
+    await finishAsShopper(tx, {
       tripId: quickTrip,
       newStoreName: `Store ${unique()}`,
       mustAmount: "12.50",
@@ -139,7 +140,7 @@ const changes: [
   [
     "finishTrip",
     (tx, r) =>
-      shopping.finishTrip(tx, {
+      finishAsShopper(tx, {
         tripId: r.trip,
         newStoreName: `Store ${unique()}`,
         mustAmount: "30",

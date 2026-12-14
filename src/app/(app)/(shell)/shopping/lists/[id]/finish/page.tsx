@@ -11,7 +11,7 @@ import { categoryNamer } from "../../../../money/money-server";
 import { LiveRefresh } from "../../../LiveRefresh";
 import { listName } from "../../../list-name";
 import { shoppingPage } from "../../../shopping-server";
-import { loadList } from "../load";
+import { loadList, notGoingText } from "../load";
 import { ListEnded } from "../ListEnded";
 import { FinishForm } from "./FinishForm";
 
@@ -22,14 +22,37 @@ import { FinishForm } from "./FinishForm";
  * then the unchecked items to carry over, all ticked. With nothing checked
  * there's nothing to finish yet. A quick list (AC-4.3) chooses its category,
  * starting on Supermarket, and the recurring list its unchecked items go to.
+ * Only the adult going shopping finishes (AC-2.4): anyone else is told who
+ * can, or to tap "I'm going shopping" first.
  */
 export default async function FinishPage({ params }: { params: Promise<{ id: string }> }) {
-  const { user, house } = await shoppingPage();
+  const { user, member, house } = await shoppingPage();
   const { id } = await params;
   const t = await getTranslations("shopping");
   const loaded = await loadList(user, house.timeZone, id);
   if ("ended" in loaded) return <ListEnded ended={loaded.ended} />;
   const list = loaded;
+  const listHref = `/shopping/lists/${list.list.id}`;
+  if (list.shopper?.id !== member.id) {
+    return (
+      <>
+        <TopBar title={t("finish.title")} back={{ href: listHref, label: t("shop.back") }} />
+        <PageBody>
+          {/* The sign can change on another phone: this page follows it. */}
+          <LiveRefresh houseId={house.id} listId={list.list.id} />
+          <EmptyState
+            icon={ListChecks}
+            title={notGoingText(t, list.shopper)}
+            action={
+              <Button href={listHref} variant="secondary">
+                {t("finish.backToList")}
+              </Button>
+            }
+          />
+        </PageBody>
+      </>
+    );
+  }
   const isQuick = list.list.kind === "quick";
   const { stores, categories, lists } = await withUserTransaction(user, async (tx) => ({
     stores: await listStores(tx),

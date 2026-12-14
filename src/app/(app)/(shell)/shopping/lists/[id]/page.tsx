@@ -64,7 +64,8 @@ export default async function ListPage({
             shopper={null}
             offer={!list.shopper}
           />
-          {hasChecked(list) ? (
+          {/* Only the adult going shopping finishes (AC-2.4). */}
+          {hasChecked(list) && list.shopper?.id === member.id ? (
             <Button href={`/shopping/lists/${list.list.id}/finish`} variant="secondary">
               {t("finish.open")}
             </Button>

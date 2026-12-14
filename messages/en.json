@@ -426,6 +426,7 @@
     "main-list": "The Supermarket list can't be deleted.",
     "not-current": "This list was finished in the meantime, so it can't change anymore.",
     "someone-going": "Someone else is going shopping already. Refresh to see who.",
+    "not-going": "Only the one who tapped \"I'm going shopping\" can finish this trip.",
     "invalid": "Something here isn't right. Check it and try again."
   },
   "shoppingGroups": {
@@ -508,12 +509,17 @@
       "carryTitle": "Not bought",
       "carryText": "Ticked items go on the next list.",
       "save": "Finish and add to money",
-      "noCostTitle": "No cost for this trip?",
-      "noCostText": "The trip is finished without adding an expense to money.",
-      "noCostConfirm": "Finish with no cost",
+      "zeroTotal": "This trip comes to 0. Enter an amount in at least one of the fields.",
+      "mustDescription": "Must expense description",
+      "notMustDescription": "Not-must expense description",
+      "descriptionHint": "How it shows in money.",
+      "mustDescriptionDefault": "Shopping",
+      "notMustDescriptionDefault": "Shopping extras",
+      "notGoingNobody": "To finish, tap \"I'm going shopping\" on the list first. Only the one going shopping can finish it.",
+      "notGoingOther": "{name} is going shopping, and only {name} can finish this trip.",
+      "backToList": "Back to the list",
       "cancel": "Cancel",
       "done": "Shopping finished: {amount} added to money. {list} has a new list.",
-      "doneNoCost": "Shopping finished. {list} has a new list.",
       "alreadyFinished": "This trip was already finished",
       "alreadyFinishedText": "Someone finished it a moment ago, so nothing was added.",
       "alreadyFinishedMaybeMine": "The trip was finished. Check money to see whether the amounts were added before trying again.",
@@ -524,7 +530,6 @@
       "moveTo": "Add them to",
       "moveNowhere": "Don't add them",
       "quickDone": "Shopping finished: {amount} added to money. {list} is done.",
-      "quickDoneNoCost": "Shopping finished. {list} is done.",
       "toShopping": "Back to Shopping"
     },
     "settings": {
@@ -635,7 +640,7 @@
       "bought": "Bought",
       "notBought": "Not bought",
       "none": "Nothing.",
-      "show": "Show",
+      "filterHint": "Choosing a list shows its trips right away.",
       "thisList": "This list"
     },
     "going": {

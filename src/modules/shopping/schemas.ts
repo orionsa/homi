@@ -117,9 +117,19 @@ export const finishTripSchema = z
      * skipped. Left out, they aren't kept.
      */
     moveToListId: idSchema.optional(),
+    /**
+     * Each expense's description in money (AC-2.5): the form starts them on
+     * "Shopping" and "Shopping extras"; empty means none.
+     */
+    mustDescription: z.string().trim().max(200).default(""),
+    notMustDescription: z.string().trim().max(200).default(""),
   })
   .refine((finish) => (finish.storeId === undefined) !== (finish.newStoreName === undefined), {
     message: "Either storeId or newStoreName",
+  })
+  // A trip with no cost isn't finished (AC-2.6).
+  .refine((finish) => finish.mustAmount + finish.notMustAmount > 0, {
+    message: "At least one amount above 0",
   });
 export type FinishTripInput = z.input<typeof finishTripSchema>;
 

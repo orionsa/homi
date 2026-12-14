@@ -191,7 +191,10 @@ test("005 AC-4.2 a quick list's items are shared live like any list", async ({
   test.setTimeout(90_000);
   const text = TEXT[languageOf(testInfo)];
   const { made } = await house(newcomer, outsider, testInfo);
-  const quick = await addQuickListTo(made.houseId, { name: text.party });
+  const quick = await addQuickListTo(made.houseId, {
+    goingBy: made.adminId,
+    name: text.party,
+  });
   const secondContext = await phone(browser, testInfo);
   try {
     const second = await secondContext.newPage();
@@ -238,6 +241,7 @@ test("005 AC-4.3 a quick list finished on another phone says so on this one", as
   const text = TEXT[languageOf(testInfo)];
   const { made } = await house(newcomer, outsider, testInfo);
   const quick = await addQuickListTo(made.houseId, {
+    goingBy: made.adminId,
     name: text.party,
     items: [{ name: text.candles, group: "other", checkedBy: made.adminId }],
   });
@@ -272,6 +276,7 @@ test("005 AC-4.3 finishing a quick list uses the chosen category and archives it
   const text = TEXT[languageOf(testInfo)];
   const { made } = await house(newcomer, outsider, testInfo);
   const quick = await addQuickListTo(made.houseId, {
+    goingBy: made.adminId,
     name: text.party,
     items: [{ name: text.candles, group: "other", checkedBy: made.adminId }],
   });
@@ -311,6 +316,7 @@ test("005 AC-4.3 a quick list's unchecked items go to the chosen recurring list,
   const { made, supermarket } = await house(newcomer, outsider, testInfo, [text.pharmacy]);
   const [pharmacy] = supermarket.others;
   const quick = await addQuickListTo(made.houseId, {
+    goingBy: made.adminId,
     items: [
       { name: text.cake, group: "bakery", checkedBy: made.adminId },
       { name: text.candles, group: "other" },
@@ -354,6 +360,7 @@ test("005 AC-4.4 a deleted quick list comes back from Deleted", async ({
   const text = TEXT[languageOf(testInfo)];
   const { made } = await house(newcomer, outsider, testInfo);
   const quick = await addQuickListTo(made.houseId, {
+    goingBy: made.adminId,
     name: text.party,
     items: [{ name: text.candles, group: "other" }],
   });

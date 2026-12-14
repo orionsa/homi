@@ -20,8 +20,8 @@ export type ShoppingExpenses = {
  * The expenses of a finished shopping trip (spec 005, AC-2.5; research R4):
  * one must expense for the receipt's must amount and one nice-to-have
  * expense for its not-must amount, each skipped when its amount is 0. Both
- * get the list's category, the store, the payer and the date given, and say
- * they came from the trip (source "shopping", source id the trip). They are
+ * get the list's category, the store, the payer and the date given, their
+ * own description (empty means none), and say they came from the trip (source "shopping", source id the trip). They are
  * ordinary expenses from then on: edited and deleted in money like any other.
  *
  * Called by `shopping.finishTrip` inside its transaction, so the trip and
@@ -51,7 +51,11 @@ export async function createShoppingExpenses(
     .executeTakeFirst();
   if (recorded) throw new FinanceError("already-recorded");
 
-  const create = async (amount: number, isMust: boolean): Promise<string | null> => {
+  const create = async (
+    amount: number,
+    isMust: boolean,
+    description: string | null | undefined,
+  ): Promise<string | null> => {
     if (amount === 0) return null;
     return refusalsAsFinanceErrors(async () => {
       const { id } = await tx
@@ -61,6 +65,7 @@ export async function createShoppingExpenses(
           amount,
           category_id: trip.categoryId,
           is_must: isMust,
+          description: description ?? null,
           paid_on: trip.paidOn,
           paid_by: trip.paidBy,
           store_id: trip.storeId,
@@ -82,7 +87,7 @@ export async function createShoppingExpenses(
   };
 
   return {
-    mustExpenseId: await create(trip.mustAmount, true),
-    notMustExpenseId: await create(trip.notMustAmount, false),
+    mustExpenseId: await create(trip.mustAmount, true, trip.mustDescription),
+    notMustExpenseId: await create(trip.notMustAmount, false, trip.notMustDescription),
   };
 }

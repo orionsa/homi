@@ -397,6 +397,7 @@ export async function addShoppingTo(
     items = [],
     regulars = [],
     otherLists = [],
+    goingBy,
   }: {
     items?: {
       name: string;
@@ -411,6 +412,8 @@ export async function addShoppingTo(
     regulars?: { name: string; group: string; quantity?: string }[];
     /** Other recurring lists, each with an empty trip, made before Supermarket and ordered before it. */
     otherLists?: string[];
+    /** A member id: they tapped "I'm going shopping" on Supermarket (only they can finish, AC-2.4). */
+    goingBy?: string;
   } = {},
 ): Promise<E2eShoppingList> {
   const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
@@ -452,6 +455,11 @@ export async function addShoppingTo(
                   ${item.quantity ?? null}, ${item.note ?? null}, ${item.addedBy ?? null},
                   ${item.notMust ?? false}, ${item.checkedBy ? new Date() : null},
                   ${item.checkedBy ?? null})`;
+      }
+      if (goingBy) {
+        await tx`
+          update shopping.trips set going_by = ${goingBy}, going_since = now()
+          where id = ${list.tripId}`;
       }
       return list;
     });
@@ -512,6 +520,7 @@ export async function tripExpensesOf(tripId: string): Promise<
     isMust: boolean;
     storeName: string | null;
     categoryKey: string | null;
+    description: string | null;
   }[]
 > {
   const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
@@ -523,9 +532,11 @@ export async function tripExpensesOf(tripId: string): Promise<
         is_must: boolean;
         store_name: string | null;
         category_key: string | null;
+        description: string | null;
       }[]
     >`
-      select e.id, e.amount, e.is_must, s.name as store_name, c.default_key as category_key
+      select e.id, e.amount, e.is_must, s.name as store_name, c.default_key as category_key,
+        e.description
       from finance.expenses e left join finance.stores s on s.id = e.store_id
       left join finance.categories c on c.id = e.category_id
       where e.source = 'shopping' and e.source_id = ${tripId} and e.deleted_at is null
@@ -536,6 +547,7 @@ export async function tripExpensesOf(tripId: string): Promise<
       isMust: row.is_must,
       storeName: row.store_name,
       categoryKey: row.category_key,
+      description: row.description,
     }));
   } finally {
     await sql.end();
@@ -551,9 +563,12 @@ export async function addQuickListTo(
   {
     name = null,
     items = [],
+    goingBy,
   }: {
     name?: string | null;
     items?: { name: string; group: string; checkedBy?: string }[];
+    /** A member id: they tapped "I'm going shopping" (only they can finish, AC-2.4). */
+    goingBy?: string;
   } = {},
 ): Promise<{ listId: string; tripId: string }> {
   const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
@@ -563,7 +578,8 @@ export async function addQuickListTo(
         insert into shopping.lists (house_id, kind, name)
         values (${houseId}, 'quick', ${name}) returning id`;
       const [trip] = await tx<{ id: string }[]>`
-        insert into shopping.trips (house_id, list_id) values (${houseId}, ${list!.id})
+        insert into shopping.trips (house_id, list_id, going_by, going_since)
+        values (${houseId}, ${list!.id}, ${goingBy ?? null}, ${goingBy ? new Date() : null})
         returning id`;
       for (const item of items) {
         await tx`

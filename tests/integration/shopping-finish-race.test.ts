@@ -6,9 +6,10 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { withUserTransaction } from "@/lib/db/transaction";
 import { createStore } from "@/modules/finance";
-import { addItem, finishTrip, setChecked, ShoppingError } from "@/modules/shopping";
+import { addItem, setChecked, ShoppingError } from "@/modules/shopping";
 
 import { Fixtures, requireSupabaseApi, type TestMember } from "./fixtures";
+import { finishAsShopper } from "./finish-as-shopper";
 
 // Spec 005, T011 (AC-2.9, SC-003): finishing at the same moment as another
 // finish, an add or a check. The trip's row lock (research R4) and the
@@ -56,7 +57,7 @@ async function count(query: ReturnType<typeof sql<{ n: string }>>): Promise<numb
 /** Finishes the trip, holding the transaction open a moment before it commits. */
 const slowFinish = (tripId: string) =>
   as(adult, async (tx) => {
-    const finished = await finishTrip(tx, finishInput(tripId));
+    const finished = await finishAsShopper(tx, finishInput(tripId));
     await wait(400);
     return finished;
   });
@@ -75,8 +76,8 @@ describe("finishing at the same moment (research R4)", () => {
     for (let round = 0; round < 3; round++) {
       const { listId, tripId } = await tripWithItems(`Race ${round}`);
       const results = await Promise.allSettled([
-        as(adult, (tx) => finishTrip(tx, finishInput(tripId))),
-        as(partner, (tx) => finishTrip(tx, finishInput(tripId))),
+        as(adult, (tx) => finishAsShopper(tx, finishInput(tripId))),
+        as(partner, (tx) => finishAsShopper(tx, finishInput(tripId))),
       ]);
       const done = results.filter((result) => result.status === "fulfilled");
       const refused = results.filter((result) => result.status === "rejected");

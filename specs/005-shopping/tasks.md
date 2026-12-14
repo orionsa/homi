@@ -373,6 +373,15 @@ description: "Tasks for spec 005 — Shopping lists"
   - **Tests**: none new; `check:ac` must pass with every criterion required.
   - **How to test manually**: the phase pull request's checklist, by the owner.
 
+- [x] T022 Fixes from the owner's first round of manual tests, on the phase pull request (#112)
+  - **Blocked by**: T021
+  - **Covers**: AC-2.4, AC-2.5, AC-2.6, AC-2.9, AC-5.4 (as changed on 2026-12-14)
+  - **Files**: src/modules/shopping (finishTrip, schemas, errors, queries/historyLists), src/modules/finance (createShoppingExpenses, schemas), the list, shopping-mode, finish and history pages, messages/*.json, the shopping integration and e2e tests, spec.md, quickstart.md, release-notes.md, docs/product/shopping.md
+  - **Acceptance criteria**: only the adult going shopping finishes (the module refuses anyone else with `not-going`; others see no "Finish shopping"); two descriptions on the finish form, prefilled and saved on the expenses; both amounts 0 is an error; history's filter offers every list and applies on choosing.
+  - **Tests**: `005 AC-2.4`, `005 AC-2.5`, `005 AC-2.6` and `005 AC-5.4` integration and e2e tests; every test that finishes a trip now taps "I'm going shopping" first (tests/integration/finish-as-shopper.ts, the e2e fixtures' `goingBy`).
+  - **How to test manually**: round 2 of the owner's checklist on the phase pull request.
+  - **Note**: the owner asked for these on the phase pull request itself, not in a task pull request of their own.
+
 ---
 
 ## Dependencies and execution order

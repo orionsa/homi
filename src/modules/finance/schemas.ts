@@ -134,6 +134,9 @@ export const createShoppingExpensesSchema = z.object({
   tripId: idSchema,
   mustAmount: z.number().int().min(0).max(MAX_AGOROT),
   notMustAmount: z.number().int().min(0).max(MAX_AGOROT),
+  /** Each expense's description (spec 005, AC-2.5); empty means none. */
+  mustDescription: descriptionSchema.optional(),
+  notMustDescription: descriptionSchema.optional(),
   categoryId: idSchema,
   storeId: idSchema,
   paidBy: idSchema,

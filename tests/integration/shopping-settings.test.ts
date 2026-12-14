@@ -8,7 +8,6 @@ import {
   addItem,
   createList,
   deleteList,
-  finishTrip,
   getCurrentTrip,
   getListSettings,
   listDeleted,
@@ -27,6 +26,7 @@ import {
 } from "@/modules/shopping";
 
 import { Fixtures, requireSupabaseApi, type TestMember } from "./fixtures";
+import { finishAsShopper } from "./finish-as-shopper";
 
 // Spec 005, T014: lists and regular items in the shopping module (AC-3.1,
 // 3.2, 3.4–3.6), and lists that follow a deleted money category (research R6).
@@ -58,7 +58,7 @@ async function shopAndFinish(listId: string, amount = "10"): Promise<string> {
   const { item } = await as(adult, (tx) => addItem(tx, { tripId, name: `Bought ${Date.now()}` }));
   await as(adult, (tx) => setChecked(tx, item.id, true));
   await as(adult, (tx) =>
-    finishTrip(tx, {
+    finishAsShopper(tx, {
       tripId,
       storeId: store,
       mustAmount: amount,

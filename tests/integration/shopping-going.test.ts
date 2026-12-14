@@ -8,7 +8,6 @@ import {
   addItem,
   createList,
   deleteList,
-  finishTrip,
   getCurrentTrip,
   goingShopping,
   listLists,
@@ -18,6 +17,7 @@ import {
 } from "@/modules/shopping";
 
 import { Fixtures, requireSupabaseApi, type TestMember } from "./fixtures";
+import { finishAsShopper } from "./finish-as-shopper";
 
 // Spec 005, T018: "I'm going shopping" (AC-6.1, AC-6.2; research R8).
 
@@ -86,7 +86,7 @@ describe("going shopping (R8)", () => {
     await as(adult, (tx) => setChecked(tx, item.id, true));
     const store = await as(adult, (tx) => createStore(tx, "Corner shop"));
     await as(partner, (tx) =>
-      finishTrip(tx, {
+      finishAsShopper(tx, {
         tripId,
         storeId: store,
         mustAmount: "10",

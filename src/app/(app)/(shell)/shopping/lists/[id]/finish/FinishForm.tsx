@@ -11,7 +11,7 @@ import {
   Card,
   Checkbox,
   Combobox,
-  Dialog,
+  Input,
   Select,
   Text,
   toast,
@@ -26,9 +26,10 @@ type Choice = { id: string; name: string };
 
 /**
  * The finish form (spec 005, AC-2.4–2.7, AC-2.9; research R4). The store,
- * both amounts (0 allowed), the category, "paid by you" and today; then the
- * unchecked items, all ticked to carry over. Both amounts 0 asks first
- * (AC-2.6). Saved as one change; afterwards the new list, with a message.
+ * both amounts (either may be 0, not both: AC-2.6), each expense's
+ * description (starting on "Shopping" and "Shopping extras"), the category,
+ * "paid by you" and today; then the unchecked items, all ticked to carry
+ * over. Saved as one change; afterwards the new list, with a message.
  * If someone finished first, it says so and links to the new list.
  *
  * Carry-over keeps the items the adult *unticked*, not the ticked ones: an
@@ -81,8 +82,11 @@ export function FinishForm({
   const [categoryId, setCategoryId] = useState(category?.id ?? quick?.categoryId ?? "");
   const [moveTo, setMoveTo] = useState(quick?.lists[0]?.id ?? "");
   const [leftBehind, setLeftBehind] = useState<ReadonlySet<string>>(() => new Set());
+  const [mustDescription, setMustDescription] = useState(() => t("mustDescriptionDefault"));
+  const [notMustDescription, setNotMustDescription] = useState(() =>
+    t("notMustDescriptionDefault"),
+  );
   const [errors, setErrors] = useState<{ store?: string; category?: string }>({});
-  const [askNoCost, setAskNoCost] = useState(false);
   const [saving, setSaving] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   /** "mine" when a retry after a lost answer finds it finished: maybe by this phone. */
@@ -118,6 +122,8 @@ export function FinishForm({
         // Whole agorot, as AmountInput read them (never a fraction).
         mustAmount: must,
         notMustAmount: notMust,
+        mustDescription,
+        notMustDescription,
         ...(category ? {} : { categoryId }),
         carryOverItemIds: carried,
         ...(quick && moveTo !== "" && carried.length > 0 ? { moveToListId: moveTo } : {}),
@@ -133,12 +139,8 @@ export function FinishForm({
       const list = isolate(listTitle);
       toast({
         message: quick
-          ? total === 0
-            ? t("quickDoneNoCost", { list })
-            : t("quickDone", { list, amount: formatMoney(total) })
-          : total === 0
-            ? t("doneNoCost", { list })
-            : t("done", { list, amount: formatMoney(total) }),
+          ? t("quickDone", { list, amount: formatMoney(total) })
+          : t("done", { list, amount: formatMoney(total) }),
         tone: "success",
       });
       // The list's next trip (or Shopping); the form stays blocked while the screen changes.
@@ -160,10 +162,10 @@ export function FinishForm({
     setErrors(missing);
     setSubmitted(true);
     // The amount fields say what's wrong with them; nothing is sent until all is right,
-    // and the first field to fix gets the focus.
+    // and the first field to fix gets the focus. Both 0 is wrong too (AC-2.6).
     const first = missing.store
       ? "finish-store"
-      : must === null
+      : must === null || zeroTotal(must, notMust)
         ? "finish-must"
         : notMust === null
           ? "finish-not-must"
@@ -172,10 +174,6 @@ export function FinishForm({
             : null;
     if (first) {
       document.getElementById(first)?.focus();
-      return;
-    }
-    if (must === 0 && notMust === 0) {
-      setAskNoCost(true);
       return;
     }
     void save();
@@ -225,6 +223,7 @@ export function FinishForm({
         errorMessage={(reason) => amountErrors(reason)}
         onValueChange={setMust}
         showError={submitted}
+        error={submitted && zeroTotal(must, notMust) ? t("zeroTotal") : undefined}
         id="finish-must"
         required
         allowZero
@@ -238,6 +237,22 @@ export function FinishForm({
         id="finish-not-must"
         required
         allowZero
+      />
+      <Input
+        id="finish-must-description"
+        label={t("mustDescription")}
+        hint={t("descriptionHint")}
+        value={mustDescription}
+        onChange={(event) => setMustDescription(event.target.value)}
+        maxLength={200}
+      />
+      <Input
+        id="finish-not-must-description"
+        label={t("notMustDescription")}
+        hint={t("descriptionHint")}
+        value={notMustDescription}
+        onChange={(event) => setNotMustDescription(event.target.value)}
+        maxLength={200}
       />
       {category ? (
         <div className="flex flex-col gap-1">
@@ -310,15 +325,11 @@ export function FinishForm({
           {t("save")}
         </Button>
       </div>
-      <Dialog
-        open={askNoCost}
-        onOpenChange={setAskNoCost}
-        title={t("noCostTitle")}
-        description={t("noCostText")}
-        confirmLabel={t("noCostConfirm")}
-        cancelLabel={t("cancel")}
-        onConfirm={retry}
-      />
     </form>
   );
+}
+
+/** Both amounts read and both 0: a trip with no cost isn't finished (AC-2.6). */
+function zeroTotal(must: number | null, notMust: number | null): boolean {
+  return must === 0 && notMust === 0;
 }
