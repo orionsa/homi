@@ -10,7 +10,8 @@ import { writeForWhom } from "./task-store";
 /**
  * Adds a task (spec 007, AC-1.1, AC-1.2, AC-1.4; contracts/tasks-module.md).
  * Only the title is needed. With no assignee it's Open, in the open pool;
- * choosing yourself makes it Accepted. Who created it is recorded by the
+ * choosing yourself makes it Accepted, another adult Waiting for their
+ * answer (AC-2.1). Who created it is recorded by the
  * database (`created_by`).
  *
  * @returns the new task's id
@@ -20,7 +21,8 @@ export async function createTask(tx: Transaction, input: unknown): Promise<strin
   const task = createTaskSchema.parse(input);
   const forWhom = task.forWhom ?? [];
   await assertActiveMembers(tx, house.id, forWhom);
-  const assignment = assignmentOf(
+  const assignment = await assignmentOf(
+    tx,
     { status: "open", assigneeId: null },
     task.assigneeId ?? null,
     member.id,

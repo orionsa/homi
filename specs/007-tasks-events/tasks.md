@@ -136,7 +136,7 @@ No setup task: the plan (PR #115) and this list are the setup. Nothing new to in
 
 **Independent test**: quickstart Scenario 2.
 
-- [ ] T007 [US2] Add assigning, answering and reassigning to the tasks module
+- [x] T007 [US2] Add assigning, answering and reassigning to the tasks module
   - **Blocked by**: T005
   - **Covers**: AC-2.1 (module part), AC-2.3 (module part), AC-2.4 (module part), AC-2.5 (module part), AC-2.6 (module part), AC-2.7 (module part), AC-2.8
   - **Files**: src/modules/tasks/commands/{createTask,updateTask,answerTask}.ts, src/modules/tasks/queries/{listWaitingForMe,countWaitingForMe,getTask,listTasks}.ts, src/modules/tasks/index.ts, tests/integration/tasks-answers.test.ts, tests/integration/tasks-race.test.ts
@@ -148,6 +148,7 @@ No setup task: the plan (PR #115) and this list are the setup. Nothing new to in
     - Nothing in this spec shows a person their own action as news (AC-2.8): no unread marks or counters except the waiting count, which counts only tasks someone else assigned.
   - **Tests**: integration "007 AC-2.1 assigning another adult makes it waiting, with who asked", "007 AC-2.3 accepting makes it accepted and in my tasks", "007 AC-2.4 declining puts it back in the open pool, with the reason", "007 AC-2.5 the decline shows on the task and its open-pool row until someone takes or assigns it", "007 AC-2.6 reassigning: another adult waits, myself is accepted, nobody is open", "007 AC-2.7 only the assignee may accept or decline", "007 AC-2.8 assigning yourself never counts as waiting for your answer"; tasks-race.test.ts: accepting a task reassigned a moment earlier is refused with `changed`; two answers at once: one wins.
   - **How to test manually**: `npm run test:integration -- tasks-answers tasks-race`: pass.
+  - **As built**: a person answering a task that has since gone to someone else is told `not-assignee`; when its status moved (taken back, done), `changed`. The race test reassigns the task to the asker (Accepted), so the partner's accept is `changed`.
 
 - [ ] T008 [US2] Build "Waiting for my answer", Accept and Decline, and the menu's waiting count
   - **Blocked by**: T006, T007

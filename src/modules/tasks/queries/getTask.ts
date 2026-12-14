@@ -16,8 +16,6 @@ import {
 export type TaskDetail = TaskSummary & {
   description: string | null;
   createdBy: TaskPerson | null;
-  /** Who set the current assignee (AC-2.1). */
-  assignedBy: TaskPerson | null;
   doneBy: TaskPerson | null;
   cancelledBy: TaskPerson | null;
   /** The buttons the caller may press (AC-1.3, AC-1.6–1.8). Edit and Delete are always offered. */
@@ -32,7 +30,6 @@ export async function getTask(tx: Transaction, id: string): Promise<TaskDetail> 
     .select([
       "tasks.tasks.description",
       "tasks.tasks.created_by",
-      "tasks.tasks.assigned_by",
       "tasks.tasks.done_by",
       "tasks.tasks.cancelled_by",
     ])
@@ -52,7 +49,6 @@ export async function getTask(tx: Transaction, id: string): Promise<TaskDetail> 
     ...summary!,
     description: row.description,
     createdBy: person(row.created_by),
-    assignedBy: person(row.assigned_by),
     doneBy: person(row.done_by),
     cancelledBy: person(row.cancelled_by),
     buttons: allowedButtons(

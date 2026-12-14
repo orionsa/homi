@@ -1,6 +1,7 @@
 // The tasks module: tasks, repeating series, events, comments and the
 // calendar (spec 007, contracts/tasks-module.md). Other code imports only
 // from here ("@/modules/tasks").
+export { answerTask } from "./commands/answerTask";
 export { cancelTask } from "./commands/cancelTask";
 export { createTask } from "./commands/createTask";
 export { deleteTask, restoreTask } from "./commands/deleteTask";
@@ -11,6 +12,7 @@ export { updateTask } from "./commands/updateTask";
 export { getTask, type TaskDetail } from "./queries/getTask";
 export { listDeletedTasks, type DeletedTask } from "./queries/listDeletedTasks";
 export { DONE_PAGE_SIZE, listTasks } from "./queries/listTasks";
+export { countWaitingForMe, listWaitingForMe } from "./queries/listWaitingForMe";
 export type { TaskPerson, TaskSummary } from "./queries/task-rows";
 export {
   addDays,
@@ -67,6 +69,7 @@ export {
   timeSchema,
   titleSchema,
   trimText,
+  type AnswerTaskInput,
   type CreateTaskInput,
   type EventKind,
   type RepeatRule,

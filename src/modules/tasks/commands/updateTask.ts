@@ -29,7 +29,7 @@ export async function updateTask(tx: Transaction, id: string, input: unknown): P
   let assignment = null;
   if (changes.assigneeId !== undefined && changes.assigneeId !== task.assigneeId) {
     assertSeen(task, changes.seenStatus ?? task.status);
-    assignment = assignmentOf(task, changes.assigneeId, member.id);
+    assignment = await assignmentOf(tx, task, changes.assigneeId, member.id);
   }
 
   await refusalsAsTaskErrors(async () => {

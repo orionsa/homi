@@ -173,7 +173,7 @@ export const createTaskSchema = z.object({
   dueOn: daySchema.nullable().optional(),
   description: descriptionSchema.optional(),
   forWhom: forWhomSchema.optional(),
-  /** Who does it: the caller, or nobody (Open). */
+  /** Who does it: the caller (Accepted), another adult (Waiting), or nobody (Open). */
   assigneeId: optionalMemberSchema.optional(),
 });
 export type CreateTaskInput = z.input<typeof createTaskSchema>;
@@ -192,6 +192,17 @@ export const updateTaskSchema = z.object({
   seenStatus: taskStatusSchema.optional(),
 });
 export type UpdateTaskInput = z.input<typeof updateTaskSchema>;
+
+/**
+ * Accepting or declining a task that waits for the caller (AC-2.3, AC-2.4),
+ * with the status the person saw; a decline may say why.
+ */
+export const answerTaskSchema = z.object({
+  answer: z.enum(["accept", "decline"]),
+  reason: declineReasonSchema.optional(),
+  seenStatus: taskStatusSchema,
+});
+export type AnswerTaskInput = z.input<typeof answerTaskSchema>;
 
 /** The status the person saw, sent with every action that depends on it (research R3). */
 export const seenStatusSchema = z.object({ seenStatus: taskStatusSchema });

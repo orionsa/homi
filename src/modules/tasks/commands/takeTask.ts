@@ -17,7 +17,7 @@ export async function takeTask(tx: Transaction, id: string): Promise<void> {
   assertSeen(task, "open");
   await tx
     .updateTable("tasks.tasks")
-    .set({ ...assignmentOf(task, member.id, member.id) })
+    .set({ ...(await assignmentOf(tx, task, member.id, member.id)) })
     .where("id", "=", taskId)
     .execute();
 }

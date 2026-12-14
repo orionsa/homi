@@ -28,6 +28,10 @@ export type TaskSummary = {
   startsAt: Date | null;
   endsAt: Date | null;
   assignee: TaskPerson | null;
+  /** Who set the current assignee (AC-2.1). */
+  assignedBy: TaskPerson | null;
+  /** The last decline, until someone takes or assigns the task (AC-2.5). */
+  declined: { by: TaskPerson | null; reason: string | null } | null;
   forWhom: TaskPerson[];
   /** A to-do due before today, not yet done or cancelled (AC-1.11). */
   overdue: boolean;
@@ -49,6 +53,9 @@ export function selectTaskColumns(query: TaskQuery) {
     "tasks.tasks.starts_at",
     "tasks.tasks.ends_at",
     "tasks.tasks.assignee_id",
+    "tasks.tasks.assigned_by",
+    "tasks.tasks.declined_by",
+    "tasks.tasks.decline_reason",
     "tasks.tasks.done_at",
     "tasks.tasks.cancelled_at",
     "tasks.tasks.created_at",
@@ -64,6 +71,9 @@ export type TaskColumns = {
   starts_at: Date | string | null;
   ends_at: Date | string | null;
   assignee_id: string | null;
+  assigned_by: string | null;
+  declined_by: string | null;
+  decline_reason: string | null;
   done_at: Date | string | null;
   cancelled_at: Date | string | null;
   created_at: Date | string;
@@ -124,7 +134,7 @@ export async function toSummaries(
     rows.map((row) => row.id),
   );
   const person = await peopleOf(tx, [
-    ...rows.map((row) => row.assignee_id),
+    ...rows.flatMap((row) => [row.assignee_id, row.assigned_by, row.declined_by]),
     ...[...forWhom.values()].flat(),
   ]);
   const today = todayIn(timeZone);
@@ -137,6 +147,9 @@ export async function toSummaries(
     startsAt: asDate(row.starts_at),
     endsAt: asDate(row.ends_at),
     assignee: person(row.assignee_id),
+    assignedBy: person(row.assigned_by),
+    declined:
+      row.declined_by === null ? null : { by: person(row.declined_by), reason: row.decline_reason },
     forWhom: (forWhom.get(row.id) ?? [])
       .map(person)
       .filter((each): each is TaskPerson => each !== null),
