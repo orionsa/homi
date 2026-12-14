@@ -54,6 +54,7 @@ export function FinishForm({
   unchecked,
   canFinish,
   nothingChecked,
+  notGoing,
   quick,
 }: {
   listId: string;
@@ -69,6 +70,11 @@ export function FinishForm({
   /** Something is checked; otherwise `nothingChecked` is shown instead of the form. */
   canFinish: boolean;
   nothingChecked: ReactNode;
+  /**
+   * Shown instead of the form when the caller isn't the one going shopping
+   * (AC-2.4); null when they are. A trip finished meanwhile is said first.
+   */
+  notGoing: ReactNode;
   /** For a quick list: the category to start on and the recurring lists, Supermarket first. */
   quick?: { categoryId: string; lists: Choice[] };
 }) {
@@ -199,6 +205,7 @@ export function FinishForm({
     );
   }
 
+  if (notGoing) return notGoing;
   if (!canFinish) return nothingChecked;
 
   return (

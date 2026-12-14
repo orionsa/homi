@@ -33,26 +33,6 @@ export default async function FinishPage({ params }: { params: Promise<{ id: str
   if ("ended" in loaded) return <ListEnded ended={loaded.ended} />;
   const list = loaded;
   const listHref = `/shopping/lists/${list.list.id}`;
-  if (list.shopper?.id !== member.id) {
-    return (
-      <>
-        <TopBar title={t("finish.title")} back={{ href: listHref, label: t("shop.back") }} />
-        <PageBody>
-          {/* The sign can change on another phone: this page follows it. */}
-          <LiveRefresh houseId={house.id} listId={list.list.id} />
-          <EmptyState
-            icon={ListChecks}
-            title={notGoingText(t, list.shopper)}
-            action={
-              <Button href={listHref} variant="secondary">
-                {t("finish.backToList")}
-              </Button>
-            }
-          />
-        </PageBody>
-      </>
-    );
-  }
   const isQuick = list.list.kind === "quick";
   const { stores, categories, lists } = await withUserTransaction(user, async (tx) => ({
     stores: await listStores(tx),
@@ -96,6 +76,21 @@ export default async function FinishPage({ params }: { params: Promise<{ id: str
             today={formatDay(todayIn(house.timeZone))}
             unchecked={unchecked.map((item) => ({ id: item.id, name: item.name }))}
             canFinish={items.some((item) => item.checked)}
+            notGoing={
+              // Only the adult going shopping finishes (AC-2.4). The form decides
+              // when to show this, so a trip finished meanwhile still says so (AC-2.9).
+              list.shopper?.id === member.id ? null : (
+                <EmptyState
+                  icon={ListChecks}
+                  title={notGoingText(t, list.shopper)}
+                  action={
+                    <Button href={listHref} variant="secondary">
+                      {t("finish.backToList")}
+                    </Button>
+                  }
+                />
+              )
+            }
             quick={
               isQuick
                 ? {

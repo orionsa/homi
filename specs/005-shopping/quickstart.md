@@ -81,5 +81,16 @@ npm run test:e2e
 
 1. As Admin B, open House A's list address: not found.
 2. As Admin B, open Shopping (Admin B's own) and leave it open. On phone 1, change House A's Supermarket list: Admin B's screen never changes.
-3. Every change above is in House A's audit log. There's no screen for it: in the Supabase dashboard of the test project, Table Editor → schema `platform` → `audit_log`, newest rows first.
+3. Every change above is in House A's audit log. There's no screen for it: in the Supabase dashboard of the test project, SQL Editor → New query, run (it only reads):
+
+   ```sql
+   select a.at, a.table_name, a.action
+   from platform.audit_log a
+   join identity.houses h on h.id = a.house_id
+   where h.name = 'Test House A' and a.at > now() - interval '1 day'
+   order by a.at desc
+   limit 50;
+   ```
+
+   Today's changes show as rows of `shopping.trip_items`, `shopping.trips` and `finance.expenses`.
 4. In production, with `shopping` off: no Shopping in the menu, no "Shopping item" in "+", and `/shopping` is not found.

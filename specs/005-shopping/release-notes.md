@@ -10,6 +10,7 @@ Claude ran the checks that need no phone (section 1). The product owner runs the
 
 - 2026-12-14: First version, with Claude's results (task T021).
 - 2026-12-14: The owner's round 1 of manual tests, and the fixes made on the phase pull request (T022).
+- 2026-12-14: Round 2, and a fix CI found: the shopper's second phone lost "already finished" when the trip ended.
 
 ## What "release" means for Shopping lists
 
@@ -64,6 +65,8 @@ This pull request's preview link, following [quickstart.md](quickstart.md). Run 
     - *Isolation*: Admin B got "not found", as expected. The step about Admin B's open Shopping screen was unclear, and the audit log has no screen. The quickstart now says what to do and where the log is.
     - *New request*: a description for each expense on the finish form, starting on "קניות" and "קניות שטויות" (added, T022).
     - Round 2: the failed checks again, plus the fixes.
+  - **Round 2 (2026-12-14), by the owner.** 13 of 16 passed: the Yogurt suggestion, who can finish (C9–C11), the descriptions (C12, C13), the ₪0 error (C8), finishing twice (C5), the history filter (F1, F4), Admin B's screen (I2) and English (J3, J4). Open: the audit log (I3: the Table Editor's schema picker was hard to find; the quickstart now uses the SQL Editor), and CI (A1).
+    - *CI on round 2's commit* failed the two "finished on the shopper's other phone" tests (AC-2.9): when the trip ended, that phone's form gave way to "tap I'm going shopping first" instead of "This trip was already finished". Fixed: the form says "already finished" first.
 
 ### 2.3 Production with the switch still off
 
