@@ -362,7 +362,7 @@ description: "Tasks for spec 005 — Shopping lists"
 
 ## Phase 11: The phase pull request and release
 
-- [ ] T021 Open the phase pull request into `main` and write specs/005-shopping/release-notes.md
+- [x] T021 Open the phase pull request into `main` and write specs/005-shopping/release-notes.md
   - **Blocked by**: T020
   - **Covers**: none (checks SC-001, SC-002, SC-008 on the real thing)
   - **Files**: specs/005-shopping/release-notes.md, specs/005-shopping/tasks.md
