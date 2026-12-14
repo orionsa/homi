@@ -196,12 +196,19 @@ export function firstJoin(page: Page, houseId: string): Promise<string> {
  * opens the address again, as a person would.
  */
 export async function openAfterSave(page: Page, path: string): Promise<void> {
-  // A screen can redraw a few times in a row (a shopping screen's live channel joining, then a
-  // change arriving), so it waits for the page to settle and tries again.
+  await gotoPastRefreshes(page, () => page.goto(path));
+}
+
+/**
+ * Runs a navigation, and runs it again if the app's own refresh interrupted
+ * it. A screen can redraw a few times in a row (a shopping screen's live
+ * channel joining, then a change arriving), so it waits for the page to
+ * settle between tries, and gives up after four.
+ */
+export async function gotoPastRefreshes<T>(page: Page, go: () => Promise<T>): Promise<T> {
   for (let attempt = 1; ; attempt += 1) {
     try {
-      await page.goto(path);
-      return;
+      return await go();
     } catch (error) {
       if (attempt === 4 || !String(error).includes("is interrupted by another navigation")) {
         throw error;
