@@ -2,7 +2,7 @@
 -- research R1, R2, R4, R5). Rows are this test's own, so it passes with or
 -- without the seed data.
 begin;
-select plan(73);
+select plan(84);
 
 insert into auth.users (id, email) values
   ('a0000000-0000-4000-8000-000000000071', 'tasks-admin-a@example.com'),
@@ -48,6 +48,8 @@ select throws_ok($$ insert into tasks.tasks (house_id, type, title) values ('111
   '23514', null, 'a title is stored trimmed, with single spaces');
 select throws_ok($$ insert into tasks.tasks (house_id, type, title, description) values ('11111111-0000-4000-8000-000000000071', 'todo', 'T', repeat('a', 2001)) $$,
   '23514', null, 'a description is at most 2,000 characters');
+select throws_ok($$ insert into tasks.tasks (house_id, type, title, description) values ('11111111-0000-4000-8000-000000000071', 'todo', 'T', E'Line one\n') $$,
+  '23514', null, 'a description can''t end in a new line');
 select lives_ok($$ insert into tasks.tasks (house_id, type, title, description) values ('11111111-0000-4000-8000-000000000071', 'todo', 'T', E'Line one\nLine two') $$,
   'a description may have several lines');
 select throws_ok($$ insert into tasks.tasks (house_id, type, title) values ('11111111-0000-4000-8000-000000000071', 'chore', 'T') $$,
@@ -205,6 +207,31 @@ select throws_ok($$ insert into tasks.series_rotation (house_id, series_id, memb
 select throws_ok($$ insert into tasks.tasks (house_id, type, title, series_id, occurs_on, occurrence_number)
                     values ('11111111-0000-4000-8000-000000000071', 'todo', 'T', '7b000000-0000-4000-8000-000000000071', '2026-12-14', 0) $$,
   '23503', null, '007 AC-10.1 a task can''t be an occurrence of another house''s series');
+
+select throws_ok($$ update tasks.series set assignee_id = 'bbbbbbbb-0000-4000-8000-000000000071' where id = '7a000000-0000-4000-8000-000000000071' $$,
+  '23503', null, '007 AC-10.1 a series can''t be assigned to another house''s member');
+select throws_ok($$ update tasks.series set event_id = '5b000000-0000-4000-8000-000000000071' where id = '7a000000-0000-4000-8000-000000000071' $$,
+  '23503', null, '007 AC-10.1 a series can''t be linked to another house''s event');
+select throws_ok($$ insert into tasks.series_acceptances (house_id, series_id, member_id)
+                    values ('11111111-0000-4000-8000-000000000071', '7b000000-0000-4000-8000-000000000071', 'aaaaaaaa-0000-4000-8000-000000000071') $$,
+  '23503', null, '007 AC-10.1 an acceptance can''t be for another house''s series');
+select throws_ok($$ insert into tasks.series_acceptances (house_id, series_id, member_id)
+                    values ('11111111-0000-4000-8000-000000000071', '7a000000-0000-4000-8000-000000000071', 'bbbbbbbb-0000-4000-8000-000000000071') $$,
+  '23503', null, '007 AC-10.1 another house''s member can''t accept a series');
+select throws_ok($$ insert into tasks.event_participants (house_id, event_id, member_id)
+                    values ('11111111-0000-4000-8000-000000000071', '5b000000-0000-4000-8000-000000000071', 'aaaaaaaa-0000-4000-8000-000000000071') $$,
+  '23503', null, '007 AC-10.1 a member can''t take part in another house''s event');
+select throws_ok($$ insert into tasks.comments (house_id, task_id, author_id, body)
+                    values ('11111111-0000-4000-8000-000000000071', '6a000000-0000-4000-8000-000000000071', 'bbbbbbbb-0000-4000-8000-000000000071', 'Hi') $$,
+  '23503', null, '007 AC-10.1 a comment''s author is a member of its house');
+select throws_ok($$ update tasks.tasks set status = 'waiting', assignee_id = 'aaaaaaaa-0000-4000-8000-000000000071', assigned_by = 'bbbbbbbb-0000-4000-8000-000000000071' where id = '6a000000-0000-4000-8000-000000000071' $$,
+  '23503', null, '007 AC-10.1 a task can''t be assigned by another house''s member');
+select throws_ok($$ update tasks.tasks set declined_by = 'bbbbbbbb-0000-4000-8000-000000000071' where id = '6a000000-0000-4000-8000-000000000071' $$,
+  '23503', null, '007 AC-10.1 a task can''t be declined by another house''s member');
+select throws_ok($$ update tasks.tasks set status = 'done', done_at = now(), done_by = 'bbbbbbbb-0000-4000-8000-000000000071', status_before_done = 'open' where id = '6a000000-0000-4000-8000-000000000071' $$,
+  '23503', null, '007 AC-10.1 a task can''t be done by another house''s member');
+select throws_ok($$ update tasks.tasks set status = 'cancelled', cancelled_at = now(), cancelled_by = 'bbbbbbbb-0000-4000-8000-000000000071' where id = '6a000000-0000-4000-8000-000000000071' $$,
+  '23503', null, '007 AC-10.1 a task can''t be cancelled by another house''s member');
 
 -- ---- Audit (AC-10.2) ----------------------------------------------------------------------
 

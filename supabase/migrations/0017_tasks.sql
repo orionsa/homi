@@ -39,7 +39,9 @@ language sql
 immutable
 set search_path = ''
 as $$
-  select char_length(value) between 1 and max_length and value = btrim(value);
+  -- Any white space counts at the ends (new lines and tabs too), as in the app's own check.
+  select char_length(value) between 1 and max_length
+    and value = regexp_replace(value, '^\s+|\s+$', '', 'g');
 $$;
 
 -- Days of the week for a weekly series: 0 (Sunday) to 6, at least one, each once.
