@@ -15,6 +15,7 @@ import { uploadPhoto } from "@/lib/photos/storage";
 import { isReleased } from "@/lib/release";
 import { signInUrl } from "@/lib/safe-next";
 import { endIncomeOf } from "@/modules/finance";
+import { releaseMemberTasks } from "@/modules/tasks";
 import {
   getCurrentMember,
   leaveHouse,
@@ -59,6 +60,8 @@ export async function leaveHouseAction(): Promise<LeaveState> {
       // month, in the same change, before they leave.
       const me = await getCurrentMember(tx);
       if (me) await endIncomeOf(tx, me.member.id);
+      // Spec 007 (AC-10.3; decision #76): their tasks go back to the open pool.
+      if (me) await releaseMemberTasks(tx, me.member.id);
       await leaveHouse(tx);
     });
   } catch (error) {

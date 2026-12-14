@@ -46,7 +46,7 @@ No setup task: the plan (PR #115) and this list are the setup. Nothing new to in
   - **Tests**: pgTAP (supabase/tests/tasks.test.sql): each check constraint (status and assignee agree; to-do and appointment columns; event kinds; participant member or guest; series rule shapes), each composite key refuses a row pointing into the other house ("007 AC-10.1 …"), the comment author policy, and "007 AC-10.2 a tasks change is in the audit log". Integration "007 AC-10.1 a member of House A can't read or change House B's tasks rows" over every new table (read, insert, update, soft delete). The convention test passes for every new table; release.test.ts finds the `tasks` row.
   - **How to test manually**: `npm run db:reset && npm run test:db`: passes. In local Supabase Studio, the `tasks` schema has the eight tables and the switch `tasks` is off.
 
-- [ ] T002 Start the tasks module: errors, schemas, status rules, and releasing a removed member's tasks
+- [x] T002 Start the tasks module: errors, schemas, status rules, and releasing a removed member's tasks
   - **Blocked by**: T001
   - **Covers**: AC-10.3 (module part)
   - **Files**: src/modules/tasks/{index.ts,errors.ts (+ test),schemas.ts (+ test),current.ts}, src/modules/tasks/rules/status.ts (+ status.test.ts), src/modules/tasks/commands/releaseMemberTasks.ts, src/app/(app)/(shell)/members/actions.ts and profile/actions.ts (call `releaseMemberTasks` before `removeMember` / `leaveHouse`, after `endIncomeOf`), src/app/removal-callers.test.ts (checks `releaseMemberTasks(` too), messages/he.json, messages/en.json (`TaskError` messages), tests/integration/tasks-removal.test.ts, docs/architecture/architecture.md (module structure: tasks' first code, change log), scripts/check-boundaries config only if the new module needs listing
@@ -58,6 +58,7 @@ No setup task: the plan (PR #115) and this list are the setup. Nothing new to in
     - `releaseMemberTasks(tx, memberId)`: the member's Waiting and Accepted tasks become Open with no assignee; their rotation rows are soft-deleted; Done and Cancelled tasks, comments and "for whom" are unchanged (research R10).
   - **Tests**: unit: every pair of status and action in status.test.ts (allowed ones give the table's result, the rest refuse). Integration "007 AC-10.3 a removed member's waiting and accepted tasks go back to the open pool and they leave every rotation" (also for leaving the house); the removal-callers test fails if a caller forgets `releaseMemberTasks`.
   - **How to test manually**: `npm run test:unit -- status && npm run test:integration -- tasks-removal`: pass.
+  - **As built**: error codes follow finance's and shopping's: `not-allowed` and `invalid` instead of the plan's `refused`. The page buttons come from `allowedButtons(task, callerId)`. "Not done after all" opens the task when its assignee has left since (status.ts). A series whose fixed assignee leaves gets no assignee, so its later occurrences start open.
 
 - [ ] T003 [P] Add TaskRow and PhotoGrid to src/ui/components/
   - **Blocked by**: none

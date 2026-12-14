@@ -429,6 +429,19 @@
     "not-going": "Only the one who tapped \"I'm going shopping\" can finish this trip.",
     "invalid": "Something here isn't right. Check it and try again."
   },
+  "tasksErrors": {
+    "not-allowed": "You can't do that.",
+    "not-found": "This wasn't found. It may have been deleted.",
+    "changed": "Someone changed this task a moment ago. Here's how it is now.",
+    "not-assignee": "Only the person it's waiting for can accept or decline it.",
+    "not-adult": "Only an adult of the house can do this task.",
+    "not-author": "Only the person who wrote a comment can change or delete it.",
+    "too-many-photos": "A task or an event can have up to 10 photos.",
+    "bad-times": "The end has to be after the start, on the same day.",
+    "type-change-needs-confirm": "Changing the type removes the time and the place. Confirm to go on.",
+    "series-scope-needed": "Choose: just this one, or from now on.",
+    "invalid": "Something here isn't right. Check it and try again."
+  },
   "shoppingGroups": {
     "produce": "Fruit and vegetables",
     "dairy": "Dairy and eggs",

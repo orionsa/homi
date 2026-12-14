@@ -6,7 +6,9 @@ import { describe, expect, it } from "vitest";
 // Spec 003 (AC-4.7; research R9): every place in the app that removes a
 // member or lets one leave also ends their recurring income first, in the
 // same transaction. identity can't call finance itself (finance already
-// uses identity), so this check makes sure no caller forgets.
+// uses identity), so this check makes sure no caller forgets. Spec 007
+// (AC-10.3; decision #76) adds tasks: their tasks go back to the open pool
+// first too.
 
 const APP = join(process.cwd(), "src/app");
 
@@ -29,6 +31,20 @@ describe("removing a member", () => {
       const ending = source.indexOf("endIncomeOf(");
       expect(ending, path).toBeGreaterThan(-1);
       expect(ending, path).toBeLessThan(call);
+    }
+  });
+
+  it("007 AC-10.3 every caller of removeMember and leaveHouse releases the member's tasks first", () => {
+    const callers = filesUnder(APP)
+      .filter((path) => /\.(ts|tsx)$/.test(path) && !path.endsWith(".test.ts"))
+      .map((path) => ({ path, source: readFileSync(path, "utf8") }))
+      .filter(({ source }) => /\b(removeMember|leaveHouse)\(/.test(source));
+    expect(callers.length).toBeGreaterThanOrEqual(2);
+    for (const { path, source } of callers) {
+      const call = source.search(/\b(removeMember|leaveHouse)\(/);
+      const releasing = source.indexOf("releaseMemberTasks(");
+      expect(releasing, path).toBeGreaterThan(-1);
+      expect(releasing, path).toBeLessThan(call);
     }
   });
 });

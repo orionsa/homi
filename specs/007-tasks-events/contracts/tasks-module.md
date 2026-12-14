@@ -33,13 +33,13 @@ What `src/modules/tasks/index.ts` offers. Everything else in the module is priva
 
 ## Pure functions (also exported for the pages and tests)
 
-- `rules/status.ts`: `nextStatus(status, action, …)` and `allowedActions(task, caller)`.
+- `rules/status.ts`: `nextStatus(status, action, …)` and `allowedButtons(task, callerId)` (as built in T002; called `allowedActions` in the plan).
 - `rules/occurrences.ts`: `occurrenceDates(rule, from, to, timeZone)` and `rotationAssignee(n, rotation)`.
 - `rules/calendar-layout.ts`: places bars and items in week and month views.
 
 ## Error codes (`TaskError`)
 
-`not-found`, `changed` (with the current status and member), `not-assignee`, `not-adult`, `not-author`, `too-many-photos`, `bad-times`, `type-change-needs-confirm`, `series-scope-needed`, `refused` (the database refused; never shows internals).
+`not-allowed` (a newcomer or removed member, or the database's row rules refused), `not-found`, `changed` (with the current status and member), `not-assignee`, `not-adult`, `not-author`, `too-many-photos`, `bad-times`, `type-change-needs-confirm`, `series-scope-needed`, `invalid` (an input check, in the app or the database). Any other database refusal is a fault and fails loudly, as in finance and shopping. *(As built in T002: `refused` became `not-allowed` and `invalid`, like the other modules.)*
 
 ## Calls into other modules
 
