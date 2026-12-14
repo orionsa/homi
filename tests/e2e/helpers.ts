@@ -189,3 +189,44 @@ export function firstJoin(page: Page, houseId: string): Promise<string> {
     });
   });
 }
+
+/**
+ * Opens an address right after a save. The save's own refresh can still be on
+ * its way (WebKit is slower to finish it) and interrupt the new page; then it
+ * opens the address again, as a person would.
+ */
+export async function openAfterSave(page: Page, path: string): Promise<void> {
+  await gotoPastRefreshes(page, () => page.goto(path));
+}
+
+/**
+ * Runs a navigation, and runs it again if the app's own refresh interrupted
+ * it. A screen can redraw a few times in a row (a shopping screen's live
+ * channel joining, then a change arriving), so it waits for the page to
+ * settle between tries, and gives up after four.
+ */
+export async function gotoPastRefreshes<T>(page: Page, go: () => Promise<T>): Promise<T> {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      return await go();
+    } catch (error) {
+      if (attempt === 4 || !String(error).includes("is interrupted by another navigation")) {
+        throw error;
+      }
+      await page.waitForLoadState("networkidle").catch(() => undefined);
+    }
+  }
+}
+
+/**
+ * Waits until no toast is showing. On a small phone a toast covers the bottom
+ * of the screen for a few seconds (5, or 8 with Undo), and a tap there
+ * lands on the toast.
+ */
+export async function toastsGone(page: Page): Promise<void> {
+  // A pointer resting on a toast keeps it open: move it out of the way first.
+  await page.mouse.move(0, 0);
+  await expect(
+    page.getByRole("region", { name: /התראות|Notifications/ }).getByRole("listitem"),
+  ).toHaveCount(0, { timeout: 15_000 });
+}

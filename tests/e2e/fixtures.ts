@@ -16,7 +16,7 @@ import postgres from "postgres";
 import { seedMoney } from "../../scripts/seed-money.ts";
 import { SEED_HOUSES } from "../../scripts/seed.ts";
 
-import { isHebrew } from "./helpers";
+import { gotoPastRefreshes, isHebrew } from "./helpers";
 
 /** Every finance table (spec 003), the ones that refer to others first. Fixed names, never input. */
 const FINANCE_TABLES_REFERRING_FIRST = [
@@ -780,6 +780,19 @@ export const test = base.extend<{
   newcomer: E2eNewcomer;
   outsider: E2eNewcomer;
 }>({
+  /**
+   * Opening an address waits out the app's own refresh. A live screen draws
+   * itself again from the server when its channel joins or a change arrives
+   * (spec 005), and on iPhone (WebKit) that counts as a navigation, which
+   * cuts off a `page.goto` started at the same moment. A person opening a
+   * page then just sees it load; here the address is opened again, up to
+   * four times (`openAfterSave`), and the test still checks what it shows.
+   */
+  page: async ({ page }, provide) => {
+    const goto = page.goto.bind(page);
+    page.goto = (url, options) => gotoPastRefreshes(page, () => goto(url, options));
+    await provide(page);
+  },
   member: async ({}, provide, testInfo) => {
     const member = await createMember(isHebrew(testInfo.project.use.locale) ? "he" : "en");
     await provide(member);
