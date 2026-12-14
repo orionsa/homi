@@ -1,8 +1,8 @@
 # Implementation Plan: Tasks, events and calendar
 
-**Branch**: `007-tasks-events/plan`, stacked on `007-tasks-events/spec` (PR #114) until that merges; then each task on `007-tasks-events/<task-id>` into `main` | **Date**: 2026-12-14 | **Spec**: [spec.md](spec.md)
+**Branch**: `007-tasks-events/plan` (planning); then each task on `007-tasks-events/<task-id>` into `main` | **Date**: 2026-12-14 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `specs/007-tasks-events/spec.md` (PR #114, waiting for the product owner's approval)
+**Input**: Feature specification from `specs/007-tasks-events/spec.md` (approved and merged 2026-12-14, PR #114)
 
 ## Summary
 
@@ -176,7 +176,7 @@ Events (step 7) come before the calendar (step 8) so the calendar is built once 
 
 | When | What | Guide |
 | --- | --- | --- |
-| This PR | Approve the plan, including flagged points 1–5. Merge #114 (the spec) first: this PR is stacked on it. | This PR |
+| This PR | Approve the plan, including flagged points 1–5. | This PR |
 | Each task or batch | Run its "How to test" on the preview and merge. | The pull request |
 | Step 13 | Run the quickstart on two phones, then turn on `tasks` in production. | quickstart.md, release-switches runbook |
 
