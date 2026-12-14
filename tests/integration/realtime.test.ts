@@ -46,7 +46,7 @@ function client(): SupabaseClient {
  */
 async function listen(
   houseId: string,
-  as: TestMember | null,
+  as: Pick<TestMember, "email" | "password"> | null,
   { isPrivate = true }: { isPrivate?: boolean } = {},
 ): Promise<Listener> {
   const supabase = client();
@@ -191,5 +191,25 @@ describe("live updates (research R2)", () => {
     await quiet();
     expect(partner.heard).toHaveLength(2);
     expect(partner.channel.state).toBe("closed");
+  });
+
+  it("005 AC-8.2 a newcomer and a removed member receive no live changes", async () => {
+    // Someone signed in without a house, and a member removed before joining.
+    const newcomer = await fixtures.loginWithoutHouse();
+    const removed = await fixtures.removedMemberWithLogin(adultA.houseId, "Gone before joining");
+    const adult = await listen(adultA.houseId, adultA);
+    const noHouse = await listen(adultA.houseId, newcomer);
+    const formerMember = await listen(adultA.houseId, removed);
+    expect([adult.status, noHouse.status, formerMember.status]).toEqual([
+      "SUBSCRIBED",
+      "CHANNEL_ERROR",
+      "CHANNEL_ERROR",
+    ]);
+    await as(adultA, (tx) => addItem(tx, { tripId: tripA, name: "Only for the house" }));
+    await until(() => adult.heard.length > 0, ARRIVES_WITHIN);
+    await quiet();
+    expect(adult.heard).toHaveLength(1);
+    expect(noHouse.heard).toEqual([]);
+    expect(formerMember.heard).toEqual([]);
   });
 });
