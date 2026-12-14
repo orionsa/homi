@@ -117,14 +117,21 @@ describe("taking a task (AC-1.3)", () => {
 
   it("007 AC-1.3 the first take wins", async () => {
     const id = await as(adult, (tx) => createTask(tx, { title: "Take out the recycling" }));
-    // Two transactions at once: the first holds the row a moment before it commits.
+    // Two transactions at once: the first holds the row a moment before it
+    // commits; the second starts once the first has taken it (its lock is held).
+    let taken!: () => void;
+    const firstHasLock = new Promise<void>((resolve) => (taken = resolve));
     const results = await Promise.allSettled([
       as(adult, async (tx) => {
-        await takeTask(tx, id);
+        try {
+          await takeTask(tx, id);
+        } finally {
+          taken();
+        }
         await wait(300);
       }),
       (async () => {
-        await wait(50);
+        await firstHasLock;
         return as(partner, (tx) => takeTask(tx, id));
       })(),
     ]);

@@ -41,7 +41,9 @@ export async function updateTask(tx: Transaction, id: string, input: unknown): P
 
   let assignment = null;
   if (changes.assigneeId !== undefined && changes.assigneeId !== task.assigneeId) {
-    assertSeen(task, changes.seenStatus ?? task.status);
+    // A change of assignee always says what the person saw (research R3).
+    if (changes.seenStatus === undefined) throw new TaskError("invalid");
+    assertSeen(task, changes.seenStatus);
     assignment = await assignmentOf(tx, task, changes.assigneeId, member.id);
   }
 

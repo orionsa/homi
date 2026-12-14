@@ -18,20 +18,31 @@ let partner: TestMember;
 const as = <T>(member: TestMember, step: Parameters<typeof withUserTransaction<T>>[1]) =>
   withUserTransaction(member.user, step, fixtures.db);
 
-/** Runs `first`, holding its transaction open a moment, and `second` just after it starts. */
+/**
+ * Runs `first` and, once it has made its change (its row lock is held), `second`,
+ * while `first`'s transaction stays open a moment: `second` has to wait for the
+ * lock and then sees what `first` did. Waiting for `first` to finish its step,
+ * not for a fixed time, keeps the order the same on a slow machine.
+ */
 async function atOnce(
   first: (tx: Parameters<Parameters<typeof withUserTransaction>[1]>[0]) => Promise<unknown>,
   firstBy: TestMember,
   second: (tx: Parameters<Parameters<typeof withUserTransaction>[1]>[0]) => Promise<unknown>,
   secondBy: TestMember,
 ) {
+  let locked!: () => void;
+  const firstHasLock = new Promise<void>((resolve) => (locked = resolve));
   return Promise.allSettled([
     as(firstBy, async (tx) => {
-      await first(tx);
+      try {
+        await first(tx);
+      } finally {
+        locked();
+      }
       await wait(300);
     }),
     (async () => {
-      await wait(50);
+      await firstHasLock;
       return as(secondBy, second);
     })(),
   ]);
@@ -83,5 +94,13 @@ describe("at the same moment (research R3)", () => {
     const task = await as(asker, (tx) => getTask(tx, id));
     expect(task.status).toBe("accepted");
     expect(task.declined).toBeNull();
+  });
+
+  it("a change of assignee without the status the person saw is refused", async () => {
+    const id = await as(asker, (tx) => createTask(tx, { title: "Water the lawn" }));
+    await expect(
+      as(asker, (tx) => updateTask(tx, id, { assigneeId: partner.memberId })),
+    ).rejects.toMatchObject({ code: "invalid" });
+    expect((await as(asker, (tx) => getTask(tx, id))).status).toBe("open");
   });
 });
