@@ -13,6 +13,7 @@ The tables behind Homi, one Postgres schema per module. This is the design-level
 - 2026-12-12: shopping for spec 005 (plan): "cycles" are now `trips` and `trip_items`, the word the spec and screens use; names with a `name_key`; going-shopping columns; the trip keeps the ids of its expenses; setup step `shopping`. Exact rules: [spec 005 data-model.md](../../specs/005-shopping/data-model.md).
 - 2026-12-12: shopping schema built (spec 005, T002, migrations 0014 and 0015): the four tables, their rules, `shopping.add_main_list` for the Supermarket list, setup step `shopping`, switch `shopping`. `name_key` is a generated column (`lower(name)`) rather than a trigger.
 - 2026-12-13: Migration 0016 (spec 005, T003): `shopping.announce_change` on trips and trip items, and the `realtime.messages` policy letting only a house's members receive its `shopping:<house>` announcements.
+- 2026-12-14: tasks schema for spec 007 (plan): no reminder or renewal columns yet; rotation as its own table; `task_files` / `event_files` become `task_photos` / `event_photos`; `task_comments` becomes `comments`; declined by, status before done, cancelled at, detached and occurrence number on tasks; event kinds. Exact rules: [spec 007 data-model.md](../../specs/007-tasks-events/data-model.md).
 
 ## Conventions (every table)
 
@@ -45,22 +46,25 @@ Rules: a login user belongs to at most one non-removed member (one house per use
 
 | Table | Key fields |
 | --- | --- |
-| `task_series` | repeat rule (frequency, interval, weekdays, month day or nth weekday, ends: never / until date / count), template fields (title, type, description, location, time, reminder), default assignee, rotation (ordered member list, nullable), starts on, ended on |
-| `tasks` | type (`appointment` / `todo`), title, description, location, starts at + ends at (appointment) or due date (to-do), assignee (nullable), assigned by, status (`open` / `waiting` / `accepted` / `done` / `cancelled`), decline reason, reminder offset (nullable = off), series + occurrence date (nullable), event (nullable), source (`manual` / `renewal`) + source id, done at, done by |
-| `task_for_whom` | task, member |
-| `series_acceptances` | series, member, accepted at |
-| `task_comments` | task, author member, body |
-| `task_files` | task, storage path, kind (photo / file), size, uploaded by |
-| `events` | title, location, all day, starts at + ends at (timed) or start date + end date (all day / multi-day), note, reminder offset |
+| `series` | repeat rule (frequency, interval, weekdays, month day or nth weekday, starts on, ends on / after a count), template fields (type, title, description, location, start and end time, for whom, event), assignee when there is no rotation |
+| `series_rotation` | series, member, position (the rotation order; a removed member's row is soft-deleted) |
+| `series_acceptances` | series, member |
+| `tasks` | type (`appointment` / `todo`), title, description, location, starts at + ends at (appointment) or due date (to-do), assignee (nullable), assigned by, status (`open` / `waiting` / `accepted` / `done` / `cancelled`), declined by + decline reason, status before done, done at + by, cancelled at + by, event (nullable), series + occurrence date + occurrence number (nullable), detached ("just this one") |
+| `task_for_whom` | task, member (kids included) |
+| `comments` | task, author member, body, edited at |
+| `task_photos` | task, storage path, size |
+| `events` | title, kind (`slot` / `all_day` / `days`), starts at + ends at (slot) or start date + end date (all day / days), location, note |
 | `event_participants` | event, member (nullable), guest name (nullable); exactly one of the two |
-| `event_files` | event, storage path, kind, size, uploaded by |
+| `event_photos` | event, storage path, size |
+
+Reminder columns come with notifications, renewal columns with documents, and files other than photos with documents. Exact rules: [spec 007 data-model.md](../../specs/007-tasks-events/data-model.md).
 
 How repeating tasks work:
 
-- A daily job creates each occurrence as a real `tasks` row about 60 days ahead.
-- "Just this one" edits that single row.
-- "From now on" ends the old series on that date and starts a new series.
-- Rotation: each new occurrence's assignee is the next member in the rotation order. If that member has a `series_acceptances` row, the occurrence starts as `accepted`; otherwise `waiting`.
+- Each occurrence is a real `tasks` row, made up to 60 days ahead when the series is saved and by a daily job; the calendar works out later dates from the rule.
+- "Just this one" edits that single row and marks it detached.
+- "From now on" ends the old series the day before and starts a new series; later occurrences that weren't detached move to it.
+- Rotation: the n-th occurrence goes to the member at position n mod k among the members still in the rotation. If that member has a `series_acceptances` row, the occurrence starts as `accepted`; otherwise `waiting`.
 
 ## finance
 
