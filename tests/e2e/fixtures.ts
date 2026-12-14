@@ -795,16 +795,28 @@ export async function addTaskTo(
     assigneeId?: string;
     /** Who asked; by default the assignee themself. */
     assignedBy?: string;
+    /** An appointment: its start and end, as UTC times (ISO). */
+    startsAt?: string;
+    endsAt?: string;
+    /** Who it's for: member ids. */
+    forWhom?: string[];
   },
 ): Promise<string> {
   const id = randomUUID();
   const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
   try {
     await sql`
-      insert into tasks.tasks (id, house_id, type, title, due_on, status, assignee_id, assigned_by)
-      values (${id}, ${houseId}, 'todo', ${task.title}, ${task.dueOn ?? null},
+      insert into tasks.tasks (id, house_id, type, title, due_on, starts_at, ends_at, status,
+                               assignee_id, assigned_by)
+      values (${id}, ${houseId}, ${task.startsAt ? "appointment" : "todo"}, ${task.title},
+              ${task.dueOn ?? null}, ${task.startsAt ?? null}, ${task.endsAt ?? null},
               ${task.status ?? "open"}, ${task.assigneeId ?? null},
               ${task.assignedBy ?? task.assigneeId ?? null})`;
+    for (const memberId of task.forWhom ?? []) {
+      await sql`
+        insert into tasks.task_for_whom (house_id, task_id, member_id)
+        values (${houseId}, ${id}, ${memberId})`;
+    }
   } finally {
     await sql.end();
   }

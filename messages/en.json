@@ -702,11 +702,13 @@
       "label": "Task lists",
       "mine": "My tasks",
       "open": "Open pool",
+      "all": "All tasks",
       "done": "Done"
     },
     "empty": {
       "mine": "Nothing on your list right now.",
       "open": "No open tasks. Nice!",
+      "all": "No tasks to do.",
       "done": "Nothing done yet."
     },
     "deletedLink": "Deleted tasks",
@@ -834,7 +836,22 @@
       "done": "Someone just marked this task done.",
       "cancelled": "Someone just cancelled this task.",
       "someone": "Someone"
-    }
+    },
+    "filters": {
+      "label": "Filters",
+      "hint": "The list changes as soon as you choose.",
+      "assignee": "Who does it",
+      "for": "For whom",
+      "status": "Status",
+      "type": "Type",
+      "any": "Anyone",
+      "anyStatus": "Any status",
+      "anyType": "Any type",
+      "clear": "Clear filters",
+      "noMatch": "No tasks match these filters."
+    },
+    "older": "Older tasks",
+    "noOlder": "No older tasks."
   },
   "money": {
     "sections": {

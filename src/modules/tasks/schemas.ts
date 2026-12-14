@@ -246,6 +246,31 @@ export type AnswerTaskInput = z.input<typeof answerTaskSchema>;
 export const seenStatusSchema = z.object({ seenStatus: taskStatusSchema });
 
 /** The task lists (contracts/routes.md `/tasks`). */
-export const TASK_VIEWS = ["mine", "open", "done"] as const;
+export const TASK_VIEWS = ["mine", "open", "all", "done"] as const;
 export const taskViewSchema = z.enum(TASK_VIEWS);
 export type TaskView = z.infer<typeof taskViewSchema>;
+
+/** The statuses each tab holds (AC-4.1). */
+export const VIEW_STATUSES = {
+  mine: ["accepted"],
+  open: ["open"],
+  all: ["open", "waiting", "accepted"],
+  done: ["done", "cancelled"],
+} as const satisfies Record<TaskView, readonly TaskStatus[]>;
+
+/**
+ * Filters on "All tasks" and "Done" (AC-4.3; research R6), as they travel in
+ * the address: `?assignee=&for=&status=&type=`. A value that isn't one of
+ * them is dropped rather than refused, so an old or edited link still opens.
+ * `before` is the last task of the page before, for "Done"'s older pages.
+ */
+export const taskFiltersSchema = z
+  .object({
+    assignee: z.string().uuid().optional().catch(undefined),
+    for: z.string().uuid().optional().catch(undefined),
+    status: taskStatusSchema.optional().catch(undefined),
+    type: taskTypeSchema.optional().catch(undefined),
+    before: z.string().uuid().optional().catch(undefined),
+  })
+  .catch({});
+export type TaskFilters = z.infer<typeof taskFiltersSchema>;

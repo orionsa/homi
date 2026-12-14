@@ -4,12 +4,13 @@ import type { ReactNode } from "react";
 import { FormWidth, PageBody, SectionTabs, TopBar } from "@/ui";
 
 /** The task lists, in the section bar's order (contracts/routes.md `/tasks`). */
-export const TASK_SECTIONS = ["mine", "open", "done"] as const;
+export const TASK_SECTIONS = ["mine", "open", "all", "done"] as const;
 export type TaskSection = (typeof TASK_SECTIONS)[number];
 
 const SECTION_HREF: Record<TaskSection, string> = {
   mine: "/tasks",
   open: "/tasks?view=open",
+  all: "/tasks?view=all",
   done: "/tasks?view=done",
 };
 

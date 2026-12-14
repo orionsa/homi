@@ -198,7 +198,7 @@ No setup task: the plan (PR #115) and this list are the setup. Nothing new to in
 
 **Independent test**: quickstart Scenario 4.
 
-- [ ] T010 [US4] Add "All tasks", the filters and the list order
+- [x] T010 [US4] Add "All tasks", the filters and the list order
   - **Blocked by**: T009
   - **Covers**: AC-4.1, AC-4.2, AC-4.3, AC-4.4
   - **Files**: src/modules/tasks/queries/listTasks.ts, src/modules/tasks/schemas.ts (filters), src/app/(app)/(shell)/tasks/{page.tsx,TaskFilters.tsx}, messages/*.json, tests/integration/tasks-lists.test.ts, tests/e2e/tasks-lists.spec.ts
@@ -208,6 +208,7 @@ No setup task: the plan (PR #115) and this list are the setup. Nothing new to in
     - Each row uses TaskRow with all its fields (AC-4.4).
   - **Tests**: integration "007 AC-4.1 each tab holds exactly its statuses" (over every status), "007 AC-4.2 tasks are ordered by when they're due, undated last", "007 AC-4.3 filters combine and clear"; e2e "007 AC-4.3 filtering all tasks by for whom and type, then clearing", "007 AC-4.4 a row shows title, type, when, assignee and for whom".
   - **How to test manually**: open My tasks, Open pool, All tasks and Done, and check each against the statuses. In All tasks, filter by a kid, then also by type; tap "Clear". Use Back: the filters come back with the page.
+  - **As built**: `listTasks(tx, view, filters)`; the filters are four choices that change the list as soon as one is picked (as shopping's history does, with a hint saying so) and "Clear filters" shows only while one is set. A value in the address that isn't a filter is dropped, not refused. "Done" shows 50, then "Older tasks" (`?before=<last task>`), keeping the filters. The status choice offers only the statuses of the tab it is on.
 
 ---
 

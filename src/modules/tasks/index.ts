@@ -67,6 +67,7 @@ export {
   TASK_TYPES,
   taskStatusSchema,
   taskTypeSchema,
+  taskFiltersSchema,
   timeSchema,
   titleSchema,
   trimText,
@@ -74,8 +75,10 @@ export {
   type CreateTaskInput,
   type EventKind,
   type RepeatRule,
+  type TaskFilters,
   type TaskStatus,
   type TaskType,
   type TaskView,
   type UpdateTaskInput,
+  VIEW_STATUSES,
 } from "./schemas";
