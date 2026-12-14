@@ -25,10 +25,10 @@ Spec-driven, with [Spec Kit](https://github.com/github/spec-kit) 1.4.5:
 1. `/speckit-specify` — the feature spec: user stories and acceptance criteria. Product owner approves.
 2. `/speckit-plan` — the technical plan, checked against the constitution. Product owner approves.
 3. `/speckit-tasks` — small tasks, each with blockers, acceptance criteria, tests and manual test steps.
-4. `/speckit-implement` — one task per pull request.
+4. `/speckit-implement` — one task per pull request; or `/batch-tasks` — the next ready tasks together in one pull request (up to about 40 manual checks), when you want to test several at once.
 5. Review: CI green, then the product owner runs the pull request's "How to test" checklist on the Vercel preview link before merging.
 
-Spec 005 (shopping lists) trials a lighter review: tasks go into a phase branch, Claude merges each after CI, an independent review and its own browser check, and the product owner tests the whole phase once, on the phase pull request into `main`. See the constitution, "Trial: phase branches".
+Spec 005 (shopping lists) trialled phase branches, with Claude merging tasks into a branch and the product owner testing the whole phase once. The trial ended with spec 005 and isn't kept (decision #72): every pull request goes into `main` and is tested by the product owner, one task or one batch at a time.
 
 ## Stack
 
