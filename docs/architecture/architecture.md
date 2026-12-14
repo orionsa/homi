@@ -81,6 +81,7 @@ Homi is one Next.js app on Vercel, backed by Supabase, organised as a modular mo
 - 2026-12-13: Spec 005 T014–T015: money's delete-category action also moves the shopping lists that use the category, in the same transaction (the finance module still doesn't know shopping; a source test checks every caller). Shopping lists are reordered one place at a time by module commands that lock the rows first. A renamed Supermarket list shows its own name everywhere (`listName`, `isTyped` in `shopping/list-name.ts`).
 - 2026-12-13: The "Shopping" setup step (spec 005, T019): identity's checklist gains `shopping` (house-wide, admins only); the guided steps become five while shopping is released (house, you, members, money, shopping), worked out in `setup/next-step.ts` from `setupReleases()`. `shopping.saveShoppingSetup` adds the ticked items as Supermarket regular items and to its current list, then finishes the step through `identity.finishSetupStep`, in one transaction.
 - 2026-12-13: Spec 005 T020: one access and audit test over every shopping command and query (tests/integration/shopping-access.test.ts), a production-mode check that shopping is "page not found" while switched off, and example shopping for Test House A in the seed (scripts/seed-shopping.ts), linked to the money seed's expenses.
+- 2026-12-14: Tasks' plan (spec 007): the `tasks` module owns tasks, series, events, comments and photos; occurrences of repeating tasks are rows up to 60 days ahead, made on save and by the daily `tasks-occurrences` job, with later dates worked out for the calendar (decision #73); task and event photos in the `photos` bucket under the tasks module's own rules (#74); a task's expense is read from money by source, and `finance.createExpense` takes the source from server code only (#75); the remove and leave actions call `tasks.releaseMemberTasks` before identity (#76); the calendar is drawn with our own components (#77).
 
 ## At a glance
 
@@ -185,7 +186,7 @@ Vercel Hobby only allows daily cron jobs, so Supabase Cron calls the app's job e
 | Send queued notifications | Every minute | notifications |
 | Due task and event reminders | Every 5 minutes | tasks |
 | Unassigned tasks due within 2 days | Hourly | tasks |
-| Create upcoming occurrences of repeating tasks (60 days ahead) | Daily | tasks |
+| Create upcoming occurrences of repeating tasks (`tasks-occurrences`, 60 days ahead; spec 007, migration 0019) | Daily, at 02:15 UTC | tasks |
 | Add monthly income entries (`finance-income`; fills every missing month, so it runs hourly; built in spec 003, T015, migration 0013; nothing in production while `finance` is off) | Hourly, at minute 5 | finance |
 | Documents entering their 30-day renewal window | Daily | documents |
 | Weekly digest | Hourly check; sends at each house's Sunday-morning time | notifications |
@@ -208,7 +209,7 @@ Writes go through server actions as everywhere else. After each change to a trip
 ## Files
 
 - Photos are resized on the device before upload (`src/lib/photos/resize.ts`: longest side 512 px for a member's photo, 1600 px for a cover; WebP, or JPEG where the browser can't make WebP; under 300 KB) to stay within the 1 GB storage and 5 GB monthly traffic limits. The `photos` bucket itself refuses anything over 300 KB or of another type.
-- Files live in private buckets under `<house_id>/<module>/<id>/...`. Photos: `<house_id>/members/<member_id>/<random>.webp` and `<house_id>/house/<random>.webp`. Access rules allow only members of that house; who may upload which photo is checked by `identity.may_upload_photo`. Files are only ever added, never replaced or deleted.
+- Files live in private buckets under `<house_id>/<module>/<id>/...`. Photos: `<house_id>/members/<member_id>/<random>.webp`, `<house_id>/house/<random>.webp`, and from spec 007 `<house_id>/tasks/<task_id>/<random>.webp` and `<house_id>/events/<event_id>/<random>.webp` (1600 px, at most 10 per task or event; the tasks module's own path functions and storage policies decide who reads and stores them, decision #74). Access rules allow only members of that house; who may upload which photo is checked by `identity.may_upload_photo`. Files are only ever added, never replaced or deleted.
 - The app shows photos through its own address, `/photos/<path>`, which reads the file with the person's own session and lets the browser keep it privately (each upload has a new name). So pages load images only from Homi itself (content security policy `img-src 'self'`) (decision #57).
 - ID documents store no file at all (product rule).
 
