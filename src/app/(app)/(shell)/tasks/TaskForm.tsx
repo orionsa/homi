@@ -4,7 +4,18 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useRef, useState, type FormEvent } from "react";
 
-import { Button, Checkbox, Dialog, Input, SegmentedControl, Select, TextArea, toast } from "@/ui";
+import {
+  Button,
+  Checkbox,
+  Dialog,
+  Input,
+  SegmentedControl,
+  Select,
+  Text,
+  TextArea,
+  toast,
+  UserText,
+} from "@/ui";
 
 import { saveTaskAction, type TaskFormState } from "./actions";
 import { TaskErrorText } from "./TaskError";
@@ -39,6 +50,8 @@ export type TaskFormProps = {
   back: string;
   /** Show "More details" open from the start (editing). */
   detailsOpen?: boolean;
+  /** Added from an event's page (`?event=`, AC-6.3): the task is linked to it. */
+  event?: { id: string; title: string };
 };
 
 /**
@@ -61,6 +74,7 @@ export function TaskForm({
   values,
   back,
   detailsOpen = false,
+  event,
 }: TaskFormProps) {
   const t = useTranslations("tasks.form");
   const types = useTranslations("tasks.type");
@@ -120,6 +134,14 @@ export function TaskForm({
       {seenStatus ? <input type="hidden" name="seenStatus" value={seenStatus} /> : null}
       <input type="hidden" name="back" value={back} />
       {dropConfirmed ? <input type="hidden" name="confirmDrop" value="yes" /> : null}
+      {event ? (
+        <>
+          <input type="hidden" name="eventId" value={event.id} />
+          <Text tone="muted">
+            <UserText>{t("inEvent", { name: event.title })}</UserText>
+          </Text>
+        </>
+      ) : null}
       <Input
         label={t("title")}
         name="title"

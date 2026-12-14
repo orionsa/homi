@@ -6,7 +6,7 @@ import { withUserTransaction } from "@/lib/db/transaction";
 import { formatDate } from "@/lib/format";
 import { listMembers } from "@/modules/identity";
 import { getTask, isTaskError, type TaskPerson } from "@/modules/tasks";
-import { Card, Chip, Text, UserText, type ChipTone } from "@/ui";
+import { Button, CalendarDays, Card, Chip, Text, UserText, type ChipTone } from "@/ui";
 
 import { peopleNames } from "../task-rows";
 import { TaskButtons } from "../TaskButtons";
@@ -27,7 +27,7 @@ const STATUS_TONE: Record<string, ChipTone> = {
  * status and who did what ("Waiting for <name>", who asked, "Declined by
  * <name>" and why: AC-2.1, AC-2.5, AC-2.7), and the buttons its status
  * allows the person (AC-1.3, AC-1.6–1.8, AC-2.3, AC-2.4), with Edit and
- * Delete (AC-1.9, AC-1.10). Another
+ * Delete (AC-1.9, AC-1.10), and its event (AC-6.3). Another
  * house's task, a deleted one or an unknown id: "page not found".
  */
 export default async function TaskPage({ params }: { params: Promise<{ id: string }> }) {
@@ -86,6 +86,23 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
     fields.push({
       label: t("page.forWhom"),
       value: <UserText>{task.forWhom.map(nameOf).join(", ")}</UserText>,
+    });
+  }
+  // AC-6.3: its event, while the event isn't deleted, with a way to it.
+  if (task.event) {
+    fields.push({
+      label: t("page.event"),
+      value: (
+        <Button
+          href={`/events/${task.event.id}`}
+          variant="ghost"
+          size="sm"
+          icon={CalendarDays}
+          wrap
+        >
+          {task.event.title}
+        </Button>
+      ),
     });
   }
   if (task.description) {

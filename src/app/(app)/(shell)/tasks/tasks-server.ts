@@ -11,10 +11,10 @@ import { signInUrl } from "@/lib/safe-next";
 import { isTaskError, type TaskErrorCode, type TaskNow } from "@/modules/tasks";
 
 /**
- * What every tasks page and action shares (spec 007, contracts/routes.md).
- * Every tasks page starts with `tasksPage()`, every action with
- * `tasksAction()`: both answer "page not found" while the `tasks` switch is
- * off in production (FR-020, AC-10.4).
+ * What every tasks and events page and action shares (spec 007,
+ * contracts/routes.md). Every one of these pages starts with `tasksPage()`,
+ * every action with `tasksAction()`: both answer "page not found" while the
+ * `tasks` switch is off in production (FR-020, AC-10.4).
  */
 
 /** For a tasks page: the release switch, then the signed-in member and house. */
@@ -31,9 +31,13 @@ export async function tasksAction(path: string): Promise<SignedInUser> {
   return user;
 }
 
-/** After any tasks change: every tasks page, and the frame (the menu's count), show it on the next visit. */
+/**
+ * After any tasks or events change: every tasks and events page, and the
+ * frame (the menu's count), show it on the next visit.
+ */
 export function revalidateTasks(): void {
   revalidatePath("/tasks", "layout");
+  revalidatePath("/events", "layout");
   revalidatePath("/", "layout");
 }
 

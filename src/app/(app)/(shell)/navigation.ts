@@ -4,9 +4,9 @@
  *
  * One list says what's shown, in what order and under which release switch.
  * The frame (layout.tsx) filters it by the switches; the browser part
- * (ShellClient.tsx) marks the current item from the address. Events and
- * Documents join the list when their specs add their screens; Tasks and the
- * Task kind follow the `tasks` switch (spec 007, T006).
+ * (ShellClient.tsx) marks the current item from the address. Documents
+ * joins the list when its spec adds its screens; Tasks, Events and the Task
+ * and Event kinds follow the `tasks` switch (spec 007, T006, T012).
  * Money and the expense kind follow the `finance` switch (task T007);
  * Shopping follows both `shopping` and `finance` (spec 005, T008).
  */
@@ -15,7 +15,7 @@ import type { NavIcon } from "@/ui";
 import type { Feature } from "@/lib/release";
 
 export type NavId =
-  "today" | "tasks" | "money" | "shopping" | "houseSettings" | "members" | "profile";
+  "today" | "tasks" | "money" | "shopping" | "events" | "houseSettings" | "members" | "profile";
 
 export type NavEntry = {
   id: NavId;
@@ -68,6 +68,16 @@ export const NAV_ENTRIES: readonly NavEntry[] = [
     matches: ["/shopping"],
   },
   {
+    // Spec 007 (AC-6.5): the first of the house's items (ui-ux.md).
+    id: "events",
+    labelKey: "events",
+    icon: "events",
+    href: "/events",
+    group: "house",
+    feature: "tasks",
+    matches: ["/events"],
+  },
+  {
     id: "houseSettings",
     labelKey: "houseSettings",
     icon: "houseSettings",
@@ -96,10 +106,10 @@ export const NAV_ENTRIES: readonly NavEntry[] = [
 ];
 
 export type QuickAddEntry = {
-  id: "expense" | "task" | "shopping";
+  id: "expense" | "task" | "event" | "shopping";
   /** Keys in the `navigation` messages: the kind's name and "Add …". */
-  labelKey: "expense" | "task" | "shoppingItem";
-  addLabelKey: "addExpense" | "addTask" | "addShoppingItem";
+  labelKey: "expense" | "task" | "event" | "shoppingItem";
+  addLabelKey: "addExpense" | "addTask" | "addEvent" | "addShoppingItem";
   href: string;
   /** Shown only when every switch named is on. */
   feature: Feature | readonly Feature[];
@@ -120,6 +130,14 @@ export const QUICK_ADD_ENTRIES: readonly QuickAddEntry[] = [
     labelKey: "task",
     addLabelKey: "addTask",
     href: "/tasks/new",
+    feature: "tasks",
+  },
+  {
+    // Spec 007, AC-6.1: the event form.
+    id: "event",
+    labelKey: "event",
+    addLabelKey: "addEvent",
+    href: "/events/new",
     feature: "tasks",
   },
   {

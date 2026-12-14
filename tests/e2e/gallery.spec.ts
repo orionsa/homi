@@ -56,6 +56,8 @@ const COMPONENTS = [
   "PhotoGrid",
   "CalendarWeek",
   "CalendarMonth",
+  // Spec 007, T012.
+  "EventRow",
 ] as const;
 
 const PALETTES = ["teal", "indigo", "rose", "amber", "emerald", "slate"] as const;
@@ -209,6 +211,9 @@ test.describe("gallery", () => {
       section(page, "TaskRow").getByText(hebrew ? "פתוחה" : "Open", { exact: true }),
     ).toHaveCount(2);
     await expect(section(page, "TaskRow").getByText(hebrew ? "באיחור" : "Overdue")).toBeVisible();
+
+    // EventRow (spec 007, AC-6.5): three rows, each one link, no owner or status.
+    await expect(section(page, "EventRow").getByRole("link")).toHaveCount(3);
 
     // PhotoGrid (spec 007): a photo opens full size; remove takes it away.
     const grid = section(page, "PhotoGrid");

@@ -4,11 +4,12 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 // Spec 007 (AC-10.4, FR-020): while the `tasks` switch is off in production,
-// every tasks page and action answers "page not found". How a switch is read
-// is tested in src/lib/release.test.ts; this checks that every tasks page and
-// action goes through it, so a new one can't forget.
+// every tasks and events page and action answers "page not found". How a
+// switch is read is tested in src/lib/release.test.ts; this checks that every
+// tasks and events page and action goes through it, so a new one can't forget.
 
 const TASKS = join(process.cwd(), "src/app/(app)/(shell)/tasks");
+const EVENTS = join(process.cwd(), "src/app/(app)/(shell)/events");
 
 function filesUnder(folder: string): string[] {
   return readdirSync(folder).flatMap((name) => {
@@ -17,7 +18,8 @@ function filesUnder(folder: string): string[] {
   });
 }
 
-const files = filesUnder(TASKS);
+// Events are part of the tasks feature (spec 007, T012): the same switch.
+const files = [...filesUnder(TASKS), ...filesUnder(EVENTS)];
 const source = (path: string) => readFileSync(path, "utf8");
 
 describe("the tasks release switch", () => {

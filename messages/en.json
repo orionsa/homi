@@ -197,7 +197,8 @@
       "taskRow": "Task row",
       "photoGrid": "Photo grid",
       "calendarWeek": "Calendar week",
-      "calendarMonth": "Calendar month"
+      "calendarMonth": "Calendar month",
+      "eventRow": "Event row"
     },
     "rows": {
       "weights": "Weights",
@@ -261,7 +262,8 @@
       "photoGrid": "Photos, with remove and add",
       "photoGridReadOnly": "Photos only",
       "calendarWeek": "A busy week (a list on a phone, columns on a computer)",
-      "calendarMonth": "A busy month: bars across days and \"+N more\""
+      "calendarMonth": "A busy month: bars across days and \"+N more\"",
+      "eventRows": "Events: a range of days, a time slot, all day"
     },
     "samples": {
       "text": "Hello, home",
@@ -378,7 +380,14 @@
       "bigShop": "Big shop",
       "note": "Description",
       "noteHint": "Several lines are fine",
-      "waitingCount": "{count, plural, one {# task waiting for your answer} other {# tasks waiting for your answer}}"
+      "waitingCount": "{count, plural, one {# task waiting for your answer} other {# tasks waiting for your answer}}",
+      "vacationWhen": "Fri 03/04 – Tue 07/04",
+      "hotel": "Dead Sea hotel",
+      "vacationPeople": "Dana, Noam, Grandma (guest)",
+      "meetingWhen": "Wed 15/01 · 18:00–19:30",
+      "schoolHall": "School hall",
+      "sportsDay": "Sports day",
+      "sportsDayWhen": "Mon 02/03"
     }
   },
   "palettes": {
@@ -747,7 +756,8 @@
       "dropConfirm": "Change it",
       "dropCancel": "Keep it",
       "startMissing": "An appointment needs a start time.",
-      "dateMissing": "An appointment needs a date."
+      "dateMissing": "An appointment needs a date.",
+      "inEvent": "In the event: {name}"
     },
     "page": {
       "type": "Type",
@@ -765,7 +775,8 @@
       "declinedBy": "Declined by {name}",
       "declinedReason": "Reason: {reason}",
       "when": "When",
-      "location": "Place"
+      "location": "Place",
+      "event": "Event"
     },
     "actions": {
       "markDone": "Mark done",
@@ -852,6 +863,83 @@
     },
     "older": "Older tasks",
     "noOlder": "No older tasks."
+  },
+  "events": {
+    "title": "Events",
+    "sections": {
+      "label": "Event lists",
+      "upcoming": "Upcoming",
+      "past": "Past"
+    },
+    "empty": {
+      "upcoming": "No upcoming events.",
+      "past": "No past events."
+    },
+    "deletedLink": "Deleted events",
+    "back": "Back",
+    "guest": "{name} (guest)",
+    "kind": {
+      "slot": "Time slot",
+      "all_day": "All day",
+      "days": "Several days"
+    },
+    "form": {
+      "newTitle": "New event",
+      "editTitle": "Edit event",
+      "title": "Event name",
+      "titleMissing": "Give the event a name.",
+      "kind": "When",
+      "date": "Date",
+      "dateMissing": "Choose a date.",
+      "startTime": "Starts",
+      "startMissing": "Choose a start time.",
+      "endTime": "Ends (optional)",
+      "startOn": "First day",
+      "endOn": "Last day",
+      "daysMissing": "Choose the first and the last day.",
+      "location": "Place (optional)",
+      "participants": "Who takes part",
+      "guests": "Guests",
+      "guestName": "Guest's name",
+      "addGuest": "Add guest",
+      "removeGuest": "Remove {name}",
+      "note": "Note (optional)",
+      "save": "Save",
+      "added": "Event added",
+      "saved": "Changes saved"
+    },
+    "page": {
+      "when": "When",
+      "location": "Place",
+      "participants": "Who takes part",
+      "note": "Note",
+      "tasks": "Tasks",
+      "noTasks": "No tasks yet.",
+      "addTask": "Add a task",
+      "linkTask": "Link a task",
+      "unlink": "Remove from the event",
+      "linked": "Task linked",
+      "unlinked": "Task removed from the event"
+    },
+    "link": {
+      "title": "Link a task",
+      "close": "Close",
+      "none": "No other tasks to link."
+    },
+    "actions": {
+      "edit": "Edit",
+      "delete": "Delete event",
+      "deleted": "Event deleted",
+      "restored": "Event restored"
+    },
+    "deletedPage": {
+      "title": "Deleted events",
+      "empty": "No deleted events.",
+      "by": "Deleted by {name}, {date}",
+      "byUnknown": "Deleted {date}",
+      "restore": "Restore",
+      "restored": "Event restored"
+    }
   },
   "money": {
     "sections": {
@@ -1480,6 +1568,7 @@
     "tasks": "Tasks",
     "money": "Money",
     "shopping": "Shopping",
+    "events": "Events",
     "houseSettings": "House settings",
     "members": "Members",
     "profile": "Profile",
@@ -1489,6 +1578,8 @@
     "addExpense": "Add expense",
     "task": "Task",
     "addTask": "Add task",
+    "event": "Event",
+    "addEvent": "Add event",
     "shoppingItem": "Shopping item",
     "addShoppingItem": "Add shopping item",
     "waitingCount": "{count, plural, one {# task waiting for your answer} other {# tasks waiting for your answer}}"

@@ -1,4 +1,10 @@
-import { useId, type ChangeEventHandler, type FocusEventHandler, type ReactNode } from "react";
+import {
+  useId,
+  type ChangeEventHandler,
+  type FocusEventHandler,
+  type KeyboardEventHandler,
+  type ReactNode,
+} from "react";
 
 import { cn } from "../lib/utils";
 import { Input as InputPrimitive } from "../primitives/input";
@@ -36,6 +42,8 @@ export type InputProps = {
   autoFocus?: boolean;
   onChange?: ChangeEventHandler<HTMLInputElement>;
   onBlur?: FocusEventHandler<HTMLInputElement>;
+  /** For example, Enter adding a guest instead of sending the form. */
+  onKeyDown?: KeyboardEventHandler<HTMLInputElement>;
 };
 
 /** A labelled text field with optional hint and error (contracts/ui-components.md). */

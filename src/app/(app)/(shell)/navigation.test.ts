@@ -22,12 +22,13 @@ const only =
     on.includes(feature);
 
 describe("006 AC-1.2 the navigation's list", () => {
-  it("lists today, tasks, money and shopping, then house settings, members and profile, in that order", () => {
+  it("lists today, tasks, money and shopping, then events, house settings, members and profile, in that order", () => {
     expect(NAV_ENTRIES.map((entry) => [entry.id, entry.group, entry.href])).toEqual([
       ["today", "parts", "/"],
       ["tasks", "parts", "/tasks"],
       ["money", "parts", "/money"],
       ["shopping", "parts", "/shopping"],
+      ["events", "house", "/events"],
       ["houseSettings", "house", "/settings/house"],
       ["members", "house", "/members"],
       ["profile", "house", "/profile"],
@@ -49,6 +50,7 @@ describe("006 AC-1.3 items follow the release switches", () => {
       "tasks",
       "money",
       "shopping",
+      "events",
       "houseSettings",
       "members",
       "profile",
@@ -82,7 +84,7 @@ describe("005 AC-1.9 Shopping item in quick add", () => {
       "expense",
       "shopping",
     ]);
-    expect(ids(allOn)).toEqual(["expense", "task", "shopping"]);
+    expect(ids(allOn)).toEqual(["expense", "task", "event", "shopping"]);
     expect(ids(only("foundation", "houses", "shopping"))).toEqual([]);
     expect(ids(only("foundation", "houses", "finance"))).toEqual(["expense"]);
     expect(QUICK_ADD_ENTRIES.find((kind) => kind.id === "shopping")?.href).toBe("/shopping/add");
@@ -179,7 +181,21 @@ describe("007 tasks in the menu and in quick add", () => {
     const tasksOff = only("foundation", "houses", "finance", "shopping");
     expect(navIds(tasksOff)).not.toContain("tasks");
     expect(kindIds(tasksOff)).not.toContain("task");
-    expect(kindIds(only("tasks"))).toEqual(["task"]);
+    expect(kindIds(only("tasks"))).toEqual(["task", "event"]);
     expect(QUICK_ADD_ENTRIES.find((kind) => kind.id === "task")?.href).toBe("/tasks/new");
+    expect(navIds(tasksOff)).not.toContain("events");
+    expect(kindIds(tasksOff)).not.toContain("event");
+  });
+
+  it("007 AC-6.5 Events is the first of the house's items, and 'Event' comes after 'Task' in '+'", () => {
+    expect(navIds(allOn).slice(navIds(allOn).indexOf("shopping") + 1)).toEqual([
+      "events",
+      "houseSettings",
+      "members",
+      "profile",
+    ]);
+    expect(NAV_ENTRIES.find((entry) => entry.id === "events")?.group).toBe("house");
+    expect(currentEntryId(NAV_ENTRIES, "/events/abc")).toBe("events");
+    expect(QUICK_ADD_ENTRIES.find((kind) => kind.id === "event")?.href).toBe("/events/new");
   });
 });

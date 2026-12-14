@@ -158,6 +158,7 @@ export async function signOutFromNavigation(page: Page): Promise<void> {
 const QUICK_ADD_KINDS = {
   expense: /^(הוצאה|Expense)$/,
   task: /^(משימה|Task)$/,
+  event: /^(אירוע|Event)$/,
   shopping: /^(פריט לקנייה|Shopping item)$/,
 };
 

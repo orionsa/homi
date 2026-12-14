@@ -42,6 +42,8 @@ function taskFrom(formData: FormData) {
     assigneeId: text(formData, "assigneeId") ?? "",
     description: text(formData, "description") ?? "",
     forWhom: formData.getAll("forWhom").map(String),
+    // Only a task added from an event's page sends one (AC-6.3); an edit leaves the link as it is.
+    ...(text(formData, "eventId") ? { eventId: text(formData, "eventId") } : {}),
   };
   return text(formData, "type") === "appointment"
     ? {

@@ -197,7 +197,8 @@
       "taskRow": "שורת משימה",
       "photoGrid": "רשת תמונות",
       "calendarWeek": "לוח שנה: שבוע",
-      "calendarMonth": "לוח שנה: חודש"
+      "calendarMonth": "לוח שנה: חודש",
+      "eventRow": "שורת אירוע"
     },
     "rows": {
       "weights": "עובי",
@@ -261,7 +262,8 @@
       "photoGrid": "תמונות, עם הסרה והוספה",
       "photoGridReadOnly": "תמונות בלבד",
       "calendarWeek": "שבוע עמוס (רשימה בטלפון, עמודות במחשב)",
-      "calendarMonth": "חודש עמוס: פסים לאורך ימים ו\"עוד N+\""
+      "calendarMonth": "חודש עמוס: פסים לאורך ימים ו\"עוד N+\"",
+      "eventRows": "אירועים: כמה ימים, שעות, יום שלם"
     },
     "samples": {
       "text": "שלום, בית",
@@ -378,7 +380,14 @@
       "bigShop": "קנייה גדולה",
       "note": "תיאור",
       "noteHint": "אפשר כמה שורות",
-      "waitingCount": "{count, plural, one {משימה אחת מחכה לתשובה שלך} other {# משימות מחכות לתשובה שלך}}"
+      "waitingCount": "{count, plural, one {משימה אחת מחכה לתשובה שלך} other {# משימות מחכות לתשובה שלך}}",
+      "vacationWhen": "ו׳ 03/04 – ג׳ 07/04",
+      "hotel": "מלון בים המלח",
+      "vacationPeople": "דנה, נועם, סבתא (אורחת)",
+      "meetingWhen": "ד׳ 15/01 · 18:00–19:30",
+      "schoolHall": "אולם בית הספר",
+      "sportsDay": "יום ספורט",
+      "sportsDayWhen": "ב׳ 02/03"
     }
   },
   "palettes": {
@@ -747,7 +756,8 @@
       "dropConfirm": "כן, להפוך",
       "dropCancel": "להשאיר",
       "startMissing": "לפגישה צריך שעת התחלה.",
-      "dateMissing": "לפגישה צריך תאריך."
+      "dateMissing": "לפגישה צריך תאריך.",
+      "inEvent": "באירוע: {name}"
     },
     "page": {
       "type": "סוג",
@@ -765,7 +775,8 @@
       "declinedBy": "{name} סירב/ה",
       "declinedReason": "הסיבה: {reason}",
       "when": "מתי",
-      "location": "מקום"
+      "location": "מקום",
+      "event": "אירוע"
     },
     "actions": {
       "markDone": "סימון כבוצעה",
@@ -852,6 +863,83 @@
     },
     "older": "משימות קודמות",
     "noOlder": "אין משימות קודמות."
+  },
+  "events": {
+    "title": "אירועים",
+    "sections": {
+      "label": "רשימות אירועים",
+      "upcoming": "קרובים",
+      "past": "שעברו"
+    },
+    "empty": {
+      "upcoming": "אין אירועים קרובים.",
+      "past": "אין אירועים שעברו."
+    },
+    "deletedLink": "אירועים שנמחקו",
+    "back": "חזרה",
+    "guest": "{name} (אורח/ת)",
+    "kind": {
+      "slot": "בשעות",
+      "all_day": "יום שלם",
+      "days": "כמה ימים"
+    },
+    "form": {
+      "newTitle": "אירוע חדש",
+      "editTitle": "עריכת אירוע",
+      "title": "שם האירוע",
+      "titleMissing": "צריך לתת שם לאירוע.",
+      "kind": "מתי",
+      "date": "תאריך",
+      "dateMissing": "צריך לבחור תאריך.",
+      "startTime": "מתחיל",
+      "startMissing": "צריך לבחור שעת התחלה.",
+      "endTime": "נגמר (לא חובה)",
+      "startOn": "היום הראשון",
+      "endOn": "היום האחרון",
+      "daysMissing": "צריך לבחור את היום הראשון ואת היום האחרון.",
+      "location": "מקום (לא חובה)",
+      "participants": "מי משתתף",
+      "guests": "אורחים",
+      "guestName": "שם האורח/ת",
+      "addGuest": "הוספת אורח/ת",
+      "removeGuest": "הסרת {name}",
+      "note": "הערה (לא חובה)",
+      "save": "שמירה",
+      "added": "האירוע נוסף",
+      "saved": "השינויים נשמרו"
+    },
+    "page": {
+      "when": "מתי",
+      "location": "מקום",
+      "participants": "משתתפים",
+      "note": "הערה",
+      "tasks": "משימות",
+      "noTasks": "עוד אין משימות.",
+      "addTask": "הוספת משימה",
+      "linkTask": "קישור משימה",
+      "unlink": "הוצאה מהאירוע",
+      "linked": "המשימה קושרה",
+      "unlinked": "המשימה הוצאה מהאירוע"
+    },
+    "link": {
+      "title": "קישור משימה",
+      "close": "סגירה",
+      "none": "אין משימות אחרות לקשר."
+    },
+    "actions": {
+      "edit": "עריכה",
+      "delete": "מחיקת האירוע",
+      "deleted": "האירוע נמחק",
+      "restored": "האירוע הוחזר"
+    },
+    "deletedPage": {
+      "title": "אירועים שנמחקו",
+      "empty": "אין אירועים שנמחקו.",
+      "by": "נמחק על ידי {name}, {date}",
+      "byUnknown": "נמחק {date}",
+      "restore": "שחזור",
+      "restored": "האירוע הוחזר"
+    }
   },
   "money": {
     "sections": {
@@ -1480,6 +1568,7 @@
     "tasks": "משימות",
     "money": "כסף",
     "shopping": "קניות",
+    "events": "אירועים",
     "houseSettings": "הגדרות הבית",
     "members": "בני הבית",
     "profile": "פרופיל",
@@ -1489,6 +1578,8 @@
     "addExpense": "הוספת הוצאה",
     "task": "משימה",
     "addTask": "הוספת משימה",
+    "event": "אירוע",
+    "addEvent": "הוספת אירוע",
     "shoppingItem": "פריט לקנייה",
     "addShoppingItem": "הוספת פריט לקנייה",
     "waitingCount": "{count, plural, one {משימה אחת מחכה לתשובה שלך} other {# משימות מחכות לתשובה שלך}}"

@@ -12,7 +12,7 @@ import { taskWhen } from "./task-when";
 /**
  * Turns the tasks module's rows into TaskRow's props (spec 007, AC-4.4):
  * when it's due, who has it (their first name next to their avatar, as in
- * money, spec 006 AC-4.1) or "Open", who it's for, and its marks: "Overdue",
+ * money, spec 006 AC-4.1) or "Open", who it's for, its event (AC-6.3), and its marks: "Overdue",
  * "Waiting for <name>", "Declined by <name>" with the reason, "Cancelled".
  */
 export async function taskRowMaker(members: readonly HouseMember[], timeZone: string) {
@@ -61,6 +61,7 @@ export async function taskRowMaker(members: readonly HouseMember[], timeZone: st
         task.forWhom.length > 0
           ? t("row.forWhom", { names: task.forWhom.map(labelOf).join(", ") })
           : undefined,
+      eventName: task.event?.title,
       marks,
       faded: task.status === "done",
       href: `/tasks/${task.id}`,

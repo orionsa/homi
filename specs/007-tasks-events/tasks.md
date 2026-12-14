@@ -232,7 +232,7 @@ No setup task: the plan (PR #115) and this list are the setup. Nothing new to in
   - **How to test manually**: `npm run test:integration -- events`: passes.
   - **As built**: an event is saved whole (`eventInputSchema`, one shape per kind), so editing replaces every field and the participants. Linking and unlinking is `updateTask(tx, id, { eventId })`. Shared pieces: `commands/event-store.ts` (the lock, the columns per kind, the participants) and `queries/event-rows.ts`. Participants are listed members first, then guests, each by name. The past list shows the latest 100 events (no paging yet).
 
-- [ ] T012 [US6] Build Events, the event form and the event page, with "Event" in "+" and the menu
+- [x] T012 [US6] Build Events, the event form and the event page, with "Event" in "+" and the menu
   - **Blocked by**: T010, T011
   - **Covers**: AC-6.1, AC-6.2, AC-6.3, AC-6.4, AC-6.5, AC-6.6, AC-6.7
   - **Files**: src/app/(app)/(shell)/events/{page.tsx,EventsScreen.tsx,actions.ts,EventForm.tsx,ParticipantsPicker.tsx,new/page.tsx,[id]/page.tsx,[id]/edit/page.tsx,deleted/page.tsx,LinkTaskSheet.tsx}, src/app/(app)/(shell)/tasks/{TaskForm.tsx (`?event=`),[id]/page.tsx (the event's name and link)}, src/app/(app)/(shell)/navigation.ts (Events with the house's items; the "Event" quick-add kind) and its test, messages/*.json, tests/e2e/events.spec.ts
@@ -247,6 +247,7 @@ No setup task: the plan (PR #115) and this list are the setup. Nothing new to in
     - Add a timed event and an all-day event.
     - Inside the vacation add "Book the hotel" (you) and "Pack the car" (open): both are in Tasks with the event's name. Link an existing task, then unlink it.
     - Events: upcoming soonest first; Past. Delete the vacation: its tasks stay without the name; restore it.
+  - **As built**: events are part of the `tasks` switch, so their pages and actions use `tasksPage()` and `tasksAction()` from `tasks/tasks-server.ts`, and the release-gate test checks both folders. Beside the listed files: `event-shown.ts` (when an event is, and participants' names), `form-data.ts`, `EventButtons.tsx`, `UnlinkTaskButton.tsx` and `deleted/RestoreEventButton.tsx`. A list row for events was needed, so `EventRow` was added to `@/ui` (with its gallery sample), and Input gained `onKeyDown` so Enter adds a guest. A new event opens on its own page, where its tasks are added. "Link a task" offers the house's tasks not done or cancelled that aren't in this event yet.
 
 ---
 
