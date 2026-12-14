@@ -4,8 +4,9 @@
  *
  * One list says what's shown, in what order and under which release switch.
  * The frame (layout.tsx) filters it by the switches; the browser part
- * (ShellClient.tsx) marks the current item from the address. Tasks, Shopping,
- * Events and Documents join the list when their specs add their screens.
+ * (ShellClient.tsx) marks the current item from the address. Events and
+ * Documents join the list when their specs add their screens; Tasks and the
+ * Task kind follow the `tasks` switch (spec 007, T006).
  * Money and the expense kind follow the `finance` switch (task T007);
  * Shopping follows both `shopping` and `finance` (spec 005, T008).
  */
@@ -13,7 +14,8 @@ import type { NavIcon } from "@/ui";
 
 import type { Feature } from "@/lib/release";
 
-export type NavId = "today" | "money" | "shopping" | "houseSettings" | "members" | "profile";
+export type NavId =
+  "today" | "tasks" | "money" | "shopping" | "houseSettings" | "members" | "profile";
 
 export type NavEntry = {
   id: NavId;
@@ -36,6 +38,16 @@ export type NavEntry = {
 /** The list, in the order it's shown (contracts/navigation.md, "The list"). */
 export const NAV_ENTRIES: readonly NavEntry[] = [
   { id: "today", labelKey: "today", icon: "today", href: "/", group: "parts", matches: ["/"] },
+  {
+    // Spec 007 (AC-4.5): after Today and before Money; the calendar is inside it.
+    id: "tasks",
+    labelKey: "tasks",
+    icon: "tasks",
+    href: "/tasks",
+    group: "parts",
+    feature: "tasks",
+    matches: ["/tasks"],
+  },
   {
     id: "money",
     labelKey: "money",
@@ -84,10 +96,10 @@ export const NAV_ENTRIES: readonly NavEntry[] = [
 ];
 
 export type QuickAddEntry = {
-  id: "expense" | "shopping";
+  id: "expense" | "task" | "shopping";
   /** Keys in the `navigation` messages: the kind's name and "Add …". */
-  labelKey: "expense" | "shoppingItem";
-  addLabelKey: "addExpense" | "addShoppingItem";
+  labelKey: "expense" | "task" | "shoppingItem";
+  addLabelKey: "addExpense" | "addTask" | "addShoppingItem";
   href: string;
   /** Shown only when every switch named is on. */
   feature: Feature | readonly Feature[];
@@ -101,6 +113,14 @@ export const QUICK_ADD_ENTRIES: readonly QuickAddEntry[] = [
     addLabelKey: "addExpense",
     href: "/money/expenses/new",
     feature: "finance",
+  },
+  {
+    // Spec 007, AC-1.5: the task form, title focused (ui-ux.md's order: expense, task, event, shopping item).
+    id: "task",
+    labelKey: "task",
+    addLabelKey: "addTask",
+    href: "/tasks/new",
+    feature: "tasks",
   },
   {
     // Spec 005, AC-1.9: to the Supermarket list, or another picked there.

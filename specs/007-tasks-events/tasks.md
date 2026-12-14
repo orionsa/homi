@@ -110,7 +110,7 @@ No setup task: the plan (PR #115) and this list are the setup. Nothing new to in
   - **Tests**: integration "007 AC-1.1 a to-do keeps its title, due date, for whom and description, and who created it", "007 AC-1.2 a task with no assignee is Open and in the open pool", "007 AC-1.3 I'll take it makes the caller the assignee, Accepted" and "007 AC-1.3 the first take wins" (two transactions in parallel: one wins, the other gets `changed`), "007 AC-1.4 choosing yourself is Accepted", "007 AC-1.6 any adult marks any task done, with who and when", "007 AC-1.7 not done after all goes back to the status before", "007 AC-1.8 a cancelled task leaves the open pool and my tasks and is listed in done", "007 AC-1.9 an edit changes the task's fields", "007 AC-1.10 a deleted task leaves every list and is restored unchanged", "007 AC-1.11 a to-do due before today is overdue".
   - **How to test manually**: `npm run test:integration -- tasks-todos`: passes.
 
-- [ ] T006 [US1] Build Tasks, the task form and the task page, with "Task" in "+" and the menu
+- [x] T006 [US1] Build Tasks, the task form and the task page, with "Task" in "+" and the menu
   - **Blocked by**: T003, T005
   - **Covers**: AC-1.1, AC-1.2, AC-1.3, AC-1.4, AC-1.5, AC-1.6, AC-1.7, AC-1.8, AC-1.9, AC-1.10, AC-1.11, AC-4.5, AC-10.4 (screens part)
   - **Files**: src/app/(app)/(shell)/tasks/{page.tsx,TasksScreen.tsx,tasks-server.ts (`tasksPage()`, `tasksAction()`),actions.ts,TaskForm.tsx,new/page.tsx,[id]/page.tsx,[id]/edit/page.tsx,deleted/page.tsx}, src/app/(app)/(shell)/navigation.ts (Tasks after Today and before Money; the "Task" quick-add kind) and navigation.test.ts, messages/he.json, messages/en.json, tests/e2e/tasks-todos.spec.ts, tests/e2e/shell/ (the new menu entry), docs/product/ui-ux.md only if the menu order needs a change-log line
@@ -126,6 +126,7 @@ No setup task: the plan (PR #115) and this list are the setup. Nothing new to in
     - As adult 1: mark it done, then "Not done after all". Cancel another task: it's in Done marked "Cancelled".
     - Delete a task, tap Undo; delete it again and restore it from "Deleted".
     - A to-do due yesterday shows "Overdue". The menu shows Tasks between Today and Money. Repeat in English.
+  - **As built**: "I'll take it" sits on each open-pool row as well as on the task page, so taking needs no extra tap. Shared pieces beside the listed files: `TasksScreen.tsx` (the frame), `task-rows.ts` (rows for TaskRow), `form-data.ts`, `TaskButtons.tsx`, `TakeButton.tsx`, `TaskError.tsx`, `useTaskUndoToast.ts` and `deleted/RestoreTaskButton.tsx`. The description needed a several-line field, so `TextArea` was added to `@/ui` (with its gallery sample). The type choice comes with appointments (T009). The e2e names combine criteria that are one flow (for example AC-1.2 with AC-1.3).
 
 ---
 

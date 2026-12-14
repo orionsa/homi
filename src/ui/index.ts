@@ -88,6 +88,7 @@ export { SideNav, type SideNavProps } from "./components/SideNav";
 export { Steps, type StepsProps } from "./components/Steps";
 export { SummaryTiles, type SummaryTilesProps } from "./components/SummaryTiles";
 export { TaskRow, type TaskRowMark, type TaskRowProps } from "./components/TaskRow";
+export { TextArea, type TextAreaProps } from "./components/TextArea";
 export {
   Toaster,
   toast,
@@ -130,6 +131,7 @@ export {
   LogOut,
   Menu,
   navIcons,
+  Pencil,
   Plus,
   Settings,
   Share2,

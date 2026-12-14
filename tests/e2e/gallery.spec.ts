@@ -169,9 +169,10 @@ test.describe("gallery", () => {
     // Card: static paddings and a pressable one.
     await expect(section(page, "Card").getByRole("button")).toHaveCount(1);
 
-    // Input: empty, filled, with an error, disabled.
+    // Input: empty, filled, with an error, disabled; and a TextArea (spec 007, T006).
     const inputs = section(page, "Input");
-    await expect(inputs.getByRole("textbox")).toHaveCount(4);
+    await expect(inputs.getByRole("textbox")).toHaveCount(5);
+    await expect(inputs.locator("textarea")).toHaveCount(1);
     await expect(inputs.locator("input[aria-invalid=true]")).toHaveCount(1);
     await expect(inputs.locator("input:disabled")).toHaveCount(1);
 
@@ -597,7 +598,7 @@ test.describe("gallery", () => {
     const usable =
       (await page
         .locator(
-          "main :is(button:enabled, a[href], select:enabled, input:enabled:not([type=hidden]):not([type=radio]):not([type=file]))",
+          "main :is(button:enabled, a[href], select:enabled, textarea:enabled, input:enabled:not([type=hidden]):not([type=radio]):not([type=file]))",
         )
         .count()) + radioGroups;
     const reached = new Set<string>();

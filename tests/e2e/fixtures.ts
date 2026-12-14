@@ -785,6 +785,29 @@ export async function storedPhotoBytes(address: string): Promise<number | null> 
   }
 }
 
+/** A task written straight in the database (spec 007). Returns its id. */
+export async function addTaskTo(
+  houseId: string,
+  task: {
+    title: string;
+    dueOn?: string;
+    status?: "open" | "accepted";
+    assigneeId?: string;
+  },
+): Promise<string> {
+  const id = randomUUID();
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    await sql`
+      insert into tasks.tasks (id, house_id, type, title, due_on, status, assignee_id, assigned_by)
+      values (${id}, ${houseId}, 'todo', ${task.title}, ${task.dueOn ?? null},
+              ${task.status ?? "open"}, ${task.assigneeId ?? null}, ${task.assigneeId ?? null})`;
+  } finally {
+    await sql.end();
+  }
+  return id;
+}
+
 /**
  * `test` with:
  * - `member`: a throwaway member in the project's language, removed afterwards;

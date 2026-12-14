@@ -3,6 +3,7 @@ import type { Transaction } from "@/lib/db/transaction";
 import { requireMember } from "../current";
 import { refusalsAsTaskErrors } from "../errors";
 import { assertActiveMembers } from "../members";
+import { forWhomOf } from "../queries/task-rows";
 import { idSchema, updateTaskSchema } from "../schemas";
 import { assignmentOf } from "./assignment";
 import { assertSeen, lockTask, writeForWhom } from "./task-store";
@@ -18,7 +19,12 @@ export async function updateTask(tx: Transaction, id: string, input: unknown): P
   const taskId = idSchema.parse(id);
   const changes = updateTaskSchema.parse(input);
   const task = await lockTask(tx, house.id, taskId);
-  if (changes.forWhom) await assertActiveMembers(tx, house.id, changes.forWhom);
+  if (changes.forWhom) {
+    // Only newly named members are checked: a former member already on the task may stay.
+    const current = new Set((await forWhomOf(tx, [taskId])).get(taskId) ?? []);
+    const added = changes.forWhom.filter((memberId) => !current.has(memberId));
+    await assertActiveMembers(tx, house.id, added);
+  }
 
   let assignment = null;
   if (changes.assigneeId !== undefined && changes.assigneeId !== task.assigneeId) {

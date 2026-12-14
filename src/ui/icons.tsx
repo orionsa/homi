@@ -73,6 +73,7 @@ export {
  */
 export const navIcons = {
   today: House,
+  tasks: ListChecks,
   money: Wallet,
   shopping: ShoppingCart,
   houseSettings: Settings,

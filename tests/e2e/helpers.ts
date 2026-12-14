@@ -157,6 +157,7 @@ export async function signOutFromNavigation(page: Page): Promise<void> {
 /** The quick-add kinds' names in the "+" menu, in both languages. */
 const QUICK_ADD_KINDS = {
   expense: /^(הוצאה|Expense)$/,
+  task: /^(משימה|Task)$/,
   shopping: /^(פריט לקנייה|Shopping item)$/,
 };
 

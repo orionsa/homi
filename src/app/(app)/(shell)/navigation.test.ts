@@ -22,9 +22,10 @@ const only =
     on.includes(feature);
 
 describe("006 AC-1.2 the navigation's list", () => {
-  it("lists today, money and shopping, then house settings, members and profile, in that order", () => {
+  it("lists today, tasks, money and shopping, then house settings, members and profile, in that order", () => {
     expect(NAV_ENTRIES.map((entry) => [entry.id, entry.group, entry.href])).toEqual([
       ["today", "parts", "/"],
+      ["tasks", "parts", "/tasks"],
       ["money", "parts", "/money"],
       ["shopping", "parts", "/shopping"],
       ["houseSettings", "house", "/settings/house"],
@@ -45,6 +46,7 @@ describe("006 AC-1.3 items follow the release switches", () => {
   it("shows everything when every switch allows it", () => {
     expect(visibleEntries(NAV_ENTRIES, allOn).map((entry) => entry.id)).toEqual([
       "today",
+      "tasks",
       "money",
       "shopping",
       "houseSettings",
@@ -80,6 +82,7 @@ describe("005 AC-1.9 Shopping item in quick add", () => {
       "expense",
       "shopping",
     ]);
+    expect(ids(allOn)).toEqual(["expense", "task", "shopping"]);
     expect(ids(only("foundation", "houses", "shopping"))).toEqual([]);
     expect(ids(only("foundation", "houses", "finance"))).toEqual(["expense"]);
     expect(QUICK_ADD_ENTRIES.find((kind) => kind.id === "shopping")?.href).toBe("/shopping/add");
@@ -157,5 +160,26 @@ describe("006 AC-1.6 where quick add's own screens are", () => {
     expect(quickAddHref("/money/expenses/new", "/money", "month=2026-09")).toBe(
       "/money/expenses/new?back=%2Fmoney%3Fmonth%3D2026-09",
     );
+  });
+});
+
+describe("007 tasks in the menu and in quick add", () => {
+  const navIds = (released: Released) =>
+    visibleEntries(NAV_ENTRIES, released).map((entry) => entry.id);
+  const kindIds = (released: Released) =>
+    visibleEntries(QUICK_ADD_ENTRIES, released).map((kind) => kind.id);
+
+  it("007 AC-4.5 Tasks comes after Today and before Money in the menu", () => {
+    expect(navIds(allOn).slice(0, 3)).toEqual(["today", "tasks", "money"]);
+    expect(currentEntryId(NAV_ENTRIES, "/tasks")).toBe("tasks");
+    expect(currentEntryId(NAV_ENTRIES, "/tasks/abc/edit")).toBe("tasks");
+  });
+
+  it("007 AC-10.4 with tasks off there's no Tasks entry and no Task in '+'", () => {
+    const tasksOff = only("foundation", "houses", "finance", "shopping");
+    expect(navIds(tasksOff)).not.toContain("tasks");
+    expect(kindIds(tasksOff)).not.toContain("task");
+    expect(kindIds(only("tasks"))).toEqual(["task"]);
+    expect(QUICK_ADD_ENTRIES.find((kind) => kind.id === "task")?.href).toBe("/tasks/new");
   });
 });

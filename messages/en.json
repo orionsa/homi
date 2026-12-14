@@ -375,7 +375,9 @@
       "packing": "Pack for the trip",
       "plumber": "Plumber",
       "birthday": "Noa's birthday",
-      "bigShop": "Big shop"
+      "bigShop": "Big shop",
+      "note": "Description",
+      "noteHint": "Several lines are fine"
     }
   },
   "palettes": {
@@ -693,6 +695,80 @@
     }
   },
   "tasks": {
+    "title": "Tasks",
+    "back": "Back",
+    "sections": {
+      "label": "Task lists",
+      "mine": "My tasks",
+      "open": "Open pool",
+      "done": "Done"
+    },
+    "empty": {
+      "mine": "Nothing on your list right now.",
+      "open": "No open tasks. Nice!",
+      "done": "Nothing done yet."
+    },
+    "deletedLink": "Deleted tasks",
+    "take": "I'll take it",
+    "taken": "It's yours",
+    "status": {
+      "open": "Open",
+      "waiting": "Waiting for confirmation",
+      "accepted": "Accepted",
+      "done": "Done",
+      "cancelled": "Cancelled"
+    },
+    "form": {
+      "newTitle": "New task",
+      "editTitle": "Edit task",
+      "title": "What needs doing?",
+      "dueOn": "Due date",
+      "assignee": "Who does it",
+      "nobody": "Nobody yet (open pool)",
+      "me": "Me",
+      "moreDetails": "More details",
+      "fewerDetails": "Fewer details",
+      "forWhom": "For whom",
+      "description": "Description",
+      "save": "Save",
+      "added": "Task added",
+      "saved": "Changes saved",
+      "titleMissing": "Give the task a title."
+    },
+    "page": {
+      "type": "Type",
+      "due": "Due",
+      "assignee": "Assignee",
+      "forWhom": "For whom",
+      "description": "Description",
+      "status": "Status",
+      "createdBy": "Added by {name}",
+      "doneBy": "Done by {name}, {date}",
+      "cancelledBy": "Cancelled by {name}, {date}",
+      "formerMember": "{name} (former member)"
+    },
+    "actions": {
+      "markDone": "Mark done",
+      "undoDone": "Not done after all",
+      "cancel": "Cancel task",
+      "edit": "Edit",
+      "delete": "Delete task",
+      "markedDone": "Marked done",
+      "undone": "Back as it was",
+      "cancelled": "Task cancelled",
+      "deleted": "Task deleted",
+      "restored": "Task restored",
+      "undo": "Undo",
+      "undoFailed": "Couldn't undo. You can restore it from Deleted tasks."
+    },
+    "deletedPage": {
+      "title": "Deleted tasks",
+      "empty": "No deleted tasks.",
+      "restore": "Restore",
+      "restored": "Restored",
+      "by": "Deleted by {name}, {date}",
+      "byUnknown": "Deleted {date}"
+    },
     "type": {
       "todo": "To-do",
       "appointment": "Appointment"
@@ -703,7 +779,8 @@
       "declinedBy": "Declined by {name}",
       "waitingFor": "Waiting for {name}",
       "cancelled": "Cancelled",
-      "forWhom": "For {names}"
+      "forWhom": "For {names}",
+      "nobody": "No one"
     },
     "photos": {
       "photo": "Photo {number} of {count}",
@@ -1344,6 +1421,7 @@
     "label": "Main navigation",
     "menu": "Menu",
     "today": "Today",
+    "tasks": "Tasks",
     "money": "Money",
     "shopping": "Shopping",
     "houseSettings": "House settings",
@@ -1353,6 +1431,8 @@
     "back": "Back",
     "expense": "Expense",
     "addExpense": "Add expense",
+    "task": "Task",
+    "addTask": "Add task",
     "shoppingItem": "Shopping item",
     "addShoppingItem": "Add shopping item"
   }
