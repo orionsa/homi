@@ -5,6 +5,7 @@ Tasks replace the WhatsApp group: every household job has a clear owner, a statu
 ## Change log
 
 - 2026-11-30: Created from the agreed product plan.
+- 2026-12-14: Any adult can mark any task done; until notifications exist, a decline shows on the task, tasks waiting for an answer are listed first in Tasks, and reminders are added with notifications (spec 007) (product owner).
 
 ## Two kinds of task
 
@@ -23,7 +24,7 @@ Tasks replace the WhatsApp group: every household job has a clear owner, a statu
 - Description
 - Photos and files (a photo of the broken thing, a doctor's referral)
 - Comments
-- Reminder: one day before by default, editable per task, can be turned off
+- Reminder: one day before by default, editable per task, can be turned off (added with notifications)
 - Repeat rule
 - Linked event (optional, see [events.md](events.md))
 - Created by
@@ -46,8 +47,9 @@ Tasks replace the WhatsApp group: every household job has a clear owner, a statu
 - "I'll take it" from the open pool → Accepted.
 - Accept → Accepted.
 - Decline → Open (back to the pool), and whoever assigned it is notified, with an optional reason.
+  Until notifications exist, the decline and its reason show on the task and on its row in the open pool.
 - Reassigning at any time → Waiting for confirmation for the new assignee.
-- Marking done → Done.
+- Marking done → Done. Any adult can mark any task done, open-pool tasks included; Homi records who did it.
 - Any adult can cancel a task at any stage → Cancelled.
 
 ## Open pool

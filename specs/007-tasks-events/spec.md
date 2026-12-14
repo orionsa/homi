@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-14
 
-**Status**: Draft, with 3 questions for the product owner
+**Status**: Clarified, waiting for the product owner's approval
 
 **Input**: User description: "Spec 007: Tasks, events and calendar (Phase 1, milestone 2), from docs/product/tasks.md and docs/product/events.md. Owner decisions 2026-12-14: (1) one spec covering tasks (to-dos and appointments, assignee, for whom, statuses, open pool, "I'll take it", accept/decline), events (participants incl. guests, time slot / all day / multi-day, linked tasks), calendar (week and month views, appointments in the assignee's colour, events as bars), task views (My tasks, Open pool, All tasks with filters, Done), repeating tasks with rotation as a later story in the same spec, and "Did this cost anything?" to a prefilled expense linked to the task. (2) Notifications are NOT built here: in-app only — accept/decline on the task itself and a "Waiting for my answer" list; reminders, the 2-day open-pool alert and comment alerts are added by the later notifications spec. (3) Comments and photos on tasks and events are in; files such as PDFs come later with documents. The Today screen belongs to the notifications + Today spec. Behind a release switch. Align with spec 006 app frame (sidebar/drawer, "+" quick add)."
 
@@ -29,13 +29,18 @@ Today household jobs live in a WhatsApp group ("who's taking Noam to the dentist
 - **Kid**: a profile without a login. Can be "for whom" on a task and a participant in an event, but never an assignee, and never signs in.
 - **Product owner**: approves the spec and the plan and tests the finished feature on a preview link.
 
-## Open questions for the product owner
+## Clarifications
 
-These are marked [NEEDS CLARIFICATION] below. Everything else marked *(default assumed; confirm or change)* has a proposed answer.
+### Session 2026-12-14
 
-1. **Who can mark a task done?** (AC-1.6)
-2. **How does the person who asked learn that their task was declined**, before notifications exist? (AC-2.5)
-3. **The reminder field**: show it on tasks and events now, though nothing is sent until the notifications spec, or add it with that spec? (AC-1.1, AC-6.1)
+- Q: Is this one spec, or do events get their own? → A: One spec: tasks, events and the calendar.
+- Q: What happens before the notifications spec exists? → A: Everything stays inside the app: Accept and Decline on the task itself and a "Waiting for my answer" list. Reminders, the 2-day open-pool alert and comment alerts come with the notifications spec. (AC-2.2, FR-022)
+- Q: Which of photos, files and comments are in? → A: Comments and photos; files such as PDFs come later, with documents. (User Story 7)
+- Q: Who can mark a task done? → A: Any adult, on any task that isn't Done or Cancelled, open-pool tasks included; Homi records who did it. (AC-1.6)
+- Q: How does the person who asked learn their task was declined, before notifications exist? → A: Only on the task: "Declined by <name>" with the reason, shown on the task and on its row in the open pool. (AC-2.5)
+- Q: Is the reminder field shown before reminders are sent? → A: No. The notifications spec adds it, set to one day before for every existing task and event. (AC-1.1, AC-6.1)
+
+Everything marked *(default assumed; confirm or change)* is a proposed answer the product docs don't give.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -49,12 +54,12 @@ An adult notices the bathroom sink is dripping. They tap "+", choose "Task", typ
 
 **Acceptance Scenarios**:
 
-1. **AC-1.1** — **Given** an adult, **When** they add a to-do (from "+" or from Tasks), **Then** it has a title (required, up to 100 characters), an optional due date, an optional assignee (one adult of the house), optional "for whom" (any members, kids included), and an optional description (up to 2,000 characters); it records who created it. [NEEDS CLARIFICATION: Should the reminder field (product docs: "one day before by default, editable, can be turned off") be shown now, though no reminder is sent until the notifications spec, or be added by that spec?]
+1. **AC-1.1** — **Given** an adult, **When** they add a to-do (from "+" or from Tasks), **Then** it has a title (required, up to 100 characters), an optional due date, an optional assignee (one adult of the house), optional "for whom" (any members, kids included), and an optional description (up to 2,000 characters); it records who created it. There is no reminder field yet: the notifications spec adds it, set to one day before for every existing task (product owner, 2026-12-14).
 2. **AC-1.2** — **Given** a new task with no assignee, **When** it is saved, **Then** its status is Open and it appears in the open pool for every adult of the house.
 3. **AC-1.3** — **Given** an open task, **When** an adult taps "I'll take it", **Then** they become its assignee and its status is Accepted, with no confirmation step.
 4. **AC-1.4** — **Given** an adult adding or editing a task, **When** they choose themself as assignee, **Then** the status is Accepted straight away.
 5. **AC-1.5** — **Given** "+" on any members' screen (spec 006, AC-1.6), **When** an adult chooses "Task", **Then** quick add opens with the title focused and the most common fields (type, date, assignee) on the same screen, so a to-do can be saved in under 10 seconds ([ui-ux.md](../../docs/product/ui-ux.md)).
-6. **AC-1.6** — **Given** a task that is not Done or Cancelled, **When** an adult marks it done, **Then** its status is Done, with who marked it and when, and it moves to "Done". [NEEDS CLARIFICATION: Can any adult mark any task done (including an open-pool task or one assigned to someone else), or only its assignee?]
+6. **AC-1.6** — **Given** a task that is not Done or Cancelled, **When** an adult marks it done, **Then** its status is Done, with who marked it and when, and it moves to "Done". Any adult can do this on any task, open-pool tasks and tasks assigned to someone else included (product owner, 2026-12-14).
 7. **AC-1.7** — **Given** a task marked done by mistake, **When** an adult taps "Not done after all", **Then** it goes back to the status it had before, and the "Did this cost anything?" expense, if one was created, stays (it is deleted in money like any expense). *(default assumed; confirm or change)*
 8. **AC-1.8** — **Given** a task at any stage before Done, **When** any adult cancels it, **Then** its status is Cancelled and it leaves the open pool, "My tasks" and the calendar; it is listed in "Done" with the mark "Cancelled".
 9. **AC-1.9** — **Given** any task, **When** any adult edits its fields, **Then** the change shows everywhere; changing the assignee follows the rules in User Story 2.
@@ -77,7 +82,7 @@ An adult creates "Take Noam to the dentist" and assigns it to their partner. The
 2. **AC-2.2** — **Given** an adult with tasks waiting for their answer, **When** they open Tasks, **Then** "Waiting for my answer" is shown first, with Accept and Decline on each task, and the menu item Tasks shows how many are waiting. *(the count in the menu: default assumed; confirm or change)*
 3. **AC-2.3** — **Given** a task waiting for an adult's answer, **When** they accept, **Then** its status is Accepted and it moves to their "My tasks".
 4. **AC-2.4** — **Given** a task waiting for an adult's answer, **When** they decline, optionally with a reason (up to 200 characters), **Then** it goes back to Open with no assignee, in the open pool.
-5. **AC-2.5** — **Given** a declined task, **When** the adult who assigned it looks, **Then** they can see who declined it and the reason. [NEEDS CLARIFICATION: Where does the person who asked see it, before notifications exist: only on the task itself (and its "Declined by Dana" mark in the open pool), or also in a "Declined" section at the top of Tasks until they open it?]
+5. **AC-2.5** — **Given** a declined task, **When** the adult who assigned it looks, **Then** they can see it on the task, and on its row in the open pool: "Declined by <name>" with the reason, until someone takes or assigns the task. There is no separate "Declined" section; the notifications spec adds the notification (product owner, 2026-12-14).
 6. **AC-2.6** — **Given** a task in any status before Done, **When** an adult reassigns it to another adult, **Then** it is "Waiting for confirmation" for the new assignee; reassigning to themself makes it Accepted; removing the assignee makes it Open.
 7. **AC-2.7** — **Given** a task waiting for someone, **When** anyone other than the assignee views it, **Then** they see "Waiting for <name>", without Accept or Decline.
 8. **AC-2.8** — **Given** any action in this story, **When** it is done, **Then** the person who did it is never shown it as news (overview: nobody is notified of their own action).
@@ -147,7 +152,7 @@ An adult adds "Hotel vacation", 3–7 December, all day, at the hotel in Eilat, 
 
 **Acceptance Scenarios**:
 
-1. **AC-6.1** — **Given** an adult, **When** they add an event (from "+" or the events list), **Then** it has a title (required, up to 100 characters), a date that is a time slot (date, start time, optional end time), all day (one date) or a range of days (start and end date, the end after the start), an optional location (up to 200 characters), participants and an optional note (up to 2,000 characters). [See question 3: the reminder field.]
+1. **AC-6.1** — **Given** an adult, **When** they add an event (from "+" or the events list), **Then** it has a title (required, up to 100 characters), a date that is a time slot (date, start time, optional end time), all day (one date) or a range of days (start and end date, the end after the start), an optional location (up to 200 characters), participants and an optional note (up to 2,000 characters). There is no reminder field yet: the notifications spec adds it, set to the day before (product owner, 2026-12-14).
 2. **AC-6.2** — **Given** an event's participants, **When** an adult picks them, **Then** they can choose any members of the house (kids included) and add guests as plain names (up to 60 characters each), who have no account.
 3. **AC-6.3** — **Given** an event, **When** an adult adds a task from it, **Then** it is an ordinary task (User Stories 1–3) linked to the event, shown inside the event with its status and assignee, and in Tasks with the event's name.
 4. **AC-6.4** — **Given** an existing task, **When** an adult links it to an event or removes the link, **Then** it shows inside the event, or no longer does; the task itself is not changed.
@@ -253,7 +258,7 @@ Tasks, events, comments and photos belong to one house and are seen and changed 
 
 - **FR-001**: Adults MUST be able to create, edit, delete (with Undo) and restore tasks of two kinds: to-do (optional due date) and appointment (date, start time, optional end time, optional location), each with a title, optional description, optional assignee (one adult), optional "for whom" members (kids included) and who created it.
 - **FR-002**: A task MUST have exactly one status: Open, Waiting for confirmation, Accepted, Done or Cancelled, and change status only as in [tasks.md](../../docs/product/tasks.md#statuses) and User Stories 1–2.
-- **FR-003**: Adults MUST be able to take an open task ("I'll take it"), accept or decline a task assigned to them (with an optional reason), reassign, mark done (see question 1), undo done, and cancel.
+- **FR-003**: Adults MUST be able to take an open task ("I'll take it"), accept or decline a task assigned to them (with an optional reason), reassign, mark done (any adult, any task), undo done, and cancel.
 - **FR-004**: Each adult MUST see the tasks waiting for their answer first in Tasks, with Accept and Decline, and their count in the menu.
 - **FR-005**: Tasks MUST offer "My tasks", "Open pool", "All tasks" (filterable by assignee, for whom, status and type) and "Done" (Done and Cancelled, filterable).
 

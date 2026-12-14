@@ -6,6 +6,7 @@ Events are things the household attends, such as a vacation, dinner at a parent'
 
 - 2026-11-30: Created from the agreed product plan.
 - 2026-12-04: An event's total cost comes from tags on expenses, in phase 1, instead of linking expenses to the event in phase 2 (product owner).
+- 2026-12-14: The reminder is added with notifications, not with events themselves (spec 007) (product owner).
 
 ## Events vs. appointments
 
@@ -24,7 +25,7 @@ Events are things the household attends, such as a vacation, dinner at a parent'
 - Location
 - **Participants:** house members (kids included), plus optional guests from outside the house as plain names ("Mom", "Dana's family"). Guests have no account and get no notifications.
 - Note, photos and files (a hotel booking confirmation)
-- Reminder: the day before by default, editable, sent to the participating adults *(default assumed; confirm or change)*
+- Reminder: the day before by default, editable, sent to the participating adults *(default assumed; confirm or change)*; added with notifications
 - **Linked tasks:** ordinary tasks shown inside the event ("Book the hotel", "Bring dessert"). They're assigned and confirmed like any task ([tasks.md](tasks.md)).
 
 ## On the calendar
