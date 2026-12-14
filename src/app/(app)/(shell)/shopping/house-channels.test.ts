@@ -65,9 +65,22 @@ describe("005 AC-1.6 one live channel per house, shared by the screens", () => {
     const screen = listener();
     channels.listen("house-a", screen);
     realtime.opened[0]!.join();
-    expect(screen.onJoined).toHaveBeenCalledTimes(1);
+    expect(screen.onJoined).toHaveBeenLastCalledWith(false);
     realtime.opened[0]!.join();
     expect(screen.onJoined).toHaveBeenCalledTimes(2);
+    expect(screen.onJoined).toHaveBeenLastCalledWith(true);
+  });
+
+  it("005 AC-6.1 a screen that starts listening after the first join hears the next one as a reconnect", () => {
+    const realtime = fakeRealtime();
+    const channels = houseChannels(realtime.open);
+    channels.listen("house-a", listener());
+    realtime.opened[0]!.join();
+    const home = listener();
+    channels.listen("house-a", home);
+    expect(home.onJoined).not.toHaveBeenCalled();
+    realtime.opened[0]!.join();
+    expect(home.onJoined).toHaveBeenCalledWith(true);
   });
 
   it("005 AC-1.6 each house has its own channel", () => {

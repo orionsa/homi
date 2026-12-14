@@ -310,7 +310,7 @@ description: "Tasks for spec 005 — Shopping lists"
 
 **Independent test**: quickstart Scenario 6.
 
-- [ ] T018 [US6] Add "I'm going shopping" to the list and the home screen
+- [x] T018 [US6] Add "I'm going shopping" to the list and the home screen
   - **Blocked by**: T017
   - **Covers**: AC-6.1, AC-6.2
   - **Files**: src/modules/shopping/commands/setGoing.ts, src/modules/shopping/queries/goingShopping.ts, src/modules/shopping/index.ts, src/app/(app)/(shell)/shopping/lists/[id]/ (button and sign), shopping/page.tsx (sign on each list), src/app/(app)/(shell)/page.tsx (the sign on the home screen, with `LiveRefresh`, only when released), messages/*.json, tests/integration/shopping-going.test.ts, tests/e2e/shopping-going.spec.ts
@@ -320,6 +320,7 @@ description: "Tasks for spec 005 — Shopping lists"
     - A removed member's sign disappears (only active members are returned).
   - **Tests**: integration and e2e (two contexts) "005 AC-6.1 others see who is going shopping, live, until finished or cancelled", "005 AC-6.2 the shopper never sees their own going as news"; a removed member's sign is gone.
   - **How to test manually**: quickstart Scenario 6.
+  - **As built**: `setGoing(tx, tripId, going)` checks `going` with Zod and locks the trip; going makes the caller the shopper, unless another current member is going already (`someone-going`, a new error code: nobody's sign is taken over from a screen that hadn't caught up); "Not going after all" clears only the caller's own sign and otherwise changes nothing; a finished trip is `not-current`. `goingShopping(tx)` returns each open list's shopper with `tripId` and `isMe`, Supermarket first, current members only. One client component, `shopping/GoingSign.tsx`, shows the button, the sign, or "You're going shopping" with "Not going after all", on the list page, and (as signs, with the list's name) on the home screen, which gets `LiveRefresh` while shopping is released. Shopping's list cards show the sign as a line. `setGoingAction` sits with the list's other actions. Names are isolated for right-to-left text. The e2e fixture `addFinishedTrip` clears the sign, as finishing does.
 
 ---
 

@@ -28,6 +28,8 @@ export type LoadedList = {
   count: string;
   groups: ShownGroup[];
   groupOptions: SelectOption[];
+  /** Who is going shopping (AC-6.1); null when nobody is. */
+  shopper: CurrentTrip["shopper"];
 };
 
 /** A list of the house that was finished (a quick list) or deleted while a screen showed it. */
@@ -103,6 +105,7 @@ export async function loadList(
     count: t("itemCount", { count: trip.itemCount }),
     groups,
     groupOptions: GROUP_KEYS.map((key) => ({ value: key, label: groupName(key) })),
+    shopper: trip.shopper,
   };
 }
 

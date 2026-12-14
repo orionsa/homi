@@ -1,11 +1,14 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
+
 import { withUserTransaction } from "@/lib/db/transaction";
 import {
   addItem,
   removeItem,
   restoreItem,
   setChecked,
+  setGoing,
   suggestItems,
   updateItem,
   type ShoppingErrorCode,
@@ -109,6 +112,27 @@ export async function setCheckedAction(
   try {
     await withUserTransaction(user, (tx) => setChecked(tx, itemId, checked));
     revalidateShopping();
+    return null;
+  } catch (error) {
+    return { error: shoppingErrorOf(error) };
+  }
+}
+
+/**
+ * "I'm going shopping" / "Not going after all" (AC-6.1; research R8). The
+ * other phones see it live; `null` when saved.
+ */
+export async function setGoingAction(
+  listId: string,
+  tripId: string,
+  going: unknown,
+): Promise<ShoppingActionError | null> {
+  const user = await shoppingAction(`/shopping/lists/${listId}`);
+  try {
+    await withUserTransaction(user, (tx) => setGoing(tx, tripId, going));
+    revalidateShopping();
+    // The home screen shows the sign too.
+    revalidatePath("/");
     return null;
   } catch (error) {
     return { error: shoppingErrorOf(error) };

@@ -11,12 +11,14 @@ import {
   type WaitingBill,
 } from "@/modules/finance";
 import { getSetupChecklist, type SetupStep } from "@/modules/identity";
+import { goingShopping, type GoingShopping } from "@/modules/shopping";
 import {
   Avatar,
   Card,
   ChecklistCard,
   Columns,
   CoverPhoto,
+  firstWord,
   isMemberColor,
   PageBody,
   Text,
@@ -26,6 +28,10 @@ import {
 import { NeedPayer } from "./money/bills/NeedPayer";
 import { WaitingBills } from "./money/bills/WaitingBills";
 import { visibleSteps } from "../setup/next-step";
+import { GoingSign } from "./shopping/GoingSign";
+import { listName } from "./shopping/list-name";
+import { LiveRefresh } from "./shopping/LiveRefresh";
+import { shoppingReleased } from "./shopping/shopping-server";
 
 /**
  * The home screen, Today (contracts/routes.md "/"; AC-1.2): the member's
@@ -42,6 +48,10 @@ import { visibleSteps } from "../setup/next-step";
  * Spec 003, with the `finance` switch on: bills waiting for "Paid" and bills
  * that need a new payer, in the main column. Adding an expense and opening
  * money are in the navigation and "+" since spec 006.
+ *
+ * Spec 005, while shopping is released: "<name> is going shopping" for each
+ * list someone is going to, live; the shopper sees "You're going shopping"
+ * with "Not going after all" (AC-6.1, AC-6.2).
  */
 export default async function HomePage() {
   const { user, member, house } = await requireMember();
@@ -60,6 +70,14 @@ export default async function HomePage() {
   const needPayer: BillSummary[] = financeOn
     ? await withUserTransaction(user, listBillsNeedingPayer)
     : [];
+  // Spec 005 (AC-6.1): who is going shopping, while shopping is released.
+  const shoppingOn = await shoppingReleased();
+  const going: GoingShopping[] = shoppingOn ? await withUserTransaction(user, goingShopping) : [];
+  const shopping = await getTranslations("shopping");
+  const names = {
+    supermarket: shopping("supermarketList"),
+    quickList: (date: string) => shopping("quickListName", { date }),
+  };
   return (
     <>
       <TopBar title={navigation("today")} />
@@ -97,6 +115,17 @@ export default async function HomePage() {
                   </div>
                 </div>
               </Card>
+              {shoppingOn ? <LiveRefresh houseId={house.id} catchUpOnFirstJoin={false} /> : null}
+              {going.map((sign) => (
+                <GoingSign
+                  key={sign.listId}
+                  listId={sign.listId}
+                  tripId={sign.tripId}
+                  shopper={{ firstName: firstWord(sign.shopper.name), isMe: sign.isMe }}
+                  listName={listName(sign.list, names, house.timeZone)}
+                  href={`/shopping/lists/${sign.listId}`}
+                />
+              ))}
               <WaitingBills bills={waiting} back="/" />
               <NeedPayer bills={needPayer} />
             </>

@@ -19,6 +19,8 @@ export const SHOPPING_ERROR_CODES = [
   "main-list",
   /** Changing an item of a trip that isn't the current one anymore. */
   "not-current",
+  /** "I'm going shopping" while another member is going already (AC-6.1). */
+  "someone-going",
   /** The input doesn't meet the rules (a length, a group, an amount …). */
   "invalid",
 ] as const;

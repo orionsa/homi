@@ -28,6 +28,8 @@ export { getCurrentTrip, type CurrentTrip, type ShownItem } from "./queries/getC
 export { getListSettings, type ListSettings, type RegularItem } from "./queries/getListSettings";
 export { listDeleted, type DeletedList } from "./queries/listDeleted";
 export { listEnded } from "./queries/listEnded";
+export { goingShopping, type GoingShopping } from "./queries/goingShopping";
+export { setGoing } from "./commands/setGoing";
 export { getTrip, type TripDetails } from "./queries/getTrip";
 export { listTrips, TRIPS_PER_PAGE, type TripAmount, type TripSummary } from "./queries/listTrips";
 export { listLists, type ListSummary } from "./queries/listLists";

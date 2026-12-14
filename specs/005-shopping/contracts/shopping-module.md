@@ -1,6 +1,6 @@
 # Contract: shopping module
 
-The public functions of `src/modules/shopping/index.ts`, and the finance functions this spec adds. Every function takes the request's transaction (`tx`) first, checks the signed-in member and their house (`requireMember`, as finance does), validates its input with Zod, and refuses with `ShoppingError` codes: `not-allowed` (no active member), `not-found`, `name-taken`, `already-finished`, `nothing-checked`, `main-list`, `not-current`, `invalid` (a typed value breaks a rule). *(As built in T004: dashes, like finance's codes.)*
+The public functions of `src/modules/shopping/index.ts`, and the finance functions this spec adds. Every function takes the request's transaction (`tx`) first, checks the signed-in member and their house (`requireMember`, as finance does), validates its input with Zod, and refuses with `ShoppingError` codes: `not-allowed` (no active member), `not-found`, `name-taken`, `already-finished`, `nothing-checked`, `main-list`, `not-current`, `someone-going` (T018: another member is going already), `invalid` (a typed value breaks a rule). *(As built in T004: dashes, like finance's codes.)*
 
 ## Queries
 

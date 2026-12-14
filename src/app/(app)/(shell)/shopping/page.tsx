@@ -1,8 +1,9 @@
 import { getTranslations } from "next-intl/server";
 
 import { withUserTransaction } from "@/lib/db/transaction";
+import { isolate } from "@/lib/format";
 import { listLists } from "@/modules/shopping";
-import { Button, PageBody, Plus, Settings, TopBar } from "@/ui";
+import { Button, firstWord, PageBody, Plus, Settings, TopBar } from "@/ui";
 
 import { ListCard } from "./ListCard";
 import { LiveRefresh } from "./LiveRefresh";
@@ -16,7 +17,7 @@ import { shoppingPage } from "./shopping-server";
  * History (AC-5.4) and Shopping settings.
  */
 export default async function ShoppingPage() {
-  const { user, house } = await shoppingPage();
+  const { user, member, house } = await shoppingPage();
   const t = await getTranslations("shopping");
   const lists = await withUserTransaction(user, (tx) => listLists(tx));
   const words = {
@@ -36,6 +37,13 @@ export default async function ShoppingPage() {
                 name={listName(list, words, house.timeZone)}
                 userName={isTyped(list)}
                 count={t("itemCount", { count: list.itemCount })}
+                going={
+                  list.shopper
+                    ? list.shopper.id === member.id
+                      ? t("going.me")
+                      : t("going.other", { name: isolate(firstWord(list.shopper.name)) })
+                    : undefined
+                }
               />
             </li>
           ))}
