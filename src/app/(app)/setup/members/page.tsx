@@ -3,11 +3,12 @@ import { notFound } from "next/navigation";
 
 import { requireMember } from "@/lib/auth";
 import { withUserTransaction } from "@/lib/db/transaction";
-import { isReleased, requireReleased } from "@/lib/release";
+import { requireReleased } from "@/lib/release";
 import { getSetupChecklist, suggestColor } from "@/modules/identity";
 import { Button, Card, CenteredCard, isMemberColor, Steps, Text } from "@/ui";
 
 import { afterMembersStep, stepCount, visibleSteps } from "../next-step";
+import { setupReleases } from "../releases";
 import { finishMembersStepAction } from "./actions";
 import { InviteLink } from "./InviteLink";
 import { FinishButton } from "./FinishButton";
@@ -25,10 +26,10 @@ export default async function MembersStepPage() {
   const t = await getTranslations("setup");
   const color = await withUserTransaction(user, suggestColor);
   // Spec 003 (AC-8.1): "Money basics" comes next while money is released.
-  const financeOn = await isReleased("finance");
-  const total = stepCount(financeOn);
+  const released = await setupReleases();
+  const total = stepCount(released);
   const after = afterMembersStep(
-    visibleSteps(await withUserTransaction(user, getSetupChecklist), financeOn),
+    visibleSteps(await withUserTransaction(user, getSetupChecklist), released),
   );
   const today = new Date().toISOString().slice(0, 10);
   return (

@@ -3,11 +3,12 @@ import { getTranslations } from "next-intl/server";
 import { getSignInProfile, requireMember } from "@/lib/auth";
 import { withUserTransaction } from "@/lib/db/transaction";
 import { photoUrl } from "@/lib/photos/paths";
-import { isReleased, requireReleased } from "@/lib/release";
+import { requireReleased } from "@/lib/release";
 import { getSetupChecklist } from "@/modules/identity";
 import { CenteredCard, isMemberColor, Steps, Text } from "@/ui";
 
 import { afterYouStep, stepCount, visibleSteps } from "../next-step";
+import { setupReleases } from "../releases";
 import { YouForm } from "./YouForm";
 
 /**
@@ -23,9 +24,9 @@ export default async function YouStepPage() {
     withUserTransaction(user, getSetupChecklist),
     getSignInProfile(),
   ]);
-  const financeOn = await isReleased("finance");
-  const next = afterYouStep(visibleSteps(steps, financeOn));
-  const total = stepCount(financeOn);
+  const released = await setupReleases();
+  const next = afterYouStep(visibleSteps(steps, released));
+  const total = stepCount(released);
   const offersGooglePhoto = member.photoPath === null && profile?.hasGooglePicture === true;
   return (
     <CenteredCard>

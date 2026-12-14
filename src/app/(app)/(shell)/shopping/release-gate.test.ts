@@ -17,7 +17,10 @@ function filesUnder(folder: string): string[] {
   });
 }
 
-const files = filesUnder(SHOPPING);
+// The "Shopping" setup step (T019) is gated the same way.
+const SETUP_SHOPPING = join(process.cwd(), "src/app/(app)/setup/shopping");
+
+const files = [...filesUnder(SHOPPING), ...filesUnder(SETUP_SHOPPING)];
 const source = (path: string) => readFileSync(path, "utf8");
 
 describe("the shopping release switches", () => {

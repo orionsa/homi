@@ -6,8 +6,8 @@ import { setupStepSchema } from "../schemas";
 
 /**
  * Marks an onboarding step finished (spec 002, FR-005, AC-1.6, AC-1.7):
- * "you" for the signed-in member, "members" and (spec 003) "money" for the
- * house (admins only).
+ * "you" for the signed-in member, "members", (spec 003) "money" and (spec
+ * 005) "shopping" for the house (admins only).
  * Finishing a step twice is fine.
  */
 export async function finishSetupStep(tx: Transaction, step: unknown): Promise<void> {

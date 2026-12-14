@@ -166,3 +166,22 @@ export const saveRegularItemSchema = z.object({
   isNotMust: z.boolean().optional(),
 });
 export type SaveRegularItemInput = z.input<typeof saveRegularItemSchema>;
+
+/**
+ * saveShoppingSetup (AC-7.2): the items ticked or added in the "Shopping"
+ * setup step, in the admin's language. At most 200, far more than the
+ * suggested list.
+ */
+export const saveShoppingSetupSchema = z.object({
+  items: z
+    .array(
+      z.object({
+        name: itemNameSchema,
+        group: groupKeySchema,
+        quantity: quantitySchema.optional(),
+        isNotMust: z.boolean().default(false),
+      }),
+    )
+    .max(200),
+});
+export type SaveShoppingSetupInput = z.input<typeof saveShoppingSetupSchema>;

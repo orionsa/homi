@@ -20,6 +20,7 @@ export {
   saveRegularItem,
 } from "./commands/regularItems";
 export { removeItem, restoreItem } from "./commands/removeItem";
+export { saveShoppingSetup } from "./commands/saveShoppingSetup";
 export { setChecked } from "./commands/setChecked";
 export { setUpHouseShopping } from "./commands/setUpHouseShopping";
 export { updateItem } from "./commands/updateItem";
@@ -55,6 +56,8 @@ export {
   type CreateQuickListInput,
   type FinishTripInput,
   type SaveRegularItemInput,
+  type SaveShoppingSetupInput,
   type UpdateListInput,
   type UpdateItemInput,
 } from "./schemas";
+export { SUGGESTED_ITEMS, type SuggestedItem, type SuggestedItemKey } from "./suggested-items";

@@ -2,11 +2,12 @@ import { notFound, redirect } from "next/navigation";
 
 import { getMembership, requireUser } from "@/lib/auth";
 import { withUserTransaction } from "@/lib/db/transaction";
-import { isReleased, requireReleased } from "@/lib/release";
+import { requireReleased } from "@/lib/release";
 import { mayCreateHouse } from "@/modules/identity";
 import { CenteredCard } from "@/ui";
 
 import { stepCount } from "../(app)/setup/next-step";
+import { setupReleases } from "../(app)/setup/releases";
 import { NewHouseForm } from "./NewHouseForm";
 
 /**
@@ -21,7 +22,7 @@ export default async function NewHousePage() {
   if (!(await withUserTransaction(user, mayCreateHouse))) notFound();
   return (
     <CenteredCard>
-      <NewHouseForm totalSteps={stepCount(await isReleased("finance"))} />
+      <NewHouseForm totalSteps={stepCount(await setupReleases())} />
     </CenteredCard>
   );
 }
