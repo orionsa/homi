@@ -3,12 +3,12 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
-import { PhotoGrid, TaskRow, toast, type GridPhoto } from "@/ui";
+import { EventRow, PhotoGrid, TaskRow, toast, type GridPhoto } from "@/ui";
 
 import { GalleryRow, GallerySection } from "./GallerySection";
 import { samplePhoto, sampleMembers } from "./sample-people";
 
-// Spec 007, T003: the task row and the photo grid. Sample data only.
+// Spec 007, T003: the task row and the photo grid; T012: the event row. Sample data only.
 
 /** TaskRow: open, waiting, accepted, overdue, declined, done and cancelled. */
 export function TaskRowSection() {
@@ -126,6 +126,43 @@ export function PhotoGridSection() {
         <div className="w-full">
           <PhotoGrid photos={sample(1)} closeLabel={photos("close")} />
         </div>
+      </GalleryRow>
+    </GallerySection>
+  );
+}
+
+/** EventRow: a range of days with its place and people, a time slot, and all day. */
+export function EventRowSection() {
+  const t = useTranslations("gallery");
+  return (
+    <GallerySection code="EventRow" name={t("components.eventRow")}>
+      <GalleryRow label={t("rows.eventRows")}>
+        <ul className="flex w-full flex-col">
+          <li>
+            <EventRow
+              title={t("samples.vacation")}
+              when={t("samples.vacationWhen")}
+              location={t("samples.hotel")}
+              participants={t("samples.vacationPeople")}
+              href="#gallery-EventRow"
+            />
+          </li>
+          <li>
+            <EventRow
+              title={t("samples.parentsMeeting")}
+              when={t("samples.meetingWhen")}
+              location={t("samples.schoolHall")}
+              href="#gallery-EventRow"
+            />
+          </li>
+          <li>
+            <EventRow
+              title={t("samples.sportsDay")}
+              when={t("samples.sportsDayWhen")}
+              href="#gallery-EventRow"
+            />
+          </li>
+        </ul>
       </GalleryRow>
     </GallerySection>
   );

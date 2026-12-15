@@ -85,6 +85,7 @@ export function ShellClient({
     href: item.href,
     group: item.group,
     current: item.id === currentId,
+    count: item.count,
   }));
   const list = {
     label: labels.navigation,

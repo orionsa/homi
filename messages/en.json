@@ -197,7 +197,8 @@
       "taskRow": "Task row",
       "photoGrid": "Photo grid",
       "calendarWeek": "Calendar week",
-      "calendarMonth": "Calendar month"
+      "calendarMonth": "Calendar month",
+      "eventRow": "Event row"
     },
     "rows": {
       "weights": "Weights",
@@ -261,7 +262,8 @@
       "photoGrid": "Photos, with remove and add",
       "photoGridReadOnly": "Photos only",
       "calendarWeek": "A busy week (a list on a phone, columns on a computer)",
-      "calendarMonth": "A busy month: bars across days and \"+N more\""
+      "calendarMonth": "A busy month: bars across days and \"+N more\"",
+      "eventRows": "Events: a range of days, a time slot, all day"
     },
     "samples": {
       "text": "Hello, home",
@@ -375,7 +377,17 @@
       "packing": "Pack for the trip",
       "plumber": "Plumber",
       "birthday": "Noa's birthday",
-      "bigShop": "Big shop"
+      "bigShop": "Big shop",
+      "note": "Description",
+      "noteHint": "Several lines are fine",
+      "waitingCount": "{count, plural, one {# task waiting for your answer} other {# tasks waiting for your answer}}",
+      "vacationWhen": "Fri 03/04 – Tue 07/04",
+      "hotel": "Dead Sea hotel",
+      "vacationPeople": "Dana, Noam, Grandma (guest)",
+      "meetingWhen": "Wed 15/01 · 18:00–19:30",
+      "schoolHall": "School hall",
+      "sportsDay": "Sports day",
+      "sportsDayWhen": "Mon 02/03"
     }
   },
   "palettes": {
@@ -693,6 +705,101 @@
     }
   },
   "tasks": {
+    "title": "Tasks",
+    "back": "Back",
+    "sections": {
+      "label": "Task lists",
+      "mine": "My tasks",
+      "open": "Open pool",
+      "all": "All tasks",
+      "done": "Done"
+    },
+    "empty": {
+      "mine": "Nothing on your list right now.",
+      "open": "No open tasks. Nice!",
+      "all": "No tasks to do.",
+      "done": "Nothing done yet."
+    },
+    "deletedLink": "Deleted tasks",
+    "take": "I'll take it",
+    "taken": "It's yours",
+    "status": {
+      "open": "Open",
+      "waiting": "Waiting for confirmation",
+      "accepted": "Accepted",
+      "done": "Done",
+      "cancelled": "Cancelled"
+    },
+    "form": {
+      "newTitle": "New task",
+      "editTitle": "Edit task",
+      "title": "What needs doing?",
+      "dueOn": "Due date",
+      "assignee": "Who does it",
+      "nobody": "Nobody yet (open pool)",
+      "me": "Me",
+      "moreDetails": "More details",
+      "fewerDetails": "Fewer details",
+      "forWhom": "For whom",
+      "description": "Description",
+      "save": "Save",
+      "added": "Task added",
+      "saved": "Changes saved",
+      "titleMissing": "Give the task a title.",
+      "type": "Type",
+      "date": "Date",
+      "startTime": "Starts",
+      "endTime": "Ends (optional)",
+      "location": "Place (optional)",
+      "dropTitle": "Change to a to-do?",
+      "dropText": "The time and the place will be removed. The date stays as the due date.",
+      "dropConfirm": "Change it",
+      "dropCancel": "Keep it",
+      "startMissing": "An appointment needs a start time.",
+      "dateMissing": "An appointment needs a date.",
+      "inEvent": "In the event: {name}"
+    },
+    "page": {
+      "type": "Type",
+      "due": "Due",
+      "assignee": "Assignee",
+      "forWhom": "For whom",
+      "description": "Description",
+      "status": "Status",
+      "createdBy": "Added by {name}",
+      "doneBy": "Done by {name}, {date}",
+      "cancelledBy": "Cancelled by {name}, {date}",
+      "formerMember": "{name} (former member)",
+      "askedBy": "Asked by {name}",
+      "waitingFor": "Waiting for {name}",
+      "declinedBy": "Declined by {name}",
+      "declinedReason": "Reason: {reason}",
+      "when": "When",
+      "location": "Place",
+      "event": "Event"
+    },
+    "actions": {
+      "markDone": "Mark done",
+      "undoDone": "Not done after all",
+      "cancel": "Cancel task",
+      "edit": "Edit",
+      "delete": "Delete task",
+      "markedDone": "Marked done",
+      "undone": "Back as it was",
+      "cancelled": "Task cancelled",
+      "deleted": "Task deleted",
+      "restored": "Task restored",
+      "undo": "Undo",
+      "undoFailed": "Couldn't undo. You can restore it from Deleted tasks."
+    },
+    "deletedPage": {
+      "title": "Deleted tasks",
+      "empty": "No deleted tasks.",
+      "restore": "Restore",
+      "restored": "Restored",
+      "by": "Deleted by {name}, {date}",
+      "byUnknown": "Deleted {date}"
+    },
     "type": {
       "todo": "To-do",
       "appointment": "Appointment"
@@ -703,7 +810,9 @@
       "declinedBy": "Declined by {name}",
       "waitingFor": "Waiting for {name}",
       "cancelled": "Cancelled",
-      "forWhom": "For {names}"
+      "forWhom": "For {names}",
+      "nobody": "No one",
+      "declinedWithReason": "Declined by {name}: {reason}"
     },
     "photos": {
       "photo": "Photo {number} of {count}",
@@ -718,6 +827,118 @@
       "things": "{count, plural, one {# thing} other {# things}}",
       "week": "Week of {day}",
       "close": "Close"
+    },
+    "waitingTitle": "Waiting for my answer",
+    "answer": {
+      "accept": "Accept",
+      "decline": "Decline",
+      "accepted": "Accepted: it's in My tasks",
+      "declined": "Declined",
+      "sheetTitle": "Decline this task?",
+      "reason": "Why? (optional)",
+      "reasonHint": "The person who asked will see it.",
+      "confirm": "Decline",
+      "close": "Close"
+    },
+    "changed": {
+      "accepted": "{name} just took this task.",
+      "waiting": "This task is now waiting for {name}.",
+      "open": "This task is back in the open pool.",
+      "done": "Someone just marked this task done.",
+      "cancelled": "Someone just cancelled this task.",
+      "someone": "Someone"
+    },
+    "filters": {
+      "label": "Filters",
+      "hint": "The list changes as soon as you choose.",
+      "assignee": "Who does it",
+      "for": "For whom",
+      "status": "Status",
+      "type": "Type",
+      "any": "Anyone",
+      "anyStatus": "Any status",
+      "anyType": "Any type",
+      "clear": "Clear filters",
+      "noMatch": "No tasks match these filters."
+    },
+    "older": "Older tasks",
+    "noOlder": "No older tasks."
+  },
+  "events": {
+    "title": "Events",
+    "sections": {
+      "label": "Event lists",
+      "upcoming": "Upcoming",
+      "past": "Past"
+    },
+    "empty": {
+      "upcoming": "No upcoming events.",
+      "past": "No past events."
+    },
+    "deletedLink": "Deleted events",
+    "back": "Back",
+    "guest": "{name} (guest)",
+    "kind": {
+      "slot": "Time slot",
+      "all_day": "All day",
+      "days": "Several days"
+    },
+    "form": {
+      "newTitle": "New event",
+      "editTitle": "Edit event",
+      "title": "Event name",
+      "titleMissing": "Give the event a name.",
+      "kind": "When",
+      "date": "Date",
+      "dateMissing": "Choose a date.",
+      "startTime": "Starts",
+      "startMissing": "Choose a start time.",
+      "endTime": "Ends (optional)",
+      "startOn": "First day",
+      "endOn": "Last day",
+      "daysMissing": "Choose the first and the last day.",
+      "location": "Place (optional)",
+      "participants": "Who takes part",
+      "guests": "Guests",
+      "guestName": "Guest's name",
+      "addGuest": "Add guest",
+      "removeGuest": "Remove {name}",
+      "note": "Note (optional)",
+      "save": "Save",
+      "added": "Event added",
+      "saved": "Changes saved"
+    },
+    "page": {
+      "when": "When",
+      "location": "Place",
+      "participants": "Who takes part",
+      "note": "Note",
+      "tasks": "Tasks",
+      "noTasks": "No tasks yet.",
+      "addTask": "Add a task",
+      "linkTask": "Link a task",
+      "unlink": "Remove from the event",
+      "linked": "Task linked",
+      "unlinked": "Task removed from the event"
+    },
+    "link": {
+      "title": "Link a task",
+      "close": "Close",
+      "none": "No other tasks to link."
+    },
+    "actions": {
+      "edit": "Edit",
+      "delete": "Delete event",
+      "deleted": "Event deleted",
+      "restored": "Event restored"
+    },
+    "deletedPage": {
+      "title": "Deleted events",
+      "empty": "No deleted events.",
+      "by": "Deleted by {name}, {date}",
+      "byUnknown": "Deleted {date}",
+      "restore": "Restore",
+      "restored": "Event restored"
     }
   },
   "money": {
@@ -1344,8 +1565,10 @@
     "label": "Main navigation",
     "menu": "Menu",
     "today": "Today",
+    "tasks": "Tasks",
     "money": "Money",
     "shopping": "Shopping",
+    "events": "Events",
     "houseSettings": "House settings",
     "members": "Members",
     "profile": "Profile",
@@ -1353,7 +1576,12 @@
     "back": "Back",
     "expense": "Expense",
     "addExpense": "Add expense",
+    "task": "Task",
+    "addTask": "Add task",
+    "event": "Event",
+    "addEvent": "Add event",
     "shoppingItem": "Shopping item",
-    "addShoppingItem": "Add shopping item"
+    "addShoppingItem": "Add shopping item",
+    "waitingCount": "{count, plural, one {# task waiting for your answer} other {# tasks waiting for your answer}}"
   }
 }

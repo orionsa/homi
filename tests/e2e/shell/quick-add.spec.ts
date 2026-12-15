@@ -52,7 +52,12 @@ test("006 AC-1.6 plus opens quick add for an expense from every framed screen", 
   await hydrated(page);
   await plus(page).click();
   const kinds = page.getByRole("menuitem");
-  await expect(kinds).toHaveText(hebrew ? ["הוצאה", "פריט לקנייה"] : ["Expense", "Shopping item"]);
+  // Spec 007: Task and Event join between them (ui-ux.md's order).
+  await expect(kinds).toHaveText(
+    hebrew
+      ? ["הוצאה", "משימה", "אירוע", "פריט לקנייה"]
+      : ["Expense", "Task", "Event", "Shopping item"],
+  );
   await kinds.first().click();
   await page.waitForURL((url) => url.pathname === "/money/expenses/new");
   expect(new URL(page.url()).searchParams.get("back")).toBe("/members");

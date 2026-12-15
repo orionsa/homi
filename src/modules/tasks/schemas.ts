@@ -149,3 +149,179 @@ export const repeatRuleSchema = z
     path: ["endsOn"],
   });
 export type RepeatRule = z.infer<typeof repeatRuleSchema>;
+
+/** "For whom" (AC-1.1): any active members of the house, kids included; each once. */
+export const forWhomSchema = idSchema
+  .array()
+  .max(50)
+  .transform((ids) => [...new Set(ids)]);
+
+/** An optional id: an id, or null (or "") for none. */
+const optionalIdSchema = z.preprocess(
+  (value) => (value === "" ? null : value),
+  idSchema.nullable(),
+);
+
+/** An optional member: an id, or null (or "") for nobody. */
+const optionalMemberSchema = optionalIdSchema;
+
+/** What every task has, whatever its type (AC-1.1). */
+const taskFields = {
+  title: titleSchema,
+  description: descriptionSchema.optional(),
+  forWhom: forWhomSchema.optional(),
+  /** Who does it: the caller (Accepted), another adult (Waiting), or nobody (Open). */
+  assigneeId: optionalMemberSchema.optional(),
+  /** The event it belongs to (AC-6.3); null or "" for none. */
+  eventId: optionalIdSchema.optional(),
+};
+
+/** An optional end time; empty means none. */
+const optionalTimeSchema = z.preprocess(
+  (value) => (value === "" ? null : value),
+  timeSchema.nullable(),
+);
+
+/**
+ * A new task (AC-1.1–1.4, AC-3.1; data-model.md `tasks.tasks`). Only the
+ * title is needed for a to-do (the type when none is given): with no
+ * assignee it's Open, in the open pool. An appointment needs a date and a
+ * start time on the house's clocks; its end time and place are optional.
+ */
+export const createTaskSchema = z.preprocess(
+  (value) =>
+    typeof value === "object" && value !== null && !("type" in value)
+      ? { ...value, type: "todo" }
+      : value,
+  z.discriminatedUnion("type", [
+    z.object({
+      type: z.literal("todo"),
+      ...taskFields,
+      /** A to-do's due date, in the house's time zone; none means undated. */
+      dueOn: daySchema.nullable().optional(),
+    }),
+    z.object({
+      type: z.literal("appointment"),
+      ...taskFields,
+      date: daySchema,
+      startTime: timeSchema,
+      endTime: optionalTimeSchema.optional(),
+      location: locationSchema.optional(),
+    }),
+  ]),
+);
+export type CreateTaskInput = z.input<typeof createTaskSchema>;
+
+/**
+ * Changes to a task (AC-1.9, AC-3.3): only the fields given change, and the later
+ * save wins (research R3). A change of assignee is a status change, so it
+ * carries the status the person saw (`seenStatus`).
+ */
+export const updateTaskSchema = z.object({
+  /** A new type (AC-3.3): an appointment needs a start time then. */
+  type: taskTypeSchema.optional(),
+  title: titleSchema.optional(),
+  dueOn: daySchema.nullable().optional(),
+  /** An appointment's date, start, end and place, on the house's clocks. */
+  date: daySchema.optional(),
+  startTime: timeSchema.optional(),
+  endTime: optionalTimeSchema.optional(),
+  location: locationSchema.optional(),
+  /** The person confirmed dropping the time and place (an appointment becoming a to-do, AC-3.3). */
+  confirmDrop: z.boolean().optional(),
+  description: descriptionSchema.optional(),
+  forWhom: forWhomSchema.optional(),
+  assigneeId: optionalMemberSchema.optional(),
+  /** Links the task to an event, or (null) unlinks it, changing nothing else (AC-6.4). */
+  eventId: optionalIdSchema.optional(),
+  /**
+   * The event the person saw the task in, sent with "Remove from the event":
+   * if it has moved to another event meanwhile, the change is refused (research R3).
+   */
+  seenEventId: idSchema.optional(),
+  seenStatus: taskStatusSchema.optional(),
+});
+export type UpdateTaskInput = z.input<typeof updateTaskSchema>;
+
+/**
+ * Accepting or declining a task that waits for the caller (AC-2.3, AC-2.4),
+ * with the status the person saw; a decline may say why.
+ */
+export const answerTaskSchema = z.object({
+  answer: z.enum(["accept", "decline"]),
+  reason: declineReasonSchema.optional(),
+  seenStatus: taskStatusSchema,
+});
+export type AnswerTaskInput = z.input<typeof answerTaskSchema>;
+
+/** The status the person saw, sent with every action that depends on it (research R3). */
+export const seenStatusSchema = z.object({ seenStatus: taskStatusSchema });
+
+/** The task lists (contracts/routes.md `/tasks`). */
+export const TASK_VIEWS = ["mine", "open", "all", "done"] as const;
+export const taskViewSchema = z.enum(TASK_VIEWS);
+export type TaskView = z.infer<typeof taskViewSchema>;
+
+/** The statuses each tab holds (AC-4.1). */
+export const VIEW_STATUSES = {
+  mine: ["accepted"],
+  open: ["open"],
+  all: ["open", "waiting", "accepted"],
+  done: ["done", "cancelled"],
+} as const satisfies Record<TaskView, readonly TaskStatus[]>;
+
+/**
+ * Filters on "All tasks" and "Done" (AC-4.3; research R6), as they travel in
+ * the address: `?assignee=&for=&status=&type=`. A value that isn't one of
+ * them is dropped rather than refused, so an old or edited link still opens.
+ * `before` is the last task of the page before, for "Done"'s older pages.
+ */
+export const taskFiltersSchema = z
+  .object({
+    assignee: z.string().uuid().optional().catch(undefined),
+    for: z.string().uuid().optional().catch(undefined),
+    status: taskStatusSchema.optional().catch(undefined),
+    type: taskTypeSchema.optional().catch(undefined),
+    before: z.string().uuid().optional().catch(undefined),
+  })
+  .catch({});
+export type TaskFilters = z.infer<typeof taskFiltersSchema>;
+
+/** What every event has, whatever its kind (AC-6.1, AC-6.2). */
+const eventFields = {
+  title: eventTitleSchema,
+  location: locationSchema.optional(),
+  note: eventNoteSchema.optional(),
+  /** Members taking part, kids included; each once. */
+  participants: forWhomSchema.optional(),
+  /** Guests by name, who have no account; each once. */
+  guests: guestNameSchema
+    .array()
+    .max(50)
+    .transform((names) => [...new Set(names)])
+    .optional(),
+};
+
+/**
+ * An event (AC-6.1; data-model.md `tasks.events`), added or saved whole:
+ * a time slot (a date, a start time on the house's clocks and an optional
+ * end), all day on one date, or a range of days. Editing replaces every
+ * field, participants and guests included (AC-6.2).
+ */
+export const eventInputSchema = z.discriminatedUnion("kind", [
+  z.object({
+    kind: z.literal("slot"),
+    ...eventFields,
+    date: daySchema,
+    startTime: timeSchema,
+    endTime: optionalTimeSchema.optional(),
+  }),
+  z.object({ kind: z.literal("all_day"), ...eventFields, date: daySchema }),
+  z.object({ kind: z.literal("days"), ...eventFields, startOn: daySchema, endOn: daySchema }),
+]);
+export type EventInput = z.input<typeof eventInputSchema>;
+
+/** Which events (contracts/routes.md `/events?view=`): upcoming, or past (AC-6.5). */
+export const eventListSchema = z
+  .object({ past: z.boolean().default(false) })
+  .default({ past: false });

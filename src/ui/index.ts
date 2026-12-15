@@ -87,7 +87,9 @@ export {
 export { SideNav, type SideNavProps } from "./components/SideNav";
 export { Steps, type StepsProps } from "./components/Steps";
 export { SummaryTiles, type SummaryTilesProps } from "./components/SummaryTiles";
+export { EventRow, type EventRowProps } from "./components/EventRow";
 export { TaskRow, type TaskRowMark, type TaskRowProps } from "./components/TaskRow";
+export { TextArea, type TextAreaProps } from "./components/TextArea";
 export {
   Toaster,
   toast,
@@ -115,6 +117,7 @@ export {
   ArrowRight,
   Banknote,
   CalendarClock,
+  CalendarDays,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -130,11 +133,13 @@ export {
   LogOut,
   Menu,
   navIcons,
+  Pencil,
   Plus,
   Settings,
   Share2,
   Spinner,
   Trash2,
+  Unlink,
   Users,
   Wallet,
   X,

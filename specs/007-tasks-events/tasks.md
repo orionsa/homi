@@ -95,7 +95,7 @@ No setup task: the plan (PR #115) and this list are the setup. Nothing new to in
 
 **Independent test**: quickstart Scenario 1.
 
-- [ ] T005 [US1] Add to-dos to the tasks module: create, take, done, not done, cancel, delete, restore, the basic lists
+- [x] T005 [US1] Add to-dos to the tasks module: create, take, done, not done, cancel, delete, restore, the basic lists
   - **Blocked by**: T002
   - **Covers**: AC-1.1 (module part), AC-1.2 (module part), AC-1.3 (module part), AC-1.4 (module part), AC-1.6 (module part), AC-1.7 (module part), AC-1.8 (module part), AC-1.9 (module part), AC-1.10 (module part), AC-1.11 (module part)
   - **Files**: src/modules/tasks/commands/{createTask,updateTask,takeTask,markDone,cancelTask,deleteTask}.ts, src/modules/tasks/queries/{listTasks,getTask,listDeletedTasks}.ts, src/modules/tasks/index.ts, tests/integration/tasks-todos.test.ts
@@ -110,7 +110,7 @@ No setup task: the plan (PR #115) and this list are the setup. Nothing new to in
   - **Tests**: integration "007 AC-1.1 a to-do keeps its title, due date, for whom and description, and who created it", "007 AC-1.2 a task with no assignee is Open and in the open pool", "007 AC-1.3 I'll take it makes the caller the assignee, Accepted" and "007 AC-1.3 the first take wins" (two transactions in parallel: one wins, the other gets `changed`), "007 AC-1.4 choosing yourself is Accepted", "007 AC-1.6 any adult marks any task done, with who and when", "007 AC-1.7 not done after all goes back to the status before", "007 AC-1.8 a cancelled task leaves the open pool and my tasks and is listed in done", "007 AC-1.9 an edit changes the task's fields", "007 AC-1.10 a deleted task leaves every list and is restored unchanged", "007 AC-1.11 a to-do due before today is overdue".
   - **How to test manually**: `npm run test:integration -- tasks-todos`: passes.
 
-- [ ] T006 [US1] Build Tasks, the task form and the task page, with "Task" in "+" and the menu
+- [x] T006 [US1] Build Tasks, the task form and the task page, with "Task" in "+" and the menu
   - **Blocked by**: T003, T005
   - **Covers**: AC-1.1, AC-1.2, AC-1.3, AC-1.4, AC-1.5, AC-1.6, AC-1.7, AC-1.8, AC-1.9, AC-1.10, AC-1.11, AC-4.5, AC-10.4 (screens part)
   - **Files**: src/app/(app)/(shell)/tasks/{page.tsx,TasksScreen.tsx,tasks-server.ts (`tasksPage()`, `tasksAction()`),actions.ts,TaskForm.tsx,new/page.tsx,[id]/page.tsx,[id]/edit/page.tsx,deleted/page.tsx}, src/app/(app)/(shell)/navigation.ts (Tasks after Today and before Money; the "Task" quick-add kind) and navigation.test.ts, messages/he.json, messages/en.json, tests/e2e/tasks-todos.spec.ts, tests/e2e/shell/ (the new menu entry), docs/product/ui-ux.md only if the menu order needs a change-log line
@@ -126,6 +126,7 @@ No setup task: the plan (PR #115) and this list are the setup. Nothing new to in
     - As adult 1: mark it done, then "Not done after all". Cancel another task: it's in Done marked "Cancelled".
     - Delete a task, tap Undo; delete it again and restore it from "Deleted".
     - A to-do due yesterday shows "Overdue". The menu shows Tasks between Today and Money. Repeat in English.
+  - **As built**: "I'll take it" sits on each open-pool row as well as on the task page, so taking needs no extra tap. Shared pieces beside the listed files: `TasksScreen.tsx` (the frame), `task-rows.ts` (rows for TaskRow), `form-data.ts`, `TaskButtons.tsx`, `TakeButton.tsx`, `TaskError.tsx`, `useTaskUndoToast.ts` and `deleted/RestoreTaskButton.tsx`. The description needed a several-line field, so `TextArea` was added to `@/ui` (with its gallery sample). The type choice comes with appointments (T009). The e2e names combine criteria that are one flow (for example AC-1.2 with AC-1.3).
 
 ---
 
@@ -135,7 +136,7 @@ No setup task: the plan (PR #115) and this list are the setup. Nothing new to in
 
 **Independent test**: quickstart Scenario 2.
 
-- [ ] T007 [US2] Add assigning, answering and reassigning to the tasks module
+- [x] T007 [US2] Add assigning, answering and reassigning to the tasks module
   - **Blocked by**: T005
   - **Covers**: AC-2.1 (module part), AC-2.3 (module part), AC-2.4 (module part), AC-2.5 (module part), AC-2.6 (module part), AC-2.7 (module part), AC-2.8
   - **Files**: src/modules/tasks/commands/{createTask,updateTask,answerTask}.ts, src/modules/tasks/queries/{listWaitingForMe,countWaitingForMe,getTask,listTasks}.ts, src/modules/tasks/index.ts, tests/integration/tasks-answers.test.ts, tests/integration/tasks-race.test.ts
@@ -147,8 +148,9 @@ No setup task: the plan (PR #115) and this list are the setup. Nothing new to in
     - Nothing in this spec shows a person their own action as news (AC-2.8): no unread marks or counters except the waiting count, which counts only tasks someone else assigned.
   - **Tests**: integration "007 AC-2.1 assigning another adult makes it waiting, with who asked", "007 AC-2.3 accepting makes it accepted and in my tasks", "007 AC-2.4 declining puts it back in the open pool, with the reason", "007 AC-2.5 the decline shows on the task and its open-pool row until someone takes or assigns it", "007 AC-2.6 reassigning: another adult waits, myself is accepted, nobody is open", "007 AC-2.7 only the assignee may accept or decline", "007 AC-2.8 assigning yourself never counts as waiting for your answer"; tasks-race.test.ts: accepting a task reassigned a moment earlier is refused with `changed`; two answers at once: one wins.
   - **How to test manually**: `npm run test:integration -- tasks-answers tasks-race`: pass.
+  - **As built**: a person answering a task that has since gone to someone else is told `not-assignee`; when its status moved (taken back, done), `changed`. The race test reassigns the task to the asker (Accepted), so the partner's accept is `changed`.
 
-- [ ] T008 [US2] Build "Waiting for my answer", Accept and Decline, and the menu's waiting count
+- [x] T008 [US2] Build "Waiting for my answer", Accept and Decline, and the menu's waiting count
   - **Blocked by**: T006, T007
   - **Covers**: AC-2.1, AC-2.2, AC-2.3, AC-2.4, AC-2.5, AC-2.6, AC-2.7
   - **Files**: src/app/(app)/(shell)/tasks/{page.tsx,actions.ts,TaskForm.tsx (any adult as assignee),[id]/page.tsx,DeclineSheet.tsx}, src/app/(app)/(shell)/layout.tsx and navigation.ts (the count on Tasks, only when `tasks` is released), src/ui/components/NavList.tsx and SideNav.tsx only if a count badge is missing (with a gallery entry), messages/*.json, tests/e2e/tasks-answers.spec.ts
@@ -163,6 +165,7 @@ No setup task: the plan (PR #115) and this list are the setup. Nothing new to in
     - Adult 1 assigns another; adult 2 declines with "I'm abroad that week". The task and its open-pool row show "Declined by <adult 2>" and the reason.
     - Reassign an accepted task to adult 1: it's waiting for adult 1.
     - Both phones on one open task, "I'll take it" on both: one wins, the other is told.
+  - **As built**: NavList had no count, so items gained `count` (with a gallery sample). Accept and Decline are `AnswerButtons.tsx`, used on the rows and the task page. The person is told who changed a task from the names the page already has (`TaskError.tsx`). The e2e test names combine the criteria of one flow.
 
 ---
 
@@ -172,7 +175,7 @@ No setup task: the plan (PR #115) and this list are the setup. Nothing new to in
 
 **Independent test**: quickstart Scenario 3.
 
-- [ ] T009 [US3] Add appointments: times in the house's zone, location, and changing the type
+- [x] T009 [US3] Add appointments: times in the house's zone, location, and changing the type
   - **Blocked by**: T008
   - **Covers**: AC-3.1, AC-3.2, AC-3.3
   - **Files**: src/modules/tasks/commands/{createTask,updateTask}.ts, src/modules/tasks/times.ts (+ times.test.ts: local date and time ↔ UTC in the house's zone, same-day check), src/modules/tasks/schemas.ts, src/app/(app)/(shell)/tasks/{TaskForm.tsx,[id]/page.tsx}, messages/*.json, tests/integration/tasks-appointments.test.ts, tests/e2e/tasks-appointments.spec.ts
@@ -185,6 +188,7 @@ No setup task: the plan (PR #115) and this list are the setup. Nothing new to in
     - Add an appointment Tuesday 16:00–16:30 at "Herzl 1 clinic", for a kid: it shows the date as day/month/year and 24-hour times.
     - Try an end time before the start: refused.
     - Change it to a to-do: Homi asks before dropping the time and place.
+  - **As built**: the type is a choice at the top of the form (To-do / Appointment); both sets of fields stay on the page, only hidden, so switching back and forth keeps what was typed. Beside the listed files: `commands/appointment-times.ts` (date and clock times → UTC, `bad-times`), `tasks/task-when.ts` (the "12/01/2027 · 16:00–16:30" text every screen shows), and Input's `time` type in `@/ui`. A time that doesn't exist on the house's clocks (the hour skipped when summer time starts) moves forward; one that happens twice takes the first. When the server refuses the times, the form keeps everything typed (`src/lib/send-form.ts`).
 
 ---
 
@@ -194,7 +198,7 @@ No setup task: the plan (PR #115) and this list are the setup. Nothing new to in
 
 **Independent test**: quickstart Scenario 4.
 
-- [ ] T010 [US4] Add "All tasks", the filters and the list order
+- [x] T010 [US4] Add "All tasks", the filters and the list order
   - **Blocked by**: T009
   - **Covers**: AC-4.1, AC-4.2, AC-4.3, AC-4.4
   - **Files**: src/modules/tasks/queries/listTasks.ts, src/modules/tasks/schemas.ts (filters), src/app/(app)/(shell)/tasks/{page.tsx,TaskFilters.tsx}, messages/*.json, tests/integration/tasks-lists.test.ts, tests/e2e/tasks-lists.spec.ts
@@ -204,6 +208,7 @@ No setup task: the plan (PR #115) and this list are the setup. Nothing new to in
     - Each row uses TaskRow with all its fields (AC-4.4).
   - **Tests**: integration "007 AC-4.1 each tab holds exactly its statuses" (over every status), "007 AC-4.2 tasks are ordered by when they're due, undated last", "007 AC-4.3 filters combine and clear"; e2e "007 AC-4.3 filtering all tasks by for whom and type, then clearing", "007 AC-4.4 a row shows title, type, when, assignee and for whom".
   - **How to test manually**: open My tasks, Open pool, All tasks and Done, and check each against the statuses. In All tasks, filter by a kid, then also by type; tap "Clear". Use Back: the filters come back with the page.
+  - **As built**: `listTasks(tx, view, filters)`; the filters are four choices that change the list as soon as one is picked (as shopping's history does, with a hint saying so) and "Clear filters" shows only while one is set. A value in the address that isn't a filter is dropped, not refused. "Done" shows 50, then "Older tasks" (`?before=<last task>`), keeping the filters. The status choice offers only the statuses of the tab it is on.
 
 ---
 
@@ -213,7 +218,7 @@ No setup task: the plan (PR #115) and this list are the setup. Nothing new to in
 
 **Independent test**: quickstart Scenario 6.
 
-- [ ] T011 [US6] Add events to the tasks module: events, participants, guests, linked tasks
+- [x] T011 [US6] Add events to the tasks module: events, participants, guests, linked tasks
   - **Blocked by**: T009
   - **Covers**: AC-6.1 (module part), AC-6.2 (module part), AC-6.3 (module part), AC-6.4 (module part), AC-6.5 (module part), AC-6.6 (module part), AC-6.7 (module part)
   - **Files**: src/modules/tasks/commands/{createEvent,updateEvent,deleteEvent}.ts, src/modules/tasks/commands/{createTask,updateTask}.ts (`eventId`), src/modules/tasks/queries/{listEvents,getEvent,listDeletedEvents,listTasks,getTask}.ts, src/modules/tasks/index.ts, src/modules/tasks/schemas.ts, tests/integration/events.test.ts
@@ -225,8 +230,9 @@ No setup task: the plan (PR #115) and this list are the setup. Nothing new to in
     - Delete and restore events; their linked tasks stay.
   - **Tests**: integration "007 AC-6.1 an event can be a time slot, all day or a range of days, with its fields", "007 AC-6.2 participants are members, kids included, and guest names", "007 AC-6.3 a task added from an event is an ordinary task linked to it", "007 AC-6.4 linking and unlinking a task changes nothing else on it", "007 AC-6.5 upcoming events soonest first, past newest first", "007 AC-6.6 a deleted event's tasks stay without its name and get it back on restore", "007 AC-6.7 an event has no owner and no status".
   - **How to test manually**: `npm run test:integration -- events`: passes.
+  - **As built**: an event is saved whole (`eventInputSchema`, one shape per kind), so editing replaces every field and the participants. Linking and unlinking is `updateTask(tx, id, { eventId })`. Shared pieces: `commands/event-store.ts` (the lock, the columns per kind, the participants) and `queries/event-rows.ts`. Participants are listed members first, then guests, each by name. The past list shows the latest 100 events (no paging yet).
 
-- [ ] T012 [US6] Build Events, the event form and the event page, with "Event" in "+" and the menu
+- [x] T012 [US6] Build Events, the event form and the event page, with "Event" in "+" and the menu
   - **Blocked by**: T010, T011
   - **Covers**: AC-6.1, AC-6.2, AC-6.3, AC-6.4, AC-6.5, AC-6.6, AC-6.7
   - **Files**: src/app/(app)/(shell)/events/{page.tsx,EventsScreen.tsx,actions.ts,EventForm.tsx,ParticipantsPicker.tsx,new/page.tsx,[id]/page.tsx,[id]/edit/page.tsx,deleted/page.tsx,LinkTaskSheet.tsx}, src/app/(app)/(shell)/tasks/{TaskForm.tsx (`?event=`),[id]/page.tsx (the event's name and link)}, src/app/(app)/(shell)/navigation.ts (Events with the house's items; the "Event" quick-add kind) and its test, messages/*.json, tests/e2e/events.spec.ts
@@ -241,6 +247,7 @@ No setup task: the plan (PR #115) and this list are the setup. Nothing new to in
     - Add a timed event and an all-day event.
     - Inside the vacation add "Book the hotel" (you) and "Pack the car" (open): both are in Tasks with the event's name. Link an existing task, then unlink it.
     - Events: upcoming soonest first; Past. Delete the vacation: its tasks stay without the name; restore it.
+  - **As built**: events are part of the `tasks` switch, so their pages and actions use `tasksPage()` and `tasksAction()` from `tasks/tasks-server.ts`, and the release-gate test checks both folders. Beside the listed files: `event-shown.ts` (when an event is, and participants' names), `form-data.ts`, `EventButtons.tsx`, `UnlinkTaskButton.tsx` and `deleted/RestoreEventButton.tsx`. A list row for events was needed, so `EventRow` was added to `@/ui` (with its gallery sample), and Input gained `onKeyDown` so Enter adds a guest. A new event opens on its own page, where its tasks are added. "Link a task" offers the house's tasks not done or cancelled that aren't in this event yet. When the server refuses the event, the form keeps everything typed, participants and guests too (`src/lib/send-form.ts`).
 
 ---
 

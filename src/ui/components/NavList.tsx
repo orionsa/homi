@@ -19,6 +19,12 @@ export type NavListItem = {
   group: "parts" | "house";
   /** The screen being shown is in this part. */
   current: boolean;
+  /**
+   * A number shown at the end, such as tasks waiting for the person's answer
+   * (spec 007, AC-2.2), with what it counts for screen readers ("2 waiting
+   * for your answer"). Nothing is shown at 0.
+   */
+  count?: { value: number; label: string };
 };
 
 export type NavListProps = {
@@ -104,6 +110,15 @@ export function NavList({ label, items, houseName, houseEmoji, signOut, quickAdd
             >
               <Icon aria-hidden="true" focusable="false" />
               <span className="min-w-0 flex-1 truncate">{item.label}</span>
+              {item.count && item.count.value > 0 ? (
+                <span
+                  data-testid="nav-count"
+                  className="min-w-6 shrink-0 rounded-full bg-info px-1.5 text-center text-caption font-bold text-info-foreground"
+                >
+                  <span aria-hidden="true">{item.count.value}</span>
+                  <span className="sr-only">{item.count.label}</span>
+                </span>
+              ) : null}
               <PendingMark />
             </Link>
           </li>

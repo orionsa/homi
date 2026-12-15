@@ -56,6 +56,8 @@ const COMPONENTS = [
   "PhotoGrid",
   "CalendarWeek",
   "CalendarMonth",
+  // Spec 007, T012.
+  "EventRow",
 ] as const;
 
 const PALETTES = ["teal", "indigo", "rose", "amber", "emerald", "slate"] as const;
@@ -169,9 +171,10 @@ test.describe("gallery", () => {
     // Card: static paddings and a pressable one.
     await expect(section(page, "Card").getByRole("button")).toHaveCount(1);
 
-    // Input: empty, filled, with an error, disabled.
+    // Input: empty, filled, with an error, disabled; and a TextArea (spec 007, T006).
     const inputs = section(page, "Input");
-    await expect(inputs.getByRole("textbox")).toHaveCount(4);
+    await expect(inputs.getByRole("textbox")).toHaveCount(5);
+    await expect(inputs.locator("textarea")).toHaveCount(1);
     await expect(inputs.locator("input[aria-invalid=true]")).toHaveCount(1);
     await expect(inputs.locator("input:disabled")).toHaveCount(1);
 
@@ -208,6 +211,9 @@ test.describe("gallery", () => {
       section(page, "TaskRow").getByText(hebrew ? "פתוחה" : "Open", { exact: true }),
     ).toHaveCount(2);
     await expect(section(page, "TaskRow").getByText(hebrew ? "באיחור" : "Overdue")).toBeVisible();
+
+    // EventRow (spec 007, AC-6.5): three rows, each one link, no owner or status.
+    await expect(section(page, "EventRow").getByRole("link")).toHaveCount(3);
 
     // PhotoGrid (spec 007): a photo opens full size; remove takes it away.
     const grid = section(page, "PhotoGrid");
@@ -597,7 +603,7 @@ test.describe("gallery", () => {
     const usable =
       (await page
         .locator(
-          "main :is(button:enabled, a[href], select:enabled, input:enabled:not([type=hidden]):not([type=radio]):not([type=file]))",
+          "main :is(button:enabled, a[href], select:enabled, textarea:enabled, input:enabled:not([type=hidden]):not([type=radio]):not([type=file]))",
         )
         .count()) + radioGroups;
     const reached = new Set<string>();

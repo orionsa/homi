@@ -1,0 +1,178 @@
+import { getTranslations } from "next-intl/server";
+import { notFound } from "next/navigation";
+import type { ReactNode } from "react";
+
+import { withUserTransaction } from "@/lib/db/transaction";
+import { formatDate } from "@/lib/format";
+import { listMembers } from "@/modules/identity";
+import { getTask, isTaskError, type TaskPerson } from "@/modules/tasks";
+import { Button, CalendarDays, Card, Chip, Text, UserText, type ChipTone } from "@/ui";
+
+import { peopleNames } from "../task-rows";
+import { TaskButtons } from "../TaskButtons";
+import { taskWhen } from "../task-when";
+import { tasksPage } from "../tasks-server";
+import { TasksScreen } from "../TasksScreen";
+
+const STATUS_TONE: Record<string, ChipTone> = {
+  open: "accent",
+  waiting: "info",
+  accepted: "success",
+  done: "neutral",
+  cancelled: "neutral",
+};
+
+/**
+ * One task (spec 007; contracts/routes.md `/tasks/[id]`): its fields, its
+ * status and who did what ("Waiting for <name>", who asked, "Declined by
+ * <name>" and why: AC-2.1, AC-2.5, AC-2.7), and the buttons its status
+ * allows the person (AC-1.3, AC-1.6–1.8, AC-2.3, AC-2.4), with Edit and
+ * Delete (AC-1.9, AC-1.10), and its event (AC-6.3). Another
+ * house's task, a deleted one or an unknown id: "page not found".
+ */
+export default async function TaskPage({ params }: { params: Promise<{ id: string }> }) {
+  const { user, house } = await tasksPage();
+  const { id } = await params;
+  const t = await getTranslations("tasks");
+  const loaded = await withUserTransaction(user, async (tx) => {
+    try {
+      return { task: await getTask(tx, id), members: await listMembers(tx) };
+    } catch (error) {
+      if (isTaskError(error) && error.code === "not-found") return null;
+      throw error;
+    }
+  });
+  if (!loaded) notFound();
+  const { task, members } = loaded;
+
+  const nameOf = (person: TaskPerson) =>
+    person.former ? t("page.formerMember", { name: person.name }) : person.name;
+  const fields: { label: string; value: ReactNode }[] = [
+    { label: t("page.type"), value: t(`type.${task.type}`) },
+  ];
+  const when = taskWhen(task, house.timeZone);
+  if (when) {
+    fields.push({ label: t(task.type === "todo" ? "page.due" : "page.when"), value: when });
+  }
+  if (task.location) {
+    fields.push({ label: t("page.location"), value: <UserText>{task.location}</UserText> });
+  }
+  fields.push({
+    label: t("page.assignee"),
+    value: task.assignee ? (
+      <UserText>
+        {task.status === "waiting"
+          ? t("page.waitingFor", { name: nameOf(task.assignee) })
+          : nameOf(task.assignee)}
+      </UserText>
+    ) : (
+      t("row.open")
+    ),
+  });
+  // AC-2.5: the last decline and its reason, until someone takes or assigns it.
+  if (task.status === "open" && task.declined) {
+    fields.push({
+      label: t("page.declinedBy", {
+        name: task.declined.by ? nameOf(task.declined.by) : t("changed.someone"),
+      }),
+      value: task.declined.reason ? (
+        <UserText>{t("page.declinedReason", { reason: task.declined.reason })}</UserText>
+      ) : (
+        "—"
+      ),
+    });
+  }
+  if (task.forWhom.length > 0) {
+    fields.push({
+      label: t("page.forWhom"),
+      value: <UserText>{task.forWhom.map(nameOf).join(", ")}</UserText>,
+    });
+  }
+  // AC-6.3: its event, while the event isn't deleted, with a way to it.
+  if (task.event) {
+    fields.push({
+      label: t("page.event"),
+      value: (
+        <Button
+          href={`/events/${task.event.id}`}
+          variant="ghost"
+          size="sm"
+          icon={CalendarDays}
+          wrap
+        >
+          {task.event.title}
+        </Button>
+      ),
+    });
+  }
+  if (task.description) {
+    fields.push({
+      label: t("page.description"),
+      value: (
+        <span className="whitespace-pre-line">
+          <UserText>{task.description}</UserText>
+        </span>
+      ),
+    });
+  }
+
+  const history: string[] = [];
+  if (task.createdBy) history.push(t("page.createdBy", { name: nameOf(task.createdBy) }));
+  // AC-2.1: who asked, while someone else has it.
+  if (task.assignedBy && task.assignee && task.assignedBy.id !== task.assignee.id) {
+    history.push(t("page.askedBy", { name: nameOf(task.assignedBy) }));
+  }
+  if (task.status === "done" && task.doneBy && task.doneAt) {
+    history.push(
+      t("page.doneBy", {
+        name: nameOf(task.doneBy),
+        date: formatDate(task.doneAt, house.timeZone),
+      }),
+    );
+  }
+  if (task.status === "cancelled" && task.cancelledBy && task.cancelledAt) {
+    history.push(
+      t("page.cancelledBy", {
+        name: nameOf(task.cancelledBy),
+        date: formatDate(task.cancelledAt, house.timeZone),
+      }),
+    );
+  }
+
+  return (
+    <TasksScreen title={task.title} userTitle back="/tasks" form>
+      <div className="flex flex-wrap gap-2">
+        <Chip tone={STATUS_TONE[task.status] ?? "neutral"}>{t(`status.${task.status}`)}</Chip>
+        {task.overdue ? <Chip tone="warning">{t("row.overdue")}</Chip> : null}
+      </div>
+      <Card as="section">
+        <dl className="flex flex-col gap-3">
+          {fields.map((field) => (
+            <div key={field.label} className="flex flex-col gap-0.5">
+              <dt>
+                <Text variant="caption" tone="muted">
+                  {field.label}
+                </Text>
+              </dt>
+              <dd>
+                <Text>{field.value}</Text>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </Card>
+      {history.map((line) => (
+        <Text key={line} variant="caption" tone="muted">
+          {line}
+        </Text>
+      ))}
+      <TaskButtons
+        taskId={task.id}
+        status={task.status}
+        buttons={task.buttons}
+        editHref={`/tasks/${task.id}/edit`}
+        people={peopleNames(members)}
+      />
+    </TasksScreen>
+  );
+}

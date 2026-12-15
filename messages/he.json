@@ -197,7 +197,8 @@
       "taskRow": "שורת משימה",
       "photoGrid": "רשת תמונות",
       "calendarWeek": "לוח שנה: שבוע",
-      "calendarMonth": "לוח שנה: חודש"
+      "calendarMonth": "לוח שנה: חודש",
+      "eventRow": "שורת אירוע"
     },
     "rows": {
       "weights": "עובי",
@@ -261,7 +262,8 @@
       "photoGrid": "תמונות, עם הסרה והוספה",
       "photoGridReadOnly": "תמונות בלבד",
       "calendarWeek": "שבוע עמוס (רשימה בטלפון, עמודות במחשב)",
-      "calendarMonth": "חודש עמוס: פסים לאורך ימים ו\"עוד N+\""
+      "calendarMonth": "חודש עמוס: פסים לאורך ימים ו\"עוד N+\"",
+      "eventRows": "אירועים: כמה ימים, שעות, יום שלם"
     },
     "samples": {
       "text": "שלום, בית",
@@ -375,7 +377,17 @@
       "packing": "לארוז לטיול",
       "plumber": "אינסטלטור",
       "birthday": "יום ההולדת של נועה",
-      "bigShop": "קנייה גדולה"
+      "bigShop": "קנייה גדולה",
+      "note": "תיאור",
+      "noteHint": "אפשר כמה שורות",
+      "waitingCount": "{count, plural, one {משימה אחת מחכה לתשובה שלך} other {# משימות מחכות לתשובה שלך}}",
+      "vacationWhen": "ו׳ 03/04 – ג׳ 07/04",
+      "hotel": "מלון בים המלח",
+      "vacationPeople": "דנה, נועם, סבתא (אורחת)",
+      "meetingWhen": "ד׳ 15/01 · 18:00–19:30",
+      "schoolHall": "אולם בית הספר",
+      "sportsDay": "יום ספורט",
+      "sportsDayWhen": "ב׳ 02/03"
     }
   },
   "palettes": {
@@ -693,6 +705,101 @@
     }
   },
   "tasks": {
+    "title": "משימות",
+    "back": "חזרה",
+    "sections": {
+      "label": "רשימות משימות",
+      "mine": "המשימות שלי",
+      "open": "משימות פתוחות",
+      "all": "כל המשימות",
+      "done": "בוצעו"
+    },
+    "empty": {
+      "mine": "אין כרגע משימות ברשימה שלך.",
+      "open": "אין משימות פתוחות. יופי!",
+      "all": "אין משימות לעשות.",
+      "done": "עוד לא בוצע כלום."
+    },
+    "deletedLink": "משימות שנמחקו",
+    "take": "אני לוקח/ת",
+    "taken": "המשימה שלך",
+    "status": {
+      "open": "פתוחה",
+      "waiting": "מחכה לאישור",
+      "accepted": "אושרה",
+      "done": "בוצעה",
+      "cancelled": "בוטלה"
+    },
+    "form": {
+      "newTitle": "משימה חדשה",
+      "editTitle": "עריכת משימה",
+      "title": "מה צריך לעשות?",
+      "dueOn": "תאריך יעד",
+      "assignee": "מי עושה",
+      "nobody": "עוד אף אחד (משימות פתוחות)",
+      "me": "אני",
+      "moreDetails": "פרטים נוספים",
+      "fewerDetails": "פחות פרטים",
+      "forWhom": "עבור מי",
+      "description": "תיאור",
+      "save": "שמירה",
+      "added": "המשימה נוספה",
+      "saved": "השינויים נשמרו",
+      "titleMissing": "צריך לתת למשימה שם.",
+      "type": "סוג",
+      "date": "תאריך",
+      "startTime": "מתחילה",
+      "endTime": "נגמרת (לא חובה)",
+      "location": "מקום (לא חובה)",
+      "dropTitle": "להפוך למשימה?",
+      "dropText": "השעה והמקום יימחקו. התאריך יישאר כתאריך היעד.",
+      "dropConfirm": "כן, להפוך",
+      "dropCancel": "להשאיר",
+      "startMissing": "לפגישה צריך שעת התחלה.",
+      "dateMissing": "לפגישה צריך תאריך.",
+      "inEvent": "באירוע: {name}"
+    },
+    "page": {
+      "type": "סוג",
+      "due": "תאריך יעד",
+      "assignee": "אחראי/ת",
+      "forWhom": "עבור מי",
+      "description": "תיאור",
+      "status": "מצב",
+      "createdBy": "נוספה על ידי {name}",
+      "doneBy": "בוצעה על ידי {name}, {date}",
+      "cancelledBy": "בוטלה על ידי {name}, {date}",
+      "formerMember": "{name} (לשעבר)",
+      "askedBy": "ביקש/ה: {name}",
+      "waitingFor": "מחכה ל{name}",
+      "declinedBy": "{name} סירב/ה",
+      "declinedReason": "הסיבה: {reason}",
+      "when": "מתי",
+      "location": "מקום",
+      "event": "אירוע"
+    },
+    "actions": {
+      "markDone": "סימון כבוצעה",
+      "undoDone": "בעצם לא בוצעה",
+      "cancel": "ביטול המשימה",
+      "edit": "עריכה",
+      "delete": "מחיקת המשימה",
+      "markedDone": "סומנה כבוצעה",
+      "undone": "חזרה למצב הקודם",
+      "cancelled": "המשימה בוטלה",
+      "deleted": "המשימה נמחקה",
+      "restored": "המשימה הוחזרה",
+      "undo": "ביטול",
+      "undoFailed": "לא הצלחנו לבטל. אפשר לשחזר מ\"משימות שנמחקו\"."
+    },
+    "deletedPage": {
+      "title": "משימות שנמחקו",
+      "empty": "אין משימות שנמחקו.",
+      "restore": "שחזור",
+      "restored": "שוחזרה",
+      "by": "נמחקה על ידי {name}, {date}",
+      "byUnknown": "נמחקה {date}"
+    },
     "type": {
       "todo": "משימה",
       "appointment": "פגישה"
@@ -703,7 +810,9 @@
       "declinedBy": "{name} סירב/ה",
       "waitingFor": "מחכה ל{name}",
       "cancelled": "בוטלה",
-      "forWhom": "עבור {names}"
+      "forWhom": "עבור {names}",
+      "nobody": "אף אחד",
+      "declinedWithReason": "{name} סירב/ה: {reason}"
     },
     "photos": {
       "photo": "תמונה {number} מתוך {count}",
@@ -718,6 +827,118 @@
       "things": "{count, plural, one {דבר אחד} other {# דברים}}",
       "week": "השבוע של {day}",
       "close": "סגירה"
+    },
+    "waitingTitle": "מחכות לתשובה שלי",
+    "answer": {
+      "accept": "אישור",
+      "decline": "סירוב",
+      "accepted": "אושרה: היא ברשימה שלך",
+      "declined": "סירבת",
+      "sheetTitle": "לסרב למשימה?",
+      "reason": "למה? (לא חובה)",
+      "reasonHint": "מי שביקש/ה יראה את זה.",
+      "confirm": "סירוב",
+      "close": "סגירה"
+    },
+    "changed": {
+      "accepted": "{name} לקח/ה את המשימה הזאת עכשיו.",
+      "waiting": "המשימה מחכה עכשיו ל{name}.",
+      "open": "המשימה חזרה למשימות הפתוחות.",
+      "done": "מישהו סימן עכשיו שהמשימה בוצעה.",
+      "cancelled": "מישהו ביטל עכשיו את המשימה.",
+      "someone": "מישהו"
+    },
+    "filters": {
+      "label": "סינון",
+      "hint": "הרשימה משתנה מיד כשבוחרים.",
+      "assignee": "מי עושה",
+      "for": "בשביל מי",
+      "status": "מצב",
+      "type": "סוג",
+      "any": "כולם",
+      "anyStatus": "כל מצב",
+      "anyType": "כל סוג",
+      "clear": "ניקוי הסינון",
+      "noMatch": "אין משימות שמתאימות לסינון."
+    },
+    "older": "משימות קודמות",
+    "noOlder": "אין משימות קודמות."
+  },
+  "events": {
+    "title": "אירועים",
+    "sections": {
+      "label": "רשימות אירועים",
+      "upcoming": "קרובים",
+      "past": "שעברו"
+    },
+    "empty": {
+      "upcoming": "אין אירועים קרובים.",
+      "past": "אין אירועים שעברו."
+    },
+    "deletedLink": "אירועים שנמחקו",
+    "back": "חזרה",
+    "guest": "{name} (אורח/ת)",
+    "kind": {
+      "slot": "בשעות",
+      "all_day": "יום שלם",
+      "days": "כמה ימים"
+    },
+    "form": {
+      "newTitle": "אירוע חדש",
+      "editTitle": "עריכת אירוע",
+      "title": "שם האירוע",
+      "titleMissing": "צריך לתת שם לאירוע.",
+      "kind": "מתי",
+      "date": "תאריך",
+      "dateMissing": "צריך לבחור תאריך.",
+      "startTime": "מתחיל",
+      "startMissing": "צריך לבחור שעת התחלה.",
+      "endTime": "נגמר (לא חובה)",
+      "startOn": "היום הראשון",
+      "endOn": "היום האחרון",
+      "daysMissing": "צריך לבחור את היום הראשון ואת היום האחרון.",
+      "location": "מקום (לא חובה)",
+      "participants": "מי משתתף",
+      "guests": "אורחים",
+      "guestName": "שם האורח/ת",
+      "addGuest": "הוספת אורח/ת",
+      "removeGuest": "הסרת {name}",
+      "note": "הערה (לא חובה)",
+      "save": "שמירה",
+      "added": "האירוע נוסף",
+      "saved": "השינויים נשמרו"
+    },
+    "page": {
+      "when": "מתי",
+      "location": "מקום",
+      "participants": "משתתפים",
+      "note": "הערה",
+      "tasks": "משימות",
+      "noTasks": "עוד אין משימות.",
+      "addTask": "הוספת משימה",
+      "linkTask": "קישור משימה",
+      "unlink": "הוצאה מהאירוע",
+      "linked": "המשימה קושרה",
+      "unlinked": "המשימה הוצאה מהאירוע"
+    },
+    "link": {
+      "title": "קישור משימה",
+      "close": "סגירה",
+      "none": "אין משימות אחרות לקשר."
+    },
+    "actions": {
+      "edit": "עריכה",
+      "delete": "מחיקת האירוע",
+      "deleted": "האירוע נמחק",
+      "restored": "האירוע הוחזר"
+    },
+    "deletedPage": {
+      "title": "אירועים שנמחקו",
+      "empty": "אין אירועים שנמחקו.",
+      "by": "נמחק על ידי {name}, {date}",
+      "byUnknown": "נמחק {date}",
+      "restore": "שחזור",
+      "restored": "האירוע הוחזר"
     }
   },
   "money": {
@@ -1344,8 +1565,10 @@
     "label": "ניווט ראשי",
     "menu": "תפריט",
     "today": "היום",
+    "tasks": "משימות",
     "money": "כסף",
     "shopping": "קניות",
+    "events": "אירועים",
     "houseSettings": "הגדרות הבית",
     "members": "בני הבית",
     "profile": "פרופיל",
@@ -1353,7 +1576,12 @@
     "back": "חזרה",
     "expense": "הוצאה",
     "addExpense": "הוספת הוצאה",
+    "task": "משימה",
+    "addTask": "הוספת משימה",
+    "event": "אירוע",
+    "addEvent": "הוספת אירוע",
     "shoppingItem": "פריט לקנייה",
-    "addShoppingItem": "הוספת פריט לקנייה"
+    "addShoppingItem": "הוספת פריט לקנייה",
+    "waitingCount": "{count, plural, one {משימה אחת מחכה לתשובה שלך} other {# משימות מחכות לתשובה שלך}}"
   }
 }

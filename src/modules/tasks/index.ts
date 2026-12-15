@@ -1,7 +1,27 @@
 // The tasks module: tasks, repeating series, events, comments and the
 // calendar (spec 007, contracts/tasks-module.md). Other code imports only
 // from here ("@/modules/tasks").
+export { answerTask } from "./commands/answerTask";
+export { cancelTask } from "./commands/cancelTask";
+export { createEvent } from "./commands/createEvent";
+export { createTask } from "./commands/createTask";
+export { deleteEvent, restoreEvent } from "./commands/deleteEvent";
+export { deleteTask, restoreTask } from "./commands/deleteTask";
+export { markDone, undoDone } from "./commands/markDone";
 export { releaseMemberTasks } from "./commands/releaseMemberTasks";
+export { takeTask } from "./commands/takeTask";
+export { updateEvent } from "./commands/updateEvent";
+export { updateTask } from "./commands/updateTask";
+export type { EventParticipant, EventSummary } from "./queries/event-rows";
+export { getEvent, type EventDetail } from "./queries/getEvent";
+export { getTask, type TaskDetail } from "./queries/getTask";
+export { listDeletedEvents, type DeletedEvent } from "./queries/listDeletedEvents";
+export { listDeletedTasks, type DeletedTask } from "./queries/listDeletedTasks";
+export { listEvents, PAST_EVENTS_LIMIT } from "./queries/listEvents";
+export { DONE_PAGE_SIZE, listTasks } from "./queries/listTasks";
+export { countWaitingForMe, listWaitingForMe } from "./queries/listWaitingForMe";
+export type { TaskPerson, TaskSummary } from "./queries/task-rows";
+export { localDayAndTime, sameLocalDay, zonedMoment, type Time } from "./times";
 export {
   addDays,
   daysOfWeek,
@@ -36,6 +56,7 @@ export {
 } from "./rules/status";
 export {
   commentBodySchema,
+  createTaskSchema,
   daySchema,
   declineReasonSchema,
   descriptionSchema,
@@ -48,15 +69,25 @@ export {
   locationSchema,
   normalizeLine,
   repeatRuleSchema,
+  TASK_VIEWS,
   TASK_STATUSES,
   TASK_TYPES,
   taskStatusSchema,
   taskTypeSchema,
+  taskFiltersSchema,
   timeSchema,
   titleSchema,
   trimText,
+  type AnswerTaskInput,
+  type CreateTaskInput,
+  eventInputSchema,
+  type EventInput,
   type EventKind,
   type RepeatRule,
+  type TaskFilters,
   type TaskStatus,
   type TaskType,
+  type TaskView,
+  type UpdateTaskInput,
+  VIEW_STATUSES,
 } from "./schemas";

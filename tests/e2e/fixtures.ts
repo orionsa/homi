@@ -785,6 +785,64 @@ export async function storedPhotoBytes(address: string): Promise<number | null> 
   }
 }
 
+/** A task written straight in the database (spec 007). Returns its id. */
+export async function addTaskTo(
+  houseId: string,
+  task: {
+    title: string;
+    dueOn?: string;
+    status?: "open" | "waiting" | "accepted";
+    assigneeId?: string;
+    /** Who asked; by default the assignee themself. */
+    assignedBy?: string;
+    /** An appointment: its start and end, as UTC times (ISO). */
+    startsAt?: string;
+    endsAt?: string;
+    /** Who it's for: member ids. */
+    forWhom?: string[];
+    /** The event it's linked to. */
+    eventId?: string;
+  },
+): Promise<string> {
+  const id = randomUUID();
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    await sql`
+      insert into tasks.tasks (id, house_id, type, title, due_on, starts_at, ends_at, status,
+                               assignee_id, assigned_by, event_id)
+      values (${id}, ${houseId}, ${task.startsAt ? "appointment" : "todo"}, ${task.title},
+              ${task.dueOn ?? null}, ${task.startsAt ?? null}, ${task.endsAt ?? null},
+              ${task.status ?? "open"}, ${task.assigneeId ?? null},
+              ${task.assignedBy ?? task.assigneeId ?? null}, ${task.eventId ?? null})`;
+    for (const memberId of task.forWhom ?? []) {
+      await sql`
+        insert into tasks.task_for_whom (house_id, task_id, member_id)
+        values (${houseId}, ${id}, ${memberId})`;
+    }
+  } finally {
+    await sql.end();
+  }
+  return id;
+}
+
+/** An all-day event, or one over several days, added straight in the database (spec 007). */
+export async function addEventTo(
+  houseId: string,
+  event: { title: string; startOn: string; endOn?: string },
+): Promise<string> {
+  const id = randomUUID();
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    await sql`
+      insert into tasks.events (id, house_id, title, kind, start_on, end_on)
+      values (${id}, ${houseId}, ${event.title}, ${event.endOn ? "days" : "all_day"},
+              ${event.startOn}, ${event.endOn ?? null})`;
+  } finally {
+    await sql.end();
+  }
+  return id;
+}
+
 /**
  * `test` with:
  * - `member`: a throwaway member in the project's language, removed afterwards;

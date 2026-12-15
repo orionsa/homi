@@ -1,0 +1,148 @@
+"use server";
+
+import { withUserTransaction } from "@/lib/db/transaction";
+import { safeNext } from "@/lib/safe-next";
+import {
+  answerTask,
+  cancelTask,
+  createTask,
+  deleteTask,
+  markDone,
+  restoreTask,
+  takeTask,
+  undoDone,
+  updateTask,
+} from "@/modules/tasks";
+
+import { revalidateTasks, taskErrorOf, tasksAction, type TaskFormError } from "./tasks-server";
+
+/**
+ * The task screens' actions (spec 007, T006; contracts/routes.md
+ * `/tasks/…`). Each checks the release switch and the session, then calls
+ * the tasks module in one user transaction; the module checks everything
+ * again. Refusals come back as translation keys.
+ */
+
+export type TaskFormState =
+  { error: TaskFormError } | { done: "added" | "saved"; to: string } | null;
+
+/** An optional text field: empty means "not given". */
+function text(formData: FormData, name: string): string | undefined {
+  const value = formData.get(name);
+  return typeof value === "string" ? value : undefined;
+}
+
+/**
+ * The task as the form sent it (TaskForm): a to-do with its due date, or an
+ * appointment with its date, times and place (AC-3.1).
+ */
+function taskFrom(formData: FormData) {
+  const common = {
+    title: String(formData.get("title") ?? ""),
+    assigneeId: text(formData, "assigneeId") ?? "",
+    description: text(formData, "description") ?? "",
+    forWhom: formData.getAll("forWhom").map(String),
+    // Only a task added from an event's page sends one (AC-6.3); an edit leaves the link as it is.
+    ...(text(formData, "eventId") ? { eventId: text(formData, "eventId") } : {}),
+  };
+  return text(formData, "type") === "appointment"
+    ? {
+        ...common,
+        type: "appointment" as const,
+        date: text(formData, "date") ?? "",
+        startTime: text(formData, "startTime") ?? "",
+        endTime: text(formData, "endTime") ?? "",
+        location: text(formData, "location") ?? "",
+      }
+    : { ...common, type: "todo" as const, dueOn: text(formData, "dueOn") || null };
+}
+
+/** Adds a task (AC-1.1, AC-1.5) or saves changes to one (AC-1.9); then back where the person came from. */
+export async function saveTaskAction(
+  _previous: TaskFormState,
+  formData: FormData,
+): Promise<TaskFormState> {
+  const taskId = text(formData, "taskId");
+  const back = safeNext(formData.get("back"), taskId ? `/tasks/${taskId}` : "/tasks");
+  const user = await tasksAction(taskId ? `/tasks/${taskId}/edit` : "/tasks/new");
+  const task = taskFrom(formData);
+  try {
+    await withUserTransaction(user, async (tx) => {
+      if (taskId) {
+        await updateTask(tx, taskId, {
+          ...task,
+          seenStatus: text(formData, "seenStatus"),
+          confirmDrop: formData.get("confirmDrop") === "yes",
+        });
+      } else {
+        await createTask(tx, task);
+      }
+    });
+  } catch (error) {
+    return { error: taskErrorOf(error) };
+  }
+  revalidateTasks();
+  return { done: taskId ? "saved" : "added", to: back };
+}
+
+export type TaskActionResult = { error: TaskFormError } | null;
+
+/** Runs one change to a task in a user transaction; a refusal comes back to the screen. */
+async function change(
+  taskId: string,
+  step: Parameters<typeof withUserTransaction<void>>[1],
+): Promise<TaskActionResult> {
+  const user = await tasksAction(`/tasks/${taskId}`);
+  try {
+    await withUserTransaction(user, step);
+  } catch (error) {
+    return { error: taskErrorOf(error) };
+  }
+  revalidateTasks();
+  return null;
+}
+
+/** "I'll take it" (AC-1.3). */
+export async function takeTaskAction(taskId: string): Promise<TaskActionResult> {
+  return change(taskId, (tx) => takeTask(tx, taskId));
+}
+
+/** Accept or Decline, with an optional reason (AC-2.3, AC-2.4), by the person it waits for. */
+export async function answerTaskAction(
+  taskId: string,
+  answer: "accept" | "decline",
+  reason?: string,
+): Promise<TaskActionResult> {
+  return change(taskId, (tx) => answerTask(tx, taskId, { answer, reason, seenStatus: "waiting" }));
+}
+
+/** "Mark done" (AC-1.6), from the status the person saw. */
+export async function markDoneAction(
+  taskId: string,
+  seenStatus: string,
+): Promise<TaskActionResult> {
+  return change(taskId, (tx) => markDone(tx, taskId, { seenStatus }));
+}
+
+/** "Not done after all" (AC-1.7). */
+export async function undoDoneAction(taskId: string): Promise<TaskActionResult> {
+  return change(taskId, (tx) => undoDone(tx, taskId));
+}
+
+/** "Cancel task" (AC-1.8), from the status the person saw. */
+export async function cancelTaskAction(
+  taskId: string,
+  seenStatus: string,
+): Promise<TaskActionResult> {
+  return change(taskId, (tx) => cancelTask(tx, taskId, { seenStatus }));
+}
+
+/** "Delete" (AC-1.10); the page offers "Undo", which calls restoreTaskAction. */
+export async function deleteTaskAction(taskId: string): Promise<TaskActionResult> {
+  return change(taskId, (tx) => deleteTask(tx, taskId));
+}
+
+/** Brings a deleted task back unchanged (AC-1.10): "Undo", or "Deleted" in Tasks. */
+export async function restoreTaskAction(taskId: string): Promise<TaskActionResult> {
+  return change(taskId, (tx) => restoreTask(tx, taskId));
+}
