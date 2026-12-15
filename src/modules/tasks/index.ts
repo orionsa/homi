@@ -13,6 +13,7 @@ export { takeTask } from "./commands/takeTask";
 export { updateEvent } from "./commands/updateEvent";
 export { updateTask } from "./commands/updateTask";
 export type { EventParticipant, EventSummary } from "./queries/event-rows";
+export { getCalendar, type CalendarThing } from "./queries/getCalendar";
 export { getEvent, type EventDetail } from "./queries/getEvent";
 export { getTask, type TaskDetail } from "./queries/getTask";
 export { listDeletedEvents, type DeletedEvent } from "./queries/listDeletedEvents";
@@ -55,6 +56,8 @@ export {
   type UndoContext,
 } from "./rules/status";
 export {
+  CALENDAR_MAX_DAYS,
+  calendarRangeSchema,
   commentBodySchema,
   createTaskSchema,
   daySchema,

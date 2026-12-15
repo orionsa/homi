@@ -325,3 +325,14 @@ export type EventInput = z.input<typeof eventInputSchema>;
 export const eventListSchema = z
   .object({ past: z.boolean().default(false) })
   .default({ past: false });
+
+/** The most days the calendar asks for at once: a month's grid is at most six weeks (research R7). */
+export const CALENDAR_MAX_DAYS = 42;
+
+/** The calendar's days, first and last included (contracts/tasks-module.md `getCalendar`). */
+export const calendarRangeSchema = z
+  .object({ from: daySchema, to: daySchema })
+  .refine(({ from, to }) => from <= to, { message: "The range ends before it starts" })
+  .refine(({ from, to }) => (Date.parse(to) - Date.parse(from)) / 86_400_000 < CALENDAR_MAX_DAYS, {
+    message: `At most ${CALENDAR_MAX_DAYS} days`,
+  });

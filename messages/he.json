@@ -198,7 +198,8 @@
       "photoGrid": "רשת תמונות",
       "calendarWeek": "לוח שנה: שבוע",
       "calendarMonth": "לוח שנה: חודש",
-      "eventRow": "שורת אירוע"
+      "eventRow": "שורת אירוע",
+      "periodSwitcher": "מעבר בין תקופות"
     },
     "rows": {
       "weights": "עובי",
@@ -263,7 +264,8 @@
       "photoGridReadOnly": "תמונות בלבד",
       "calendarWeek": "שבוע עמוס (רשימה בטלפון, עמודות במחשב)",
       "calendarMonth": "חודש עמוס: פסים לאורך ימים ו\"עוד N+\"",
-      "eventRows": "אירועים: כמה ימים, שעות, יום שלם"
+      "eventRows": "אירועים: כמה ימים, שעות, יום שלם",
+      "periodSwitcher": "שבוע בלוח השנה; החצים עוברים לקודם ולבא"
     },
     "samples": {
       "text": "שלום, בית",
@@ -712,7 +714,8 @@
       "mine": "המשימות שלי",
       "open": "משימות פתוחות",
       "all": "כל המשימות",
-      "done": "בוצעו"
+      "done": "בוצעו",
+      "calendar": "לוח שנה"
     },
     "empty": {
       "mine": "אין כרגע משימות ברשימה שלך.",
@@ -826,7 +829,15 @@
       "more": "עוד {count}+",
       "things": "{count, plural, one {דבר אחד} other {# דברים}}",
       "week": "השבוע של {day}",
-      "close": "סגירה"
+      "close": "סגירה",
+      "view": "שבוע או חודש",
+      "viewWeek": "שבוע",
+      "viewMonth": "חודש",
+      "period": "התאריכים המוצגים",
+      "previousWeek": "השבוע הקודם",
+      "nextWeek": "השבוע הבא",
+      "previousMonth": "החודש הקודם",
+      "nextMonth": "החודש הבא"
     },
     "waitingTitle": "מחכות לתשובה שלי",
     "answer": {

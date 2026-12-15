@@ -1,7 +1,7 @@
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { layoutMonth, layoutWeek, type CalendarItem } from "@/modules/tasks";
-import { CalendarMonth, CalendarWeek, type CalendarEntry } from "@/ui";
+import { CalendarMonth, CalendarWeek, PeriodSwitcher, type CalendarEntry } from "@/ui";
 
 import { GalleryRow, GallerySection } from "./GallerySection";
 
@@ -118,6 +118,26 @@ export async function CalendarMonthSection() {
             emptyLabel={calendar("nothing")}
           />
         </div>
+      </GalleryRow>
+    </GallerySection>
+  );
+}
+
+/** PeriodSwitcher: the calendar's week, previous and next (links to this section, as a sample). */
+export async function PeriodSwitcherSection() {
+  const t = await getTranslations("gallery");
+  const calendar = await getTranslations("tasks.calendar");
+  return (
+    <GallerySection code="PeriodSwitcher" name={t("components.periodSwitcher")}>
+      <GalleryRow label={t("rows.periodSwitcher")}>
+        <PeriodSwitcher
+          title="13/12/2026 – 19/12/2026"
+          previousHref="#gallery-PeriodSwitcher"
+          nextHref="#gallery-PeriodSwitcher"
+          label={calendar("period")}
+          previousLabel={calendar("previousWeek")}
+          nextLabel={calendar("nextWeek")}
+        />
       </GalleryRow>
     </GallerySection>
   );

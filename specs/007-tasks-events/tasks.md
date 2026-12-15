@@ -257,10 +257,10 @@ No setup task: the plan (PR #115) and this list are the setup. Nothing new to in
 
 **Independent test**: quickstart Scenario 5.
 
-- [ ] T013 [US5] Build the calendar at /tasks/calendar
+- [x] T013 [US5] Build the calendar at /tasks/calendar
   - **Blocked by**: T004, T012
   - **Covers**: AC-5.1, AC-5.2, AC-5.3, AC-5.4, AC-5.5, AC-5.6
-  - **Files**: src/modules/tasks/queries/getCalendar.ts, src/modules/tasks/index.ts, src/app/(app)/(shell)/tasks/calendar/page.tsx, src/app/(app)/(shell)/tasks/TasksScreen.tsx (the Calendar tab), messages/*.json, tests/integration/tasks-calendar.test.ts, tests/e2e/calendar.spec.ts (phone, and desktop for the seven columns)
+  - **Files**: src/modules/tasks/queries/getCalendar.ts, src/modules/tasks/schemas.ts (the range: real days, in order, at most 42), src/modules/tasks/index.ts, src/app/(app)/(shell)/tasks/calendar/page.tsx, src/app/(app)/(shell)/tasks/TasksScreen.tsx (the Calendar tab), src/ui/components/PeriodSwitcher.tsx (previous / the week or month / next; `MonthSwitcher` now uses it) with its gallery section, messages/*.json, tests/integration/tasks-calendar.test.ts, tests/e2e/calendar.spec.ts (phone profiles; the seven columns are checked by widening the page to 1440 px inside the test, as the desktop projects run only the frame's tests)
   - **Acceptance criteria**:
     - `getCalendar(from, to)`: tasks not Cancelled and events in the range in the house's zone, each with its assignee's colour or neutral with "Open", Done marked to be faded (research R7). (Later repeating dates come in T020.)
     - `/tasks/calendar?view=week|month&date=`: week by default; previous, next, "Today"; the week starts on Sunday; every item links to its task or event; "+N more" opens the day.

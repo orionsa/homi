@@ -3,8 +3,8 @@ import type { ReactNode } from "react";
 
 import { FormWidth, PageBody, SectionTabs, TopBar } from "@/ui";
 
-/** The task lists, in the section bar's order (contracts/routes.md `/tasks`). */
-export const TASK_SECTIONS = ["mine", "open", "all", "done"] as const;
+/** The task lists and the calendar, in the section bar's order (contracts/routes.md `/tasks`). */
+export const TASK_SECTIONS = ["mine", "open", "all", "done", "calendar"] as const;
 export type TaskSection = (typeof TASK_SECTIONS)[number];
 
 const SECTION_HREF: Record<TaskSection, string> = {
@@ -12,6 +12,7 @@ const SECTION_HREF: Record<TaskSection, string> = {
   open: "/tasks?view=open",
   all: "/tasks?view=all",
   done: "/tasks?view=done",
+  calendar: "/tasks/calendar",
 };
 
 /**
@@ -30,7 +31,7 @@ export async function TasksScreen({
   children,
 }: {
   title: string;
-  /** The current list; none on a task's own screens. */
+  /** The current list or the calendar; none on a task's own screens. */
   section?: TaskSection;
   /** The screen above; leave it out on a list. */
   back?: string;

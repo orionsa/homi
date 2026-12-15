@@ -58,6 +58,8 @@ const COMPONENTS = [
   "CalendarMonth",
   // Spec 007, T012.
   "EventRow",
+  // Spec 007, T013.
+  "PeriodSwitcher",
 ] as const;
 
 const PALETTES = ["teal", "indigo", "rose", "amber", "emerald", "slate"] as const;

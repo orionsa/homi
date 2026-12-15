@@ -198,7 +198,8 @@
       "photoGrid": "Photo grid",
       "calendarWeek": "Calendar week",
       "calendarMonth": "Calendar month",
-      "eventRow": "Event row"
+      "eventRow": "Event row",
+      "periodSwitcher": "Period switcher"
     },
     "rows": {
       "weights": "Weights",
@@ -263,7 +264,8 @@
       "photoGridReadOnly": "Photos only",
       "calendarWeek": "A busy week (a list on a phone, columns on a computer)",
       "calendarMonth": "A busy month: bars across days and \"+N more\"",
-      "eventRows": "Events: a range of days, a time slot, all day"
+      "eventRows": "Events: a range of days, a time slot, all day",
+      "periodSwitcher": "A week on the calendar; the arrows go to the previous and next"
     },
     "samples": {
       "text": "Hello, home",
@@ -712,7 +714,8 @@
       "mine": "My tasks",
       "open": "Open pool",
       "all": "All tasks",
-      "done": "Done"
+      "done": "Done",
+      "calendar": "Calendar"
     },
     "empty": {
       "mine": "Nothing on your list right now.",
@@ -826,7 +829,15 @@
       "more": "+{count} more",
       "things": "{count, plural, one {# thing} other {# things}}",
       "week": "Week of {day}",
-      "close": "Close"
+      "close": "Close",
+      "view": "Week or month",
+      "viewWeek": "Week",
+      "viewMonth": "Month",
+      "period": "Dates shown",
+      "previousWeek": "Previous week",
+      "nextWeek": "Next week",
+      "previousMonth": "Previous month",
+      "nextMonth": "Next month"
     },
     "waitingTitle": "Waiting for my answer",
     "answer": {
