@@ -65,6 +65,7 @@ export { NavDrawer, type NavDrawerProps } from "./components/NavDrawer";
 export { NavList, type NavListItem, type NavListProps } from "./components/NavList";
 export { Columns, FormWidth, PageBody, type ColumnsProps } from "./components/PageBody";
 export { PalettePicker, type PalettePickerProps } from "./components/PalettePicker";
+export { PeriodSwitcher, type PeriodSwitcherProps } from "./components/PeriodSwitcher";
 export { PhotoGrid, type GridPhoto, type PhotoGridProps } from "./components/PhotoGrid";
 export { PhotoPicker, type PhotoPickerProps } from "./components/PhotoPicker";
 export {
