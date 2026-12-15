@@ -17,6 +17,12 @@ import {
 export const PAST_EVENTS_LIMIT = 100;
 
 /**
+ * A safety cap on upcoming events. A house has far fewer (the spec's edge
+ * case is 500 tasks), so in practice every upcoming event is shown.
+ */
+export const UPCOMING_EVENTS_LIMIT = 500;
+
+/**
  * The house's events (spec 007, AC-6.5; contracts/routes.md `/events`):
  * upcoming ones, those ending today or later in the house's time zone,
  * soonest first; or past ones, newest first. Deleted events are in neither.
@@ -36,7 +42,7 @@ export async function listEvents(tx: Transaction, input: unknown = {}): Promise<
     .orderBy(eventStart(house.timeZone), past ? "desc" : "asc")
     .orderBy("tasks.events.created_at", "desc")
     .orderBy("tasks.events.id")
-    .limit(past ? PAST_EVENTS_LIMIT : 500)
+    .limit(past ? PAST_EVENTS_LIMIT : UPCOMING_EVENTS_LIMIT)
     .execute();
   return toEventSummaries(tx, rows);
 }

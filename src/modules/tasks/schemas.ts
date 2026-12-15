@@ -234,6 +234,11 @@ export const updateTaskSchema = z.object({
   assigneeId: optionalMemberSchema.optional(),
   /** Links the task to an event, or (null) unlinks it, changing nothing else (AC-6.4). */
   eventId: optionalIdSchema.optional(),
+  /**
+   * The event the person saw the task in, sent with "Remove from the event":
+   * if it has moved to another event meanwhile, the change is refused (research R3).
+   */
+  seenEventId: idSchema.optional(),
   seenStatus: taskStatusSchema.optional(),
 });
 export type UpdateTaskInput = z.input<typeof updateTaskSchema>;

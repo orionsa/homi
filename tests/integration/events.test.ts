@@ -278,7 +278,16 @@ describe("tasks and events (AC-6.3, AC-6.4, AC-6.6)", () => {
     expect(ids((await as(adult, (tx) => getEvent(tx, event))).tasks)).toEqual([task]);
     expect({ ...linked, event: null }).toEqual(before);
 
-    await as(partner, (tx) => updateTask(tx, task, { eventId: null }));
+    // Removing it from an event it has since left is refused, and changes nothing.
+    const other = await as(adult, (tx) =>
+      createEvent(tx, { kind: "all_day", title: "Other day", date: "2030-08-09" }),
+    );
+    await expect(
+      as(partner, (tx) => updateTask(tx, task, { eventId: null, seenEventId: other })),
+    ).rejects.toMatchObject({ code: "changed" });
+    expect((await as(adult, (tx) => getTask(tx, task))).event?.id).toBe(event);
+
+    await as(partner, (tx) => updateTask(tx, task, { eventId: null, seenEventId: event }));
     const unlinked = await as(adult, (tx) => getTask(tx, task));
     expect(unlinked).toEqual(before);
     expect((await as(adult, (tx) => getEvent(tx, event))).tasks).toEqual([]);

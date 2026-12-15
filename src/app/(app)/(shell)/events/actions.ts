@@ -111,10 +111,15 @@ export async function linkTaskAction(eventId: string, taskId: string): Promise<E
   return change(`/events/${eventId}`, (tx) => updateTask(tx, taskId, { eventId }));
 }
 
-/** "Remove from the event" (AC-6.4): only the task's event changes. */
+/**
+ * "Remove from the event" (AC-6.4): only the task's event changes, and only
+ * if the task is still in this event (else `changed`).
+ */
 export async function unlinkTaskAction(
   eventId: string,
   taskId: string,
 ): Promise<EventActionResult> {
-  return change(`/events/${eventId}`, (tx) => updateTask(tx, taskId, { eventId: null }));
+  return change(`/events/${eventId}`, (tx) =>
+    updateTask(tx, taskId, { eventId: null, seenEventId: eventId }),
+  );
 }

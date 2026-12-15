@@ -16,6 +16,8 @@ export type LockedTask = {
   startsAt: Date | null;
   endsAt: Date | null;
   location: string | null;
+  /** The event it's linked to (AC-6.4). */
+  eventId: string | null;
 };
 
 /**
@@ -42,6 +44,7 @@ export async function lockTask(
       "starts_at",
       "ends_at",
       "location",
+      "event_id",
       "deleted_at",
     ])
     .where("id", "=", id)
@@ -60,6 +63,7 @@ export async function lockTask(
     startsAt: row.starts_at === null ? null : new Date(row.starts_at),
     endsAt: row.ends_at === null ? null : new Date(row.ends_at),
     location: row.location,
+    eventId: row.event_id,
   };
 }
 

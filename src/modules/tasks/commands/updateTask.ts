@@ -37,6 +37,10 @@ export async function updateTask(tx: Transaction, id: string, input: unknown): P
     await assertActiveMembers(tx, house.id, added);
   }
 
+  if (changes.seenEventId !== undefined && changes.seenEventId !== task.eventId) {
+    // Moved to another event (or out of it) a moment ago: say so rather than undo it.
+    throw new TaskError("changed", { status: task.status, assigneeId: task.assigneeId });
+  }
   if (changes.eventId) await assertLiveEvent(tx, house.id, changes.eventId);
 
   let assignment = null;

@@ -26,7 +26,9 @@ export function UnlinkTaskButton({ eventId, taskId }: { eventId: string; taskId:
         onClick={() =>
           startTransition(async () => {
             const result = await unlinkTaskAction(eventId, taskId);
-            setError(result?.error ?? null);
+            // Moved to another event meanwhile: the general "someone changed this
+            // task" says it best (the status didn't change), and the page refreshes.
+            setError(result ? { code: result.error.code } : null);
             if (!result) toast({ message: t("unlinked"), tone: "success" });
             router.refresh();
           })
