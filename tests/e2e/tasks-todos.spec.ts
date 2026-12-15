@@ -39,6 +39,8 @@ const TEXT = {
     openChip: "פתוחה",
     today: "היום",
     money: "כסף",
+    costQuestion: "זה עלה משהו?",
+    no: "לא",
   },
   en: {
     tasks: "Tasks",
@@ -71,6 +73,8 @@ const TEXT = {
     openChip: "Open",
     today: "Today",
     money: "Money",
+    costQuestion: "Did this cost anything?",
+    no: "No",
   },
 };
 
@@ -241,6 +245,11 @@ test("007 AC-1.6 the task is marked done and moves to done; 007 AC-1.7 not done 
   await hydrated(page);
 
   await page.getByRole("button", { name: text.markDone }).click();
+  // "Did this cost anything?" (AC-8.1, tested in tasks-cost.spec.ts): no.
+  await page
+    .getByRole("alertdialog", { name: text.costQuestion })
+    .getByRole("button", { name: text.no, exact: true })
+    .click();
   await expect(page.getByRole("button", { name: text.undoDone })).toBeVisible();
   await page.goto("/tasks?view=done");
   await expect(row(page, text.done, "Pay the gardener")).toBeVisible();

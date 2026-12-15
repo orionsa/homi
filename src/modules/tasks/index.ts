@@ -16,6 +16,7 @@ export type { EventParticipant, EventSummary } from "./queries/event-rows";
 export { getCalendar, type CalendarThing } from "./queries/getCalendar";
 export { getEvent, type EventDetail } from "./queries/getEvent";
 export { getTask, type TaskDetail } from "./queries/getTask";
+export { getTaskForExpense, type TaskForExpense } from "./queries/getTaskForExpense";
 export { listDeletedEvents, type DeletedEvent } from "./queries/listDeletedEvents";
 export { listDeletedTasks, type DeletedTask } from "./queries/listDeletedTasks";
 export { listEvents, PAST_EVENTS_LIMIT } from "./queries/listEvents";

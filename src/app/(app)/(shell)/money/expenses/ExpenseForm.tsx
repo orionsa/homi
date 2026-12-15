@@ -44,6 +44,12 @@ export type ExpenseFormValues = {
 export type ExpenseFormProps = {
   /** The expense being changed; none when adding one. */
   expenseId?: string;
+  /**
+   * The task it's for, from "Did this cost anything?" (spec 007, AC-8.3).
+   * The save checks it again and links the expense to it; a made-up id is
+   * ignored there, so this field can't create a link by itself.
+   */
+  taskId?: string;
   /** Visible categories, in the house's order (plus the expense's own, if it was hidden since). */
   categories: readonly CategoryChoice[];
   /** Who can have paid: the house's adults and admins (plus a former payer, to keep them). */
@@ -79,6 +85,7 @@ const PAYMENT_METHODS = ["", "credit_card", "cash", "bank_transfer", "other"] as
  */
 export function ExpenseForm({
   expenseId,
+  taskId,
   categories,
   payers,
   members,
@@ -161,6 +168,7 @@ export function ExpenseForm({
         </>
       ) : null}
       <input type="hidden" name="back" value={back} />
+      {taskId && !expenseId ? <input type="hidden" name="taskId" value={taskId} /> : null}
       <AmountInput
         label={t("amount")}
         name="amount"

@@ -55,4 +55,17 @@ describe("the tasks release switch", () => {
       }
     }
   });
+
+  it("007 AC-8.5 with finance off, marking done doesn't ask and the task shows no expenses", () => {
+    const page = source(join(TASKS, "[id]/page.tsx"));
+    // The task page reads the finance switch once, and everything money-related follows it.
+    expect(page).toMatch(/const finance = await isReleased\("finance"\);/);
+    expect(page).toMatch(/expenses: finance \? await listExpensesBySource\(/);
+    expect(page).toMatch(/askCost=\{finance\}/);
+    // The question is only ever rendered when asked for.
+    const buttons = source(join(TASKS, "TaskButtons.tsx"));
+    expect(buttons).toMatch(/askCost = false/);
+    expect(buttons).toMatch(/\{askCost \? <CostDialog /);
+    expect(buttons).toMatch(/askCost \? \(\) => setCostOpen\(true\) : undefined/);
+  });
 });

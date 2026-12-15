@@ -795,6 +795,14 @@
       "undo": "Undo",
       "undoFailed": "Couldn't undo. You can restore it from Deleted tasks."
     },
+    "cost": {
+      "question": "Did this cost anything?",
+      "yes": "Yes",
+      "no": "No",
+      "listTitle": "Expenses",
+      "expense": "Expense",
+      "deletedInMoney": "Deleted in money"
+    },
     "deletedPage": {
       "title": "Deleted tasks",
       "empty": "No deleted tasks.",

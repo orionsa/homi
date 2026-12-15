@@ -841,6 +841,55 @@ export async function addTaskTo(
   return id;
 }
 
+/** Hides one of a house's default money categories, straight in the database (spec 007, T014). */
+export async function hideCategory(houseId: string, key: string): Promise<void> {
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    await sql`
+      update finance.categories set hidden = true
+      where house_id = ${houseId} and default_key = ${key}`;
+  } finally {
+    await sql.end();
+  }
+}
+
+/** The undeleted expenses that came from a task, oldest first (spec 007, T014). */
+export async function taskExpensesOf(taskId: string): Promise<
+  {
+    id: string;
+    amount: number;
+    paidBy: string;
+    categoryKey: string | null;
+    description: string | null;
+  }[]
+> {
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    const rows = await sql<
+      {
+        id: string;
+        amount: string;
+        paid_by: string;
+        category_key: string | null;
+        description: string | null;
+      }[]
+    >`
+      select e.id, e.amount, e.paid_by, c.default_key as category_key, e.description
+      from finance.expenses e left join finance.categories c on c.id = e.category_id
+      where e.source = 'task' and e.source_id = ${taskId} and e.deleted_at is null
+      order by e.created_at`;
+    return rows.map((row) => ({
+      id: row.id,
+      amount: Number(row.amount),
+      paidBy: row.paid_by,
+      categoryKey: row.category_key,
+      description: row.description,
+    }));
+  } finally {
+    await sql.end();
+  }
+}
+
 /** An all-day event, or one over several days, added straight in the database (spec 007). */
 export async function addEventTo(
   houseId: string,
