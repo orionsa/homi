@@ -330,12 +330,12 @@ No setup task: the plan (PR #115) and this list are the setup. Nothing new to in
 
 **Independent test**: quickstart Scenario 9.
 
-- [ ] T017 [P] [US9] Work out repeating dates and rotation in src/modules/tasks/rules/occurrences.ts
+- [x] T017 [P] [US9] Work out repeating dates and rotation in src/modules/tasks/rules/occurrences.ts
   - **Blocked by**: T002
   - **Covers**: AC-9.1 (rule part), AC-9.4 (rule part)
-  - **Files**: src/modules/tasks/rules/occurrences.ts (+ occurrences.test.ts) — pure, no database, src/modules/tasks/schemas.ts (the repeat rule), src/modules/tasks/index.ts
+  - **Files**: src/modules/tasks/rules/occurrences.ts (+ occurrences.test.ts) — pure, no database, src/modules/tasks/index.ts. The repeat rule's schema (`repeatRuleSchema` in schemas.ts) was already built in T002, so schemas.ts is unchanged.
   - **Acceptance criteria** (research R5):
-    - `occurrenceDates(rule, from, to, timeZone)` for daily, weekly on chosen days, monthly on a date or the nth weekday, yearly, every N, ending never, on a date or after a count, matching `data-model.md` `series.frequency`, `series.interval`, `series.weekdays`, `series.month_day`, `series.month_week`, `series.month_weekday`, `series.ends_on`, `series.end_count`. A month without the day has no date.
+    - `occurrenceDates(rule, from, to)` (no time zone: plain house days; each date comes with its number in the series, for rotation and "after N times") for daily, weekly on chosen days, monthly on a date or the nth weekday, yearly, every N, ending never, on a date or after a count, matching `data-model.md` `series.frequency`, `series.interval`, `series.weekdays`, `series.month_day`, `series.month_week`, `series.month_weekday`, `series.ends_on`, `series.end_count`. A month without the day has no date.
     - `rotationAssignee(n, rotation)`: position n mod k.
   - **Tests**: unit "007 AC-9.1 every kind of rule gives exactly its dates" (a table, including the 31st, the fifth Tuesday, 29 February, every 2 weeks, after 5 times, until a date, and weeks around the summer-time changes), "007 AC-9.4 rotation goes to each adult in turn".
   - **How to test manually**: `npm run test:unit -- occurrences`: passes. Read the table of cases in the test: each is a rule you'd recognise.

@@ -49,6 +49,7 @@ export {
   type TaskErrorCode,
   type TaskNow,
 } from "./errors";
+export { occurrenceDates, rotationAssignee, type Occurrence } from "./rules/occurrences";
 export {
   allowedButtons,
   nextStatus,

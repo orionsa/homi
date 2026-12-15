@@ -34,7 +34,7 @@ What `src/modules/tasks/index.ts` offers. Everything else in the module is priva
 ## Pure functions (also exported for the pages and tests)
 
 - `rules/status.ts`: `nextStatus(status, action, …)` and `allowedButtons(task, callerId)` (as built in T002; called `allowedActions` in the plan).
-- `rules/occurrences.ts`: `occurrenceDates(rule, from, to, timeZone)` and `rotationAssignee(n, rotation)`.
+- `rules/occurrences.ts`: `occurrenceDates(rule, from, to)`, the dates from `from` to `to` (house days, both included) with their numbers in the series, and `rotationAssignee(n, rotation)`. No time zone: the rule and the range are plain days in the house's calendar, so summer time can't move a date; an appointment's time is put on the house's clocks afterwards by `zonedMoment`.
 - `rules/calendar-layout.ts`: places bars and items in week and month views.
 
 ## Error codes (`TaskError`)
