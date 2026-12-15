@@ -4,6 +4,7 @@
 export { answerTask } from "./commands/answerTask";
 export { cancelTask } from "./commands/cancelTask";
 export { createEvent } from "./commands/createEvent";
+export { addComment, deleteComment, updateComment } from "./commands/comments";
 export { createTask } from "./commands/createTask";
 export { deleteEvent, restoreEvent } from "./commands/deleteEvent";
 export { deleteTask, restoreTask } from "./commands/deleteTask";
@@ -15,7 +16,7 @@ export { updateTask } from "./commands/updateTask";
 export type { EventParticipant, EventSummary } from "./queries/event-rows";
 export { getCalendar, type CalendarThing } from "./queries/getCalendar";
 export { getEvent, type EventDetail } from "./queries/getEvent";
-export { getTask, type TaskDetail } from "./queries/getTask";
+export { getTask, type TaskComment, type TaskDetail } from "./queries/getTask";
 export { getTaskForExpense, type TaskForExpense } from "./queries/getTaskForExpense";
 export { listDeletedEvents, type DeletedEvent } from "./queries/listDeletedEvents";
 export { listDeletedTasks, type DeletedTask } from "./queries/listDeletedTasks";

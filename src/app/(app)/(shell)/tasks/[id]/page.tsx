@@ -4,15 +4,27 @@ import type { ReactNode } from "react";
 
 import { withUserTransaction } from "@/lib/db/transaction";
 import { formatDate, formatMoney } from "@/lib/format";
+import { photoUrl } from "@/lib/photos/paths";
 import { isReleased } from "@/lib/release";
 import { listExpensesBySource } from "@/modules/finance";
 import { listMembers } from "@/modules/identity";
-import { getTask, isTaskError, type TaskPerson } from "@/modules/tasks";
-import { Button, CalendarDays, Card, Chip, MoneyRow, Text, UserText, type ChipTone } from "@/ui";
+import { getTask, isTaskError, localDayAndTime, type TaskPerson } from "@/modules/tasks";
+import {
+  Button,
+  CalendarDays,
+  Card,
+  Chip,
+  isMemberColor,
+  MoneyRow,
+  Text,
+  UserText,
+  type ChipTone,
+} from "@/ui";
 
 import { peopleNames } from "../task-rows";
 import { TaskButtons } from "../TaskButtons";
 import { taskWhen } from "../task-when";
+import { Comments, type CommentView } from "./Comments";
 import { tasksPage } from "../tasks-server";
 import { TasksScreen } from "../TasksScreen";
 
@@ -29,7 +41,8 @@ const STATUS_TONE: Record<string, ChipTone> = {
  * status and who did what ("Waiting for <name>", who asked, "Declined by
  * <name>" and why: AC-2.1, AC-2.5, AC-2.7), and the buttons its status
  * allows the person (AC-1.3, AC-1.6–1.8, AC-2.3, AC-2.4), with Edit and
- * Delete (AC-1.9, AC-1.10), and its event (AC-6.3). Another
+ * Delete (AC-1.9, AC-1.10), its event (AC-6.3), and its comments (AC-7.1,
+ * AC-7.2; former members labelled as such). Another
  * house's task, a deleted one or an unknown id: "page not found".
  *
  * While `finance` is released (AC-8.5): "Did this cost anything?" after
@@ -152,6 +165,19 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
     );
   }
 
+  const comments: CommentView[] = task.comments.map((comment) => ({
+    id: comment.id,
+    authorName: comment.author ? nameOf(comment.author) : t("changed.someone"),
+    authorColor: comment.author && isMemberColor(comment.author.color) ? comment.author.color : 1,
+    authorPhotoUrl: photoUrl(comment.author?.photoPath),
+    when: `${formatDate(comment.createdAt, house.timeZone)} ${
+      localDayAndTime(comment.createdAt, house.timeZone).time
+    }`,
+    body: comment.body,
+    edited: comment.editedAt !== null,
+    mine: comment.mine,
+  }));
+
   return (
     <TasksScreen title={task.title} userTitle back="/tasks" form>
       <div className="flex flex-wrap gap-2">
@@ -222,6 +248,7 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
         people={peopleNames(members)}
         askCost={finance}
       />
+      <Comments taskId={task.id} comments={comments} />
     </TasksScreen>
   );
 }

@@ -3,14 +3,17 @@
 import { withUserTransaction } from "@/lib/db/transaction";
 import { safeNext } from "@/lib/safe-next";
 import {
+  addComment,
   answerTask,
   cancelTask,
   createTask,
+  deleteComment,
   deleteTask,
   markDone,
   restoreTask,
   takeTask,
   undoDone,
+  updateComment,
   updateTask,
 } from "@/modules/tasks";
 
@@ -145,4 +148,28 @@ export async function deleteTaskAction(taskId: string): Promise<TaskActionResult
 /** Brings a deleted task back unchanged (AC-1.10): "Undo", or "Deleted" in Tasks. */
 export async function restoreTaskAction(taskId: string): Promise<TaskActionResult> {
   return change(taskId, (tx) => restoreTask(tx, taskId));
+}
+
+/** Adds a comment by the person to the task (AC-7.1). */
+export async function addCommentAction(taskId: string, body: string): Promise<TaskActionResult> {
+  return change(taskId, async (tx) => {
+    await addComment(tx, taskId, { body });
+  });
+}
+
+/** Changes the person's own comment, marked "edited" (AC-7.2). */
+export async function updateCommentAction(
+  taskId: string,
+  commentId: string,
+  body: string,
+): Promise<TaskActionResult> {
+  return change(taskId, (tx) => updateComment(tx, commentId, { body }));
+}
+
+/** Deletes the person's own comment (AC-7.2). */
+export async function deleteCommentAction(
+  taskId: string,
+  commentId: string,
+): Promise<TaskActionResult> {
+  return change(taskId, (tx) => deleteComment(tx, commentId));
 }

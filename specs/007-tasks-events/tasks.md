@@ -301,10 +301,10 @@ No setup task: the plan (PR #115) and this list are the setup. Nothing new to in
 
 **Independent test**: quickstart Scenario 7.
 
-- [ ] T015 [US7] Add comments on tasks
+- [x] T015 [US7] Add comments on tasks
   - **Blocked by**: T014
   - **Covers**: AC-7.1, AC-7.2, AC-7.5 (comments part)
-  - **Files**: src/modules/tasks/commands/comments.ts, src/modules/tasks/queries/getTask.ts, src/modules/tasks/index.ts, src/app/(app)/(shell)/tasks/[id]/{page.tsx,Comments.tsx}, messages/*.json, tests/integration/tasks-comments.test.ts, tests/e2e/tasks-comments.spec.ts
+  - **Files**: src/modules/tasks/commands/comments.ts, src/modules/tasks/queries/getTask.ts, src/modules/tasks/index.ts, src/app/(app)/(shell)/tasks/actions.ts (the three comment actions), src/app/(app)/(shell)/tasks/[id]/{page.tsx,Comments.tsx}, messages/*.json, tests/integration/tasks-comments.test.ts, tests/e2e/tasks-comments.spec.ts. Deleting a comment asks first, since it has no "Undo" (research R8).
   - **Acceptance criteria**:
     - `addComment`, `updateComment`, `deleteComment` with `data-model.md` `comments.body`; only the author edits or deletes (`not-author`, and the database policy of T001); an edit sets `comments.edited_at`.
     - The task page lists comments oldest first with the author's name, photo and when (former members labelled as such, via `identity.getMemberLabels`), "edited" where it applies.

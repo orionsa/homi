@@ -881,7 +881,24 @@
       "noMatch": "No tasks match these filters."
     },
     "older": "Older tasks",
-    "noOlder": "No older tasks."
+    "noOlder": "No older tasks.",
+    "comments": {
+      "title": "Comments",
+      "empty": "No comments yet.",
+      "label": "Add a comment",
+      "send": "Comment",
+      "added": "Comment added",
+      "edited": "edited",
+      "edit": "Edit",
+      "editLabel": "Your comment",
+      "save": "Save",
+      "cancel": "Cancel",
+      "saved": "Comment saved",
+      "delete": "Delete",
+      "deleteTitle": "Delete this comment?",
+      "deleteConfirm": "Delete",
+      "deleted": "Comment deleted"
+    }
   },
   "events": {
     "title": "Events",
