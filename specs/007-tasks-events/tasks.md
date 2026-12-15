@@ -188,7 +188,7 @@ No setup task: the plan (PR #115) and this list are the setup. Nothing new to in
     - Add an appointment Tuesday 16:00–16:30 at "Herzl 1 clinic", for a kid: it shows the date as day/month/year and 24-hour times.
     - Try an end time before the start: refused.
     - Change it to a to-do: Homi asks before dropping the time and place.
-  - **As built**: the type is a choice at the top of the form (To-do / Appointment); both sets of fields stay on the page, only hidden, so switching back and forth keeps what was typed. Beside the listed files: `commands/appointment-times.ts` (date and clock times → UTC, `bad-times`), `tasks/task-when.ts` (the "12/01/2027 · 16:00–16:30" text every screen shows), and Input's `time` type in `@/ui`. A time that doesn't exist on the house's clocks (the hour skipped when summer time starts) moves forward; one that happens twice takes the first.
+  - **As built**: the type is a choice at the top of the form (To-do / Appointment); both sets of fields stay on the page, only hidden, so switching back and forth keeps what was typed. Beside the listed files: `commands/appointment-times.ts` (date and clock times → UTC, `bad-times`), `tasks/task-when.ts` (the "12/01/2027 · 16:00–16:30" text every screen shows), and Input's `time` type in `@/ui`. A time that doesn't exist on the house's clocks (the hour skipped when summer time starts) moves forward; one that happens twice takes the first. When the server refuses the times, the form keeps everything typed (`src/lib/send-form.ts`).
 
 ---
 

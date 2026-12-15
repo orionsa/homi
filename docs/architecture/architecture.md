@@ -84,6 +84,7 @@ Homi is one Next.js app on Vercel, backed by Supabase, organised as a modular mo
 - 2026-12-14: Tasks' plan (spec 007): the `tasks` module owns tasks, series, events, comments and photos; occurrences of repeating tasks are rows up to 60 days ahead, made on save and by the daily `tasks-occurrences` job, with later dates worked out for the calendar (decision #73); task and event photos in the `photos` bucket under the tasks module's own rules (#74); a task's expense is read from money by source, and `finance.createExpense` takes the source from server code only (#75); the remove and leave actions call `tasks.releaseMemberTasks` before identity (#76); the calendar is drawn with our own components (#77).
 - 2026-12-14: Tasks schema (spec 007, T001, migration 0017): eight household tables (events, participants, series, rotation, acceptances, tasks, for whom, comments), the `tasks` switch, and a restrictive policy so only a comment's author writes or changes it. Text rules in SQL: `tasks.is_line` (one line, trimmed, single spaces) and `tasks.is_text` (several lines, trimmed).
 - 2026-12-14: The tasks module's first code (spec 007, T002): `TaskError` codes, input schemas, `rules/status.ts` (one table of what moves a task between statuses), and `releaseMemberTasks`, which the remove and leave actions call before identity's change (decision #76); the removal-callers check covers it.
+- 2026-12-15: Task and event forms keep what was typed when the server answers with an error (`src/lib/send-form.ts`); found in the owner's tests of PR #118.
 
 ## At a glance
 
@@ -164,6 +165,7 @@ Spec 006. Every screen a member uses inside their house sits in the route group 
 
 - Screens are React Server Components where possible; changes go through **server actions** (or route handlers) that call module commands.
 - Every input is validated with the module's Zod schema before anything else runs.
+- A form whose server action can answer with an error sends through `sendKeepingValues` (`src/lib/send-form.ts`), so the fields keep what was typed: React empties a form sent with `action={…}` once the action is done, even after an error. The tasks and event forms use it.
 - Server code reads the signed-in user's session, resolves their member and house, and passes that context explicitly into module functions.
 - Database access from server code uses a direct Postgres connection (Supabase transaction pooler) with the Kysely query builder and generated types. Each request runs in one transaction that first takes on the signed-in user's identity (`role authenticated` plus their JWT claims), so Row Level Security applies as a second line of defence, and module commands share that transaction when a cross-module change must commit as one. The service-role key (which bypasses RLS) is used only by scheduled jobs and the seed script, and only server-side. `supabase-js` is used for sign-in, storage and realtime.
 - Migrations are backward compatible (expand, then contract), because new code and its migration go live seconds apart; a breaking change is split over two pull requests.

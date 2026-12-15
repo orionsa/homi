@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useRef, useState, type FormEvent } from "react";
+import { sendKeepingValues } from "@/lib/send-form";
 
 import {
   Button,
@@ -118,7 +119,9 @@ export function TaskForm({
     if (taskId && values.type === "appointment" && type === "todo" && !dropConfirmed) {
       event.preventDefault();
       setAskDrop(true);
+      return;
     }
+    sendKeepingValues(event, action);
   }
 
   const error = state && "error" in state ? state.error : null;

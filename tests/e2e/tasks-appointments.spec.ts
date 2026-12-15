@@ -26,6 +26,7 @@ const TEXT = {
     dropCancel: "להשאיר",
     when: "מתי",
     due: "תאריך יעד",
+    badTimes: "שעת הסיום צריכה להיות אחרי שעת ההתחלה, באותו יום.",
   },
   en: {
     title: "What needs doing?",
@@ -46,6 +47,7 @@ const TEXT = {
     dropCancel: "Keep it",
     when: "When",
     due: "Due",
+    badTimes: "The end has to be after the start, on the same day.",
   },
 };
 
@@ -102,6 +104,39 @@ test("007 AC-3.2 an appointment shows its date and 24-hour time in the house's z
   await expect(main(page).getByRole("listitem").filter({ hasText: "Dentist" })).toContainText(
     `${shown(day)} · 16:00–16:30`,
   );
+});
+
+test("007 AC-3.1 an end before the start is refused and the form keeps what was typed", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = TEXT[languageOf(testInfo)];
+  await houseOfTwo("Bad times house", newcomer, outsider, languageOf(testInfo));
+  await signInTo(page, newcomer, "/tasks");
+  const day = dayFromToday(3);
+
+  await page.goto("/tasks/new");
+  await hydrated(page);
+  await page.getByLabel(text.title).fill("Physio");
+  await choose(page, text.appointment);
+  await page.getByLabel(text.date, { exact: true }).fill(day);
+  await page.getByLabel(text.startTime).fill("16:00");
+  await page.getByLabel(text.endTime).fill("15:00");
+  await page.getByLabel(text.location).fill("Clinic, 2nd floor");
+  await page.getByRole("button", { name: text.save, exact: true }).click();
+
+  // The message shows, and nothing typed is lost: fix the end and save.
+  await expect(main(page)).toContainText(text.badTimes);
+  await expect(page.getByLabel(text.title)).toHaveValue("Physio");
+  await expect(page.getByRole("radio", { name: text.appointment, exact: true })).toBeChecked();
+  await expect(page.getByLabel(text.date, { exact: true })).toHaveValue(day);
+  await expect(page.getByLabel(text.startTime)).toHaveValue("16:00");
+  await expect(page.getByLabel(text.endTime)).toHaveValue("15:00");
+  await expect(page.getByLabel(text.location)).toHaveValue("Clinic, 2nd floor");
+  await page.getByLabel(text.endTime).fill("16:45");
+  await page.getByRole("button", { name: text.save, exact: true }).click();
+  await expect(toasts(page).getByText(text.added)).toBeVisible();
 });
 
 test("007 AC-3.3 changing an appointment to a to-do asks first", async ({
