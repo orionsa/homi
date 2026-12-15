@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useRef, useState, type FormEvent } from "react";
+import { sendKeepingValues } from "@/lib/send-form";
 
 import { Button, Input, SegmentedControl, TextArea, toast } from "@/ui";
 
@@ -80,7 +81,11 @@ export function EventForm({
     else if (kind === "all_day" && !filled("allDayDate")) found = "allDay";
     else if (kind === "days" && (!filled("startOn") || !filled("endOn"))) found = "days";
     setMissing(found);
-    if (found) event.preventDefault();
+    if (found) {
+      event.preventDefault();
+      return;
+    }
+    sendKeepingValues(event, action);
   }
 
   const error = state && "error" in state ? state.error : null;

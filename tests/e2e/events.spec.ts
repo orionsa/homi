@@ -43,6 +43,7 @@ const TEXT = {
     deletedLink: "אירועים שנמחקו",
     restore: "שחזור",
     restored: "האירוע הוחזר",
+    badTimes: "שעת הסיום צריכה להיות אחרי שעת ההתחלה, באותו יום.",
     statusWords: ["פתוחה", "אושרה", "בוצעה", "סטטוס", "מצב", "נוסף על ידי"],
   },
   en: {
@@ -80,6 +81,7 @@ const TEXT = {
     deletedLink: "Deleted events",
     restore: "Restore",
     restored: "Event restored",
+    badTimes: "The end has to be after the start, on the same day.",
     statusWords: ["Open", "Accepted", "Done", "Status", "Owner", "Added by"],
   },
 };
@@ -161,6 +163,39 @@ test("007 AC-6.1 adding a multi-day, a timed and an all-day event", async ({
     /Sports day/,
     /Hotel vacation/,
   ]);
+});
+
+test("007 AC-6.1 a last day before the first is refused and the form keeps what was typed", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = TEXT[languageOf(testInfo)];
+  await houseOfTwo("Event days house", newcomer, outsider, languageOf(testInfo));
+  await signInTo(page, newcomer, "/events");
+  await page.goto("/events/new");
+  await hydrated(page);
+
+  await page.getByLabel(text.name).fill("Camping trip");
+  await choose(page, text.days);
+  await page.getByLabel(text.startOn).fill(dayFromToday(9));
+  await page.getByLabel(text.endOn).fill(dayFromToday(7));
+  await page.getByLabel(text.location).fill("Lake shore");
+  await page.getByLabel(text.guestName).fill("Grandma");
+  await page.getByLabel(text.guestName).press("Enter");
+  await page.getByRole("button", { name: text.save, exact: true }).click();
+
+  // The message shows, and nothing typed is lost: fix the last day and save.
+  await expect(main(page)).toContainText(text.badTimes);
+  await expect(page.getByLabel(text.name)).toHaveValue("Camping trip");
+  await expect(page.getByRole("radio", { name: text.days, exact: true })).toBeChecked();
+  await expect(page.getByLabel(text.startOn)).toHaveValue(dayFromToday(9));
+  await expect(page.getByLabel(text.endOn)).toHaveValue(dayFromToday(7));
+  await expect(page.getByLabel(text.location)).toHaveValue("Lake shore");
+  await expect(page.getByRole("button", { name: text.removeGuest("Grandma") })).toBeVisible();
+  await page.getByLabel(text.endOn).fill(dayFromToday(11));
+  await saveEvent(page, text, "Camping trip");
+  await expect(main(page)).toContainText(text.guest("Grandma"));
 });
 
 test("007 AC-6.2 members and a guest as participants", async ({
