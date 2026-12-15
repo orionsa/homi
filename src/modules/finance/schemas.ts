@@ -144,11 +144,21 @@ export const createShoppingExpensesSchema = z.object({
 });
 export type CreateShoppingExpensesInput = z.input<typeof createShoppingExpensesSchema>;
 
-/** The sources an expense can come from (finance.expenses.source). */
 /** Where an expense came from (finance.expenses.source). */
 export const EXPENSE_SOURCES = ["manual", "recurring", "shopping", "task"] as const;
 export const expenseSourceSchema = z.enum(EXPENSE_SOURCES);
 export type ExpenseSource = z.infer<typeof expenseSourceSchema>;
+
+/**
+ * `createExpense`'s optional third argument (spec 007, research R9): the
+ * record of another module an expense came from. Only "task" goes through
+ * `createExpense`; shopping has its own command, bills are finance's own.
+ */
+export const expenseOriginSchema = z.object({
+  source: z.literal("task"),
+  sourceId: idSchema,
+});
+export type ExpenseOrigin = z.input<typeof expenseOriginSchema>;
 
 /** Changing an expense (AC-1.6): any of its fields; what isn't given stays as it is. */
 export const updateExpenseSchema = createExpenseSchema.partial();

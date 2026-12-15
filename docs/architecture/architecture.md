@@ -86,6 +86,7 @@ Homi is one Next.js app on Vercel, backed by Supabase, organised as a modular mo
 - 2026-12-14: The tasks module's first code (spec 007, T002): `TaskError` codes, input schemas, `rules/status.ts` (one table of what moves a task between statuses), and `releaseMemberTasks`, which the remove and leave actions call before identity's change (decision #76); the removal-callers check covers it.
 - 2026-12-15: Task and event forms keep what was typed when the server answers with an error (`src/lib/send-form.ts`); found in the owner's tests of PR #118.
 - 2026-12-15: Every other form with fields (money, profile, house settings, setup, members, joining, new house, test sign-in) keeps what was typed after a server error too (`sendKeepingValues`); adding a category empties its form itself after a save.
+- 2026-12-15: "Did this cost anything?" (spec 007, T014): `finance.createExpense` takes an optional third argument `{ source: "task", sourceId }` that only server code passes, after `tasks.getTaskForExpense` re-checks the task; the money form's hidden task id alone can't make a link. The task page reads its expenses through `finance.listExpensesBySource("task", …)`, as shopping history does.
 
 ## At a glance
 

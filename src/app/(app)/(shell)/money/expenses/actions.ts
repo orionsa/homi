@@ -1,7 +1,8 @@
 "use server";
 
-import { withUserTransaction } from "@/lib/db/transaction";
+import { withUserTransaction, type Transaction } from "@/lib/db/transaction";
 import { monthOf } from "@/lib/months";
+import { isReleased } from "@/lib/release";
 import { safeNext } from "@/lib/safe-next";
 import {
   createExpense,
@@ -13,6 +14,7 @@ import {
   updateExpense,
   type FinanceErrorCode,
 } from "@/modules/finance";
+import { getTaskForExpense } from "@/modules/tasks";
 
 import { moneyAction, moneyErrorOf, revalidateMoney } from "../money-server";
 
@@ -61,6 +63,19 @@ function expenseFrom(formData: FormData) {
   };
 }
 
+/**
+ * Where a new expense came from (spec 007, AC-8.3; research R9): a task,
+ * when the form names one of the house's tasks and tasks is released. The
+ * task is read again here, so a made-up or foreign id makes a plain
+ * expense, never a link.
+ */
+async function originFrom(tx: Transaction, formData: FormData) {
+  const taskId = optional(formData, "taskId");
+  if (!taskId || !(await isReleased("tasks"))) return undefined;
+  const task = await getTaskForExpense(tx, taskId);
+  return task ? { source: "task" as const, sourceId: task.id } : undefined;
+}
+
 /** Adds an expense (quick add, AC-1.1–1.4) or saves changes to one (AC-1.6); then back where the person came from. */
 export async function saveExpenseAction(
   _previous: ExpenseFormState,
@@ -92,7 +107,7 @@ export async function saveExpenseAction(
       }
       if (expenseId) {
         await updateExpense(tx, expenseId, expense, String(formData.get("scope") ?? "this"));
-      } else await createExpense(tx, expense);
+      } else await createExpense(tx, expense, await originFrom(tx, formData));
     });
   } catch (error) {
     return { error: moneyErrorOf(error) };

@@ -5,7 +5,7 @@ import { requireMember } from "../current";
 import { refusalsAsFinanceErrors } from "../errors";
 import { writeExpenseMonths } from "../expense-months";
 import { assertActiveAdult, assertActiveMembers } from "../members";
-import { createExpenseSchema } from "../schemas";
+import { createExpenseSchema, expenseOriginSchema } from "../schemas";
 import { assertCategoryInHouse } from "./category-check";
 import { writeForWhom } from "./for-whom";
 import { assertStoreInHouse } from "./stores";
@@ -17,11 +17,21 @@ import { writeExpenseTags } from "./tags";
  * house's time zone, the caller as payer, no payment method, source
  * "manual". Its month row is written in the same transaction.
  *
+ * `origin` is where the expense came from when it isn't typed by hand: only
+ * a task for now (spec 007, AC-8.3; research R9). Only server code passes
+ * it, after checking the record, never a form field, so nobody can make up
+ * a link. Finance doesn't know what a task is: it keeps the source and id.
+ *
  * @returns the new expense's id
  */
-export async function createExpense(tx: Transaction, input: unknown): Promise<string> {
+export async function createExpense(
+  tx: Transaction,
+  input: unknown,
+  origin?: unknown,
+): Promise<string> {
   const { member, house } = await requireMember(tx);
   const expense = createExpenseSchema.parse(input);
+  const from = origin === undefined ? null : expenseOriginSchema.parse(origin);
   await assertCategoryInHouse(tx, house.id, expense.categoryId);
   const paidBy = expense.paidBy ?? member.id;
   if (expense.paidBy !== undefined) await assertActiveAdult(tx, paidBy);
@@ -43,7 +53,8 @@ export async function createExpense(tx: Transaction, input: unknown): Promise<st
         payment_method: expense.paymentMethod ?? null,
         description: expense.description ?? null,
         store_id: expense.storeId ?? null,
-        source: "manual",
+        source: from?.source ?? "manual",
+        source_id: from?.sourceId ?? null,
       })
       .returning("id")
       .executeTakeFirstOrThrow();

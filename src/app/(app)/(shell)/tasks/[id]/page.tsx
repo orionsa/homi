@@ -3,10 +3,12 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { withUserTransaction } from "@/lib/db/transaction";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatMoney } from "@/lib/format";
+import { isReleased } from "@/lib/release";
+import { listExpensesBySource } from "@/modules/finance";
 import { listMembers } from "@/modules/identity";
 import { getTask, isTaskError, type TaskPerson } from "@/modules/tasks";
-import { Button, CalendarDays, Card, Chip, Text, UserText, type ChipTone } from "@/ui";
+import { Button, CalendarDays, Card, Chip, MoneyRow, Text, UserText, type ChipTone } from "@/ui";
 
 import { peopleNames } from "../task-rows";
 import { TaskButtons } from "../TaskButtons";
@@ -29,21 +31,32 @@ const STATUS_TONE: Record<string, ChipTone> = {
  * allows the person (AC-1.3, AC-1.6–1.8, AC-2.3, AC-2.4), with Edit and
  * Delete (AC-1.9, AC-1.10), and its event (AC-6.3). Another
  * house's task, a deleted one or an unknown id: "page not found".
+ *
+ * While `finance` is released (AC-8.5): "Did this cost anything?" after
+ * "Mark done" (AC-8.1), and the expenses that came from the task, read from
+ * money each time, so they show their current amount or "deleted in money"
+ * (AC-8.3, AC-8.4; research R9).
  */
 export default async function TaskPage({ params }: { params: Promise<{ id: string }> }) {
   const { user, house } = await tasksPage();
   const { id } = await params;
   const t = await getTranslations("tasks");
+  const finance = await isReleased("finance");
   const loaded = await withUserTransaction(user, async (tx) => {
     try {
-      return { task: await getTask(tx, id), members: await listMembers(tx) };
+      const task = await getTask(tx, id);
+      return {
+        task,
+        members: await listMembers(tx),
+        expenses: finance ? await listExpensesBySource(tx, "task", [task.id]) : [],
+      };
     } catch (error) {
       if (isTaskError(error) && error.code === "not-found") return null;
       throw error;
     }
   });
   if (!loaded) notFound();
-  const { task, members } = loaded;
+  const { task, members, expenses } = loaded;
 
   const nameOf = (person: TaskPerson) =>
     person.former ? t("page.formerMember", { name: person.name }) : person.name;
@@ -161,6 +174,41 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
           ))}
         </dl>
       </Card>
+      {expenses.length > 0 ? (
+        <Card as="section" labelledBy="task-expenses">
+          <div className="flex flex-col gap-2">
+            <Text variant="subtitle" as="h2" id="task-expenses">
+              {t("cost.listTitle")}
+            </Text>
+            <ul className="flex flex-col">
+              {expenses.map((expense) => (
+                <li key={expense.id}>
+                  {expense.deleted ? (
+                    // Its page in money is gone: no link, just what it was.
+                    <div className="flex min-h-11 items-center justify-between gap-3 px-1 py-2">
+                      <span className="flex flex-col gap-1">
+                        <Text>{t("cost.expense")}</Text>
+                        <span>
+                          <Chip tone="estimate">{t("cost.deletedInMoney")}</Chip>
+                        </span>
+                      </span>
+                      <Text tone="muted">
+                        <bdi dir="ltr">{formatMoney(expense.amount)}</bdi>
+                      </Text>
+                    </div>
+                  ) : (
+                    <MoneyRow
+                      href={`/money/expenses/${expense.id}`}
+                      amount={expense.amount}
+                      label={t("cost.expense")}
+                    />
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </Card>
+      ) : null}
       {history.map((line) => (
         <Text key={line} variant="caption" tone="muted">
           {line}
@@ -172,6 +220,7 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
         buttons={task.buttons}
         editHref={`/tasks/${task.id}/edit`}
         people={peopleNames(members)}
+        askCost={finance}
       />
     </TasksScreen>
   );

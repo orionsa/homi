@@ -15,6 +15,7 @@ import {
   undoDoneAction,
   type TaskActionResult,
 } from "./actions";
+import { CostDialog } from "./[id]/CostDialog";
 import { TakeButton } from "./TakeButton";
 import { AnswerButtons } from "./AnswerButtons";
 import { TaskErrorText, type PeopleNames } from "./TaskError";
@@ -27,7 +28,8 @@ import { useTaskUndoToast } from "./useTaskUndoToast";
  * for the adult it waits for, AC-2.7), then Edit and Delete.
  * Each sends the status the person saw; if the task changed meanwhile, they
  * are told and the page shows it as it is now (research R3). Delete goes
- * back to the list and offers "Undo" (AC-1.10).
+ * back to the list and offers "Undo" (AC-1.10). After "Mark done"
+ * succeeds, "Did this cost anything?" when `askCost` (spec 007, AC-8.1).
  */
 export function TaskButtons({
   taskId,
@@ -35,6 +37,7 @@ export function TaskButtons({
   buttons,
   editHref,
   people,
+  askCost = false,
 }: {
   taskId: string;
   status: TaskStatus;
@@ -42,6 +45,8 @@ export function TaskButtons({
   editHref: string;
   /** Names by member id, to say who changed the task meanwhile. */
   people: PeopleNames;
+  /** Ask "Did this cost anything?" after "Mark done": only while `finance` is released (AC-8.5). */
+  askCost?: boolean;
 }) {
   const t = useTranslations("tasks.actions");
   const router = useRouter();
@@ -49,13 +54,22 @@ export function TaskButtons({
   const [pending, startTransition] = useTransition();
   const [running, setRunning] = useState<string | null>(null);
   const [error, setError] = useState<TaskFormError | null>(null);
+  const [costOpen, setCostOpen] = useState(false);
 
-  function run(name: string, step: () => Promise<TaskActionResult>, done: string) {
+  function run(
+    name: string,
+    step: () => Promise<TaskActionResult>,
+    done: string,
+    afterwards?: () => void,
+  ) {
     setRunning(name);
     startTransition(async () => {
       const result = await step();
       setError(result?.error ?? null);
-      if (!result) toast({ message: done, tone: "success" });
+      if (!result) {
+        toast({ message: done, tone: "success" });
+        afterwards?.();
+      }
       router.refresh();
     });
   }
@@ -77,13 +91,21 @@ export function TaskButtons({
   return (
     <div className="flex flex-col gap-3">
       <TaskErrorText error={error} people={people} />
+      {askCost ? <CostDialog taskId={taskId} open={costOpen} onOpenChange={setCostOpen} /> : null}
       {buttons.includes("accept") ? <AnswerButtons taskId={taskId} people={people} /> : null}
       <div className="flex flex-wrap gap-2">
         {buttons.includes("take") ? <TakeButton taskId={taskId} people={people} /> : null}
         {buttons.includes("markDone") ? (
           <Button
             loading={busy("markDone")}
-            onClick={() => run("markDone", () => markDoneAction(taskId, status), t("markedDone"))}
+            onClick={() =>
+              run(
+                "markDone",
+                () => markDoneAction(taskId, status),
+                t("markedDone"),
+                askCost ? () => setCostOpen(true) : undefined,
+              )
+            }
           >
             {t("markDone")}
           </Button>

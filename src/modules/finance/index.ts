@@ -154,4 +154,6 @@ export {
   type DefaultCategoryKey,
   type PaymentMethodInput,
   EXPENSE_SOURCES,
+  expenseOriginSchema,
+  type ExpenseOrigin,
 } from "./schemas";

@@ -26,7 +26,9 @@ import { DeleteExpense } from "./DeleteExpense";
  * "Delete" with "Undo". Another house's expense, a deleted one or an unknown
  * id: "page not found" (AC-9.1). An expense from a shopping trip links to the
  * trip in shopping's history while shopping is released (spec 005, AC-2.8);
- * the address is built here, so money never imports shopping.
+ * the address is built here, so money never imports shopping. One from a
+ * task links to the task the same way, while tasks is released (spec 007,
+ * AC-8.3).
  */
 export default async function ExpensePage({ params }: { params: Promise<{ id: string }> }) {
   const { user } = await moneyPage();
@@ -54,14 +56,19 @@ export default async function ExpensePage({ params }: { params: Promise<{ id: st
     source === "shopping" && expense.sourceId && (await isReleased("shopping"))
       ? `/shopping/trips/${expense.sourceId}`
       : null;
+  const taskHref =
+    source === "task" && expense.sourceId && (await isReleased("tasks"))
+      ? `/tasks/${expense.sourceId}`
+      : null;
+  const sourceHref = tripHref ?? taskHref;
 
   return (
     <MoneyScreen title={t("expense.title")} section="month" back={back} form>
       <div className="flex flex-col gap-1">
-        {tripHref ? (
+        {sourceHref ? (
           <div>
-            <Button href={tripHref} variant="ghost" size="sm">
-              {t("expense.source.shopping")}
+            <Button href={sourceHref} variant="ghost" size="sm">
+              {t(`expense.source.${source}`)}
             </Button>
           </div>
         ) : (
