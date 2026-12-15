@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useRef, useTransition } from "react";
+import { sendKeepingValues } from "@/lib/send-form";
 
 import { Button, Chip, Input, toast } from "@/ui";
 
@@ -38,7 +39,11 @@ export function StoreRow({
   return (
     // On a computer the name, Rename and Hide share one line (spec 006, AC-2.4).
     <div className="flex flex-col gap-2 lg:flex-row lg:items-end lg:gap-4">
-      <form action={action} className="flex min-w-0 items-end gap-2 lg:flex-1">
+      <form
+        action={action}
+        onSubmit={(event) => sendKeepingValues(event, action)}
+        className="flex min-w-0 items-end gap-2 lg:flex-1"
+      >
         <input type="hidden" name="storeId" value={storeId} />
         <div className="min-w-0 flex-1">
           <Input

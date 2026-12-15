@@ -4,6 +4,7 @@ import {
   addDefaultCategories,
   expect,
   houseOfTwo,
+  leaveHouse,
   test,
   type E2eHouse,
   type E2eNewcomer,
@@ -40,6 +41,7 @@ const TEXT = {
     oneOff: "חד־פעמית",
     ended: "הסתיימה",
     previousMonth: "החודש הקודם",
+    notInHouse: "בחרו מישהו שנמצא בבית.",
   },
   en: {
     income: "Income",
@@ -65,6 +67,7 @@ const TEXT = {
     oneOff: "One-off",
     ended: "Ended",
     previousMonth: "Previous month",
+    notInHouse: "Choose someone who is in the house.",
   },
 };
 
@@ -136,6 +139,33 @@ test("003 AC-4.3 adding a bonus", async ({ page, newcomer, outsider }, testInfo)
   await expect(row).toContainText("₪500.00");
   await expect(row).toContainText(text.household);
   await expect(row).toContainText(text.oneOff);
+});
+
+test("003 AC-4.3 an owner who left the house is refused and the form keeps what was typed", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = TEXT[languageOf(testInfo)];
+  const made = await house(newcomer, outsider, testInfo);
+  await signInTo(page, newcomer, "/money/income/new");
+  await hydrated(page);
+  await page.getByLabel(text.amount).fill("500");
+  await page.getByLabel(text.whose).selectOption({ label: made.adultName });
+  await page.getByLabel(text.description).fill("Bonus");
+  // The owner leaves the house while the form is open: the server refuses it.
+  await leaveHouse(made.adultId);
+  await page.getByRole("button", { name: text.save }).click();
+
+  // The message shows, and nothing typed is lost: choose the household and save.
+  await expect(page.getByText(text.notInHouse)).toBeVisible();
+  await expect(page.getByLabel(text.amount)).toHaveValue("500");
+  await expect(page.getByLabel(text.whose)).toHaveValue(made.adultId);
+  await expect(page.getByLabel(text.description)).toHaveValue("Bonus");
+  await page.getByLabel(text.whose).selectOption({ label: text.household });
+  await page.getByRole("button", { name: text.save }).click();
+  await page.waitForURL((url) => url.pathname === "/money/income");
+  await expect(monthRows(page, "Bonus")).toContainText("₪500.00");
 });
 
 test("003 AC-4.4 changing an entry just this month", async ({

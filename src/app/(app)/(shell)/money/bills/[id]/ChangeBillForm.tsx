@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useRef, useState } from "react";
+import { sendKeepingValues } from "@/lib/send-form";
 
 import { amountForTyping } from "@/lib/money";
 import {
@@ -88,7 +89,11 @@ export function ChangeBillForm({
   };
   const error = state && "error" in state ? state.error : null;
   return (
-    <form action={action} className="flex flex-col gap-6">
+    <form
+      action={action}
+      onSubmit={(event) => sendKeepingValues(event, action)}
+      className="flex flex-col gap-6"
+    >
       <input type="hidden" name="billId" value={billId} />
       {Object.entries(initial).map(([name, value]) => (
         <input key={name} type="hidden" name={`initial_${name}`} value={value} />

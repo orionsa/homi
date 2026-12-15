@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useActionState, useCallback, useEffect, useState } from "react";
+import { sendKeepingValues } from "@/lib/send-form";
 
 import { Button, ColorPicker, Input, PhotoPicker, Plus, Text, toast, type MemberColor } from "@/ui";
 
@@ -58,7 +59,11 @@ function KidFormRound({
   }, [state, t, onAdded]);
 
   return (
-    <form action={action} className="flex flex-col gap-4">
+    <form
+      action={action}
+      onSubmit={(event) => sendKeepingValues(event, action)}
+      className="flex flex-col gap-4"
+    >
       <Input
         label={t("kidName")}
         name="displayName"

@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useRef, useState, type FormEvent } from "react";
+import { sendKeepingValues } from "@/lib/send-form";
 
 import { parseShekels } from "@/lib/money";
 import { AmountInput, Button, Card, Input, Select, Text, toast } from "@/ui";
@@ -65,7 +66,11 @@ export function MoneyBasicsForm({
     data.getAll("contributionAmount").forEach((typed, index) => check(`c${index}`, String(typed)));
     for (const bill of COMMON_BILLS) check(bill.key, String(data.get(`${bill.key}-amount`) ?? ""));
     setWrong(found);
-    if (Object.keys(found).length > 0) event.preventDefault();
+    if (Object.keys(found).length > 0) {
+      event.preventDefault();
+      return;
+    }
+    sendKeepingValues(event, action);
   }
 
   const error = state && "error" in state ? state.error : null;

@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useActionState, useState } from "react";
+import { sendKeepingValues } from "@/lib/send-form";
 
 import { Button, ColorPicker, Input, PhotoPicker, Text, type MemberColor } from "@/ui";
 
@@ -29,7 +30,11 @@ export function YouForm({ displayName, color, photoUrl, offersGooglePhoto, next 
   const [chosenColor, setChosenColor] = useState<MemberColor>(color);
 
   return (
-    <form action={action} className="flex flex-col gap-6">
+    <form
+      action={action}
+      onSubmit={(event) => sendKeepingValues(event, action)}
+      className="flex flex-col gap-6"
+    >
       <input type="hidden" name="next" value={next} />
       <input type="hidden" name="googlePhoto" value={offersGooglePhoto ? "1" : ""} />
       <Input

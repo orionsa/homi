@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useActionState, useEffect, useState } from "react";
 
+import { sendKeepingValues } from "@/lib/send-form";
 import { useUnsavedChanges } from "@/lib/use-unsaved-changes";
 import { Button, Input, Text } from "@/ui";
 
@@ -22,7 +23,14 @@ export function DraftForm() {
   }, [state, leave, t]);
 
   return (
-    <form action={action} onSubmit={() => setSubmitted(text)} className="flex flex-col gap-4">
+    <form
+      action={action}
+      onSubmit={(event) => {
+        setSubmitted(text);
+        sendKeepingValues(event, action);
+      }}
+      className="flex flex-col gap-4"
+    >
       <Input
         label={t("devSessionExpiry.label")}
         name="text"

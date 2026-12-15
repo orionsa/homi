@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useRef } from "react";
+import { sendKeepingValues } from "@/lib/send-form";
 
 import { Button, Input, Select, Text, toast } from "@/ui";
 
@@ -38,7 +39,11 @@ export function RecurringForm(props: {
   }, [state, router, t]);
   const error = state && "error" in state ? state.error : null;
   return (
-    <form action={action} className="flex flex-col gap-6">
+    <form
+      action={action}
+      onSubmit={(event) => sendKeepingValues(event, action)}
+      className="flex flex-col gap-6"
+    >
       <input type="hidden" name="incomeId" value={props.incomeId} />
       <input type="hidden" name="initial_memberId" value={props.owner} />
       <Input

@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
+import { sendKeepingValues } from "@/lib/send-form";
 
 import { Button, Input, Text, toast } from "@/ui";
 
@@ -62,7 +63,11 @@ export function ManageTag({
   const renameError = state && "error" in state ? state.error : null;
   return (
     <div className="flex flex-col gap-6">
-      <form action={action} className="flex flex-col gap-3">
+      <form
+        action={action}
+        onSubmit={(event) => sendKeepingValues(event, action)}
+        className="flex flex-col gap-3"
+      >
         <input type="hidden" name="tagId" value={tagId} />
         <Input
           label={t("rename")}

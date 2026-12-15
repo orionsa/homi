@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useRef, useState } from "react";
+import { sendKeepingValues } from "@/lib/send-form";
 
 import { Button, ColorPicker, EmojiPicker, Input, Text, toast, type MemberColor } from "@/ui";
 
@@ -34,25 +35,35 @@ export function CategoryForm({
   const [chosenColor, setChosenColor] = useState<MemberColor>(color);
   const [emojiMissing, setEmojiMissing] = useState(false);
   const handled = useRef<unknown>(null);
+  const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
     if (state && "done" in state && handled.current !== state) {
       handled.current = state;
       toast({ message: categoryId ? t("saved") : t("added"), tone: "success" });
-      // Adding: the form's fields empty by themselves after it's sent (React
-      // resets a form after its action); the list above shows the new one.
+      // Adding: the form empties for the next one, and the list above shows
+      // the new one. After a refusal it keeps what was typed (it is sent with
+      // sendKeepingValues, so React doesn't empty it by itself).
       if (categoryId) router.push(state.to);
-      else router.refresh();
+      else {
+        formRef.current?.reset();
+        router.refresh();
+      }
     }
   }, [state, router, t, categoryId]);
 
   const error = state && "error" in state ? state.error : null;
   return (
     <form
+      ref={formRef}
       action={action}
       onSubmit={(event) => {
         setEmojiMissing(chosenEmoji === null);
-        if (chosenEmoji === null) event.preventDefault();
+        if (chosenEmoji === null) {
+          event.preventDefault();
+          return;
+        }
+        sendKeepingValues(event, action);
       }}
       className="flex flex-col gap-6"
     >

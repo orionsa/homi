@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useRef, useState, type FormEvent } from "react";
+import { sendKeepingValues } from "@/lib/send-form";
 
 import { parseShekels } from "@/lib/money";
 import { AmountInput, Button, Input, SegmentedControl, Select, Text, toast } from "@/ui";
@@ -45,7 +46,11 @@ export function IncomeForm({ owners, me, today, thisMonth, months }: IncomeFormP
     const parsed = parseShekels(String(new FormData(event.currentTarget).get("amount") ?? ""));
     const wrong = parsed.ok ? undefined : amountErrors(parsed.error);
     setAmountError(wrong);
-    if (wrong) event.preventDefault();
+    if (wrong) {
+      event.preventDefault();
+      return;
+    }
+    sendKeepingValues(event, action);
   }
 
   const error = state && "error" in state ? state.error : null;

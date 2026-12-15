@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useActionState, useEffect, useRef, useState } from "react";
+import { sendKeepingValues } from "@/lib/send-form";
 
 import {
   Button,
@@ -54,8 +55,9 @@ export function NewHouseForm({ totalSteps }: { totalSteps: number }) {
   return (
     <form
       action={action}
-      onSubmit={() => {
+      onSubmit={(event) => {
         sent.current = true;
+        sendKeepingValues(event, action);
       }}
       className="flex flex-col gap-6"
     >

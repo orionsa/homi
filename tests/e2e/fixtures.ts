@@ -276,6 +276,22 @@ export async function addKidTo(houseId: string, name: string): Promise<string> {
   return id;
 }
 
+/**
+ * A member leaves their house, straight in the database: for tests where a
+ * form names someone who is no longer in the house when it's saved, so the
+ * server refuses it.
+ */
+export async function leaveHouse(memberId: string): Promise<void> {
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    await sql`
+      update identity.members set removed_at = now(), removed_reason = 'left'
+      where id = ${memberId}`;
+  } finally {
+    await sql.end();
+  }
+}
+
 /** The default money categories for a house made straight in the database (spec 003). */
 export async function addDefaultCategories(houseId: string): Promise<void> {
   const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });

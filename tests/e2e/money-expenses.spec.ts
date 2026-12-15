@@ -6,6 +6,7 @@ import {
   addKidTo,
   expect,
   houseOfTwo,
+  leaveHouse,
   test,
   type E2eHouse,
   type E2eNewcomer,
@@ -46,6 +47,7 @@ const TEXT = {
     chooseCategory: "בחרו קטגוריה.",
     tooManyDecimals: "עד שתי ספרות אחרי הנקודה או הפסיק (אגורות).",
     notFound: "הדף לא נמצא",
+    notInHouse: "בחרו מישהו שנמצא בבית.",
   },
   en: {
     money: "Money",
@@ -75,6 +77,7 @@ const TEXT = {
     chooseCategory: "Choose a category.",
     tooManyDecimals: "At most two digits after the point or comma (agorot).",
     notFound: "Page not found",
+    notInHouse: "Choose someone who is in the house.",
   },
 };
 
@@ -245,6 +248,49 @@ test("003 AC-1.4 more details sets date, payer, method, description and for whom
   await expect(page.getByLabel(text.paymentMethod)).toHaveValue("cash");
   await expect(page.getByRole("checkbox", { name: kidName })).toBeChecked();
   await expect(page.getByRole("radio", { name: text.nice, exact: true })).toBeChecked();
+});
+
+test("003 AC-1.4 a payer who left the house is refused and the form keeps what was typed", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = TEXT[languageOf(testInfo)];
+  const house = await moneyHouse(newcomer, outsider, testInfo);
+  const lastMonth = `${previousMonth()}-15`;
+  await signInTo(
+    page,
+    newcomer,
+    `/money/expenses/new?back=${encodeURIComponent("/money")}`,
+    "/money/expenses/new",
+  );
+  await hydrated(page);
+
+  await page.getByLabel(text.amount).fill("120");
+  await pickCategory(page, text.car);
+  await page.getByRole("radio", { name: text.nice, exact: true }).locator("..").click();
+  await page.getByRole("button", { name: text.moreDetails }).click();
+  await page.getByLabel(text.date).fill(lastMonth);
+  await page.getByLabel(text.paidBy).selectOption({ label: house.adultName });
+  await page.getByLabel(text.paymentMethod).selectOption({ label: text.cash });
+  await page.getByLabel(text.description).fill("Garage");
+  // The payer leaves the house while the form is open: the server refuses it.
+  await leaveHouse(house.adultId);
+  await page.getByRole("button", { name: text.save }).click();
+
+  // The message shows, and nothing typed is lost: choose another payer and save.
+  await expect(page.getByText(text.notInHouse)).toBeVisible();
+  await expect(page.getByLabel(text.amount)).toHaveValue("120");
+  await expect(page.getByRole("radio", { name: text.car })).toBeChecked();
+  await expect(page.getByRole("radio", { name: text.nice, exact: true })).toBeChecked();
+  await expect(page.getByLabel(text.date)).toHaveValue(lastMonth);
+  await expect(page.getByLabel(text.paidBy)).toHaveValue(house.adultId);
+  await expect(page.getByLabel(text.paymentMethod)).toHaveValue("cash");
+  await expect(page.getByLabel(text.description)).toHaveValue("Garage");
+  await page.getByLabel(text.paidBy).selectOption({ label: house.adminName });
+  await page.getByRole("button", { name: text.save }).click();
+  await page.waitForURL((url) => url.pathname === "/money");
+  await expect(page.getByText(text.added, { exact: true })).toBeVisible();
 });
 
 test("003 AC-1.5 the month lists expenses newest first and filters by category", async ({

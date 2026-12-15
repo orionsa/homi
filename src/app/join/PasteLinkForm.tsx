@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useActionState } from "react";
+import { sendKeepingValues } from "@/lib/send-form";
 
 import { Button, Input } from "@/ui";
 
@@ -12,7 +13,11 @@ export function PasteLinkForm() {
   const t = useTranslations("join");
   const [state, action, pending] = useActionState<PasteState, FormData>(openPastedLinkAction, null);
   return (
-    <form action={action} className="flex flex-col gap-4">
+    <form
+      action={action}
+      onSubmit={(event) => sendKeepingValues(event, action)}
+      className="flex flex-col gap-4"
+    >
       <Input
         label={t("pasteLabel")}
         name="link"

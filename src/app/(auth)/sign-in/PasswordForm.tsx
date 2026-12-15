@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useActionState } from "react";
+import { sendKeepingValues } from "@/lib/send-form";
 
 import { Button, Input, Text } from "@/ui";
 
@@ -12,7 +13,11 @@ export function PasswordForm({ next }: { next: string }) {
   const t = useTranslations("signIn");
   const [state, action, pending] = useActionState<SignInState, FormData>(signInWithPassword, null);
   return (
-    <form action={action} className="flex flex-col gap-4">
+    <form
+      action={action}
+      onSubmit={(event) => sendKeepingValues(event, action)}
+      className="flex flex-col gap-4"
+    >
       <Text variant="caption" tone="muted">
         {t("testOnly")}
       </Text>
