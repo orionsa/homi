@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useRef } from "react";
+import { sendKeepingValues } from "@/lib/send-form";
 
 import { Button, Input, Text, toast } from "@/ui";
 
@@ -25,7 +26,11 @@ export function StopBill({ billId, endsOn }: { billId: string; endsOn: string | 
     }
   }, [state, router, t]);
   return (
-    <form action={action} className="flex flex-col gap-4">
+    <form
+      action={action}
+      onSubmit={(event) => sendKeepingValues(event, action)}
+      className="flex flex-col gap-4"
+    >
       <input type="hidden" name="billId" value={billId} />
       <Text tone="muted">{t("bills.stopText")}</Text>
       <Input label={t("bills.endsOn")} type="date" name="endsOn" defaultValue={endsOn ?? ""} />

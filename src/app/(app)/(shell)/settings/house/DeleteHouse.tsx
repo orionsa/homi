@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useActionState, useState } from "react";
+import { sendKeepingValues } from "@/lib/send-form";
 
 import { Button, Input, Text, Trash2 } from "@/ui";
 
@@ -21,7 +22,11 @@ export function DeleteHouse({ houseName }: { houseName: string }) {
   const [typed, setTyped] = useState("");
   const matches = typed.trim() === houseName;
   return (
-    <form action={action} className="flex flex-col gap-3">
+    <form
+      action={action}
+      onSubmit={(event) => sendKeepingValues(event, action)}
+      className="flex flex-col gap-3"
+    >
       <Input
         label={t("deleteLabel")}
         hint={t("deleteHint", { name: houseName })}

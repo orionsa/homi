@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useRef, useState, type FormEvent } from "react";
+import { sendKeepingValues } from "@/lib/send-form";
 
 import { amountForTyping, parseShekels } from "@/lib/money";
 import {
@@ -126,7 +127,11 @@ export function ExpenseForm({
     const amountWrong = parsed.ok ? undefined : amountErrors(parsed.error);
     setAmountError(amountWrong);
     setCategoryMissing(categoryId === null);
-    if (amountWrong || categoryId === null) event.preventDefault();
+    if (amountWrong || categoryId === null) {
+      event.preventDefault();
+      return;
+    }
+    sendKeepingValues(event, action);
   }
 
   const error = state && "error" in state ? state.error : null;

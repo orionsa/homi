@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useRef, useState, type FormEvent } from "react";
+import { sendKeepingValues } from "@/lib/send-form";
 
 import { formatMoney } from "@/lib/format";
 import { parseShekels } from "@/lib/money";
@@ -103,7 +104,11 @@ export function BillForm({ categories, payers, payerId, firstDueOn, today }: Bil
     const wrong = parsed.ok ? undefined : amountErrors(parsed.error);
     setAmountError(wrong);
     setCategoryMissing(categoryId === null);
-    if (wrong || categoryId === null) event.preventDefault();
+    if (wrong || categoryId === null) {
+      event.preventDefault();
+      return;
+    }
+    sendKeepingValues(event, action);
   }
 
   const months = MONTHS[frequency];

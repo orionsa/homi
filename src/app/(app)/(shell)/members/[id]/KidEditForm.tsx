@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useActionState, useState } from "react";
+import { sendKeepingValues } from "@/lib/send-form";
 
 import { Button, ColorPicker, Input, PhotoPicker, Text, type MemberColor } from "@/ui";
 
@@ -35,7 +36,11 @@ export function KidEditForm({
   const [chosenColor, setChosenColor] = useState<MemberColor>(color);
 
   return (
-    <form action={action} className="flex flex-col gap-4">
+    <form
+      action={action}
+      onSubmit={(event) => sendKeepingValues(event, action)}
+      className="flex flex-col gap-4"
+    >
       <input type="hidden" name="memberId" value={memberId} />
       <Input
         label={kid("kidName")}

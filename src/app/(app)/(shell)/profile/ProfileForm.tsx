@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useActionState, useEffect, useState } from "react";
+import { sendKeepingValues } from "@/lib/send-form";
 
 import { Button, ColorPicker, Input, PhotoPicker, Text, toast, type MemberColor } from "@/ui";
 
@@ -29,7 +30,11 @@ export function ProfileForm({ displayName, color, photoUrl }: ProfileFormProps) 
   }, [state, t]);
 
   return (
-    <form action={action} className="flex flex-col gap-6">
+    <form
+      action={action}
+      onSubmit={(event) => sendKeepingValues(event, action)}
+      className="flex flex-col gap-6"
+    >
       <Input
         label={you("name")}
         name="displayName"

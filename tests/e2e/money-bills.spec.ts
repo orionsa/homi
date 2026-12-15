@@ -5,6 +5,7 @@ import {
   addDefaultCategories,
   expect,
   houseOfTwo,
+  leaveHouse,
   test,
   type E2eHouse,
   type E2eNewcomer,
@@ -31,6 +32,7 @@ const TEXT = {
     before: "החודשים שלפני התשלום",
     perMonth: "₪840.00 כל חודשיים = ₪420.00 לחודש",
     firstDueOn: "תאריך התשלום הראשון",
+    paidBy: "מי שילם/ה",
     save: "שמירת התשלום",
     added: "התשלום נוסף",
     bills_: "חשבונות",
@@ -44,6 +46,7 @@ const TEXT = {
     estimate: "הערכה",
     fromBill: "מתשלום קבוע",
     next: (date: string) => `התשלום הבא ב־${date}`,
+    notInHouse: "בחרו מישהו שנמצא בבית.",
   },
   en: {
     bills: "Recurring bills",
@@ -59,6 +62,7 @@ const TEXT = {
     before: "The months before payment",
     perMonth: "₪840.00 Every 2 months = ₪420.00 a month",
     firstDueOn: "First payment date",
+    paidBy: "Paid by",
     save: "Save bill",
     added: "Bill added",
     bills_: "Bills",
@@ -72,6 +76,7 @@ const TEXT = {
     estimate: "Estimate",
     fromBill: "From a recurring bill",
     next: (date: string) => `Next payment ${date}`,
+    notInHouse: "Choose someone who is in the house.",
   },
 };
 
@@ -133,6 +138,42 @@ test("003 AC-3.1 setting up a bill with frequency defaults", async ({
   await expect(page.getByRole("heading", { name: "Electricity" })).toBeVisible();
   await expect(page.getByText(text.next(shown(firstDue)))).toBeVisible();
   expect(violations).toEqual([]);
+});
+
+test("003 AC-3.1 a payer who left the house is refused and the form keeps what was typed", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = TEXT[languageOf(testInfo)];
+  const house = await moneyHouse(newcomer, outsider, testInfo);
+  await signInTo(page, newcomer, "/money/bills/new");
+  await hydrated(page);
+  await page.getByLabel(text.name).fill("Electricity");
+  await page.getByLabel(text.amount).fill("840");
+  await choose(page, text.bimonthly);
+  await choose(page, text.bills_);
+  await choose(page, text.variable);
+  const firstDue = `${addMonths(thisMonth(), 1)}-15`;
+  await page.getByLabel(text.firstDueOn).fill(firstDue);
+  await page.getByLabel(text.paidBy).selectOption({ label: house.adultName });
+  // The payer leaves the house while the form is open: the server refuses it.
+  await leaveHouse(house.adultId);
+  await page.getByRole("button", { name: text.save }).click();
+
+  // The message shows, and nothing typed is lost: choose another payer and save.
+  await expect(page.getByText(text.notInHouse)).toBeVisible();
+  await expect(page.getByLabel(text.name)).toHaveValue("Electricity");
+  await expect(page.getByLabel(text.amount)).toHaveValue("840");
+  await expect(radio(page, text.bimonthly)).toBeChecked();
+  await expect(radio(page, text.bills_)).toBeChecked();
+  await expect(radio(page, text.variable)).toBeChecked();
+  await expect(page.getByLabel(text.firstDueOn)).toHaveValue(firstDue);
+  await expect(page.getByLabel(text.paidBy)).toHaveValue(house.adultId);
+  await page.getByLabel(text.paidBy).selectOption({ label: house.adminName });
+  await page.getByRole("button", { name: text.save }).click();
+  await page.waitForURL(/\/money\/bills\/[0-9a-f-]{36}$/);
+  await expect(page.getByText(text.added, { exact: true })).toBeVisible();
 });
 
 test("003 AC-3.11 the bills list", async ({ page, newcomer, outsider }, testInfo) => {

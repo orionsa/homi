@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useActionState, useEffect, useRef, useState } from "react";
+import { sendKeepingValues } from "@/lib/send-form";
 
 import {
   Button,
@@ -61,7 +62,11 @@ export function HouseSettingsForm({ name, emoji, palette, coverUrl }: HouseSetti
 
   const error = state && "error" in state ? state.error : null;
   return (
-    <form action={action} className="flex flex-col gap-6">
+    <form
+      action={action}
+      onSubmit={(event) => sendKeepingValues(event, action)}
+      className="flex flex-col gap-6"
+    >
       <Input
         label={t("name")}
         name="name"
