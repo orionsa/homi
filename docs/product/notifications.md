@@ -6,6 +6,7 @@ Notifications arrive on the phone after the app is installed to the home screen.
 
 - 2026-11-30: Created from the agreed product plan.
 - 2026-12-07: Fixed recurring bills also wait for an adult to confirm them with "Paid" (spec 003) (product owner).
+- 2026-12-16: No notification is urgent: during quiet hours every notification waits; the house's notification defaults are the default reminder times (spec 008) (product owner).
 
 ## Catalog
 
@@ -28,7 +29,8 @@ People never get a notification about their own action (assigning yourself, your
 ## Preferences and quiet hours
 
 - Each person can turn any notification type on or off.
-- Quiet hours (for example nights, or Shabbat) delay non-urgent notifications until the quiet hours end. Nothing is dropped.
+- Quiet hours (for example nights, or Shabbat) delay notifications until the quiet hours end. No type is exempt, and nothing is dropped.
+- **House defaults:** the house sets the default reminder for new tasks (1 day before) and new events (the day before); each task or event can change its own.
 
 ## Weekly digest
 
