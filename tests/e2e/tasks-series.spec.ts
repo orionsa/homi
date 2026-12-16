@@ -138,6 +138,16 @@ test("007 AC-9.6 editing just this one and from now on", async ({
   await sheet.getByRole("button", { name: text.scope.later }).click();
   await expect(page.getByText(text.form.saved, { exact: true })).toBeVisible();
 
+  // A new date is for this one only: later dates come from the rule.
+  await toastsGone(page);
+  await page.goto(`/tasks/${three!.id}/edit`);
+  await hydrated(page);
+  await page.getByLabel(text.form.dueOn).fill(daysAhead(40));
+  await page.getByRole("button", { name: text.form.save }).click();
+  await expect(sheet.getByRole("button", { name: text.scope.later })).toBeDisabled();
+  await expect(sheet.getByText(text.scope.laterDisabled)).toBeVisible();
+  await page.keyboard.press("Escape");
+
   const after = await occurrencesOf(house.houseId);
   expect(on(after, one!.occursOn)[0]!.title).toBe("Water the plants");
   expect(on(after, two!.occursOn)[0]!.title).toBe("Water the plants well");

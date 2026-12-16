@@ -785,7 +785,8 @@
       "rotationHint": "Tap people in the order they take turns. With nobody chosen, one person does every date.",
       "moveUp": "Move {name} earlier",
       "rotationInstead": "Turns decide who does each date.",
-      "repeatOnEditHint": "Changes to how it repeats apply from this date on."
+      "repeatOnEditHint": "Changes to how it repeats apply from this date on.",
+      "endCountLeft": "How many more times, this one included"
     },
     "page": {
       "type": "Type",
@@ -950,7 +951,8 @@
       "one": "Just this one",
       "later": "From now on",
       "oneDisabled": "How it repeats can only change from now on.",
-      "close": "Close"
+      "close": "Close",
+      "laterDisabled": "A different person or date is for this one only. To change who takes turns or which days, change them under Repeat."
     }
   },
   "events": {

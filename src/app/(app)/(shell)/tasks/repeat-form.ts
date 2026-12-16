@@ -46,8 +46,12 @@ export function ruleFromChoice(choice: RepeatChoice, startsOn: string): RepeatRu
   };
 }
 
-/** The form's choice for a rule already saved (editing an occurrence). */
-export function choiceFromRule(rule: RepeatRule): RepeatChoice {
+/**
+ * The form's choice for a rule already saved, when editing the occurrence
+ * numbered `number`: "after N times" becomes how many are left from it, this
+ * one included, since a change from now on counts from there.
+ */
+export function choiceFromRule(rule: RepeatRule, number = 0): RepeatChoice {
   return {
     frequency: rule.frequency,
     interval: rule.interval ?? 1,
@@ -57,7 +61,7 @@ export function choiceFromRule(rule: RepeatRule): RepeatChoice {
       : {}),
     ends: rule.endsOn !== undefined ? "on" : rule.endCount !== undefined ? "after" : "never",
     ...(rule.endsOn !== undefined ? { endsOn: rule.endsOn } : {}),
-    ...(rule.endCount !== undefined ? { endCount: rule.endCount } : {}),
+    ...(rule.endCount !== undefined ? { endCount: Math.max(1, rule.endCount - number) } : {}),
   };
 }
 

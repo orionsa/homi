@@ -44,8 +44,10 @@ export default async function EditTaskPage({ params }: { params: Promise<{ id: s
         repeating={
           task.repeat
             ? {
-                choice: choiceFromRule(task.repeat.rule),
+                // "After N times" counts what's left, this one included, as "from now on" does.
+                choice: choiceFromRule(task.repeat.rule, task.repeat.number),
                 rotation: task.repeat.rotation.map((person) => person.id),
+                occursOn: task.repeat.occursOn,
               }
             : undefined
         }

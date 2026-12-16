@@ -9,23 +9,27 @@ import { BottomSheet, Button, Text } from "@/ui";
  * "Just this one" or "From now on" (spec 007, AC-9.6, AC-9.7): asked when
  * saving or deleting an occurrence of a repeating task. Closing it does
  * nothing. A change to how the task repeats or who takes turns can only be
- * "from now on", so then "Just this one" is off and says why.
+ * "from now on"; a different person (on a task with turns) or a different
+ * date only "just this one". Then the other choice is off and says why.
  */
 export function ScopeDialog({
   open,
   onOpenChange,
   purpose,
   onChoose,
-  onlyLater = false,
+  only,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   purpose: "save" | "delete";
   onChoose: (scope: SeriesScope) => void;
-  onlyLater?: boolean;
+  /** The one choice this change allows, when it allows only one. */
+  only?: SeriesScope;
 }) {
   const t = useTranslations("tasks.scope");
   const variant = purpose === "delete" ? "danger" : "primary";
+  const onlyLater = only === "later";
+  const onlyOne = only === "one";
   return (
     <BottomSheet
       open={open}
@@ -49,11 +53,17 @@ export function ScopeDialog({
         ) : null}
         <Button
           variant={onlyLater ? variant : "secondary"}
+          disabled={onlyOne}
           onClick={() => onChoose("later")}
           fullWidth
         >
           {t("later")}
         </Button>
+        {onlyOne ? (
+          <Text variant="caption" tone="muted">
+            {t("laterDisabled")}
+          </Text>
+        ) : null}
       </div>
     </BottomSheet>
   );

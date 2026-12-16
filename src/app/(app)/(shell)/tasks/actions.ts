@@ -69,11 +69,15 @@ function taskFrom(formData: FormData) {
  */
 function repeatFrom(formData: FormData, task: ReturnType<typeof taskFrom>) {
   const choice = parseRepeatChoice(text(formData, "repeat"));
-  const startsOn = task.type === "appointment" ? task.date : (task.dueOn ?? "");
+  // Editing an occurrence: the new rule starts on its own date, even if it was moved "just this one".
+  const startsOn =
+    text(formData, "occursOn") ?? (task.type === "appointment" ? task.date : (task.dueOn ?? ""));
   const rotation = formData.getAll("rotation").map(String);
   return {
     ...(choice ? { repeat: ruleFromChoice(choice, startsOn) } : {}),
     ...(rotation.length > 0 ? { rotation } : {}),
+    // Every adult unticked: the turns end from now on.
+    ...(formData.get("rotationNone") === "yes" ? { rotation: null } : {}),
   };
 }
 

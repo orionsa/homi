@@ -68,6 +68,8 @@ export function RepeatFields({
   const rotationChanged = rotation.join() !== (initial?.rotation ?? []).join();
   const sendRule = choice !== null && (!editing || ruleChanged);
   const sendRotation = choice !== null && rotation.length > 0 && (!editing || rotationChanged);
+  // Every adult unticked on a task with turns: the turns end from now on.
+  const endRotation = editing && choice !== null && rotation.length === 0 && rotationChanged;
 
   function changeRotation(next: string[]) {
     setRotation(next);
@@ -83,6 +85,7 @@ export function RepeatFields({
       {sendRotation
         ? rotation.map((id) => <input key={id} type="hidden" name="rotation" value={id} />)
         : null}
+      {endRotation ? <input type="hidden" name="rotationNone" value="yes" /> : null}
       <Select
         label={t("repeat")}
         hint={editing ? t("repeatOnEditHint") : undefined}
@@ -168,7 +171,7 @@ export function RepeatFields({
           ) : null}
           {ends === "after" ? (
             <Input
-              label={t("endCount")}
+              label={t(editing ? "endCountLeft" : "endCount")}
               type="number"
               inputMode="numeric"
               dir="ltr"

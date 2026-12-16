@@ -53,6 +53,9 @@ export type TaskDetail = TaskSummary & {
     rotation: TaskPerson[];
     assignee: TaskPerson | null;
     detached: boolean;
+    /** This occurrence's date, and its number in the series (0 for the first). */
+    occursOn: string;
+    number: number;
   } | null;
 };
 
@@ -69,7 +72,9 @@ export async function getTask(tx: Transaction, id: string): Promise<TaskDetail> 
       "tasks.tasks.cancelled_by",
       "tasks.tasks.series_id",
       "tasks.tasks.detached",
+      "tasks.tasks.occurrence_number",
     ])
+    .select((eb) => eb.cast<string | null>("tasks.tasks.occurs_on", "text").as("occurs_on"))
     .where("tasks.tasks.id", "=", taskId)
     .where("tasks.tasks.house_id", "=", house.id)
     .where("tasks.tasks.deleted_at", "is", null)
@@ -122,6 +127,8 @@ export async function getTask(tx: Transaction, id: string): Promise<TaskDetail> 
           rotation: rotation.flatMap((id) => person(id) ?? []),
           assignee: series.assignee_id ? person(series.assignee_id) : null,
           detached: row.detached,
+          occursOn: row.occurs_on!,
+          number: row.occurrence_number!,
         }
       : null,
   };

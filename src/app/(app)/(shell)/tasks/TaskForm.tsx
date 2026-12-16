@@ -63,7 +63,7 @@ export type TaskFormProps = {
    * turns. Saving asks "Just this one" or "From now on". A one-off task being
    * edited has no Repeat section.
    */
-  repeating?: { choice: RepeatChoice; rotation: string[] };
+  repeating?: { choice: RepeatChoice; rotation: string[]; occursOn: string };
 };
 
 /**
@@ -102,7 +102,7 @@ export function TaskForm({
   const [dropConfirmed, setDropConfirmed] = useState(false);
   const [repeatProblem, setRepeatProblem] = useState<RepeatProblem>(null);
   const [takingTurns, setTakingTurns] = useState(false);
-  const [askScope, setAskScope] = useState<"any" | "later" | null>(null);
+  const [askScope, setAskScope] = useState<SeriesScope | "any" | null>(null);
   const [scope, setScope] = useState<SeriesScope | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -143,7 +143,7 @@ export function TaskForm({
     // An occurrence: "Just this one" or "From now on" (AC-9.6); a new rule or turns only from now on.
     if (repeating && !scope) {
       event.preventDefault();
-      setAskScope(data.has("repeat") || data.has("rotation") ? "later" : "any");
+      setAskScope(scopeAllowed(data, values, repeating));
       return;
     }
     sendKeepingValues(event, action);
@@ -163,6 +163,7 @@ export function TaskForm({
       <input type="hidden" name="back" value={back} />
       {dropConfirmed ? <input type="hidden" name="confirmDrop" value="yes" /> : null}
       {scope ? <input type="hidden" name="scope" value={scope} /> : null}
+      {repeating ? <input type="hidden" name="occursOn" value={repeating.occursOn} /> : null}
       {event ? (
         <>
           <input type="hidden" name="eventId" value={event.id} />
@@ -319,7 +320,7 @@ export function TaskForm({
           if (!isOpen) setAskScope(null);
         }}
         purpose="save"
-        onlyLater={askScope === "later"}
+        only={askScope === null || askScope === "any" ? undefined : askScope}
         onChoose={(chosen) => {
           setScope(chosen);
           setAskScope(null);
@@ -348,4 +349,26 @@ function repeatProblemOf(data: FormData): RepeatProblem {
   if (choice.ends === "on" && !choice.endsOn) return "end";
   if (choice.ends === "after" && !(choice.endCount && choice.endCount > 0)) return "end";
   return null;
+}
+
+/**
+ * Which of "Just this one" and "From now on" a change allows (AC-9.6): a
+ * new rule or new turns change the series, so only from now on; on a task
+ * with turns, a different person is for this date only (changing the turns
+ * is how it changes from now on), and so is a different date, since later
+ * dates come from the rule.
+ */
+function scopeAllowed(
+  data: FormData,
+  values: TaskFormValues,
+  repeating: NonNullable<TaskFormProps["repeating"]>,
+): SeriesScope | "any" {
+  if (data.has("repeat") || data.has("rotation") || data.has("rotationNone")) return "later";
+  const day =
+    data.get("type") === "appointment"
+      ? String(data.get("date") ?? "") !== (values.date || values.dueOn)
+      : String(data.get("dueOn") ?? "") !== (values.dueOn || values.date);
+  const person =
+    repeating.rotation.length > 0 && String(data.get("assigneeId") ?? "") !== values.assigneeId;
+  return day || person ? "one" : "any";
 }
