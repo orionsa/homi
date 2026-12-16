@@ -10,6 +10,7 @@ import {
   cancelTask,
   createTask,
   createUpcomingOccurrences,
+  deleteTask,
   listTasks,
   markDone,
   occurrenceDates,
@@ -290,7 +291,7 @@ describe("one occurrence at a time (AC-9.5)", () => {
 
     // Swap a turn: the partner's second day goes to the third adult.
     await as(adult, (tx) =>
-      updateTask(tx, one!.id, { assigneeId: third.memberId, seenStatus: "waiting" }),
+      updateTask(tx, one!.id, { assigneeId: third.memberId, seenStatus: "waiting" }, "one"),
     );
     await as(adult, (tx) => markDone(tx, zero!.id, { seenStatus: "accepted" }));
     await as(partner, (tx) => cancelTask(tx, two!.id, { seenStatus: "accepted" }));
@@ -335,14 +336,12 @@ describe("the tasks-occurrences job (AC-9.2)", () => {
     ]);
   });
 
-  it("007 AC-9.2 a deleted occurrence isn't made again", async () => {
+  it("007 AC-9.2 an occurrence deleted just this one isn't made again", async () => {
     const first = await as(adult, (tx) =>
       createTask(tx, { title: "Skip one", repeat: { frequency: "daily", startsOn: today() } }),
     );
     const [, second] = await occurrencesOf(first);
-    await sql`update tasks.tasks set deleted_at = now() where id = ${second!.id}`.execute(
-      fixtures.db,
-    );
+    await as(adult, (tx) => deleteTask(tx, second!.id, "one"));
     await withSystemTransaction((tx) => createUpcomingOccurrences(tx), fixtures.db);
     expect((await occurrencesOf(first)).map((task) => task.id)).not.toContain(second!.id);
     expect((await occurrencesOf(first)).map((task) => task.occurs_on)).not.toContain(

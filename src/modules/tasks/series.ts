@@ -3,7 +3,7 @@ import { sql } from "kysely";
 import type { Day } from "@/lib/months";
 import type { Transaction } from "@/lib/db/transaction";
 
-import { refusalsAsTaskErrors } from "./errors";
+import { refusalsAsTaskErrors, TaskError } from "./errors";
 import { addDays } from "./rules/calendar-layout";
 import { occurrenceDates, rotationAssignee } from "./rules/occurrences";
 import type { RepeatRule, TaskStatus, TaskType } from "./schemas";
@@ -16,8 +16,8 @@ import { zonedMoment } from "./times";
  * own status, assignee, comments and photos. They're made up to 60 days
  * ahead: when the series is saved, and by the daily `tasks-occurrences` job.
  *
- * Making them is idempotent: a date the series already has a row for, even a
- * deleted one ("just this one" deleted it), is never made again.
+ * Making them is idempotent: a date the series already has a row for, even
+ * one deleted "just this one", is never made again.
  */
 
 /** How far ahead occurrences are real rows (data-model.md, research R5). */
@@ -186,12 +186,15 @@ export async function makeOccurrences(
   const dates = occurrenceDates(ruleOf(series), from, to);
   if (dates.length === 0) return [];
 
-  // Every date the series already has, deleted rows included.
+  // Every date the series already has, and those deleted "just this one"
+  // (marked detached), which must stay deleted. Occurrences replaced by
+  // "from now on" with new dates aren't counted: the new rule may want them.
   const existing = await tx
     .selectFrom("tasks.tasks")
     .select((eb) => eb.cast<string>("occurs_on", "text").as("occurs_on"))
     .where("series_id", "=", series.id)
     .where(sql<boolean>`occurs_on between ${from}::date and ${to}::date`)
+    .where((eb) => eb.or([eb("deleted_at", "is", null), eb("detached", "=", true)]))
     .execute();
   const taken = new Set(existing.map((row) => row.occurs_on));
   const missing = dates.filter((date) => !taken.has(date.day));
@@ -262,3 +265,130 @@ export async function makeOccurrences(
     return inserted.sort((a, b) => a.occurs_on.localeCompare(b.occurs_on)).map((task) => task.id);
   });
 }
+
+/**
+ * Splits a series at one of its occurrences, for "from now on" (research R5;
+ * AC-9.6, AC-9.7). The old series ends the day before it; a new series with
+ * the same rule and template starts on its date. The new series carries on
+ * exactly where the old one was: its rotation starts with whoever's turn the
+ * occurrence was, "after N times" counts what's left, and the acceptances
+ * are copied.
+ *
+ * The occurrence and every later one move to the new series, renumbered,
+ * exactly as they are (Done, Cancelled and changed "just this one" too), so
+ * the new series never makes a second occurrence on their dates. What then
+ * changes is up to the caller. Earlier ones never change.
+ *
+ * @returns the new series and the occurrences that moved, by date
+ */
+export async function splitSeries(
+  tx: Transaction,
+  houseId: string,
+  occurrence: { id: string; seriesId: string; occursOn: Day; occurrenceNumber: number },
+): Promise<{ series: SeriesRow; moved: MovedOccurrence[] }> {
+  const old = await readSeries(tx, houseId, occurrence.seriesId);
+  if (!old) throw new TaskError("not-found");
+  const day = occurrence.occursOn;
+  const number = occurrence.occurrenceNumber;
+  const rotation = await rotationOf(tx, old.id);
+  const shift = rotation.length === 0 ? 0 : number % rotation.length;
+  const turns = [...rotation.slice(shift), ...rotation.slice(0, shift)];
+
+  const { id: newId } = await tx
+    .insertInto("tasks.series")
+    .values({
+      house_id: houseId,
+      frequency: old.frequency,
+      interval: old.interval,
+      weekdays: old.weekdays,
+      month_day: old.month_day,
+      month_week: old.month_week,
+      month_weekday: old.month_weekday,
+      starts_on: day,
+      ends_on: old.ends_on,
+      end_count: old.end_count === null ? null : old.end_count - number,
+      type: old.type,
+      title: old.title,
+      description: old.description,
+      location: old.location,
+      start_time: old.start_time,
+      end_time: old.end_time,
+      for_whom: old.for_whom,
+      assignee_id: old.assignee_id,
+      event_id: old.event_id,
+    })
+    .returning("id")
+    .executeTakeFirstOrThrow();
+
+  const dayBefore = addDays(day, -1);
+  if (old.ends_on === null || old.ends_on > dayBefore) {
+    await tx
+      .updateTable("tasks.series")
+      .set({ ends_on: dayBefore })
+      .where("id", "=", old.id)
+      .execute();
+  }
+  if (turns.length > 0) {
+    await tx
+      .insertInto("tasks.series_rotation")
+      .values(
+        turns.map((member_id, position) => ({
+          house_id: houseId,
+          series_id: newId,
+          member_id,
+          position,
+        })),
+      )
+      .execute();
+  }
+  const accepted = await acceptancesOf(tx, old.id);
+  if (accepted.size > 0) {
+    await tx
+      .insertInto("tasks.series_acceptances")
+      .values(
+        [...accepted].map((member_id) => ({ house_id: houseId, series_id: newId, member_id })),
+      )
+      .execute();
+  }
+
+  const moved = await tx
+    .updateTable("tasks.tasks")
+    .set({
+      series_id: newId,
+      occurrence_number: sql<number>`occurrence_number - ${number}`,
+    })
+    .where("house_id", "=", houseId)
+    .where("series_id", "=", old.id)
+    .where("deleted_at", "is", null)
+    .where(sql<boolean>`occurs_on >= ${day}::date`)
+    .returning([
+      "id",
+      "status",
+      "detached",
+      "occurrence_number",
+      (eb) => eb.cast<string>("occurs_on", "text").as("occurs_on"),
+    ])
+    .execute();
+
+  return {
+    series: (await readSeries(tx, houseId, newId))!,
+    moved: moved
+      .map((row) => ({
+        id: row.id,
+        status: row.status as TaskStatus,
+        detached: row.detached,
+        occurrenceNumber: row.occurrence_number!,
+        occursOn: row.occurs_on,
+      }))
+      .sort((a, b) => a.occursOn.localeCompare(b.occursOn)),
+  };
+}
+
+/** An occurrence that moved to the new series when it was split. */
+export type MovedOccurrence = {
+  id: string;
+  status: TaskStatus;
+  detached: boolean;
+  occurrenceNumber: number;
+  occursOn: Day;
+};

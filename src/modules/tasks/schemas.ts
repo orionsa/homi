@@ -271,8 +271,21 @@ export const updateTaskSchema = z.object({
    */
   seenEventId: idSchema.optional(),
   seenStatus: taskStatusSchema.optional(),
+  /**
+   * "From now on" only (AC-9.6): a new rule from this occurrence on (its
+   * first date is the occurrence's), and a new rotation instead of one
+   * assignee. The rule decides the dates then; `dueOn` and `date` are for
+   * "just this one".
+   */
+  repeat: repeatRuleSchema.optional(),
+  rotation: rotationSchema.optional(),
 });
 export type UpdateTaskInput = z.input<typeof updateTaskSchema>;
+
+/** For an occurrence of a repeating task: "just this one" or "from now on" (AC-9.6, AC-9.7). */
+export const SERIES_SCOPES = ["one", "later"] as const;
+export const seriesScopeSchema = z.enum(SERIES_SCOPES);
+export type SeriesScope = z.infer<typeof seriesScopeSchema>;
 
 /**
  * Accepting or declining a task that waits for the caller (AC-2.3, AC-2.4),

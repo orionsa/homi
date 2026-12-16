@@ -353,15 +353,15 @@ No setup task: the plan (PR #115) and this list are the setup. Nothing new to in
   - **Tests**: integration "007 AC-9.2 a series makes each occurrence a task of its own, 60 days ahead", "007 AC-9.3 accepting one occurrence accepts all of them for that adult", "007 AC-9.4 rotation assigns in order, waiting until each adult accepts once", "007 AC-9.5 changing one occurrence leaves the others and the order", and for the job "007 AC-9.2 running the job twice adds nothing, and a day later adds the next date", its schedule, and nothing in production while `tasks` is off.
   - **How to test manually**: `npm run test:integration -- tasks-series jobs`: pass. With `npm run dev` running, `npm run job -- tasks-occurrences` locally twice: the second run adds nothing.
 
-- [ ] T019 [US9] Add "just this one" and "from now on" for editing and deleting occurrences
+- [x] T019 [US9] Add "just this one" and "from now on" for editing and deleting occurrences
   - **Blocked by**: T018
   - **Covers**: AC-9.6 (module part), AC-9.7 (module part)
-  - **Files**: src/modules/tasks/commands/{updateTask,deleteTask}.ts, src/modules/tasks/series.ts, src/modules/tasks/queries/listDeletedTasks.ts, tests/integration/tasks-series-changes.test.ts
+  - **Files**: src/modules/tasks/commands/{updateTask,deleteTask,series-changes}.ts, src/modules/tasks/series.ts (`splitSeries`), src/modules/tasks/schemas.ts (the scope; a rule and rotation for "from now on"), src/modules/tasks/queries/listDeletedTasks.ts, src/app/(app)/(shell)/events/actions.ts (linking an occurrence to an event is "just this one"), tests/integration/tasks-series-changes.test.ts
   - **Acceptance criteria** (research R5):
     - For an occurrence, `updateTask` and `deleteTask` need a scope (`series-scope-needed` without it).
     - "Just this one": only that row, marked `detached`.
-    - "From now on": the old series ends the day before; a new series starts from that occurrence with the new rule and template and copies the acceptances; later undetached occurrences not Done or Cancelled are updated in place when the dates didn't change, or soft-deleted and remade when they did; detached ones and past ones never change.
-    - Deleting "from now on" ends the series and soft-deletes its later occurrences not Done or Cancelled with one `deleted_at`; "Deleted" shows them as one item; restoring brings back the same rows and reopens the series.
+    - "From now on": the old series ends the day before; a new series starts from that occurrence with the new rule and template and copies the acceptances (its rotation starts with whoever's turn it was, and "after N times" counts what's left, so the turns and the count carry on). Every later occurrence moves to the new series as it is, so it never makes a second one on their dates; those not Done or Cancelled and not detached are updated in place when the dates didn't change, or soft-deleted and remade when they did (replaced ones aren't listed in "Deleted"); detached ones and past ones never change. The dates come from the rule then, not the due date or date fields.
+    - Deleting "from now on" splits the series the same way and soft-deletes the new series with its occurrences not Done or Cancelled, with one `deleted_at`; "Deleted" shows them as one item; restoring brings back the same rows and the series goes on. An occurrence deleted "just this one" is marked detached, so the daily job doesn't make its date again.
   - **Tests**: integration "007 AC-9.6 just this one changes one occurrence; from now on changes it and later ones not edited alone, never past ones" (also with changed days), "007 AC-9.7 deleting from now on is one item in deleted and restores the same occurrences".
   - **How to test manually**: `npm run test:integration -- tasks-series-changes`: passes.
 
