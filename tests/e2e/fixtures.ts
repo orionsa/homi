@@ -908,6 +908,51 @@ export async function addEventTo(
   return id;
 }
 
+/** One occurrence of a repeating task, as stored (spec 007, T020). */
+export type E2eOccurrence = {
+  id: string;
+  title: string;
+  occursOn: string;
+  number: number;
+  assigneeId: string | null;
+  status: string;
+  deleted: boolean;
+};
+
+/** Every occurrence of a house's repeating tasks, deleted ones included, by date. */
+export async function occurrencesOf(houseId: string): Promise<E2eOccurrence[]> {
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    const rows = await sql<
+      {
+        id: string;
+        title: string;
+        occurs_on: string;
+        occurrence_number: number;
+        assignee_id: string | null;
+        status: string;
+        deleted: boolean;
+      }[]
+    >`
+      select id, title, occurs_on::text, occurrence_number, assignee_id, status,
+             deleted_at is not null as deleted
+        from tasks.tasks
+       where house_id = ${houseId} and series_id is not null
+       order by occurs_on, deleted_at nulls first`;
+    return rows.map((row) => ({
+      id: row.id,
+      title: row.title,
+      occursOn: row.occurs_on,
+      number: row.occurrence_number,
+      assigneeId: row.assignee_id,
+      status: row.status,
+      deleted: row.deleted,
+    }));
+  } finally {
+    await sql.end();
+  }
+}
+
 /**
  * `test` with:
  * - `member`: a throwaway member in the project's language, removed afterwards;

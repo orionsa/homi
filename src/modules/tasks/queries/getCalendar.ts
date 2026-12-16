@@ -1,10 +1,12 @@
 import { sql } from "kysely";
 
 import type { Transaction } from "@/lib/db/transaction";
-import type { Day } from "@/lib/months";
+import { todayIn, type Day } from "@/lib/months";
 
 import { requireMember } from "../current";
 import { addDays } from "../rules/calendar-layout";
+import { occurrenceDates, rotationAssignee } from "../rules/occurrences";
+import { readSeries, rotationOf, ruleOf } from "../series";
 import { calendarRangeSchema } from "../schemas";
 import { localDayAndTime, zonedMoment, type Time } from "../times";
 import { asDate, peopleOf } from "./task-rows";
@@ -38,6 +40,14 @@ export type CalendarThing = {
   open: boolean;
   /** A done task: shown faded (AC-5.2). */
   done: boolean;
+  /** The task or event it opens (AC-5.5): its own id, or for a later repeating date, see `repeating`. */
+  opensId: string;
+  /**
+   * A later date of a repeating task, beyond the occurrences made so far
+   * (research R5; plan, flagged point 1): shown faded and marked as
+   * repeating; it opens the series' next real occurrence, which shows the rule.
+   */
+  repeating: boolean;
 };
 
 /**
@@ -50,9 +60,13 @@ export type CalendarThing = {
  * - events: a time slot starting on those days, or all-day and multi-day
  *   events touching any of them.
  *
+ * - repeating tasks' later dates, beyond the occurrences made so far (60
+ *   days ahead), worked out from their rule (`repeating`), in the colour of
+ *   whoever's turn it will be. They aren't tasks yet: each opens the
+ *   series' next real occurrence.
+ *
  * Deleted tasks and events are left out, as are to-dos with no due date. At
- * most 42 days at a time (a month's grid). Later repeating dates come with
- * repeating tasks (T020).
+ * most 42 days at a time (a month's grid).
  */
 export async function getCalendar(
   tx: Transaction,
@@ -144,6 +158,8 @@ export async function getCalendar(
       color,
       open: row.assignee_id === null,
       done: row.status === "done",
+      opensId: row.id,
+      repeating: false,
     };
     if (row.type === "todo") {
       return row.due_on === null ? [] : [{ ...common, kind: "todo", startDay: row.due_on }];
@@ -160,6 +176,8 @@ export async function getCalendar(
       color: null,
       open: false,
       done: false,
+      opensId: row.id,
+      repeating: false,
     };
     if (row.kind === "slot") {
       if (row.starts_at === null) return [];
@@ -169,10 +187,93 @@ export async function getCalendar(
     return [{ ...common, kind: "bar", startDay: row.start_on, endDay: row.end_on ?? row.start_on }];
   });
 
-  return [...tasks, ...events].sort(
+  const later = await laterRepeatingDates(tx, house.id, from, to, zone);
+
+  return [...tasks, ...events, ...later].sort(
     (a, b) =>
       a.startDay.localeCompare(b.startDay) ||
       (a.startTime ?? "").localeCompare(b.startTime ?? "") ||
       a.id.localeCompare(b.id),
   );
+}
+
+/**
+ * The later dates of the house's repeating tasks from `from` to `to`, after
+ * the last date each series has a row for (research R5). Each opens the
+ * series' next occurrence from today on, or its latest one.
+ */
+async function laterRepeatingDates(
+  tx: Transaction,
+  houseId: string,
+  from: Day,
+  to: Day,
+  timeZone: string,
+): Promise<CalendarThing[]> {
+  const today = todayIn(timeZone);
+  const candidates = await tx
+    .selectFrom("tasks.series as series")
+    .select([
+      "series.id",
+      sql<
+        string | null
+      >`(select max(t.occurs_on)::text from tasks.tasks t where t.series_id = series.id)`.as(
+        "last_made",
+      ),
+      sql<string | null>`coalesce(
+        (select t.id from tasks.tasks t
+          where t.series_id = series.id and t.deleted_at is null and t.occurs_on >= ${today}::date
+          order by t.occurs_on limit 1),
+        (select t.id from tasks.tasks t
+          where t.series_id = series.id and t.deleted_at is null
+          order by t.occurs_on desc limit 1))`.as("opens_id"),
+    ])
+    .where("series.house_id", "=", houseId)
+    .where("series.deleted_at", "is", null)
+    .where(sql<boolean>`series.starts_on <= ${to}::date`)
+    .where(sql<boolean>`series.ends_on is null or series.ends_on >= ${from}::date`)
+    .execute();
+
+  const found: CalendarThing[] = [];
+  const colours = new Map<string, number | null>();
+  for (const candidate of candidates) {
+    if (candidate.opens_id === null) continue;
+    if (candidate.last_made !== null && candidate.last_made >= to) continue;
+    const series = await readSeries(tx, houseId, candidate.id);
+    if (!series) continue;
+    const start =
+      candidate.last_made !== null && addDays(candidate.last_made, 1) > from
+        ? addDays(candidate.last_made, 1)
+        : from;
+    const dates = occurrenceDates(ruleOf(series), start, to);
+    if (dates.length === 0) continue;
+    const rotation = series.assignee_id ? [] : await rotationOf(tx, series.id);
+    for (const { day, number } of dates) {
+      const assignee = series.assignee_id ?? rotationAssignee(number, rotation);
+      if (assignee !== null && !colours.has(assignee)) {
+        colours.set(assignee, (await peopleOf(tx, [assignee]))(assignee)?.color ?? null);
+      }
+      const common = {
+        id: `${series.id}:${day}`,
+        source: "task" as const,
+        title: series.title,
+        color: assignee === null ? null : (colours.get(assignee) ?? null),
+        open: assignee === null,
+        done: false,
+        opensId: candidate.opens_id,
+        repeating: true,
+      };
+      found.push(
+        series.type === "todo"
+          ? { ...common, kind: "todo", startDay: day }
+          : {
+              ...common,
+              kind: "timed",
+              startDay: day,
+              startTime: series.start_time!.slice(0, 5),
+              ...(series.end_time ? { endTime: series.end_time.slice(0, 5) } : {}),
+            },
+      );
+    }
+  }
+  return found;
 }

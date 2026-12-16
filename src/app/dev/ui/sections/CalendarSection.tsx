@@ -53,6 +53,11 @@ async function sampleItems(): Promise<Item[]> {
     item("trash", "todo", "2026-12-03", t("trash"), { color: 9 }),
     item("hotel", "todo", "2026-12-03", t("bookHotel"), { color: 6 }),
     item("birthday", "bar", "2026-12-28", t("birthday"), { endDay: "2026-12-28" }),
+    // A later date of a repeating task, not made yet (spec 007, T020).
+    item("trash-later", "todo", "2026-12-20", t("trash"), {
+      color: 9,
+      repeatingLabel: (await getTranslations("tasks.calendar"))("repeating"),
+    }),
   ];
 }
 

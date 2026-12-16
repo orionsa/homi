@@ -1,9 +1,9 @@
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { withUserTransaction } from "@/lib/db/transaction";
-import { formatDate, formatMoney } from "@/lib/format";
+import { formatDate, formatMoney, isolate } from "@/lib/format";
 import { photoUrl } from "@/lib/photos/paths";
 import { isReleased } from "@/lib/release";
 import { listExpensesBySource } from "@/modules/finance";
@@ -25,6 +25,7 @@ import { peopleNames } from "../task-rows";
 import { TaskButtons } from "../TaskButtons";
 import { taskWhen } from "../task-when";
 import { Photos } from "../Photos";
+import { repeatWords, type RepeatTranslator } from "../repeat-words";
 import { Comments, type CommentView } from "./Comments";
 import { tasksPage } from "../tasks-server";
 import { TasksScreen } from "../TasksScreen";
@@ -56,6 +57,7 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
   const { id } = await params;
   const t = await getTranslations("tasks");
   const finance = await isReleased("finance");
+  const locale = await getLocale();
   const loaded = await withUserTransaction(user, async (tx) => {
     try {
       const task = await getTask(tx, id);
@@ -80,6 +82,31 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
   const when = taskWhen(task, house.timeZone);
   if (when) {
     fields.push({ label: t(task.type === "todo" ? "page.due" : "page.when"), value: when });
+  }
+  // AC-9.1: a repeating task's rule in words, with who takes turns.
+  if (task.repeat) {
+    const repeatT = (await getTranslations("tasks.repeat")) as unknown as RepeatTranslator;
+    fields.push({
+      label: t("page.repeats"),
+      value: (
+        <span className="flex flex-col gap-0.5">
+          {/* Names keep their own direction inside the sentence. */}
+          <span>
+            {repeatWords(
+              task.repeat.rule,
+              task.repeat.rotation.map((person) => isolate(nameOf(person))),
+              repeatT,
+              locale,
+            )}
+          </span>
+          {task.repeat.detached ? (
+            <Text as="span" variant="caption" tone="muted">
+              {t("page.detached")}
+            </Text>
+          ) : null}
+        </span>
+      ),
+    });
   }
   if (task.location) {
     fields.push({ label: t("page.location"), value: <UserText>{task.location}</UserText> });
@@ -248,6 +275,7 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
         editHref={`/tasks/${task.id}/edit`}
         people={peopleNames(members)}
         askCost={finance}
+        repeating={task.repeat !== null}
       />
       <Photos
         owner={{ taskId: task.id }}

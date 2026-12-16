@@ -68,6 +68,25 @@ describe("CalendarWeek", () => {
     expect(pieces.some((piece) => piece.includes("lg:rounded-e-md"))).toBe(false);
   });
 
+  it("007 AC-9.2 a later repeating date is faded with the repeat mark, not struck through", () => {
+    const later = render(
+      <CalendarWeek
+        label="Week"
+        days={days.map((day, index) =>
+          index === 0
+            ? { ...day, todos: [entry("Trash", { color: 9, repeatingLabel: "Repeats" })] }
+            : day,
+        )}
+        rows={1}
+        emptyLabel="Nothing planned"
+        todayLabel="Today"
+      />,
+    );
+    expect(later).toContain('aria-label="Repeats"');
+    expect(later).toContain("border-dashed");
+    expect(later).not.toContain("line-through");
+  });
+
   it("an empty day says nothing is planned", () => {
     expect(week().match(/Nothing planned/g)).toHaveLength(3);
   });

@@ -5,6 +5,7 @@ import { withUserTransaction } from "@/lib/db/transaction";
 import { getTask, isTaskError, localDayAndTime } from "@/modules/tasks";
 
 import { taskFormData } from "../../form-data";
+import { choiceFromRule } from "../../repeat-form";
 import { TaskForm } from "../../TaskForm";
 import { tasksPage } from "../../tasks-server";
 import { TasksScreen } from "../../TasksScreen";
@@ -40,6 +41,14 @@ export default async function EditTaskPage({ params }: { params: Promise<{ id: s
         members={data.members}
         back={`/tasks/${task.id}`}
         detailsOpen
+        repeating={
+          task.repeat
+            ? {
+                choice: choiceFromRule(task.repeat.rule),
+                rotation: task.repeat.rotation.map((person) => person.id),
+              }
+            : undefined
+        }
         values={{
           type: task.type,
           title: task.title,

@@ -760,7 +760,32 @@
       "dropCancel": "Keep it",
       "startMissing": "An appointment needs a start time.",
       "dateMissing": "An appointment needs a date.",
-      "inEvent": "In the event: {name}"
+      "inEvent": "In the event: {name}",
+      "repeat": "Repeat",
+      "repeatNone": "Doesn't repeat",
+      "repeatDaily": "Daily",
+      "repeatWeekly": "Weekly",
+      "repeatMonthly": "Monthly",
+      "repeatYearly": "Yearly",
+      "interval": "{frequency, select, daily {Every how many days} weekly {Every how many weeks} monthly {Every how many months} other {Every how many years}}",
+      "weekdays": "On which days",
+      "weekdaysMissing": "Choose at least one day.",
+      "monthBy": "Which day of the month",
+      "monthByDate": "The same date as the first one",
+      "monthByWeekday": "The same weekday, for example the second Tuesday",
+      "ends": "Ends",
+      "endsNever": "Never",
+      "endsOn": "On a date",
+      "endsAfter": "After a number of times",
+      "endsOnDate": "Last date",
+      "endCount": "How many times",
+      "endMissing": "Fill in when it ends.",
+      "repeatNeedsDate": "A repeating task needs a first date.",
+      "rotation": "Take turns (optional)",
+      "rotationHint": "Tap people in the order they take turns. With nobody chosen, one person does every date.",
+      "moveUp": "Move {name} earlier",
+      "rotationInstead": "Turns decide who does each date.",
+      "repeatOnEditHint": "Changes to how it repeats apply from this date on."
     },
     "page": {
       "type": "Type",
@@ -779,7 +804,9 @@
       "declinedReason": "Reason: {reason}",
       "when": "When",
       "location": "Place",
-      "event": "Event"
+      "event": "Event",
+      "repeats": "Repeats",
+      "detached": "This date was changed on its own."
     },
     "actions": {
       "markDone": "Mark done",
@@ -809,7 +836,8 @@
       "restore": "Restore",
       "restored": "Restored",
       "by": "Deleted by {name}, {date}",
-      "byUnknown": "Deleted {date}"
+      "byUnknown": "Deleted {date}",
+      "repeating": "{count, plural, one {Repeating task, 1 date} other {Repeating task, # dates}}"
     },
     "type": {
       "todo": "To-do",
@@ -851,7 +879,8 @@
       "previousWeek": "Previous week",
       "nextWeek": "Next week",
       "previousMonth": "Previous month",
-      "nextMonth": "Next month"
+      "nextMonth": "Next month",
+      "repeating": "Repeats"
     },
     "waitingTitle": "Waiting for my answer",
     "answer": {
@@ -904,6 +933,24 @@
       "deleteTitle": "Delete this comment?",
       "deleteConfirm": "Delete",
       "deleted": "Comment deleted"
+    },
+    "repeat": {
+      "daily": "{interval, plural, one {Every day} other {Every # days}}",
+      "weekly": "{interval, plural, one {Every {days}} other {Every # weeks on {days}}}",
+      "monthlyDay": "{interval, plural, one {Every month on day {day}} other {Every # months on day {day}}}",
+      "monthlyWeekday": "{interval, plural, one {Every month} other {Every # months}} on the {week, select, 1 {first} 2 {second} 3 {third} 4 {fourth} other {fifth}} {weekday}",
+      "yearly": "{interval, plural, one {Every year} other {Every # years}} on {date}",
+      "until": "{rule}, until {date}",
+      "times": "{rule}, {count, plural, one {once} other {# times}}",
+      "rotating": "{rule}, rotating between {names}"
+    },
+    "scope": {
+      "saveTitle": "Change a repeating task",
+      "deleteTitle": "Delete a repeating task",
+      "one": "Just this one",
+      "later": "From now on",
+      "oneDisabled": "How it repeats can only change from now on.",
+      "close": "Close"
     }
   },
   "events": {

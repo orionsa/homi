@@ -365,10 +365,10 @@ No setup task: the plan (PR #115) and this list are the setup. Nothing new to in
   - **Tests**: integration "007 AC-9.6 just this one changes one occurrence; from now on changes it and later ones not edited alone, never past ones" (also with changed days), "007 AC-9.7 deleting from now on is one item in deleted and restores the same occurrences".
   - **How to test manually**: `npm run test:integration -- tasks-series-changes`: passes.
 
-- [ ] T020 [US9] Build repeating tasks on the screens: the repeat fields, the scope question, later dates on the calendar
+- [x] T020 [US9] Build repeating tasks on the screens: the repeat fields, the scope question, later dates on the calendar
   - **Blocked by**: T019
   - **Covers**: AC-9.1, AC-9.2, AC-9.6, AC-9.7
-  - **Files**: src/app/(app)/(shell)/tasks/{TaskForm.tsx,RepeatFields.tsx,ScopeDialog.tsx,actions.ts,[id]/page.tsx (the rule),deleted/page.tsx}, src/modules/tasks/queries/getCalendar.ts (later dates beyond 60 days, faded, linking to the series' next real occurrence), messages/*.json, tests/e2e/tasks-series.spec.ts, tests/integration/tasks-calendar.test.ts
+  - **Files**: src/app/(app)/(shell)/tasks/{TaskForm.tsx,RepeatFields.tsx,ScopeDialog.tsx,repeat-form.ts (the form's choice ↔ the rule; the first date is the task's own date),repeat-words.ts and repeat-words.test.ts (the rule in words),TaskButtons.tsx (the scope question on delete),actions.ts,[id]/page.tsx (the rule),[id]/edit/page.tsx (the series' rule and turns),deleted/page.tsx ("Repeating task, N dates")}, src/modules/tasks/queries/{getCalendar.ts (later dates beyond 60 days, faded, linking to the series' next real occurrence),getTask.ts (`repeat`: rule, turns, detached)}, src/ui/{icons.tsx (`Repeat`),components/calendar-entry.tsx (`repeatingLabel`: dashed and faded),components/CalendarWeek.test.tsx}, src/app/dev/ui/sections/CalendarSection.tsx, messages/*.json, tests/e2e/tasks-series.spec.ts and tests/e2e/fixtures.ts (`occurrencesOf`), tests/integration/tasks-calendar.test.ts. The Repeat section shows when adding a task and when editing an occurrence; turning a one-off task into a repeating one while editing isn't offered yet (the module refuses it as `invalid`).
   - **Acceptance criteria**:
     - The form's "Repeat" section: daily, weekly (days), monthly (a date or "the second Tuesday"), yearly; every N; ending never, on a date or after N times; rotation: pick adults and order them.
     - Saving or deleting an occurrence asks "Just this one" or "From now on".

@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
-import type { TaskButton, TaskStatus } from "@/modules/tasks";
+import type { SeriesScope, TaskButton, TaskStatus } from "@/modules/tasks";
 import { Button, Pencil, toast, Trash2 } from "@/ui";
 
 import {
@@ -18,6 +18,7 @@ import {
 import { CostDialog } from "./[id]/CostDialog";
 import { TakeButton } from "./TakeButton";
 import { AnswerButtons } from "./AnswerButtons";
+import { ScopeDialog } from "./ScopeDialog";
 import { TaskErrorText, type PeopleNames } from "./TaskError";
 import type { TaskFormError } from "./tasks-server";
 import { useTaskUndoToast } from "./useTaskUndoToast";
@@ -30,6 +31,8 @@ import { useTaskUndoToast } from "./useTaskUndoToast";
  * are told and the page shows it as it is now (research R3). Delete goes
  * back to the list and offers "Undo" (AC-1.10). After "Mark done"
  * succeeds, "Did this cost anything?" when `askCost` (spec 007, AC-8.1).
+ * Deleting an occurrence of a repeating task asks "Just this one" or "From
+ * now on" first (AC-9.7).
  */
 export function TaskButtons({
   taskId,
@@ -38,6 +41,7 @@ export function TaskButtons({
   editHref,
   people,
   askCost = false,
+  repeating = false,
 }: {
   taskId: string;
   status: TaskStatus;
@@ -47,6 +51,8 @@ export function TaskButtons({
   people: PeopleNames;
   /** Ask "Did this cost anything?" after "Mark done": only while `finance` is released (AC-8.5). */
   askCost?: boolean;
+  /** An occurrence of a repeating task. */
+  repeating?: boolean;
 }) {
   const t = useTranslations("tasks.actions");
   const router = useRouter();
@@ -55,6 +61,7 @@ export function TaskButtons({
   const [running, setRunning] = useState<string | null>(null);
   const [error, setError] = useState<TaskFormError | null>(null);
   const [costOpen, setCostOpen] = useState(false);
+  const [askScope, setAskScope] = useState(false);
 
   function run(
     name: string,
@@ -74,10 +81,10 @@ export function TaskButtons({
     });
   }
 
-  function remove() {
+  function remove(scope?: SeriesScope) {
     setRunning("delete");
     startTransition(async () => {
-      const result = await deleteTaskAction(taskId);
+      const result = await deleteTaskAction(taskId, scope);
       if (result) {
         setError(result.error);
         return;
@@ -133,10 +140,26 @@ export function TaskButtons({
         <Button variant="ghost" icon={Pencil} href={editHref}>
           {t("edit")}
         </Button>
-        <Button variant="danger" icon={Trash2} loading={busy("delete")} onClick={remove}>
+        <Button
+          variant="danger"
+          icon={Trash2}
+          loading={busy("delete")}
+          onClick={() => (repeating ? setAskScope(true) : remove())}
+        >
           {t("delete")}
         </Button>
       </div>
+      {repeating ? (
+        <ScopeDialog
+          open={askScope}
+          onOpenChange={setAskScope}
+          purpose="delete"
+          onChoose={(scope) => {
+            setAskScope(false);
+            remove(scope);
+          }}
+        />
+      ) : null}
     </div>
   );
 }

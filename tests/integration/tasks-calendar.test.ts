@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { withUserTransaction } from "@/lib/db/transaction";
+import { todayIn } from "@/lib/months";
 import {
   cancelTask,
   createEvent,
@@ -9,6 +10,7 @@ import {
   deleteTask,
   getCalendar,
   markDone,
+  addDays,
   type CalendarThing,
 } from "@/modules/tasks";
 
@@ -122,6 +124,8 @@ describe("appointments on the calendar (AC-5.2)", () => {
       color: 1,
       open: false,
       done: false,
+      opensId: mine,
+      repeating: false,
     });
     expect(byId(things, open)).toMatchObject({
       kind: "timed",
@@ -171,6 +175,8 @@ describe("to-dos on the calendar (AC-5.3)", () => {
       color: null,
       open: true,
       done: false,
+      opensId: due,
+      repeating: false,
     });
     for (const id of [cancelled, deleted, undated, before])
       expect(byId(things, id)).toBeUndefined();
@@ -220,6 +226,8 @@ describe("events on the calendar (AC-5.4)", () => {
       color: null,
       open: false,
       done: false,
+      opensId: slot,
+      repeating: false,
     });
     expect(byId(things, allDay)).toMatchObject({
       kind: "bar",
@@ -243,5 +251,49 @@ describe("the range", () => {
     await expect(calendar(adult, "2030-01-01", "2030-02-12")).rejects.toThrow();
     // Six weeks, a month's whole grid, is fine.
     await expect(calendar(adult, "2030-01-01", "2030-02-11")).resolves.toBeInstanceOf(Array);
+  });
+});
+
+describe("repeating tasks on the calendar (AC-9.2)", () => {
+  it("007 AC-9.2 the calendar shows repeating dates beyond 60 days, faded", async () => {
+    const today = todayIn("Asia/Jerusalem");
+    const first = await as(adult, (tx) =>
+      createTask(tx, {
+        title: "Take out the trash",
+        rotation: [adult.memberId, partner.memberId],
+        repeat: { frequency: "daily", startsOn: today },
+      }),
+    );
+    // Days 55 to 70 from today: real occurrences up to day 60, worked-out dates after.
+    const things = (await calendar(adult, addDays(today, 55), addDays(today, 70))).filter(
+      (thing) => thing.title === "Take out the trash",
+    );
+    expect(things.map((thing) => thing.startDay)).toEqual(
+      Array.from({ length: 16 }, (_, index) => addDays(today, 55 + index)),
+    );
+    const real = things.filter((thing) => !thing.repeating);
+    const later = things.filter((thing) => thing.repeating);
+    expect(real.map((thing) => thing.startDay)).toEqual(
+      Array.from({ length: 6 }, (_, index) => addDays(today, 55 + index)),
+    );
+    expect(real.every((thing) => thing.opensId === thing.id)).toBe(true);
+    // Later ones open the series' next occurrence (today's), in the colour of whose turn it is.
+    expect(later.every((thing) => thing.opensId === first)).toBe(true);
+    expect(later.map((thing) => thing.color)).toEqual(
+      later.map((_, index) => ((61 + index) % 2 === 0 ? 1 : 2)),
+    );
+
+    // Three months ahead, still there.
+    const farther = (await calendar(adult, addDays(today, 90), addDays(today, 96))).filter(
+      (thing) => thing.title === "Take out the trash",
+    );
+    expect(farther).toHaveLength(7);
+    expect(farther.every((thing) => thing.repeating)).toBe(true);
+    // Another house sees none of it.
+    expect(
+      (await calendar(otherHouse, addDays(today, 90), addDays(today, 96))).filter(
+        (thing) => thing.title === "Take out the trash",
+      ),
+    ).toEqual([]);
   });
 });

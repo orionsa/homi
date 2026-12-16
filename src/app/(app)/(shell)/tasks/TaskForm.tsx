@@ -18,7 +18,12 @@ import {
   UserText,
 } from "@/ui";
 
+import type { SeriesScope } from "@/modules/tasks";
+
 import { saveTaskAction, type TaskFormState } from "./actions";
+import { parseRepeatChoice, type RepeatChoice } from "./repeat-form";
+import { RepeatFields, type RepeatProblem } from "./RepeatFields";
+import { ScopeDialog } from "./ScopeDialog";
 import { TaskErrorText } from "./TaskError";
 
 export type TaskFormValues = {
@@ -53,6 +58,12 @@ export type TaskFormProps = {
   detailsOpen?: boolean;
   /** Added from an event's page (`?event=`, AC-6.3): the task is linked to it. */
   event?: { id: string; title: string };
+  /**
+   * Editing an occurrence of a repeating task (AC-9.6): its series' rule and
+   * turns. Saving asks "Just this one" or "From now on". A one-off task being
+   * edited has no Repeat section.
+   */
+  repeating?: { choice: RepeatChoice; rotation: string[] };
 };
 
 /**
@@ -76,6 +87,7 @@ export function TaskForm({
   back,
   detailsOpen = false,
   event,
+  repeating,
 }: TaskFormProps) {
   const t = useTranslations("tasks.form");
   const types = useTranslations("tasks.type");
@@ -88,6 +100,10 @@ export function TaskForm({
   const [whenMissing, setWhenMissing] = useState<"date" | "start" | null>(null);
   const [askDrop, setAskDrop] = useState(false);
   const [dropConfirmed, setDropConfirmed] = useState(false);
+  const [repeatProblem, setRepeatProblem] = useState<RepeatProblem>(null);
+  const [takingTurns, setTakingTurns] = useState(false);
+  const [askScope, setAskScope] = useState<"any" | "later" | null>(null);
+  const [scope, setScope] = useState<SeriesScope | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
 
   // Each saved result is handled once: the effect runs again when the page
@@ -111,7 +127,10 @@ export function TaskForm({
       else if (!data.get("startTime")) missing = "start";
     }
     setWhenMissing(missing);
-    if (title === "" || missing) {
+    const problem = repeatProblemOf(data);
+    setRepeatProblem(problem);
+    if (problem && !open) setOpen(true);
+    if (title === "" || missing || problem) {
       event.preventDefault();
       return;
     }
@@ -119,6 +138,12 @@ export function TaskForm({
     if (taskId && values.type === "appointment" && type === "todo" && !dropConfirmed) {
       event.preventDefault();
       setAskDrop(true);
+      return;
+    }
+    // An occurrence: "Just this one" or "From now on" (AC-9.6); a new rule or turns only from now on.
+    if (repeating && !scope) {
+      event.preventDefault();
+      setAskScope(data.has("repeat") || data.has("rotation") ? "later" : "any");
       return;
     }
     sendKeepingValues(event, action);
@@ -137,6 +162,7 @@ export function TaskForm({
       {seenStatus ? <input type="hidden" name="seenStatus" value={seenStatus} /> : null}
       <input type="hidden" name="back" value={back} />
       {dropConfirmed ? <input type="hidden" name="confirmDrop" value="yes" /> : null}
+      {scope ? <input type="hidden" name="scope" value={scope} /> : null}
       {event ? (
         <>
           <input type="hidden" name="eventId" value={event.id} />
@@ -213,6 +239,8 @@ export function TaskForm({
         label={t("assignee")}
         name="assigneeId"
         defaultValue={values.assigneeId}
+        disabled={takingTurns}
+        hint={takingTurns ? t("rotationInstead") : undefined}
         options={[
           { value: "", label: t("nobody") },
           ...assignees.map((person) => ({ value: person.id, label: person.name })),
@@ -257,6 +285,15 @@ export function TaskForm({
           defaultValue={values.description}
           maxLength={2000}
         />
+        {!taskId || repeating ? (
+          <RepeatFields
+            adults={assignees}
+            initial={repeating}
+            editing={Boolean(taskId)}
+            problem={repeatProblem}
+            onRotationChange={setTakingTurns}
+          />
+        ) : null}
       </div>
 
       <TaskErrorText error={error} />
@@ -276,6 +313,39 @@ export function TaskForm({
           setTimeout(() => formRef.current?.requestSubmit(), 0);
         }}
       />
+      <ScopeDialog
+        open={askScope !== null}
+        onOpenChange={(isOpen) => {
+          if (!isOpen) setAskScope(null);
+        }}
+        purpose="save"
+        onlyLater={askScope === "later"}
+        onChoose={(chosen) => {
+          setScope(chosen);
+          setAskScope(null);
+          // Sent once the hidden answer is on the form; asked again on the next save.
+          setTimeout(() => {
+            formRef.current?.requestSubmit();
+            setScope(null);
+          }, 0);
+        }}
+      />
     </form>
   );
+}
+
+/**
+ * What the Repeat section is missing (AC-9.1): a first date (the task's own
+ * date), a weekly task's days, or the end it says it has. The server checks
+ * it all again.
+ */
+function repeatProblemOf(data: FormData): RepeatProblem {
+  const choice = parseRepeatChoice(String(data.get("repeat") ?? ""));
+  if (!choice) return null;
+  const first = data.get("type") === "appointment" ? data.get("date") : data.get("dueOn");
+  if (!first) return "date";
+  if (choice.frequency === "weekly" && (choice.weekdays ?? []).length === 0) return "weekdays";
+  if (choice.ends === "on" && !choice.endsOn) return "end";
+  if (choice.ends === "after" && !(choice.endCount && choice.endCount > 0)) return "end";
+  return null;
 }
