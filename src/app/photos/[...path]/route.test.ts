@@ -37,6 +37,15 @@ describe("GET /photos/[...path]", () => {
     expect((await get(`${HOUSE}/house/${FILE}.webp`)).status).toBe(404);
   });
 
+  it("007 AC-7.5 serves task and event photos the person may see, and not found otherwise", async () => {
+    const TASK = "6a000000-0000-4000-8000-000000000001";
+    expect((await get(`${HOUSE}/tasks/${TASK}/${FILE}.webp`)).status).toBe(200);
+    expect((await get(`${HOUSE}/events/${TASK}/${FILE}.jpg`)).status).toBe(200);
+    stored.value = null;
+    expect((await get(`${HOUSE}/tasks/${TASK}/${FILE}.webp`)).status).toBe(404);
+    expect((await get(`${HOUSE}/events/${TASK}/${FILE}.jpg`)).status).toBe(404);
+  });
+
   it("answers not found for paths that aren't photos, and when signed out", async () => {
     expect((await get(`${HOUSE}/house/../secret.webp`)).status).toBe(404);
     session.value = null;

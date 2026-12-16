@@ -99,6 +99,8 @@ export function fromDatabaseError(error: unknown): TaskError | null {
   if (code === "23514" && typeof constraint === "string") {
     if (INPUT_CHECKS.includes(constraint)) return new TaskError("invalid");
     if (TIME_CHECKS.includes(constraint)) return new TaskError("bad-times");
+    // The trigger on task and event photos (migration 0018).
+    if (constraint === "photos_at_most_ten") return new TaskError("too-many-photos");
   }
   return null;
 }

@@ -24,6 +24,9 @@ describe("tasks errors", () => {
     expect(fromDatabaseError({ code: "23514", constraint_name: "ends_after_start" })).toEqual(
       new TaskError("bad-times"),
     );
+    expect(fromDatabaseError({ code: "23514", constraint_name: "photos_at_most_ten" })).toEqual(
+      new TaskError("too-many-photos"),
+    );
   });
 
   it("leaves a broken rule of the module's own as a real fault", () => {

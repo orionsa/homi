@@ -3,10 +3,12 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { withUserTransaction } from "@/lib/db/transaction";
+import { photoUrl } from "@/lib/photos/paths";
 import { listMembers } from "@/modules/identity";
 import { getEvent, isTaskError, listTasks } from "@/modules/tasks";
 import { Button, Card, Plus, TaskRow, Text, UserText } from "@/ui";
 
+import { Photos } from "../../tasks/Photos";
 import { taskRowMaker } from "../../tasks/task-rows";
 import { tasksPage } from "../../tasks/tasks-server";
 import { eventWhen, participantNamer } from "../event-shown";
@@ -19,7 +21,8 @@ import { UnlinkTaskButton } from "../UnlinkTaskButton";
  * One event (spec 007; contracts/routes.md `/events/[id]`): when it is, its
  * place, who takes part (guests marked) and its note (AC-6.1, AC-6.2); its
  * tasks with their status and assignee, "Add a task" and "Link a task", and
- * "Remove from the event" on each (AC-6.3, AC-6.4); Edit and Delete
+ * "Remove from the event" on each (AC-6.3, AC-6.4); its photos (AC-7.3,
+ * AC-7.4); Edit and Delete
  * (AC-6.6). It has no owner and no status (AC-6.7). Another house's event,
  * a deleted one or an unknown id: "page not found".
  */
@@ -128,6 +131,11 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
           />
         </div>
       </section>
+
+      <Photos
+        owner={{ eventId: event.id }}
+        photos={event.photos.map((photo) => ({ id: photo.id, url: photoUrl(photo.path) ?? "" }))}
+      />
 
       <EventButtons eventId={event.id} editHref={`/events/${event.id}/edit`} />
     </EventsScreen>

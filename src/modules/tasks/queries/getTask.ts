@@ -4,6 +4,7 @@ import { requireMember } from "../current";
 import { TaskError } from "../errors";
 import { allowedButtons, type TaskButton } from "../rules/status";
 import { idSchema, type TaskStatus } from "../schemas";
+import { photosOf, type TaskPhoto } from "./photo-rows";
 import {
   asDate,
   peopleOf,
@@ -38,6 +39,8 @@ export type TaskDetail = TaskSummary & {
   buttons: TaskButton[];
   /** Its comments, oldest first (AC-7.1). */
   comments: TaskComment[];
+  /** Its photos, oldest first (AC-7.3). */
+  photos: TaskPhoto[];
 };
 
 /** One of the house's tasks, not deleted; `not-found` otherwise. */
@@ -93,5 +96,6 @@ export async function getTask(tx: Transaction, id: string): Promise<TaskDetail> 
       editedAt: asDate(comment.edited_at),
       mine: comment.author_id === member.id,
     })),
+    photos: await photosOf(tx, house.id, { taskId }),
   };
 }

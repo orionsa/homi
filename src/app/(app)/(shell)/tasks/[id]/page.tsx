@@ -24,6 +24,7 @@ import {
 import { peopleNames } from "../task-rows";
 import { TaskButtons } from "../TaskButtons";
 import { taskWhen } from "../task-when";
+import { Photos } from "../Photos";
 import { Comments, type CommentView } from "./Comments";
 import { tasksPage } from "../tasks-server";
 import { TasksScreen } from "../TasksScreen";
@@ -42,7 +43,7 @@ const STATUS_TONE: Record<string, ChipTone> = {
  * <name>" and why: AC-2.1, AC-2.5, AC-2.7), and the buttons its status
  * allows the person (AC-1.3, AC-1.6–1.8, AC-2.3, AC-2.4), with Edit and
  * Delete (AC-1.9, AC-1.10), its event (AC-6.3), and its comments (AC-7.1,
- * AC-7.2; former members labelled as such). Another
+ * AC-7.2; former members labelled as such) and photos (AC-7.3, AC-7.4). Another
  * house's task, a deleted one or an unknown id: "page not found".
  *
  * While `finance` is released (AC-8.5): "Did this cost anything?" after
@@ -247,6 +248,10 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
         editHref={`/tasks/${task.id}/edit`}
         people={peopleNames(members)}
         askCost={finance}
+      />
+      <Photos
+        owner={{ taskId: task.id }}
+        photos={task.photos.map((photo) => ({ id: photo.id, url: photoUrl(photo.path) ?? "" }))}
       />
       <Comments taskId={task.id} comments={comments} />
     </TasksScreen>

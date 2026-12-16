@@ -826,10 +826,16 @@
       "declinedWithReason": "Declined by {name}: {reason}"
     },
     "photos": {
+      "title": "Photos",
+      "add": "Add photo",
       "photo": "Photo {number} of {count}",
       "remove": "Remove photo {number}",
-      "add": "Add photo",
-      "close": "Close"
+      "close": "Close",
+      "removed": "Photo removed",
+      "restored": "Photo back",
+      "full": "10 photos, the most there can be.",
+      "working": "Adding the photo…",
+      "unreadable": "That picture couldn't be read. Try another one."
     },
     "calendar": {
       "today": "Today",

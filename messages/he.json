@@ -826,10 +826,16 @@
       "declinedWithReason": "{name} סירב/ה: {reason}"
     },
     "photos": {
+      "title": "תמונות",
+      "add": "הוספת תמונה",
       "photo": "תמונה {number} מתוך {count}",
       "remove": "הסרת תמונה {number}",
-      "add": "הוספת תמונה",
-      "close": "סגירה"
+      "close": "סגירה",
+      "removed": "התמונה הוסרה",
+      "restored": "התמונה חזרה",
+      "full": "10 תמונות, המספר המרבי.",
+      "working": "מוסיפים את התמונה…",
+      "unreadable": "לא הצלחנו לקרוא את התמונה. אפשר לנסות תמונה אחרת."
     },
     "calendar": {
       "today": "היום",
