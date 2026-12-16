@@ -7,6 +7,7 @@ Events are things the household attends, such as a vacation, dinner at a parent'
 - 2026-11-30: Created from the agreed product plan.
 - 2026-12-04: An event's total cost comes from tags on expenses, in phase 1, instead of linking expenses to the event in phase 2 (product owner).
 - 2026-12-14: The reminder is added with notifications, not with events themselves (spec 007) (product owner).
+- 2026-12-16: Event reminders go to the adult participants, from the house's default; Today shows events up to 3 days ahead (spec 008) (product owner).
 
 ## Events vs. appointments
 
@@ -25,12 +26,12 @@ Events are things the household attends, such as a vacation, dinner at a parent'
 - Location
 - **Participants:** house members (kids included), plus optional guests from outside the house as plain names ("Mom", "Dana's family"). Guests have no account and get no notifications.
 - Note, photos and files (a hotel booking confirmation)
-- Reminder: the day before by default, editable, sent to the participating adults *(default assumed; confirm or change)*; added with notifications
+- Reminder: the house's default (the day before unless the house changes it), editable, sent to the participating adults; nobody when no adult participates ([notifications.md](notifications.md#reminders))
 - **Linked tasks:** ordinary tasks shown inside the event ("Book the hotel", "Bring dessert"). They're assigned and confirmed like any task ([tasks.md](tasks.md)).
 
 ## On the calendar
 
-One-time events show at their time. All-day and multi-day events show as a bar across their days. Today shows today's events, and upcoming ones a few days ahead *(default assumed; confirm or change)*.
+One-time events show at their time. All-day and multi-day events show as a bar across their days. Today shows today's events, and upcoming ones from tomorrow to 3 days ahead.
 
 ## An event's cost
 

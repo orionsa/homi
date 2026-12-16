@@ -4,6 +4,7 @@ Anyone with a Google account can sign in to Homi. This document covers the pages
 
 ## Change log
 
+- 2026-12-16: Phone notifications pass through your phone's or browser's push service, encrypted for your device (spec 008) (product owner).
 - 2026-12-09: Terms of use page at `/terms`, linked from the homepage; signing in is agreeing to it (product owner).
 - 2026-12-09: The homepage and privacy page are built (spec 004). Erasing an account by email has a written procedure ([account-erasure runbook](../runbooks/account-erasure.md)); for now it covers accounts without a house.
 - 2026-12-03: Created: public homepage and privacy page, and erasing an account (product owner).
@@ -37,6 +38,7 @@ The product owner approves the final wording. The page must state these facts, a
 - **Vercel:** hosts the app.
 - **Google:** sign-in, and Google Drive holds the encrypted nightly backups.
 - **GitHub Actions:** runs the nightly backup job.
+- **Apple, Google, Mozilla or Microsoft push services:** carry phone and browser notifications to your device, depending on which phone or browser you use. Each notification is encrypted for your device only, so they can't read it. A notification shows a short text (a task's title, a name, an amount), which can appear on your lock screen; you choose which notifications you get, in your settings.
 
 **Logs:** the server's logs hold no personal data. Vercel keeps them for 1 hour, Supabase for 1 day.
 

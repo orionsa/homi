@@ -6,6 +6,7 @@ Tasks replace the WhatsApp group: every household job has a clear owner, a statu
 
 - 2026-11-30: Created from the agreed product plan.
 - 2026-12-14: Any adult can mark any task done; until notifications exist, a decline shows on the task, tasks waiting for an answer are listed first in Tasks, and reminders are added with notifications (spec 007) (product owner).
+- 2026-12-16: The reminder field arrives with notifications, starting from the house's default (spec 008) (product owner).
 
 ## Two kinds of task
 
@@ -24,7 +25,7 @@ Tasks replace the WhatsApp group: every household job has a clear owner, a statu
 - Description
 - Photos and files (a photo of the broken thing, a doctor's referral)
 - Comments
-- Reminder: one day before by default, editable per task, can be turned off (added with notifications)
+- Reminder: the house's default (one day before unless the house changes it), editable per task, can be turned off; choices and times in [notifications.md](notifications.md#reminders)
 - Repeat rule
 - Linked event (optional, see [events.md](events.md))
 - Created by

@@ -14,6 +14,7 @@ The tables behind Homi, one Postgres schema per module. This is the design-level
 - 2026-12-12: shopping schema built (spec 005, T002, migrations 0014 and 0015): the four tables, their rules, `shopping.add_main_list` for the Supermarket list, setup step `shopping`, switch `shopping`. `name_key` is a generated column (`lower(name)`) rather than a trigger.
 - 2026-12-13: Migration 0016 (spec 005, T003): `shopping.announce_change` on trips and trip items, and the `realtime.messages` policy letting only a house's members receive its `shopping:<house>` announcements.
 - 2026-12-14: tasks schema for spec 007 (plan): no reminder or renewal columns yet; rotation as its own table; `task_files` / `event_files` become `task_photos` / `event_photos`; `task_comments` becomes `comments`; declined by, status before done, cancelled at, detached and occurrence number on tasks; event kinds. Exact rules: [spec 007 data-model.md](../../specs/007-tasks-events/data-model.md).
+- 2026-12-16: notifications schema for spec 008 (plan): `deliveries` per device; quiet periods by day and time; the text written when shown, from the type and its values; own-member rules on every table and on the audit log; tasks gain reminder columns and `house_defaults`; setup step `notifications`. Exact rules: [spec 008 data-model.md](../../specs/008-notifications-today/data-model.md).
 
 ## Conventions (every table)
 
@@ -124,12 +125,13 @@ A list's unfinished trip is its current list. A recurring list has exactly one; 
 
 | Table | Key fields |
 | --- | --- |
-| `push_subscriptions` | member, endpoint, keys, device label, last used at, failed at |
+| `push_subscriptions` | member, endpoint (known push services only), keys, device label, last used at, failed at |
 | `preferences` | member, notification type, enabled |
-| `quiet_hours` | member, start time, end time, days of week |
-| `queue` | member, type, title and body (in the member's language), link, payload, created at, deliver after, sent at, attempts, last error, read at |
+| `quiet_hours` | member, start day and time, end day and time (days empty = every day) |
+| `queue` | member, type, actor, subject, values for the text (written in the member's language when shown), link, buttons, dedupe key, created at, deliver after, claimed until, sent at, withdrawn at, read at |
+| `deliveries` | member, queue row, device, sent at, attempts, next attempt at, last error |
 
-`queue` is both the outgoing queue and the in-app notification list.
+`queue` is both the outgoing queue and the in-app notification list. Every notifications table is readable and changeable only by its own member, and so are its rows in the audit log. Exact rules: [spec 008 data-model.md](../../specs/008-notifications-today/data-model.md).
 
 ## platform
 
