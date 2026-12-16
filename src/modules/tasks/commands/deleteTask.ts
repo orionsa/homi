@@ -1,11 +1,14 @@
 import { sql } from "kysely";
 
 import type { Transaction } from "@/lib/db/transaction";
+import { todayIn } from "@/lib/months";
 
 import { requireMember } from "../current";
 import { TaskError } from "../errors";
+import { addDays } from "../rules/calendar-layout";
 import { idSchema, seriesScopeSchema } from "../schemas";
-import { deleteFromNow, isOccurrence } from "./series-changes";
+import { makeOccurrences, OCCURRENCES_AHEAD_DAYS, readSeries } from "../series";
+import { asksForScope, deleteFromNow, isOccurrence } from "./series-changes";
 import { lockTask } from "./task-store";
 
 /**
@@ -22,7 +25,7 @@ export async function deleteTask(tx: Transaction, id: string, scope?: unknown): 
   const taskId = idSchema.parse(id);
   const seriesScope = scope === undefined ? undefined : seriesScopeSchema.parse(scope);
   const task = await lockTask(tx, house.id, taskId);
-  if (isOccurrence(task)) {
+  if (isOccurrence(task) && (await asksForScope(tx, house.id, task))) {
     if (seriesScope === undefined) throw new TaskError("series-scope-needed");
     if (seriesScope === "later") {
       await deleteFromNow(tx, house.id, task);
@@ -75,6 +78,18 @@ export async function restoreTask(tx: Transaction, id: string): Promise<void> {
       .set({ deleted_at: null })
       .where("id", "=", deleted.series_id)
       .execute();
+    // Dates the delete replaced (a series split off later) are made again now, not by tomorrow's job.
+    const series = (await readSeries(tx, house.id, deleted.series_id))!;
+    const today = todayIn(house.timeZone);
+    const from = series.starts_on > today ? series.starts_on : today;
+    await makeOccurrences(
+      tx,
+      house.id,
+      house.timeZone,
+      series,
+      from,
+      addDays(today, OCCURRENCES_AHEAD_DAYS),
+    );
     return;
   }
   if (!task.detached) throw new TaskError("not-found");

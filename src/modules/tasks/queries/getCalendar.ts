@@ -230,7 +230,7 @@ async function laterRepeatingDates(
     .where("series.house_id", "=", houseId)
     .where("series.deleted_at", "is", null)
     .where(sql<boolean>`series.starts_on <= ${to}::date`)
-    .where(sql<boolean>`series.ends_on is null or series.ends_on >= ${from}::date`)
+    .where(sql<boolean>`(series.ends_on is null or series.ends_on >= ${from}::date)`)
     .execute();
 
   const found: CalendarThing[] = [];

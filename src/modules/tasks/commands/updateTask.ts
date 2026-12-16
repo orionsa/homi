@@ -9,7 +9,7 @@ import { localDayAndTime } from "../times";
 import { appointmentTimes } from "./appointment-times";
 import { assignmentOf } from "./assignment";
 import { assertLiveEvent } from "./event-store";
-import { changeFromNow, isOccurrence } from "./series-changes";
+import { asksForScope, changeFromNow, isOccurrence } from "./series-changes";
 import { assertSeen, lockTask, writeForWhom, type LockedTask } from "./task-store";
 
 /**
@@ -42,7 +42,8 @@ export async function updateTask(
   const changes = updateTaskSchema.parse(input);
   const seriesScope = scope === undefined ? undefined : seriesScopeSchema.parse(scope);
   const task = await lockTask(tx, house.id, taskId);
-  if (isOccurrence(task) && seriesScope === undefined) throw new TaskError("series-scope-needed");
+  const repeating = await asksForScope(tx, house.id, task);
+  if (repeating && seriesScope === undefined) throw new TaskError("series-scope-needed");
   if (changes.forWhom) {
     // Only newly named members are checked: a former member already on the task may stay.
     const current = new Set((await forWhomOf(tx, [taskId])).get(taskId) ?? []);
@@ -56,7 +57,7 @@ export async function updateTask(
   }
   if (changes.eventId) await assertLiveEvent(tx, house.id, changes.eventId);
 
-  if (isOccurrence(task) && seriesScope === "later") {
+  if (repeating && isOccurrence(task) && seriesScope === "later") {
     await refusalsAsTaskErrors(() => changeFromNow(tx, member.id, house, task, changes));
     return;
   }

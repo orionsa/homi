@@ -284,3 +284,113 @@ describe("deleting an occurrence (AC-9.7)", () => {
     expect(await as(adult, (tx) => listDeletedTasks(tx))).toEqual([]);
   });
 });
+
+describe("from now on with earlier changes (review fixes)", () => {
+  const job = () =>
+    withSystemTransaction((tx) => createUpcomingOccurrences(tx, new Date()), fixtures.db);
+  const datesFrom = (rows: Row[], day: string) =>
+    rows.filter((row) => row.occurs_on >= day).map((row) => row.occurs_on);
+
+  it("007 AC-9.6 a date deleted just this one stays deleted after a from now on change", async () => {
+    const [adult] = await house("Kept gap house");
+    await as(adult, (tx) =>
+      createTask(tx, { title: "Daily", repeat: { frequency: "daily", startsOn: today() } }),
+    );
+    const start = await tasksOf(adult);
+    await as(adult, (tx) => deleteTask(tx, start[4]!.id, "one"));
+    await as(adult, (tx) => updateTask(tx, start[2]!.id, { title: "Daily walk" }, "later"));
+    // New dates too, so the new series makes its own (the case that brought the gap back).
+    await as(adult, (tx) =>
+      updateTask(
+        tx,
+        start[1]!.id,
+        { repeat: { frequency: "weekly", weekdays: [0, 1, 2, 3, 4, 5, 6], startsOn: today() } },
+        "later",
+      ),
+    );
+    await job();
+    const dates = (await tasksOf(adult)).map((row) => row.occurs_on);
+    expect(dates).not.toContain(start[4]!.occurs_on);
+    expect(new Set(dates).size).toBe(dates.length);
+    // Restoring that date brings back one row for it.
+    await as(adult, (tx) => restoreTask(tx, start[4]!.id));
+    const again = (await tasksOf(adult)).map((row) => row.occurs_on);
+    expect(again.filter((day) => day === start[4]!.occurs_on)).toHaveLength(1);
+  });
+
+  it("007 AC-9.6 from now on reaches a series split off at a later date", async () => {
+    const [adult] = await house("Chain change house");
+    await as(adult, (tx) =>
+      createTask(tx, { title: "Daily", repeat: { frequency: "daily", startsOn: today() } }),
+    );
+    const start = await tasksOf(adult);
+    await as(adult, (tx) => updateTask(tx, start[6]!.id, { title: "Later name" }, "later"));
+    await as(adult, (tx) => updateTask(tx, start[2]!.id, { title: "Earlier name" }, "later"));
+    await job();
+    const rows = await tasksOf(adult);
+    expect(rows.slice(0, 2).map((row) => row.title)).toEqual(["Daily", "Daily"]);
+    expect(new Set(rows.slice(2).map((row) => row.title))).toEqual(new Set(["Earlier name"]));
+    expect(datesFrom(rows, start[2]!.occurs_on)).toEqual(datesFrom(start, start[2]!.occurs_on));
+    expect(new Set(rows.map((row) => row.series_id)).size).toBe(2);
+  });
+
+  it("007 AC-9.7 deleting from now on reaches a series split off later, and restoring brings every date back", async () => {
+    const [adult] = await house("Chain delete house");
+    await as(adult, (tx) =>
+      createTask(tx, { title: "Daily", repeat: { frequency: "daily", startsOn: today() } }),
+    );
+    const start = await tasksOf(adult);
+    await as(adult, (tx) => updateTask(tx, start[6]!.id, { title: "Later name" }, "later"));
+    await as(adult, (tx) => deleteTask(tx, start[2]!.id, "later"));
+    await job();
+    expect((await tasksOf(adult)).map((row) => row.occurs_on)).toEqual(
+      start.slice(0, 2).map((row) => row.occurs_on),
+    );
+    expect(await as(adult, (tx) => listDeletedTasks(tx))).toHaveLength(1);
+    await as(adult, (tx) => restoreTask(tx, start[2]!.id));
+    await job();
+    const back = await tasksOf(adult);
+    expect(back.map((row) => row.occurs_on)).toEqual(start.map((row) => row.occurs_on));
+  });
+
+  it("007 AC-9.7 a done occurrence kept by a from now on delete is a task of its own", async () => {
+    const [adult] = await house("Kept done house");
+    await as(adult, (tx) =>
+      createTask(tx, { title: "Daily", repeat: { frequency: "daily", startsOn: today() } }),
+    );
+    const start = await tasksOf(adult);
+    await as(adult, (tx) => markDone(tx, start[3]!.id, { seenStatus: "open" }));
+    await as(adult, (tx) => deleteTask(tx, start[1]!.id, "later"));
+    // No scope needed any more: its series is gone.
+    await as(adult, (tx) => updateTask(tx, start[3]!.id, { title: "Walked anyway" }));
+    await as(adult, (tx) => deleteTask(tx, start[3]!.id));
+    expect((await tasksOf(adult)).map((row) => row.id)).toEqual([start[0]!.id]);
+  });
+
+  it("007 AC-9.4 ending the turns from now on gives every later date to one adult", async () => {
+    const [adult, partner] = await house("End turns house");
+    await as(adult, (tx) =>
+      createTask(tx, {
+        title: "Trash",
+        repeat: { frequency: "daily", startsOn: today() },
+        rotation: [adult.memberId, partner.memberId],
+      }),
+    );
+    const start = await tasksOf(adult);
+    await as(adult, (tx) =>
+      updateTask(
+        tx,
+        start[2]!.id,
+        { rotation: null, assigneeId: adult.memberId, seenStatus: start[2]!.status },
+        "later",
+      ),
+    );
+    await job();
+    const rows = await tasksOf(adult);
+    expect(rows.slice(0, 2).map((row) => row.assignee_id)).toEqual([
+      adult.memberId,
+      partner.memberId,
+    ]);
+    expect(new Set(rows.slice(2).map((row) => row.assignee_id))).toEqual(new Set([adult.memberId]));
+  });
+});

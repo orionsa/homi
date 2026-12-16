@@ -356,7 +356,7 @@ No setup task: the plan (PR #115) and this list are the setup. Nothing new to in
 - [x] T019 [US9] Add "just this one" and "from now on" for editing and deleting occurrences
   - **Blocked by**: T018
   - **Covers**: AC-9.6 (module part), AC-9.7 (module part)
-  - **Files**: src/modules/tasks/commands/{updateTask,deleteTask,series-changes}.ts, src/modules/tasks/series.ts (`splitSeries`), src/modules/tasks/schemas.ts (the scope; a rule and rotation for "from now on"), src/modules/tasks/queries/listDeletedTasks.ts, src/app/(app)/(shell)/events/actions.ts (linking an occurrence to an event is "just this one"), tests/integration/tasks-series-changes.test.ts
+  - **Files**: supabase/migrations/0020_tasks_series_split_from.sql and src/lib/db/types.ts (added after the independent review: a series records the one it was split off, so a later "from now on" reaches it), src/modules/tasks/commands/{updateTask,deleteTask,series-changes}.ts, src/modules/tasks/series.ts (`splitSeries`), src/modules/tasks/schemas.ts (the scope; a rule and rotation for "from now on"), src/modules/tasks/queries/listDeletedTasks.ts, src/app/(app)/(shell)/events/actions.ts (linking an occurrence to an event is "just this one"), tests/integration/tasks-series-changes.test.ts
   - **Acceptance criteria** (research R5):
     - For an occurrence, `updateTask` and `deleteTask` need a scope (`series-scope-needed` without it).
     - "Just this one": only that row, marked `detached`.

@@ -31,7 +31,7 @@ export async function createUpcomingOccurrences(
       .where("house_id", "=", house.id)
       .where("deleted_at", "is", null)
       // Ended ones (until a date, or "from now on" and deleting end them) have nothing to add.
-      .where(sql<boolean>`ends_on is null or ends_on >= ${today}::date`)
+      .where(sql<boolean>`(ends_on is null or ends_on >= ${today}::date)`)
       .where(sql<boolean>`starts_on <= ${ahead}::date`)
       .orderBy("id")
       .execute();

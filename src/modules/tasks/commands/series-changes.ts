@@ -44,6 +44,20 @@ export function isOccurrence(task: LockedTask): task is LockedOccurrence {
 }
 
 /**
+ * Whether a change to this task needs "just this one" or "from now on": an
+ * occurrence whose series isn't deleted. One left behind by "Delete, from
+ * now on" (Done or Cancelled, kept as the record) is a task of its own.
+ */
+export async function asksForScope(
+  tx: Transaction,
+  houseId: string,
+  task: LockedTask,
+): Promise<boolean> {
+  if (!isOccurrence(task)) return false;
+  return (await readSeries(tx, houseId, task.seriesId)) !== undefined;
+}
+
+/**
  * Changes an occurrence and every later one not changed on its own, never an
  * earlier one (AC-9.6). The series is split there (`splitSeries`) and the
  * new series takes the changes: its template, and its rule or rotation when
@@ -83,7 +97,7 @@ export async function changeFromNow(
   // weren't changed on their own.
   const finished = (status: TaskStatus) => status === "done" || status === "cancelled";
   const changing = moved.filter(
-    (row) => row.id === task.id || (!finished(row.status) && !row.detached),
+    (row) => row.id === task.id || (!finished(row.status) && !row.detached && !row.deleted),
   );
 
   // The new template (AC-3.1, AC-3.3: changing the type follows the same rules).
@@ -228,6 +242,8 @@ export async function changeFromNow(
       .execute();
     if (changes.forWhom) await writeForWhom(tx, house.id, row.id, changes.forWhom);
   }
+  // Dates of a series split off later, replaced by splitSeries.
+  await makeOccurrences(tx, house.id, house.timeZone, after, day, until);
 }
 
 /**
@@ -250,8 +266,12 @@ export async function deleteFromNow(
     .execute();
   // The occurrence itself, and the later ones not Done or Cancelled (those
   // stay, as the record of what was done).
+  // One deleted "just this one" stays as it was, so restoring this brings back only what it deleted.
   const deleting = moved
-    .filter((row) => row.id === task.id || (row.status !== "done" && row.status !== "cancelled"))
+    .filter(
+      (row) =>
+        row.id === task.id || (!row.deleted && row.status !== "done" && row.status !== "cancelled"),
+    )
     .map((row) => row.id);
   await tx
     .updateTable("tasks.tasks")

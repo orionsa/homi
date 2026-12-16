@@ -275,10 +275,11 @@ export const updateTaskSchema = z.object({
    * "From now on" only (AC-9.6): a new rule from this occurrence on (its
    * first date is the occurrence's), and a new rotation instead of one
    * assignee. The rule decides the dates then; `dueOn` and `date` are for
-   * "just this one".
+   * "just this one". A rotation of `null` ends the turns: the assignee
+   * (or nobody) does every later occurrence.
    */
   repeat: repeatRuleSchema.optional(),
-  rotation: rotationSchema.optional(),
+  rotation: rotationSchema.nullable().optional(),
 });
 export type UpdateTaskInput = z.input<typeof updateTaskSchema>;
 

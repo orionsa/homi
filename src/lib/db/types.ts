@@ -520,6 +520,7 @@ export interface TasksSeries {
   month_day: number | null;
   month_week: number | null;
   month_weekday: number | null;
+  split_from: string | null;
   start_time: string | null;
   starts_on: Timestamp;
   title: string;

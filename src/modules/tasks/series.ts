@@ -275,9 +275,16 @@ export async function makeOccurrences(
  * are copied.
  *
  * The occurrence and every later one move to the new series, renumbered,
- * exactly as they are (Done, Cancelled and changed "just this one" too), so
- * the new series never makes a second occurrence on their dates. What then
- * changes is up to the caller. Earlier ones never change.
+ * exactly as they are (Done, Cancelled, changed "just this one" and deleted
+ * "just this one" too), so the new series never makes a second occurrence on
+ * their dates. What then changes is up to the caller. Earlier ones never
+ * change.
+ *
+ * A series split off this one before, at a later date (and any split off
+ * that one), is part of "from now on" too: it ends before it starts, its
+ * Done, Cancelled and "just this one" occurrences move to the new series,
+ * and the rest are replaced (hidden, as nobody deleted them), for the new
+ * series to make again. The caller makes the missing dates.
  *
  * @returns the new series and the occurrences that moved, by date
  */
@@ -316,6 +323,7 @@ export async function splitSeries(
       for_whom: old.for_whom,
       assignee_id: old.assignee_id,
       event_id: old.event_id,
+      split_from: old.id,
     })
     .returning("id")
     .executeTakeFirstOrThrow();
@@ -359,7 +367,8 @@ export async function splitSeries(
     })
     .where("house_id", "=", houseId)
     .where("series_id", "=", old.id)
-    .where("deleted_at", "is", null)
+    // Deleted "just this one" (detached) too: the new series mustn't make that date again.
+    .where((eb) => eb.or([eb("deleted_at", "is", null), eb("detached", "=", true)]))
     .where(sql<boolean>`occurs_on >= ${day}::date`)
     .returning([
       "id",
@@ -367,8 +376,73 @@ export async function splitSeries(
       "detached",
       "occurrence_number",
       (eb) => eb.cast<string>("occurs_on", "text").as("occurs_on"),
+      sql<boolean>`deleted_at is not null`.as("deleted"),
     ])
     .execute();
+
+  // Series split off later: ended before they start, their kept occurrences
+  // moved here (numbered as the new series counts, where its rule has the
+  // date), the rest replaced.
+  const later = await laterSplitsOf(tx, houseId, old.id, newId);
+  if (later.length > 0) {
+    // The old series ended where the later one began; the new one runs to
+    // where the last of them ends (never, if any of them doesn't).
+    const { rows: ends } = await sql<{ ends_on: string | null }>`
+      select max(ends_on)::text as ends_on from tasks.series
+      where id = any(${later}::uuid[])
+      having count(*) = count(ends_on)`.execute(tx);
+    await tx
+      .updateTable("tasks.series")
+      .set({ ends_on: ends[0]?.ends_on ?? null })
+      .where("id", "=", newId)
+      .execute();
+    await tx
+      .updateTable("tasks.series")
+      .set({ ends_on: sql`starts_on - 1` })
+      .where("id", "in", later)
+      .execute();
+    await tx
+      .updateTable("tasks.tasks")
+      .set({ deleted_at: sql`now()`, detached: false })
+      .where("series_id", "in", later)
+      .where("deleted_at", "is", null)
+      .where("detached", "=", false)
+      .where("status", "not in", ["done", "cancelled"])
+      .execute();
+    const kept = await tx
+      .updateTable("tasks.tasks")
+      .set({ series_id: newId })
+      .where("series_id", "in", later)
+      .where((eb) => eb.or([eb("deleted_at", "is", null), eb("detached", "=", true)]))
+      .returning([
+        "id",
+        "status",
+        "detached",
+        "occurrence_number",
+        (eb) => eb.cast<string>("occurs_on", "text").as("occurs_on"),
+        sql<boolean>`deleted_at is not null`.as("deleted"),
+      ])
+      .execute();
+    if (kept.length > 0) {
+      const newSeries = (await readSeries(tx, houseId, newId))!;
+      const last = kept.reduce((max, row) => (row.occurs_on > max ? row.occurs_on : max), day);
+      const numbers = new Map(
+        occurrenceDates(ruleOf(newSeries), day, last).map((each) => [each.day, each.number]),
+      );
+      for (const row of kept) {
+        const renumbered = numbers.get(row.occurs_on);
+        if (renumbered !== undefined && renumbered !== row.occurrence_number) {
+          await tx
+            .updateTable("tasks.tasks")
+            .set({ occurrence_number: renumbered })
+            .where("id", "=", row.id)
+            .execute();
+          row.occurrence_number = renumbered;
+        }
+      }
+      moved.push(...kept);
+    }
+  }
 
   return {
     series: (await readSeries(tx, houseId, newId))!,
@@ -377,6 +451,7 @@ export async function splitSeries(
         id: row.id,
         status: row.status as TaskStatus,
         detached: row.detached,
+        deleted: row.deleted,
         occurrenceNumber: row.occurrence_number!,
         occursOn: row.occurs_on,
       }))
@@ -384,11 +459,33 @@ export async function splitSeries(
   };
 }
 
+/** Every series split off `seriesId` (and off those, and so on) that isn't deleted, but `except`. */
+async function laterSplitsOf(
+  tx: Transaction,
+  houseId: string,
+  seriesId: string,
+  except: string,
+): Promise<string[]> {
+  const { rows } = await sql<{ id: string }>`
+    with recursive later as (
+      select id from tasks.series
+       where house_id = ${houseId} and split_from = ${seriesId} and id <> ${except}
+         and deleted_at is null
+      union
+      select s.id from tasks.series s join later on s.split_from = later.id
+       where s.house_id = ${houseId} and s.deleted_at is null
+    )
+    select id from later`.execute(tx);
+  return rows.map((row) => row.id);
+}
+
 /** An occurrence that moved to the new series when it was split. */
 export type MovedOccurrence = {
   id: string;
   status: TaskStatus;
   detached: boolean;
+  /** Deleted "just this one": moved only to keep its date empty. */
+  deleted: boolean;
   occurrenceNumber: number;
   occursOn: Day;
 };

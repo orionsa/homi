@@ -63,7 +63,7 @@ How repeating tasks work:
 
 - Each occurrence is a real `tasks` row, made up to 60 days ahead when the series is saved and by a daily job; the calendar works out later dates from the rule.
 - "Just this one" edits that single row and marks it detached.
-- "From now on" ends the old series the day before and starts a new series; later occurrences that weren't detached move to it.
+- "From now on" ends the old series the day before and starts a new series (`split_from` names the old one); later occurrences move to it, and so do the kept occurrences of any series split off later, which ends before it starts.
 - Rotation: the n-th occurrence goes to the member at position n mod k among the members still in the rotation. If that member has a `series_acceptances` row, the occurrence starts as `accepted`; otherwise `waiting`.
 
 ## finance
