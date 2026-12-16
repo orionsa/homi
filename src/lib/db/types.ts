@@ -467,6 +467,20 @@ export interface TasksEventParticipants {
   updated_by: string | null;
 }
 
+export interface TasksEventPhotos {
+  created_at: Generated<Timestamp>;
+  created_by: string | null;
+  deleted_at: Timestamp | null;
+  deleted_by: string | null;
+  event_id: string;
+  house_id: string;
+  id: Generated<string>;
+  path: string;
+  size: number;
+  updated_at: Generated<Timestamp>;
+  updated_by: string | null;
+}
+
 export interface TasksEvents {
   created_at: Generated<Timestamp>;
   created_by: string | null;
@@ -506,6 +520,7 @@ export interface TasksSeries {
   month_day: number | null;
   month_week: number | null;
   month_weekday: number | null;
+  split_from: string | null;
   start_time: string | null;
   starts_on: Timestamp;
   title: string;
@@ -550,6 +565,20 @@ export interface TasksTaskForWhom {
   house_id: string;
   id: Generated<string>;
   member_id: string;
+  task_id: string;
+  updated_at: Generated<Timestamp>;
+  updated_by: string | null;
+}
+
+export interface TasksTaskPhotos {
+  created_at: Generated<Timestamp>;
+  created_by: string | null;
+  deleted_at: Timestamp | null;
+  deleted_by: string | null;
+  house_id: string;
+  id: Generated<string>;
+  path: string;
+  size: number;
   task_id: string;
   updated_at: Generated<Timestamp>;
   updated_by: string | null;
@@ -618,10 +647,12 @@ export interface DB {
   "shopping.trips": ShoppingTrips;
   "tasks.comments": TasksComments;
   "tasks.event_participants": TasksEventParticipants;
+  "tasks.event_photos": TasksEventPhotos;
   "tasks.events": TasksEvents;
   "tasks.series": TasksSeries;
   "tasks.series_acceptances": TasksSeriesAcceptances;
   "tasks.series_rotation": TasksSeriesRotation;
   "tasks.task_for_whom": TasksTaskForWhom;
+  "tasks.task_photos": TasksTaskPhotos;
   "tasks.tasks": TasksTasks;
 }

@@ -6,14 +6,23 @@ export { cancelTask } from "./commands/cancelTask";
 export { createEvent } from "./commands/createEvent";
 export { addComment, deleteComment, updateComment } from "./commands/comments";
 export { createTask } from "./commands/createTask";
+export { createUpcomingOccurrences } from "./commands/createUpcomingOccurrences";
 export { deleteEvent, restoreEvent } from "./commands/deleteEvent";
 export { deleteTask, restoreTask } from "./commands/deleteTask";
 export { markDone, undoDone } from "./commands/markDone";
+export {
+  addPhoto,
+  MAX_PHOTOS,
+  removePhoto,
+  restorePhoto,
+  type PhotoStorage,
+} from "./commands/photos";
 export { releaseMemberTasks } from "./commands/releaseMemberTasks";
 export { takeTask } from "./commands/takeTask";
 export { updateEvent } from "./commands/updateEvent";
 export { updateTask } from "./commands/updateTask";
 export type { EventParticipant, EventSummary } from "./queries/event-rows";
+export type { TaskPhoto } from "./queries/photo-rows";
 export { getCalendar, type CalendarThing } from "./queries/getCalendar";
 export { getEvent, type EventDetail } from "./queries/getEvent";
 export { getTask, type TaskComment, type TaskDetail } from "./queries/getTask";
@@ -75,6 +84,10 @@ export {
   locationSchema,
   normalizeLine,
   repeatRuleSchema,
+  rotationSchema,
+  SERIES_SCOPES,
+  seriesScopeSchema,
+  type SeriesScope,
   TASK_VIEWS,
   TASK_STATUSES,
   TASK_TYPES,

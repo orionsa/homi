@@ -40,6 +40,11 @@ export default async function DeletedTasksPage() {
                           ? t("deletedPage.by", { name: task.deletedBy.name, date: when })
                           : t("deletedPage.byUnknown", { date: when })}
                       </Text>
+                      {task.repeating ? (
+                        <Text variant="caption" tone="muted">
+                          {t("deletedPage.repeating", { count: task.count })}
+                        </Text>
+                      ) : null}
                     </div>
                     <RestoreTaskButton taskId={task.id} />
                   </div>

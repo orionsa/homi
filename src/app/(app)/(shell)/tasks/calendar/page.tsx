@@ -58,7 +58,9 @@ function weekdayName(locale: string, style: "long" | "short") {
  *   timed things (AC-5.3); events at their time or as bars across their
  *   days (AC-5.4);
  * - every item opens its task or event (AC-5.5); in the month a busy day
- *   shows "+N more" and opens its full list (AC-5.6).
+ *   shows "+N more" and opens its full list (AC-5.6);
+ * - repeating tasks' later dates, beyond the occurrences made so far,
+ *   faded and marked as repeating (AC-9.2; plan, flagged point 1).
  *
  * The tasks module lays things out; `CalendarWeek` and `CalendarMonth` only
  * draw.
@@ -96,10 +98,12 @@ export default async function CalendarPage({
       endDay: thing.endDay,
       startTime: thing.startTime,
       title: thing.title,
-      href: `/${thing.source === "task" ? "tasks" : "events"}/${thing.id}`,
+      // A later repeating date opens the series' next real occurrence (AC-9.2).
+      href: `/${thing.source === "task" ? "tasks" : "events"}/${thing.opensId}`,
       color: isMemberColor(thing.color) ? thing.color : undefined,
       openLabel: thing.open ? t("row.open") : undefined,
       faded: thing.done,
+      repeatingLabel: thing.repeating ? t("calendar.repeating") : undefined,
       time,
     };
   });

@@ -55,7 +55,7 @@ function moveTo(status: TaskStatus, action: TaskAction): { status: TaskStatus } 
 }
 
 /** An assignee: an active adult or admin of the house, who signs in (kids can't do tasks). */
-async function assertActiveAdult(tx: Transaction, memberId: string): Promise<void> {
+export async function assertActiveAdult(tx: Transaction, memberId: string): Promise<void> {
   const member = (await listMembers(tx)).find((each) => each.id === memberId);
   if (!member || !member.hasLogin || member.role === "kid") throw new TaskError("not-adult");
 }

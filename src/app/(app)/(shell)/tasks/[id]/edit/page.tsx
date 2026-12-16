@@ -5,6 +5,7 @@ import { withUserTransaction } from "@/lib/db/transaction";
 import { getTask, isTaskError, localDayAndTime } from "@/modules/tasks";
 
 import { taskFormData } from "../../form-data";
+import { choiceFromRule } from "../../repeat-form";
 import { TaskForm } from "../../TaskForm";
 import { tasksPage } from "../../tasks-server";
 import { TasksScreen } from "../../TasksScreen";
@@ -40,6 +41,16 @@ export default async function EditTaskPage({ params }: { params: Promise<{ id: s
         members={data.members}
         back={`/tasks/${task.id}`}
         detailsOpen
+        repeating={
+          task.repeat
+            ? {
+                // "After N times" counts what's left, this one included, as "from now on" does.
+                choice: choiceFromRule(task.repeat.rule, task.repeat.number),
+                rotation: task.repeat.rotation.map((person) => person.id),
+                occursOn: task.repeat.occursOn,
+              }
+            : undefined
+        }
         values={{
           type: task.type,
           title: task.title,

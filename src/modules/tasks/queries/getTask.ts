@@ -3,7 +3,9 @@ import type { Transaction } from "@/lib/db/transaction";
 import { requireMember } from "../current";
 import { TaskError } from "../errors";
 import { allowedButtons, type TaskButton } from "../rules/status";
-import { idSchema, type TaskStatus } from "../schemas";
+import { idSchema, type RepeatRule, type TaskStatus } from "../schemas";
+import { readSeries, rotationOf, ruleOf } from "../series";
+import { photosOf, type TaskPhoto } from "./photo-rows";
 import {
   asDate,
   peopleOf,
@@ -38,6 +40,23 @@ export type TaskDetail = TaskSummary & {
   buttons: TaskButton[];
   /** Its comments, oldest first (AC-7.1). */
   comments: TaskComment[];
+  /** Its photos, oldest first (AC-7.3). */
+  photos: TaskPhoto[];
+  /**
+   * For an occurrence of a repeating task (AC-9.1, AC-9.4): its series' rule,
+   * who takes turns in order (or its one assignee), and whether this
+   * occurrence was changed on its own. Null for any other task, and for one
+   * whose series was deleted "from now on".
+   */
+  repeat: {
+    rule: RepeatRule;
+    rotation: TaskPerson[];
+    assignee: TaskPerson | null;
+    detached: boolean;
+    /** This occurrence's date, and its number in the series (0 for the first). */
+    occursOn: string;
+    number: number;
+  } | null;
 };
 
 /** One of the house's tasks, not deleted; `not-found` otherwise. */
@@ -51,7 +70,11 @@ export async function getTask(tx: Transaction, id: string): Promise<TaskDetail> 
       "tasks.tasks.created_by",
       "tasks.tasks.done_by",
       "tasks.tasks.cancelled_by",
+      "tasks.tasks.series_id",
+      "tasks.tasks.detached",
+      "tasks.tasks.occurrence_number",
     ])
+    .select((eb) => eb.cast<string | null>("tasks.tasks.occurs_on", "text").as("occurs_on"))
     .where("tasks.tasks.id", "=", taskId)
     .where("tasks.tasks.house_id", "=", house.id)
     .where("tasks.tasks.deleted_at", "is", null)
@@ -67,7 +90,11 @@ export async function getTask(tx: Transaction, id: string): Promise<TaskDetail> 
     .orderBy("created_at")
     .orderBy("id")
     .execute();
+  const series = row.series_id ? await readSeries(tx, house.id, row.series_id) : undefined;
+  const rotation = series ? await rotationOf(tx, series.id) : [];
   const person = await peopleOf(tx, [
+    ...rotation,
+    series?.assignee_id ?? null,
     row.created_by,
     row.assigned_by,
     row.done_by,
@@ -93,5 +120,16 @@ export async function getTask(tx: Transaction, id: string): Promise<TaskDetail> 
       editedAt: asDate(comment.edited_at),
       mine: comment.author_id === member.id,
     })),
+    photos: await photosOf(tx, house.id, { taskId }),
+    repeat: series
+      ? {
+          rule: ruleOf(series),
+          rotation: rotation.flatMap((id) => person(id) ?? []),
+          assignee: series.assignee_id ? person(series.assignee_id) : null,
+          detached: row.detached,
+          occursOn: row.occurs_on!,
+          number: row.occurrence_number!,
+        }
+      : null,
   };
 }

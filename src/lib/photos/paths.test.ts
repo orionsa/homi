@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  attachmentPhotoPath,
   houseCoverPath,
   isPhotoPath,
   isPhotoType,
+  MAX_PHOTO_SIDE,
   memberPhotoPath,
   photoTypeOf,
   photoUrl,
@@ -21,6 +23,25 @@ describe("photo paths", () => {
     const cover = houseCoverPath(HOUSE, "image/jpeg", FILE);
     expect(cover).toBe(`${HOUSE}/house/${FILE}.jpg`);
     expect(isPhotoPath(cover)).toBe(true);
+  });
+
+  it("007 AC-7.3 builds task and event photo paths, shrunk to 1600 px", () => {
+    const TASK = "6a000000-0000-4000-8000-000000000001";
+    const task = attachmentPhotoPath(HOUSE, { taskId: TASK }, "image/webp", FILE);
+    expect(task).toBe(`${HOUSE}/tasks/${TASK}/${FILE}.webp`);
+    expect(isPhotoPath(task)).toBe(true);
+    const event = attachmentPhotoPath(HOUSE, { eventId: TASK }, "image/jpeg", FILE);
+    expect(event).toBe(`${HOUSE}/events/${TASK}/${FILE}.jpg`);
+    expect(isPhotoPath(event)).toBe(true);
+    expect(MAX_PHOTO_SIDE.attachment).toBe(1600);
+    for (const path of [
+      `${HOUSE}/tasks/${FILE}.jpg`,
+      `${HOUSE}/tasks/${TASK}/../${FILE}.jpg`,
+      `${HOUSE}/events/not-an-id/${FILE}.jpg`,
+      `${HOUSE}/chores/${TASK}/${FILE}.jpg`,
+    ]) {
+      expect(isPhotoPath(path), path).toBe(false);
+    }
   });
 
   it("refuses anything else, including ways out of the folder", () => {

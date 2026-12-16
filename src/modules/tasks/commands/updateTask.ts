@@ -4,11 +4,12 @@ import { requireMember } from "../current";
 import { refusalsAsTaskErrors, TaskError } from "../errors";
 import { assertActiveMembers } from "../members";
 import { forWhomOf } from "../queries/task-rows";
-import { idSchema, updateTaskSchema } from "../schemas";
+import { idSchema, seriesScopeSchema, updateTaskSchema } from "../schemas";
 import { localDayAndTime } from "../times";
 import { appointmentTimes } from "./appointment-times";
 import { assignmentOf } from "./assignment";
 import { assertLiveEvent } from "./event-store";
+import { asksForScope, changeFromNow, isOccurrence } from "./series-changes";
 import { assertSeen, lockTask, writeForWhom, type LockedTask } from "./task-store";
 
 /**
@@ -24,12 +25,25 @@ import { assertSeen, lockTask, writeForWhom, type LockedTask } from "./task-stor
  *
  * Linking a task to an event or unlinking it (`eventId`, AC-6.4) changes
  * nothing else on the task.
+ *
+ * An occurrence of a repeating task needs a scope (AC-9.6;
+ * `series-scope-needed` without it): "one" changes only this occurrence and
+ * marks it changed on its own (`detached`); "later" changes it and the later
+ * ones (series-changes.ts). The scope is ignored for any other task.
  */
-export async function updateTask(tx: Transaction, id: string, input: unknown): Promise<void> {
+export async function updateTask(
+  tx: Transaction,
+  id: string,
+  input: unknown,
+  scope?: unknown,
+): Promise<void> {
   const { member, house } = await requireMember(tx);
   const taskId = idSchema.parse(id);
   const changes = updateTaskSchema.parse(input);
+  const seriesScope = scope === undefined ? undefined : seriesScopeSchema.parse(scope);
   const task = await lockTask(tx, house.id, taskId);
+  const repeating = await asksForScope(tx, house.id, task);
+  if (repeating && seriesScope === undefined) throw new TaskError("series-scope-needed");
   if (changes.forWhom) {
     // Only newly named members are checked: a former member already on the task may stay.
     const current = new Set((await forWhomOf(tx, [taskId])).get(taskId) ?? []);
@@ -42,6 +56,15 @@ export async function updateTask(tx: Transaction, id: string, input: unknown): P
     throw new TaskError("changed", { status: task.status, assigneeId: task.assigneeId });
   }
   if (changes.eventId) await assertLiveEvent(tx, house.id, changes.eventId);
+
+  if (repeating && isOccurrence(task) && seriesScope === "later") {
+    await refusalsAsTaskErrors(() => changeFromNow(tx, member.id, house, task, changes));
+    return;
+  }
+  // A rule or a rotation changes a series, so it's for "from now on" only.
+  if (changes.repeat !== undefined || changes.rotation !== undefined) {
+    throw new TaskError("invalid");
+  }
 
   let assignment = null;
   if (changes.assigneeId !== undefined && changes.assigneeId !== task.assigneeId) {
@@ -62,6 +85,8 @@ export async function updateTask(tx: Transaction, id: string, input: unknown): P
         ...(changes.eventId !== undefined ? { event_id: changes.eventId } : {}),
         ...when,
         ...assignment,
+        // Changed "just this one": "from now on" leaves it as it is (AC-9.6).
+        ...(isOccurrence(task) ? { detached: true } : {}),
       })
       .where("id", "=", taskId)
       .execute();

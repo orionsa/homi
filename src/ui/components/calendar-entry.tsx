@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { Repeat } from "../icons";
 import { cn } from "../lib/utils";
 import { memberColorBackground, type MemberColor } from "../member-colors";
 import { UserText } from "./UserText";
@@ -19,6 +20,12 @@ export type CalendarEntry = {
   faded?: boolean;
   /** For timed things, already formatted: "16:00–16:30". */
   time?: string;
+  /**
+   * A later date of a repeating task, not made yet (spec 007, AC-9.2): drawn
+   * faded with a dashed edge and the repeat mark, whose name this is,
+   * already translated: "Repeats".
+   */
+  repeatingLabel?: string;
 };
 
 /** A bar's piece in one week (from the calendar layout rule, spec 007 R7). */
@@ -33,6 +40,8 @@ export type CalendarBar = {
 
 /** The entry's colours: the assignee's, neutral, or faded with a dot of their colour. */
 export function entryColours(entry: CalendarEntry): string {
+  if (entry.repeatingLabel)
+    return "border border-dashed border-border bg-card text-muted-foreground";
   if (entry.faded) return "border border-border bg-card text-muted-foreground";
   if (entry.color) return cn(memberColorBackground[entry.color], "text-member-foreground");
   return "bg-muted text-foreground";
@@ -46,7 +55,15 @@ export function entryColours(entry: CalendarEntry): string {
 export function EntryText({ entry, compact = false }: { entry: CalendarEntry; compact?: boolean }) {
   return (
     <>
-      {entry.faded && entry.color ? (
+      {entry.repeatingLabel ? (
+        <Repeat
+          role="img"
+          aria-label={entry.repeatingLabel}
+          focusable="false"
+          className="size-3.5 shrink-0"
+        />
+      ) : null}
+      {(entry.faded || entry.repeatingLabel) && entry.color ? (
         <span
           aria-hidden="true"
           className={cn("size-2.5 shrink-0 rounded-full", memberColorBackground[entry.color])}

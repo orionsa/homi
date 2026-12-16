@@ -18,6 +18,7 @@ A repeating task's rule and template (R5).
 | `month_weekday` | smallint | 0–6 |
 | `starts_on` | date | the first date |
 | `ends_on` | date, null | "until a date", and set when "from now on" or deleting ends the series |
+| `split_from` | uuid, null | → `series`: the series this one was split off by "from now on" (migration 0020), so a later "from now on" on an earlier date reaches it too |
 | `end_count` | smallint, null | "after N times" (1–999) |
 | `type` | text | `todo` / `appointment` (template) |
 | `title`, `description`, `location` | text | as on `tasks` (template) |

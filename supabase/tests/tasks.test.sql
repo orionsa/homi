@@ -2,7 +2,7 @@
 -- research R1, R2, R4, R5). Rows are this test's own, so it passes with or
 -- without the seed data.
 begin;
-select plan(84);
+select plan(96);
 
 insert into auth.users (id, email) values
   ('a0000000-0000-4000-8000-000000000071', 'tasks-admin-a@example.com'),
@@ -294,6 +294,56 @@ set local role authenticated;
 select is((select count(*)::int from tasks.tasks where house_id = '11111111-0000-4000-8000-000000000071'), 0,
   '007 AC-10.1 a removed member sees none of the house''s tasks');
 reset role;
+
+-- ---- Photos on tasks and events (T016; AC-7.3) ------------------------------------------------
+
+select ok(tasks.photo_house('11111111-0000-4000-8000-000000000071/tasks/6a000000-0000-4000-8000-000000000071/0f0f0f0f-0000-4000-8000-000000000001.webp')
+          = '11111111-0000-4000-8000-000000000071'::uuid,
+  '007 AC-7.3 a task photo path names its house');
+select ok(tasks.photo_house('11111111-0000-4000-8000-000000000071/events/5a000000-0000-4000-8000-000000000071/0f0f0f0f-0000-4000-8000-000000000001.jpg')
+          = '11111111-0000-4000-8000-000000000071'::uuid,
+  '007 AC-7.3 an event photo path names its house');
+select ok(tasks.photo_house('11111111-0000-4000-8000-000000000071/house/0f0f0f0f-0000-4000-8000-000000000001.jpg') is null
+          and tasks.photo_house('11111111-0000-4000-8000-000000000071/tasks/0f0f0f0f-0000-4000-8000-000000000001.jpg') is null
+          and tasks.photo_house('11111111-0000-4000-8000-000000000071/tasks/6a000000-0000-4000-8000-000000000071/../x.jpg') is null
+          and tasks.photo_house('11111111-0000-4000-8000-000000000071/tasks/6a000000-0000-4000-8000-000000000071/0f0f0f0f-0000-4000-8000-000000000001.png') is null,
+  '007 AC-7.3 the tasks path functions accept only the two new shapes');
+select throws_ok($$ insert into tasks.task_photos (house_id, task_id, path, size)
+                    values ('11111111-0000-4000-8000-000000000071', '6a000000-0000-4000-8000-000000000071',
+                            '11111111-0000-4000-8000-000000000071/tasks/6b000000-0000-4000-8000-000000000071/0f0f0f0f-0000-4000-8000-000000000001.webp', 100) $$,
+  '23514', null, 'a task photo''s file is stored under that task');
+select throws_ok($$ insert into tasks.task_photos (house_id, task_id, path, size)
+                    values ('11111111-0000-4000-8000-000000000071', '6a000000-0000-4000-8000-000000000071',
+                            '11111111-0000-4000-8000-000000000071/tasks/6a000000-0000-4000-8000-000000000071/0f0f0f0f-0000-4000-8000-000000000001.webp', 307201) $$,
+  '23514', null, 'a task photo is at most 300 KB');
+select lives_ok($$ insert into tasks.task_photos (house_id, task_id, path, size)
+                   select '11111111-0000-4000-8000-000000000071', '6a000000-0000-4000-8000-000000000071',
+                          '11111111-0000-4000-8000-000000000071/tasks/6a000000-0000-4000-8000-000000000071/0f0f0f0f-0000-4000-8000-0000000000' || lpad(n::text, 2, '0') || '.webp', 100
+                   from generate_series(1, 10) n $$,
+  '007 AC-7.3 a task takes 10 photos');
+select throws_ok($$ insert into tasks.task_photos (house_id, task_id, path, size)
+                    values ('11111111-0000-4000-8000-000000000071', '6a000000-0000-4000-8000-000000000071',
+                            '11111111-0000-4000-8000-000000000071/tasks/6a000000-0000-4000-8000-000000000071/0f0f0f0f-0000-4000-8000-000000000011.webp', 100) $$,
+  '23514', null, '007 AC-7.3 the 11th photo on a task is refused');
+update tasks.task_photos set deleted_at = now()
+  where path like '%0f0f0f0f-0000-4000-8000-000000000001.webp';
+select lives_ok($$ insert into tasks.task_photos (house_id, task_id, path, size)
+                   values ('11111111-0000-4000-8000-000000000071', '6a000000-0000-4000-8000-000000000071',
+                           '11111111-0000-4000-8000-000000000071/tasks/6a000000-0000-4000-8000-000000000071/0f0f0f0f-0000-4000-8000-000000000011.webp', 100) $$,
+  '007 AC-7.4 a removed photo makes room for another');
+select throws_ok($$ update tasks.task_photos set deleted_at = null
+                    where path like '%0f0f0f0f-0000-4000-8000-000000000001.webp' $$,
+  '23514', null, '007 AC-7.4 a removed photo can''t come back as the 11th');
+select lives_ok($$ insert into tasks.event_photos (house_id, event_id, path, size)
+                   values ('11111111-0000-4000-8000-000000000071', '5a000000-0000-4000-8000-000000000071',
+                           '11111111-0000-4000-8000-000000000071/events/5a000000-0000-4000-8000-000000000071/0f0f0f0f-0000-4000-8000-000000000001.webp', 100) $$,
+  '007 AC-7.3 an event takes photos too');
+select is((select count(*)::int from pg_policies where tablename = 'objects' and schemaname = 'storage'
+            and policyname in ('photos_tasks_read', 'photos_tasks_upload')), 2,
+  '007 AC-7.5 the bucket has the tasks read and upload rules');
+select is((select count(*)::int from pg_policies where tablename = 'objects' and schemaname = 'storage'
+            and policyname like 'photos_tasks%' and cmd in ('UPDATE', 'DELETE')), 0,
+  '007 AC-7.4 no rule changes or deletes a task photo''s file');
 
 -- ---- The release switch ----------------------------------------------------------------------
 

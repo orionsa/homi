@@ -3,6 +3,7 @@ import type { Transaction } from "@/lib/db/transaction";
 import { requireMember } from "../current";
 import { TaskError } from "../errors";
 import { idSchema } from "../schemas";
+import { photosOf, type TaskPhoto } from "./photo-rows";
 import { selectEventColumns, toEventSummaries, type EventSummary } from "./event-rows";
 import { selectTaskColumns, toSummaries, type TaskSummary } from "./task-rows";
 
@@ -11,6 +12,8 @@ export type EventDetail = EventSummary & {
   note: string | null;
   /** Its tasks, with their status and assignee (AC-6.3), in the lists' order. */
   tasks: TaskSummary[];
+  /** Its photos, oldest first (AC-7.3). */
+  photos: TaskPhoto[];
 };
 
 /** One of the house's events, not deleted; `not-found` otherwise. */
@@ -36,5 +39,6 @@ export async function getEvent(tx: Transaction, id: string): Promise<EventDetail
     ...summary!,
     note: row.note,
     tasks: await toSummaries(tx, house.timeZone, taskRows),
+    photos: await photosOf(tx, house.id, { eventId }),
   };
 }

@@ -16,6 +16,7 @@ import postgres from "postgres";
 
 import { seedMoney } from "./seed-money.ts";
 import { seedShopping } from "./seed-shopping.ts";
+import { seedTasks } from "./seed-tasks.ts";
 
 /** The documented seed (data-model.md). Fixed ids so re-running updates in place. */
 export const SEED_HOUSES = [
@@ -247,6 +248,12 @@ export async function seed(settings: SeedSettings): Promise<void> {
       await seedShopping(tx, SEED_HOUSES[0].id, {
         adminId: memberId("Admin A"),
         adultId: memberId("Adult A"),
+      });
+      // Spec 007: example tasks, appointments, events and a repeating task for House A (research R12).
+      await seedTasks(tx, SEED_HOUSES[0].id, {
+        adminId: memberId("Admin A"),
+        adultId: memberId("Adult A"),
+        kidId: memberId("Kid A"),
       });
     });
   } finally {

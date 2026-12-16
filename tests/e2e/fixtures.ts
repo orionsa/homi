@@ -908,6 +908,104 @@ export async function addEventTo(
   return id;
 }
 
+/** A comment on a task, written straight in the database (spec 007, T021). */
+export async function addCommentTo(
+  houseId: string,
+  taskId: string,
+  authorId: string,
+  body: string,
+): Promise<void> {
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    await sql`
+      insert into tasks.comments (house_id, task_id, author_id, body)
+      values (${houseId}, ${taskId}, ${authorId}, ${body})`;
+  } finally {
+    await sql.end();
+  }
+}
+
+/** A weekly series taking turns between `rotation` in order, without occurrences (spec 007, T021). */
+export async function addSeriesTo(
+  houseId: string,
+  series: { title: string; startsOn: string; rotation: string[] },
+): Promise<string> {
+  const id = randomUUID();
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    await sql`
+      insert into tasks.series (id, house_id, frequency, weekdays, starts_on, type, title)
+      values (${id}, ${houseId}, 'weekly', '{0,3}', ${series.startsOn}, 'todo', ${series.title})`;
+    for (const [position, memberId] of series.rotation.entries()) {
+      await sql`
+        insert into tasks.series_rotation (house_id, series_id, member_id, position)
+        values (${houseId}, ${id}, ${memberId}, ${position})`;
+    }
+  } finally {
+    await sql.end();
+  }
+  return id;
+}
+
+/** Who takes turns in a series now, in order. */
+export async function rotationOf(seriesId: string): Promise<string[]> {
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    const rows = await sql<{ member_id: string }[]>`
+      select member_id from tasks.series_rotation
+       where series_id = ${seriesId} and deleted_at is null
+       order by position`;
+    return rows.map((row) => row.member_id);
+  } finally {
+    await sql.end();
+  }
+}
+
+/** One occurrence of a repeating task, as stored (spec 007, T020). */
+export type E2eOccurrence = {
+  id: string;
+  title: string;
+  occursOn: string;
+  number: number;
+  assigneeId: string | null;
+  status: string;
+  deleted: boolean;
+};
+
+/** Every occurrence of a house's repeating tasks, deleted ones included, by date. */
+export async function occurrencesOf(houseId: string): Promise<E2eOccurrence[]> {
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    const rows = await sql<
+      {
+        id: string;
+        title: string;
+        occurs_on: string;
+        occurrence_number: number;
+        assignee_id: string | null;
+        status: string;
+        deleted: boolean;
+      }[]
+    >`
+      select id, title, occurs_on::text, occurrence_number, assignee_id, status,
+             deleted_at is not null as deleted
+        from tasks.tasks
+       where house_id = ${houseId} and series_id is not null
+       order by occurs_on, deleted_at nulls first`;
+    return rows.map((row) => ({
+      id: row.id,
+      title: row.title,
+      occursOn: row.occurs_on,
+      number: row.occurrence_number,
+      assigneeId: row.assignee_id,
+      status: row.status,
+      deleted: row.deleted,
+    }));
+  } finally {
+    await sql.end();
+  }
+}
+
 /**
  * `test` with:
  * - `member`: a throwaway member in the project's language, removed afterwards;

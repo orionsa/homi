@@ -3,7 +3,12 @@ import { parseEnv } from "node:util";
 import postgres from "postgres";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 
+import { createDb } from "@/lib/db/client";
+import { withUserTransaction, type SignedInUser } from "@/lib/db/transaction";
+import { listTasks, listWaitingForMe } from "@/modules/tasks";
+
 import { seedShoppingId } from "../../scripts/seed-shopping.ts";
+import { seedTasksId } from "../../scripts/seed-tasks.ts";
 import { generateSecret } from "../../scripts/setup-local.ts";
 import {
   SEED_HOUSES,
@@ -272,5 +277,132 @@ describe("seed", () => {
     const [inB] = await sql<{ trips: number }[]>`
       select count(*)::int as trips from shopping.trips where house_id = ${houseB!} and finished_at is not null`;
     expect(inB!.trips).toBe(0);
+  });
+
+  it("007 the seed gives Test House A tasks, appointments, events and a repeating task, and Test House B none", async () => {
+    const [houseA, houseB] = SEED_HOUSES.map((house) => house.id);
+    const id = (key: string) => seedTasksId(houseA!, key);
+    const statuses = await sql<{ status: string; type: string; n: number }[]>`
+      select status, type, count(*)::int as n from tasks.tasks
+      where house_id = ${houseA!} and deleted_at is null and series_id is null
+        and id = any(${[
+          "todo-gate",
+          "todo-bulbs",
+          "todo-car",
+          "todo-water",
+          "todo-tap",
+          "todo-books",
+          "todo-sofa",
+          "appt-dentist",
+          "appt-teacher",
+          "appt-garage",
+          "appt-vet",
+        ].map(id)}::uuid[])
+      group by status, type order by type, status`;
+    expect(statuses).toEqual([
+      { status: "accepted", type: "appointment", n: 2 },
+      { status: "open", type: "appointment", n: 1 },
+      { status: "waiting", type: "appointment", n: 1 },
+      { status: "accepted", type: "todo", n: 1 },
+      { status: "cancelled", type: "todo", n: 1 },
+      { status: "done", type: "todo", n: 2 },
+      { status: "open", type: "todo", n: 2 },
+      { status: "waiting", type: "todo", n: 1 },
+    ]);
+    // The appointments are within the next two weeks.
+    const [late] = await sql<{ n: number }[]>`
+      select count(*)::int as n from tasks.tasks
+      where id = any(${["appt-dentist", "appt-teacher", "appt-garage", "appt-vet"].map(id)}::uuid[])
+        and (starts_at < now() or starts_at > now() + interval '15 days')`;
+    expect(late!.n).toBe(0);
+    // A time slot, an all-day event and three days with both adults and a guest.
+    const events = await sql<{ kind: string; members: number; guests: number }[]>`
+      select e.kind,
+        (select count(*)::int from tasks.event_participants p
+         where p.event_id = e.id and p.member_id is not null and p.deleted_at is null) as members,
+        (select count(*)::int from tasks.event_participants p
+         where p.event_id = e.id and p.guest_name is not null and p.deleted_at is null) as guests
+      from tasks.events e
+      where e.id = any(${["event-committee", "event-trip", "event-visit"].map(id)}::uuid[])
+        and e.deleted_at is null
+      order by e.kind`;
+    expect(events).toEqual([
+      { kind: "all_day", members: 0, guests: 0 },
+      { kind: "days", members: 2, guests: 1 },
+      { kind: "slot", members: 0, guests: 0 },
+    ]);
+    // The trash: weekly in turns between the two adults, with its next dates made.
+    const turns = await sql<{ assignee_id: string; status: string }[]>`
+      select assignee_id, status from tasks.tasks
+      where series_id = ${id("series-trash")} and deleted_at is null
+        and occurs_on >= (now() at time zone 'Asia/Jerusalem')::date
+      order by occurs_on limit 4`;
+    const admin = SEED_MEMBERS.find((member) => member.displayName === "Admin A")!.id;
+    const adult = SEED_MEMBERS.find((member) => member.displayName === "Adult A")!.id;
+    expect(new Set(turns.map((turn) => turn.assignee_id))).toEqual(new Set([admin, adult]));
+    for (const turn of turns) {
+      expect(turn.status).toBe(turn.assignee_id === admin ? "accepted" : "waiting");
+    }
+    // The done tap is the money seed's plumber.
+    const [expense] = await sql<{ n: number }[]>`
+      select count(*)::int as n from finance.expenses
+      where source = 'task' and source_id = ${id("todo-tap")} and deleted_at is null`;
+    expect(expense!.n).toBe(1);
+    const [inB] = await sql<{ n: number }[]>`
+      select (select count(*) from tasks.tasks where house_id = ${houseB!})::int
+           + (select count(*) from tasks.events where house_id = ${houseB!})::int as n`;
+    expect(inB!.n).toBe(0);
+  });
+
+  it("007 SC-003 every seeded task is in exactly one list, the one its status gives", async () => {
+    const [houseA] = SEED_HOUSES.map((house) => house.id);
+    const db = createDb({ connectionString: inject("databaseUrl") });
+    try {
+      const people = await sql<{ member_id: string; user_id: string; email: string }[]>`
+        select m.id as member_id, m.user_id, u.email from identity.members m
+        join auth.users u on u.id = m.user_id
+        where m.house_id = ${houseA!} and m.removed_at is null and m.role <> 'kid'`;
+      const userOf = (memberId: string): SignedInUser => {
+        const person = people.find((each) => each.member_id === memberId)!;
+        return { id: person.user_id, email: person.email };
+      };
+      const tasks = await sql<{ id: string; status: string; assignee_id: string | null }[]>`
+        select id, status, assignee_id from tasks.tasks
+        where house_id = ${houseA!} and deleted_at is null
+          and (series_id is null or occurs_on <= (now() at time zone 'Asia/Jerusalem')::date + 60)`;
+      expect(tasks.length).toBeGreaterThan(10);
+      // Each list, as the people who see it: the pool and "Done" are everyone's.
+      const anyone = userOf(people[0]!.member_id);
+      const as = <R>(user: SignedInUser, step: Parameters<typeof withUserTransaction<R>>[1]) =>
+        withUserTransaction(user, step, db);
+      const idsOf = (rows: { id: string }[]) => new Set(rows.map((row) => row.id));
+      const open = idsOf(await as(anyone, (tx) => listTasks(tx, "open")));
+      const done = idsOf(await as(anyone, (tx) => listTasks(tx, "done")));
+      const waiting = new Map<string, Set<string>>();
+      const mine = new Map<string, Set<string>>();
+      for (const person of people) {
+        const user = userOf(person.member_id);
+        waiting.set(person.member_id, idsOf(await as(user, (tx) => listWaitingForMe(tx))));
+        mine.set(person.member_id, idsOf(await as(user, (tx) => listTasks(tx, "mine"))));
+      }
+      for (const task of tasks) {
+        const lists = [
+          open.has(task.id) ? "open" : null,
+          task.assignee_id && waiting.get(task.assignee_id)?.has(task.id) ? "waiting" : null,
+          task.assignee_id && mine.get(task.assignee_id)?.has(task.id) ? "mine" : null,
+          done.has(task.id) ? "done" : null,
+        ].filter(Boolean);
+        const expected = {
+          open: "open",
+          waiting: "waiting",
+          accepted: "mine",
+          done: "done",
+          cancelled: "done",
+        }[task.status];
+        expect(lists, `${task.id} (${task.status})`).toEqual([expected]);
+      }
+    } finally {
+      await db.destroy();
+    }
   });
 });

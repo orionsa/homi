@@ -4,6 +4,7 @@ import { requireMember } from "../current";
 import { TaskError } from "../errors";
 import { nextStatus } from "../rules/status";
 import { answerTaskSchema, idSchema } from "../schemas";
+import { acceptSeries } from "../series";
 import { assertSeen, lockTask } from "./task-store";
 
 /**
@@ -14,6 +15,10 @@ import { assertSeen, lockTask } from "./task-store";
  * - decline, with an optional reason: back to the open pool with no
  *   assignee, showing "Declined by <name>" and the reason until someone
  *   takes or assigns it (AC-2.5).
+ *
+ * Accepting an occurrence of a repeating task accepts the whole series for
+ * that adult: all their Waiting occurrences, and later ones, start Accepted
+ * (AC-9.3). Declining declines only that occurrence.
  *
  * Only the assignee may answer (`not-assignee`). If the task changed since
  * the person saw it (taken back, reassigned to the asker, done), they are
@@ -44,4 +49,7 @@ export async function answerTask(tx: Transaction, id: string, input: unknown): P
     )
     .where("id", "=", taskId)
     .execute();
+  if (answer === "accept" && task.seriesId) {
+    await acceptSeries(tx, house.id, task.seriesId, member.id);
+  }
 }

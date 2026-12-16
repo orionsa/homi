@@ -311,16 +311,16 @@ No setup task: the plan (PR #115) and this list are the setup. Nothing new to in
   - **Tests**: integration "007 AC-7.1 comments come oldest first with their author", "007 AC-7.2 only the author edits or deletes a comment, and an edit is marked", "007 AC-7.5 another house can't read or write a task's comments"; e2e "007 AC-7.1 two adults comment on a task", "007 AC-7.2 editing your own comment shows edited, and the other's can't be edited".
   - **How to test manually**: comment on a task; as the other adult, see it and reply. Edit your comment ("edited" shows), delete it. You can't edit the other adult's comment.
 
-- [ ] T016 [US7] Add photos on tasks and events in supabase/migrations/0018_tasks_photos.sql
+- [x] T016 [US7] Add photos on tasks and events in supabase/migrations/0018_tasks_photos.sql
   - **Blocked by**: T015
   - **Covers**: AC-7.3, AC-7.4, AC-7.5
-  - **Files**: supabase/migrations/0018_tasks_photos.sql, supabase/tests/tasks.test.sql, src/lib/db/types.ts, src/lib/photos/paths.ts (two new path shapes, `MAX_PHOTO_SIDE.attachment = 1600`) and its test, src/app/photos/[...path]/route.test.ts, src/modules/tasks/commands/photos.ts, src/modules/tasks/queries/{getTask,getEvent}.ts, src/modules/tasks/index.ts, src/app/(app)/(shell)/tasks/[id]/page.tsx and events/[id]/page.tsx (PhotoGrid with add and remove), messages/*.json, tests/integration/tasks-photos.test.ts, tests/integration/isolation.test.ts, tests/e2e/tasks-photos.spec.ts, docs/architecture/architecture.md ("Files", change log)
+  - **Files**: supabase/migrations/0018_tasks_photos.sql, supabase/tests/tasks.test.sql, src/lib/db/types.ts, src/lib/photos/paths.ts (two new path shapes, `MAX_PHOTO_SIDE.attachment = 1600`) and its test, src/app/photos/[...path]/route.test.ts, src/modules/tasks/commands/photos.ts, src/modules/tasks/queries/{getTask,getEvent,photo-rows}.ts, src/modules/tasks/errors.ts (the trigger's `photos_at_most_ten` is `too-many-photos`), src/modules/tasks/index.ts, src/app/(app)/(shell)/tasks/{Photos.tsx,photo-actions.ts} (PhotoGrid with add and remove, shared by both pages), src/app/(app)/(shell)/tasks/[id]/page.tsx and events/[id]/page.tsx, tests/integration/fixtures.ts (the two tables in `TASKS_TABLES`), messages/*.json, tests/integration/tasks-photos.test.ts, tests/integration/isolation.test.ts, tests/e2e/tasks-photos.spec.ts, docs/architecture/architecture.md ("Files", change log)
   - **Acceptance criteria**:
     - Tables `task_photos` and `event_photos` as in `data-model.md` `task_photos.path`, `task_photos.size`, through `enable_household_table`, with the trigger refusing an 11th undeleted photo.
     - `tasks.photo_house`, `tasks.may_read_photo`, `tasks.may_upload_photo` and the policies `photos_tasks_read` and `photos_tasks_upload` (data-model.md "Storage"; research R8); no update or delete policy.
     - `addPhoto` shrinks on the phone to 1600 px under 300 KB (the existing `shrinkPhoto`), stores with the person's session, then writes the row; at most 10 (`too-many-photos`); `removePhoto` soft-deletes with "Undo"; the file stays.
   - **Tests**: pgTAP: the 11th photo is refused; path functions accept only the new shapes. Integration "007 AC-7.3 up to 10 photos on a task or an event", "007 AC-7.4 removing a photo hides it and undo brings it back", "007 AC-7.5 House B and a signed-out client can't read or upload House A's task and event photos" (storage and the `/photos` route); e2e "007 AC-7.3 adding a photo shows its thumbnail and opens it full size", "007 AC-7.4 remove and undo".
-  - **How to test manually**: on a phone, add two photos to a task (camera and gallery) and one to an event; open one full size. Remove one, tap Undo. As House B, open a House A photo's address: refused.
+  - **How to test manually**: add two photos to a task and one to an event (choosing files on a laptop); open one full size. Remove one, tap Undo. As House B, open a House A photo's address: refused. Taking a photo with the camera and choosing one from a phone's camera roll is in docs/pre-production-checks.md.
 
 ---
 
@@ -340,35 +340,35 @@ No setup task: the plan (PR #115) and this list are the setup. Nothing new to in
   - **Tests**: unit "007 AC-9.1 every kind of rule gives exactly its dates" (a table, including the 31st, the fifth Tuesday, 29 February, every 2 weeks, after 5 times, until a date, and weeks around the summer-time changes), "007 AC-9.4 rotation goes to each adult in turn".
   - **How to test manually**: `npm run test:unit -- occurrences`: passes. Read the table of cases in the test: each is a rule you'd recognise.
 
-- [ ] T018 [US9] Add series, acceptances, rotation and the daily occurrences job
+- [x] T018 [US9] Add series, acceptances, rotation and the daily occurrences job
   - **Blocked by**: T016, T017
   - **Covers**: AC-9.2 (module part), AC-9.3, AC-9.4, AC-9.5
-  - **Files**: src/modules/tasks/commands/{createTask,answerTask,createUpcomingOccurrences}.ts, src/modules/tasks/series.ts (making occurrences from a series), src/modules/tasks/index.ts, src/lib/jobs/tasksOccurrences.ts and registry.ts, supabase/migrations/0019_tasks_occurrences_job.sql, tests/integration/tasks-series.test.ts, tests/integration/jobs.test.ts, docs/architecture/architecture.md (jobs table, change log)
+  - **Files**: src/modules/tasks/commands/{createTask,answerTask,createUpcomingOccurrences,assignment,task-store}.ts, src/modules/tasks/schemas.ts (`repeat` and `rotation` on a new task), src/modules/tasks/series.ts (making occurrences from a series), src/modules/tasks/index.ts, src/lib/jobs/tasksOccurrences.ts and registry.ts, supabase/migrations/0019_tasks_occurrences_job.sql, tests/integration/tasks-series.test.ts (the job's tests too, next to the series they make, as finance-income.test.ts does), docs/architecture/architecture.md (jobs table, change log)
   - **Acceptance criteria**:
-    - `createTask` with a repeat rule writes the series (template, rotation rows in order, assignee) and, in the same transaction, its occurrences up to 60 days ahead, each a task with `occurs_on` and `occurrence_number`.
+    - `createTask` with a repeat rule writes the series (template, rotation rows in order, assignee) and, in the same transaction, its occurrences up to 60 days ahead, each a task with `occurs_on` and `occurrence_number`. The first occurrence is always made, even beyond 60 days; a rule with no date from today on is `invalid`. Choosing yourself (alone or in the rotation) records your acceptance, as choosing yourself for one task makes it Accepted (AC-2.1).
     - The occurrence's assignee: the series' assignee, or `rotationAssignee` among the rotation's undeleted members; Accepted if that member has a `series_acceptances` row, Waiting if not, Open with no one.
     - Accepting one occurrence adds the acceptance and makes all that member's Waiting occurrences of the series Accepted.
     - Reassigning, marking done or cancelling one occurrence changes only it; the rotation order is unchanged.
     - `createUpcomingOccurrences` for every house (`identity.listHousesForJobs`), idempotent through the unique `(series_id, occurs_on)`; `tasks-occurrences` daily at 02:15 UTC.
-  - **Tests**: integration "007 AC-9.2 a series makes each occurrence a task of its own, 60 days ahead", "007 AC-9.3 accepting one occurrence accepts all of them for that adult", "007 AC-9.4 rotation assigns in order, waiting until each adult accepts once", "007 AC-9.5 changing one occurrence leaves the others and the order"; jobs.test.ts: running the job twice adds nothing, and a day later adds the next date.
-  - **How to test manually**: `npm run test:integration -- tasks-series jobs`: pass. `npm run job -- tasks-occurrences` locally twice: the second run adds nothing.
+  - **Tests**: integration "007 AC-9.2 a series makes each occurrence a task of its own, 60 days ahead", "007 AC-9.3 accepting one occurrence accepts all of them for that adult", "007 AC-9.4 rotation assigns in order, waiting until each adult accepts once", "007 AC-9.5 changing one occurrence leaves the others and the order", and for the job "007 AC-9.2 running the job twice adds nothing, and a day later adds the next date", its schedule, and nothing in production while `tasks` is off.
+  - **How to test manually**: `npm run test:integration -- tasks-series jobs`: pass. With `npm run dev` running, `npm run job -- tasks-occurrences` locally twice: the second run adds nothing.
 
-- [ ] T019 [US9] Add "just this one" and "from now on" for editing and deleting occurrences
+- [x] T019 [US9] Add "just this one" and "from now on" for editing and deleting occurrences
   - **Blocked by**: T018
   - **Covers**: AC-9.6 (module part), AC-9.7 (module part)
-  - **Files**: src/modules/tasks/commands/{updateTask,deleteTask}.ts, src/modules/tasks/series.ts, src/modules/tasks/queries/listDeletedTasks.ts, tests/integration/tasks-series-changes.test.ts
+  - **Files**: supabase/migrations/0020_tasks_series_split_from.sql and src/lib/db/types.ts (added after the independent review: a series records the one it was split off, so a later "from now on" reaches it), src/modules/tasks/commands/{updateTask,deleteTask,series-changes}.ts, src/modules/tasks/series.ts (`splitSeries`), src/modules/tasks/schemas.ts (the scope; a rule and rotation for "from now on"), src/modules/tasks/queries/listDeletedTasks.ts, src/app/(app)/(shell)/events/actions.ts (linking an occurrence to an event is "just this one"), tests/integration/tasks-series-changes.test.ts
   - **Acceptance criteria** (research R5):
     - For an occurrence, `updateTask` and `deleteTask` need a scope (`series-scope-needed` without it).
     - "Just this one": only that row, marked `detached`.
-    - "From now on": the old series ends the day before; a new series starts from that occurrence with the new rule and template and copies the acceptances; later undetached occurrences not Done or Cancelled are updated in place when the dates didn't change, or soft-deleted and remade when they did; detached ones and past ones never change.
-    - Deleting "from now on" ends the series and soft-deletes its later occurrences not Done or Cancelled with one `deleted_at`; "Deleted" shows them as one item; restoring brings back the same rows and reopens the series.
+    - "From now on": the old series ends the day before; a new series starts from that occurrence with the new rule and template and copies the acceptances (its rotation starts with whoever's turn it was, and "after N times" counts what's left, so the turns and the count carry on). Every later occurrence moves to the new series as it is, so it never makes a second one on their dates; those not Done or Cancelled and not detached are updated in place when the dates didn't change, or soft-deleted and remade when they did (replaced ones aren't listed in "Deleted"); detached ones and past ones never change. The dates come from the rule then, not the due date or date fields.
+    - Deleting "from now on" splits the series the same way and soft-deletes the new series with its occurrences not Done or Cancelled, with one `deleted_at`; "Deleted" shows them as one item; restoring brings back the same rows and the series goes on. An occurrence deleted "just this one" is marked detached, so the daily job doesn't make its date again.
   - **Tests**: integration "007 AC-9.6 just this one changes one occurrence; from now on changes it and later ones not edited alone, never past ones" (also with changed days), "007 AC-9.7 deleting from now on is one item in deleted and restores the same occurrences".
   - **How to test manually**: `npm run test:integration -- tasks-series-changes`: passes.
 
-- [ ] T020 [US9] Build repeating tasks on the screens: the repeat fields, the scope question, later dates on the calendar
+- [x] T020 [US9] Build repeating tasks on the screens: the repeat fields, the scope question, later dates on the calendar
   - **Blocked by**: T019
   - **Covers**: AC-9.1, AC-9.2, AC-9.6, AC-9.7
-  - **Files**: src/app/(app)/(shell)/tasks/{TaskForm.tsx,RepeatFields.tsx,ScopeDialog.tsx,actions.ts,[id]/page.tsx (the rule),deleted/page.tsx}, src/modules/tasks/queries/getCalendar.ts (later dates beyond 60 days, faded, linking to the series' next real occurrence), messages/*.json, tests/e2e/tasks-series.spec.ts, tests/integration/tasks-calendar.test.ts
+  - **Files**: src/app/(app)/(shell)/tasks/{TaskForm.tsx,RepeatFields.tsx,ScopeDialog.tsx,repeat-form.ts (the form's choice ↔ the rule; the first date is the task's own date),repeat-words.ts and repeat-words.test.ts (the rule in words),TaskButtons.tsx (the scope question on delete),actions.ts,[id]/page.tsx (the rule),[id]/edit/page.tsx (the series' rule and turns),deleted/page.tsx ("Repeating task, N dates")}, src/modules/tasks/queries/{getCalendar.ts (later dates beyond 60 days, faded, linking to the series' next real occurrence),getTask.ts (`repeat`: rule, turns, detached)}, src/ui/{icons.tsx (`Repeat`),components/calendar-entry.tsx (`repeatingLabel`: dashed and faded),components/CalendarWeek.test.tsx}, src/app/dev/ui/sections/CalendarSection.tsx, messages/*.json, tests/e2e/tasks-series.spec.ts and tests/e2e/fixtures.ts (`occurrencesOf`), tests/integration/tasks-calendar.test.ts. The Repeat section shows when adding a task and when editing an occurrence; turning a one-off task into a repeating one while editing isn't offered yet (the module refuses it as `invalid`).
   - **Acceptance criteria**:
     - The form's "Repeat" section: daily, weekly (days), monthly (a date or "the second Tuesday"), yearly; every N; ending never, on a date or after N times; rotation: pick adults and order them.
     - Saving or deleting an occurrence asks "Just this one" or "From now on".
@@ -388,10 +388,10 @@ No setup task: the plan (PR #115) and this list are the setup. Nothing new to in
 
 **Independent test**: quickstart Scenario 10.
 
-- [ ] T021 [US10] Check access, audit, removal and the switch across all of tasks, and seed House A's tasks and events
+- [x] T021 [US10] Check access, audit, removal and the switch across all of tasks, and seed House A's tasks and events
   - **Blocked by**: T020
   - **Covers**: AC-10.1, AC-10.2, AC-10.3, AC-10.4
-  - **Files**: tests/integration/tasks-access.test.ts, tests/integration/audit.test.ts, tests/e2e/tasks-removal.spec.ts, tests/e2e/production/tasks.spec.ts, scripts/seed-tasks.ts and scripts/seed.ts, tests/integration/seed.test.ts, docs/architecture/architecture.md (change log)
+  - **Files**: tests/integration/tasks-access.test.ts (AC-10.1 and AC-10.2 together, as shopping's access test does, so the audit check runs the same list of changes; audit.test.ts is unchanged), tests/e2e/tasks-removal.spec.ts and three helpers in tests/e2e/fixtures.ts (`addCommentTo`, `addSeriesTo`, `rotationOf`), tests/e2e/production/tasks.spec.ts, scripts/seed-tasks.ts and scripts/seed.ts, tests/integration/seed.test.ts, README.md (what the seed gives), docs/architecture/architecture.md (change log)
   - **Acceptance criteria**:
     - Every command and query of [contracts/tasks-module.md](contracts/tasks-module.md) succeeds for House A's admin and adult and is refused for House B's members, removed members and signed-out callers; nothing of House A is returned (SC-005, SC-006).
     - Every command writes the audit log with who, when, before and after.

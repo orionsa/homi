@@ -63,6 +63,8 @@ export const TASKS_TABLES = [
   "tasks.tasks",
   "tasks.task_for_whom",
   "tasks.comments",
+  "tasks.task_photos",
+  "tasks.event_photos",
 ] as const;
 
 export type TasksTable = (typeof TASKS_TABLES)[number];
@@ -362,6 +364,17 @@ export class Fixtures {
     });
     add("tasks.task_for_whom", { task_id: task, member_id: memberId });
     add("tasks.comments", { task_id: task, author_id: memberId, body: "Need a new washer" });
+    // Only rows: no file is stored, so nothing is left in the bucket.
+    add("tasks.task_photos", {
+      task_id: task,
+      path: `${houseId}/tasks/${task}/${randomUUID()}.webp`,
+      size: 1000,
+    });
+    add("tasks.event_photos", {
+      event_id: event,
+      path: `${houseId}/events/${event}/${randomUUID()}.webp`,
+      size: 1000,
+    });
 
     await this.db.transaction().execute(async (tx) => {
       for (const table of TASKS_TABLES) {

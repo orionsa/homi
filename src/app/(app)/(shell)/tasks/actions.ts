@@ -17,6 +17,7 @@ import {
   updateTask,
 } from "@/modules/tasks";
 
+import { parseRepeatChoice, ruleFromChoice } from "./repeat-form";
 import { revalidateTasks, taskErrorOf, tasksAction, type TaskFormError } from "./tasks-server";
 
 /**
@@ -60,6 +61,26 @@ function taskFrom(formData: FormData) {
     : { ...common, type: "todo" as const, dueOn: text(formData, "dueOn") || null };
 }
 
+/**
+ * The Repeat section (RepeatFields, AC-9.1, AC-9.6): the rule, its first date
+ * being the task's own date, and the adults who take turns, in order. Both
+ * are left out when not sent (a one-off task, or an occurrence whose rule
+ * and turns weren't changed).
+ */
+function repeatFrom(formData: FormData, task: ReturnType<typeof taskFrom>) {
+  const choice = parseRepeatChoice(text(formData, "repeat"));
+  // Editing an occurrence: the new rule starts on its own date, even if it was moved "just this one".
+  const startsOn =
+    text(formData, "occursOn") ?? (task.type === "appointment" ? task.date : (task.dueOn ?? ""));
+  const rotation = formData.getAll("rotation").map(String);
+  return {
+    ...(choice ? { repeat: ruleFromChoice(choice, startsOn) } : {}),
+    ...(rotation.length > 0 ? { rotation } : {}),
+    // Every adult unticked: the turns end from now on.
+    ...(formData.get("rotationNone") === "yes" ? { rotation: null } : {}),
+  };
+}
+
 /** Adds a task (AC-1.1, AC-1.5) or saves changes to one (AC-1.9); then back where the person came from. */
 export async function saveTaskAction(
   _previous: TaskFormState,
@@ -69,16 +90,24 @@ export async function saveTaskAction(
   const back = safeNext(formData.get("back"), taskId ? `/tasks/${taskId}` : "/tasks");
   const user = await tasksAction(taskId ? `/tasks/${taskId}/edit` : "/tasks/new");
   const task = taskFrom(formData);
+  const repeat = repeatFrom(formData, task);
   try {
     await withUserTransaction(user, async (tx) => {
       if (taskId) {
-        await updateTask(tx, taskId, {
-          ...task,
-          seenStatus: text(formData, "seenStatus"),
-          confirmDrop: formData.get("confirmDrop") === "yes",
-        });
+        await updateTask(
+          tx,
+          taskId,
+          {
+            ...task,
+            ...repeat,
+            seenStatus: text(formData, "seenStatus"),
+            confirmDrop: formData.get("confirmDrop") === "yes",
+          },
+          // "Just this one" or "From now on" for an occurrence (AC-9.6); the module checks it.
+          text(formData, "scope"),
+        );
       } else {
-        await createTask(tx, task);
+        await createTask(tx, { ...task, ...repeat });
       }
     });
   } catch (error) {
@@ -140,9 +169,16 @@ export async function cancelTaskAction(
   return change(taskId, (tx) => cancelTask(tx, taskId, { seenStatus }));
 }
 
-/** "Delete" (AC-1.10); the page offers "Undo", which calls restoreTaskAction. */
-export async function deleteTaskAction(taskId: string): Promise<TaskActionResult> {
-  return change(taskId, (tx) => deleteTask(tx, taskId));
+/**
+ * "Delete" (AC-1.10); the page offers "Undo", which calls restoreTaskAction.
+ * An occurrence of a repeating task says "Just this one" or "From now on"
+ * (AC-9.7); the module checks it.
+ */
+export async function deleteTaskAction(
+  taskId: string,
+  scope?: "one" | "later",
+): Promise<TaskActionResult> {
+  return change(taskId, (tx) => deleteTask(tx, taskId, scope));
 }
 
 /** Brings a deleted task back unchanged (AC-1.10): "Undo", or "Deleted" in Tasks. */

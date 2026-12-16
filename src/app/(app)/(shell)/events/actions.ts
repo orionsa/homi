@@ -108,7 +108,10 @@ export async function restoreEventAction(eventId: string): Promise<EventActionRe
 
 /** "Link a task" (AC-6.4): only the task's event changes. */
 export async function linkTaskAction(eventId: string, taskId: string): Promise<EventActionResult> {
-  return change(`/events/${eventId}`, (tx) => updateTask(tx, taskId, { eventId }));
+  return change(`/events/${eventId}`, (tx) =>
+    // Linking an occurrence of a repeating task links only it (AC-6.4, AC-9.6).
+    updateTask(tx, taskId, { eventId }, "one"),
+  );
 }
 
 /**
@@ -120,6 +123,6 @@ export async function unlinkTaskAction(
   taskId: string,
 ): Promise<EventActionResult> {
   return change(`/events/${eventId}`, (tx) =>
-    updateTask(tx, taskId, { eventId: null, seenEventId: eventId }),
+    updateTask(tx, taskId, { eventId: null, seenEventId: eventId }, "one"),
   );
 }

@@ -760,7 +760,33 @@
       "dropCancel": "להשאיר",
       "startMissing": "לפגישה צריך שעת התחלה.",
       "dateMissing": "לפגישה צריך תאריך.",
-      "inEvent": "באירוע: {name}"
+      "inEvent": "באירוע: {name}",
+      "repeat": "חזרה",
+      "repeatNone": "לא חוזרת",
+      "repeatDaily": "כל יום",
+      "repeatWeekly": "כל שבוע",
+      "repeatMonthly": "כל חודש",
+      "repeatYearly": "כל שנה",
+      "interval": "{frequency, select, daily {כל כמה ימים} weekly {כל כמה שבועות} monthly {כל כמה חודשים} other {כל כמה שנים}}",
+      "weekdays": "באילו ימים",
+      "weekdaysMissing": "צריך לבחור לפחות יום אחד.",
+      "monthBy": "באיזה יום בחודש",
+      "monthByDate": "באותו תאריך כמו הראשון",
+      "monthByWeekday": "באותו יום בשבוע, למשל יום שלישי השני",
+      "ends": "מסתיימת",
+      "endsNever": "אף פעם",
+      "endsOn": "בתאריך",
+      "endsAfter": "אחרי מספר פעמים",
+      "endsOnDate": "תאריך אחרון",
+      "endCount": "כמה פעמים",
+      "endMissing": "צריך למלא מתי זה מסתיים.",
+      "repeatNeedsDate": "משימה חוזרת צריכה תאריך ראשון.",
+      "rotation": "תורות (לא חובה)",
+      "rotationHint": "מקישים על האנשים לפי סדר התורות. בלי בחירה, אותו אדם עושה כל תאריך.",
+      "moveUp": "להקדים את {name}",
+      "rotationInstead": "התורות קובעות מי עושה כל תאריך.",
+      "repeatOnEditHint": "שינויים בחזרה חלים מהתאריך הזה והלאה.",
+      "endCountLeft": "כמה פעמים נוספות, כולל הפעם הזאת"
     },
     "page": {
       "type": "סוג",
@@ -779,7 +805,9 @@
       "declinedReason": "הסיבה: {reason}",
       "when": "מתי",
       "location": "מקום",
-      "event": "אירוע"
+      "event": "אירוע",
+      "repeats": "חוזרת",
+      "detached": "התאריך הזה שונה בנפרד."
     },
     "actions": {
       "markDone": "סימון כבוצעה",
@@ -809,7 +837,8 @@
       "restore": "שחזור",
       "restored": "שוחזרה",
       "by": "נמחקה על ידי {name}, {date}",
-      "byUnknown": "נמחקה {date}"
+      "byUnknown": "נמחקה {date}",
+      "repeating": "{count, plural, one {משימה חוזרת, תאריך אחד} other {משימה חוזרת, # תאריכים}}"
     },
     "type": {
       "todo": "משימה",
@@ -826,10 +855,16 @@
       "declinedWithReason": "{name} סירב/ה: {reason}"
     },
     "photos": {
+      "title": "תמונות",
+      "add": "הוספת תמונה",
       "photo": "תמונה {number} מתוך {count}",
       "remove": "הסרת תמונה {number}",
-      "add": "הוספת תמונה",
-      "close": "סגירה"
+      "close": "סגירה",
+      "removed": "התמונה הוסרה",
+      "restored": "התמונה חזרה",
+      "full": "10 תמונות, המספר המרבי.",
+      "working": "מוסיפים את התמונה…",
+      "unreadable": "לא הצלחנו לקרוא את התמונה. אפשר לנסות תמונה אחרת."
     },
     "calendar": {
       "today": "היום",
@@ -845,7 +880,8 @@
       "previousWeek": "השבוע הקודם",
       "nextWeek": "השבוע הבא",
       "previousMonth": "החודש הקודם",
-      "nextMonth": "החודש הבא"
+      "nextMonth": "החודש הבא",
+      "repeating": "חוזרת"
     },
     "waitingTitle": "מחכות לתשובה שלי",
     "answer": {
@@ -898,6 +934,25 @@
       "deleteTitle": "למחוק את התגובה?",
       "deleteConfirm": "מחיקה",
       "deleted": "התגובה נמחקה"
+    },
+    "repeat": {
+      "daily": "{interval, plural, one {כל יום} two {כל יומיים} other {כל # ימים}}",
+      "weekly": "{interval, plural, one {בכל {days}} two {כל שבועיים, ב{days}} other {כל # שבועות, ב{days}}}",
+      "monthlyDay": "{interval, plural, one {כל חודש} two {כל חודשיים} other {כל # חודשים}}, ב־{day} לחודש",
+      "monthlyWeekday": "{interval, plural, one {כל חודש} two {כל חודשיים} other {כל # חודשים}}, ב{weekday} ה{week, select, 1 {ראשון} 2 {שני} 3 {שלישי} 4 {רביעי} other {חמישי}} בחודש",
+      "yearly": "{interval, plural, one {כל שנה} two {כל שנתיים} other {כל # שנים}}, ב־{date}",
+      "until": "{rule}, עד {date}",
+      "times": "{rule}, {count, plural, one {פעם אחת} two {פעמיים} other {# פעמים}}",
+      "rotating": "{rule}, בתורות בין {names}"
+    },
+    "scope": {
+      "saveTitle": "שינוי משימה חוזרת",
+      "deleteTitle": "מחיקת משימה חוזרת",
+      "one": "רק הפעם הזאת",
+      "later": "מעכשיו והלאה",
+      "oneDisabled": "את אופן החזרה אפשר לשנות רק מעכשיו והלאה.",
+      "close": "סגירה",
+      "laterDisabled": "אדם אחר או תאריך אחר הם רק לפעם הזאת. כדי לשנות את התורות או את הימים, משנים אותם בחלק החזרה."
     }
   },
   "events": {
