@@ -93,6 +93,7 @@ Homi is one Next.js app on Vercel, backed by Supabase, organised as a modular mo
 - 2026-12-16: Repeating tasks on the screens (spec 007, T020): the task form's "Repeat" section (`RepeatFields`) sends the rule as JSON with the turns in order, and the action adds the first date (the task's own date) in `repeat-form.ts`; when editing an occurrence they are sent only if changed, since re-sending the same turns "from now on" would restart them. Saving or deleting an occurrence asks "Just this one" or "From now on" (`ScopeDialog`). The task page says the rule in words (`repeat-words.ts`, Intl weekday names and lists). The calendar shows dates beyond the 60 days already made, worked out from the rule, faded and marked as repeating (the `CalendarEntry` `repeatingLabel`), each opening the series' next real occurrence. A one-off task can't be turned into a repeating one when editing yet.
 - 2026-12-16: Spec 007 T021: one access and audit test over every tasks command and query (tests/integration/tasks-access.test.ts: the house's admin and adult, another house, a newcomer, a removed member, and the database with no session), a browser test of removing an adult, a production-mode check that tasks, the calendar and events are "page not found" while switched off, and example tasks and events for Test House A in the seed (scripts/seed-tasks.ts, fixed ids put back on every run), linked to the money seed's expenses.
 - 2026-12-16: Review fixes for spec 007 T019–T021 (migration 0020): a series records the one it was split off (`series.split_from`), so "from now on" on an earlier date also reaches series split off later (their kept occurrences move, the rest are made again); an occurrence deleted "just this one" moves with a split, so its date stays empty; an occurrence whose series was deleted is a task of its own; "from now on" can end the turns (`rotation: null`); a new date, or a different person on a task with turns, is "just this one" only; "after N times" in the form counts what's left. The seed makes the repeating trash once.
+- 2026-12-16: Notifications planned (spec 008): the sender claims, commits, then sends, with per-device deliveries; withdrawing what no longer applies; the service worker; the bills-waiting job; jobs named. Decisions #78–#83.
 
 ## At a glance
 
@@ -184,8 +185,8 @@ Spec 006. Every screen a member uses inside their house sits in the route group 
 Sending a push notification is a network call to Apple or Google that can be slow or fail, can't be part of a database transaction, must not be lost, must not fire for a change that rolled back, and sometimes must wait for quiet hours. So notifications use a queue; nothing else does.
 
 1. A module calls `notifications.enqueue(tx, {...})` **inside its own transaction**. The row is saved if and only if the change is saved.
-2. `enqueue` applies preferences and quiet hours and sets `deliver_after`.
-3. The sender job (every minute) picks rows with `deliver_after <= now()` and `sent_at is null`, locking them so two runs never send the same row, sends them with the Web Push protocol, then records `sent_at`, `attempts` and `last_error`. Failed rows are retried with back-off; dead subscriptions are removed.
+2. `enqueue` applies preferences and quiet hours and sets `deliver_after`. The module that changes a subject withdraws its unsent notifications when they stop applying (spec 008, R5).
+3. The sender job (every minute) claims rows with `deliver_after <= now()` and `sent_at is null` (`for update skip locked`), commits, then sends them with the Web Push protocol (the `web-push` package), recording each device's result in `deliveries`, so no device gets one twice. Failed deliveries are retried with back-off; dead subscriptions are removed. A small service worker of our own (`public/sw.js`) shows them on the device and posts their buttons back to the app.
 4. For speed, the action that enqueued also triggers the sender right after commit, so most notifications go out within seconds; the every-minute job is the safety net.
 5. The same table is the in-app notification list.
 
@@ -195,9 +196,10 @@ Vercel Hobby only allows daily cron jobs, so Supabase Cron calls the app's job e
 
 | Job | Schedule | Module |
 | --- | --- | --- |
-| Send queued notifications | Every minute | notifications |
-| Due task and event reminders | Every 5 minutes | tasks |
-| Unassigned tasks due within 2 days | Hourly | tasks |
+| Send queued notifications (`notifications-send`; spec 008) | Every minute | notifications |
+| Due task and event reminders (`tasks-reminders`) | Every 5 minutes | tasks |
+| Unassigned tasks due within 2 days (`tasks-unassigned-soon`) | Hourly | tasks |
+| Bills whose payment date is today (`finance-bills-waiting`; from 09:00 house time) | Hourly | finance |
 | Create upcoming occurrences of repeating tasks (`tasks-occurrences`, 60 days ahead; built in spec 007, T018, migration 0019; nothing in production while `tasks` is off) | Daily, at 02:15 UTC | tasks |
 | Add monthly income entries (`finance-income`; fills every missing month, so it runs hourly; built in spec 003, T015, migration 0013; nothing in production while `finance` is off) | Hourly, at minute 5 | finance |
 | Documents entering their 30-day renewal window | Daily | documents |

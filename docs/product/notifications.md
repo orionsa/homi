@@ -7,6 +7,7 @@ Notifications arrive on the phone after the app is installed to the home screen.
 - 2026-11-30: Created from the agreed product plan.
 - 2026-12-07: Fixed recurring bills also wait for an adult to confirm them with "Paid" (spec 003) (product owner).
 - 2026-12-16: No notification is urgent: during quiet hours every notification waits; the house's notification defaults are the default reminder times (spec 008) (product owner).
+- 2026-12-16: Reminder choices, quiet periods, more than 3 arriving as one, a type turned off still in the list, 90 days in the list, 09:00 for things without a time, buttons acting as in the app (spec 008, accepted with the spec; plan).
 
 ## Catalog
 
@@ -20,17 +21,28 @@ Notifications arrive on the phone after the app is installed to the home screen.
 | Event reminder (default the day before) | Participating adults | Open | [Events](events.md#event-fields) |
 | "I'm going shopping" | All other adults | Open list | [Shopping](shopping.md#the-cycle-of-a-recurring-list) |
 | Budget at 80% or 100% | All adults | Open dashboard | [Finance](finance.md#budgets) |
-| Recurring bill waiting: "Paid" for a fixed bill, the real amount for a variable one | All adults *(default assumed; confirm or change)* | Paid, or enter amount | [Finance](finance.md#recurring-expenses) |
+| Recurring bill waiting: "Paid" for a fixed bill, the real amount for a variable one | All adults, from 09:00 on the payment date | Paid, or enter amount | [Finance](finance.md#recurring-expenses) |
 | Document about to expire | Via its renewal task | Open | [Documents](documents.md#turning-into-a-task) |
 | Weekly digest (Sunday morning) | Everyone | Open Today | This document |
 
-People never get a notification about their own action (assigning yourself, your own comment).
+People never get a notification about their own action (assigning yourself, your own comment). For a repeating task, each person is asked once, the first time. The open-pool alert goes once per task, from 09:00 on the day it's first due within 2 days.
+
+A button on a notification does exactly what the same button does in the app. If it no longer applies (someone else took the task), nothing changes and Homi says what happened. Declining from a notification has no reason, and "Done" from a reminder doesn't ask "Did this cost anything?"; both are available in the app.
 
 ## Preferences and quiet hours
 
-- Each person can turn any notification type on or off.
-- Quiet hours (for example nights, or Shabbat) delay notifications until the quiet hours end. No type is exempt, and nothing is dropped.
+- Each person can turn any notification type on or off. A type turned off sends nothing to the phone, but still appears in the notification list.
+- Quiet hours (for example nights, or Shabbat) delay notifications until the quiet hours end. No type is exempt, and nothing is dropped. Each person sets one or more weekly quiet periods: "every day" from a time to a time (which may cross midnight), or from a day and time to a day and time ("Friday 17:00 to Saturday 20:00").
+- When quiet hours end, more than 3 waiting notifications arrive as one ("4 new notifications in Homi"). A notification that stopped applying in the meantime (the task was taken, the bill paid) isn't sent; it stays in the list.
 - **House defaults:** the house sets the default reminder for new tasks (1 day before) and new events (the day before); each task or event can change its own.
+
+## Reminders
+
+Tasks with a date and events have a reminder: none, at the time, 1 hour before (appointments and timed events), 1 day before (the day before), 2 days before, or 1 week before. Something without a time (a to-do's due date, an all-day or multi-day event) is reminded at 09:00. A task's reminder goes to its assignee (none while it's open); an event's goes to its adult participants. Moving the date moves the reminder.
+
+## The notification list
+
+Every notification is kept in the list behind the bell, with the number not yet read, for 90 days. Tapping one opens what it's about and marks it read; "Mark all as read" clears the number.
 
 ## Weekly digest
 

@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-16
 
-**Status**: Draft, waiting for the product owner's approval
+**Status**: Approved (PR #126, 2026-12-16), with every "default assumed" point accepted
 
 **Input**: User description: "Notifications (Phase 1, milestone 2), as described in docs/product/notifications.md: push notifications to the app installed on the home screen, every notification also kept in an in-app notification list, the catalog of what notifies whom for tasks, events, shopping and money (finance), the actions from a notification, never notifying people about their own actions, per-person on/off for each notification type, and quiet hours that delay non-urgent notifications without dropping them. The weekly digest (milestone 3) and documents' renewals (not built yet) are out of scope." Owner decisions 2026-12-16: (1) the Today screen is part of this spec, as the overview's milestone 2 groups them; (2) no notification counts as urgent: during quiet hours every notification waits; (3) the house's "notification defaults" are the default reminder times for new tasks and new events.
 
