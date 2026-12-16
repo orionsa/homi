@@ -19,9 +19,10 @@
  *
  * Test House B gets nothing, for the isolation tests.
  *
- * Every row has a fixed id, so running the seed again puts each seeded row
- * back as described here (undeleted, in its documented status) and adds the
- * trash's new dates; what the testers added by hand stays.
+ * Every row has a fixed id, so running the seed again puts each seeded
+ * to-do, appointment, event and comment back as described here (undeleted,
+ * in its documented status). The trash is made once: a later run only adds
+ * the new dates the series still has. What the testers added by hand stays.
  */
 import { createHash } from "node:crypto";
 
@@ -271,68 +272,46 @@ export async function seedTasks(
   }
 
   // 4. "Take out the trash", every Sunday and Wednesday from today, in turns.
+  // Made once: after that the series is the testers' (they may have changed
+  // or ended it "from now on"), and a later run only adds the dates it still
+  // has that have no row yet, as the daily job would.
   const series = id("series-trash");
-  const [existing] = await tx<{ starts_on: string }[]>`
-    select starts_on::text from tasks.series where id = ${series}`;
+  const [existing] = await tx<{ starts_on: string; ends_on: string | null; deleted: boolean }[]>`
+    select starts_on::text, ends_on::text, deleted_at is not null as deleted
+    from tasks.series where id = ${series}`;
+  if (existing?.deleted) return;
   const startsOn = existing?.starts_on ?? today;
-  await put("tasks.series", {
-    id: series,
-    house_id: houseId,
-    frequency: "weekly",
-    interval: 1,
-    weekdays: [0, 3],
-    month_day: null,
-    month_week: null,
-    month_weekday: null,
-    starts_on: startsOn,
-    ends_on: null,
-    end_count: null,
-    type: "todo",
-    title: "Take out the trash",
-    description: null,
-    location: null,
-    start_time: null,
-    end_time: null,
-    for_whom: [],
-    assignee_id: null,
-    event_id: null,
-    created_by: adminId,
-  });
-  for (const [position, memberId] of [adminId, adultId].entries()) {
-    await put("tasks.series_rotation", {
-      id: id(`rotation-${position}`),
-      house_id: houseId,
-      series_id: series,
-      member_id: memberId,
-      position,
-    });
+  if (!existing) {
+    await tx`
+      insert into tasks.series (id, house_id, frequency, weekdays, starts_on, type, title, created_by)
+      values (${series}, ${houseId}, 'weekly', '{0,3}', ${startsOn}, 'todo', 'Take out the trash', ${adminId})`;
+    for (const [position, memberId] of [adminId, adultId].entries()) {
+      await tx`
+        insert into tasks.series_rotation (id, house_id, series_id, member_id, position)
+        values (${id(`rotation-${position}`)}, ${houseId}, ${series}, ${memberId}, ${position})`;
+    }
+    await tx`
+      insert into tasks.series_acceptances (id, house_id, series_id, member_id)
+      values (${id("acceptance-admin")}, ${houseId}, ${series}, ${adminId})`;
   }
-  await put("tasks.series_acceptances", {
-    id: id("acceptance-admin"),
-    house_id: houseId,
-    series_id: series,
-    member_id: adminId,
-  });
+  const until = addDays(today, AHEAD_DAYS);
+  const last = existing?.ends_on && existing.ends_on < until ? existing.ends_on : until;
   let number = 0;
-  for (let day = startsOn; day <= addDays(today, AHEAD_DAYS); day = addDays(day, 1)) {
+  for (let day = startsOn; day <= last; day = addDays(day, 1)) {
     if (weekdayOf(day) !== 0 && weekdayOf(day) !== 3) continue;
     const turn = number % 2 === 0 ? adminId : adultId;
     if (day >= today) {
-      // A date a tester already has a row for (made by the job) is theirs.
+      // A date with any row (made by the job, or deleted "just this one") is left as it is.
       const [taken] = await tx<{ id: string }[]>`
         select id from tasks.tasks
-        where series_id = ${series} and occurs_on = ${day} and id <> ${id(`trash-${day}`)}`;
+        where (series_id = ${series} and occurs_on = ${day}) or id = ${id(`trash-${day}`)}`;
       if (!taken) {
-        await task(`trash-${day}`, {
-          title: "Take out the trash",
-          due_on: day,
-          status: turn === adminId ? "accepted" : "waiting",
-          assignee_id: turn,
-          assigned_by: adminId,
-          series_id: series,
-          occurs_on: day,
-          occurrence_number: number,
-        });
+        await tx`
+          insert into tasks.tasks (id, house_id, type, title, due_on, status, assignee_id,
+                                   assigned_by, series_id, occurs_on, occurrence_number, created_by)
+          values (${id(`trash-${day}`)}, ${houseId}, 'todo', 'Take out the trash', ${day},
+                  ${turn === adminId ? "accepted" : "waiting"}, ${turn}, ${adminId}, ${series},
+                  ${day}, ${number}, ${adminId})`;
       }
     }
     number += 1;
