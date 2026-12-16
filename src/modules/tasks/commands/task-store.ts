@@ -18,6 +18,12 @@ export type LockedTask = {
   location: string | null;
   /** The event it's linked to (AC-6.4). */
   eventId: string | null;
+  /** An occurrence's series, date and number (research R5), or null. */
+  seriesId: string | null;
+  occursOn: string | null;
+  occurrenceNumber: number | null;
+  /** Changed "just this one" (AC-9.6). */
+  detached: boolean;
 };
 
 /**
@@ -45,6 +51,10 @@ export async function lockTask(
       "ends_at",
       "location",
       "event_id",
+      "series_id",
+      sql<string | null>`occurs_on::text`.as("occurs_on"),
+      "occurrence_number",
+      "detached",
       "deleted_at",
     ])
     .where("id", "=", id)
@@ -64,6 +74,10 @@ export async function lockTask(
     endsAt: row.ends_at === null ? null : new Date(row.ends_at),
     location: row.location,
     eventId: row.event_id,
+    seriesId: row.series_id,
+    occursOn: row.occurs_on,
+    occurrenceNumber: row.occurrence_number,
+    detached: row.detached,
   };
 }
 

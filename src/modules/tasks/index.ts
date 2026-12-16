@@ -6,6 +6,7 @@ export { cancelTask } from "./commands/cancelTask";
 export { createEvent } from "./commands/createEvent";
 export { addComment, deleteComment, updateComment } from "./commands/comments";
 export { createTask } from "./commands/createTask";
+export { createUpcomingOccurrences } from "./commands/createUpcomingOccurrences";
 export { deleteEvent, restoreEvent } from "./commands/deleteEvent";
 export { deleteTask, restoreTask } from "./commands/deleteTask";
 export { markDone, undoDone } from "./commands/markDone";
@@ -83,6 +84,7 @@ export {
   locationSchema,
   normalizeLine,
   repeatRuleSchema,
+  rotationSchema,
   TASK_VIEWS,
   TASK_STATUSES,
   TASK_TYPES,

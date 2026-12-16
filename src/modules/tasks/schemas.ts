@@ -187,29 +187,60 @@ const optionalTimeSchema = z.preprocess(
  * title is needed for a to-do (the type when none is given): with no
  * assignee it's Open, in the open pool. An appointment needs a date and a
  * start time on the house's clocks; its end time and place are optional.
+ *
+ * With `repeat` it's a repeating task (AC-9.1): the rule's first date takes
+ * the place of the due date or the appointment's date, and `rotation` may
+ * name the adults who take turns instead of one assignee (AC-9.4).
  */
-export const createTaskSchema = z.preprocess(
-  (value) =>
-    typeof value === "object" && value !== null && !("type" in value)
-      ? { ...value, type: "todo" }
-      : value,
-  z.discriminatedUnion("type", [
-    z.object({
-      type: z.literal("todo"),
-      ...taskFields,
-      /** A to-do's due date, in the house's time zone; none means undated. */
-      dueOn: daySchema.nullable().optional(),
-    }),
-    z.object({
-      type: z.literal("appointment"),
-      ...taskFields,
-      date: daySchema,
-      startTime: timeSchema,
-      endTime: optionalTimeSchema.optional(),
-      location: locationSchema.optional(),
-    }),
-  ]),
-);
+/**
+ * A repeating task's rotation (AC-9.4): the adults who take turns, in order,
+ * each once.
+ */
+export const rotationSchema = idSchema
+  .array()
+  .min(1)
+  .max(20)
+  .refine((ids) => new Set(ids).size === ids.length, "each adult once");
+
+/** A new task's repeat (AC-9.1): its rule, and optionally a rotation instead of one assignee. */
+const repeatFields = {
+  repeat: repeatRuleSchema.optional(),
+  rotation: rotationSchema.optional(),
+};
+
+export const createTaskSchema = z
+  .preprocess(
+    (value) =>
+      typeof value === "object" && value !== null && !("type" in value)
+        ? { ...value, type: "todo" }
+        : value,
+    z.discriminatedUnion("type", [
+      z.object({
+        type: z.literal("todo"),
+        ...taskFields,
+        ...repeatFields,
+        /** A to-do's due date, in the house's time zone; none means undated. */
+        dueOn: daySchema.nullable().optional(),
+      }),
+      z.object({
+        type: z.literal("appointment"),
+        ...taskFields,
+        ...repeatFields,
+        date: daySchema,
+        startTime: timeSchema,
+        endTime: optionalTimeSchema.optional(),
+        location: locationSchema.optional(),
+      }),
+    ]),
+  )
+  .refine((task) => task.rotation === undefined || task.repeat !== undefined, {
+    message: "a rotation is for a repeating task",
+    path: ["rotation"],
+  })
+  .refine((task) => task.rotation === undefined || !task.assigneeId, {
+    message: "a rotation or one assignee, not both",
+    path: ["rotation"],
+  });
 export type CreateTaskInput = z.input<typeof createTaskSchema>;
 
 /**

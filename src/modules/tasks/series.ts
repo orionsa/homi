@@ -1,0 +1,264 @@
+import { sql } from "kysely";
+
+import type { Day } from "@/lib/months";
+import type { Transaction } from "@/lib/db/transaction";
+
+import { refusalsAsTaskErrors } from "./errors";
+import { addDays } from "./rules/calendar-layout";
+import { occurrenceDates, rotationAssignee } from "./rules/occurrences";
+import type { RepeatRule, TaskStatus, TaskType } from "./schemas";
+import { zonedMoment } from "./times";
+
+/**
+ * Making the occurrences of a repeating task (spec 007, research R5; AC-9.2,
+ * AC-9.4). Each occurrence is a task row of its own, with its date in the
+ * series (`occurs_on`) and its number (`occurrence_number`), so it has its
+ * own status, assignee, comments and photos. They're made up to 60 days
+ * ahead: when the series is saved, and by the daily `tasks-occurrences` job.
+ *
+ * Making them is idempotent: a date the series already has a row for, even a
+ * deleted one ("just this one" deleted it), is never made again.
+ */
+
+/** How far ahead occurrences are real rows (data-model.md, research R5). */
+export const OCCURRENCES_AHEAD_DAYS = 60;
+
+/** How far to look for a series' first date (a yearly 29 February can be years away). */
+const FIRST_DATE_SEARCH_DAYS = 3_660;
+
+/** A series row as making occurrences needs it. */
+export type SeriesRow = {
+  id: string;
+  frequency: RepeatRule["frequency"];
+  interval: number;
+  weekdays: number[] | null;
+  month_day: number | null;
+  month_week: number | null;
+  month_weekday: number | null;
+  starts_on: Day;
+  ends_on: Day | null;
+  end_count: number | null;
+  type: TaskType;
+  title: string;
+  description: string | null;
+  location: string | null;
+  /** "16:00:00" as the database gives it, or null for a to-do. */
+  start_time: string | null;
+  end_time: string | null;
+  for_whom: string[];
+  assignee_id: string | null;
+  event_id: string | null;
+  created_by: string | null;
+};
+
+/** The series' rule, as `occurrenceDates` reads it. */
+export function ruleOf(series: SeriesRow): RepeatRule {
+  return {
+    frequency: series.frequency,
+    interval: series.interval,
+    startsOn: series.starts_on,
+    ...(series.weekdays ? { weekdays: series.weekdays } : {}),
+    ...(series.month_day !== null ? { monthDay: series.month_day } : {}),
+    ...(series.month_week !== null ? { monthWeek: series.month_week } : {}),
+    ...(series.month_weekday !== null ? { monthWeekday: series.month_weekday } : {}),
+    ...(series.ends_on !== null ? { endsOn: series.ends_on } : {}),
+    ...(series.end_count !== null ? { endCount: series.end_count } : {}),
+  };
+}
+
+/** The first date of the rule on or after `from`, or null if it has none. */
+export function firstDateFrom(rule: RepeatRule, from: Day): Day | null {
+  return occurrenceDates(rule, from, addDays(from, FIRST_DATE_SEARCH_DAYS))[0]?.day ?? null;
+}
+
+/** One of the house's series that isn't deleted, or undefined. */
+export async function readSeries(
+  tx: Transaction,
+  houseId: string,
+  seriesId: string,
+): Promise<SeriesRow | undefined> {
+  const row = await tx
+    .selectFrom("tasks.series")
+    .select([
+      "id",
+      "frequency",
+      "interval",
+      "weekdays",
+      "month_day",
+      "month_week",
+      "month_weekday",
+      (eb) => eb.cast<string>("starts_on", "text").as("starts_on"),
+      (eb) => eb.cast<string | null>("ends_on", "text").as("ends_on"),
+      "end_count",
+      "type",
+      "title",
+      "description",
+      "location",
+      (eb) => eb.cast<string | null>("start_time", "text").as("start_time"),
+      (eb) => eb.cast<string | null>("end_time", "text").as("end_time"),
+      "for_whom",
+      "assignee_id",
+      "event_id",
+      "created_by",
+    ])
+    .where("id", "=", seriesId)
+    .where("house_id", "=", houseId)
+    .where("deleted_at", "is", null)
+    .executeTakeFirst();
+  return row
+    ? {
+        ...row,
+        frequency: row.frequency as SeriesRow["frequency"],
+        type: row.type as TaskType,
+        for_whom: row.for_whom ?? [],
+      }
+    : undefined;
+}
+
+/** The series' rotation: its members still in it, in their order (AC-9.4). */
+export async function rotationOf(tx: Transaction, seriesId: string): Promise<string[]> {
+  const rows = await tx
+    .selectFrom("tasks.series_rotation")
+    .select("member_id")
+    .where("series_id", "=", seriesId)
+    .where("deleted_at", "is", null)
+    .orderBy("position")
+    .execute();
+  return rows.map((row) => row.member_id);
+}
+
+/** The members who have accepted the series (AC-9.3). */
+async function acceptancesOf(tx: Transaction, seriesId: string): Promise<Set<string>> {
+  const rows = await tx
+    .selectFrom("tasks.series_acceptances")
+    .select("member_id")
+    .where("series_id", "=", seriesId)
+    .where("deleted_at", "is", null)
+    .execute();
+  return new Set(rows.map((row) => row.member_id));
+}
+
+/**
+ * Adds a member's acceptance of a series, if it isn't there yet, and makes
+ * all their Waiting occurrences of it Accepted (AC-9.3). Deleted occurrences
+ * too, so one that's restored later doesn't wait again.
+ */
+export async function acceptSeries(
+  tx: Transaction,
+  houseId: string,
+  seriesId: string,
+  memberId: string,
+): Promise<void> {
+  const accepted = await acceptancesOf(tx, seriesId);
+  if (!accepted.has(memberId)) {
+    await tx
+      .insertInto("tasks.series_acceptances")
+      .values({ house_id: houseId, series_id: seriesId, member_id: memberId })
+      .execute();
+  }
+  await tx
+    .updateTable("tasks.tasks")
+    .set({ status: "accepted" })
+    .where("house_id", "=", houseId)
+    .where("series_id", "=", seriesId)
+    .where("assignee_id", "=", memberId)
+    .where("status", "=", "waiting")
+    .execute();
+}
+
+/**
+ * Makes the series' occurrences from `from` to `to` (house days, both
+ * included) that don't exist yet, and returns their ids, earliest first.
+ *
+ * Each one's assignee is the series' assignee, or whoever's turn it is in
+ * the rotation (`rotationAssignee`, among the members still in it). It's
+ * Accepted if that member has accepted the series, Waiting if not, and Open
+ * with no one (AC-9.4).
+ */
+export async function makeOccurrences(
+  tx: Transaction,
+  houseId: string,
+  timeZone: string,
+  series: SeriesRow,
+  from: Day,
+  to: Day,
+): Promise<string[]> {
+  const dates = occurrenceDates(ruleOf(series), from, to);
+  if (dates.length === 0) return [];
+
+  // Every date the series already has, deleted rows included.
+  const existing = await tx
+    .selectFrom("tasks.tasks")
+    .select((eb) => eb.cast<string>("occurs_on", "text").as("occurs_on"))
+    .where("series_id", "=", series.id)
+    .where(sql<boolean>`occurs_on between ${from}::date and ${to}::date`)
+    .execute();
+  const taken = new Set(existing.map((row) => row.occurs_on));
+  const missing = dates.filter((date) => !taken.has(date.day));
+  if (missing.length === 0) return [];
+
+  const rotation = series.assignee_id ? [] : await rotationOf(tx, series.id);
+  const accepted = await acceptancesOf(tx, series.id);
+
+  const rows = missing.map(({ day, number }) => {
+    const assignee = series.assignee_id ?? rotationAssignee(number, rotation);
+    const status: TaskStatus =
+      assignee === null ? "open" : accepted.has(assignee) ? "accepted" : "waiting";
+    const when =
+      series.type === "todo"
+        ? { due_on: day }
+        : {
+            starts_at: zonedMoment(day, series.start_time!.slice(0, 5), timeZone),
+            ends_at: series.end_time
+              ? zonedMoment(day, series.end_time.slice(0, 5), timeZone)
+              : null,
+            location: series.location,
+          };
+    return {
+      house_id: houseId,
+      type: series.type,
+      title: series.title,
+      description: series.description,
+      event_id: series.event_id,
+      ...when,
+      status,
+      assignee_id: assignee,
+      // Who asked: the person who made the series.
+      assigned_by: assignee === null ? null : series.created_by,
+      series_id: series.id,
+      occurs_on: day,
+      occurrence_number: number,
+    };
+  });
+
+  return refusalsAsTaskErrors(async () => {
+    const inserted = await tx
+      .insertInto("tasks.tasks")
+      .values(rows)
+      // Two runs at once: the second adds nothing (the unique series and date).
+      .onConflict((conflict) =>
+        conflict
+          .columns(["series_id", "occurs_on"])
+          .where("deleted_at", "is", null)
+          .where("series_id", "is not", null)
+          .doNothing(),
+      )
+      .returning(["id", (eb) => eb.cast<string>("occurs_on", "text").as("occurs_on")])
+      .execute();
+    if (series.for_whom.length > 0 && inserted.length > 0) {
+      await tx
+        .insertInto("tasks.task_for_whom")
+        .values(
+          inserted.flatMap((task) =>
+            series.for_whom.map((member_id) => ({
+              house_id: houseId,
+              task_id: task.id,
+              member_id,
+            })),
+          ),
+        )
+        .execute();
+    }
+    return inserted.sort((a, b) => a.occurs_on.localeCompare(b.occurs_on)).map((task) => task.id);
+  });
+}

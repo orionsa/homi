@@ -88,6 +88,7 @@ Homi is one Next.js app on Vercel, backed by Supabase, organised as a modular mo
 - 2026-12-15: Every other form with fields (money, profile, house settings, setup, members, joining, new house, test sign-in) keeps what was typed after a server error too (`sendKeepingValues`); adding a category empties its form itself after a save.
 - 2026-12-15: "Did this cost anything?" (spec 007, T014): `finance.createExpense` takes an optional third argument `{ source: "task", sourceId }` that only server code passes, after `tasks.getTaskForExpense` re-checks the task; the money form's hidden task id alone can't make a link. The task page reads its expenses through `finance.listExpensesBySource("task", …)`, as shopping history does.
 - 2026-12-16: Photos on tasks and events (spec 007, T016, migration 0018): `tasks.task_photos` and `tasks.event_photos`, one row per photo, with a trigger refusing an 11th that isn't removed; the tasks module's own path functions (`tasks.photo_house`, `may_read_photo`, `may_upload_photo`) and two storage policies next to identity's. `addPhoto` stores the file with the person's own session, then writes the row; removing soft-deletes the row and keeps the file.
+- 2026-12-16: Repeating tasks (spec 007, T018, migration 0019): `src/modules/tasks/series.ts` is the one place that makes a series' occurrences (each a `tasks.tasks` row with `occurs_on` and `occurrence_number`), when a repeating task is saved and in the daily `tasks-occurrences` job (`src/lib/jobs/tasksOccurrences.ts`). A date the series already has a row for, deleted or not, is never made again, so the job is idempotent and a "just this one" delete stays deleted. Accepting one occurrence records the member's acceptance of the series (`series_acceptances`) and accepts all their waiting occurrences of it.
 
 ## At a glance
 
@@ -193,7 +194,7 @@ Vercel Hobby only allows daily cron jobs, so Supabase Cron calls the app's job e
 | Send queued notifications | Every minute | notifications |
 | Due task and event reminders | Every 5 minutes | tasks |
 | Unassigned tasks due within 2 days | Hourly | tasks |
-| Create upcoming occurrences of repeating tasks (`tasks-occurrences`, 60 days ahead; spec 007, migration 0019) | Daily, at 02:15 UTC | tasks |
+| Create upcoming occurrences of repeating tasks (`tasks-occurrences`, 60 days ahead; built in spec 007, T018, migration 0019; nothing in production while `tasks` is off) | Daily, at 02:15 UTC | tasks |
 | Add monthly income entries (`finance-income`; fills every missing month, so it runs hourly; built in spec 003, T015, migration 0013; nothing in production while `finance` is off) | Hourly, at minute 5 | finance |
 | Documents entering their 30-day renewal window | Daily | documents |
 | Weekly digest | Hourly check; sends at each house's Sunday-morning time | notifications |

@@ -8,6 +8,7 @@ import { log } from "@/lib/log";
 
 import { financeIncome } from "./financeIncome";
 import { heartbeat } from "./heartbeat";
+import { tasksOccurrences } from "./tasksOccurrences";
 
 /**
  * Scheduled jobs (spec 001, T026; research R16; architecture.md "Scheduled
@@ -24,6 +25,8 @@ export const JOBS: Readonly<Record<string, Job>> = {
   heartbeat,
   // Spec 003: recurring income, every hour at minute 5 (migration 0013).
   "finance-income": financeIncome,
+  // Spec 007: repeating tasks' occurrences, every day at 02:15 UTC (migration 0019).
+  "tasks-occurrences": tasksOccurrences,
 };
 
 /** The job with this name, or undefined. Only the registry's own names count. */

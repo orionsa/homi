@@ -1,0 +1,12 @@
+-- Spec 007, T018: the `tasks-occurrences` job (research R5).
+--
+-- Every day at 02:15 UTC, Supabase Cron asks the app to make each repeating
+-- task's occurrences that have come within 60 days
+-- (src/lib/jobs/tasksOccurrences.ts). Once a day is enough: occurrences are
+-- made 60 days ahead, and saving a series makes its own at once. Running it
+-- again adds nothing. In production the job adds nothing while the `tasks`
+-- release switch is off.
+--
+-- Scheduling by name replaces an existing schedule of the same name, so this
+-- is safe to apply again.
+select cron.schedule('tasks-occurrences', '15 2 * * *', $$select platform.call_job('tasks-occurrences')$$);

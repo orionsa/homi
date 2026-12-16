@@ -340,18 +340,18 @@ No setup task: the plan (PR #115) and this list are the setup. Nothing new to in
   - **Tests**: unit "007 AC-9.1 every kind of rule gives exactly its dates" (a table, including the 31st, the fifth Tuesday, 29 February, every 2 weeks, after 5 times, until a date, and weeks around the summer-time changes), "007 AC-9.4 rotation goes to each adult in turn".
   - **How to test manually**: `npm run test:unit -- occurrences`: passes. Read the table of cases in the test: each is a rule you'd recognise.
 
-- [ ] T018 [US9] Add series, acceptances, rotation and the daily occurrences job
+- [x] T018 [US9] Add series, acceptances, rotation and the daily occurrences job
   - **Blocked by**: T016, T017
   - **Covers**: AC-9.2 (module part), AC-9.3, AC-9.4, AC-9.5
-  - **Files**: src/modules/tasks/commands/{createTask,answerTask,createUpcomingOccurrences}.ts, src/modules/tasks/series.ts (making occurrences from a series), src/modules/tasks/index.ts, src/lib/jobs/tasksOccurrences.ts and registry.ts, supabase/migrations/0019_tasks_occurrences_job.sql, tests/integration/tasks-series.test.ts, tests/integration/jobs.test.ts, docs/architecture/architecture.md (jobs table, change log)
+  - **Files**: src/modules/tasks/commands/{createTask,answerTask,createUpcomingOccurrences,assignment,task-store}.ts, src/modules/tasks/schemas.ts (`repeat` and `rotation` on a new task), src/modules/tasks/series.ts (making occurrences from a series), src/modules/tasks/index.ts, src/lib/jobs/tasksOccurrences.ts and registry.ts, supabase/migrations/0019_tasks_occurrences_job.sql, tests/integration/tasks-series.test.ts (the job's tests too, next to the series they make, as finance-income.test.ts does), docs/architecture/architecture.md (jobs table, change log)
   - **Acceptance criteria**:
-    - `createTask` with a repeat rule writes the series (template, rotation rows in order, assignee) and, in the same transaction, its occurrences up to 60 days ahead, each a task with `occurs_on` and `occurrence_number`.
+    - `createTask` with a repeat rule writes the series (template, rotation rows in order, assignee) and, in the same transaction, its occurrences up to 60 days ahead, each a task with `occurs_on` and `occurrence_number`. The first occurrence is always made, even beyond 60 days; a rule with no date from today on is `invalid`. Choosing yourself (alone or in the rotation) records your acceptance, as choosing yourself for one task makes it Accepted (AC-2.1).
     - The occurrence's assignee: the series' assignee, or `rotationAssignee` among the rotation's undeleted members; Accepted if that member has a `series_acceptances` row, Waiting if not, Open with no one.
     - Accepting one occurrence adds the acceptance and makes all that member's Waiting occurrences of the series Accepted.
     - Reassigning, marking done or cancelling one occurrence changes only it; the rotation order is unchanged.
     - `createUpcomingOccurrences` for every house (`identity.listHousesForJobs`), idempotent through the unique `(series_id, occurs_on)`; `tasks-occurrences` daily at 02:15 UTC.
-  - **Tests**: integration "007 AC-9.2 a series makes each occurrence a task of its own, 60 days ahead", "007 AC-9.3 accepting one occurrence accepts all of them for that adult", "007 AC-9.4 rotation assigns in order, waiting until each adult accepts once", "007 AC-9.5 changing one occurrence leaves the others and the order"; jobs.test.ts: running the job twice adds nothing, and a day later adds the next date.
-  - **How to test manually**: `npm run test:integration -- tasks-series jobs`: pass. `npm run job -- tasks-occurrences` locally twice: the second run adds nothing.
+  - **Tests**: integration "007 AC-9.2 a series makes each occurrence a task of its own, 60 days ahead", "007 AC-9.3 accepting one occurrence accepts all of them for that adult", "007 AC-9.4 rotation assigns in order, waiting until each adult accepts once", "007 AC-9.5 changing one occurrence leaves the others and the order", and for the job "007 AC-9.2 running the job twice adds nothing, and a day later adds the next date", its schedule, and nothing in production while `tasks` is off.
+  - **How to test manually**: `npm run test:integration -- tasks-series jobs`: pass. With `npm run dev` running, `npm run job -- tasks-occurrences` locally twice: the second run adds nothing.
 
 - [ ] T019 [US9] Add "just this one" and "from now on" for editing and deleting occurrences
   - **Blocked by**: T018
