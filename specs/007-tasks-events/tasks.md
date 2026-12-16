@@ -388,10 +388,10 @@ No setup task: the plan (PR #115) and this list are the setup. Nothing new to in
 
 **Independent test**: quickstart Scenario 10.
 
-- [ ] T021 [US10] Check access, audit, removal and the switch across all of tasks, and seed House A's tasks and events
+- [x] T021 [US10] Check access, audit, removal and the switch across all of tasks, and seed House A's tasks and events
   - **Blocked by**: T020
   - **Covers**: AC-10.1, AC-10.2, AC-10.3, AC-10.4
-  - **Files**: tests/integration/tasks-access.test.ts, tests/integration/audit.test.ts, tests/e2e/tasks-removal.spec.ts, tests/e2e/production/tasks.spec.ts, scripts/seed-tasks.ts and scripts/seed.ts, tests/integration/seed.test.ts, docs/architecture/architecture.md (change log)
+  - **Files**: tests/integration/tasks-access.test.ts (AC-10.1 and AC-10.2 together, as shopping's access test does, so the audit check runs the same list of changes; audit.test.ts is unchanged), tests/e2e/tasks-removal.spec.ts and three helpers in tests/e2e/fixtures.ts (`addCommentTo`, `addSeriesTo`, `rotationOf`), tests/e2e/production/tasks.spec.ts, scripts/seed-tasks.ts and scripts/seed.ts, tests/integration/seed.test.ts, README.md (what the seed gives), docs/architecture/architecture.md (change log)
   - **Acceptance criteria**:
     - Every command and query of [contracts/tasks-module.md](contracts/tasks-module.md) succeeds for House A's admin and adult and is refused for House B's members, removed members and signed-out callers; nothing of House A is returned (SC-005, SC-006).
     - Every command writes the audit log with who, when, before and after.

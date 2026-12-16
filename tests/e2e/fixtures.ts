@@ -908,6 +908,59 @@ export async function addEventTo(
   return id;
 }
 
+/** A comment on a task, written straight in the database (spec 007, T021). */
+export async function addCommentTo(
+  houseId: string,
+  taskId: string,
+  authorId: string,
+  body: string,
+): Promise<void> {
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    await sql`
+      insert into tasks.comments (house_id, task_id, author_id, body)
+      values (${houseId}, ${taskId}, ${authorId}, ${body})`;
+  } finally {
+    await sql.end();
+  }
+}
+
+/** A weekly series taking turns between `rotation` in order, without occurrences (spec 007, T021). */
+export async function addSeriesTo(
+  houseId: string,
+  series: { title: string; startsOn: string; rotation: string[] },
+): Promise<string> {
+  const id = randomUUID();
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    await sql`
+      insert into tasks.series (id, house_id, frequency, weekdays, starts_on, type, title)
+      values (${id}, ${houseId}, 'weekly', '{0,3}', ${series.startsOn}, 'todo', ${series.title})`;
+    for (const [position, memberId] of series.rotation.entries()) {
+      await sql`
+        insert into tasks.series_rotation (house_id, series_id, member_id, position)
+        values (${houseId}, ${id}, ${memberId}, ${position})`;
+    }
+  } finally {
+    await sql.end();
+  }
+  return id;
+}
+
+/** Who takes turns in a series now, in order. */
+export async function rotationOf(seriesId: string): Promise<string[]> {
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    const rows = await sql<{ member_id: string }[]>`
+      select member_id from tasks.series_rotation
+       where series_id = ${seriesId} and deleted_at is null
+       order by position`;
+    return rows.map((row) => row.member_id);
+  } finally {
+    await sql.end();
+  }
+}
+
 /** One occurrence of a repeating task, as stored (spec 007, T020). */
 export type E2eOccurrence = {
   id: string;

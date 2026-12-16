@@ -75,6 +75,8 @@ Created by `npm run setup:local` (and by `npm run seed`), locally and on the tes
 
 **Shopping (spec 005).** Test House A also gets made-up shopping: 15 regular items on Supermarket and a current list of 8 (3 in the cart), a "Pharmacy" list, two finished Supermarket trips (last month and this month) and a finished quick list. The finished trips are the money seed's "Weekly shop" and "Pharmacy" expenses, so money's totals don't change. Each seed run rebuilds the seed's own finished trips, quick list and Supermarket items, replacing items of the same names on Supermarket's current list. What you did by hand stays: your trips (with their expenses), stores and lists; a store or regular item you made with a seeded name is used as it is, and the Pharmacy list is made only once. Test House B has only its Supermarket list.
 
+**Tasks and events (spec 007).** Test House A also gets made-up tasks: to-dos in every status (open, waiting for Adult A, accepted, done and cancelled), four appointments over the next two weeks, a time-slot event, an all-day event and a three-day visit with both adults and a guest, and "Take out the trash" every Sunday and Wednesday, taking turns between Admin A and Adult A. The done "Fix the kitchen tap" is the money seed's "Plumber" expense, so money's totals don't change. Each seed run puts the seeded tasks and events back as described (undeleted, in their status) and adds the trash's new dates; what you added by hand stays. Test House B gets no tasks or events.
+
 ### Local database
 
 Local Supabase (database, sign-in, storage) runs in Docker. With Docker Desktop open:
