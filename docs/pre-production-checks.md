@@ -1,6 +1,10 @@
 # Pre-production checks
 
-Checks that only a **real phone** can answer. Day-to-day testing happens on a laptop, where dev tools can show any phone screen size, so these are saved here and done together in one round. The plan:
+Checks that only a **real phone** can answer. Day-to-day testing happens on a laptop, where dev tools can show any phone screen size, so these are saved here and done together in one round.
+
+**Only the manual check waits; the work doesn't.** Every feature is still built for phones in full, in its own task: the camera, the share sheet, the keyboard, the installed app. Its automated tests run as usual. What waits for this list is only the owner's check on a real phone.
+
+The plan:
 
 1. When there is a version worth testing, deploy it to production on Vercel.
 2. Install Homi on a phone (iPhone and Android, if you have both) from the production address.
