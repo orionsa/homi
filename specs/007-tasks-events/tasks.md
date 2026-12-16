@@ -320,7 +320,7 @@ No setup task: the plan (PR #115) and this list are the setup. Nothing new to in
     - `tasks.photo_house`, `tasks.may_read_photo`, `tasks.may_upload_photo` and the policies `photos_tasks_read` and `photos_tasks_upload` (data-model.md "Storage"; research R8); no update or delete policy.
     - `addPhoto` shrinks on the phone to 1600 px under 300 KB (the existing `shrinkPhoto`), stores with the person's session, then writes the row; at most 10 (`too-many-photos`); `removePhoto` soft-deletes with "Undo"; the file stays.
   - **Tests**: pgTAP: the 11th photo is refused; path functions accept only the new shapes. Integration "007 AC-7.3 up to 10 photos on a task or an event", "007 AC-7.4 removing a photo hides it and undo brings it back", "007 AC-7.5 House B and a signed-out client can't read or upload House A's task and event photos" (storage and the `/photos` route); e2e "007 AC-7.3 adding a photo shows its thumbnail and opens it full size", "007 AC-7.4 remove and undo".
-  - **How to test manually**: on a phone, add two photos to a task (camera and gallery) and one to an event; open one full size. Remove one, tap Undo. As House B, open a House A photo's address: refused.
+  - **How to test manually**: add two photos to a task and one to an event (choosing files on a laptop); open one full size. Remove one, tap Undo. As House B, open a House A photo's address: refused. Taking a photo with the camera and choosing one from a phone's camera roll is in docs/pre-production-checks.md.
 
 ---
 
