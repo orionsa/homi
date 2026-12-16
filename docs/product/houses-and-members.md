@@ -12,6 +12,7 @@ The house is the container for everything: members, tasks, events, money, shoppi
 - 2026-12-07: Removing a member stops their recurring income; bills they paid ask for a new payer (spec 003, product owner).
 - 2026-12-07: Joining: the invite shows only the house's name and emoji and who sent it; the link can also be pasted on the "Join a house" screen; a joiner starts with a colour no one in the house uses yet (spec 002, T012–T013).
 - 2026-12-07: Managing members: a members screen for everyone, with the admin controls only for admins; nobody changes their own role, so the only admin hands over the role by making someone else admin (spec 002, T014–T015).
+- 2026-12-16: The house's notification defaults are the default reminder times for new tasks and events (spec 008) (product owner).
 
 ## Roles
 
@@ -73,7 +74,7 @@ Admins only:
 
 ## Settings
 
-**House settings (admins and adults):** name, emoji, cover photo, accent colour, categories, stores, shopping lists and their regular items, budgets, tags, notification defaults.
+**House settings (admins and adults):** name, emoji, cover photo, accent colour, categories, stores, shopping lists and their regular items, budgets, tags, notification defaults (the default reminder for new tasks and events, [notifications.md](notifications.md#preferences-and-quiet-hours)).
 
 **Personal settings (everyone):** name, photo, colour, language (Hebrew or English), dark mode, which notifications to receive, quiet hours, and **Delete my account** ([privacy.md](privacy.md#erasing-your-account)).
 
