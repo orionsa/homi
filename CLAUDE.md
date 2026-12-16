@@ -45,6 +45,10 @@ Follow this for every task in a spec's `tasks.md`, one task at a time.
    - **Checklist**: tick what's true, with a short note for items that don't apply.
 10. **After opening it**, check its status once. Don't poll CI or schedule checks; report what's done, what's not verified, and what the product owner needs to do.
 
+## Phone-only checks
+
+The product owner tests on a laptop, using dev tools for phone screen sizes. A manual check that needs a **real phone or the installed app** goes in [`docs/pre-production-checks.md`](docs/pre-production-checks.md), added in the same pull request with the spec, task, pull request and release switch. Examples: the camera or camera roll, the share sheet, which keyboard opens, installing, how the installed app behaves (full screen, status bar, home indicator), signing in from it, coming back after the screen was locked, notifications. The pull request's "How to test" then mentions it without a checkbox ("Added to pre-production checks: …") and tests the same feature in a way a laptop can (for example choosing a file instead of taking a photo). How a screen looks at phone size isn't a phone-only check: dev tools cover it. The owner does the whole list in one round on production, and the fixes come in one session.
+
 ## Batches (`/batch-tasks`)
 
 Only when the product owner calls `/batch-tasks`, the next ready tasks of a spec go in one pull request into `main` (constitution, step 4; decision #72). The skill in `.claude/skills/batch-tasks/` says how many fit (about 40 manual checks, stopping before anything that needs the owner first, and before a release task) and how the pull request looks. Each task still follows the routine above, with one commit per task; the branch is `<spec>/<first>-<last>`, and the pull request has one combined "How to test". The owner tests and merges it; never merge it yourself.

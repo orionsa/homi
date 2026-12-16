@@ -1,0 +1,45 @@
+# Pre-production checks
+
+Checks that only a **real phone** can answer. Day-to-day testing happens on a laptop, where dev tools can show any phone screen size, so these are saved here and done together in one round. The plan:
+
+1. When there is a version worth testing, deploy it to production on Vercel.
+2. Install Homi on a phone (iPhone and Android, if you have both) from the production address.
+3. Go through this list on the installed app, noting what fails.
+4. Fix everything that failed in one session, then tick what passed.
+
+**What goes here:** anything that needs the phone itself or the installed app, for example:
+- the camera and the camera roll;
+- the share sheet;
+- which on-screen keyboard opens;
+- installing the app, and how it behaves once installed (full screen, the status bar, the home-indicator area at the bottom);
+- signing in from the installed app;
+- coming back to the app after the screen was locked or another app was open;
+- notifications.
+
+**What doesn't go here:** how a screen looks or lays out at phone size. Dev tools on the laptop show that, so those checks stay in each pull request's "How to test".
+
+**Release switches:** production hides unfinished features behind their release switch ([runbooks/release-switches.md](runbooks/release-switches.md)). A check can only be done once its feature's switch is on in production. Each check names its switch ("none" means it is always on).
+
+Claude adds a check here, in the same pull request, whenever a task has a manual step that needs a real phone (CLAUDE.md, "Phone-only checks"). Ticked checks stay, with the date they passed, until the feature changes again.
+
+## Installing and opening
+
+- [ ] **Install on iPhone.** Safari → Share → Add to Home Screen. The icon is Homi's and the name is "Homi". It opens full screen, with no Safari bar. *(spec 001, T035; switch: none)*
+- [ ] **Install on Android.** Chrome → Install app. Same result as on iPhone. *(spec 001, T035; switch: none)*
+- [ ] **Status bar colour.** In the installed app, change the theme in Profile (light, dark): the phone's status bar follows. *(spec 001, AC-4.3; switch: none)*
+- [ ] **Clear of the home indicator.** In the installed app on an iPhone with no home button, the floating "+" and the bottom of every screen sit above the home indicator, not under it. *(spec 006; switch: none)*
+- [ ] **Sign in from the installed app.** Sign out, then "Sign in with Google" from the installed app. You come back into the app signed in, not into a browser tab. *(spec 001, T019; switch: none)*
+
+## Photos
+
+- [ ] **Profile and house photos.** In Profile and in house settings, choose a large photo from the camera roll, then take one with the camera. Each shows quickly, and is sharp but small once saved. *(spec 002, T006 and T008; switch: none)*
+- [ ] **Photos on a task and an event.** Add a photo to a task with the camera, and another from the camera roll; add one to an event. Each thumbnail shows, and tapping it opens it full size. *(spec 007, T016, PR #124; switch: `tasks`)*
+
+## Keyboard and sharing
+
+- [ ] **Amount keypad.** In money's quick add, tap the amount field: the keypad has a decimal point, on iPhone and on Android. *(spec 003, T006; switch: `finance`)*
+- [ ] **Sharing an invite link.** Members → invite: "Share" opens the phone's share sheet with the link, and sending it in a chat app works. *(spec 002, T011; switch: none)*
+
+## Coming back to the app
+
+- [ ] **Shopping list after a break.** Open a shopping list on the phone, then lock the screen (or switch to another app). Add an item from another device. Come back: the item is there within a few seconds, without pulling to refresh. Repeat with flight mode on, then off. *(spec 005, T009, AC-1.6; switch: `shopping`)*

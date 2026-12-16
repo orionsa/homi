@@ -46,7 +46,7 @@ Push and open it with `gh pr create`, using the template:
 
 - **Title**: `<feature>: T003–T007, <a few words>`.
 - **What changed and why**: one short section per task (its id and title, then plain language), then anything decided along the way.
-- **How to test**: one combined checklist for the whole batch, in the order a person does it, grouped by area, earlier steps setting up later ones. Every checkbox must be tickable before merge; after-merge steps get no checkbox. Say that a preview link is needed.
+- **How to test**: one combined checklist for the whole batch, in the order a person does it, grouped by area, earlier steps setting up later ones. Every checkbox must be tickable before merge; after-merge steps get no checkbox. Say that a preview link is needed. A step that needs a real phone or the installed app goes in `docs/pre-production-checks.md` instead, named in "How to test" without a checkbox (CLAUDE.md, "Phone-only checks").
 - **Checklist**: tick what's true, with a short note for items that don't apply.
 - **Independent review**: what it found and what was done.
 
