@@ -17,7 +17,10 @@ const OPENING_ACTIONS = new Set(["open_list", "enter_amount"]);
 
 /** A path inside Homi ("/tasks", not "//elsewhere" or "https://…"); "/" otherwise. */
 function safePath(link) {
-  return typeof link === "string" && /^\/($|[^/\\])/.test(link) ? link : "/";
+  // No spaces or control characters: browsers drop them from a link before
+  // reading it, so "/<tab>/elsewhere" would lead to another site.
+  if (typeof link !== "string" || !/^\/(?:$|[^/\\\s])[^\s\x00-\x1f\x7f]*$/.test(link)) return "/";
+  return new URL(link, self.location.origin).origin === self.location.origin ? link : "/";
 }
 
 /** Where a tap opens: the link, marked with the notification's id so the page marks it read. */
@@ -68,9 +71,14 @@ async function openHomi(address) {
   const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
   for (const client of windows) {
     if (new URL(client.url).origin === self.location.origin && "focus" in client) {
-      await client.focus();
-      if ("navigate" in client) await client.navigate(address);
-      return;
+      try {
+        await client.focus();
+        // A window the worker doesn't control yet can't be navigated: open a new one then.
+        if ("navigate" in client && (await client.navigate(address))) return;
+      } catch {
+        // Fall through to a new window.
+      }
+      break;
     }
   }
   await self.clients.openWindow(address);
