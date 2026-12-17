@@ -15,6 +15,9 @@ import { getCurrentMember } from "./getCurrentMember";
  *
  * Spec 005 (AC-7.3): also the house's "shopping" step, the same way; left
  * out while shopping isn't released.
+ *
+ * Spec 008: the personal "notifications" step exists in the database, but
+ * isn't offered here until its screen does (T006).
  */
 export async function getSetupChecklist(tx: Transaction): Promise<SetupStep[]> {
   const current = await getCurrentMember(tx);

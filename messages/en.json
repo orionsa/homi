@@ -1487,7 +1487,8 @@
     "you": "Add your name, photo and colour",
     "members": "Invite the others in the house",
     "money": "Set up money basics",
-    "shopping": "Choose your regular shopping items"
+    "shopping": "Choose your regular shopping items",
+    "notifications": "Install and turn on notifications"
   },
   "members": {
     "title": "Members",

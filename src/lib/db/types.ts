@@ -321,6 +321,97 @@ export interface IdentitySetupSteps {
   updated_by: string | null;
 }
 
+export interface NotificationsDeliveries {
+  attempts: Generated<number>;
+  created_at: Generated<Timestamp>;
+  created_by: string | null;
+  deleted_at: Timestamp | null;
+  deleted_by: string | null;
+  house_id: string;
+  id: Generated<string>;
+  last_error: string | null;
+  member_id: string;
+  next_attempt_at: Timestamp | null;
+  queue_id: string;
+  sent_at: Timestamp | null;
+  subscription_id: string;
+  updated_at: Generated<Timestamp>;
+  updated_by: string | null;
+}
+
+export interface NotificationsPreferences {
+  created_at: Generated<Timestamp>;
+  created_by: string | null;
+  deleted_at: Timestamp | null;
+  deleted_by: string | null;
+  enabled: boolean;
+  house_id: string;
+  id: Generated<string>;
+  member_id: string;
+  type: string;
+  updated_at: Generated<Timestamp>;
+  updated_by: string | null;
+}
+
+export interface NotificationsPushSubscriptions {
+  auth: string;
+  created_at: Generated<Timestamp>;
+  created_by: string | null;
+  deleted_at: Timestamp | null;
+  deleted_by: string | null;
+  endpoint: string;
+  failed_at: Timestamp | null;
+  house_id: string;
+  id: Generated<string>;
+  label: string;
+  last_used_at: Timestamp | null;
+  member_id: string;
+  p256dh: string;
+  updated_at: Generated<Timestamp>;
+  updated_by: string | null;
+}
+
+export interface NotificationsQueue {
+  actions: Generated<string[]>;
+  actor_member_id: string | null;
+  claimed_until: Timestamp | null;
+  created_at: Generated<Timestamp>;
+  created_by: string | null;
+  dedupe_key: string | null;
+  deleted_at: Timestamp | null;
+  deleted_by: string | null;
+  deliver_after: Timestamp | null;
+  house_id: string;
+  id: Generated<string>;
+  link: string;
+  member_id: string;
+  params: Generated<Json>;
+  read_at: Timestamp | null;
+  sent_at: Timestamp | null;
+  subject_id: string | null;
+  subject_type: string | null;
+  type: string;
+  updated_at: Generated<Timestamp>;
+  updated_by: string | null;
+  withdrawn_at: Timestamp | null;
+}
+
+export interface NotificationsQuietHours {
+  created_at: Generated<Timestamp>;
+  created_by: string | null;
+  deleted_at: Timestamp | null;
+  deleted_by: string | null;
+  end_day: number | null;
+  end_time: string;
+  house_id: string;
+  id: Generated<string>;
+  member_id: string;
+  start_day: number | null;
+  start_time: string;
+  updated_at: Generated<Timestamp>;
+  updated_by: string | null;
+}
+
 export interface PlatformAuditLog {
   action: string;
   actor_member_id: string | null;
@@ -636,6 +727,11 @@ export interface DB {
   "identity.invites": IdentityInvites;
   "identity.members": IdentityMembers;
   "identity.setup_steps": IdentitySetupSteps;
+  "notifications.deliveries": NotificationsDeliveries;
+  "notifications.preferences": NotificationsPreferences;
+  "notifications.push_subscriptions": NotificationsPushSubscriptions;
+  "notifications.queue": NotificationsQueue;
+  "notifications.quiet_hours": NotificationsQuietHours;
   "platform.audit_log": PlatformAuditLog;
   "platform.house_creators": PlatformHouseCreators;
   "platform.job_runs": PlatformJobRuns;

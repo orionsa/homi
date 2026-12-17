@@ -123,8 +123,10 @@ A restrictive select policy:
 
 ```
 table_name not like 'notifications.%'
-or coalesce(after->>'member_id', before->>'member_id') = platform.current_member_id()::text
+or notifications.is_own_row(table_name, row_id)
 ```
+
+`notifications.is_own_row` (security definer) looks the row up and compares its `member_id` with the reader's. The entry itself can't be used: an update's entry holds only the columns that changed, so `member_id` is usually not in it (T001).
 
 Members still read their house's history; personal notification rows only their own (R10).
 

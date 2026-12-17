@@ -45,7 +45,7 @@ No setup task. The plan (PR #127) and this list are the setup. The one new packa
 
 **Independent test**: `npm run test:db && npm run test:integration && npm run test:unit` pass, including the new `008 AC-…` tests.
 
-- [ ] T001 Add the notifications schema, its rules, the audit-log rule, the `notifications` switch and setup step in supabase/migrations/0021_notifications.sql
+- [x] T001 Add the notifications schema, its rules, the audit-log rule, the `notifications` switch and setup step in supabase/migrations/0021_notifications.sql
   - **Blocked by**: none (the plan, PR #127, is merged)
   - **Covers**: AC-7.1 (database part), AC-7.3 (database part)
   - **Files**: supabase/migrations/0021_notifications.sql, supabase/tests/notifications.test.sql, src/lib/db/types.ts (regenerated with `npm run db:types`), src/lib/release.ts (`FEATURES` gains `notifications`) and its test, src/modules/identity/schemas.ts (`SetupStep` gains `notifications`) and getSetupChecklist.ts (not offered yet: T006 adds it to the checklist), tests/integration/isolation.test.ts (every new table), tests/integration/fixtures.ts and tests/e2e/fixtures.ts (clean-up of notifications rows; one row in every new table for isolation), docs/architecture/data-model.md (change log, only if anything differs from the plan)

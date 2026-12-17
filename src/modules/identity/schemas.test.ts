@@ -74,7 +74,13 @@ describe("spec 002 inputs", () => {
     expect(() => updateMyProfileSchema.parse({ photoPath: "x" })).toThrow();
   });
 
-  it("the setup steps are you and members, spec 003's money and spec 005's shopping", () => {
-    expect(setupStepSchema.options).toEqual(["you", "members", "money", "shopping"]);
+  it("the setup steps are you and members, spec 003's money, spec 005's shopping and spec 008's notifications", () => {
+    expect(setupStepSchema.options).toEqual([
+      "you",
+      "members",
+      "money",
+      "shopping",
+      "notifications",
+    ]);
   });
 });

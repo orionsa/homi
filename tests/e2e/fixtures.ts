@@ -56,6 +56,15 @@ const TASKS_TABLES_REFERRING_FIRST = [
   "tasks.events",
 ] as const;
 
+/** Every notifications table (spec 008), the ones that refer to others first. Fixed names, never input. */
+const NOTIFICATIONS_TABLES_REFERRING_FIRST = [
+  "notifications.deliveries",
+  "notifications.queue",
+  "notifications.push_subscriptions",
+  "notifications.preferences",
+  "notifications.quiet_hours",
+] as const;
+
 export type E2eMember = {
   email: string;
   password: string;
@@ -112,6 +121,10 @@ export async function removeMember(member: E2eMember): Promise<void> {
     await sql.begin(async (tx) => {
       await tx`set local session_replication_role = replica`;
       await tx`delete from platform.audit_log where row_id = ${member.memberId}`;
+      // Spec 008: their devices, notifications and settings.
+      for (const table of NOTIFICATIONS_TABLES_REFERRING_FIRST) {
+        await tx.unsafe(`delete from ${table} where member_id = $1`, [member.memberId]);
+      }
       await tx`delete from identity.members where id = ${member.memberId}`;
     });
   } finally {
@@ -176,6 +189,10 @@ export async function removeNewcomer(newcomer: E2eNewcomer): Promise<void> {
       await tx`set local session_replication_role = replica`;
       if (houses.length > 0) {
         await tx`delete from platform.audit_log where house_id = any(${houses})`;
+        // Spec 008: a house made in a test may have notifications.
+        for (const table of NOTIFICATIONS_TABLES_REFERRING_FIRST) {
+          await tx.unsafe(`delete from ${table} where house_id = any($1)`, [houses]);
+        }
         // Spec 007: a house made in a test may have tasks and events.
         for (const table of TASKS_TABLES_REFERRING_FIRST) {
           await tx.unsafe(`delete from ${table} where house_id = any($1)`, [houses]);
