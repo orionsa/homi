@@ -2,7 +2,7 @@
 -- research R8, R10, R11). Rows are this test's own, so it passes with or
 -- without the seed data.
 begin;
-select plan(87);
+select plan(89);
 
 insert into auth.users (id, email) values
   ('a0000000-0000-4000-8000-000000000081', 'notif-admin-a@example.com'),
@@ -122,6 +122,10 @@ select throws_ok($$ select pg_temp.add_notification('test', '//example.com/') $$
   '23514', null, 'a link can''t lead to another site with two slashes');
 select throws_ok($$ select pg_temp.add_notification('test', E'/\\example.com/') $$,
   '23514', null, 'a link can''t lead to another site with a backslash');
+select throws_ok($$ select pg_temp.add_notification('test', E'/\t/example.com/') $$,
+  '23514', null, 'a link can''t lead to another site with a tab browsers drop');
+select throws_ok($$ select pg_temp.add_notification('test', E'/tasks\n') $$,
+  '23514', null, 'a link has no line breaks');
 select lives_ok($$ select pg_temp.add_notification('summary', '/') $$,
   'a link may be Today');
 select throws_ok($$ select pg_temp.add_notification('task_asked', '/tasks/1', '{accept,delete}') $$,

@@ -50,7 +50,9 @@ export const settingTypeSchema = z.enum(SETTING_TYPES);
 export const linkSchema = z
   .string()
   .max(500)
-  .regex(/^\/($|[^/\\])/);
+  // No spaces or control characters: browsers drop them from a link before
+  // reading it, so "/\t/elsewhere" would lead to another site.
+  .regex(/^\/(?:$|[^/\\\s])[^\s\x00-\x1f\x7f]*$/);
 
 /** data-model.md `queue.actions`: up to 3 of the known buttons. */
 export const actionsSchema = z.array(z.enum(NOTIFICATION_ACTIONS)).max(3);

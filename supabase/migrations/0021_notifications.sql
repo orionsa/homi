@@ -112,7 +112,10 @@ create table notifications.queue (
   -- The values its text needs (R6): never finished text.
   params jsonb not null default '{}' check (jsonb_typeof(params) = 'object'),
   -- A path inside Homi: "/" and then not a second "/" or "\" (no other site).
-  link text not null check (char_length(link) <= 500 and link ~ '^/($|[^/\\])'),
+  -- A path inside Homi: no other site ("//…"), and no spaces or control
+  -- characters, which browsers drop from a link before reading it ("/<tab>/…").
+  link text not null check (
+    char_length(link) <= 500 and link ~ '^/($|[^/\\[:space:][:cntrl:]])[^[:space:][:cntrl:]]*$'),
   actions text[] not null default '{}'
     check (actions <@ array['accept', 'decline', 'take', 'done', 'paid', 'open_list', 'enter_amount']
            and cardinality(actions) <= 3),
@@ -348,7 +351,9 @@ language sql
 stable
 set search_path = ''
 as $$
-  select coalesce(auth.jwt() ->> 'role', '') = 'service_role';
+  -- Both the database role and the claims: a claim alone can be set by any session.
+  select current_setting('role', true) = 'service_role'
+    and coalesce(auth.jwt() ->> 'role', '') = 'service_role';
 $$;
 
 revoke all on function notifications.called_by_job() from public;

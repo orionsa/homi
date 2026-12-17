@@ -67,7 +67,17 @@ describe("notifications", () => {
     for (const link of ["/", "/tasks/abc", "/notifications?n=1"]) {
       expect(linkSchema.safeParse(link).success, link).toBe(true);
     }
-    for (const link of ["https://example.com/", "//example.com", "/\\example.com", "tasks", ""]) {
+    for (const link of [
+      "https://example.com/",
+      "//example.com",
+      "/\\example.com",
+      "tasks",
+      "",
+      "/\t/example.com",
+      "/\n/example.com",
+      "/ /example.com",
+      "/tasks\u0000",
+    ]) {
       expect(linkSchema.safeParse(link).success, link).toBe(false);
     }
   });
