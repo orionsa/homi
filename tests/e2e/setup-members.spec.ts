@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 
 import { expect, test, type E2eNewcomer } from "./fixtures";
-import { signInTo } from "./helpers";
+import { hydrated, signInTo } from "./helpers";
 
 // Spec 002, T011: the members step and the setup checklist (US1). In Hebrew
 // on both language projects, as a new member starts in Hebrew.
@@ -62,6 +62,7 @@ test("002 AC-1.7 the checklist lists unfinished steps and disappears when done",
   await page.getByRole("link", { name: "דילוג בינתיים" }).click();
   // Spec 008: then "Install and notifications", skipped here.
   await page.waitForURL("**/setup/notifications");
+  await stepShown(page);
   await page.getByRole("link", { name: "דילוג בינתיים" }).click();
   await page.waitForURL((url) => url.pathname === "/");
   await expect(checklistLinks(page)).toHaveText([
@@ -77,6 +78,7 @@ test("002 AC-1.7 the checklist lists unfinished steps and disappears when done",
   await page.getByRole("button", { name: "שמירת מוצרי הקנייה" }).click();
   // Spec 008: then "Install and notifications", skipped here.
   await page.waitForURL("**/setup/notifications");
+  await stepShown(page);
   await page.getByRole("link", { name: "דילוג בינתיים" }).click();
   await page.waitForURL((url) => url.pathname === "/");
   await expect(checklistLinks(page)).toHaveText([
@@ -91,6 +93,7 @@ test("002 AC-1.7 the checklist lists unfinished steps and disappears when done",
   await page.getByRole("button", { name: "שמירה והמשך" }).click();
   // Spec 008: then "Install and notifications", skipped here.
   await page.waitForURL("**/setup/notifications");
+  await stepShown(page);
   await page.getByRole("link", { name: "דילוג בינתיים" }).click();
   await page.waitForURL((url) => url.pathname === "/");
   await expect(checklistLinks(page)).toHaveText(["להתקין ולהפעיל התראות"]);
@@ -119,3 +122,13 @@ test("an adult can't open the members step", async ({ page, member }) => {
     page.getByRole("button", { name: /יצירת קישור הזמנה|Create an invite link/ }),
   ).toHaveCount(0);
 });
+
+/**
+ * The "Install and notifications" step has loaded (spec 008). On an iPhone it
+ * adds its home-screen help once it runs in the browser, which moves "Skip"
+ * down: clicking before that never finds the link standing still.
+ */
+async function stepShown(page: Page): Promise<void> {
+  await hydrated(page);
+  await expect(page.getByRole("heading", { name: "התקנה והתראות", level: 1 })).toBeVisible();
+}
