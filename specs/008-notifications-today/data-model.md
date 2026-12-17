@@ -16,6 +16,7 @@ Migrations, each landing with the task that first needs it:
 - **0021_notifications.sql**: the schema and its tables, the policies, the audit-log rule, the `notifications` switch and the `notifications` setup step;
 - **0022_notifications_send_job.sql**: `cron.schedule` for `notifications-send` (every minute; T004);
 - **0023_notifications_devices.sql**: `notifications.take_over_device`, for one browser used by two accounts (T006, below);
+- **0024_finance_bills_waiting_job.sql**: `cron.schedule` for `finance-bills-waiting` (hourly at minute 25; T010);
 - **the reminders migration** (the next free number when it merges, T013): the reminder columns on tasks, events and series, `tasks.house_defaults`, and filling in existing rows;
 - **one migration per later job** (the next free number each): `cron.schedule` for `tasks-reminders` (every 5 minutes), `tasks-unassigned-soon` (hourly at minute 20) and `finance-bills-waiting` (hourly at minute 25). A migration already applied is never run again, so a job's line can't be added to an earlier file.
 

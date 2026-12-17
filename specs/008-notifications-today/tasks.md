@@ -385,16 +385,17 @@ No setup task. The plan (PR #127) and this list are the setup. The one new packa
     4. Adult 1 comments on a task adult 2 created: adult 2 gets it; adult 1 gets nothing.
     5. Adult 1 assigns a task to themself: nobody gets anything.
 
-- [ ] T010 [US3] Notify about going shopping and bills waiting, with their withdraw and the bills job
+- [x] T010 [US3] Notify about going shopping and bills waiting, with their withdraw and the bills job
   - **Blocked by**: T003
   - **Covers**: AC-3.5, AC-3.6, AC-5.6 (shopping and finance part)
   - **Files**:
     - src/modules/shopping/commands/{setGoing,finishTrip}.ts, src/modules/shopping/queries/getTripState.ts, index.ts;
     - src/modules/finance/commands/confirmBillPeriod.ts, src/modules/finance/queries/{listBillPeriodsStartingToWait,getBillPeriodState}.ts, index.ts;
     - src/lib/jobs/financeBillsWaiting.ts and registry.ts;
-    - a new migration with the next free number (the `finance-bills-waiting` schedule);
-    - the shopping and money page actions (send after commit);
-    - tests/integration/notifications-shopping.test.ts, tests/integration/notifications-bills.test.ts.
+    - supabase/migrations/0024_finance_bills_waiting_job.sql (the `finance-bills-waiting` schedule);
+    - the shopping page's `setGoingAction` (send after commit; confirming a bill and finishing a trip only take back, so they send nothing);
+    - tests/integration/notifications-shopping.test.ts, tests/integration/notifications-bills.test.ts, tests/integration/jobs.test.ts (the schedule).
+  - **Built**: "Bill waiting" opens the payment's page (`/money/bills/<id>/<month>`), where "Paid" or "Enter amount" is.
   - **Acceptance criteria**:
     - **"I'm going shopping"** enqueues `going_shopping` to every other adult, with "Open list" and the list's name.
     - **"Not going after all" and finishing the trip** withdraw it.

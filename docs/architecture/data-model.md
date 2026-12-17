@@ -17,6 +17,7 @@ The tables behind Homi, one Postgres schema per module. This is the design-level
 - 2026-12-16: notifications schema for spec 008 (plan): `deliveries` per device; quiet periods by day and time; the text written when shown, from the type and its values; own-member rules on every table and on the audit log; tasks gain reminder columns and `house_defaults`; setup step `notifications`. Exact rules: [spec 008 data-model.md](../../specs/008-notifications-today/data-model.md).
 - 2026-12-17: notifications can be written for someone else (spec 008, T003, migration 0021): `add_notification`, `delivery_settings` and `withdraw_notifications` are security-definer functions with their own checks, because the own-member rules stop a person from writing another person's rows.
 - 2026-12-17: notifications schema built (spec 008, T001, migration 0021): the five tables, their rules, the own-member rules, setup step `notifications`, switch `notifications`. The audit log's rule looks the row up (`notifications.is_own_row`) instead of reading `member_id` from the entry, because an update's entry holds only the columns that changed.
+- 2026-12-17: the `finance-bills-waiting` schedule (spec 008, T010, migration 0024): hourly at minute 25.
 - 2026-12-17: one browser used by two accounts (spec 008, T006, migration 0023): `notifications.take_over_device` turns the other person's device off when the caller holds the same subscription (address and both keys), so a device follows whoever allowed notifications last.
 
 ## Conventions (every table)

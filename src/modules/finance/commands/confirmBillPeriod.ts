@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 
 import type { Transaction } from "@/lib/db/transaction";
 import { addMonths, firstDayOf, todayIn, type Month } from "@/lib/months";
+import { withdraw } from "@/modules/notifications";
 
 import { FREQUENCY_MONTHS } from "../arithmetic/billPeriods";
 import { requireMember } from "../current";
@@ -129,6 +130,11 @@ export async function confirmBillPeriod(
       const perPayment = Math.floor((amount * step) / months.length);
       await followRealBill(tx, house.id, loaded, addMonths(month.data, step), perPayment);
     }
+    // Spec 008 (R5, AC-5.6): "bill waiting" no longer applies.
+    await withdraw(tx, {
+      subject: { type: "bill_period", id: `${loaded.id}:${month.data}` },
+      types: ["bill_waiting"],
+    });
     return { expenseId, alreadyPaid: false };
   });
 }
