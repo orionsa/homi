@@ -1,3 +1,5 @@
+import { randomBytes } from "node:crypto";
+
 import { describe, expect, it } from "vitest";
 
 import {
@@ -42,11 +44,13 @@ describe("device addresses (research R10)", () => {
   });
 
   it("checks the browser's keys are base64url", () => {
-    expect(p256dhSchema.safeParse("BEl62iUYgUivxIkv69yViEuiBIa-Ib9_SkvMeAtA3LF").success).toBe(
-      true,
-    );
-    expect(authKeySchema.safeParse("tBHItJI5svbpez7KI4CCXg").success).toBe(true);
-    expect(authKeySchema.safeParse("tBHItJI5svbpez7KI4CCXg==").success).toBe(true);
+    // Made up at run time: key-shaped text is never committed (the secret scan).
+    const p256dh = randomBytes(65).toString("base64url");
+    const auth = randomBytes(16).toString("base64url");
+    expect(p256dhSchema.safeParse(p256dh).success).toBe(true);
+    expect(p256dhSchema.safeParse(`${p256dh.slice(0, 40)}-_`).success).toBe(true);
+    expect(authKeySchema.safeParse(auth).success).toBe(true);
+    expect(authKeySchema.safeParse(`${auth}==`).success).toBe(true);
     expect(p256dhSchema.safeParse("not base64!").success).toBe(false);
     expect(authKeySchema.safeParse("").success).toBe(false);
     expect(authKeySchema.safeParse("a".repeat(101)).success).toBe(false);
