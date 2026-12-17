@@ -130,6 +130,14 @@ or notifications.is_own_row(table_name, row_id)
 
 Members still read their house's history; personal notification rows only their own (R10).
 
+## Writing for someone else (0021, T003)
+
+The own-member rules stop a person from writing, reading or changing another person's rows. Notifying someone else needs exactly that, so three security-definer functions do it, each with its own check. Each runs in the caller's transaction. A scheduled job (the service role) may use them for any house; a person only for their own house.
+
+- `notifications.add_notification(recipient, type, actor, subject…, params, link, actions, dedupe_key, deliver_after)`: one row. It adds nothing (and answers false) for anyone not an active adult with a login in a house that isn't deleted (AC-3.11), or for a `dedupe_key` they already have (R11). A person may name only themself as the actor.
+- `notifications.delivery_settings(members)`: each person's types turned off and quiet periods, so `enqueue` can set `deliver_after` (AC-5.2, AC-5.4). The app shows none of it.
+- `notifications.withdraw_notifications(subject_type, subject_id, types)`: marks unsent rows withdrawn (R5, AC-5.6).
+
 ## Release switch
 
 `insert into platform.release_switches (feature) values ('notifications')`, off. `FEATURES` gains `notifications`.

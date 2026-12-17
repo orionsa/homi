@@ -2,7 +2,7 @@
 -- research R8, R10, R11). Rows are this test's own, so it passes with or
 -- without the seed data.
 begin;
-select plan(75);
+select plan(87);
 
 insert into auth.users (id, email) values
   ('a0000000-0000-4000-8000-000000000081', 'notif-admin-a@example.com'),
@@ -12,6 +12,8 @@ insert into auth.users (id, email) values
 insert into identity.houses (id, name) values
   ('11111111-0000-4000-8000-000000000081', 'Notifications House A'),
   ('22222222-0000-4000-8000-000000000082', 'Notifications House B');
+insert into identity.members (id, house_id, display_name, color, role) values
+  ('aaaaaaaa-0000-4000-8000-000000000083', '11111111-0000-4000-8000-000000000081', 'Kid A', 3, 'kid');
 insert into identity.members (id, house_id, user_id, display_name, color, role) values
   ('aaaaaaaa-0000-4000-8000-000000000081', '11111111-0000-4000-8000-000000000081',
    'a0000000-0000-4000-8000-000000000081', 'Admin A', 1, 'admin'),
@@ -298,6 +300,38 @@ select lives_ok($$ insert into identity.setup_steps (house_id, step, member_id)
                    values ('11111111-0000-4000-8000-000000000081', 'notifications', 'aaaaaaaa-0000-4000-8000-000000000082') $$,
   'a member finishes their own notifications step');
 
+-- Writing for someone else (T003): only through the module's functions,
+-- only in their own house, and only as themself.
+select is(notifications.add_notification('aaaaaaaa-0000-4000-8000-000000000081', 'task_asked',
+            'aaaaaaaa-0000-4000-8000-000000000082', 'task', '6a000000', '{"title": "Fix the sink"}',
+            '/tasks/6a000000', '{accept,decline}', null, now()), true,
+  'a member notifies another member of their house through add_notification');
+select is(notifications.add_notification('aaaaaaaa-0000-4000-8000-000000000081', 'task_unassigned_soon',
+            null, 'task', '6a000000', '{}', '/tasks/6a000000', '{take}', 'task:6a:unassigned-soon', now()), true,
+  'a notification with a once-only key is added once');
+select is(notifications.add_notification('aaaaaaaa-0000-4000-8000-000000000081', 'task_unassigned_soon',
+            null, 'task', '6a000000', '{}', '/tasks/6a000000', '{take}', 'task:6a:unassigned-soon', now()), false,
+  'the same once-only key adds nothing the second time');
+select throws_ok($$ select notifications.add_notification('bbbbbbbb-0000-4000-8000-000000000081', 'test',
+                    null, null, null, '{}', '/', '{}', null, now()) $$,
+  '42501', 'Only a member of the house can notify its members',
+  'a member can''t notify another house''s member');
+select throws_ok($$ select notifications.add_notification('aaaaaaaa-0000-4000-8000-000000000081', 'task_asked',
+                    'aaaaaaaa-0000-4000-8000-000000000083', null, null, '{}', '/', '{}', null, now()) $$,
+  '42501', 'A person notifies others only as themself',
+  'a member can''t notify in someone else''s name');
+select is(notifications.add_notification('aaaaaaaa-0000-4000-8000-000000000083', 'test',
+            null, null, null, '{}', '/', '{}', null, now()), false,
+  'a kid is never notified');
+select set_eq($$ select member_id, types_off, periods ->> 0 is not null from notifications.delivery_settings(
+                   array['aaaaaaaa-0000-4000-8000-000000000081', 'bbbbbbbb-0000-4000-8000-000000000081']::uuid[]) $$,
+  $$ values ('aaaaaaaa-0000-4000-8000-000000000081'::uuid, '{going_shopping}'::text[], true) $$,
+  'a member reads the delivery settings of their own house only');
+select is(notifications.withdraw_notifications('task', '6a000000', '{task_asked,task_unassigned_soon}'), 2,
+  'a member withdraws unsent notifications about a subject, whoever they are for');
+select is(notifications.withdraw_notifications('task', '6a000000', '{task_asked}'), 0,
+  'withdrawing again changes nothing');
+
 -- The audit log: Adult A sees their own setting's history, not Admin A's,
 -- and still sees the house's other history.
 select ok(exists (select 1 from platform.audit_log
@@ -331,6 +365,19 @@ select ok(exists (select 1 from platform.audit_log where row_id = '8a000000-0000
 select is_empty($$ select 1 from notifications.queue where house_id = '22222222-0000-4000-8000-000000000082' $$,
   'a member reads nothing of another house''s notifications');
 reset role;
+
+-- A job (the service role) notifies and withdraws in any house.
+select set_config('request.jwt.claims', '{"role": "service_role"}', true);
+set local role service_role;
+select is(notifications.add_notification('bbbbbbbb-0000-4000-8000-000000000081', 'test',
+            null, null, null, '{}', '/', '{}', null, now()), true,
+  'a job notifies a member of any house');
+select is((select count(*)::int from notifications.delivery_settings(array['bbbbbbbb-0000-4000-8000-000000000081']::uuid[])), 1,
+  'a job reads any member''s delivery settings');
+reset role;
+select is((select count(*)::int from notifications.queue
+           where subject_id = '6a000000' and withdrawn_at is not null), 2,
+  'the withdrawn notifications stay, marked withdrawn');
 
 select * from finish();
 rollback;

@@ -489,6 +489,54 @@
     "not-found": "This wasn't found. It may have been removed.",
     "changed": "This changed a moment ago. Here's how it is now."
   },
+  "notifications": {
+    "text": {
+      "task_asked": {
+        "title": "{name} asked you to take"
+      },
+      "task_answered": {
+        "accepted": "{name} accepted",
+        "declined": "{name} declined",
+        "bodyWithReason": "{title}. Reason: {reason}"
+      },
+      "task_reminder": {
+        "title": "Reminder: {when}"
+      },
+      "task_unassigned_soon": {
+        "title": "Nobody has taken",
+        "body": "{title} (due {when})"
+      },
+      "task_comment": {
+        "title": "{name} commented on: {title}"
+      },
+      "event_reminder": {
+        "title": "Reminder: {when}"
+      },
+      "going_shopping": {
+        "title": "{name} is going shopping"
+      },
+      "bill_waiting": {
+        "title": "Bill waiting",
+        "body": "{bill}: {amount} to pay",
+        "bodyEnterAmount": "{bill}, enter the amount"
+      },
+      "test": {
+        "title": "Notifications are on",
+        "body": "Homi's notifications will come to this device."
+      },
+      "summary": {
+        "title": "{count} new notifications in Homi",
+        "body": "Open the list to see them."
+      }
+    },
+    "people": {
+      "former": "{name} (former member)",
+      "deleted": "Deleted member"
+    },
+    "when": {
+      "dateAndTime": "{date} at {time}"
+    }
+  },
   "shoppingGroups": {
     "produce": "Fruit and vegetables",
     "dairy": "Dairy and eggs",

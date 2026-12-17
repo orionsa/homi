@@ -2,6 +2,8 @@
 // queue, personal settings and quiet hours (spec 008,
 // contracts/notifications-module.md). Other code imports only from here
 // ("@/modules/notifications").
+export { enqueue, enqueueSchema, type EnqueueInput } from "./commands/enqueue";
+export { withdraw, withdrawSchema } from "./commands/withdraw";
 export {
   fromDatabaseError,
   isNotificationError,
@@ -10,6 +12,14 @@ export {
   refusalsAsNotificationErrors,
   type NotificationErrorCode,
 } from "./errors";
+export {
+  PARAMS_SCHEMAS,
+  writeNotification,
+  type NotificationParams,
+  type StoredNotification,
+  type WritingContext,
+  type WrittenNotification,
+} from "./messages";
 export {
   NOTIFICATION_ACTIONS,
   NOTIFICATION_TYPES,

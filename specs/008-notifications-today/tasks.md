@@ -111,10 +111,10 @@ No setup task. The plan (PR #127) and this list are the setup. The one new packa
     - Integration: the two identity lookups leave out kids, removed members and other houses.
   - **How to test manually**: `npm run test:unit -- notifications && npm run test:integration -- identity`: pass.
 
-- [ ] T003 Add enqueue, withdraw and the notification texts to the notifications module
+- [x] T003 Add enqueue, withdraw and the notification texts to the notifications module
   - **Blocked by**: T002
   - **Covers**: AC-2.1 (module part), AC-3.7 (module part), AC-3.10, AC-3.11 (module part), AC-5.2 (module part), AC-5.4 (module part), AC-5.6 (module part), AC-7.4 (sending part)
-  - **Files**: src/modules/notifications/commands/{enqueue,withdraw}.ts, src/modules/notifications/messages.ts (writes a row's text and title in a language, research R6), src/modules/notifications/index.ts, messages/he.json, messages/en.json (`notifications.text.*` for every type, `test` and `summary`), tests/integration/notifications-enqueue.test.ts
+  - **Files**: supabase/migrations/0021_notifications.sql (the `add_notification`, `delivery_settings` and `withdraw_notifications` functions: the own-member rules stop a person from writing another person's rows; data-model.md), supabase/tests/notifications.test.sql, src/modules/notifications/commands/{enqueue,withdraw}.ts, src/modules/notifications/messages.ts (writes a row's text and title in a language, research R6; the caller passes the names, from `identity.getMemberLabels` in the app), src/modules/notifications/index.ts, messages/he.json, messages/en.json (`notifications.text.*` for every type, `test` and `summary`), tests/integration/notifications-enqueue.test.ts
   - **Acceptance criteria**:
     - As in [contracts/notifications-module.md](contracts/notifications-module.md) for `enqueue` and `withdraw`.
     - `enqueue` makes one `queue` row per recipient and leaves out:
