@@ -8,7 +8,8 @@ import { describe, expect, it } from "vitest";
 // same transaction. identity can't call finance itself (finance already
 // uses identity), so this check makes sure no caller forgets. Spec 007
 // (AC-10.3; decision #76) adds tasks: their tasks go back to the open pool
-// first too.
+// first too. Spec 008 (AC-6.1; research R10) adds notifications: their
+// waiting notifications are dropped and their devices turned off.
 
 const APP = join(process.cwd(), "src/app");
 
@@ -43,6 +44,20 @@ describe("removing a member", () => {
     for (const { path, source } of callers) {
       const call = source.search(/\b(removeMember|leaveHouse)\(/);
       const releasing = source.indexOf("releaseMemberTasks(");
+      expect(releasing, path).toBeGreaterThan(-1);
+      expect(releasing, path).toBeLessThan(call);
+    }
+  });
+
+  it("008 AC-6.1 every caller of removeMember and leaveHouse releases the member's notifications first", () => {
+    const callers = filesUnder(APP)
+      .filter((path) => /\.(ts|tsx)$/.test(path) && !path.endsWith(".test.ts"))
+      .map((path) => ({ path, source: readFileSync(path, "utf8") }))
+      .filter(({ source }) => /\b(removeMember|leaveHouse)\(/.test(source));
+    expect(callers.length).toBeGreaterThanOrEqual(2);
+    for (const { path, source } of callers) {
+      const call = source.search(/\b(removeMember|leaveHouse)\(/);
+      const releasing = source.search(/\breleaseMember\(/);
       expect(releasing, path).toBeGreaterThan(-1);
       expect(releasing, path).toBeLessThan(call);
     }

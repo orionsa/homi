@@ -5,6 +5,7 @@
 export { registerDevice, registerDeviceSchema, removeDevice, sendTest } from "./commands/devices";
 export { enqueue, enqueueSchema, type EnqueueInput } from "./commands/enqueue";
 export { markAllRead, markRead } from "./commands/markRead";
+export { eraseMember, releaseMember } from "./commands/members";
 export {
   addQuietPeriod,
   removeQuietPeriod,

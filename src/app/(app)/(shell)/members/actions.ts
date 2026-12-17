@@ -15,6 +15,7 @@ import { uploadPhoto } from "@/lib/photos/storage";
 import { isReleased } from "@/lib/release";
 import { signInUrl } from "@/lib/safe-next";
 import { endIncomeOf } from "@/modules/finance";
+import { releaseMember } from "@/modules/notifications";
 import { releaseMemberTasks } from "@/modules/tasks";
 import {
   cancelInvite,
@@ -90,6 +91,9 @@ export async function removeMemberAction(
       // back to the open pool and they leave every rotation, before identity's
       // own change, in the same transaction.
       await releaseMemberTasks(tx, memberId);
+      // Spec 008 (AC-6.1): their waiting notifications are dropped and their
+      // devices turned off, in the same transaction.
+      await releaseMember(tx, memberId);
       await removeMember(tx, memberId);
     });
   } catch (error) {

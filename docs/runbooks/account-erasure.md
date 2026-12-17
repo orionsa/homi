@@ -4,6 +4,7 @@ Until erasing exists in the app, someone asks by email to the contact address on
 
 ## Change log
 
+- 2026-12-17: The notifications part of erasing a member (spec 008, T016), for the in-app erasure to call.
 - 2026-12-09: First version (spec 004, AC-3.1): confirming the request, and erasing an account without a house.
 
 ## 1. Confirm the request is from the account's owner
@@ -39,3 +40,7 @@ where u.email = lower('Someone@Example.com');
 Erasing a member keeps their records in the house, shown as "Deleted member", and removes their name, email and photo from the change history ([what erasing removes](../product/privacy.md#what-erasing-removes)). There isn't a safe procedure for that yet. It comes with the next privacy spec, erasing in the app.
 
 Until then, start a Claude Code session in this repository the same day, and ask it to write and test that procedure. The 30 days leave time for a normal pull request. Today only people you invited are members, so you'll usually know them.
+
+### What notifications already does (spec 008)
+
+When erasing a member is built, its one path calls `notifications.eraseMember(tx, memberId)` in a system transaction (the database function `notifications.erase_member`, service role only). It removes for good the person's devices, their notification list, its deliveries, the types they turned off and their quiet hours, and clears the start of their comments in others' "commented on" notifications. Those notifications then name a "deleted member" once the person's member row is erased. Their audit entries for these tables stay, readable by nobody. It's tested in `tests/integration/notifications-removal.test.ts`.

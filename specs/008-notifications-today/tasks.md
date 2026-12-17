@@ -581,9 +581,10 @@ No setup task. The plan (PR #127) and this list are the setup. The one new packa
 
 **Independent test**: quickstart Scenario 6.
 
-- [ ] T016 [US6] Release a removed member's notifications and erase a person's notification data
+- [x] T016 [US6] Release a removed member's notifications and erase a person's notification data
   - **Blocked by**: T006, T009
   - **Covers**: AC-6.1, AC-6.2
+  - **Built**: both in src/modules/notifications/commands/members.ts, calling database functions of migration 0028 (`notifications.release_member`, `notifications.erase_member`): the own-member rules stop an admin changing another person's rows directly. Erasing passes the hard-delete block through `platform.erasing` (decision #85; pgTAP in platform_triggers.test.sql).
   - **Files**: src/modules/notifications/commands/{releaseMember,eraseMember}.ts, index.ts, src/app/(app)/(shell)/members/actions.ts and profile/actions.ts (call `releaseMember` next to `releaseMemberTasks`), src/app/removal-callers.test.ts (checks `releaseMember(` too), tests/integration/notifications-removal.test.ts, docs/runbooks/account-erasure.md (the step for the notifications tables, for the erasure spec)
   - **Acceptance criteria** (research R10):
     - **`releaseMember(tx, memberId)`:** withdraws their unsent notifications and soft-deletes their devices, in the same transaction as the removal or leaving. A removed member no longer sees the house's list (row-level security).
