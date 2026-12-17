@@ -107,7 +107,7 @@ npm run test:e2e
 
 To run only the Android-size and computer-size tests, add `-- --project=phone-android-he --project=phone-android-en --project=desktop-he --project=desktop-en`. (On macOS 26.0, Playwright's WebKit, used for the iPhone-size tests, crashes when it opens a page; CI runs them on Linux.)
 
-None of these are part of `npm run check`, because they need Docker. Every pull request runs them in the `db-and-integration` and `e2e` checks.
+None of these are part of `npm run check`, because they need Docker. Every pull request runs them in the `db-and-integration` and `e2e` checks. CI splits the end-to-end tests into 4 parts that run at the same time (`e2e (part 1 of 4)` and so on); to run one part locally, add `-- --shard=1/4`.
 
 Home-screen icons: the PNG files in `public/icons/` and `src/app/apple-icon.png` are made from the logo drawings in `docs/brand/`. After changing the logo, run `npm run icons` (it uses the Playwright browser, so run `npx playwright install` first) and commit the new files.
 
