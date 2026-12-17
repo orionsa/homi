@@ -411,7 +411,7 @@ No setup task: the plan (PR #115) and this list are the setup. Nothing new to in
 - [x] T022 Release tasks, events and calendar: run the quickstart and write specs/007-tasks-events/release-notes.md
   - **Blocked by**: T021
   - **Covers**: none (checks SC-001, SC-002, SC-008 on the real thing)
-  - **Files**: specs/007-tasks-events/release-notes.md, specs/007-tasks-events/tasks.md
+  - **Files**: specs/007-tasks-events/release-notes.md, specs/007-tasks-events/tasks.md, tests/e2e/gallery.spec.ts (the gallery check gets 3 minutes: it was timing out on the iPhone projects in CI)
   - **Acceptance criteria**:
     - Claude's checks: `npm run check:ac` reports every criterion covered; CI green on `main`; production with `tasks` off shows no tasks or events and "page not found" for their addresses; the `tasks-occurrences` migration reached production (Claude has no production database access, so its last run is the owner's check).
     - The owner's checks: quickstart Scenarios 1–10 on a laptop (two browser windows, dev tools at phone size), in Hebrew and English; SC-001 (a to-do from "+" in under 10 seconds) timed; the signed-in production check and the daily job's last run in `homi-prod`. Real-phone checks are in docs/pre-production-checks.md (CLAUDE.md, "Phone-only checks").

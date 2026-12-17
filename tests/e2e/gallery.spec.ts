@@ -552,7 +552,10 @@ test.describe("gallery", () => {
   });
 
   test("AC-3.6 accessibility and tap targets", async ({ page }, testInfo) => {
-    test.setTimeout(90_000);
+    // It walks every control in the gallery, which grows with each spec. On
+    // the iPhone (WebKit) projects in CI it took 1.1–1.5 minutes by spec 007,
+    // so 90 seconds was failing at random.
+    test.setTimeout(180_000);
     const lang = languageOf(testInfo);
     const hebrew = lang === "he";
     const violations = watchCspViolations(page);
