@@ -661,8 +661,9 @@ No setup task. The plan (PR #127) and this list are the setup. The one new packa
     - around midnight in the house's zone.
   - **How to test manually**: `npm run test:integration -- today`: passes.
 
-- [ ] T019 [US8] Build Today's sections
+- [x] T019 [US8] Build Today's sections
   - **Blocked by**: T018
+  - **Built**: the e2e tests are tests/e2e/shell/today.spec.ts (so they run on the desktop projects too) and tests/e2e/production/today.spec.ts; the sections share a `TodaySection.tsx` wrapper. From 1024 px waiting, today and the open pool are in the wide column, and coming up, shopping, bills and the setup checklist beside them. "Nothing needs you today" counts every section, the going-shopping sign and bills included, but not the setup checklist.
   - **Covers**: AC-8.1, AC-8.2, AC-8.3, AC-8.4, AC-8.5, AC-8.6, AC-8.7, AC-8.8, AC-8.9
   - **Files**: src/app/(app)/(shell)/page.tsx and new section components beside it (TodayWaiting, TodayItems, TodayOpenPool, TodayComingUp, TodayShopping), messages/*.json, tests/e2e/today.spec.ts (phone and desktop, he and en), tests/e2e/today-production.spec.ts
   - **Acceptance criteria**:

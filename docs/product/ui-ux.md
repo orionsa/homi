@@ -15,6 +15,7 @@ The app is designed for a phone held in one hand first, with a real layout on co
 - 2026-12-11: Navigation chosen: a sidebar on computers and a drawer on phones, with an always-visible + button, in place of the bottom bar default; screens use the width on computers (spec 006; product owner).
 - 2026-12-11: Speed targets for opening screens and saving changes, and how they're measured, replace the assumed defaults (spec 006, AC-3.3, AC-3.4).
 - 2026-12-16: Today's sections and their order, and the notification bell (spec 008) (product owner).
+- 2026-12-17: Which of Today's sections sit in which column from 1024 px, as built (spec 008, T019).
 
 ## Navigation
 
@@ -27,7 +28,7 @@ Chosen by the product owner on 2026-12-11; the details are in [spec 006](../../s
 
 ## Today screen
 
-In this order (spec 008), each part hidden when it's empty; with nothing at all, "Nothing needs you today". One column on phones, two from 1024 px.
+In this order (spec 008), each part hidden when it's empty, and shown only while its part of the app is released; with nothing at all, "Nothing needs you today". One column on phones; from 1024 px, 1–3 in the wide column and 4–7 beside them (research R13).
 
 1. Waiting for my answer (task requests), with Accept and Decline
 2. Today: appointments and timed events by time, all-day and multi-day events, to-dos due today, and my own overdue to-dos

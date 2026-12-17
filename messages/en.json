@@ -1865,5 +1865,13 @@
     "turnedOff": "Notifications are off for this device.",
     "sendTest": "Send a test",
     "testSent": "Test sent. It arrives in a moment."
+  },
+  "today": {
+    "waiting": "Waiting for my answer",
+    "today": "Today",
+    "openPool": "Nobody has taken yet",
+    "comingUp": "Coming up",
+    "shopping": "Shopping lists",
+    "nothing": "Nothing needs you today."
   }
 }
