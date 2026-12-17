@@ -8,8 +8,8 @@ import { deleteTask } from "../notifications-browser";
 // playwright.config.ts "production-mode") with `tasks`, `shopping` and
 // `finance` off, as they are until the product owner turns them on, Today
 // shows none of the sections they own, even in House A, which has tasks,
-// events, shopping lists with items and bills. A to-do due today, waiting
-// for the member, is added for the test and deleted afterwards. (The
+// events, shopping lists with items and bills. An open to-do due today is
+// added for the test and deleted afterwards. (The
 // switches are shared by every test running at the same time, so this can't
 // turn one on while the others are off; each section's own switch is in
 // src/app/(app)/(shell)/page.tsx.)
@@ -27,13 +27,10 @@ test("008 AC-8.9 with tasks off Today shows none of its sections", async ({
   baseURL,
 }) => {
   test.setTimeout(90_000);
-  const admin = "5eed0000-0000-4000-8000-0000000000a1";
+  // Open, so it names no member: the member is removed after the test.
   const task = await addTaskTo(houseA, {
     title: "Production today check",
     dueOn: new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jerusalem" }).format(new Date()),
-    status: "waiting",
-    assigneeId: member.memberId,
-    assignedBy: admin,
   });
   try {
     const cookies: { name: string; value: string }[] = [];
