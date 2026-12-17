@@ -16,6 +16,10 @@ const settings = {
   DATABASE_URL: "postgresql://fake:fake@127.0.0.1:54322/postgres",
   SUPABASE_SERVICE_ROLE_KEY: "fake-service-role-key",
   JOB_SECRET: "fake-job-secret-that-is-at-least-32-chars",
+  // Shaped like push keys, but made up: production requires them (spec 008).
+  NEXT_PUBLIC_VAPID_PUBLIC_KEY: `B${"A".repeat(86)}`,
+  VAPID_PRIVATE_KEY: "A".repeat(43),
+  VAPID_SUBJECT: "https://example.com",
 };
 
 function setEnvironment(homiEnv: string) {

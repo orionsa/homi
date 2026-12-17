@@ -1,7 +1,7 @@
 import { loadEnvConfig } from "@next/env";
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
-import { EnvError, parseEnv } from "./src/lib/env";
+import { EnvError, parseEnv, pushKeysWarning } from "./src/lib/env";
 import { STATIC_SECURITY_HEADERS } from "./src/lib/security-headers";
 
 // Refuse to start (dev, build or start) when settings are missing or invalid.
@@ -10,6 +10,8 @@ import { STATIC_SECURITY_HEADERS } from "./src/lib/security-headers";
 loadEnvConfig(process.cwd());
 try {
   parseEnv(process.env);
+  const warning = pushKeysWarning(process.env);
+  if (warning) console.warn(`\n${warning}\n`);
 } catch (error) {
   if (error instanceof EnvError) {
     console.error(`\n${error.message}\n`);

@@ -135,13 +135,17 @@ Every night at 00:30 UTC the **Backup** workflow copies the production database,
 
 ### Scheduled jobs
 
-Jobs run on a timer: every 10 minutes Supabase Cron calls the app's job endpoint (`POST /api/jobs/<name>`) with the job secret. The only job so far is `heartbeat`, which records that the chain works in `platform.job_runs`. Locally nothing calls them on a timer; to run one by hand, with the app running (`npm run dev`):
+Jobs run on a timer: Supabase Cron calls the app's job endpoint (`POST /api/jobs/<name>`) with the job secret. `heartbeat` (every 10 minutes) records that the chain works in `platform.job_runs`; `finance-income`, `tasks-occurrences` and `notifications-send` (every minute: sends due phone notifications) do their feature's work. Locally nothing calls them on a timer; to run one by hand, with the app running (`npm run dev`):
 
 ```bash
 npm run job -- heartbeat
 ```
 
 It prints `heartbeat: done.`, or what went wrong. On the test project and production, the timer needs a one-time setting in each Supabase project (setup guide, part 4.6); `platform.job_runs` in the Supabase dashboard shows when each job last ran. To run one there by hand, open the Supabase SQL editor for that project and run `select platform.call_job('heartbeat');`.
+
+### Push keys
+
+Phone notifications are signed with a push key pair, one per environment. `npm run vapid-keys` prints a new pair and saves nothing; [docs/runbooks/push-keys.md](docs/runbooks/push-keys.md) says where each pair goes. Locally they're optional: without them the app prints a warning and sends no phone notifications.
 
 ### Fixed test address
 

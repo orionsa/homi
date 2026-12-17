@@ -33,6 +33,7 @@ export {
 export { getSetupChecklist } from "./queries/getSetupChecklist";
 export { listActiveMemberIds } from "./queries/listActiveMemberIds";
 export { listAdults } from "./queries/listAdults";
+export { getMemberNames } from "./queries/getMemberNames";
 export { listHousesForJobs } from "./queries/listHousesForJobs";
 export { listMembers, type HouseMember } from "./queries/listMembers";
 export { listPendingInvites, type PendingInvite } from "./queries/listPendingInvites";

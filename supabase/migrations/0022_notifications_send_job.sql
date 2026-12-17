@@ -1,0 +1,12 @@
+-- Spec 008, T004: the `notifications-send` job (research R4).
+--
+-- Every minute, Supabase Cron asks the app to send the phone notifications
+-- that are due (src/lib/jobs/notificationsSend.ts). It's the safety net:
+-- most go out right after the action that made them. Running it again sends
+-- nothing twice: rows are claimed, and each device's result is recorded. In
+-- production the job sends nothing while the `notifications` release switch
+-- is off.
+--
+-- Scheduling by name replaces an existing schedule of the same name, so this
+-- is safe to apply again.
+select cron.schedule('notifications-send', '* * * * *', $$select platform.call_job('notifications-send')$$);

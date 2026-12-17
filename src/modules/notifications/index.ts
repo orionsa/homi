@@ -4,6 +4,7 @@
 // ("@/modules/notifications").
 export { enqueue, enqueueSchema, type EnqueueInput } from "./commands/enqueue";
 export { withdraw, withdrawSchema } from "./commands/withdraw";
+export { sendDue, type SendDueOptions, type SendDueResult } from "./send/sendDue";
 export {
   fromDatabaseError,
   isNotificationError,

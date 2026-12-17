@@ -14,8 +14,9 @@ Every `notifications` table also has a `member_id` (→ `identity.members`, comp
 
 Migrations, each landing with the task that first needs it:
 - **0021_notifications.sql**: the schema and its tables, the policies, the audit-log rule, the `notifications` switch and the `notifications` setup step;
-- **0022_reminders.sql**: the reminder columns on tasks, events and series, `tasks.house_defaults`, and filling in existing rows;
-- **0023_notification_jobs.sql**: `cron.schedule` for `notifications-send` (every minute), `tasks-reminders` (every 5 minutes), `tasks-unassigned-soon` (hourly at minute 20) and `finance-bills-waiting` (hourly at minute 25).
+- **0022_notifications_send_job.sql**: `cron.schedule` for `notifications-send` (every minute; T004);
+- **the reminders migration** (the next free number when it merges, T013): the reminder columns on tasks, events and series, `tasks.house_defaults`, and filling in existing rows;
+- **one migration per later job** (the next free number each): `cron.schedule` for `tasks-reminders` (every 5 minutes), `tasks-unassigned-soon` (hourly at minute 20) and `finance-bills-waiting` (hourly at minute 25). A migration already applied is never run again, so a job's line can't be added to an earlier file.
 
 ## notifications.push_subscriptions
 
@@ -95,7 +96,7 @@ One weekly quiet period (AC-5.3, R8). At most 10 per member, checked by a trigge
 | `start_day`, `end_day` | smallint, null | 0 (Sunday) – 6; both null = every day |
 | `start_time`, `end_time` | time | different; with days, start and end may not be the same moment |
 
-## tasks: reminders and house defaults (0022)
+## tasks: reminders and house defaults (the reminders migration)
 
 | Table | Column | Type | Rule |
 | --- | --- | --- | --- |

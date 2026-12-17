@@ -32,7 +32,32 @@ const envSchema = z.object({
   TEST_USER_PASSWORD: z.string().optional(),
   /** Shown on the privacy page (spec 004). Personal data: never in the repository. */
   HOMI_CONTACT_EMAIL: z.email({ error: "must be an email address" }).optional(),
+  /**
+   * The push keys (spec 008, research R3; docs/runbooks/push-keys.md): one
+   * pair per environment, made with `npm run vapid-keys`. The public key is
+   * for browsers to subscribe; the private key signs every push and is secret.
+   * Required in production and on previews (`test`), optional locally.
+   */
+  NEXT_PUBLIC_VAPID_PUBLIC_KEY: z
+    .string()
+    .regex(/^[A-Za-z0-9_-]{87}$/, "must be the public key npm run vapid-keys printed")
+    .optional(),
+  VAPID_PRIVATE_KEY: z
+    .string()
+    .regex(/^[A-Za-z0-9_-]{43}$/, "must be the private key npm run vapid-keys printed")
+    .optional(),
+  /** The app's https address: push services may use it to contact the sender. */
+  VAPID_SUBJECT: z
+    .url({ protocol: /^https$/, error: "must be the app's https address" })
+    .optional(),
 });
+
+/** The push key settings, all three set together. */
+export const PUSH_KEY_SETTINGS = [
+  "NEXT_PUBLIC_VAPID_PUBLIC_KEY",
+  "VAPID_PRIVATE_KEY",
+  "VAPID_SUBJECT",
+] as const;
 
 /**
  * Rules that involve more than one setting. Checked on the raw values, so they
@@ -51,7 +76,28 @@ function crossSettingProblems(source: Record<string, string | undefined>): strin
       "TEST_USER_PASSWORD: must not be set in production (test sign-in must not exist there)",
     );
   }
+  const pushSet = PUSH_KEY_SETTINGS.filter((name) => source[name]);
+  const pushRequired = source.HOMI_ENV === "production" || source.HOMI_ENV === "test";
+  if (pushRequired || pushSet.length > 0) {
+    for (const name of PUSH_KEY_SETTINGS) {
+      if (source[name]) continue;
+      problems.push(
+        pushRequired
+          ? `${name}: required in production and on previews (docs/runbooks/push-keys.md)`
+          : `${name}: required with the other push keys (set all three, or none locally)`,
+      );
+    }
+  }
   return problems;
+}
+
+/**
+ * A warning for local runs without push keys: everything works except
+ * phone notifications. Null when they're set.
+ */
+export function pushKeysWarning(source: Record<string, string | undefined>): string | null {
+  if (PUSH_KEY_SETTINGS.every((name) => source[name])) return null;
+  return "Push keys aren't set: phone notifications won't be sent. To try them, run npm run vapid-keys and add the three settings to .env.local (docs/runbooks/push-keys.md).";
 }
 
 export type Env = z.infer<typeof envSchema> & {

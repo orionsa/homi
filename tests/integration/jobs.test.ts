@@ -14,7 +14,8 @@ import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 
 import { createDb, type Database } from "@/lib/db/client";
 import { handleJobRequest } from "@/lib/jobs/handler";
-import type { Job } from "@/lib/jobs/registry";
+import { notificationsSendJob } from "@/lib/jobs/notificationsSend";
+import { JOBS, type TransactionJob } from "@/lib/jobs/registry";
 
 // Made at run time: no secret-looking value is ever committed.
 const secret = randomBytes(32).toString("base64url");
@@ -50,7 +51,7 @@ afterAll(async () => {
 
 describe("job endpoint", () => {
   it("FR-033 job endpoint rejects bad secrets", async () => {
-    const job = vi.fn<Job>(async () => undefined);
+    const job = vi.fn<TransactionJob>(async () => undefined);
     const registry = { heartbeat: job };
     const refused = [
       undefined,
@@ -111,7 +112,7 @@ describe("job endpoint", () => {
     const name = `failing-${randomUUID()}`;
     const marker = `marker-${randomUUID()}`;
     testJobs.push(name, marker);
-    const failing: Job = async (tx) => {
+    const failing: TransactionJob = async (tx) => {
       await sql`insert into platform.job_runs (job) values (${marker})`.execute(tx);
       throw new Error("Something went wrong");
     };
@@ -160,5 +161,36 @@ describe("heartbeat schedule", () => {
     await expect(sql`select platform.call_job('../health')`.execute(db)).rejects.toThrow(
       /Not a job name/,
     );
+  });
+});
+
+describe("notifications-send (spec 008)", () => {
+  it("is registered, runs its own transactions, and is scheduled every minute", async () => {
+    const job = JOBS["notifications-send"];
+    expect(job).toBeDefined();
+    expect(typeof job).toBe("object");
+    expect(job).toHaveProperty("ownTransactions");
+    const { rows } = await sql<{ schedule: string; command: string }>`
+      select schedule, command from cron.job where jobname = 'notifications-send'`.execute(db);
+    expect(rows).toEqual([
+      { schedule: "* * * * *", command: "select platform.call_job('notifications-send')" },
+    ]);
+  });
+
+  it("runs through the job endpoint and records a run", async () => {
+    // Without push keys it sends nothing, and the run is still fine.
+    const quiet = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const response = await handleJobRequest(jobRequest(`Bearer ${secret}`), "notifications-send", {
+      secret,
+      db,
+      registry: {
+        "notifications-send": notificationsSendJob(
+          () => "local",
+          () => null,
+        ),
+      },
+    }).finally(() => quiet.mockRestore());
+    expect(await response.json()).toEqual({ job: "notifications-send", status: "ok" });
+    expect((await jobRun("notifications-send"))?.last_status).toBe("ok");
   });
 });

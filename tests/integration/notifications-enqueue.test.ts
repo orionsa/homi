@@ -208,7 +208,7 @@ describe("enqueue", () => {
     expect(await rowsAbout(input.subject!.id)).toEqual([]);
 
     // On previews and locally the switch is on.
-    vi.stubEnv("HOMI_ENV", "preview");
+    vi.stubEnv("HOMI_ENV", "test");
     expect(await as(anna, (tx) => enqueue(tx, input))).toBe(1);
   });
 });

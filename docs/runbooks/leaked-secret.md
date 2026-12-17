@@ -4,6 +4,7 @@ Use this when a password, key, token or connection string has ended up somewhere
 
 ## Change log
 
+- 2026-12-17: The push private key (spec 008).
 - 2026-12-01: First version (task T004).
 
 ## The one rule
@@ -29,6 +30,7 @@ Use this when a password, key, token or connection string has ended up somewhere
 | `DATABASE_URL` (the password in it) | Supabase → project → Project Settings → Database → Reset database password. Every connection string with the old password stops working. |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public by design (it's sent to every browser), so a leak isn't an emergency. Rotate it only if Supabase asks. |
 | `JOB_SECRET`, `TEST_USER_PASSWORD` | Generate a new value as in [accounts-setup.md, part 5](accounts-setup.md#5-generated-secrets). For the test password, also reset the test users (`npm run seed` on the test project, once T016 exists). |
+| `VAPID_PRIVATE_KEY` (push) | Make a new pair for that environment and replace both keys: [push-keys.md](push-keys.md#if-a-private-key-leaks). Devices there turn notifications on again. |
 | Google OAuth client secret | Google Cloud → APIs & Services → Credentials → the client → Reset secret. Then update it in Supabase → Authentication → Sign In / Providers → Google. |
 | Supabase access token (CI) | Supabase → Account → Access Tokens: revoke it, create a new one, update the GitHub Actions secret. |
 | Vercel token | Vercel → Account Settings → Tokens: delete it, create a new one, update the GitHub Actions secret. |

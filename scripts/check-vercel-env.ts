@@ -40,6 +40,10 @@ export const PREVIEW_REQUIRED = [
   "SUPABASE_SERVICE_ROLE_KEY",
   "JOB_SECRET",
   "TEST_USER_PASSWORD",
+  // Spec 008: the push keys (docs/runbooks/push-keys.md).
+  "NEXT_PUBLIC_VAPID_PUBLIC_KEY",
+  "VAPID_PRIVATE_KEY",
+  "VAPID_SUBJECT",
 ] as const;
 
 /** Secret settings: must be marked Sensitive, so they can never be read back. */
@@ -48,6 +52,7 @@ export const SECRETS = new Set([
   "SUPABASE_SERVICE_ROLE_KEY",
   "JOB_SECRET",
   "TEST_USER_PASSWORD",
+  "VAPID_PRIVATE_KEY",
 ]);
 
 /** The only values this check reads. Neither is secret. */

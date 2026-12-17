@@ -144,20 +144,23 @@ No setup task. The plan (PR #127) and this list are the setup. The one new packa
     - A second `enqueue` with the same dedupe key adds nothing.
   - **How to test manually**: `npm run test:integration -- notifications-enqueue && npm run test:unit -- messages`: pass.
 
-- [ ] T004 Send notifications: `web-push`, the sender, deliveries, retries, the summary and the `notifications-send` job
+- [x] T004 Send notifications: `web-push`, the sender, deliveries, retries, the summary and the `notifications-send` job
   - **Blocked by**: T003
   - **Covers**: AC-1.7 (sending part), AC-5.5 (module part), AC-7.2 (payload part)
   - **Files**:
     - package.json and package-lock.json (`web-push` 4.0.0 with `--save-exact`; `npm run vapid-keys`);
-    - scripts/vapid-keys.ts;
-    - src/lib/env.ts (+ test: `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, required when `HOMI_ENV` is production or preview, optional locally with a warning) and .env.example (names only);
+    - scripts/vapid-keys.ts and its test;
+    - src/lib/env.ts (+ test: `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, required when `HOMI_ENV` is production or `test` (previews), optional locally with a warning (next.config.ts), all three or none) and .env.example (names only), specs/001-foundation/contracts/environment.md;
+    - scripts/check-vercel-env.ts and its test (the three names on Preview, the private key Sensitive), docs/runbooks/accounts-setup.md (4.3), docs/runbooks/leaked-secret.md;
+    - playwright.config.ts (the production-mode copy gets a pair made fresh for each run);
     - .github/workflows/ci.yml (the build job's obviously fake values);
-    - src/lib/push/{send.ts,fake.ts} (the `web-push` wrapper and the fake push service for tests);
+    - src/lib/push/{outcome.ts,send.ts,fake.ts,web-push.d.ts} (what an answer means, the `web-push` wrapper, the fake push service for tests, types for `web-push`, which ships none);
     - src/modules/notifications/send/{sendDue.ts,claim.ts,summary.ts};
-    - src/lib/jobs/registry.ts (jobs that run their own transactions, research R4) and its test;
+    - src/modules/identity/queries/getMemberNames.ts (names for the text without a signed-in person, for the sender);
+    - src/lib/jobs/registry.ts (jobs that run their own transactions, research R4);
     - src/lib/jobs/notificationsSend.ts;
     - src/lib/notifications/send-after.ts (`after()` helper for actions);
-    - supabase/migrations/0023_notification_jobs.sql (the `notifications-send` line only; later tasks add theirs);
+    - supabase/migrations/0022_notifications_send_job.sql (the `notifications-send` schedule; later jobs get their own migration);
     - tests/integration/notifications-send.test.ts, tests/integration/jobs.test.ts;
     - docs/runbooks/push-keys.md (make two pairs, add them to Vercel Preview and Production, redeploy; what to do if the private key leaks);
     - README.md (`npm run vapid-keys`);
@@ -172,7 +175,7 @@ No setup task. The plan (PR #127) and this list are the setup. The one new packa
       - a row is `sent_at` when every device has a result (or the member has no device).
     - **More than 3 rows** due for one member in one run: one `summary` push ("<n> new notifications in Homi", linking to `/notifications`), all marked sent.
     - **The payload** (encrypted by `web-push`) holds only the title, the text, the link, the actions and the notification's id (AC-7.2).
-    - The `notifications-send` job runs `sendDue` for everyone. In production it does nothing while the switch is off. Supabase Cron calls it every minute (0023).
+    - The `notifications-send` job runs `sendDue` for everyone. In production it does nothing while the switch is off. Supabase Cron calls it every minute (0022).
     - `npm run vapid-keys` prints a new pair and writes no file.
     - `npm audit --audit-level=high` passes after adding `web-push`.
   - **Tests**:
@@ -188,7 +191,7 @@ No setup task. The plan (PR #127) and this list are the setup. The one new packa
   - **How to test manually**:
     1. `npm run vapid-keys`: it prints a public and a private key, and `git status` shows no new file.
     2. `npm run test:integration -- notifications-send`: passes.
-    3. Read docs/runbooks/push-keys.md: the steps are clear enough to follow (you'll do them before T006).
+    3. Follow docs/runbooks/push-keys.md before testing the pull request (plan, "Owner actions"): the preview builds only once the Preview keys are in Vercel.
 
 - [ ] T005 [P] Add the service worker, its security header and proxy exception, and the privacy text about push services
   - **Blocked by**: none
@@ -378,7 +381,7 @@ No setup task. The plan (PR #127) and this list are the setup. The one new packa
     - src/modules/shopping/commands/{setGoing,finishTrip}.ts, src/modules/shopping/queries/getTripState.ts, index.ts;
     - src/modules/finance/commands/confirmBillPeriod.ts, src/modules/finance/queries/{listBillPeriodsStartingToWait,getBillPeriodState}.ts, index.ts;
     - src/lib/jobs/financeBillsWaiting.ts and registry.ts;
-    - supabase/migrations/0023_notification_jobs.sql (the `finance-bills-waiting` line; the file is created by T004);
+    - a new migration with the next free number (the `finance-bills-waiting` schedule);
     - the shopping and money page actions (send after commit);
     - tests/integration/notifications-shopping.test.ts, tests/integration/notifications-bills.test.ts.
   - **Acceptance criteria**:
@@ -403,7 +406,7 @@ No setup task. The plan (PR #127) and this list are the setup. The one new packa
 - [ ] T011 [US3] Alert all adults about unassigned tasks due within 2 days
   - **Blocked by**: T009
   - **Covers**: AC-3.3
-  - **Files**: src/modules/tasks/commands/alertUnassignedSoon.ts, index.ts, src/lib/jobs/tasksUnassignedSoon.ts and registry.ts, supabase/migrations/0023_notification_jobs.sql (the `tasks-unassigned-soon` line), tests/integration/notifications-tasks.test.ts
+  - **Files**: src/modules/tasks/commands/alertUnassignedSoon.ts, index.ts, src/lib/jobs/tasksUnassignedSoon.ts and registry.ts, a new migration with the next free number (the `tasks-unassigned-soon` schedule), tests/integration/notifications-tasks.test.ts
   - **Acceptance criteria** (research R9):
     - **Which tasks:** Open, not deleted, due within the next 2 days:
       - an appointment starting within 48 hours;
@@ -457,11 +460,11 @@ No setup task. The plan (PR #127) and this list are the setup. The one new packa
 
 **Independent test**: quickstart Scenario 4.
 
-- [ ] T013 [US4] Add the reminder field, the house defaults, and filling in existing tasks and events, in supabase/migrations/0022_reminders.sql
+- [ ] T013 [US4] Add the reminder field, the house defaults, and filling in existing tasks and events, in a new migration (the next free number, `…_reminders.sql`)
   - **Blocked by**: T003
   - **Covers**: AC-4.1, AC-4.3 (field part), AC-4.4, AC-4.5, AC-4.6 (filling-in part), AC-4.8
   - **Files**:
-    - supabase/migrations/0022_reminders.sql, supabase/tests/tasks.test.sql (new checks), src/lib/db/types.ts;
+    - supabase/migrations/…_reminders.sql (the next free number), supabase/tests/tasks.test.sql (new checks), src/lib/db/types.ts;
     - src/modules/tasks/rules/remind-at.ts (+ test), src/modules/tasks/schemas.ts;
     - src/modules/tasks/commands/{createTask,updateTask,createEvent,updateEvent,createUpcomingOccurrences,series-changes}.ts;
     - src/modules/tasks/commands/houseDefaults.ts and queries/getHouseDefaults.ts, index.ts;
@@ -504,7 +507,7 @@ No setup task. The plan (PR #127) and this list are the setup. The one new packa
 - [ ] T014 [US4] Send due reminders: the `tasks-reminders` job
   - **Blocked by**: T013
   - **Covers**: AC-4.2, AC-4.3, AC-4.6, AC-4.7
-  - **Files**: src/modules/tasks/commands/sendDueReminders.ts, index.ts, src/lib/jobs/tasksReminders.ts and registry.ts, supabase/migrations/0023_notification_jobs.sql (the `tasks-reminders` line), messages/*.json, tests/integration/tasks-reminders.test.ts, tests/e2e/reminders.spec.ts, docs/pre-production-checks.md
+  - **Files**: src/modules/tasks/commands/sendDueReminders.ts, index.ts, src/lib/jobs/tasksReminders.ts and registry.ts, a new migration with the next free number (the `tasks-reminders` schedule), messages/*.json, tests/integration/tasks-reminders.test.ts, tests/e2e/reminders.spec.ts, docs/pre-production-checks.md
   - **Acceptance criteria** (research R9):
     - **Every 5 minutes**, for tasks and events where `remind_at <= now()`, `remind_at` isn't `reminded_for`, not deleted, and the task isn't Done or Cancelled:
       - enqueue `task_reminder` to the assignee (none if Open; "Done" for a to-do);
@@ -721,7 +724,7 @@ No setup task. The plan (PR #127) and this list are the setup. The one new packa
 | T020 release | T017, T019 |
 
 - Phase 2 must be merged before any notifications screen.
-- Migrations: T001 is 0021 and T013 is 0022; T004 creates 0023, and T010, T011 and T014 each add their job's line to it before it merges, or a new file if 0023 is already merged (migrations are numbered in the order they merge).
+- Migrations: T001 is 0021 and T004 is 0022 (the send job). T013, T010, T011 and T014 each add their own migration with the next free number when they merge (migrations are numbered in the order they merge; one already applied is never run again, so a job's line can't be added to an earlier file).
 - The repository routine is one task at a time, or a batch when the owner calls `/batch-tasks`. A batch stops before T006 until the push keys are in Vercel.
 
 ## Parallel opportunities
