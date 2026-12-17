@@ -1,7 +1,7 @@
 import { loadEnvConfig } from "@next/env";
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
-import { EnvError, parseEnv } from "./src/lib/env";
+import { EnvError, parseEnv, pushKeysWarning } from "./src/lib/env";
 import { STATIC_SECURITY_HEADERS } from "./src/lib/security-headers";
 
 // Refuse to start (dev, build or start) when settings are missing or invalid.
@@ -10,6 +10,8 @@ import { STATIC_SECURITY_HEADERS } from "./src/lib/security-headers";
 loadEnvConfig(process.cwd());
 try {
   parseEnv(process.env);
+  const warning = pushKeysWarning(process.env);
+  if (warning) console.warn(`\n${warning}\n`);
 } catch (error) {
   if (error instanceof EnvError) {
     console.error(`\n${error.message}\n`);
@@ -27,7 +29,19 @@ const nextConfig: NextConfig = {
   // Security headers that never change, on every response (AC-7.4). The
   // Content Security Policy changes per request, so src/proxy.ts sets it.
   async headers() {
-    return [{ source: "/:path*", headers: STATIC_SECURITY_HEADERS }];
+    return [
+      { source: "/:path*", headers: STATIC_SECURITY_HEADERS },
+      // The service worker (spec 008, R2): always checked for a new version,
+      // and allowed to handle the whole app.
+      {
+        source: "/sw.js",
+        headers: [
+          { key: "Cache-Control", value: "no-cache" },
+          { key: "Service-Worker-Allowed", value: "/" },
+          { key: "Content-Type", value: "text/javascript; charset=utf-8" },
+        ],
+      },
+    ];
   },
 };
 

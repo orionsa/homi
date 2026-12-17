@@ -22,6 +22,7 @@ const SECTIONS = [
       "sections.processors.vercel",
       "sections.processors.google",
       "sections.processors.github",
+      "sections.processors.push",
     ],
   ],
   ["sections.logs.title", ["sections.logs.logs", "sections.logs.backups"]],

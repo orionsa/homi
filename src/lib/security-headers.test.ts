@@ -38,6 +38,10 @@ describe("contentSecurityPolicy", () => {
     expect(local.get("connect-src")).toBe("'self' http://127.0.0.1:54321 ws://127.0.0.1:54321");
   });
 
+  it("the service worker may come only from the app itself (spec 008, R2)", () => {
+    expect(directives(contentSecurityPolicy(base)).get("worker-src")).toBe("'self'");
+  });
+
   it("AC-7.4 pages can't be framed by other sites", () => {
     expect(directives(contentSecurityPolicy(base)).get("frame-ancestors")).toBe("'none'");
   });

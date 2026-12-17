@@ -294,6 +294,9 @@ jobs:
       DATABASE_URL: postgresql://ci-placeholder@127.0.0.1:54322/postgres
       SUPABASE_SERVICE_ROLE_KEY: ci-placeholder-not-a-key
       JOB_SECRET: ci-placeholder-not-a-secret-000000000000
+      NEXT_PUBLIC_VAPID_PUBLIC_KEY: BCi-placeholder-not-a-key00000000000000000000000000000000000000000000000000000000000000
+      VAPID_PRIVATE_KEY: ci-placeholder-not-a-key0000000000000000000
+      VAPID_SUBJECT: https://ci-placeholder.example.com
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

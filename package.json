@@ -36,6 +36,7 @@
     "icons": "node scripts/make-icons.ts",
     "backup:verify": "node scripts/backup/verify-restore.ts",
     "check:ac": "node scripts/check-ac.ts",
+    "vapid-keys": "node scripts/vapid-keys.ts",
     "measure:speed": "node --env-file-if-exists=.env.local scripts/measure-speed.ts"
   },
   "dependencies": {
@@ -55,6 +56,7 @@
     "react-dom": "19.3.1",
     "server-only": "0.0.1",
     "tailwind-merge": "3.7.0",
+    "web-push": "4.0.0",
     "zod": "4.6.7"
   },
   "devDependencies": {

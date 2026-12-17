@@ -124,6 +124,30 @@ test("004 AC-5.3 the homepage and sign-in link to the terms, and sign-in says si
   );
 });
 
+test("the privacy page names the push services, in Hebrew and English (spec 008, FR-019)", async ({
+  page,
+}) => {
+  await page.goto("/privacy");
+  await expect(
+    page.getByText(/שירותי ההתראות של Apple, Google, Mozilla או Microsoft/),
+  ).toBeVisible();
+  await expect(page.getByText(/מוצפנת למכשיר שלך בלבד/)).toBeVisible();
+  await page.getByRole("button", { name: "English" }).click();
+  await expect(page.getByText(/Apple, Google, Mozilla or Microsoft push services/)).toBeVisible();
+  await expect(page.getByText(/encrypted for your device only/)).toBeVisible();
+});
+
+test("the service worker is served to anyone, as JavaScript, never cached (spec 008, R2)", async ({
+  request,
+}) => {
+  const response = await request.get("/sw.js", { maxRedirects: 0 });
+  expect(response.status()).toBe(200);
+  expect(response.headers()["content-type"]).toMatch(/javascript/);
+  expect(response.headers()["cache-control"]).toMatch(/no-cache/);
+  expect(response.headers()["service-worker-allowed"]).toBe("/");
+  expect(await response.text()).toContain('addEventListener("push"');
+});
+
 test("004 AC-4.1 before sign-in, the language switch changes and remembers the language", async ({
   page,
 }) => {

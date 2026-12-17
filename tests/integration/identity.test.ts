@@ -1,8 +1,13 @@
 import { sql } from "kysely";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { withUserTransaction } from "@/lib/db/transaction";
-import { getCurrentMember, updateMyPreferences } from "@/modules/identity";
+import { withSystemTransaction, withUserTransaction } from "@/lib/db/transaction";
+import {
+  getCurrentMember,
+  getNotificationProfiles,
+  listAdults,
+  updateMyPreferences,
+} from "@/modules/identity";
 
 import { Fixtures, requireSupabaseApi, type TestMember } from "./fixtures";
 
@@ -90,5 +95,104 @@ describe("identity module", () => {
         fixtures.db,
       ),
     ).rejects.toThrow();
+  });
+});
+
+// Spec 008, T002: who notifications may go to, and how to write to them
+// (contracts/notifications-module.md; AC-3.10, AC-3.11).
+describe("identity lookups for notifications (spec 008)", () => {
+  let admin: TestMember;
+  let adult: TestMember;
+  let kid: string;
+  let removed: TestMember;
+  let deleted: TestMember;
+  let other: TestMember;
+
+  beforeAll(async () => {
+    adult = await fixtures.houseWithMember("Lookups A");
+    admin = await fixtures.memberWithLogin(adult.houseId, "admin", "Lookups A admin");
+    kid = await fixtures.kidIn(adult.houseId, "Lookups A kid");
+    removed = await fixtures.removedMemberWithLogin(adult.houseId, "Lookups A removed");
+    deleted = await fixtures.memberWithLogin(adult.houseId, "adult", "Lookups A deleted");
+    await sql`update identity.members set deleted_at = now() where id = ${deleted.memberId}`.execute(
+      fixtures.db,
+    );
+    await sql`update identity.members set language = 'en' where id = ${admin.memberId}`.execute(
+      fixtures.db,
+    );
+    other = await fixtures.houseWithMember("Lookups B");
+    await sql`update identity.houses set time_zone = 'Europe/London' where id = ${other.houseId}`.execute(
+      fixtures.db,
+    );
+  });
+
+  it("listAdults gives the active adults and admins with a login, and leaves out kids, removed and deleted members", async () => {
+    const adults = await withUserTransaction(
+      adult.user,
+      (tx) => listAdults(tx, adult.houseId),
+      fixtures.db,
+    );
+    expect(adults).toEqual([admin.memberId, adult.memberId].sort());
+    expect(adults).not.toContain(kid);
+    expect(adults).not.toContain(removed.memberId);
+    expect(adults).not.toContain(deleted.memberId);
+  });
+
+  it("listAdults leaves out other houses' members: nothing in a person's request, theirs in a job", async () => {
+    expect(
+      await withUserTransaction(adult.user, (tx) => listAdults(tx, other.houseId), fixtures.db),
+    ).toEqual([]);
+    expect(await withSystemTransaction((tx) => listAdults(tx, other.houseId), fixtures.db)).toEqual(
+      [other.memberId],
+    );
+  });
+
+  it("listAdults gives nobody in a deleted house", async () => {
+    const gone = await fixtures.houseWithMember("Lookups deleted house");
+    await sql`update identity.houses set deleted_at = now() where id = ${gone.houseId}`.execute(
+      fixtures.db,
+    );
+    expect(await withSystemTransaction((tx) => listAdults(tx, gone.houseId), fixtures.db)).toEqual(
+      [],
+    );
+  });
+
+  it("getNotificationProfiles gives each person's language and house time zone", async () => {
+    const profiles = await withUserTransaction(
+      adult.user,
+      (tx) => getNotificationProfiles(tx, [admin.memberId, adult.memberId, other.memberId]),
+      fixtures.db,
+    );
+    expect(profiles.get(admin.memberId)).toEqual({
+      houseId: adult.houseId,
+      language: "en",
+      timeZone: "Asia/Jerusalem",
+    });
+    expect(profiles.get(adult.memberId)).toEqual({
+      houseId: adult.houseId,
+      language: "he",
+      timeZone: "Asia/Jerusalem",
+    });
+    // Another house's member isn't found in a person's request.
+    expect(profiles.has(other.memberId)).toBe(false);
+
+    const forJob = await withSystemTransaction(
+      (tx) => getNotificationProfiles(tx, [other.memberId]),
+      fixtures.db,
+    );
+    expect(forJob.get(other.memberId)).toEqual({
+      houseId: other.houseId,
+      language: "he",
+      timeZone: "Europe/London",
+    });
+  });
+
+  it("getNotificationProfiles refuses ids that aren't ids", async () => {
+    await expect(
+      withSystemTransaction((tx) => getNotificationProfiles(tx, ["not-an-id"]), fixtures.db),
+    ).rejects.toThrow();
+    expect(
+      (await withSystemTransaction((tx) => getNotificationProfiles(tx, []), fixtures.db)).size,
+    ).toBe(0);
   });
 });

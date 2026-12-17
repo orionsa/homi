@@ -3,22 +3,27 @@ import "server-only";
 import { sql } from "kysely";
 
 import { getDb, type Database } from "@/lib/db/client";
-import { withSystemTransaction, type Transaction } from "@/lib/db/transaction";
+import { withSystemTransaction } from "@/lib/db/transaction";
 import { log } from "@/lib/log";
 
 import { financeIncome } from "./financeIncome";
 import { heartbeat } from "./heartbeat";
+import { notificationsSend } from "./notificationsSend";
 import { tasksOccurrences } from "./tasksOccurrences";
+import type { Job } from "./types";
 
 /**
  * Scheduled jobs (spec 001, T026; research R16; architecture.md "Scheduled
  * jobs").
  *
- * Each job is a function that does its work inside one transaction with full
- * access (`withSystemTransaction`), so a job that fails leaves no half-done
- * changes. Later specs add their jobs here, calling their module's index.ts.
+ * Most jobs are a function that does its work inside one transaction with
+ * full access (`withSystemTransaction`), so a job that fails leaves no
+ * half-done changes. A job that calls other services runs its own
+ * transactions instead (spec 008, research R4): a transaction must not stay
+ * open while it waits on the network. Later specs add their jobs here,
+ * calling their module's index.ts.
  */
-export type Job = (tx: Transaction) => Promise<void>;
+export type { Job, OwnTransactionsJob, TransactionJob } from "./types";
 
 /** Every job the endpoint can run, by the name in its address. */
 export const JOBS: Readonly<Record<string, Job>> = {
@@ -27,6 +32,8 @@ export const JOBS: Readonly<Record<string, Job>> = {
   "finance-income": financeIncome,
   // Spec 007: repeating tasks' occurrences, every day at 02:15 UTC (migration 0019).
   "tasks-occurrences": tasksOccurrences,
+  // Spec 008: sends due notifications, every minute (migration 0022). Its own transactions.
+  "notifications-send": notificationsSend,
 };
 
 /** The job with this name, or undefined. Only the registry's own names count. */
@@ -57,7 +64,8 @@ export async function runJob(name: string, job: Job, db: Database = getDb()): Pr
 
   let status: JobStatus = "ok";
   try {
-    await withSystemTransaction(job, db);
+    if (typeof job === "function") await withSystemTransaction(job, db);
+    else await job.ownTransactions(db);
   } catch (error) {
     status = "error";
     log.error("Scheduled job failed", { job: name, error });

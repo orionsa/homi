@@ -119,8 +119,9 @@ public/sw.js                                  # the service worker (R2)
 
 supabase/
 ├── migrations/0021_notifications.sql         # schema, tables, policies, audit rule, switch, setup step
-├── migrations/0022_reminders.sql             # tasks reminder columns, house_defaults, filling in
-├── migrations/0023_notification_jobs.sql     # four cron.schedule
+├── migrations/0022_notifications_send_job.sql # cron.schedule for notifications-send (T004)
+├── migrations/00NN_reminders.sql             # tasks reminder columns, house_defaults, filling in (next free number)
+├── migrations/00NN_<job>_job.sql             # each later job's cron.schedule, its own file (next free number)
 └── tests/notifications.test.sql              # pgTAP
 
 scripts/vapid-keys.ts, seed-notifications.ts  # print a key pair; House A's notifications
@@ -175,11 +176,11 @@ docs/
 Each step is one or more task pull requests into `main` (or a batch, when you call `/batch-tasks`). Screens start at step 4, behind `notifications`.
 
 1. **Database and rules** (data-model.md, R1, R8, R10, R11): migration 0021, pgTAP for every rule, regenerated types, `notifications` in `FEATURES`; `rules/quiet.ts`, `device-label.ts` and `catalog.ts` with unit tests.
-2. **Sending** (R2–R4): `web-push`, the VAPID settings and `npm run vapid-keys`, the runbook; `enqueue`, `sendDue` with the fake push service, retries and bundling; the `notifications-send` job and its cron in migration 0023 (that job's line only); `public/sw.js`, the security header and the proxy matcher. The privacy page says what privacy.md now says about push services (FR-019). *Needs you first:* the push keys in Vercel (Owner actions).
+2. **Sending** (R2–R4): `web-push`, the VAPID settings and `npm run vapid-keys`, the runbook; `enqueue`, `sendDue` with the fake push service, retries and bundling; the `notifications-send` job and its cron in migration 0022; `public/sw.js`, the security header and the proxy matcher. The privacy page says what privacy.md now says about push services (FR-019). *Needs you first:* the push keys in Vercel (Owner actions).
 3. **Turning on, US1:** `registerDevice` and the rest, `/setup/notifications`, `/profile/notifications` (device part), the setup step, sign-out turning off the device. Pre-production checks for iPhone and Android.
 4. **The list, US2:** `NotificationBell`, `/notifications`, `?n=`, mark read, `countUnread` in the layout.
 5. **The catalog, US3:** enqueue and withdraw in tasks, shopping and finance; the action route and the worker's buttons; texts in he/en; `tasks-unassigned-soon` and `finance-bills-waiting` jobs.
-6. **Reminders, US4:** migration 0022, `remindAt` with tests, the form fields, house defaults, `tasks-reminders`.
+6. **Reminders, US4:** the reminders migration (next free number), `remindAt` with tests, the form fields, house defaults, `tasks-reminders`.
 7. **Types and quiet hours, US5:** personal settings, bundling in practice, withdraw during quiet hours.
 8. **Removal and isolation, US6–US7:** `releaseMember` in the remove and leave actions, `eraseMember`, the full isolation and role sweep, the production-mode switch test, the seed.
 9. **Today, US8:** the new queries and the page, in both widths.

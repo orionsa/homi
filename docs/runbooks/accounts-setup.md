@@ -13,6 +13,7 @@ The list of every setting and where it lives is the source of truth: [specs/001-
 - 2026-12-04: `migrate-test` added to the required checks (task T024).
 - 2026-12-04: Part 1.6: email for failed workflow runs, so a failed production migration reaches you (task T025).
 - 2026-12-04: Part 4.5: the fixed test address, which always shows the latest `main` with test data (decision #41).
+- 2026-12-17: 4.3 has the push keys (spec 008, [push-keys.md](push-keys.md)).
 - 2026-12-09: The homepage and privacy page exist (spec 004): 3.4 has their exact addresses and a contact-address step first; 4.3 has `HOMI_CONTACT_EMAIL`.
 - 2026-12-04: Part 2.4: Supabase's rate limits don't protect one account, because they count Homi's server's address; Homi's own limit (5 wrong passwords per email in 15 minutes) does, test logins included (task T031, decision #44).
 - 2026-12-04: Part 4.6: scheduled jobs: the app's address and job secret in each Supabase project's Vault, and Vercel's bypass secret so the test project's timer gets past the preview sign-in (task T026, decision #43).
@@ -275,7 +276,7 @@ Project → **Settings → Deployment Protection**:
 
 Project → **Settings → Environment Variables** (on the Homi project, never as a shared or account-wide variable). Add each name twice: once with only **Preview** ticked, once with only **Production** ticked. Leave **Development** unticked; local development uses `.env.local`.
 
-- Turn on **Sensitive** for the secret values (`DATABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `JOB_SECRET`, `TEST_USER_PASSWORD`). Leave the others readable: the preview check (T023) reads `NEXT_PUBLIC_SUPABASE_URL`.
+- Turn on **Sensitive** for the secret values (`DATABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `JOB_SECRET`, `TEST_USER_PASSWORD`, `VAPID_PRIVATE_KEY`). Leave the others readable: the preview check (T023) reads `NEXT_PUBLIC_SUPABASE_URL`.
 - The production URL is under **Settings → Domains**. Enter it without a trailing slash.
 - After adding or changing variables, **Deployments → ⋯ → Redeploy**. `NEXT_PUBLIC_` values are built into the app, so they only take effect in a new build.
 
@@ -290,6 +291,7 @@ Project → **Settings → Environment Variables** (on the Homi project, never a
 | `JOB_SECRET` | test job secret ([5](#5-generated-secrets)) | production job secret ([5](#5-generated-secrets)) |
 | `TEST_USER_PASSWORD` | test-user password ([5](#5-generated-secrets)) | **never set** (the app refuses to start if it is) |
 | `HOMI_CONTACT_EMAIL` | optional: the same contact address | the Homi contact address (3.4); not secret, but personal data, so never in the repository |
+| `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | the Preview push pair, and the fixed test address ([push-keys.md](push-keys.md)) | the Production push pair, and your production URL |
 
 Never put a production value in the Preview environment.
 

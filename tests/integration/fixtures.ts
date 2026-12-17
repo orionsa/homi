@@ -69,6 +69,17 @@ export const TASKS_TABLES = [
 
 export type TasksTable = (typeof TASKS_TABLES)[number];
 
+/** Every notifications table (spec 008, data-model.md), in an order that respects their references. */
+export const NOTIFICATIONS_TABLES = [
+  "notifications.push_subscriptions",
+  "notifications.queue",
+  "notifications.deliveries",
+  "notifications.preferences",
+  "notifications.quiet_hours",
+] as const;
+
+export type NotificationsTable = (typeof NOTIFICATIONS_TABLES)[number];
+
 /** One row in a finance table: its id, and the columns that made it (house_id included). */
 export type FinanceRow = { id: string; values: Record<string, unknown> };
 
@@ -387,6 +398,47 @@ export class Fixtures {
     return rows;
   }
 
+  /**
+   * One row in every notifications table of a house (spec 008), written
+   * directly, so tests can try to read and change them as someone else. Every
+   * row belongs to `memberId`, an active member of that house.
+   */
+  async notificationsRowsIn(
+    houseId: string,
+    memberId: string,
+  ): Promise<Record<NotificationsTable, FinanceRow>> {
+    const mine = { house_id: houseId, member_id: memberId };
+    const rows = {} as Record<NotificationsTable, FinanceRow>;
+    const add = (table: NotificationsTable, values: Record<string, unknown>) => {
+      rows[table] = { id: randomUUID(), values: { ...mine, ...values } };
+      return rows[table].id;
+    };
+    const device = add("notifications.push_subscriptions", {
+      endpoint: `https://fcm.googleapis.com/fcm/send/${randomUUID()}`,
+      // Made up at run time: key-shaped text is never committed (the secret scan).
+      p256dh: randomBytes(65).toString("base64url"),
+      auth: randomBytes(16).toString("base64url"),
+      label: "Android",
+    });
+    const notification = add("notifications.queue", {
+      type: "test",
+      link: "/profile/notifications",
+    });
+    add("notifications.deliveries", { queue_id: notification, subscription_id: device });
+    add("notifications.preferences", { type: "going_shopping", enabled: false });
+    add("notifications.quiet_hours", { start_time: "22:00", end_time: "07:00" });
+
+    await this.db.transaction().execute(async (tx) => {
+      for (const table of NOTIFICATIONS_TABLES) {
+        await tx
+          .insertInto(table)
+          .values({ id: rows[table].id, ...rows[table].values } as never)
+          .execute();
+      }
+    });
+    return rows;
+  }
+
   /** Puts an email on the allowlist of people who may create a house (spec 002). */
   async allowHouseCreation(email: string): Promise<void> {
     await sql`insert into platform.house_creators (email) values (${email.toLowerCase()})`.execute(
@@ -453,6 +505,11 @@ export class Fixtures {
           await sql`delete from integration_household.household_notes where house_id = any(${this.houses}::uuid[])`
             .execute(connection)
             .catch(() => undefined);
+          for (const table of [...NOTIFICATIONS_TABLES].reverse()) {
+            await sql`delete from ${sql.table(table)} where house_id = any(${this.houses}::uuid[])`.execute(
+              connection,
+            );
+          }
           for (const table of [...TASKS_TABLES].reverse()) {
             await sql`delete from ${sql.table(table)} where house_id = any(${this.houses}::uuid[])`.execute(
               connection,

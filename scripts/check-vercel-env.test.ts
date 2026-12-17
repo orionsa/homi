@@ -21,6 +21,9 @@ const correct: VercelEnv[] = [
   env("SUPABASE_SERVICE_ROLE_KEY", "preview", "sensitive"),
   env("JOB_SECRET", "preview", "sensitive"),
   env("TEST_USER_PASSWORD", "preview", "sensitive"),
+  env("NEXT_PUBLIC_VAPID_PUBLIC_KEY", "preview"),
+  env("VAPID_PRIVATE_KEY", "preview", "sensitive"),
+  env("VAPID_SUBJECT", "preview"),
   env("HOMI_ENV", "production"),
   env("NEXT_PUBLIC_APP_URL", "production"),
   env("NEXT_PUBLIC_SUPABASE_URL", "production"),
@@ -28,10 +31,32 @@ const correct: VercelEnv[] = [
   env("DATABASE_URL", "production", "sensitive"),
   env("SUPABASE_SERVICE_ROLE_KEY", "production", "sensitive"),
   env("JOB_SECRET", "production", "sensitive"),
+  env("NEXT_PUBLIC_VAPID_PUBLIC_KEY", "production"),
+  env("VAPID_PRIVATE_KEY", "production", "sensitive"),
+  env("VAPID_SUBJECT", "production"),
 ];
 const values = { HOMI_ENV: "test", NEXT_PUBLIC_SUPABASE_URL: `https://${TEST_REF}.supabase.co` };
 
 describe("checkVercelEnv", () => {
+  it("previews need the push keys (spec 008), the private one marked Sensitive", () => {
+    const withoutKeys = correct.filter(
+      (e) => !(e.key.includes("VAPID") && e.target.includes("preview")),
+    );
+    expect(checkVercelEnv(withoutKeys, values, TEST_REF)).toEqual(
+      expect.arrayContaining([
+        "NEXT_PUBLIC_VAPID_PUBLIC_KEY isn't set for Preview.",
+        "VAPID_PRIVATE_KEY isn't set for Preview.",
+        "VAPID_SUBJECT isn't set for Preview.",
+      ]),
+    );
+    const notSensitive = correct.map((e) =>
+      e.key === "VAPID_PRIVATE_KEY" ? { ...e, type: "encrypted" } : e,
+    );
+    expect(checkVercelEnv(notSensitive, values, TEST_REF).join("\n")).toContain(
+      "VAPID_PRIVATE_KEY",
+    );
+  });
+
   it("AC-2.2 preview environment points at the test project", () => {
     expect(checkVercelEnv(correct, values, TEST_REF)).toEqual([]);
   });

@@ -14,8 +14,9 @@ Every `notifications` table also has a `member_id` (→ `identity.members`, comp
 
 Migrations, each landing with the task that first needs it:
 - **0021_notifications.sql**: the schema and its tables, the policies, the audit-log rule, the `notifications` switch and the `notifications` setup step;
-- **0022_reminders.sql**: the reminder columns on tasks, events and series, `tasks.house_defaults`, and filling in existing rows;
-- **0023_notification_jobs.sql**: `cron.schedule` for `notifications-send` (every minute), `tasks-reminders` (every 5 minutes), `tasks-unassigned-soon` (hourly at minute 20) and `finance-bills-waiting` (hourly at minute 25).
+- **0022_notifications_send_job.sql**: `cron.schedule` for `notifications-send` (every minute; T004);
+- **the reminders migration** (the next free number when it merges, T013): the reminder columns on tasks, events and series, `tasks.house_defaults`, and filling in existing rows;
+- **one migration per later job** (the next free number each): `cron.schedule` for `tasks-reminders` (every 5 minutes), `tasks-unassigned-soon` (hourly at minute 20) and `finance-bills-waiting` (hourly at minute 25). A migration already applied is never run again, so a job's line can't be added to an earlier file.
 
 ## notifications.push_subscriptions
 
@@ -95,7 +96,7 @@ One weekly quiet period (AC-5.3, R8). At most 10 per member, checked by a trigge
 | `start_day`, `end_day` | smallint, null | 0 (Sunday) – 6; both null = every day |
 | `start_time`, `end_time` | time | different; with days, start and end may not be the same moment |
 
-## tasks: reminders and house defaults (0022)
+## tasks: reminders and house defaults (the reminders migration)
 
 | Table | Column | Type | Rule |
 | --- | --- | --- | --- |
@@ -123,10 +124,20 @@ A restrictive select policy:
 
 ```
 table_name not like 'notifications.%'
-or coalesce(after->>'member_id', before->>'member_id') = platform.current_member_id()::text
+or notifications.is_own_row(table_name, row_id)
 ```
 
+`notifications.is_own_row` (security definer) looks the row up and compares its `member_id` with the reader's. The entry itself can't be used: an update's entry holds only the columns that changed, so `member_id` is usually not in it (T001).
+
 Members still read their house's history; personal notification rows only their own (R10).
+
+## Writing for someone else (0021, T003)
+
+The own-member rules stop a person from writing, reading or changing another person's rows. Notifying someone else needs exactly that, so three security-definer functions do it, each with its own check. Each runs in the caller's transaction. A scheduled job (the service role) may use them for any house; a person only for their own house.
+
+- `notifications.add_notification(recipient, type, actor, subject…, params, link, actions, dedupe_key, deliver_after)`: one row. It adds nothing (and answers false) for anyone not an active adult with a login in a house that isn't deleted (AC-3.11), or for a `dedupe_key` they already have (R11). A person may name only themself as the actor.
+- `notifications.delivery_settings(members)`: each person's types turned off and quiet periods, so `enqueue` can set `deliver_after` (AC-5.2, AC-5.4). The app shows none of it.
+- `notifications.withdraw_notifications(subject_type, subject_id, types)`: marks unsent rows withdrawn (R5, AC-5.6).
 
 ## Release switch
 

@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 
 import { defineConfig, devices } from "@playwright/test";
+import { generateVAPIDKeys } from "web-push";
 
 /**
  * End-to-end tests (spec 001, FR-032; research R14, R18).
@@ -27,6 +28,9 @@ const APP_URL = `http://localhost:${PORT}`;
 // checking what production hides: test sign-in, developer pages (AC-1.6, AC-3.5).
 const PRODUCTION_PORT = 3101;
 const PRODUCTION_URL = `http://localhost:${PRODUCTION_PORT}`;
+// Production requires push keys (src/lib/env.ts): this copy gets a pair made
+// fresh for this run, never stored anywhere.
+const productionPushKeys = generateVAPIDKeys();
 
 const phones = [
   { name: "phone-ios", device: devices["iPhone 15"] },
@@ -93,6 +97,9 @@ export default defineConfig({
         NEXT_PUBLIC_APP_URL: PRODUCTION_URL,
         // Production must never have a test password (src/lib/env.ts).
         TEST_USER_PASSWORD: "",
+        NEXT_PUBLIC_VAPID_PUBLIC_KEY: productionPushKeys.publicKey,
+        VAPID_PRIVATE_KEY: productionPushKeys.privateKey,
+        VAPID_SUBJECT: "https://localhost",
       },
       timeout: 240_000,
     },

@@ -483,6 +483,69 @@
     "series-scope-needed": "Choose: just this one, or from now on.",
     "invalid": "Something here isn't right. Check it and try again."
   },
+  "notificationsErrors": {
+    "not-allowed": "You can't do that.",
+    "invalid": "Something here isn't right. Check it and try again.",
+    "not-found": "This wasn't found. It may have been removed.",
+    "changed": "This changed a moment ago. Here's how it is now."
+  },
+  "notifications": {
+    "text": {
+      "task_asked": {
+        "title": "{name} asked you to take"
+      },
+      "task_answered": {
+        "accepted": "{name} accepted",
+        "declined": "{name} declined",
+        "bodyWithReason": "{title}. Reason: {reason}"
+      },
+      "task_reminder": {
+        "title": "Reminder: {when}"
+      },
+      "task_unassigned_soon": {
+        "title": "Nobody has taken",
+        "body": "{title} (due {when})"
+      },
+      "task_comment": {
+        "title": "{name} commented on: {title}"
+      },
+      "event_reminder": {
+        "title": "Reminder: {when}"
+      },
+      "going_shopping": {
+        "title": "{name} is going shopping"
+      },
+      "bill_waiting": {
+        "title": "Bill waiting",
+        "body": "{bill}: {amount} to pay",
+        "bodyEnterAmount": "{bill}, enter the amount"
+      },
+      "test": {
+        "title": "Notifications are on",
+        "body": "Homi's notifications will come to this device."
+      },
+      "summary": {
+        "title": "{count} new notifications in Homi",
+        "body": "Open the list to see them."
+      }
+    },
+    "people": {
+      "former": "{name} (former member)",
+      "deleted": "Deleted member"
+    },
+    "when": {
+      "dateAndTime": "{date} at {time}"
+    },
+    "actions": {
+      "accept": "Accept",
+      "decline": "Decline",
+      "take": "I'll take it",
+      "done": "Done",
+      "paid": "Paid",
+      "open_list": "Open the list",
+      "enter_amount": "Enter amount"
+    }
+  },
   "shoppingGroups": {
     "produce": "Fruit and vegetables",
     "dairy": "Dairy and eggs",
@@ -1487,7 +1550,8 @@
     "you": "Add your name, photo and colour",
     "members": "Invite the others in the house",
     "money": "Set up money basics",
-    "shopping": "Choose your regular shopping items"
+    "shopping": "Choose your regular shopping items",
+    "notifications": "Install and turn on notifications"
   },
   "members": {
     "title": "Members",
@@ -1540,7 +1604,7 @@
   },
   "privacy": {
     "title": "Privacy policy",
-    "updated": "Last updated: 9 December 2026",
+    "updated": "Last updated: 17 December 2026",
     "intro": "Homi is a household app. This page explains what it keeps about you, who can see it, and how to see, correct or erase it.",
     "home": "Back to Homi",
     "sections": {
@@ -1563,7 +1627,8 @@
         "supabase": "Supabase: the database and sign-in, stored in the EU (Frankfurt).",
         "vercel": "Vercel: hosts the app.",
         "google": "Google: sign-in, and Google Drive holds the encrypted nightly backups.",
-        "github": "GitHub Actions: runs the nightly backup job."
+        "github": "GitHub Actions: runs the nightly backup job.",
+        "push": "Apple, Google, Mozilla or Microsoft push services: carry phone and browser notifications to your device, depending on which phone or browser you use. Each notification is encrypted for your device only, so they can't read it. A notification shows a short text (a task's title, a name, an amount), which can appear on your lock screen; you choose which notifications you get, in your settings."
       },
       "logs": {
         "title": "Logs and backups",

@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const createServerClient = vi.fn();
 vi.mock("@supabase/ssr", () => ({ createServerClient }));
 
-const { isDeveloperPath, NOT_FOUND_ADDRESS, proxy } = await import("./proxy");
+const { config, isDeveloperPath, NOT_FOUND_ADDRESS, proxy } = await import("./proxy");
 
 /** A complete set of settings. All values are fake. */
 const settings = {
@@ -16,6 +16,10 @@ const settings = {
   DATABASE_URL: "postgresql://fake:fake@127.0.0.1:54322/postgres",
   SUPABASE_SERVICE_ROLE_KEY: "fake-service-role-key",
   JOB_SECRET: "fake-job-secret-that-is-at-least-32-chars",
+  // Shaped like push keys, but made up: production requires them (spec 008).
+  NEXT_PUBLIC_VAPID_PUBLIC_KEY: `B${"A".repeat(86)}`,
+  VAPID_PRIVATE_KEY: "A".repeat(43),
+  VAPID_SUBJECT: "https://example.com",
 };
 
 function setEnvironment(homiEnv: string) {
@@ -128,5 +132,20 @@ describe("proxy: public homepage and privacy page (spec 004)", () => {
     signedIn();
     const member = await proxy(request("/terms"));
     expect(member.headers.get("location")).toBeNull();
+  });
+});
+
+describe("which addresses go through the proxy", () => {
+  // Next.js reads the matcher as a regular expression for the whole path.
+  const runsFor = (path: string) =>
+    config.matcher.some((pattern) => new RegExp(`^${pattern}$`).test(path));
+
+  it("not the service worker, so a signed-out phone still gets it (spec 008, R2)", () => {
+    expect(runsFor("/sw.js")).toBe(false);
+    expect(runsFor("/icons/icon-192.png")).toBe(false);
+    expect(runsFor("/")).toBe(true);
+    expect(runsFor("/tasks")).toBe(true);
+    expect(runsFor("/sw.jsx")).toBe(true);
+    expect(runsFor("/api/notifications/x/action")).toBe(true);
   });
 });

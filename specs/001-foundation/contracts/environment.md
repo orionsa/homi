@@ -15,6 +15,9 @@ Every setting the app and its workflows read. Values never appear in the reposit
 | `JOB_SECRET` | No | generated | random | random | Secret; checked by `/api/jobs/*` |
 | `HOMI_CONTACT_EMAIL` | No | optional | optional | the Homi contact address | Shown on the privacy page (spec 004). Personal data, so never in the repository. Without it the page says no address is set |
 | `TEST_USER_PASSWORD` | No | generated | random, shared privately with the owner | **must not be set** | Startup fails if set in production |
+| `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | Yes | optional (`npm run vapid-keys`) | the Preview pair | the Production pair | Spec 008. Browsers subscribe with it. Public. All three push settings are required in production and on previews; locally all three or none (a warning without them) |
+| `VAPID_PRIVATE_KEY` | No | optional | the Preview pair | the Production pair | Secret, Sensitive on Vercel; signs every push. docs/runbooks/push-keys.md |
+| `VAPID_SUBJECT` | No | optional | the fixed test address | production URL | The app's https address, which push services may use to reach the sender |
 
 ## GitHub Actions secrets and variables
 

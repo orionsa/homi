@@ -25,7 +25,14 @@ import { parseEnv, type Env } from "@/lib/env";
  */
 
 /** Every feature with a switch. Each one's row is added by a migration, off. */
-export const FEATURES = ["foundation", "houses", "finance", "shopping", "tasks"] as const;
+export const FEATURES = [
+  "foundation",
+  "houses",
+  "finance",
+  "shopping",
+  "tasks",
+  "notifications",
+] as const;
 
 export type Feature = (typeof FEATURES)[number];
 

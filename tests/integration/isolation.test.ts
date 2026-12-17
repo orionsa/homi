@@ -7,12 +7,14 @@ import { withUserTransaction } from "@/lib/db/transaction";
 import {
   FINANCE_TABLES,
   Fixtures,
+  NOTIFICATIONS_TABLES,
   requireSupabaseApi,
   SHOPPING_TABLES,
   signIn,
   TASKS_TABLES,
   type FinanceRow,
   type FinanceTable,
+  type NotificationsTable,
   type ShoppingTable,
   type TasksTable,
   type TestMember,
@@ -566,6 +568,116 @@ describe("house isolation: tasks (spec 007)", () => {
         apikey: inject("anonKey"),
         Authorization: `Bearer ${token}`,
         "Accept-Profile": "tasks",
+      },
+    });
+    expect(read.status).toBe(406);
+    expect(((await read.json()) as { code: string }).code).toBe("PGRST106");
+  });
+});
+
+// Spec 008, T001 (AC-7.1): every notifications table is isolated. A member of
+// house A finds none of house B's devices, notifications or settings, changes
+// none, and can't add any; newcomers and removed members see none at all.
+// (Spec 008's database tests check the per-person rule inside one house and
+// the composite keys row by row.)
+describe("house isolation: notifications (spec 008)", () => {
+  let rowsOfB: Record<NotificationsTable, FinanceRow>;
+  let removedFromB: TestMember;
+
+  beforeAll(async () => {
+    rowsOfB = await fixtures.notificationsRowsIn(memberB.houseId, memberB.memberId);
+    removedFromB = await fixtures.removedMemberWithLogin(
+      memberB.houseId,
+      "Notifications B removed",
+    );
+  });
+
+  it("008 AC-7.1 a member of House A can't read or change House B's notifications rows: reads", async () => {
+    await withUserTransaction(
+      memberA.user,
+      async (tx) => {
+        for (const table of NOTIFICATIONS_TABLES) {
+          const found = await sql`
+            select id from ${sql.table(table)}
+            where house_id = ${memberB.houseId} or id = ${rowsOfB[table].id}`.execute(tx);
+          expect(found.rows, table).toEqual([]);
+        }
+      },
+      fixtures.db,
+    );
+  });
+
+  it("008 AC-7.1 a member of House A can't read or change House B's notifications rows: changes and soft deletes", async () => {
+    await withUserTransaction(
+      memberA.user,
+      async (tx) => {
+        for (const table of NOTIFICATIONS_TABLES) {
+          const updated = await sql`
+            update ${sql.table(table)} set updated_at = now() where id = ${rowsOfB[table].id}`.execute(
+            tx,
+          );
+          expect(updated.numAffectedRows, table).toBe(0n);
+          expect(await softDelete(tx, table, rowsOfB[table].id), table).toBe(false);
+        }
+      },
+      fixtures.db,
+    );
+    for (const table of NOTIFICATIONS_TABLES) {
+      const [row] = (
+        await sql<{ deleted: boolean }>`
+          select deleted_at is not null as deleted from ${sql.table(table)}
+          where id = ${rowsOfB[table].id}`.execute(fixtures.db)
+      ).rows;
+      expect(row, table).toEqual({ deleted: false });
+    }
+  });
+
+  it("008 AC-7.1 a member of House A can't read or change House B's notifications rows: adding", async () => {
+    for (const table of NOTIFICATIONS_TABLES) {
+      await expect(
+        withUserTransaction(
+          memberA.user,
+          (tx) =>
+            tx
+              .insertInto(table)
+              .values(rowsOfB[table].values as never)
+              .execute(),
+          fixtures.db,
+        ),
+        table,
+      ).rejects.toThrow(/row-level security/);
+    }
+  });
+
+  it("008 AC-7.1 a newcomer and a removed member see no notifications rows", async () => {
+    const newcomer = await fixtures.loginWithoutHouse();
+    for (const user of [newcomer, removedFromB.user]) {
+      await withUserTransaction(
+        user,
+        async (tx) => {
+          for (const table of NOTIFICATIONS_TABLES) {
+            const found = await sql`select id from ${sql.table(table)}`.execute(tx);
+            expect(found.rows, table).toEqual([]);
+            const updated = await sql`
+              update ${sql.table(table)} set updated_at = now() where id = ${rowsOfB[table].id}`.execute(
+              tx,
+            );
+            expect(updated.numAffectedRows, table).toBe(0n);
+            expect(await softDelete(tx, table, rowsOfB[table].id), table).toBe(false);
+          }
+        },
+        fixtures.db,
+      );
+    }
+  });
+
+  it("008 AC-7.1 the REST API exposes no notifications", async () => {
+    const token = await signIn(memberB);
+    const read = await fetch(`${inject("supabaseUrl")}/rest/v1/queue`, {
+      headers: {
+        apikey: inject("anonKey"),
+        Authorization: `Bearer ${token}`,
+        "Accept-Profile": "notifications",
       },
     });
     expect(read.status).toBe(406);

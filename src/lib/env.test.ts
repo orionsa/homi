@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EnvError, isProduction, parseEnv } from "./env";
+import { EnvError, isProduction, parseEnv, pushKeysWarning } from "./env";
 
 /** A complete, valid set of local settings. All values are fake. */
 const valid = {
@@ -10,6 +10,13 @@ const valid = {
   DATABASE_URL: "postgresql://fake:fake@127.0.0.1:54322/postgres",
   SUPABASE_SERVICE_ROLE_KEY: "fake-service-role-key",
   JOB_SECRET: "fake-job-secret-that-is-at-least-32-chars",
+} as const;
+
+/** Push keys shaped like real ones, but made up: they sign nothing. Required in production (spec 008). */
+const push = {
+  NEXT_PUBLIC_VAPID_PUBLIC_KEY: `B${"A".repeat(86)}`,
+  VAPID_PRIVATE_KEY: "A".repeat(43),
+  VAPID_SUBJECT: "https://example.com",
 } as const;
 
 function problemsFor(source: Record<string, string | undefined>): string[] {
@@ -61,6 +68,7 @@ describe("parseEnv", () => {
   it("refuses to start in production when a test-user password is set", () => {
     const problems = problemsFor({
       ...valid,
+      ...push,
       HOMI_ENV: "production",
       TEST_USER_PASSWORD: "anything",
     });
@@ -136,6 +144,7 @@ describe("HOMI_CONTACT_EMAIL (spec 004)", () => {
     DATABASE_URL: "postgresql://fake:fake@127.0.0.1:54322/postgres",
     SUPABASE_SERVICE_ROLE_KEY: "fake-service-role-key",
     JOB_SECRET: "fake-job-secret-that-is-at-least-32-chars",
+    ...push,
   };
 
   it("004 AC-2.3 the privacy page's contact address is an optional setting", () => {
@@ -146,5 +155,50 @@ describe("HOMI_CONTACT_EMAIL (spec 004)", () => {
     expect(() => parseEnv({ ...base, HOMI_CONTACT_EMAIL: "not-an-email" })).toThrow(
       /HOMI_CONTACT_EMAIL/,
     );
+  });
+});
+
+describe("push keys (spec 008)", () => {
+  const production = {
+    ...valid,
+    HOMI_ENV: "production",
+    NEXT_PUBLIC_APP_URL: "https://example.com",
+  };
+
+  it("production without the push keys fails to start, naming the setting", () => {
+    for (const HOMI_ENV of ["production", "test"]) {
+      const named = problemsFor({ ...production, HOMI_ENV }).map((p) => p.split(":")[0]);
+      expect(named, HOMI_ENV).toEqual([
+        "NEXT_PUBLIC_VAPID_PUBLIC_KEY",
+        "VAPID_PRIVATE_KEY",
+        "VAPID_SUBJECT",
+      ]);
+    }
+    expect(() => parseEnv({ ...production, ...push })).not.toThrow();
+  });
+
+  it("is optional locally, with a warning, but all three or none", () => {
+    expect(() => parseEnv(valid)).not.toThrow();
+    expect(pushKeysWarning(valid)).toMatch(/npm run vapid-keys/);
+    expect(pushKeysWarning({ ...valid, ...push })).toBeNull();
+    expect(problemsFor({ ...valid, VAPID_PRIVATE_KEY: push.VAPID_PRIVATE_KEY })).toEqual([
+      expect.stringMatching(/^NEXT_PUBLIC_VAPID_PUBLIC_KEY:/),
+      expect.stringMatching(/^VAPID_SUBJECT:/),
+    ]);
+  });
+
+  it("refuses keys of the wrong shape and a subject that isn't https, without printing them", () => {
+    const problems = problemsFor({
+      ...production,
+      NEXT_PUBLIC_VAPID_PUBLIC_KEY: "not-a-key",
+      VAPID_PRIVATE_KEY: "secret-looking-value",
+      VAPID_SUBJECT: "http://example.com",
+    });
+    expect(problems.map((p) => p.split(":")[0])).toEqual([
+      "NEXT_PUBLIC_VAPID_PUBLIC_KEY",
+      "VAPID_PRIVATE_KEY",
+      "VAPID_SUBJECT",
+    ]);
+    expect(problems.join("\n")).not.toContain("secret-looking-value");
   });
 });
