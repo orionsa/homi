@@ -7,7 +7,7 @@ import { log } from "@/lib/log";
 import type { Push } from "@/lib/push/outcome";
 import { webPush } from "@/lib/push/send";
 import { readReleaseSwitch } from "@/lib/release";
-import { sendDue } from "@/modules/notifications";
+import { CLAIM_LIMIT, sendDue } from "@/modules/notifications";
 
 import type { OwnTransactionsJob } from "./types";
 
@@ -35,10 +35,11 @@ export function notificationsSendJob(
         log.warn("Push keys aren't set: no phone notifications were sent");
         return;
       }
-      // One run takes up to 100 rows; keep going while there's more, up to 10 rounds.
-      for (let round = 0; round < 10; round++) {
-        const { claimed } = await sendDue(db, { push: sender });
-        if (claimed === 0) break;
+      // One round takes up to 100 rows. Another round only while a full one
+      // still pushed something, up to 3: the next minute's run does the rest.
+      for (let round = 0; round < 3; round++) {
+        const { claimed, attempted } = await sendDue(db, { push: sender });
+        if (claimed < CLAIM_LIMIT || attempted === 0) break;
       }
     },
   };

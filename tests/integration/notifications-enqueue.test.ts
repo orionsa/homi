@@ -146,13 +146,12 @@ describe("enqueue", () => {
     // In the list at once; pushed when the quiet period ends at 07:00.
     expect(row!.deliver_after?.toISOString()).toBe("2027-01-13T05:00:00.000Z");
 
-    // Outside it, at once.
+    // Outside it, at once, by the database's clock (which the sender uses too).
     const day = new Date("2027-01-12T10:00:00Z");
     const later = asked([ben.memberId]);
     await as(anna, (tx) => enqueue(tx, later, day));
-    expect((await rowsAbout(later.subject!.id))[0]!.deliver_after?.toISOString()).toBe(
-      day.toISOString(),
-    );
+    const at = (await rowsAbout(later.subject!.id))[0]!.deliver_after!;
+    expect(Math.abs(at.getTime() - Date.now())).toBeLessThan(60_000);
 
     // Quiet all week: only in the list, never pushed.
     await as(dana, (tx) =>

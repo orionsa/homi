@@ -1,7 +1,7 @@
 import { randomBytes, randomUUID } from "node:crypto";
 
 import { sql } from "kysely";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { withSystemTransaction } from "@/lib/db/transaction";
 import { notificationsSendJob } from "@/lib/jobs/notificationsSend";
@@ -59,6 +59,15 @@ async function row(id: string) {
   return rows[0]!;
 }
 
+/** Moves a row's planned retry, and its hold, to now: as if the wait had passed. */
+async function retryNow(queueId: string) {
+  await sql`update notifications.deliveries set next_attempt_at = now() - interval '1 second'
+    where queue_id = ${queueId} and next_attempt_at is not null`.execute(fixtures.db);
+  await sql`update notifications.queue set claimed_until = null where id = ${queueId}`.execute(
+    fixtures.db,
+  );
+}
+
 const send = (member: TestMember, fake: FakePushService) =>
   sendDue(fixtures.db, { memberId: member.memberId, push: fake.push });
 
@@ -78,7 +87,7 @@ describe("sending phone notifications", () => {
     const fake = new FakePushService();
     fake.answer(phone.endpoint, 410);
 
-    expect(await send(ben, fake)).toEqual({ claimed: 1, pushed: 1 });
+    expect(await send(ben, fake)).toEqual({ claimed: 1, attempted: 2, pushed: 1 });
     expect(fake.to(laptop.endpoint)).toHaveLength(1);
     const { rows } = await sql<{ id: string; deleted_at: Date | null; failed_at: Date | null }>`
       select id, deleted_at, failed_at from notifications.push_subscriptions
@@ -173,14 +182,17 @@ describe("sending phone notifications", () => {
     expect(first.next_attempt_at!.getTime() - Date.now()).toBeGreaterThan(30_000);
     expect((await row(id)).sent_at).toBeNull();
 
-    // Before the retry is due nothing is sent again.
-    await send(gil, fake);
+    // Before the retry is due nothing is sent again, and the row isn't even
+    // taken: it's held until its retry.
+    const { rows: held } = await sql<{ claimed_until: Date }>`
+      select claimed_until from notifications.queue where id = ${id}`.execute(fixtures.db);
+    expect(held[0]!.claimed_until.getTime()).toBe(first.next_attempt_at!.getTime());
+    expect((await send(gil, fake)).claimed).toBe(0);
     expect(fake.to(busy.endpoint)).toHaveLength(1);
     expect(fake.to(fine.endpoint)).toHaveLength(1);
 
     // When it's due, only the failing device gets it again.
-    await sql`update notifications.deliveries set next_attempt_at = now() - interval '1 second'
-      where queue_id = ${id} and subscription_id = ${busy.id}`.execute(fixtures.db);
+    await retryNow(id);
     await send(gil, fake);
     expect(fake.to(busy.endpoint)).toHaveLength(2);
     expect(fake.to(fine.endpoint)).toHaveLength(1);
@@ -199,8 +211,7 @@ describe("sending phone notifications", () => {
     const fake = new FakePushService();
     fake.answer(phone.endpoint, 500);
     for (let attempt = 0; attempt < 5; attempt++) {
-      await sql`update notifications.deliveries set next_attempt_at = now() - interval '1 second'
-        where queue_id = ${id}`.execute(fixtures.db);
+      await retryNow(id);
       await send(hila, fake);
     }
     expect(fake.to(phone.endpoint)).toHaveLength(5);
@@ -240,14 +251,39 @@ describe("sending phone notifications", () => {
       }, fixtures.db),
     ).rejects.toThrow("the change failed");
     const fake = new FakePushService();
-    expect(await send(yael, fake)).toEqual({ claimed: 0, pushed: 0 });
+    expect(await send(yael, fake)).toEqual({ claimed: 0, attempted: 0, pushed: 0 });
     expect(fake.to(phone.endpoint)).toEqual([]);
+  });
+
+  it("a notification whose values its text can't use doesn't hold up the others", async () => {
+    const omer = await person("Omer");
+    const phone = await device(omer);
+    // Written straight into the table, as a bug or older code could have.
+    const { rows } = await sql<{ id: string }>`
+      insert into notifications.queue (house_id, member_id, type, link, params, deliver_after)
+      values (${omer.houseId}, ${omer.memberId}, 'task_asked', '/tasks', '{}', now() - interval '1 minute')
+      returning id`.execute(fixtures.db);
+    const good = await notify(omer);
+    const fake = new FakePushService();
+    const quiet = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    try {
+      await send(omer, fake);
+    } finally {
+      quiet.mockRestore();
+    }
+    expect(fake.to(phone.endpoint).map((each) => each.id)).toEqual([good]);
+    // Finished without a push, still in the list.
+    expect(await row(rows[0]!.id)).toMatchObject({ sent_at: expect.any(Date), deleted_at: null });
   });
 
   it("a person without a device has their notification finished, still in the list", async () => {
     const noam = await person("Noam");
     const id = await notify(noam);
-    expect(await send(noam, new FakePushService())).toEqual({ claimed: 1, pushed: 0 });
+    expect(await send(noam, new FakePushService())).toEqual({
+      claimed: 1,
+      attempted: 0,
+      pushed: 0,
+    });
     expect(await row(id)).toMatchObject({ sent_at: expect.any(Date), deleted_at: null });
   });
 });

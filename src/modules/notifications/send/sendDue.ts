@@ -3,6 +3,7 @@ import { sql } from "kysely";
 import type { Database } from "@/lib/db/client";
 import { withSystemTransaction, type Transaction } from "@/lib/db/transaction";
 import type { Push, PushOutcome, PushPayload } from "@/lib/push/outcome";
+import { log } from "@/lib/log";
 import { getMemberNames, getNotificationProfiles } from "@/modules/identity";
 
 import { actionButtons, writeNotification } from "../messages";
@@ -20,6 +21,13 @@ import { bundle, rowsToBundle } from "./summary";
 /** At most this many pushes wait on the network at once. */
 const AT_ONCE = 20;
 
+/**
+ * No new batch starts after this long, so a run records everything well
+ * inside its two-minute claim (a push gives up after 10 seconds). What's
+ * left is released for the next run.
+ */
+const TIME_BUDGET_MS = 45_000;
+
 export type SendDueOptions = {
   /** Only this person's rows: right after their action (research R4). All when left out. */
   memberId?: string;
@@ -30,6 +38,8 @@ export type SendDueOptions = {
 export type SendDueResult = {
   /** Rows taken in this run. */
   claimed: number;
+  /** Pushes tried (accepted or not). */
+  attempted: number;
   /** Pushes the push services accepted. */
   pushed: number;
 };
@@ -49,33 +59,36 @@ type Attempt = { row: ClaimedRow; device: DeviceRow; payload: PushPayload };
  *    sent once every device has a result.
  *
  * A row is saved before anything is sent, so a change that rolled back
- * sends nothing, and a device that already got a row never gets it again.
+ * sends nothing, and a device that already got a row never gets it again:
+ * each batch's results are recorded as soon as it's done, and the run stops
+ * starting batches well before its claim runs out.
  */
 export async function sendDue(db: Database, options: SendDueOptions): Promise<SendDueResult> {
   const attempts = await withSystemTransaction(
     (tx) => claimAndPrepare(tx, options.memberId ?? null),
     db,
   );
-  if (!attempts) return { claimed: 0, pushed: 0 };
+  if (!attempts) return { claimed: 0, attempted: 0, pushed: 0 };
 
-  const outcomes: PushOutcome[] = [];
+  const started = Date.now();
+  let attempted = 0;
+  let pushed = 0;
   for (let start = 0; start < attempts.work.length; start += AT_ONCE) {
+    if (Date.now() - started > TIME_BUDGET_MS) break;
     const batch = attempts.work.slice(start, start + AT_ONCE);
-    outcomes.push(...(await Promise.all(batch.map((each) => pushSafely(options.push, each)))));
+    const outcomes = await Promise.all(batch.map((each) => pushSafely(options.push, each)));
+    const now = new Date();
+    await withSystemTransaction(async (tx) => {
+      for (const [index, attempt] of batch.entries()) {
+        await record(tx, attempt, outcomes[index]!, now);
+      }
+    }, db);
+    attempted += batch.length;
+    pushed += outcomes.filter((outcome) => outcome.kind === "sent").length;
   }
 
-  const now = new Date();
-  await withSystemTransaction(async (tx) => {
-    for (const [index, attempt] of attempts.work.entries()) {
-      await record(tx, attempt, outcomes[index]!, now);
-    }
-    await markFinished(tx, attempts.rows);
-  }, db);
-
-  return {
-    claimed: attempts.rows.length,
-    pushed: outcomes.filter((outcome) => outcome.kind === "sent").length,
-  };
+  await withSystemTransaction((tx) => markFinished(tx, attempts.rows), db);
+  return { claimed: attempts.claimed, attempted, pushed };
 }
 
 /** A push that throws counts as no answer: tried again later. */
@@ -98,7 +111,7 @@ async function pushSafely(push: Push, attempt: Attempt): Promise<PushOutcome> {
 async function claimAndPrepare(
   tx: Transaction,
   memberId: string | null,
-): Promise<{ rows: ClaimedRow[]; work: Attempt[] } | null> {
+): Promise<{ claimed: number; rows: ClaimedRow[]; work: Attempt[] } | null> {
   const claimed = await claimDue(tx, memberId);
   if (claimed.length === 0) return null;
 
@@ -139,10 +152,26 @@ async function claimAndPrepare(
   for (const row of rows) {
     const profile = profiles.get(row.member_id);
     if (!profile) continue;
-    const written = writeNotification(
-      { type: row.type, actorMemberId: row.actor_member_id, params: row.params },
-      { language: profile.language, timeZone: profile.timeZone, people: names },
-    );
+    let written: { title: string; body: string };
+    try {
+      written = writeNotification(
+        { type: row.type, actorMemberId: row.actor_member_id, params: row.params },
+        { language: profile.language, timeZone: profile.timeZone, people: names },
+      );
+    } catch (error) {
+      // A row whose values its text can't use (a bug, or older code) is
+      // finished without a push, so it never holds up everyone else's.
+      log.error("A notification couldn't be written; it's left in the list unsent", {
+        type: row.type,
+        error,
+      });
+      await tx
+        .updateTable("notifications.queue")
+        .set({ sent_at: sql`now()`, claimed_until: null })
+        .where("id", "=", row.id)
+        .execute();
+      continue;
+    }
     // Only what the device shows (AC-7.2): the text, the link, the buttons and the id.
     const payload: PushPayload = {
       id: row.id,
@@ -157,7 +186,7 @@ async function claimAndPrepare(
       }
     }
   }
-  return { rows, work };
+  return { claimed: claimed.length, rows, work };
 }
 
 /** Whether a device should get the row now: not yet sent, not given up, not waiting to retry. */
@@ -242,9 +271,24 @@ async function markFinished(tx: Transaction, rows: ClaimedRow[]) {
             where d.queue_id = q.id and d.subscription_id = s.id and d.deleted_at is null
               and (d.sent_at is not null or d.attempts >= ${MAX_ATTEMPTS})))
   `.execute(tx);
+  // The rest wait for their next retry: claimed until then, so runs before it
+  // skip them instead of taking them again and again. Rows not tried yet
+  // (the run ran out of time) are free for the next run at once.
   await sql`
-    update notifications.queue
-    set claimed_until = null
-    where id = any(${ids}::uuid[]) and sent_at is null
+    update notifications.queue q
+    set claimed_until = case
+      when exists (
+        select 1 from notifications.push_subscriptions s
+        where s.member_id = q.member_id and s.deleted_at is null
+          and not exists (
+            select 1 from notifications.deliveries d
+            where d.queue_id = q.id and d.subscription_id = s.id and d.deleted_at is null))
+      then null
+      else (
+        select min(d.next_attempt_at) from notifications.deliveries d
+        where d.queue_id = q.id and d.deleted_at is null and d.sent_at is null
+          and d.attempts < ${MAX_ATTEMPTS} and d.next_attempt_at > now())
+      end
+    where q.id = any(${ids}::uuid[]) and q.sent_at is null
   `.execute(tx);
 }

@@ -106,7 +106,7 @@ export async function enqueue(
           ${notification.link},
           ${notification.actions}::text[],
           ${notification.dedupeKey ?? null},
-          ${deliverAfter}::timestamptz
+          ${deliverAfter === "now" ? sql`now()` : sql`${deliverAfter}::timestamptz`}
         ) as added
       `.execute(tx);
       if (result.rows[0]?.added) added += 1;
@@ -115,15 +115,19 @@ export async function enqueue(
   });
 }
 
-/** When the phone notification may go: null means never (it's only in the list). */
+/**
+ * When the phone notification may go: "now" (by the database's clock, which
+ * the sender also uses), when a quiet period ends, or null for never (it's
+ * only in the list).
+ */
 function whenToPush(
   typeOff: boolean,
   periods: QuietPeriodRule[],
   now: Date,
   timeZone: string,
-): Date | null {
+): Date | "now" | null {
   if (typeOff) return null;
   const until = quietUntil(periods, now, timeZone);
   if (until === "never") return null;
-  return until ?? now;
+  return until ?? "now";
 }
