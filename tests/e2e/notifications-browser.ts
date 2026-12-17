@@ -10,6 +10,8 @@ import postgres from "postgres";
  * chosen permission, and subscribing hands back a made-up subscription on a
  * push-service address. The app's server, run with HOMI_FAKE_PUSH
  * (playwright.config.ts), accepts every push without sending it anywhere.
+ * Service workers are blocked in the test browsers (playwright.config.ts),
+ * so the worker's registration is a stand-in too.
  *
  * `permission`: what the browser answers when asked ("granted" or "denied").
  * `blocked`: notifications were blocked before the person opened Homi.
@@ -59,6 +61,18 @@ export async function fakeNotifications(
           ? (subscription as unknown as PushSubscription)
           : null;
       };
+      const registration = {
+        scope: `${location.origin}/`,
+        active: null,
+        pushManager: Object.create(PushManager.prototype) as PushManager,
+      } as unknown as ServiceWorkerRegistration;
+      const workers = ServiceWorkerContainer.prototype;
+      workers.register = async () => registration;
+      workers.getRegistration = async () => registration;
+      Object.defineProperty(workers, "ready", {
+        get: () => Promise.resolve(registration),
+        configurable: true,
+      });
     },
     { permission, blocked, endpoint, keys },
   );

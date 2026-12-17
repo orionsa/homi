@@ -78,7 +78,10 @@ export type Subscribed =
  * existing subscription when there is one.
  */
 export async function subscribe(publicKey: string | undefined): Promise<Subscribed> {
-  if (!publicKey) return { kind: "failed" };
+  if (!publicKey) {
+    console.warn("Homi: notifications couldn't be turned on here.", "No push key in this build.");
+    return { kind: "failed" };
+  }
   try {
     const answer =
       Notification.permission === "default"
@@ -93,9 +96,17 @@ export async function subscribe(publicKey: string | undefined): Promise<Subscrib
         applicationServerKey: keyBytes(publicKey),
       }));
     return { kind: "subscribed", subscription: subscription.toJSON() };
-  } catch {
+  } catch (error) {
+    // The browser's own reason, for whoever looks at the console: the person
+    // only sees "couldn't be turned on here". It holds no personal data.
+    console.warn("Homi: notifications couldn't be turned on here.", describe(error));
     return permission() === "denied" ? { kind: "denied" } : { kind: "failed" };
   }
+}
+
+/** An error's kind and message, without anything else it carries. */
+export function describe(error: unknown): string {
+  return error instanceof Error ? `${error.name}: ${error.message}` : String(error);
 }
 
 /**

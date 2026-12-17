@@ -57,6 +57,12 @@ export default defineConfig({
   use: {
     baseURL: APP_URL,
     trace: "retain-on-failure",
+    // No service workers in the test browsers (spec 008): every app page
+    // registers Homi's, and once one controls a page, WebKit sends the page's
+    // requests past Playwright's routes, so the slow-network checks stop
+    // working. The tests stand in for the worker and push themselves
+    // (tests/e2e/notifications-browser.ts).
+    serviceWorkers: "block",
   },
   projects: [
     ...phones.flatMap((phone) =>
