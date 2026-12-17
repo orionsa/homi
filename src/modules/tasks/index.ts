@@ -24,6 +24,7 @@ export {
   type PhotoStorage,
 } from "./commands/photos";
 export { releaseMemberTasks } from "./commands/releaseMemberTasks";
+export { REMINDER_LATE_HOURS, sendDueReminders } from "./commands/sendDueReminders";
 export { takeTask } from "./commands/takeTask";
 export { updateEvent } from "./commands/updateEvent";
 export { updateTask } from "./commands/updateTask";

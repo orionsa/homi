@@ -222,3 +222,14 @@ describe("tasks-unassigned-soon (spec 008)", () => {
     ]);
   });
 });
+
+describe("tasks-reminders (spec 008)", () => {
+  it("is registered and scheduled every 5 minutes", async () => {
+    expect(typeof JOBS["tasks-reminders"]).toBe("function");
+    const { rows } = await sql<{ schedule: string; command: string }>`
+      select schedule, command from cron.job where jobname = 'tasks-reminders'`.execute(db);
+    expect(rows).toEqual([
+      { schedule: "*/5 * * * *", command: "select platform.call_job('tasks-reminders')" },
+    ]);
+  });
+});

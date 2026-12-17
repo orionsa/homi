@@ -2,11 +2,12 @@ import type { Page, TestInfo } from "@playwright/test";
 
 import { addTaskTo, expect, houseOfTwo, test } from "./fixtures";
 import { hydrated, isHebrew, signInTo } from "./helpers";
-import { reminderOf, setHouseDefaultsOf } from "./notifications-browser";
+import { reminderDueNow, reminderOf, runJob, setHouseDefaultsOf } from "./notifications-browser";
 
-// Spec 008, T013: choosing a reminder on the task and event forms, and the
-// house's defaults (AC-4.1, AC-4.3, AC-4.5). Each test has its own house, so
-// changing its defaults touches no other test.
+// Spec 008, T013 and T014: choosing a reminder on the task and event forms,
+// the house's defaults, and a reminder arriving (AC-4.1 – AC-4.3, AC-4.5).
+// Each test has its own house, so changing its defaults touches no other
+// test. A reminder on a locked phone: docs/pre-production-checks.md.
 
 const TEXT = {
   he: {
@@ -23,6 +24,8 @@ const TEXT = {
     tasks: "משימות חדשות",
     save: "שמירה",
     saved: "ברירות המחדל נשמרו",
+    remindTitle: "תזכורת:",
+    markDone: "סימון כבוצעה",
   },
   en: {
     reminder: "Reminder",
@@ -38,6 +41,8 @@ const TEXT = {
     tasks: "New tasks",
     save: "Save",
     saved: "Defaults saved",
+    remindTitle: "Reminder:",
+    markDone: "Mark done",
   },
 };
 
@@ -130,4 +135,32 @@ test("008 AC-4.5 an adult changes the house defaults", async ({
   await page.getByLabel(text.dueOn, { exact: true }).fill("2030-03-10");
   await expect(page.getByLabel(text.reminder, { exact: true })).toHaveValue("two_days_before");
   expect(await reminderOf("tasks", existing)).toBe("day_before");
+});
+
+test("008 AC-4.2 a reminder at the time arrives and opens the task", async ({
+  page,
+  newcomer,
+  outsider,
+  baseURL,
+}, testInfo) => {
+  const language = languageOf(testInfo);
+  const text = TEXT[language];
+  const house = await houseOfTwo("Reminder arrives house", newcomer, outsider, language);
+  const taskId = await addTaskTo(house.houseId, {
+    title: "Renew the car licence",
+    dueOn: "2030-05-01",
+    status: "accepted",
+    assigneeId: house.adultId,
+  });
+  await reminderDueNow(taskId);
+  await runJob(baseURL!, "tasks-reminders");
+
+  // The adult it's for finds it in the list, and it opens the task with Done first.
+  await signInTo(page, outsider, "/notifications");
+  await hydrated(page);
+  const row = page.getByTestId("notification-row").filter({ hasText: "Renew the car licence" });
+  await expect(row).toContainText(text.remindTitle);
+  await row.click();
+  await expect(page).toHaveURL(new RegExp(`/tasks/${taskId}\\?from=notification`));
+  await expect(page.getByRole("button", { name: text.markDone })).toBeVisible();
 });

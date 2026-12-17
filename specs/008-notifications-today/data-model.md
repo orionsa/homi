@@ -19,7 +19,7 @@ Migrations, each landing with the task that first needs it:
 - **0024_finance_bills_waiting_job.sql**: `cron.schedule` for `finance-bills-waiting` (hourly at minute 25; T010);
 - **0025_tasks_unassigned_soon_job.sql**: `cron.schedule` for `tasks-unassigned-soon` (hourly at minute 20; T011);
 - **0026_reminders.sql**: the reminder columns on tasks, events and series, `tasks.house_defaults`, and filling in existing rows (T013);
-- **one migration per later job** (the next free number each): `cron.schedule` for `tasks-reminders` (every 5 minutes), `tasks-unassigned-soon` (hourly at minute 20) and `finance-bills-waiting` (hourly at minute 25). A migration already applied is never run again, so a job's line can't be added to an earlier file.
+- **0027_tasks_reminders_job.sql**: `cron.schedule` for `tasks-reminders` (every 5 minutes; T014). Each job has its own migration: a migration already applied is never run again, so a job's line can't be added to an earlier file.
 
 ## notifications.push_subscriptions
 

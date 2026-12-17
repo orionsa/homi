@@ -11,6 +11,7 @@ import { financeIncome } from "./financeIncome";
 import { heartbeat } from "./heartbeat";
 import { notificationsSend } from "./notificationsSend";
 import { tasksOccurrences } from "./tasksOccurrences";
+import { tasksReminders } from "./tasksReminders";
 import { tasksUnassignedSoon } from "./tasksUnassignedSoon";
 import type { Job } from "./types";
 
@@ -40,6 +41,8 @@ export const JOBS: Readonly<Record<string, Job>> = {
   "finance-bills-waiting": financeBillsWaiting,
   // Spec 008: "nobody has taken", every hour at minute 20 (migration 0025).
   "tasks-unassigned-soon": tasksUnassignedSoon,
+  // Spec 008: due reminders, every 5 minutes (migration 0027).
+  "tasks-reminders": tasksReminders,
 };
 
 /** The job with this name, or undefined. Only the registry's own names count. */

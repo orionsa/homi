@@ -517,10 +517,10 @@ No setup task. The plan (PR #127) and this list are the setup. The one new packa
     2. Add a time-slot event: it offers "1 hour before"; an all-day one doesn't.
     3. House settings → Notification defaults: tasks "2 days before". A new task starts there; an existing one keeps its own.
 
-- [ ] T014 [US4] Send due reminders: the `tasks-reminders` job
+- [x] T014 [US4] Send due reminders: the `tasks-reminders` job
   - **Blocked by**: T013
   - **Covers**: AC-4.2, AC-4.3, AC-4.6, AC-4.7
-  - **Files**: src/modules/tasks/commands/sendDueReminders.ts, index.ts, src/lib/jobs/tasksReminders.ts and registry.ts, a new migration with the next free number (the `tasks-reminders` schedule), messages/*.json, tests/integration/tasks-reminders.test.ts, tests/e2e/reminders.spec.ts, docs/pre-production-checks.md
+  - **Files**: src/modules/tasks/commands/sendDueReminders.ts, index.ts, src/lib/jobs/tasksReminders.ts and registry.ts, supabase/migrations/0027_tasks_reminders_job.sql (the `tasks-reminders` schedule), tests/integration/tasks-reminders.test.ts and jobs.test.ts, tests/e2e/reminders.spec.ts (and helpers in notifications-browser.ts), docs/pre-production-checks.md. No new messages: the reminder texts came with T003.
   - **Acceptance criteria** (research R9):
     - **Every 5 minutes**, for tasks and events where `remind_at <= now()`, `remind_at` isn't `reminded_for`, not deleted, and the task isn't Done or Cancelled:
       - enqueue `task_reminder` to the assignee (none if Open; "Done" for a to-do);

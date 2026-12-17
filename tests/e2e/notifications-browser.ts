@@ -220,3 +220,26 @@ export async function reminderOf(table: "tasks" | "events", id: string): Promise
     await sql.end();
   }
 }
+
+/** Makes a task's reminder due a minute ago, straight in the database (spec 008, T014). */
+export async function reminderDueNow(taskId: string): Promise<void> {
+  const sql = postgres(databaseUrl(), { max: 1, onnotice: () => {} });
+  try {
+    await sql`update tasks.tasks set remind_at = now() - interval '1 minute', reminded_for = null
+      where id = ${taskId}`;
+  } finally {
+    await sql.end();
+  }
+}
+
+/** Runs one of the app's scheduled jobs now, as Supabase Cron does. */
+export async function runJob(baseURL: string, job: string): Promise<void> {
+  const secret = process.env.JOB_SECRET;
+  if (!secret) throw new Error("JOB_SECRET isn't set: run npm run setup:local first.");
+  const response = await fetch(new URL(`/api/jobs/${job}`, baseURL), {
+    method: "POST",
+    headers: { Authorization: `Bearer ${secret}`, "Content-Type": "application/json" },
+    body: "{}",
+  });
+  if (!response.ok) throw new Error(`The ${job} job answered HTTP ${response.status}.`);
+}

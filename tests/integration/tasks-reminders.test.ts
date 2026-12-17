@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { sql } from "kysely";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { withUserTransaction } from "@/lib/db/transaction";
+import { withSystemTransaction, withUserTransaction } from "@/lib/db/transaction";
 import { todayIn } from "@/lib/months";
 import { zonedMoment } from "@/lib/zoned-time";
 import {
@@ -11,6 +11,8 @@ import {
   createEvent,
   createTask,
   getHouseDefaults,
+  markDone,
+  sendDueReminders,
   setHouseDefaults,
   updateEvent,
   updateTask,
@@ -18,8 +20,10 @@ import {
 
 import { Fixtures, requireSupabaseApi, type TestMember } from "./fixtures";
 
-// Spec 008, T013: reminders on tasks and events, and the house's defaults
-// (AC-4.1, AC-4.3 – AC-4.8; research R9). Sending them is T014's job.
+// Spec 008, T013 and T014: reminders on tasks and events, the house's
+// defaults, and sending them (AC-4.1 – AC-4.8; research R9). The job runs
+// over every house; test files run one at a time, so it sees only what's
+// due at the time each test gives it.
 
 const fixtures = new Fixtures();
 let anna: TestMember;
@@ -231,5 +235,143 @@ describe("reminders on tasks and events", () => {
         throw new Error("roll back");
       }),
     ).rejects.toThrow("roll back");
+  });
+});
+
+/** The reminders job, run at `now`. */
+const runJob = (now: Date) => withSystemTransaction((tx) => sendDueReminders(tx, now), fixtures.db);
+
+/** A member's reminders about something. */
+async function remindersOf(member: TestMember, subjectId: string) {
+  const { rows } = await sql<{ type: string; params: Record<string, unknown>; actions: string[] }>`
+    select type, params, actions from notifications.queue
+    where member_id = ${member.memberId} and subject_id = ${subjectId}
+      and type in ('task_reminder', 'event_reminder')
+    order by created_at`.execute(fixtures.db);
+  return rows;
+}
+
+const after = (moment: Date | null, minutes = 1) => new Date(moment!.getTime() + minutes * 60_000);
+
+describe("sending reminders (T014)", () => {
+  it("008 AC-4.2 a task's reminder goes to its assignee, and none while it's open", async () => {
+    const ben = await fixtures.memberWithLogin(anna.houseId, "adult", "Ben");
+    const due = addDays(today(), 3);
+    const todo = await as(anna, (tx) =>
+      createTask(tx, { title: "Order the cake", dueOn: due, assigneeId: ben.memberId }),
+    );
+    const open = await as(anna, (tx) => createTask(tx, { title: "Nobody's yet", dueOn: due }));
+    const appointment = await as(anna, (tx) =>
+      createTask(tx, {
+        type: "appointment",
+        title: "Vet",
+        date: due,
+        startTime: "10:00",
+        assigneeId: ben.memberId,
+      }),
+    );
+    const { remind_at } = await reminderOf("tasks", todo);
+    // Not yet: nothing.
+    await runJob(after(remind_at, -1));
+    expect(await remindersOf(ben, todo)).toEqual([]);
+
+    await runJob(after(remind_at));
+    expect(await remindersOf(ben, todo)).toEqual([
+      { type: "task_reminder", params: { title: "Order the cake", on: due }, actions: ["done"] },
+    ]);
+    expect((await reminderOf("tasks", todo)).reminded_for).toEqual(remind_at);
+    // An Open task has nobody to remind; it's handled all the same.
+    const { rows } = await sql<{ count: number }>`
+      select count(*)::int as count from notifications.queue where subject_id = ${open}`.execute(
+      fixtures.db,
+    );
+    expect(rows[0]!.count).toBe(0);
+    expect((await reminderOf("tasks", open)).reminded_for).not.toBeNull();
+    // An appointment: Open only (no Done), at its time.
+    await runJob(after((await reminderOf("tasks", appointment)).remind_at));
+    expect(await remindersOf(ben, appointment)).toEqual([
+      {
+        type: "task_reminder",
+        params: { title: "Vet", at: at(due, "10:00").toISOString() },
+        actions: [],
+      },
+    ]);
+  });
+
+  it("008 AC-4.2 a task Done before its reminder gets none", async () => {
+    const id = await as(anna, (tx) =>
+      createTask(tx, {
+        title: "Done early",
+        dueOn: addDays(today(), 3),
+        assigneeId: anna.memberId,
+      }),
+    );
+    await as(anna, (tx) => markDone(tx, id, { seenStatus: "accepted" }));
+    await runJob(after((await reminderOf("tasks", id)).remind_at));
+    expect(await remindersOf(anna, id)).toEqual([]);
+  });
+
+  it("008 AC-4.3 an event's reminder goes to its adult participants", async () => {
+    const ben = await fixtures.memberWithLogin(anna.houseId, "adult", "Ben");
+    const dana = await fixtures.memberWithLogin(anna.houseId, "adult", "Dana");
+    const kid = await fixtures.kidIn(anna.houseId, "Kid");
+    const day = addDays(today(), 5);
+    const event = await as(anna, (tx) =>
+      createEvent(tx, {
+        kind: "all_day",
+        title: "Sports day",
+        date: day,
+        participants: [ben.memberId, kid],
+        guests: ["Grandpa"],
+      }),
+    );
+    await runJob(after((await reminderOf("events", event)).remind_at));
+    expect(await remindersOf(ben, event)).toEqual([
+      { type: "event_reminder", params: { title: "Sports day", on: day }, actions: [] },
+    ]);
+    // Not taking part: none.
+    expect(await remindersOf(dana, event)).toEqual([]);
+    const { rows } = await sql<{ count: number }>`
+      select count(*)::int as count from notifications.queue where member_id = ${kid}`.execute(
+      fixtures.db,
+    );
+    expect(rows[0]!.count).toBe(0);
+  });
+
+  it("008 AC-4.6 a reminder whose time passed before the release is never sent", async () => {
+    const ben = await fixtures.memberWithLogin(anna.houseId, "adult", "Ben");
+    const id = await as(anna, (tx) =>
+      createTask(tx, { title: "Long ago", dueOn: addDays(today(), 4), assigneeId: ben.memberId }),
+    );
+    const { remind_at } = await reminderOf("tasks", id);
+    // Found more than a day late (the job was down): handled, not sent.
+    await runJob(after(remind_at, 25 * 60));
+    expect(await remindersOf(ben, id)).toEqual([]);
+    expect((await reminderOf("tasks", id)).reminded_for).toEqual(remind_at);
+    // And a time already handled (as the filling-in marks past ones) is never sent.
+    await runJob(after(remind_at, 2));
+    expect(await remindersOf(ben, id)).toEqual([]);
+  });
+
+  it("008 AC-4.7 a reminder follows a new date and is sent once per date", async () => {
+    const ben = await fixtures.memberWithLogin(anna.houseId, "adult", "Ben");
+    const first = addDays(today(), 3);
+    const id = await as(anna, (tx) =>
+      createTask(tx, { title: "Move me", dueOn: first, assigneeId: ben.memberId }),
+    );
+    const firstTime = (await reminderOf("tasks", id)).remind_at;
+    await runJob(after(firstTime));
+    // The job twice sends once.
+    await runJob(after(firstTime, 2));
+    expect(await remindersOf(ben, id)).toHaveLength(1);
+
+    // Moved to later: sent again for the new date, once.
+    const later = addDays(today(), 8);
+    await as(anna, (tx) => updateTask(tx, id, { dueOn: later }));
+    const secondTime = (await reminderOf("tasks", id)).remind_at;
+    expect(secondTime).toEqual(at(addDays(later, -1), "09:00"));
+    await runJob(after(secondTime));
+    await runJob(after(secondTime, 3));
+    expect((await remindersOf(ben, id)).map((row) => row.params.on)).toEqual([first, later]);
   });
 });
