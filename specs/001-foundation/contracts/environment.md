@@ -18,6 +18,7 @@ Every setting the app and its workflows read. Values never appear in the reposit
 | `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | Yes | optional (`npm run vapid-keys`) | the Preview pair | the Production pair | Spec 008. Browsers subscribe with it. Public. All three push settings are required in production and on previews; locally all three or none (a warning without them) |
 | `VAPID_PRIVATE_KEY` | No | optional | the Preview pair | the Production pair | Secret, Sensitive on Vercel; signs every push. docs/runbooks/push-keys.md |
 | `VAPID_SUBJECT` | No | optional | the fixed test address | production URL | The app's https address, which push services may use to reach the sender |
+| `HOMI_FAKE_PUSH` | No | not set (the browser tests set `1`) | not set | not set | Spec 008, T006. `1` accepts pushes without sending them anywhere, so the browser tests never call Google or Apple. Refused anywhere but a local run |
 
 ## GitHub Actions secrets and variables
 

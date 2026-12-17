@@ -124,24 +124,40 @@ describe("the setup checklist", () => {
   });
 
   it("002 AC-1.7 the admin starts with 'you' and 'members'; an adult with 'you' only", async () => {
-    // Spec 003 adds the house's "money" step for admins (shown while money is released).
-    expect(await as(creator, getSetupChecklist)).toEqual(["you", "members", "money", "shopping"]);
-    expect(await as(adult.user, getSetupChecklist)).toEqual(["you"]);
+    // Spec 003 adds the house's "money" step for admins (shown while money is
+    // released), spec 005 "shopping", and spec 008 everyone's own "notifications".
+    expect(await as(creator, getSetupChecklist)).toEqual([
+      "you",
+      "members",
+      "money",
+      "shopping",
+      "notifications",
+    ]);
+    expect(await as(adult.user, getSetupChecklist)).toEqual(["you", "notifications"]);
     expect(await as(notAllowed, getSetupChecklist)).toEqual([]);
   });
 
   it("002 AC-1.7 finishing a step takes it off, for that member or the whole house", async () => {
     await as(creator, (tx) => finishSetupStep(tx, "you"));
-    expect(await as(creator, getSetupChecklist)).toEqual(["members", "money", "shopping"]);
-    expect(await as(adult.user, getSetupChecklist)).toEqual(["you"]);
+    expect(await as(creator, getSetupChecklist)).toEqual([
+      "members",
+      "money",
+      "shopping",
+      "notifications",
+    ]);
+    expect(await as(adult.user, getSetupChecklist)).toEqual(["you", "notifications"]);
 
     await as(creator, (tx) => finishSetupStep(tx, "members"));
     await as(creator, (tx) => finishSetupStep(tx, "members")); // twice is fine
-    expect(await as(creator, getSetupChecklist)).toEqual(["money", "shopping"]);
+    expect(await as(creator, getSetupChecklist)).toEqual(["money", "shopping", "notifications"]);
     await as(creator, (tx) => finishSetupStep(tx, "money"));
-    expect(await as(creator, getSetupChecklist)).toEqual(["shopping"]);
+    expect(await as(creator, getSetupChecklist)).toEqual(["shopping", "notifications"]);
     await as(creator, (tx) => finishSetupStep(tx, "shopping"));
+    expect(await as(creator, getSetupChecklist)).toEqual(["notifications"]);
+    // The personal step is the member's own: the adult still has theirs.
+    await as(creator, (tx) => finishSetupStep(tx, "notifications"));
     expect(await as(creator, getSetupChecklist)).toEqual([]);
+    expect(await as(adult.user, getSetupChecklist)).toEqual(["you", "notifications"]);
   });
 
   it("an adult can't finish the house's members step", async () => {

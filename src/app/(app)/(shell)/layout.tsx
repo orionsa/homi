@@ -57,6 +57,8 @@ export default async function ShellLayout({ children }: { children: ReactNode })
       houseName={house.name}
       // The house's emoji is part of spec 002's house settings.
       houseEmoji={released("houses") ? house.emoji : null}
+      // Spec 008: the service worker shows notifications while Homi is closed.
+      notifications={released("notifications")}
       labels={{
         navigation: navigation("label"),
         menu: navigation("menu"),

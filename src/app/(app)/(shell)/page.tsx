@@ -65,7 +65,12 @@ export default async function HomePage() {
   const shoppingOn = await shoppingReleased();
   // Spec 003 (AC-8.4) and spec 005 (AC-8.4): "Money basics" and "Shopping" are on
   // the checklist only while released.
-  const steps = visibleSteps(allSteps, { finance: financeOn, shopping: shoppingOn });
+  // Spec 008 (AC-1.5, AC-7.4): "Install and notifications" too, while released.
+  const steps = visibleSteps(allSteps, {
+    finance: financeOn,
+    shopping: shoppingOn,
+    notifications: await isReleased("notifications"),
+  });
   // Spec 003 (AC-3.6): bills whose payment date has come, until an adult confirms them.
   const waiting: WaitingBill[] = financeOn ? await withUserTransaction(user, listWaitingBills) : [];
   // Spec 003 (AC-4.8): bills whose payer left the house.

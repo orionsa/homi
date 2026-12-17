@@ -112,6 +112,9 @@ test("002 AC-2.3 joining lands in the house as adult", async ({
   await expect(page.getByLabel("השם שלך")).toHaveValue(outsider.email.split("@")[0]!.slice(0, 40));
   await expect(page.getByRole("radio", { name: "צבע 2", exact: true })).toBeChecked();
   await page.getByRole("link", { name: "דילוג בינתיים" }).click();
+  // Spec 008: then "Install and notifications", skipped here.
+  await page.waitForURL("**/setup/notifications");
+  await page.getByRole("link", { name: "דילוג בינתיים" }).click();
   await page.waitForURL((url) => url.pathname === "/");
   await expect(page.getByTestId("page-body").getByText("בית ההצטרפות")).toBeVisible();
   expect(await membershipOf(outsider.userId)).toEqual({ houseName: "בית ההצטרפות", role: "adult" });

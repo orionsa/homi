@@ -15,6 +15,7 @@ Every `notifications` table also has a `member_id` (→ `identity.members`, comp
 Migrations, each landing with the task that first needs it:
 - **0021_notifications.sql**: the schema and its tables, the policies, the audit-log rule, the `notifications` switch and the `notifications` setup step;
 - **0022_notifications_send_job.sql**: `cron.schedule` for `notifications-send` (every minute; T004);
+- **0023_notifications_devices.sql**: `notifications.take_over_device`, for one browser used by two accounts (T006, below);
 - **the reminders migration** (the next free number when it merges, T013): the reminder columns on tasks, events and series, `tasks.house_defaults`, and filling in existing rows;
 - **one migration per later job** (the next free number each): `cron.schedule` for `tasks-reminders` (every 5 minutes), `tasks-unassigned-soon` (hourly at minute 20) and `finance-bills-waiting` (hourly at minute 25). A migration already applied is never run again, so a job's line can't be added to an earlier file.
 
@@ -32,6 +33,8 @@ One device of one person (AC-1.3, AC-1.7).
 | `failed_at` | timestamptz, null | when the push service said it's gone; the row is soft-deleted then |
 
 Signing out, turning off "this device", removal and a gone device soft-delete the row. Registering the same endpoint again restores it.
+
+**One browser, two accounts** (T006, 0023): the address is unique among devices that are on, across everyone, and a second person who signs in on the same browser gets the same subscription from it. `notifications.take_over_device(endpoint, p256dh, auth)` (security definer) turns the first person's row off, only when the caller holds the same subscription: the address and both keys, which only that browser has. The device then follows whoever allowed notifications last.
 
 ## notifications.queue
 

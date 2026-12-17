@@ -47,3 +47,9 @@ Claude adds a check here, in the same pull request, whenever a task has a manual
 ## Coming back to the app
 
 - [ ] **Shopping list after a break.** Open a shopping list on the phone, then lock the screen (or switch to another app). Add an item from another device. Come back: the item is there within a few seconds, without pulling to refresh. Repeat with flight mode on, then off. *(spec 005, T009, AC-1.6; switch: `shopping`)*
+
+## Notifications
+
+- [ ] **Allow notifications on iPhone.** Install Homi on the home screen, open it from there, go to Profile → Notifications (or the "Install and notifications" step) and tap "Turn on for this device" / "Allow notifications". iPhone asks; allow it. "Notifications are on" arrives as a phone notification. In Safari (not installed), the step says to add Homi to the home screen first, with no Allow button. *(spec 008, T006, AC-1.2, AC-1.3; switch: `notifications`)*
+- [ ] **Allow notifications on Android.** In Chrome, without installing, allow notifications from the step: the test notification arrives. Install the app, open it, turn on for this device there too: it arrives in the installed app. Profile → Notifications counts two devices. *(spec 008, T006, AC-1.3, AC-1.6, AC-1.7; switch: `notifications`)*
+- [ ] **The test notification on the lock screen.** In the installed app, Profile → Notifications → "Send a test", then lock the phone at once: "Notifications are on" shows on the lock screen. Tapping it opens Homi at Profile → Notifications. *(spec 008, T006, AC-1.3; switch: `notifications`)*

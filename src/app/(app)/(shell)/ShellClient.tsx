@@ -13,6 +13,8 @@ import {
   type QuickAddKind,
 } from "@/ui";
 
+import { registerWorker, unsubscribe } from "@/lib/notifications/browser";
+
 import { currentEntryId, onQuickAddScreen, quickAddHref } from "./navigation";
 import { setScreenRefresher } from "./screen-refresh";
 
@@ -23,6 +25,8 @@ export type ShellClientProps = {
   kinds: QuickAddKind[];
   houseName: string;
   houseEmoji: string | null;
+  /** Whether notifications are released (spec 008): then the service worker is registered. */
+  notifications: boolean;
   labels: { navigation: string; menu: string; close: string; add: string; signOut: string };
   children: ReactNode;
 };
@@ -42,6 +46,7 @@ export function ShellClient({
   kinds,
   houseName,
   houseEmoji,
+  notifications,
   labels,
   children,
 }: ShellClientProps) {
@@ -67,6 +72,26 @@ export function ShellClient({
     );
     return () => setScreenRefresher(null);
   }, [router]);
+
+  // Spec 008 (research R2): the service worker that shows notifications.
+  useEffect(() => {
+    if (notifications) void registerWorker();
+  }, [notifications]);
+
+  // Spec 008 (AC-6.3): signing out drops this browser's push subscription
+  // first; the sign-out route turns the saved device off.
+  useEffect(() => {
+    if (!notifications) return;
+    const onSubmit = (event: SubmitEvent) => {
+      const form = event.target;
+      if (!(form instanceof HTMLFormElement)) return;
+      if (new URL(form.action, window.location.href).pathname !== "/sign-out") return;
+      event.preventDefault();
+      void unsubscribe().finally(() => form.submit());
+    };
+    document.addEventListener("submit", onSubmit, true);
+    return () => document.removeEventListener("submit", onSubmit, true);
+  }, [notifications]);
 
   useEffect(() => {
     const wide = window.matchMedia(WIDE);

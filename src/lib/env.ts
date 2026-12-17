@@ -50,6 +50,11 @@ const envSchema = z.object({
   VAPID_SUBJECT: z
     .url({ protocol: /^https$/, error: "must be the app's https address" })
     .optional(),
+  /**
+   * "1": pushes are accepted without being sent anywhere (spec 008, research
+   * R16), so the browser tests never call Apple or Google. Local runs only.
+   */
+  HOMI_FAKE_PUSH: z.literal("1", { error: "must be 1, or not set" }).optional(),
 });
 
 /** The push key settings, all three set together. */
@@ -75,6 +80,9 @@ function crossSettingProblems(source: Record<string, string | undefined>): strin
     problems.push(
       "TEST_USER_PASSWORD: must not be set in production (test sign-in must not exist there)",
     );
+  }
+  if (source.HOMI_FAKE_PUSH && source.HOMI_ENV !== "local") {
+    problems.push("HOMI_FAKE_PUSH: only for local runs (the browser tests)");
   }
   const pushSet = PUSH_KEY_SETTINGS.filter((name) => source[name]);
   const pushRequired = source.HOMI_ENV === "production" || source.HOMI_ENV === "test";

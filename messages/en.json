@@ -138,7 +138,13 @@
     "leaveConfirm": "Leave",
     "cancel": "Cancel",
     "save": "Save",
-    "saved": "Saved"
+    "saved": "Saved",
+    "notifications": {
+      "title": "Notifications",
+      "intro": "Which devices get Homi's notifications.",
+      "open": "Notification settings",
+      "thisDevice": "This device"
+    }
   },
   "gallery": {
     "title": "Component gallery",
@@ -1543,6 +1549,14 @@
         "nappies": "Nappies",
         "wetWipes": "Wet wipes"
       }
+    },
+    "notifications": {
+      "title": "Install and notifications",
+      "intro": "Add Homi to your home screen, then let it notify you when someone asks you to take something, a reminder comes, or someone goes shopping.",
+      "iphoneTitle": "On iPhone",
+      "iphone": "In Safari, tap Share, then \"Add to Home Screen\". Open Homi from the home screen and tap \"Allow notifications\" there: iPhone sends notifications only to the home-screen app.",
+      "androidTitle": "On Android",
+      "android": "In Chrome, open the menu (⋮) and tap \"Install app\" or \"Add to Home screen\". You can allow notifications right away, here."
     }
   },
   "checklist": {
@@ -1739,5 +1753,23 @@
     "shoppingItem": "Shopping item",
     "addShoppingItem": "Add shopping item",
     "waitingCount": "{count, plural, one {# task waiting for your answer} other {# tasks waiting for your answer}}"
+  },
+  "pushDevice": {
+    "allow": "Allow notifications",
+    "on": "Notifications are on. A test notification is on its way.",
+    "failed": "Notifications couldn't be turned on here. Try again in a moment.",
+    "iosBrowserTitle": "Add Homi to the home screen first",
+    "iosBrowser": "iPhone sends notifications only to Homi opened from the home screen. In Safari, tap Share, then \"Add to Home Screen\", open Homi from there and allow notifications.",
+    "unsupported": "This browser can't receive notifications. Try Chrome, Edge, Firefox or Safari, or Homi on your phone.",
+    "blockedTitle": "Notifications are blocked on this device",
+    "blocked": "To allow them, open this site's settings (the icon by the address, or the phone's Settings → Notifications → Homi), allow notifications, then come back here.",
+    "thisDeviceOn": "This device: on",
+    "thisDeviceOff": "This device: off",
+    "deviceCount": "{count, plural, =0 {None of your devices get notifications.} one {# of your devices gets notifications.} other {# of your devices get notifications.}}",
+    "turnOn": "Turn on for this device",
+    "turnOff": "Turn off for this device",
+    "turnedOff": "Notifications are off for this device.",
+    "sendTest": "Send a test",
+    "testSent": "Test sent. It arrives in a moment."
   }
 }

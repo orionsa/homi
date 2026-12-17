@@ -2,8 +2,10 @@
 // queue, personal settings and quiet hours (spec 008,
 // contracts/notifications-module.md). Other code imports only from here
 // ("@/modules/notifications").
+export { registerDevice, registerDeviceSchema, removeDevice, sendTest } from "./commands/devices";
 export { enqueue, enqueueSchema, type EnqueueInput } from "./commands/enqueue";
 export { withdraw, withdrawSchema } from "./commands/withdraw";
+export { getMySettings, type MySettings } from "./queries/getMySettings";
 export { CLAIM_LIMIT } from "./send/claim";
 export { sendDue, type SendDueOptions, type SendDueResult } from "./send/sendDue";
 export {

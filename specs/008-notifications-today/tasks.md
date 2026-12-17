@@ -229,19 +229,22 @@ No setup task. The plan (PR #127) and this list are the setup. The one new packa
 
 **Independent test**: quickstart Scenario 1.
 
-- [ ] T006 [US1] Turn on notifications: devices, the install step, this device in the profile, and sign-out
+- [x] T006 [US1] Turn on notifications: devices, the install step, this device in the profile, and sign-out
   - **Blocked by**: T004, T005; **needs the owner first**: the push keys in Vercel's Preview environment (docs/runbooks/push-keys.md)
   - **Covers**: AC-1.1, AC-1.2, AC-1.3, AC-1.4, AC-1.5, AC-1.6, AC-1.7, AC-6.3, AC-7.4 (screens part)
   - **Files**:
-    - src/modules/notifications/commands/{registerDevice,removeDevice,sendTest}.ts, src/modules/notifications/queries/getMySettings.ts (device part), index.ts;
+    - src/modules/notifications/commands/devices.ts (`registerDevice`, `removeDevice`, `sendTest`), src/modules/notifications/queries/getMySettings.ts (device part), index.ts;
+    - supabase/migrations/0023_notifications_devices.sql (`notifications.take_over_device`, one browser used by two accounts) and supabase/tests/notifications-devices.test.sql;
+    - src/app/(app)/(shell)/notifications/{notifications-server.ts (the switch, like shopping-server.ts), device-actions.ts (turning this device on and off, the test; shared by the step and the profile), DeviceStatus.tsx (what this browser can do, and the iPhone and blocked help)};
     - src/modules/identity/queries/getSetupChecklist.ts (the `notifications` step) and finishSetupStep;
-    - src/app/(app)/setup/notifications/{page.tsx,AllowNotifications.tsx,actions.ts}, src/app/(app)/setup/next-step.ts (+ test: the last step);
-    - src/app/(app)/(shell)/profile/notifications/{page.tsx,ThisDevice.tsx,actions.ts}, a link from the profile page;
+    - src/app/(app)/setup/notifications/{page.tsx,AllowNotifications.tsx}, src/app/(app)/setup/next-step.ts (+ test: the last step), releases.ts, and the Shopping step (Save and Skip go on to it);
+    - src/app/(app)/(shell)/profile/notifications/{page.tsx,ThisDevice.tsx}, a link from the profile page;
     - src/lib/notifications/{browser.ts (support, standalone, permission, subscribe), device-cookie.ts};
     - src/app/(app)/(shell)/ShellClient.tsx (registers the worker while released);
     - src/app/sign-out/route.ts (turns off this device);
     - messages/*.json;
-    - tests/integration/notifications-devices.test.ts, tests/e2e/notifications-setup.spec.ts;
+    - src/lib/push/send.ts and src/lib/env.ts (`HOMI_FAKE_PUSH`: local runs only, pushes accepted without being sent), playwright.config.ts (a push key pair for the local app, and the fake);
+    - tests/integration/notifications-devices.test.ts, tests/e2e/notifications-setup.spec.ts, tests/e2e/notifications-browser.ts (the browser's subscription and permission, stood in for), tests/e2e/production/notifications.spec.ts; the setup tests that went home after Shopping or "you" now pass the new step;
     - docs/pre-production-checks.md (new checks, below).
   - **Acceptance criteria**:
     - As in [contracts/routes.md](contracts/routes.md) for `/setup/notifications` and `/profile/notifications` (the device part).
@@ -252,6 +255,7 @@ No setup task. The plan (PR #127) and this list are the setup. The one new packa
       - one browser used by two accounts: the device's endpoint is unique across everyone, but a person can't see another's row, so registering takes the device over from the other person through a security-definer function with its own checks (found in the T001–T005 review);
       - a refusal or an earlier block shows how to allow it again (AC-1.4);
       - Skip goes home.
+    - **The test notification** goes to that one device (the person's other devices are marked finished for it), and right away, even during quiet hours: it checks the device, and the person asked for it.
     - The checklist shows "Install and notifications" until the step is finished (AC-1.5; research R12).
     - **Profile → Notifications:**
       - this device on or off;

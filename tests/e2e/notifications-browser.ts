@@ -1,0 +1,112 @@
+import { randomBytes, randomUUID } from "node:crypto";
+
+import type { BrowserContext } from "@playwright/test";
+import postgres from "postgres";
+
+/**
+ * Notifications in the tests' browsers (spec 008, research R16). A test
+ * browser can't make a real push subscription (that needs Google's or
+ * Apple's push service), so this stands in for it: the browser reports the
+ * chosen permission, and subscribing hands back a made-up subscription on a
+ * push-service address. The app's server, run with HOMI_FAKE_PUSH
+ * (playwright.config.ts), accepts every push without sending it anywhere.
+ *
+ * `permission`: what the browser answers when asked ("granted" or "denied").
+ * `blocked`: notifications were blocked before the person opened Homi.
+ */
+export async function fakeNotifications(
+  context: BrowserContext,
+  permission: "granted" | "denied",
+  { blocked = false }: { blocked?: boolean } = {},
+): Promise<{ endpoint: string }> {
+  const endpoint = `https://fcm.googleapis.com/fcm/send/e2e-${randomUUID()}`;
+  const keys = {
+    p256dh: `B${randomBytes(64).toString("base64url")}`,
+    auth: randomBytes(16).toString("base64url"),
+  };
+  await context.addInitScript(
+    ({ permission, blocked, endpoint, keys }) => {
+      if (!("Notification" in window) || !("PushManager" in window)) return;
+      // Before the browser is asked: "default", or "denied" when blocked earlier.
+      let answer: NotificationPermission = blocked
+        ? "denied"
+        : localStorage.getItem("e2e-permission") === "asked"
+          ? permission
+          : "default";
+      Object.defineProperty(Notification, "permission", { get: () => answer, configurable: true });
+      Notification.requestPermission = async () => {
+        localStorage.setItem("e2e-permission", "asked");
+        answer = permission;
+        return permission;
+      };
+      const subscription = {
+        endpoint,
+        expirationTime: null,
+        options: { userVisibleOnly: true, applicationServerKey: null },
+        getKey: () => null,
+        toJSON: () => ({ endpoint, expirationTime: null, keys }),
+        unsubscribe: async () => {
+          localStorage.removeItem("e2e-subscribed");
+          return true;
+        },
+      };
+      PushManager.prototype.subscribe = async function () {
+        localStorage.setItem("e2e-subscribed", "yes");
+        return subscription as unknown as PushSubscription;
+      };
+      PushManager.prototype.getSubscription = async function () {
+        return localStorage.getItem("e2e-subscribed") === "yes"
+          ? (subscription as unknown as PushSubscription)
+          : null;
+      };
+    },
+    { permission, blocked, endpoint, keys },
+  );
+  return { endpoint };
+}
+
+function databaseUrl(): string {
+  const value = process.env.DATABASE_URL;
+  if (!value) throw new Error("DATABASE_URL isn't set: run npm run setup:local first.");
+  return value;
+}
+
+/** A member's devices, as the database holds them. */
+export async function devicesOf(
+  memberId: string,
+): Promise<{ endpoint: string; label: string; deleted_at: Date | null }[]> {
+  const sql = postgres(databaseUrl(), { max: 1, onnotice: () => {} });
+  try {
+    return await sql<{ endpoint: string; label: string; deleted_at: Date | null }[]>`
+      select endpoint, label, deleted_at from notifications.push_subscriptions
+      where member_id = ${memberId} order by created_at`;
+  } finally {
+    await sql.end();
+  }
+}
+
+/** A member's notifications of one type, newest first. */
+export async function notificationsOf(
+  memberId: string,
+  type: string,
+): Promise<{ id: string; sent_at: Date | null; read_at: Date | null }[]> {
+  const sql = postgres(databaseUrl(), { max: 1, onnotice: () => {} });
+  try {
+    return await sql<{ id: string; sent_at: Date | null; read_at: Date | null }[]>`
+      select id, sent_at, read_at from notifications.queue
+      where member_id = ${memberId} and type = ${type} order by created_at desc`;
+  } finally {
+    await sql.end();
+  }
+}
+
+/** Marks a member's "Install and notifications" step finished, or not, straight in the database. */
+export async function finishNotificationsStep(houseId: string, memberId: string): Promise<void> {
+  const sql = postgres(databaseUrl(), { max: 1, onnotice: () => {} });
+  try {
+    await sql`insert into identity.setup_steps (house_id, step, member_id)
+      values (${houseId}, 'notifications', ${memberId}) on conflict do nothing`;
+  } finally {
+    await sql.end();
+  }
+}

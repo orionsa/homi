@@ -16,10 +16,16 @@ const TIMEOUT_MS = 10_000;
  * R3): it encrypts the payload for the device (RFC 8291) and signs the
  * request with the push keys (RFC 8292). Null when the keys aren't set
  * (allowed locally only, src/lib/env.ts): then nothing is pushed.
+ *
+ * With HOMI_FAKE_PUSH (local runs only, for the browser tests) every push is
+ * accepted without leaving the machine.
  */
 export function webPush(settings: Record<string, string | undefined>): Push | null {
   const [publicKey, privateKey, subject] = PUSH_KEY_SETTINGS.map((name) => settings[name]);
   if (!publicKey || !privateKey || !subject) return null;
+  if (settings.HOMI_FAKE_PUSH === "1" && settings.HOMI_ENV === "local") {
+    return async () => outcomeOf(201);
+  }
   return async (device, payload) => {
     try {
       const result = await sendNotification(

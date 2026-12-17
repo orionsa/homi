@@ -121,10 +121,11 @@ export async function removeMember(member: E2eMember): Promise<void> {
     await sql.begin(async (tx) => {
       await tx`set local session_replication_role = replica`;
       await tx`delete from platform.audit_log where row_id = ${member.memberId}`;
-      // Spec 008: their devices, notifications and settings.
+      // Spec 008: their devices, notifications and settings, and their own setup steps.
       for (const table of NOTIFICATIONS_TABLES_REFERRING_FIRST) {
         await tx.unsafe(`delete from ${table} where member_id = $1`, [member.memberId]);
       }
+      await tx`delete from identity.setup_steps where member_id = ${member.memberId}`;
       await tx`delete from identity.members where id = ${member.memberId}`;
     });
   } finally {
