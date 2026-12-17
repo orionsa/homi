@@ -415,10 +415,10 @@ No setup task. The plan (PR #127) and this list are the setup. The one new packa
     1. As adult 1, tap "I'm going shopping": adult 2 gets "<adult 1> is going shopping (Supermarket)".
     2. Locally, with a fixed bill due today: `npm run job -- finance-bills-waiting` after 09:00: both adults get "Bill waiting". Run it again: nothing new.
 
-- [ ] T011 [US3] Alert all adults about unassigned tasks due within 2 days
+- [x] T011 [US3] Alert all adults about unassigned tasks due within 2 days
   - **Blocked by**: T009
   - **Covers**: AC-3.3
-  - **Files**: src/modules/tasks/commands/alertUnassignedSoon.ts, index.ts, src/lib/jobs/tasksUnassignedSoon.ts and registry.ts, a new migration with the next free number (the `tasks-unassigned-soon` schedule), tests/integration/notifications-tasks.test.ts
+  - **Files**: src/modules/tasks/commands/alertUnassignedSoon.ts, index.ts, src/lib/jobs/tasksUnassignedSoon.ts and registry.ts, supabase/migrations/0025_tasks_unassigned_soon_job.sql (the `tasks-unassigned-soon` schedule), tests/integration/notifications-tasks.test.ts, tests/integration/jobs.test.ts (the schedule)
   - **Acceptance criteria** (research R9):
     - **Which tasks:** Open, not deleted, due within the next 2 days:
       - an appointment starting within 48 hours;

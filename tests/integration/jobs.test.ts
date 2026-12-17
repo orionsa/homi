@@ -208,3 +208,17 @@ describe("finance-bills-waiting (spec 008)", () => {
     ]);
   });
 });
+
+describe("tasks-unassigned-soon (spec 008)", () => {
+  it("is registered and scheduled every hour at minute 20", async () => {
+    expect(typeof JOBS["tasks-unassigned-soon"]).toBe("function");
+    const { rows } = await sql<{ schedule: string; command: string }>`
+      select schedule, command from cron.job where jobname = 'tasks-unassigned-soon'`.execute(db);
+    expect(rows).toEqual([
+      {
+        schedule: "20 * * * *",
+        command: "select platform.call_job('tasks-unassigned-soon')",
+      },
+    ]);
+  });
+});

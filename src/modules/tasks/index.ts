@@ -6,6 +6,11 @@ export { cancelTask } from "./commands/cancelTask";
 export { createEvent } from "./commands/createEvent";
 export { addComment, deleteComment, updateComment } from "./commands/comments";
 export { createTask } from "./commands/createTask";
+export {
+  alertUnassignedSoon,
+  TODO_TIME,
+  UNASSIGNED_SOON_HOURS,
+} from "./commands/alertUnassignedSoon";
 export { createUpcomingOccurrences } from "./commands/createUpcomingOccurrences";
 export { deleteEvent, restoreEvent } from "./commands/deleteEvent";
 export { deleteTask, restoreTask } from "./commands/deleteTask";
