@@ -126,17 +126,20 @@ export async function addNotificationTo(
     subject?: { type: string; id: string } | null;
     /** The buttons it offers. */
     actions?: string[];
+    /** When its phone notification may go; null (the default) for never. */
+    deliverAfter?: Date | null;
   },
 ): Promise<string> {
   const sql = postgres(databaseUrl(), { max: 1, onnotice: () => {} });
   try {
     const [row] = await sql<{ id: string }[]>`
       insert into notifications.queue
-        (house_id, member_id, type, actor_member_id, subject_type, subject_id, params, link, actions)
+        (house_id, member_id, type, actor_member_id, subject_type, subject_id, params, link, actions,
+         deliver_after)
       values (${houseId}, ${memberId}, ${notification.type}, ${notification.actorMemberId ?? null},
               ${notification.subject?.type ?? null}, ${notification.subject?.id ?? null},
               ${sql.json((notification.params ?? {}) as postgres.JSONValue)}, ${notification.link},
-              ${notification.actions ?? []})
+              ${notification.actions ?? []}, ${notification.deliverAfter ?? null})
       returning id`;
     return row!.id;
   } finally {
@@ -242,4 +245,80 @@ export async function runJob(baseURL: string, job: string): Promise<void> {
     body: "{}",
   });
   if (!response.ok) throw new Error(`The ${job} job answered HTTP ${response.status}.`);
+}
+
+/** A phone of a member's that gets notifications, straight in the database (sent nowhere: HOMI_FAKE_PUSH). */
+export async function addDeviceTo(houseId: string, memberId: string): Promise<string> {
+  const sql = postgres(databaseUrl(), { max: 1, onnotice: () => {} });
+  try {
+    const [row] = await sql<{ id: string }[]>`
+      insert into notifications.push_subscriptions (house_id, member_id, endpoint, p256dh, auth, label)
+      values (${houseId}, ${memberId}, ${`https://fcm.googleapis.com/fcm/send/e2e-${randomUUID()}`},
+              ${`B${randomBytes(64).toString("base64url")}`}, ${randomBytes(16).toString("base64url")},
+              'Test phone')
+      returning id`;
+    return row!.id;
+  } finally {
+    await sql.end();
+  }
+}
+
+export type QueueRow = {
+  id: string;
+  type: string;
+  params: Record<string, unknown>;
+  deliver_after: Date | null;
+  sent_at: Date | null;
+  withdrawn_at: Date | null;
+};
+
+/** A member's notifications, newest first, as the database holds them. */
+export async function queueOf(memberId: string): Promise<QueueRow[]> {
+  const sql = postgres(databaseUrl(), { max: 1, onnotice: () => {} });
+  try {
+    return await sql<QueueRow[]>`
+      select id, type, params, deliver_after, sent_at, withdrawn_at from notifications.queue
+      where member_id = ${memberId} and deleted_at is null order by created_at desc`;
+  } finally {
+    await sql.end();
+  }
+}
+
+/** Which of a member's notifications went to a device. */
+export async function pushedOf(memberId: string): Promise<string[]> {
+  const sql = postgres(databaseUrl(), { max: 1, onnotice: () => {} });
+  try {
+    const rows = await sql<{ queue_id: string }[]>`
+      select queue_id from notifications.deliveries
+      where member_id = ${memberId} and sent_at is not null`;
+    return rows.map((row) => row.queue_id);
+  } finally {
+    await sql.end();
+  }
+}
+
+/**
+ * The member's quiet hours end now: what waited for them may go. (Waiting
+ * for the real end would take hours; the time each waits for is checked
+ * where it's set, in tests/integration.)
+ */
+export async function endQuietHoursOf(memberId: string): Promise<void> {
+  const sql = postgres(databaseUrl(), { max: 1, onnotice: () => {} });
+  try {
+    await sql`
+      update notifications.queue set deliver_after = now() - interval '1 second'
+      where member_id = ${memberId} and deliver_after > now()`;
+  } finally {
+    await sql.end();
+  }
+}
+
+/** Sets a house's time zone, straight in the database. */
+export async function setHouseTimeZone(houseId: string, timeZone: string): Promise<void> {
+  const sql = postgres(databaseUrl(), { max: 1, onnotice: () => {} });
+  try {
+    await sql`update identity.houses set time_zone = ${timeZone} where id = ${houseId}`;
+  } finally {
+    await sql.end();
+  }
 }

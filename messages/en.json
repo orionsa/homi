@@ -143,7 +143,40 @@
       "title": "Notifications",
       "intro": "Which devices get Homi's notifications.",
       "open": "Notification settings",
-      "thisDevice": "This device"
+      "thisDevice": "This device",
+      "types": {
+        "title": "What to get",
+        "intro": "Turned off, a type still shows in your notifications list, but doesn't come to your devices.",
+        "saved": "Saved",
+        "task_asked": "Asked to take a task",
+        "task_answered": "Answers to tasks you asked for",
+        "task_reminder": "Task reminders",
+        "task_unassigned_soon": "Tasks nobody has taken",
+        "task_comment": "Comments on your tasks",
+        "event_reminder": "Event reminders",
+        "going_shopping": "Someone is going shopping",
+        "bill_waiting": "Bills waiting to be paid"
+      },
+      "quiet": {
+        "title": "Quiet hours",
+        "intro": "During quiet hours nothing comes to your devices; it waits in the list and arrives when they end. Times are in the house's time ({zone}).",
+        "none": "No quiet hours.",
+        "everyDay": "Every day",
+        "someDays": "From a day to a day",
+        "startDay": "From day",
+        "endDay": "To day",
+        "startTime": "From",
+        "endTime": "Until",
+        "add": "Add quiet hours",
+        "remove": "Remove",
+        "added": "Quiet hours added",
+        "removed": "Quiet hours removed",
+        "everyDayRange": "Every day, {start}–{end}",
+        "daysRange": "{startDay} {start} to {endDay} {end}",
+        "max": "You have the most quiet periods there can be (10). Remove one to add another.",
+        "sameTime": "Quiet hours start and end at different times.",
+        "list": "Your quiet hours"
+      }
     }
   },
   "gallery": {

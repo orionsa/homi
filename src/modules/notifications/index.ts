@@ -5,6 +5,12 @@
 export { registerDevice, registerDeviceSchema, removeDevice, sendTest } from "./commands/devices";
 export { enqueue, enqueueSchema, type EnqueueInput } from "./commands/enqueue";
 export { markAllRead, markRead } from "./commands/markRead";
+export {
+  addQuietPeriod,
+  removeQuietPeriod,
+  setTypeEnabled,
+  typeEnabledSchema,
+} from "./commands/settings";
 export { withdraw, withdrawSchema } from "./commands/withdraw";
 export { countUnread } from "./queries/countUnread";
 export { getForAction, type NotificationForAction } from "./queries/getForAction";

@@ -550,10 +550,11 @@ No setup task. The plan (PR #127) and this list are the setup. The one new packa
 
 **Independent test**: quickstart Scenario 5.
 
-- [ ] T015 [US5] Build types on or off and quiet periods in personal settings
+- [x] T015 [US5] Build types on or off and quiet periods in personal settings
   - **Blocked by**: T006, T009
   - **Covers**: AC-5.1, AC-5.2, AC-5.3, AC-5.4, AC-5.5, AC-5.6, AC-5.7 (screens part)
-  - **Files**: src/modules/notifications/commands/{setTypeEnabled,quietPeriods}.ts, queries/getMySettings.ts (types and periods), index.ts, src/app/(app)/(shell)/profile/notifications/{TypesForm.tsx,QuietPeriods.tsx,actions.ts}, messages/*.json, tests/integration/notifications-settings.test.ts, tests/e2e/notifications-settings.spec.ts
+  - **Files**: src/modules/notifications/commands/settings.ts (built: `setTypeEnabled`, `addQuietPeriod` and `removeQuietPeriod` in one file), queries/getMySettings.ts (types and periods), index.ts, src/app/(app)/(shell)/profile/notifications/{TypesForm.tsx,QuietPeriods.tsx,actions.ts,page.tsx}, messages/*.json, tests/integration/notifications-settings.test.ts, tests/e2e/notifications-settings.spec.ts (and helpers in notifications-browser.ts)
+  - **Built**: each type's on/off is a `Checkbox` (the UI library has no switch; ticked is on). Sending during and after quiet hours, bundling and withdrawing were already built in T003–T005; the e2e tests end the quiet hours by moving the waiting rows' time, since waiting for the real end would take hours.
   - **Acceptance criteria**:
     - Each type of a released feature with a switch, all on to start with (AC-5.1).
     - **Quiet periods** (at most 10): add as "every day" from a time to a time, or from a day and time to a day and time; remove (AC-5.3). Shown in the house's time zone (AC-5.7).
