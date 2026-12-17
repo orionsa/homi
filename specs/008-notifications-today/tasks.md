@@ -638,8 +638,9 @@ No setup task. The plan (PR #127) and this list are the setup. The one new packa
 
 **Independent test**: quickstart Scenario 7.
 
-- [ ] T018 [P] [US8] Add Today's queries to tasks and shopping
+- [x] T018 [P] [US8] Add Today's queries to tasks and shopping
   - **Blocked by**: none
+  - **Built**: each query takes an optional `now` (for the midnight tests). Today's done, cancelled and deleted tasks are left out, appointments included; events without a time come by their first day, so one that began yesterday is before today's all-day one. `listOpenDueSoon` uses T011's constants (`UNASSIGNED_SOON_HOURS`, `TODO_TIME`). `listCurrentListCounts` is `listLists` without the empty lists.
   - **Covers**: AC-8.2 (module part), AC-8.3 (module part), AC-8.4 (module part), AC-8.5 (module part)
   - **Files**: src/modules/tasks/queries/{listToday,listOpenDueSoon,listEventsComingUp}.ts, src/modules/tasks/index.ts, src/modules/shopping/queries/listCurrentListCounts.ts, src/modules/shopping/index.ts, tests/integration/today.test.ts
   - **Acceptance criteria** (research R13):
