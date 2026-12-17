@@ -483,6 +483,12 @@
     "series-scope-needed": "Choose: just this one, or from now on.",
     "invalid": "Something here isn't right. Check it and try again."
   },
+  "notificationsErrors": {
+    "not-allowed": "You can't do that.",
+    "invalid": "Something here isn't right. Check it and try again.",
+    "not-found": "This wasn't found. It may have been removed.",
+    "changed": "This changed a moment ago. Here's how it is now."
+  },
   "shoppingGroups": {
     "produce": "Fruit and vegetables",
     "dairy": "Dairy and eggs",

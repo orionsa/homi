@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { localDayAndTime, sameLocalDay, zonedMoment } from "./times";
+import { localDayAndTime, sameLocalDay, zonedMoment } from "./zoned-time";
 
 // Spec 007, T009 (research R4): appointment times typed on the house's
 // clocks and kept in UTC, around Israel's summer-time changes. In 2027

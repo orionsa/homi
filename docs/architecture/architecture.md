@@ -95,6 +95,7 @@ Homi is one Next.js app on Vercel, backed by Supabase, organised as a modular mo
 - 2026-12-16: Review fixes for spec 007 T019–T021 (migration 0020): a series records the one it was split off (`series.split_from`), so "from now on" on an earlier date also reaches series split off later (their kept occurrences move, the rest are made again); an occurrence deleted "just this one" moves with a split, so its date stays empty; an occurrence whose series was deleted is a task of its own; "from now on" can end the turns (`rotation: null`); a new date, or a different person on a task with turns, is "just this one" only; "after N times" in the form counts what's left. The seed makes the repeating trash once.
 - 2026-12-16: Notifications planned (spec 008): the sender claims, commits, then sends, with per-device deliveries; withdrawing what no longer applies; the service worker; the bills-waiting job; jobs named. Decisions #78–#83.
 - 2026-12-17: CI runs the end-to-end tests in 4 parallel parts (`e2e-part`), and the required `e2e` check passes only when all 4 pass (decision #84).
+- 2026-12-17: The notifications module's first code (spec 008, T002): its errors, input checks, the catalog, quiet hours, device labels and the retry plan, as pure rules in `rules/`; identity gains `listAdults` and `getNotificationProfiles`. The house-clock helpers (`localDayAndTime`, `zonedMoment`) move from the tasks module to `src/lib/zoned-time.ts`, so notifications uses them without importing tasks (tasks will call notifications).
 
 ## At a glance
 
@@ -150,6 +151,8 @@ src/modules/finance/
   db/             internal data access for this module's schema only
   *.test.ts       unit and integration tests next to the code
 ```
+
+Modules with pure rules (no database) keep them in `rules/`, each with its unit test: tasks' status and occurrences, notifications' catalog, quiet hours, device labels and retry plan. Helpers that more than one module needs and that hold no business data, such as the house-clock times in `src/lib/zoned-time.ts`, live in `src/lib/`.
 
 ### Boundary rules
 

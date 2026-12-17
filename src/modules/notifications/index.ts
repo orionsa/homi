@@ -1,0 +1,38 @@
+// The notifications module: devices, the notification list and outgoing
+// queue, personal settings and quiet hours (spec 008,
+// contracts/notifications-module.md). Other code imports only from here
+// ("@/modules/notifications").
+export {
+  fromDatabaseError,
+  isNotificationError,
+  NOTIFICATION_ERROR_CODES,
+  NotificationError,
+  refusalsAsNotificationErrors,
+  type NotificationErrorCode,
+} from "./errors";
+export {
+  NOTIFICATION_ACTIONS,
+  NOTIFICATION_TYPES,
+  SETTING_TYPES,
+  typeActions,
+  typeFeature,
+  type NotificationAction,
+  type NotificationType,
+  type SettingType,
+} from "./rules/catalog";
+export { deviceLabel } from "./rules/device-label";
+export { quietUntil, type QuietPeriodRule } from "./rules/quiet";
+export { MAX_ATTEMPTS, nextAttemptAt, RETRY_MINUTES } from "./rules/retry";
+export {
+  actionsSchema,
+  authKeySchema,
+  endpointSchema,
+  linkSchema,
+  notificationTypeSchema,
+  p256dhSchema,
+  quietPeriodSchema,
+  settingTypeSchema,
+  timeOfDaySchema,
+  weekdaySchema,
+  type QuietPeriod,
+} from "./schemas";

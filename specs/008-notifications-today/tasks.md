@@ -48,7 +48,7 @@ No setup task. The plan (PR #127) and this list are the setup. The one new packa
 - [x] T001 Add the notifications schema, its rules, the audit-log rule, the `notifications` switch and setup step in supabase/migrations/0021_notifications.sql
   - **Blocked by**: none (the plan, PR #127, is merged)
   - **Covers**: AC-7.1 (database part), AC-7.3 (database part)
-  - **Files**: supabase/migrations/0021_notifications.sql, supabase/tests/notifications.test.sql, src/lib/db/types.ts (regenerated with `npm run db:types`), src/lib/release.ts (`FEATURES` gains `notifications`) and its test, src/modules/identity/schemas.ts (`SetupStep` gains `notifications`) and getSetupChecklist.ts (not offered yet: T006 adds it to the checklist), tests/integration/isolation.test.ts (every new table), tests/integration/fixtures.ts and tests/e2e/fixtures.ts (clean-up of notifications rows; one row in every new table for isolation), docs/architecture/data-model.md (change log, only if anything differs from the plan)
+  - **Files**: supabase/migrations/0021_notifications.sql, supabase/tests/notifications.test.sql, src/lib/db/types.ts (regenerated with `npm run db:types`), src/lib/release.ts (`FEATURES` gains `notifications`) and its test, src/modules/identity/schemas.ts (`SetupStep` gains `notifications`), finishSetupStep.ts (a personal step, like "you") and getSetupChecklist.ts (not offered yet: T006 adds it to the checklist), messages/*.json (`checklist.notifications`, for T006), tests/integration/isolation.test.ts (every new table), tests/integration/fixtures.ts and tests/e2e/fixtures.ts (clean-up of notifications rows; one row in every new table for isolation), docs/architecture/data-model.md and data-model.md here (the audit log's rule looks the row up, `notifications.is_own_row`, because an update's entry holds only what changed)
   - **Acceptance criteria**:
     - Schema `notifications` with `push_subscriptions`, `queue`, `deliveries`, `preferences`, `quiet_hours`:
       - each through `platform.enable_household_table`, with `unique (house_id, id)` and `grant usage` as for tasks;
@@ -73,13 +73,14 @@ No setup task. The plan (PR #127) and this list are the setup. The one new packa
     - The convention test passes for every new table; release.test.ts finds the `notifications` row.
   - **How to test manually**: `npm run db:reset && npm run test:db`: passes. In local Supabase Studio, the `notifications` schema has the five tables and the switch `notifications` is off.
 
-- [ ] T002 [P] Start the notifications module: errors, schemas, the catalog, quiet hours, device labels, and identity's lookups
+- [x] T002 [P] Start the notifications module: errors, schemas, the catalog, quiet hours, device labels, and identity's lookups
   - **Blocked by**: T001
   - **Covers**: AC-5.3 (rule part), AC-5.4 (rule part), AC-5.7
   - **Files**:
     - src/modules/notifications/{index.ts,errors.ts (+ test),schemas.ts (+ test),current.ts}
     - src/modules/notifications/rules/{catalog.ts,quiet.ts,device-label.ts,retry.ts} (+ a test each)
     - src/modules/identity/queries/{listAdults,getNotificationProfiles}.ts and identity's index.ts
+    - src/lib/zoned-time.ts (+ test): the house-clock helpers, moved from src/modules/tasks/times.ts (which re-exports them), so quiet hours use them without importing tasks
     - tests/integration/identity.test.ts (the two lookups)
     - messages/he.json, messages/en.json (`NotificationError` messages)
     - docs/architecture/architecture.md (module structure: notifications' first code, change log)
