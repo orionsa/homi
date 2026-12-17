@@ -31,16 +31,16 @@ vi.mock("@/lib/notifications/send-after", () => ({
 
 const ID = "00000000-0000-4000-8000-000000000001";
 
-function post(body: unknown, origin: string | null = "https://homi.example") {
+function post(body: unknown, origin: string | null = "https://homi.example", id = ID) {
   const headers = new Headers({ "content-type": "application/json", host: "homi.example" });
   if (origin !== null) headers.set("origin", origin);
   return POST(
-    new NextRequest(`https://homi.example/api/notifications/${ID}/action`, {
+    new NextRequest(`https://homi.example/api/notifications/${id}/action`, {
       method: "POST",
       headers,
       body: JSON.stringify(body),
     }),
-    { params: Promise.resolve({ id: ID }) },
+    { params: Promise.resolve({ id }) },
   );
 }
 
@@ -73,6 +73,13 @@ describe("POST /api/notifications/[id]/action", () => {
   it("another person's notification, or a button it doesn't offer, answers 404", async () => {
     outcome.value = { status: "not-found" };
     expect((await post({ action: "accept" })).status).toBe(404);
+  });
+
+  it("an address that isn't a notification's id answers 404 without looking", async () => {
+    expect((await post({ action: "accept" }, "https://homi.example", "not-an-id")).status).toBe(
+      404,
+    );
+    expect(calls.act).toEqual([]);
   });
 
   it("a cross-site request is refused", async () => {

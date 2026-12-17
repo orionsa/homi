@@ -36,8 +36,9 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
   const body = bodySchema.safeParse(await request.json().catch(() => null));
   if (!body.success) return new NextResponse(null, { status: 400 });
 
-  const { id } = await context.params;
-  const outcome = await actOnNotification(user, id, body.data.action);
+  const id = z.uuid().safeParse((await context.params).id);
+  if (!id.success) return new NextResponse(null, { status: 404 });
+  const outcome = await actOnNotification(user, id.data, body.data.action);
   if (outcome.status === "not-found") return new NextResponse(null, { status: 404 });
   if (outcome.status === "done") {
     // What the action notified (an answer to whoever asked) goes right away.
