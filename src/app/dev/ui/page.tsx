@@ -19,7 +19,7 @@ import { EmptyStateSection } from "./sections/EmptyStateSection";
 import { IconButtonSection } from "./sections/IconButtonSection";
 import { InputSection } from "./sections/InputSection";
 import { LoaderSection } from "./sections/LoaderSection";
-import { NotificationBellSection } from "./sections/NotificationsSection";
+import { NotificationBellSection, NotificationRowSection } from "./sections/NotificationsSection";
 import {
   AmountInputSection,
   CategoryPickerSection,
@@ -137,6 +137,7 @@ export default async function ComponentGalleryPage() {
       <CalendarMonthSection />
       <PeriodSwitcherSection />
       <NotificationBellSection />
+      <NotificationRowSection />
       <NavDrawerSection />
       <SideNavSection />
       <TopBarSection />

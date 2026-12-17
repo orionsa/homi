@@ -62,6 +62,7 @@ const COMPONENTS = [
   "PeriodSwitcher",
   // Spec 008, T007.
   "NotificationBell",
+  "NotificationRow",
 ] as const;
 
 const PALETTES = ["teal", "indigo", "rose", "amber", "emerald", "slate"] as const;

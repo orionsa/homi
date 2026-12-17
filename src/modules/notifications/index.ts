@@ -4,8 +4,18 @@
 // ("@/modules/notifications").
 export { registerDevice, registerDeviceSchema, removeDevice, sendTest } from "./commands/devices";
 export { enqueue, enqueueSchema, type EnqueueInput } from "./commands/enqueue";
+export { markAllRead, markRead } from "./commands/markRead";
 export { withdraw, withdrawSchema } from "./commands/withdraw";
+export { countUnread } from "./queries/countUnread";
 export { getMySettings, type MySettings } from "./queries/getMySettings";
+export {
+  LIST_DAYS,
+  listMine,
+  PAGE_SIZE,
+  type ListedNotification,
+  type NotificationPage,
+  type SubjectType,
+} from "./queries/listMine";
 export { CLAIM_LIMIT } from "./send/claim";
 export { sendDue, type SendDueOptions, type SendDueResult } from "./send/sendDue";
 export {

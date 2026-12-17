@@ -1,7 +1,9 @@
 import postgres from "postgres";
 
 import { expect, test, type E2eMember } from "../fixtures";
+import { SEED_HOUSES } from "../../../scripts/seed.ts";
 import { goTo, isHebrew, isWide, openNavigation, signInWithForm } from "../helpers";
+import { addNotificationTo } from "../notifications-browser";
 
 // Spec 006, T003: the frame around every members' screen, at phone and
 // computer size (research R11). Each test signs in a throwaway member of
@@ -128,7 +130,7 @@ test.describe("006 the frame", () => {
     if (isWide(page)) {
       await expect(landmark.getByRole("button", { name: words.add })).toBeVisible();
     }
-    await expect(landmark.getByRole("link")).toHaveText([
+    await expect(landmark.locator("a[data-nav-item]")).toHaveText([
       words.today,
       words.tasks,
       words.money,
@@ -305,7 +307,7 @@ test.describe("006 the frame", () => {
     }
     // The "+" at the top (a button: two kinds, spec 005 T010), then the items.
     await expect(sidebar.getByRole("button", { name: words.add })).toBeVisible();
-    await expect(sidebar.getByRole("link")).toHaveText([
+    await expect(sidebar.locator("a[data-nav-item]")).toHaveText([
       words.today,
       words.tasks,
       words.money,
@@ -397,5 +399,58 @@ test.describe("006 the frame", () => {
     await expect(page.getByTestId("side-nav")).toBeHidden();
     await expect(page.getByRole("button", { name: words.menu })).toBeVisible();
     await expect(name).toHaveValue("Typed but not saved");
+  });
+});
+
+test.describe("008 the notification bell", () => {
+  test("008 AC-2.2 the bell shows the unread count in the top bar on phones and the sidebar on computers", async ({
+    page,
+    member,
+  }, testInfo) => {
+    const hebrew = isHebrew(testInfo.project.use.locale);
+    const houseA = SEED_HOUSES.find((house) => house.name === "Test House A")!.id;
+    await signIn(page, member);
+    const screen = page.viewportSize()!;
+    const bell = page.getByTestId("notification-bell").filter({ visible: true });
+    // None unread: the bell, with no number.
+    await expect(bell).toHaveCount(1);
+    await expect(bell.getByTestId("notification-count")).toHaveCount(0);
+    await expect(bell).toHaveAccessibleName(hebrew ? "התראות" : "Notifications");
+
+    for (let index = 0; index < 3; index += 1) {
+      await addNotificationTo(houseA, member.memberId, {
+        type: "test",
+        link: "/profile/notifications",
+      });
+    }
+    await page.reload();
+    await expect(bell.getByTestId("notification-count")).toHaveText("3");
+    await expect(bell).toHaveAccessibleName(
+      hebrew ? "3 התראות שלא נקראו" : "3 unread notifications",
+    );
+    const box = (await bell.boundingBox())!;
+    if (isWide(page)) {
+      // In the sidebar, on the start edge.
+      await expect(page.getByTestId("side-nav").getByTestId("notification-bell")).toBeVisible();
+      if (hebrew) expect(box.x).toBeGreaterThan(screen.width - 256);
+      else expect(box.x + box.width).toBeLessThan(256);
+    } else {
+      // In the top bar, at the end edge.
+      await expect(page.locator("header").first().getByTestId("notification-bell")).toBeVisible();
+      if (hebrew) expect(box.x).toBeLessThan(60);
+      else expect(box.x + box.width).toBeGreaterThan(screen.width - 60);
+    }
+
+    // More than 9: "9+". The bell opens the list.
+    for (let index = 0; index < 8; index += 1) {
+      await addNotificationTo(houseA, member.memberId, {
+        type: "test",
+        link: "/profile/notifications",
+      });
+    }
+    await page.reload();
+    await expect(bell.getByTestId("notification-count")).toHaveText("9+");
+    await bell.click();
+    await page.waitForURL((url) => url.pathname === "/notifications");
   });
 });

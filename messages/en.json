@@ -206,7 +206,8 @@
       "calendarMonth": "Calendar month",
       "eventRow": "Event row",
       "periodSwitcher": "Period switcher",
-      "notificationBell": "Notification bell"
+      "notificationBell": "Notification bell",
+      "notificationRow": "Notification row"
     },
     "rows": {
       "weights": "Weights",
@@ -398,7 +399,10 @@
       "schoolHall": "School hall",
       "sportsDay": "Sports day",
       "sportsDayWhen": "Mon 02/03",
-      "unread": "{count, plural, =0 {Notifications} one {# unread notification} other {# unread notifications}}"
+      "unread": "{count, plural, =0 {Notifications} one {# unread notification} other {# unread notifications}}",
+      "notificationTitle": "Dana asked you to do a task",
+      "notificationBody": "Water the plants · due 18/12/2026",
+      "unreadMark": "Unread"
     }
   },
   "palettes": {
@@ -553,6 +557,15 @@
       "paid": "Paid",
       "open_list": "Open the list",
       "enter_amount": "Enter amount"
+    },
+    "list": {
+      "title": "Notifications",
+      "empty": "No notifications from the last 90 days",
+      "markAllRead": "Mark all as read",
+      "allRead": "All notifications are read.",
+      "older": "Older notifications",
+      "unread": "Unread",
+      "label": "Your notifications, newest first"
     }
   },
   "shoppingGroups": {
@@ -1025,6 +1038,10 @@
       "oneDisabled": "How it repeats can only change from now on.",
       "close": "Close",
       "laterDisabled": "A different person or date is for this one only. To change who takes turns or which days, change them under Repeat."
+    },
+    "deletedTask": {
+      "title": "This task was deleted",
+      "body": "“{title}” was deleted. You can restore it from Deleted tasks."
     }
   },
   "events": {
@@ -1755,7 +1772,8 @@
     "addEvent": "Add event",
     "shoppingItem": "Shopping item",
     "addShoppingItem": "Add shopping item",
-    "waitingCount": "{count, plural, one {# task waiting for your answer} other {# tasks waiting for your answer}}"
+    "waitingCount": "{count, plural, one {# task waiting for your answer} other {# tasks waiting for your answer}}",
+    "bell": "{count, plural, =0 {Notifications} one {# unread notification} other {# unread notifications}}"
   },
   "pushDevice": {
     "allow": "Allow notifications",

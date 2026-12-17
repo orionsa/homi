@@ -126,5 +126,25 @@ self.addEventListener("notificationclick", (event) => {
     event.waitUntil(act(action, data));
     return;
   }
-  event.waitUntil(openHomi(addressFor(data)));
+  event.waitUntil(Promise.all([markRead(data), openHomi(addressFor(data))]));
 });
+
+/**
+ * Marks the tapped notification read (AC-2.6), so the list and the bell are
+ * right however Homi opens. The page also marks it from `?n=`; whichever
+ * comes first wins, and a failure here changes nothing.
+ */
+async function markRead(data) {
+  if (typeof data.id !== "string") return;
+  try {
+    await fetch("/api/notifications/read", {
+      method: "POST",
+      credentials: "same-origin",
+      redirect: "manual",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: data.id }),
+    });
+  } catch {
+    // Offline or signed out: `?n=` marks it when the page opens.
+  }
+}

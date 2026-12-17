@@ -7,6 +7,7 @@ import {
   NavDrawer,
   NavList,
   NavMenuProvider,
+  NotificationBell,
   QuickAddButton,
   SideNav,
   type NavListItem,
@@ -15,6 +16,7 @@ import {
 
 import { registerWorker, unsubscribe } from "@/lib/notifications/browser";
 
+import { markReadAction } from "./notifications/actions";
 import { currentEntryId, onQuickAddScreen, quickAddHref } from "./navigation";
 import { setScreenRefresher } from "./screen-refresh";
 
@@ -27,6 +29,8 @@ export type ShellClientProps = {
   houseEmoji: string | null;
   /** Whether notifications are released (spec 008): then the service worker is registered. */
   notifications: boolean;
+  /** The notification bell (spec 008, AC-2.2): the unread count and its name; null while not released. */
+  bell: { count: number; label: string } | null;
   labels: { navigation: string; menu: string; close: string; add: string; signOut: string };
   children: ReactNode;
 };
@@ -47,6 +51,7 @@ export function ShellClient({
   houseName,
   houseEmoji,
   notifications,
+  bell,
   labels,
   children,
 }: ShellClientProps) {
@@ -93,6 +98,25 @@ export function ShellClient({
     return () => document.removeEventListener("submit", onSubmit, true);
   }, [notifications]);
 
+  // Spec 008 (AC-2.4, AC-2.6): a screen opened from a notification (a phone
+  // notification or a row of the list) carries `?n=<id>`. It's marked read,
+  // then the address drops `n` and the screen refreshes, so the bell is right.
+  const openedFrom = notifications ? new URLSearchParams(search).get("n") : null;
+  const marked = useRef<string | null>(null);
+  useEffect(() => {
+    if (!openedFrom || marked.current === openedFrom) return;
+    marked.current = openedFrom;
+    const rest = new URLSearchParams(search);
+    rest.delete("n");
+    const address = rest.size > 0 ? `${pathname}?${rest}` : pathname;
+    void markReadAction(openedFrom, address)
+      .catch(() => null)
+      .finally(() => {
+        router.replace(address, { scroll: false });
+        router.refresh();
+      });
+  }, [openedFrom, pathname, search, router]);
+
   useEffect(() => {
     const wide = window.matchMedia(WIDE);
     const onChange = () => {
@@ -119,6 +143,9 @@ export function ShellClient({
     houseEmoji,
     signOut: { label: labels.signOut, action: "/sign-out" },
   };
+  const bellLink = bell ? (
+    <NotificationBell href="/notifications" count={bell.count} label={bell.label} />
+  ) : null;
   const onQuickAdd = onQuickAddScreen(kinds, pathname);
   // "+" comes back to the screen it was opened from.
   const kindsHere = kinds.map((kind) => ({
@@ -127,9 +154,10 @@ export function ShellClient({
   }));
 
   return (
-    <NavMenuProvider label={labels.menu} onOpen={() => setDrawerOpen(true)}>
+    <NavMenuProvider label={labels.menu} onOpen={() => setDrawerOpen(true)} end={bellLink}>
       <SideNav
         {...list}
+        bell={bellLink}
         quickAdd={<QuickAddButton kinds={kindsHere} label={labels.add} variant="labelled" />}
       />
       <div className="min-h-dvh lg:ps-64">{children}</div>

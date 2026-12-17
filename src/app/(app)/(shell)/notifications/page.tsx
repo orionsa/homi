@@ -1,0 +1,71 @@
+import { getTranslations } from "next-intl/server";
+import { z } from "zod";
+
+import { withUserTransaction } from "@/lib/db/transaction";
+import { listMine } from "@/modules/notifications";
+import { Bell, Button, EmptyState, FormWidth, PageBody, TopBar } from "@/ui";
+
+import { MarkAllRead } from "./MarkAllRead";
+import { notificationsPage } from "./notifications-server";
+import { NotificationRow } from "./NotificationRow";
+
+const paramsSchema = z.object({ before: z.uuid().optional().catch(undefined) });
+
+/**
+ * The notification list (spec 008, AC-2.1–AC-2.5, AC-2.7, AC-2.8;
+ * contracts/routes.md `/notifications`): the person's notifications from the
+ * last 90 days, newest first, 30 at a time with "Older notifications"
+ * (`?before=<id>`). Each row opens its link and is marked read on the way
+ * (`?n=`); "Mark all as read" when any is unread. "Page not found" while
+ * notifications aren't released (AC-7.4).
+ */
+export default async function NotificationsPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const { user, house } = await notificationsPage();
+  const { before } = paramsSchema.parse(await searchParams);
+  const t = await getTranslations("notifications.list");
+  const page = await withUserTransaction(user, (tx) => listMine(tx, { before }));
+  const anyUnread = page.notifications.some((notification) => !notification.read);
+
+  return (
+    <>
+      <TopBar title={t("title")} />
+      <PageBody>
+        <FormWidth>
+          <div className="flex flex-col gap-3">
+            {anyUnread ? (
+              <div>
+                <MarkAllRead />
+              </div>
+            ) : null}
+            {page.notifications.length === 0 ? (
+              <EmptyState icon={Bell} title={t("empty")} />
+            ) : (
+              <ul className="flex flex-col" aria-label={t("label")}>
+                {page.notifications.map((notification) => (
+                  <li key={notification.id} className="border-b border-border last:border-b-0">
+                    <NotificationRow
+                      notification={notification}
+                      timeZone={house.timeZone}
+                      unreadLabel={t("unread")}
+                    />
+                  </li>
+                ))}
+              </ul>
+            )}
+            {page.next ? (
+              <div>
+                <Button href={`/notifications?before=${page.next}`} variant="secondary">
+                  {t("older")}
+                </Button>
+              </div>
+            ) : null}
+          </div>
+        </FormWidth>
+      </PageBody>
+    </>
+  );
+}

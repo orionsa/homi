@@ -110,3 +110,55 @@ export async function finishNotificationsStep(houseId: string, memberId: string)
     await sql.end();
   }
 }
+
+/**
+ * A notification in a member's list, straight in the database, as if it had
+ * been made while their phone was off (never pushed). Answers its id.
+ */
+export async function addNotificationTo(
+  houseId: string,
+  memberId: string,
+  notification: {
+    type: string;
+    params?: Record<string, unknown>;
+    link: string;
+    actorMemberId?: string | null;
+    subject?: { type: string; id: string } | null;
+  },
+): Promise<string> {
+  const sql = postgres(databaseUrl(), { max: 1, onnotice: () => {} });
+  try {
+    const [row] = await sql<{ id: string }[]>`
+      insert into notifications.queue
+        (house_id, member_id, type, actor_member_id, subject_type, subject_id, params, link)
+      values (${houseId}, ${memberId}, ${notification.type}, ${notification.actorMemberId ?? null},
+              ${notification.subject?.type ?? null}, ${notification.subject?.id ?? null},
+              ${sql.json((notification.params ?? {}) as postgres.JSONValue)}, ${notification.link})
+      returning id`;
+    return row!.id;
+  } finally {
+    await sql.end();
+  }
+}
+
+/** When a notification was read, or null. */
+export async function readAtOf(id: string): Promise<Date | null> {
+  const sql = postgres(databaseUrl(), { max: 1, onnotice: () => {} });
+  try {
+    const [row] = await sql<{ read_at: Date | null }[]>`
+      select read_at from notifications.queue where id = ${id}`;
+    return row?.read_at ?? null;
+  } finally {
+    await sql.end();
+  }
+}
+
+/** Deletes a task (soft), straight in the database. */
+export async function deleteTask(taskId: string): Promise<void> {
+  const sql = postgres(databaseUrl(), { max: 1, onnotice: () => {} });
+  try {
+    await sql`update tasks.tasks set deleted_at = now() where id = ${taskId}`;
+  } finally {
+    await sql.end();
+  }
+}

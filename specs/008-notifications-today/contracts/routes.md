@@ -17,6 +17,7 @@ Addresses added or changed by spec 008. Earlier route contracts still hold for e
 | `/tasks/new`, `/tasks/[id]/edit` | Member | (tasks) | Gain "Reminder" when the task has a date, starting from the house default, when `notifications` is released. | AC-4.1 |
 | `/events/new`, `/events/[id]/edit` | Member | (tasks) | Gain "Reminder", the same way. | AC-4.3 |
 | `/tasks/[id]?from=notification` | Member | (tasks) | As today; the buttons are at the top. Also `/money` and `/shopping/lists/<id>` links from notifications. | AC-3.9 |
+| `/tasks/[id]` of a deleted task | Member | (tasks) | Says the task was deleted, with "Deleted tasks" (where it can be restored), instead of "page not found": a notification about it still opens it as it is now. Another house's task or an unknown id: still "page not found". | AC-2.7 |
 | `POST /api/notifications/[id]/action` | Member (session cookie, same site) | Yes | Body `{ action }`. 200 with `{ message }` (done, or what happened instead); 401 signed out; 404 not theirs or unknown; 409 the action no longer applies, with `{ message }`. | AC-3.8 |
 | `POST /api/notifications/read` | Member (same site) | Yes | Body `{ id }`: marks one read, from the service worker's tap. | AC-2.6 |
 | `/sw.js` | Anyone | No | The service worker (static, `no-cache`, outside the request proxy). | — |

@@ -2,11 +2,12 @@
 
 import { useTranslations } from "next-intl";
 
-import { NotificationBell } from "@/ui";
+import { NotificationBell, NotificationRow } from "@/ui";
 
 import { GalleryRow, GallerySection } from "./GallerySection";
 
-// Spec 008, T007: the notification bell with no unread, 3, and 12 ("9+").
+// Spec 008, T007: the notification bell with no unread, 3, and 12 ("9+");
+// T008: a notification row, unread and read.
 
 /** NotificationBell: no unread notifications, 3, and more than 9. */
 export function NotificationBellSection() {
@@ -23,6 +24,37 @@ export function NotificationBellSection() {
           />
         ))}
       </GalleryRow>
+    </GallerySection>
+  );
+}
+
+/** NotificationRow: an unread notification and a read one. */
+export function NotificationRowSection() {
+  const t = useTranslations("gallery");
+  return (
+    <GallerySection code="NotificationRow" name={t("components.notificationRow")}>
+      <ul className="flex max-w-md flex-col">
+        <li>
+          <NotificationRow
+            href="#gallery-NotificationRow"
+            title={t("samples.notificationTitle")}
+            body={t("samples.notificationBody")}
+            when="17/12/2026 · 09:30"
+            unread
+            unreadLabel={t("samples.unreadMark")}
+          />
+        </li>
+        <li>
+          <NotificationRow
+            href="#gallery-NotificationRow"
+            title={t("samples.notificationTitle")}
+            body={t("samples.notificationBody")}
+            when="16/12/2026 · 18:05"
+            unread={false}
+            unreadLabel={t("samples.unreadMark")}
+          />
+        </li>
+      </ul>
     </GallerySection>
   );
 }

@@ -37,6 +37,8 @@ export type NavListProps = {
   signOut: { label: string; action: string };
   /** Drawn under the house's name, in the sidebar: the "+" button. */
   quickAdd?: ReactNode;
+  /** Drawn at the end of the logo's row, in the sidebar: the notification bell (spec 008). */
+  bell?: ReactNode;
 };
 
 /**
@@ -59,7 +61,15 @@ const currentClass = "bg-accent font-bold text-accent-foreground hover:bg-accent
  * tapped item is marked at once, before its screen arrives, and shows a
  * spinner while it loads (AC-3.1; research R10).
  */
-export function NavList({ label, items, houseName, houseEmoji, signOut, quickAdd }: NavListProps) {
+export function NavList({
+  label,
+  items,
+  houseName,
+  houseEmoji,
+  signOut,
+  quickAdd,
+  bell,
+}: NavListProps) {
   const onChoice = useContext(NavChoiceContext);
   const currentId = items.find((item) => item.current)?.id;
   // The item tapped while `currentId` was current; forgotten once the screen changes.
@@ -130,7 +140,14 @@ export function NavList({ label, items, houseName, houseEmoji, signOut, quickAdd
   return (
     <nav aria-label={label} className="flex flex-col gap-4 p-3">
       <div className="flex flex-col gap-2 px-3 pt-1">
-        <HomiLogo />
+        {bell ? (
+          <div className="flex items-center justify-between gap-2">
+            <HomiLogo />
+            {bell}
+          </div>
+        ) : (
+          <HomiLogo />
+        )}
         <div className="flex min-w-0 items-center gap-2" data-testid="nav-house">
           {houseEmoji ? <span aria-hidden="true">{houseEmoji}</span> : null}
           <span className="min-w-0 truncate text-body text-muted-foreground">

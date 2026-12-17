@@ -29,6 +29,7 @@ export { getTask, type TaskComment, type TaskDetail } from "./queries/getTask";
 export { getTaskForExpense, type TaskForExpense } from "./queries/getTaskForExpense";
 export { listDeletedEvents, type DeletedEvent } from "./queries/listDeletedEvents";
 export { listDeletedTasks, type DeletedTask } from "./queries/listDeletedTasks";
+export { getTaskState, type TaskState } from "./queries/getTaskState";
 export { listEvents, PAST_EVENTS_LIMIT } from "./queries/listEvents";
 export { DONE_PAGE_SIZE, listTasks } from "./queries/listTasks";
 export { countWaitingForMe, listWaitingForMe } from "./queries/listWaitingForMe";

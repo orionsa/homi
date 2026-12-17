@@ -13,9 +13,13 @@ import { expect, test } from "../fixtures";
 // Supabase's own library against the local test login and handed to the
 // browser as the same cookies the app would set (as in tasks.spec.ts).
 
-const NOTIFICATIONS_ADDRESSES = ["/setup/notifications", "/profile/notifications"];
+const NOTIFICATIONS_ADDRESSES = [
+  "/setup/notifications",
+  "/profile/notifications",
+  "/notifications",
+];
 
-test("008 AC-7.4 with notifications off there's no step and no Notifications in the profile", async ({
+test("008 AC-7.4 with notifications off there's no step, no bell, no list and no Notifications in the profile", async ({
   page,
   context,
   member,
@@ -49,6 +53,8 @@ test("008 AC-7.4 with notifications off there's no step and no Notifications in 
   await expect(
     page.getByText(/להתקין ולהפעיל התראות|Install and turn on notifications/),
   ).toHaveCount(0);
+  // No bell in the frame (T008).
+  await expect(page.getByTestId("notification-bell")).toHaveCount(0);
 
   // The profile: no way to notification settings.
   await page.goto("/profile");
@@ -61,4 +67,11 @@ test("008 AC-7.4 with notifications off there's no step and no Notifications in 
       path,
     ).toBeVisible();
   }
+
+  // The worker's "read" address answers "not found" too (T008).
+  const read = await page.request.post("/api/notifications/read", {
+    data: { id: crypto.randomUUID() },
+    headers: { Origin: new URL(baseURL!).origin },
+  });
+  expect(read.status()).toBe(404);
 });

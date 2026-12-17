@@ -206,7 +206,8 @@
       "calendarMonth": "לוח שנה: חודש",
       "eventRow": "שורת אירוע",
       "periodSwitcher": "מעבר בין תקופות",
-      "notificationBell": "פעמון ההתראות"
+      "notificationBell": "פעמון ההתראות",
+      "notificationRow": "שורת התראה"
     },
     "rows": {
       "weights": "עובי",
@@ -398,7 +399,10 @@
       "schoolHall": "אולם בית הספר",
       "sportsDay": "יום ספורט",
       "sportsDayWhen": "ב׳ 02/03",
-      "unread": "{count, plural, =0 {התראות} one {התראה אחת שלא נקראה} other {# התראות שלא נקראו}}"
+      "unread": "{count, plural, =0 {התראות} one {התראה אחת שלא נקראה} other {# התראות שלא נקראו}}",
+      "notificationTitle": "דנה ביקשה ממך לעשות משימה",
+      "notificationBody": "להשקות את העציצים · עד 18/12/2026",
+      "unreadMark": "לא נקראה"
     }
   },
   "palettes": {
@@ -553,6 +557,15 @@
       "paid": "שולם",
       "open_list": "פתיחת הרשימה",
       "enter_amount": "הזנת סכום"
+    },
+    "list": {
+      "title": "התראות",
+      "empty": "אין התראות מ־90 הימים האחרונים",
+      "markAllRead": "לסמן הכול כנקרא",
+      "allRead": "כל ההתראות נקראו.",
+      "older": "התראות קודמות",
+      "unread": "לא נקראה",
+      "label": "ההתראות שלך, מהחדשה לישנה"
     }
   },
   "shoppingGroups": {
@@ -1025,6 +1038,10 @@
       "oneDisabled": "את אופן החזרה אפשר לשנות רק מעכשיו והלאה.",
       "close": "סגירה",
       "laterDisabled": "אדם אחר או תאריך אחר הם רק לפעם הזאת. כדי לשנות את התורות או את הימים, משנים אותם בחלק החזרה."
+    },
+    "deletedTask": {
+      "title": "המשימה הזאת נמחקה",
+      "body": "״{title}״ נמחקה. אפשר לשחזר אותה מ״משימות שנמחקו״."
     }
   },
   "events": {
@@ -1755,7 +1772,8 @@
     "addEvent": "הוספת אירוע",
     "shoppingItem": "פריט לקנייה",
     "addShoppingItem": "הוספת פריט לקנייה",
-    "waitingCount": "{count, plural, one {משימה אחת מחכה לתשובה שלך} other {# משימות מחכות לתשובה שלך}}"
+    "waitingCount": "{count, plural, one {משימה אחת מחכה לתשובה שלך} other {# משימות מחכות לתשובה שלך}}",
+    "bell": "{count, plural, =0 {התראות} one {התראה אחת שלא נקראה} other {# התראות שלא נקראו}}"
   },
   "pushDevice": {
     "allow": "לאפשר התראות",

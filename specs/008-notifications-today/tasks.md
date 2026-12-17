@@ -307,16 +307,19 @@ No setup task. The plan (PR #127) and this list are the setup. The one new packa
   - **Tests**: unit "008 AC-2.2 the bell shows the unread count up to 9+ and nothing at zero", and its accessible name; the gallery's size and axe checks.
   - **How to test manually**: `/dev/ui?lang=he` and `?lang=en&theme=dark`: the bell shows nothing, 3 and "9+", and mirrors correctly.
 
-- [ ] T008 [US2] Build the notification list: `/notifications`, the bell in the frame, marking read
+- [x] T008 [US2] Build the notification list: `/notifications`, the bell in the frame, marking read
   - **Blocked by**: T006, T007
   - **Covers**: AC-2.1, AC-2.2, AC-2.3, AC-2.4, AC-2.5, AC-2.6, AC-2.7 (list part), AC-2.8
   - **Files**:
     - src/modules/notifications/queries/{listMine,countUnread}.ts, commands/markRead.ts, index.ts;
-    - src/app/(app)/(shell)/notifications/{page.tsx,NotificationRow.tsx,actions.ts};
+    - src/app/(app)/(shell)/notifications/{page.tsx,NotificationRow.tsx,row-words.ts,MarkAllRead.tsx,actions.ts};
+    - src/ui/components/NotificationRow.tsx (the row's look, with its gallery section), TopBar.tsx (`NavMenuProvider`'s `end`: the bell under 1024 px), NavList.tsx (`bell`, for the sidebar), the `CheckCheck` icon;
     - src/app/(app)/(shell)/layout.tsx and ShellClient.tsx (the bell, `countUnread` while released, `?n=` marks read);
-    - src/app/api/notifications/read/route.ts (the worker's tap);
+    - src/app/api/notifications/read/route.ts (the worker's tap) and public/sw.js (posts it);
+    - src/modules/tasks/queries/getTaskState.ts (brought forward from T009) and src/app/(app)/(shell)/tasks/[id]/page.tsx: a deleted task's page says it was deleted (AC-2.7; spec, edge cases);
     - messages/*.json;
-    - tests/integration/notifications-list.test.ts, tests/e2e/notifications-list.spec.ts, tests/e2e/shell/ (the bell's place).
+    - tests/integration/notifications-list.test.ts, tests/e2e/notifications-list.spec.ts (the phone projects), tests/e2e/shell/navigation.spec.ts (the bell's place, phones and computers), tests/e2e/production/notifications.spec.ts (AC-7.4: no bell, no list).
+  - **Built**: a row opens its link with `?n=<id>`, like a phone notification, so the frame marks both the same way.
   - **Acceptance criteria**:
     - As in [contracts/routes.md](contracts/routes.md) for `/notifications`, `?n=`, the frame and `POST /api/notifications/read` (same site, own rows only).
     - `listMine`:
@@ -356,7 +359,7 @@ No setup task. The plan (PR #127) and this list are the setup. The one new packa
   - **Covers**: AC-3.1, AC-3.2, AC-3.4, AC-3.7, AC-5.6 (tasks part)
   - **Files**:
     - src/modules/tasks/commands/{assignment.ts,answerTask.ts,takeTask.ts,markDone.ts,cancelTask.ts,deleteTask.ts,comments.ts,createUpcomingOccurrences.ts};
-    - src/modules/tasks/queries/getTaskState.ts, src/modules/tasks/index.ts;
+    - src/modules/tasks/index.ts (`getTaskState` came with T008);
     - src/app/(app)/(shell)/tasks/actions.ts (send after commit, `send-after.ts`);
     - tests/integration/notifications-tasks.test.ts.
   - **Acceptance criteria** (research R5, R9):
@@ -364,7 +367,7 @@ No setup task. The plan (PR #127) and this list are the setup. The one new packa
     - **Accepting or declining** enqueues `task_answered` to `assigned_by` (unless it's the same person), with the reason when given.
     - **A comment** enqueues `task_comment` to the assignee and the creator, once each, never the author, with the start of the comment.
     - **Withdraw:** take, answer, reassign, cancel, done and delete withdraw the task's `task_asked` and `task_unassigned_soon`; done, cancel and delete also withdraw `task_reminder`.
-    - `getTaskState(tx, id)`: status, assignee, deleted.
+    - `getTaskState(tx, id)`: status, assignee, deleted (built in T008).
     - Notifications are sent right after the action commits (`after()`).
   - **Tests**: integration (fake push service):
     - "008 AC-3.1 assigning someone notifies them with accept and decline";
