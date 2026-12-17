@@ -134,6 +134,19 @@ export async function withdrawAsking(tx: Transaction, taskIds: readonly string[]
   for (const id of taskIds) await withdraw(tx, { subject: { type: "task", id }, types: ASKING });
 }
 
+/**
+ * A reminder waiting to be sent (held back by quiet hours, for example) no
+ * longer applies: its time changed, its task went to someone else, or its
+ * event was deleted (AC-4.7; R5). A new one comes at the new time.
+ */
+export async function withdrawReminders(
+  tx: Transaction,
+  subject: { type: "task" | "event"; ids: readonly string[] },
+): Promise<void> {
+  const types: NotificationType[] = [subject.type === "task" ? "task_reminder" : "event_reminder"];
+  for (const id of subject.ids) await withdraw(tx, { subject: { type: subject.type, id }, types });
+}
+
 /** Done, cancelled or deleted: nothing about it applies any more, reminders included (R5). */
 export async function withdrawAll(tx: Transaction, taskIds: readonly string[]): Promise<void> {
   for (const id of taskIds) {

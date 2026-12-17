@@ -2,6 +2,7 @@ import { sql } from "kysely";
 
 import type { Transaction } from "@/lib/db/transaction";
 
+import { withdrawReminders } from "./notify";
 import { DEFAULT_REMINDER, remindAt, type Reminder } from "./rules/remind-at";
 import type { HouseDefaults } from "./schemas";
 
@@ -110,4 +111,6 @@ async function write(
     })
     .where("id", "=", id)
     .execute();
+  // The reminder for the old time, if it's still waiting to go, no longer applies.
+  await withdrawReminders(tx, { type: table === "tasks.tasks" ? "task" : "event", ids: [id] });
 }

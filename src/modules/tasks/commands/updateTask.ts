@@ -7,7 +7,7 @@ import { forWhomOf } from "../queries/task-rows";
 import { idSchema, seriesScopeSchema, updateTaskSchema } from "../schemas";
 import { localDayAndTime } from "../times";
 import { appointmentTimes } from "./appointment-times";
-import { notifyAsked, withdrawAsking } from "../notify";
+import { notifyAsked, withdrawAsking, withdrawReminders } from "../notify";
 import { refreshTaskReminders } from "../reminders";
 import { assignmentOf } from "./assignment";
 import { assertLiveEvent } from "./event-store";
@@ -100,6 +100,8 @@ export async function updateTask(
     // and another adult is asked to take it (AC-3.1).
     if (assignment) {
       await withdrawAsking(tx, [taskId]);
+      // Its reminder was for the last assignee (AC-4.7).
+      await withdrawReminders(tx, { type: "task", ids: [taskId] });
       if (assignment.status === "waiting" && assignment.assignee_id) {
         const title =
           changes.title ??

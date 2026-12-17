@@ -10,6 +10,7 @@ import {
   addDays,
   createEvent,
   createTask,
+  deleteEvent,
   getHouseDefaults,
   markDone,
   sendDueReminders,
@@ -373,5 +374,56 @@ describe("sending reminders (T014)", () => {
     await runJob(after(secondTime));
     await runJob(after(secondTime, 3));
     expect((await remindersOf(ben, id)).map((row) => row.params.on)).toEqual([first, later]);
+  });
+
+  it("008 AC-4.7 a reminder still waiting to go is withdrawn when it stops applying", async () => {
+    // Reminders held back (quiet hours, for example) are still unsent when things change.
+    const ben = await fixtures.memberWithLogin(anna.houseId, "adult", "Ben");
+    const withdrawn = async (subjectId: string) => {
+      const { rows } = await sql<{ withdrawn: boolean }>`
+        select withdrawn_at is not null as withdrawn from notifications.queue
+        where subject_id = ${subjectId} and type in ('task_reminder', 'event_reminder')
+        order by created_at`.execute(fixtures.db);
+      return rows.map((row) => row.withdrawn);
+    };
+    const due = addDays(today(), 3);
+    const make = (title: string) =>
+      as(anna, (tx) => createTask(tx, { title, dueOn: due, assigneeId: ben.memberId }));
+
+    // A new date.
+    const moved = await make("Moved while waiting");
+    await runJob(after((await reminderOf("tasks", moved)).remind_at));
+    expect(await withdrawn(moved)).toEqual([false]);
+    await as(anna, (tx) => updateTask(tx, moved, { dueOn: addDays(today(), 9) }));
+    expect(await withdrawn(moved)).toEqual([true]);
+
+    // Given to someone else.
+    const given = await make("Given away while waiting");
+    await runJob(after((await reminderOf("tasks", given)).remind_at));
+    await as(anna, (tx) =>
+      updateTask(tx, given, { assigneeId: anna.memberId, seenStatus: "waiting" }),
+    );
+    expect(await withdrawn(given)).toEqual([true]);
+
+    // A title change keeps it.
+    const renamed = await make("Renamed while waiting");
+    await runJob(after((await reminderOf("tasks", renamed)).remind_at));
+    await as(anna, (tx) => updateTask(tx, renamed, { title: "Renamed, still mine" }));
+    expect(await withdrawn(renamed)).toEqual([false]);
+
+    // An event deleted.
+    const event = await as(anna, (tx) =>
+      createEvent(tx, {
+        kind: "all_day",
+        title: "Deleted while waiting",
+        date: addDays(today(), 5),
+        participants: [ben.memberId],
+        guests: [],
+      }),
+    );
+    await runJob(after((await reminderOf("events", event)).remind_at));
+    expect(await withdrawn(event)).toEqual([false]);
+    await as(anna, (tx) => deleteEvent(tx, event));
+    expect(await withdrawn(event)).toEqual([true]);
   });
 });

@@ -4,7 +4,7 @@ import { requireMember } from "../current";
 import { TaskError } from "../errors";
 import { nextStatus } from "../rules/status";
 import { answerTaskSchema, idSchema } from "../schemas";
-import { notifyAnswered, withdrawAsking } from "../notify";
+import { notifyAnswered, withdrawAsking, withdrawReminders } from "../notify";
 import { acceptSeries } from "../series";
 import { assertSeen, lockTask } from "./task-store";
 
@@ -75,6 +75,8 @@ export async function answerTask(tx: Transaction, id: string, input: unknown): P
   }
   // Spec 008: the ask is answered (R5), and whoever asked hears it (AC-3.2).
   await withdrawAsking(tx, answered);
+  // Declined: it's open again, so a reminder waiting for them no longer applies (AC-4.7).
+  if (answer === "decline") await withdrawReminders(tx, { type: "task", ids: answered });
   await notifyAnswered(
     tx,
     house.id,

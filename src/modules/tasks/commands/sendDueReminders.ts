@@ -38,7 +38,9 @@ type Due = {
  * Answers how many notifications were added.
  */
 export async function sendDueReminders(tx: Transaction, now: Date = new Date()): Promise<number> {
-  const houses = new Set((await listHousesForJobs(tx)).map((house) => house.id));
+  // Only houses the jobs serve (not deleted ones): others' rows are never
+  // picked up, so they aren't locked and scanned again on every run.
+  const houses = (await listHousesForJobs(tx)).map((house) => house.id);
   const late = new Date(now.getTime() - REMINDER_LATE_HOURS * 3_600_000);
   let added = 0;
 
@@ -48,11 +50,11 @@ export async function sendDueReminders(tx: Transaction, now: Date = new Date()):
     where remind_at is not null and remind_at <= ${now}
       and remind_at is distinct from reminded_for
       and status not in ('done', 'cancelled') and deleted_at is null
+      and house_id = any(${houses}::uuid[])
     order by remind_at, id
     for update skip locked
   `.execute(tx);
   for (const task of tasks) {
-    if (!houses.has(task.house_id)) continue;
     if (task.remind_at > late && task.assignee_id) {
       added += await enqueue(
         tx,
@@ -78,11 +80,11 @@ export async function sendDueReminders(tx: Transaction, now: Date = new Date()):
     from tasks.events
     where remind_at is not null and remind_at <= ${now}
       and remind_at is distinct from reminded_for and deleted_at is null
+      and house_id = any(${houses}::uuid[])
     order by remind_at, id
     for update skip locked
   `.execute(tx);
   for (const event of events) {
-    if (!houses.has(event.house_id)) continue;
     if (event.remind_at > late) {
       // The notifications module keeps only active adults who sign in.
       const participants = await tx

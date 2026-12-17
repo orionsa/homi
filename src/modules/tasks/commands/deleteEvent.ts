@@ -3,6 +3,7 @@ import { sql } from "kysely";
 import type { Transaction } from "@/lib/db/transaction";
 
 import { requireMember } from "../current";
+import { withdrawReminders } from "../notify";
 import { idSchema } from "../schemas";
 import { lockEvent } from "./event-store";
 
@@ -20,6 +21,8 @@ export async function deleteEvent(tx: Transaction, id: string): Promise<void> {
     .set({ deleted_at: sql`now()` })
     .where("id", "=", eventId)
     .execute();
+  // Spec 008 (AC-4.7): a reminder of it still waiting to go no longer applies.
+  await withdrawReminders(tx, { type: "event", ids: [eventId] });
 }
 
 /** Brings a deleted event back, its tasks showing its name again (spec 007, AC-6.6). */
