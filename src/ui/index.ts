@@ -63,6 +63,11 @@ export { MoneyRow, type MoneyRowProps, type MoneyRowStatus } from "./components/
 export { MonthSwitcher, type MonthSwitcherProps } from "./components/MonthSwitcher";
 export { NavDrawer, type NavDrawerProps } from "./components/NavDrawer";
 export { NavList, type NavListItem, type NavListProps } from "./components/NavList";
+export {
+  bellCount,
+  NotificationBell,
+  type NotificationBellProps,
+} from "./components/NotificationBell";
 export { Columns, FormWidth, PageBody, type ColumnsProps } from "./components/PageBody";
 export { PalettePicker, type PalettePickerProps } from "./components/PalettePicker";
 export { PeriodSwitcher, type PeriodSwitcherProps } from "./components/PeriodSwitcher";
@@ -117,6 +122,7 @@ export {
   ArrowLeft,
   ArrowRight,
   Banknote,
+  Bell,
   CalendarClock,
   CalendarDays,
   ChevronDown,

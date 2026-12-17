@@ -295,10 +295,10 @@ No setup task. The plan (PR #127) and this list are the setup. The one new packa
 
 **Independent test**: quickstart Scenario 2.
 
-- [ ] T007 [P] [US2] Add NotificationBell to src/ui/components/
+- [x] T007 [P] [US2] Add NotificationBell to src/ui/components/
   - **Blocked by**: none
   - **Covers**: AC-2.2 (component part)
-  - **Files**: src/ui/components/NotificationBell.tsx (+ NotificationBell.test.tsx), src/ui/index.ts, src/app/dev/ui/sections/ (gallery entry: none, 3, 12), messages/*.json, tests/e2e/gallery.spec.ts, docs/architecture/ui-components.md (components table, change log)
+  - **Files**: src/ui/components/NotificationBell.tsx (+ NotificationBell.test.tsx), src/ui/index.ts and icons.tsx (the bell icon), src/app/dev/ui/sections/NotificationsSection.tsx and page.tsx (gallery entry: none, 3, 12), messages/*.json, tests/e2e/gallery.spec.ts, docs/architecture/ui-components.md (components table, change log)
   - **Acceptance criteria**:
     - A link with a bell icon, at least 44 px.
     - The count is shown as 1–9 or "9+", hidden at 0.

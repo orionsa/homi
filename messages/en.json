@@ -205,7 +205,8 @@
       "calendarWeek": "Calendar week",
       "calendarMonth": "Calendar month",
       "eventRow": "Event row",
-      "periodSwitcher": "Period switcher"
+      "periodSwitcher": "Period switcher",
+      "notificationBell": "Notification bell"
     },
     "rows": {
       "weights": "Weights",
@@ -271,7 +272,8 @@
       "calendarWeek": "A busy week (a list on a phone, columns on a computer)",
       "calendarMonth": "A busy month: bars across days and \"+N more\"",
       "eventRows": "Events: a range of days, a time slot, all day",
-      "periodSwitcher": "A week on the calendar; the arrows go to the previous and next"
+      "periodSwitcher": "A week on the calendar; the arrows go to the previous and next",
+      "unreadCounts": "Unread counts"
     },
     "samples": {
       "text": "Hello, home",
@@ -395,7 +397,8 @@
       "meetingWhen": "Wed 15/01 · 18:00–19:30",
       "schoolHall": "School hall",
       "sportsDay": "Sports day",
-      "sportsDayWhen": "Mon 02/03"
+      "sportsDayWhen": "Mon 02/03",
+      "unread": "{count, plural, =0 {Notifications} one {# unread notification} other {# unread notifications}}"
     }
   },
   "palettes": {

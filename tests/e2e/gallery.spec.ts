@@ -60,6 +60,8 @@ const COMPONENTS = [
   "EventRow",
   // Spec 007, T013.
   "PeriodSwitcher",
+  // Spec 008, T007.
+  "NotificationBell",
 ] as const;
 
 const PALETTES = ["teal", "indigo", "rose", "amber", "emerald", "slate"] as const;
@@ -124,6 +126,23 @@ test.describe("gallery", () => {
         section(page, component).getByRole("heading", { level: 2 }).first(),
       ).toBeVisible();
     }
+
+    // NotificationBell (spec 008, AC-2.2): no number, 3, and "9+", each named by its count.
+    const bells = section(page, "NotificationBell").getByTestId("notification-bell");
+    await expect(bells).toHaveCount(3);
+    await expect(section(page, "NotificationBell").getByTestId("notification-count")).toHaveText([
+      "3",
+      "9+",
+    ]);
+    await expect(bells.nth(1)).toHaveAccessibleName(
+      hebrew ? "3 התראות שלא נקראו" : "3 unread notifications",
+    );
+    // The count sits at the bell's end corner: right in English, left in Hebrew.
+    const bell = (await bells.nth(1).boundingBox())!;
+    const count = (await bells.nth(1).getByTestId("notification-count").boundingBox())!;
+    const countMiddle = count.x + count.width / 2;
+    const bellMiddle = bell.x + bell.width / 2;
+    expect(hebrew ? countMiddle < bellMiddle : countMiddle > bellMiddle).toBe(true);
 
     // Text: 6 variants × 5 tones, plus weights, a cut line, typed names and mixed text.
     const text = section(page, "Text");

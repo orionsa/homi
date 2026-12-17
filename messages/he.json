@@ -205,7 +205,8 @@
       "calendarWeek": "לוח שנה: שבוע",
       "calendarMonth": "לוח שנה: חודש",
       "eventRow": "שורת אירוע",
-      "periodSwitcher": "מעבר בין תקופות"
+      "periodSwitcher": "מעבר בין תקופות",
+      "notificationBell": "פעמון ההתראות"
     },
     "rows": {
       "weights": "עובי",
@@ -271,7 +272,8 @@
       "calendarWeek": "שבוע עמוס (רשימה בטלפון, עמודות במחשב)",
       "calendarMonth": "חודש עמוס: פסים לאורך ימים ו\"עוד N+\"",
       "eventRows": "אירועים: כמה ימים, שעות, יום שלם",
-      "periodSwitcher": "שבוע בלוח השנה; החצים עוברים לקודם ולבא"
+      "periodSwitcher": "שבוע בלוח השנה; החצים עוברים לקודם ולבא",
+      "unreadCounts": "מספר שלא נקראו"
     },
     "samples": {
       "text": "שלום, בית",
@@ -395,7 +397,8 @@
       "meetingWhen": "ד׳ 15/01 · 18:00–19:30",
       "schoolHall": "אולם בית הספר",
       "sportsDay": "יום ספורט",
-      "sportsDayWhen": "ב׳ 02/03"
+      "sportsDayWhen": "ב׳ 02/03",
+      "unread": "{count, plural, =0 {התראות} one {התראה אחת שלא נקראה} other {# התראות שלא נקראו}}"
     }
   },
   "palettes": {
