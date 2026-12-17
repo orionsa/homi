@@ -221,13 +221,21 @@ jobs:
 
   # AC-2.1, FR-032: end-to-end tests on a production build, at phone size in
   # Hebrew and English, against local Supabase inside the runner (research R14).
-  e2e:
-    name: e2e
+  # Split into 4 parts that run at the same time, each on its own runner with
+  # its own Supabase and app (decision #84): by spec 007 the suite took about
+  # 45 minutes in one job. The `e2e` job below is the one check the `main`
+  # rules require; it passes only when all 4 parts passed.
+  e2e-part:
+    name: e2e (part ${{ matrix.part }} of 4)
     runs-on: ubuntu-latest
-    # Spec 006 added the desktop projects; installing WebKit's system packages
-    # alone can take 10 minutes on a slow runner. Spec 005 brought the suite to
-    # over 1,000 tests (about 32 minutes of tests on a slow runner), so 50.
-    timeout-minutes: 50
+    strategy:
+      # Let every part finish, so one run shows all the failures.
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    # Installing WebKit's system packages alone can take 10 minutes on a slow
+    # runner, and both copies of the app are built in every part.
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -254,8 +262,23 @@ jobs:
         run: npm run seed
       - name: Install browsers
         run: npx playwright install --with-deps chromium webkit
-      - name: End-to-end tests
-        run: npm run test:e2e
+      - name: End-to-end tests (part ${{ matrix.part }} of 4)
+        run: npm run test:e2e -- --shard=${{ matrix.part }}/4
+
+  # The required check: green only when every part above is green.
+  e2e:
+    name: e2e
+    needs: e2e-part
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: All 4 parts passed
+        env:
+          RESULT: ${{ needs.e2e-part.result }}
+        run: |
+          echo "End-to-end parts: $RESULT"
+          test "$RESULT" = "success"
 
   build:
     name: build
