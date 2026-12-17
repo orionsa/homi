@@ -1062,6 +1062,18 @@
     "deletedTask": {
       "title": "This task was deleted",
       "body": "“{title}” was deleted. You can restore it from Deleted tasks."
+    },
+    "reminder": {
+      "label": "Reminder",
+      "none": "None",
+      "at_time": "At the time",
+      "hour_before": "1 hour before",
+      "day_before": "1 day before",
+      "eventDay_before": "The day before",
+      "two_days_before": "2 days before",
+      "week_before": "1 week before",
+      "hint": "Sent to whoever does it.",
+      "eventHint": "Sent to the adults taking part."
     }
   },
   "events": {
@@ -1647,7 +1659,15 @@
     "deleteText": "The house and everything in it will be hidden from everyone at once, and its invite links will stop working. Nothing is erased: for 30 days, any of its admins can restore it.",
     "deleteLabel": "Type the house's name",
     "deleteHint": "To confirm, type \"{name}\" exactly.",
-    "deleteButton": "Delete house"
+    "deleteButton": "Delete house",
+    "notifications": {
+      "title": "Notification defaults",
+      "intro": "The reminder new tasks and events start with. Each task or event can still change its own; existing ones keep theirs.",
+      "open": "Notification defaults",
+      "tasks": "New tasks",
+      "events": "New events",
+      "saved": "Defaults saved"
+    }
   },
   "welcome": {
     "tagline": "Your household, in one place.",

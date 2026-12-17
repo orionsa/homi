@@ -472,16 +472,17 @@ No setup task. The plan (PR #127) and this list are the setup. The one new packa
 
 **Independent test**: quickstart Scenario 4.
 
-- [ ] T013 [US4] Add the reminder field, the house defaults, and filling in existing tasks and events, in a new migration (the next free number, `…_reminders.sql`)
+- [x] T013 [US4] Add the reminder field, the house defaults, and filling in existing tasks and events, in a new migration (`0026_reminders.sql`)
   - **Blocked by**: T003
   - **Covers**: AC-4.1, AC-4.3 (field part), AC-4.4, AC-4.5, AC-4.6 (filling-in part), AC-4.8
   - **Files**:
-    - supabase/migrations/…_reminders.sql (the next free number), supabase/tests/tasks.test.sql (new checks), src/lib/db/types.ts;
+    - supabase/migrations/0026_reminders.sql, supabase/tests/tasks.test.sql (new checks), src/lib/db/types.ts;
     - src/modules/tasks/rules/remind-at.ts (+ test), src/modules/tasks/schemas.ts;
-    - src/modules/tasks/commands/{createTask,updateTask,createEvent,updateEvent,createUpcomingOccurrences,series-changes}.ts;
+    - src/modules/tasks/reminders.ts (built: the house's defaults, and `remind_at` worked out again after each save from what the row holds, so every write path shares one rule), series.ts (occurrences copy the series' reminder);
+    - src/modules/tasks/commands/{createTask,updateTask,createEvent,updateEvent,series-changes}.ts (createUpcomingOccurrences goes through series.ts), queries/{getTask,getEvent}.ts (their reminder, for the edit forms);
     - src/modules/tasks/commands/houseDefaults.ts and queries/getHouseDefaults.ts, index.ts;
-    - src/app/(app)/(shell)/tasks/TaskForm.tsx, the event form;
-    - src/app/(app)/(shell)/settings/house/notifications/{page.tsx,actions.ts} and a link from house settings;
+    - src/app/(app)/(shell)/tasks/TaskForm.tsx and ReminderField.tsx (shared with the event form), the new and edit pages, actions.ts; events/EventForm.tsx, its pages and actions.ts;
+    - src/app/(app)/(shell)/settings/house/notifications/{page.tsx,actions.ts,DefaultsForm.tsx} and a link from house settings;
     - messages/*.json;
     - tests/integration/tasks-reminders.test.ts, tests/e2e/reminders.spec.ts;
     - scripts/seed-tasks.ts (reminders on the seeded tasks and events).

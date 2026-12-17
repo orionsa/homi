@@ -10,6 +10,7 @@ import { firstDateFrom, makeOccurrences, OCCURRENCES_AHEAD_DAYS, readSeries } fr
 import { appointmentTimes } from "./appointment-times";
 import { assertActiveAdult, assignmentOf } from "./assignment";
 import { notifyAsked, notifyAskedInSeries } from "../notify";
+import { houseDefaultsOf, refreshTaskReminders } from "../reminders";
 import { assertLiveEvent } from "./event-store";
 import { writeForWhom } from "./task-store";
 
@@ -34,7 +35,9 @@ export async function createTask(tx: Transaction, input: unknown): Promise<strin
   const forWhom = task.forWhom ?? [];
   await assertActiveMembers(tx, house.id, forWhom);
   if (task.eventId) await assertLiveEvent(tx, house.id, task.eventId);
-  if (task.repeat) return createSeries(tx, task, member.id, house);
+  // Spec 008 (AC-4.1, AC-4.5): its reminder, the house's default unless chosen.
+  const reminder = task.reminder ?? (await houseDefaultsOf(tx, house.id)).taskReminder;
+  if (task.repeat) return createSeries(tx, { ...task, reminder }, member.id, house);
 
   const assignment = await assignmentOf(
     tx,
@@ -64,9 +67,11 @@ export async function createTask(tx: Transaction, input: unknown): Promise<strin
         ...when,
         status: "open",
         ...assignment,
+        reminder,
       })
       .returning("id")
       .executeTakeFirstOrThrow();
+    await refreshTaskReminders(tx, house.timeZone, [id]);
     await writeForWhom(tx, house.id, id, forWhom);
     // Spec 008 (AC-3.1): another adult is asked to take it.
     if (assignment?.status === "waiting" && assignment.assignee_id) {
@@ -138,6 +143,7 @@ async function createSeries(
         for_whom: task.forWhom ?? [],
         assignee_id: assigneeId,
         event_id: task.eventId ?? null,
+        reminder: task.reminder!,
       })
       .returning("id")
       .executeTakeFirstOrThrow();

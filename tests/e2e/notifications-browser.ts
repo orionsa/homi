@@ -190,3 +190,33 @@ export async function giveTaskTo(taskId: string, memberId: string): Promise<void
     await sql.end();
   }
 }
+
+/** Sets a house's reminder defaults straight in the database (spec 008, T013). */
+export async function setHouseDefaultsOf(
+  houseId: string,
+  taskReminder: string,
+  eventReminder: string,
+): Promise<void> {
+  const sql = postgres(databaseUrl(), { max: 1, onnotice: () => {} });
+  try {
+    await sql`
+      insert into tasks.house_defaults (house_id, task_reminder, event_reminder)
+      values (${houseId}, ${taskReminder}, ${eventReminder})
+      on conflict (house_id) where deleted_at is null
+      do update set task_reminder = excluded.task_reminder, event_reminder = excluded.event_reminder`;
+  } finally {
+    await sql.end();
+  }
+}
+
+/** A task's or event's reminder, as saved. */
+export async function reminderOf(table: "tasks" | "events", id: string): Promise<string> {
+  const sql = postgres(databaseUrl(), { max: 1, onnotice: () => {} });
+  try {
+    const [row] = await sql<{ reminder: string }[]>`
+      select reminder from ${sql(`tasks.${table}`)} where id = ${id}`;
+    return row!.reminder;
+  } finally {
+    await sql.end();
+  }
+}

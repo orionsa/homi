@@ -4,6 +4,7 @@ import { requireMember } from "../current";
 import { refusalsAsTaskErrors } from "../errors";
 import { assertActiveMembers } from "../members";
 import { eventInputSchema, idSchema } from "../schemas";
+import { refreshEventReminder } from "../reminders";
 import { eventColumns, lockEvent, writeParticipants } from "./event-store";
 
 /**
@@ -33,7 +34,13 @@ export async function updateEvent(tx: Transaction, id: string, input: unknown): 
   );
   const columns = eventColumns(event, house.timeZone);
   await refusalsAsTaskErrors(async () => {
-    await tx.updateTable("tasks.events").set(columns).where("id", "=", eventId).execute();
+    await tx
+      .updateTable("tasks.events")
+      .set({ ...columns, ...(event.reminder !== undefined ? { reminder: event.reminder } : {}) })
+      .where("id", "=", eventId)
+      .execute();
+    // Spec 008 (AC-4.7): the reminder follows the date, time and choice.
+    await refreshEventReminder(tx, house.timeZone, eventId);
     await writeParticipants(tx, house.id, eventId, participants, event.guests ?? []);
   });
 }

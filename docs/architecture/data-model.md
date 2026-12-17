@@ -17,6 +17,7 @@ The tables behind Homi, one Postgres schema per module. This is the design-level
 - 2026-12-16: notifications schema for spec 008 (plan): `deliveries` per device; quiet periods by day and time; the text written when shown, from the type and its values; own-member rules on every table and on the audit log; tasks gain reminder columns and `house_defaults`; setup step `notifications`. Exact rules: [spec 008 data-model.md](../../specs/008-notifications-today/data-model.md).
 - 2026-12-17: notifications can be written for someone else (spec 008, T003, migration 0021): `add_notification`, `delivery_settings` and `withdraw_notifications` are security-definer functions with their own checks, because the own-member rules stop a person from writing another person's rows.
 - 2026-12-17: notifications schema built (spec 008, T001, migration 0021): the five tables, their rules, the own-member rules, setup step `notifications`, switch `notifications`. The audit log's rule looks the row up (`notifications.is_own_row`) instead of reading `member_id` from the entry, because an update's entry holds only the columns that changed.
+- 2026-12-17: reminders (spec 008, T013, migration 0026): `reminder`, `remind_at` and `reminded_for` on `tasks.tasks` and `tasks.events`, `reminder` on `tasks.series`, the new household table `tasks.house_defaults` (one row per house), and the reminders job's partial indexes. Existing tasks with a date and every event got "1 day before"; times already passed are marked handled.
 - 2026-12-17: the `tasks-unassigned-soon` schedule (spec 008, T011, migration 0025): hourly at minute 20.
 - 2026-12-17: the `finance-bills-waiting` schedule (spec 008, T010, migration 0024): hourly at minute 25.
 - 2026-12-17: one browser used by two accounts (spec 008, T006, migration 0023): `notifications.take_over_device` turns the other person's device off when the caller holds the same subscription (address and both keys), so a device follows whoever allowed notifications last.
@@ -63,7 +64,9 @@ Rules: a login user belongs to at most one non-removed member (one house per use
 | `event_participants` | event, member (nullable), guest name (nullable); exactly one of the two |
 | `event_photos` | event, storage path, size |
 
-Reminder columns come with notifications, renewal columns with documents, and files other than photos with documents. Exact rules: [spec 007 data-model.md](../../specs/007-tasks-events/data-model.md).
+Reminders (spec 008): tasks and events have `reminder` (none, at the time, 1 hour before for a time, 1/2/7 days before), `remind_at` (when it comes, worked out by the tasks module on every save; 09:00 house time for dates without a time) and `reminded_for` (the time it was sent or skipped for); a series has the `reminder` its occurrences copy; `house_defaults` holds the house's defaults for new tasks and events. Exact rules: [spec 008 data-model.md](../../specs/008-notifications-today/data-model.md).
+
+Renewal columns come with documents, and files other than photos with documents. Exact rules: [spec 007 data-model.md](../../specs/007-tasks-events/data-model.md).
 
 How repeating tasks work:
 

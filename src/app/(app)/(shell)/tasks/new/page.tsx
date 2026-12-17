@@ -3,7 +3,8 @@ import { ZodError } from "zod";
 
 import { withUserTransaction, type Transaction } from "@/lib/db/transaction";
 import { safeNext } from "@/lib/safe-next";
-import { getEvent, isTaskError } from "@/modules/tasks";
+import { isReleased } from "@/lib/release";
+import { getEvent, getHouseDefaults, isTaskError } from "@/modules/tasks";
 
 import { taskFormData } from "../form-data";
 import { TaskForm } from "../TaskForm";
@@ -30,9 +31,11 @@ export default async function NewTaskPage({
   const { back: backParam, type, event: eventParam } = await searchParams;
   const back = safeNext(typeof backParam === "string" ? backParam : undefined, "/tasks");
   const t = await getTranslations("tasks.form");
-  const { data, event } = await withUserTransaction(user, async (tx) => ({
+  const { data, event, defaults } = await withUserTransaction(user, async (tx) => ({
     data: await taskFormData(tx, member, t("me")),
     event: typeof eventParam === "string" ? await eventOf(tx, eventParam) : undefined,
+    // Spec 008 (AC-4.5): a new task's reminder starts from the house's default.
+    defaults: await getHouseDefaults(tx),
   }));
   return (
     <TasksScreen title={t("newTitle")} back={back} form>
@@ -40,6 +43,7 @@ export default async function NewTaskPage({
         {...data}
         back={back}
         event={event}
+        reminders={await isReleased("notifications")}
         values={{
           type: type === "appointment" ? "appointment" : "todo",
           title: "",
@@ -51,6 +55,7 @@ export default async function NewTaskPage({
           assigneeId: "",
           description: "",
           forWhom: [],
+          reminder: defaults.taskReminder,
         }}
       />
     </TasksScreen>

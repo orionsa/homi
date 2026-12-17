@@ -14,6 +14,7 @@ export {
 export { createUpcomingOccurrences } from "./commands/createUpcomingOccurrences";
 export { deleteEvent, restoreEvent } from "./commands/deleteEvent";
 export { deleteTask, restoreTask } from "./commands/deleteTask";
+export { setHouseDefaults } from "./commands/houseDefaults";
 export { markDone, undoDone } from "./commands/markDone";
 export {
   addPhoto,
@@ -30,6 +31,7 @@ export type { EventParticipant, EventSummary } from "./queries/event-rows";
 export type { TaskPhoto } from "./queries/photo-rows";
 export { getCalendar, type CalendarThing } from "./queries/getCalendar";
 export { getEvent, type EventDetail } from "./queries/getEvent";
+export { getHouseDefaults } from "./queries/getHouseDefaults";
 export { getTask, type TaskComment, type TaskDetail } from "./queries/getTask";
 export { getTaskForExpense, type TaskForExpense } from "./queries/getTaskForExpense";
 export { listDeletedEvents, type DeletedEvent } from "./queries/listDeletedEvents";
@@ -66,6 +68,7 @@ export {
   type TaskNow,
 } from "./errors";
 export { occurrenceDates, rotationAssignee, type Occurrence } from "./rules/occurrences";
+export { DEFAULT_REMINDER, REMINDERS, remindAt, type Reminder } from "./rules/remind-at";
 export {
   allowedButtons,
   nextStatus,
@@ -106,6 +109,9 @@ export {
   type AnswerTaskInput,
   type CreateTaskInput,
   eventInputSchema,
+  houseDefaultsSchema,
+  reminderSchema,
+  type HouseDefaults,
   type EventInput,
   type EventKind,
   type RepeatRule,

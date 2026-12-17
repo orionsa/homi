@@ -54,6 +54,8 @@ function taskFrom(formData: FormData) {
     forWhom: formData.getAll("forWhom").map(String),
     // Only a task added from an event's page sends one (AC-6.3); an edit leaves the link as it is.
     ...(text(formData, "eventId") ? { eventId: text(formData, "eventId") } : {}),
+    // Spec 008 (AC-4.1): sent once notifications are released; the module checks it.
+    ...(text(formData, "reminder") ? { reminder: text(formData, "reminder") } : {}),
   };
   return text(formData, "type") === "appointment"
     ? {

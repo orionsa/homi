@@ -584,9 +584,25 @@ export interface TasksEvents {
   kind: string;
   location: string | null;
   note: string | null;
+  remind_at: Timestamp | null;
+  reminded_for: Timestamp | null;
+  reminder: Generated<string>;
   start_on: Timestamp | null;
   starts_at: Timestamp | null;
   title: string;
+  updated_at: Generated<Timestamp>;
+  updated_by: string | null;
+}
+
+export interface TasksHouseDefaults {
+  created_at: Generated<Timestamp>;
+  created_by: string | null;
+  deleted_at: Timestamp | null;
+  deleted_by: string | null;
+  event_reminder: Generated<string>;
+  house_id: string;
+  id: Generated<string>;
+  task_reminder: Generated<string>;
   updated_at: Generated<Timestamp>;
   updated_by: string | null;
 }
@@ -611,6 +627,7 @@ export interface TasksSeries {
   month_day: number | null;
   month_week: number | null;
   month_weekday: number | null;
+  reminder: Generated<string>;
   split_from: string | null;
   start_time: string | null;
   starts_on: Timestamp;
@@ -698,6 +715,9 @@ export interface TasksTasks {
   location: string | null;
   occurrence_number: number | null;
   occurs_on: Timestamp | null;
+  remind_at: Timestamp | null;
+  reminded_for: Timestamp | null;
+  reminder: Generated<string>;
   series_id: string | null;
   starts_at: Timestamp | null;
   status: Generated<string>;
@@ -745,6 +765,7 @@ export interface DB {
   "tasks.event_participants": TasksEventParticipants;
   "tasks.event_photos": TasksEventPhotos;
   "tasks.events": TasksEvents;
+  "tasks.house_defaults": TasksHouseDefaults;
   "tasks.series": TasksSeries;
   "tasks.series_acceptances": TasksSeriesAcceptances;
   "tasks.series_rotation": TasksSeriesRotation;

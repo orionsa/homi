@@ -6,6 +6,8 @@ import type { Transaction } from "@/lib/db/transaction";
 import { refusalsAsTaskErrors, TaskError } from "./errors";
 import { addDays } from "./rules/calendar-layout";
 import { occurrenceDates, rotationAssignee } from "./rules/occurrences";
+import type { Reminder } from "./rules/remind-at";
+import { refreshTaskReminders } from "./reminders";
 import type { RepeatRule, TaskStatus, TaskType } from "./schemas";
 import { zonedMoment } from "./times";
 
@@ -49,6 +51,8 @@ export type SeriesRow = {
   assignee_id: string | null;
   event_id: string | null;
   created_by: string | null;
+  /** Spec 008 (AC-4.8): each occurrence's reminder. */
+  reminder: Reminder;
 };
 
 /** The series' rule, as `occurrenceDates` reads it. */
@@ -100,6 +104,7 @@ export async function readSeries(
       "assignee_id",
       "event_id",
       "created_by",
+      "reminder",
     ])
     .where("id", "=", seriesId)
     .where("house_id", "=", houseId)
@@ -111,6 +116,7 @@ export async function readSeries(
         frequency: row.frequency as SeriesRow["frequency"],
         type: row.type as TaskType,
         for_whom: row.for_whom ?? [],
+        reminder: row.reminder as Reminder,
       }
     : undefined;
 }
@@ -231,6 +237,7 @@ export async function makeOccurrences(
       series_id: series.id,
       occurs_on: day,
       occurrence_number: number,
+      reminder: series.reminder,
     };
   });
 
@@ -262,6 +269,12 @@ export async function makeOccurrences(
         )
         .execute();
     }
+    // Spec 008 (AC-4.8): each one's reminder time, from the series' choice.
+    await refreshTaskReminders(
+      tx,
+      timeZone,
+      inserted.map((task) => task.id),
+    );
     return inserted.sort((a, b) => a.occurs_on.localeCompare(b.occurs_on)).map((task) => task.id);
   });
 }
@@ -323,6 +336,7 @@ export async function splitSeries(
       for_whom: old.for_whom,
       assignee_id: old.assignee_id,
       event_id: old.event_id,
+      reminder: old.reminder,
       split_from: old.id,
     })
     .returning("id")

@@ -2,6 +2,8 @@ import { z } from "zod";
 
 import { isDay } from "@/lib/months";
 
+import { REMINDERS } from "./rules/remind-at";
+
 /**
  * The tasks module's shared input checks (spec 007, data-model.md). Every
  * value from a request is checked with these before use; the database checks
@@ -165,6 +167,19 @@ const optionalIdSchema = z.preprocess(
 /** An optional member: an id, or null (or "") for nobody. */
 const optionalMemberSchema = optionalIdSchema;
 
+/** A reminder choice (spec 008, AC-4.1, AC-4.3; rules/remind-at.ts). */
+export const reminderSchema = z.enum(REMINDERS);
+
+/**
+ * The house's defaults for new tasks and events (spec 008, AC-4.5): "1 hour
+ * before" needs a time, which not every task or event has.
+ */
+export const houseDefaultsSchema = z.object({
+  taskReminder: reminderSchema.exclude(["hour_before"]),
+  eventReminder: reminderSchema.exclude(["hour_before"]),
+});
+export type HouseDefaults = z.infer<typeof houseDefaultsSchema>;
+
 /** What every task has, whatever its type (AC-1.1). */
 const taskFields = {
   title: titleSchema,
@@ -174,6 +189,8 @@ const taskFields = {
   assigneeId: optionalMemberSchema.optional(),
   /** The event it belongs to (AC-6.3); null or "" for none. */
   eventId: optionalIdSchema.optional(),
+  /** Spec 008 (AC-4.1): when its assignee is reminded; the house's default when left out. */
+  reminder: reminderSchema.optional(),
 };
 
 /** An optional end time; empty means none. */
@@ -280,6 +297,8 @@ export const updateTaskSchema = z.object({
    */
   repeat: repeatRuleSchema.optional(),
   rotation: rotationSchema.nullable().optional(),
+  /** Spec 008 (AC-4.1, AC-4.7): a new reminder; its time follows the date either way. */
+  reminder: reminderSchema.optional(),
 });
 export type UpdateTaskInput = z.input<typeof updateTaskSchema>;
 
@@ -345,6 +364,11 @@ const eventFields = {
     .max(50)
     .transform((names) => [...new Set(names)])
     .optional(),
+  /**
+   * Spec 008 (AC-4.3): when the adults taking part are reminded. Left out:
+   * the house's default for a new event, and as it was for a saved one.
+   */
+  reminder: reminderSchema.optional(),
 };
 
 /**

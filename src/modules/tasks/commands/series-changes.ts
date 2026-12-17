@@ -21,6 +21,7 @@ import {
 import { zonedMoment } from "../times";
 import { appointmentTimes } from "./appointment-times";
 import { notifyAskedInSeries, withdrawAll, withdrawAsking } from "../notify";
+import { refreshTaskReminders } from "../reminders";
 import { assertActiveAdult } from "./assignment";
 import { assertSeen, writeForWhom, type LockedTask } from "./task-store";
 
@@ -126,6 +127,8 @@ export async function changeFromNow(
       ...(changes.description !== undefined ? { description: changes.description } : {}),
       ...(changes.forWhom !== undefined ? { for_whom: changes.forWhom } : {}),
       ...(changes.eventId !== undefined ? { event_id: changes.eventId } : {}),
+      // Spec 008 (AC-4.8): later occurrences get the new reminder.
+      ...(changes.reminder !== undefined ? { reminder: changes.reminder } : {}),
       start_time: startTime ?? null,
       end_time: endTime ?? null,
       location:
@@ -247,6 +250,12 @@ export async function changeFromNow(
       .execute();
     if (changes.forWhom) await writeForWhom(tx, house.id, row.id, changes.forWhom);
   }
+  // Spec 008 (AC-4.7): their reminders follow the new dates, times and choice.
+  await refreshTaskReminders(
+    tx,
+    house.timeZone,
+    changing.map((row) => row.id),
+  );
   // Dates of a series split off later, replaced by splitSeries.
   await makeOccurrences(tx, house.id, house.timeZone, after, day, until);
   if (whoChanged) {
@@ -303,6 +312,7 @@ function templateColumns(series: SeriesRow, day: Day, timeZone: string) {
     title: series.title,
     description: series.description,
     event_id: series.event_id,
+    reminder: series.reminder,
   };
   if (series.type === "todo") {
     return { ...common, due_on: day, starts_at: null, ends_at: null, location: null };
