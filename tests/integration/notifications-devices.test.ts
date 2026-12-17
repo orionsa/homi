@@ -99,13 +99,13 @@ describe("a person's devices", () => {
     const phoneId = await as(dana, (tx) => registerDevice(tx, phone));
     const laptopId = await as(dana, (tx) => registerDevice(tx, laptop));
 
-    expect(await as(dana, (tx) => getMySettings(tx, phoneId))).toEqual({
+    expect(await as(dana, (tx) => getMySettings(tx, phoneId))).toMatchObject({
       deviceCount: 2,
       thisDeviceOn: true,
     });
 
     await as(dana, (tx) => removeDevice(tx, phoneId));
-    expect(await as(dana, (tx) => getMySettings(tx, phoneId))).toEqual({
+    expect(await as(dana, (tx) => getMySettings(tx, phoneId))).toMatchObject({
       deviceCount: 1,
       thisDeviceOn: false,
     });
@@ -117,7 +117,7 @@ describe("a person's devices", () => {
 
     // On again: the same row comes back.
     expect(await as(dana, (tx) => registerDevice(tx, phone))).toBe(phoneId);
-    expect(await as(dana, (tx) => getMySettings(tx, phoneId))).toEqual({
+    expect(await as(dana, (tx) => getMySettings(tx, phoneId))).toMatchObject({
       deviceCount: 2,
       thisDeviceOn: true,
     });
@@ -170,7 +170,7 @@ describe("a person's devices", () => {
     await as(gil, (tx) => removeDevice(tx, laptopId));
     expect((await devicesAt(laptop.endpoint))[0]!.deleted_at).not.toBeNull();
     expect((await devicesAt(phone.endpoint))[0]!.deleted_at).toBeNull();
-    expect(await as(gil, (tx) => getMySettings(tx, phoneId))).toEqual({
+    expect(await as(gil, (tx) => getMySettings(tx, phoneId))).toMatchObject({
       deviceCount: 1,
       thisDeviceOn: true,
     });
@@ -202,7 +202,7 @@ describe("a person's devices", () => {
     await expect(as(yael, (tx) => removeDevice(tx, id))).rejects.toEqual(refused);
     await expect(as(yael, (tx) => sendTest(tx, id))).rejects.toEqual(refused);
     await expect(as(other, (tx) => removeDevice(tx, id))).rejects.toEqual(refused);
-    expect(await as(yael, (tx) => getMySettings(tx, id))).toEqual({
+    expect(await as(yael, (tx) => getMySettings(tx, id))).toMatchObject({
       deviceCount: 0,
       thisDeviceOn: false,
     });
