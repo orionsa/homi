@@ -55,16 +55,25 @@ const STATUS_TONE: Record<string, ChipTone> = {
  * AC-7.2; former members labelled as such) and photos (AC-7.3, AC-7.4). Another
  * house's task or an unknown id: "page not found". A deleted one (opened from
  * a notification, spec 008 AC-2.7) says it was deleted, with a way to "Deleted
- * tasks".
+ * tasks". Opened from a notification (`?from=notification`, spec 008 AC-3.9),
+ * its buttons come first, under its status.
  *
  * While `finance` is released (AC-8.5): "Did this cost anything?" after
  * "Mark done" (AC-8.1), and the expenses that came from the task, read from
  * money each time, so they show their current amount or "deleted in money"
  * (AC-8.3, AC-8.4; research R9).
  */
-export default async function TaskPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function TaskPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const { user, house } = await tasksPage();
   const { id } = await params;
+  // Spec 008 (AC-3.9): opened from a notification, its buttons come first.
+  const fromNotification = (await searchParams).from === "notification";
   const t = await getTranslations("tasks");
   const finance = await isReleased("finance");
   const locale = await getLocale();
@@ -236,12 +245,25 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
     mine: comment.mine,
   }));
 
+  const buttons = (
+    <TaskButtons
+      taskId={task.id}
+      status={task.status}
+      buttons={task.buttons}
+      editHref={`/tasks/${task.id}/edit`}
+      people={peopleNames(members)}
+      askCost={finance}
+      repeating={task.repeat !== null}
+    />
+  );
+
   return (
     <TasksScreen title={task.title} userTitle back="/tasks" form>
       <div className="flex flex-wrap gap-2">
         <Chip tone={STATUS_TONE[task.status] ?? "neutral"}>{t(`status.${task.status}`)}</Chip>
         {task.overdue ? <Chip tone="warning">{t("row.overdue")}</Chip> : null}
       </div>
+      {fromNotification ? buttons : null}
       <Card as="section">
         <dl className="flex flex-col gap-3">
           {fields.map((field) => (
@@ -298,15 +320,7 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
           {line}
         </Text>
       ))}
-      <TaskButtons
-        taskId={task.id}
-        status={task.status}
-        buttons={task.buttons}
-        editHref={`/tasks/${task.id}/edit`}
-        people={peopleNames(members)}
-        askCost={finance}
-        repeating={task.repeat !== null}
-      />
+      {fromNotification ? null : buttons}
       <Photos
         owner={{ taskId: task.id }}
         photos={task.photos.map((photo) => ({ id: photo.id, url: photoUrl(photo.path) ?? "" }))}

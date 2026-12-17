@@ -23,9 +23,14 @@ function safePath(link) {
   return new URL(link, self.location.origin).origin === self.location.origin ? link : "/";
 }
 
-/** Where a tap opens: the link, marked with the notification's id so the page marks it read. */
+/**
+ * Where a tap opens: the link, marked with the notification's id so the page
+ * marks it read, and `from=notification`, so a task's page shows its buttons
+ * first (AC-3.9: phones that show no buttons on notifications).
+ */
 function addressFor(data) {
   const url = new URL(safePath(data.link), self.location.origin);
+  url.searchParams.set("from", "notification");
   if (typeof data.id === "string") url.searchParams.set("n", data.id);
   return url.href;
 }

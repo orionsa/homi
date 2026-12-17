@@ -7,6 +7,7 @@ export { enqueue, enqueueSchema, type EnqueueInput } from "./commands/enqueue";
 export { markAllRead, markRead } from "./commands/markRead";
 export { withdraw, withdrawSchema } from "./commands/withdraw";
 export { countUnread } from "./queries/countUnread";
+export { getForAction, type NotificationForAction } from "./queries/getForAction";
 export { getMySettings, type MySettings } from "./queries/getMySettings";
 export {
   LIST_DAYS,

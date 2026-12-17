@@ -566,6 +566,26 @@
       "older": "Older notifications",
       "unread": "Unread",
       "label": "Your notifications, newest first"
+    },
+    "act": {
+      "done": {
+        "accept": "Accepted: {title}",
+        "decline": "Declined: {title}",
+        "take": "It's yours: {title}",
+        "done": "Done: {title}",
+        "paid": "Paid: {bill}"
+      },
+      "refused": {
+        "deleted": "This task was deleted. Nothing changed.",
+        "reassigned": "This task was given to someone else. Nothing changed.",
+        "taken": "Someone already took this task. Nothing changed.",
+        "done": "This task is already done. Nothing changed.",
+        "cancelled": "This task was cancelled. Nothing changed.",
+        "notAsked": "This task isn't waiting for your answer any more. Nothing changed.",
+        "changed": "This task changed a moment ago. Open it to see how it is now.",
+        "paid": "This bill is already paid. Nothing changed.",
+        "billGone": "This bill doesn't wait for payment any more. Nothing changed."
+      }
     }
   },
   "shoppingGroups": {

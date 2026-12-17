@@ -2,9 +2,10 @@ import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 
 import { withUserTransaction } from "@/lib/db/transaction";
-import { listMine } from "@/modules/notifications";
+import { listMine, type NotificationAction } from "@/modules/notifications";
 import { Bell, Button, EmptyState, FormWidth, PageBody, TopBar } from "@/ui";
 
+import { actionsThatApply } from "./act";
 import { MarkAllRead } from "./MarkAllRead";
 import { notificationsPage } from "./notifications-server";
 import { NotificationRow } from "./NotificationRow";
@@ -16,7 +17,8 @@ const paramsSchema = z.object({ before: z.uuid().optional().catch(undefined) });
  * contracts/routes.md `/notifications`): the person's notifications from the
  * last 90 days, newest first, 30 at a time with "Older notifications"
  * (`?before=<id>`). Each row opens its link and is marked read on the way
- * (`?n=`); "Mark all as read" when any is unread. "Page not found" while
+ * (`?n=`); under it, its buttons that still apply (AC-2.7, AC-3.8); "Mark
+ * all as read" when any is unread. "Page not found" while
  * notifications aren't released (AC-7.4).
  */
 export default async function NotificationsPage({
@@ -24,10 +26,19 @@ export default async function NotificationsPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const { user, house } = await notificationsPage();
+  const { user, house, member } = await notificationsPage();
   const { before } = paramsSchema.parse(await searchParams);
   const t = await getTranslations("notifications.list");
-  const page = await withUserTransaction(user, (tx) => listMine(tx, { before }));
+  const { page, actions } = await withUserTransaction(user, async (tx) => {
+    const page = await listMine(tx, { before });
+    // Each row's buttons that still apply (AC-2.7), each subject read once.
+    const states = new Map<string, unknown>();
+    const actions = new Map<string, NotificationAction[]>();
+    for (const notification of page.notifications) {
+      actions.set(notification.id, await actionsThatApply(tx, notification, member.id, states));
+    }
+    return { page, actions };
+  });
   const anyUnread = page.notifications.some((notification) => !notification.read);
 
   return (
@@ -49,6 +60,7 @@ export default async function NotificationsPage({
                   <li key={notification.id} className="border-b border-border last:border-b-0">
                     <NotificationRow
                       notification={notification}
+                      actions={actions.get(notification.id) ?? []}
                       timeZone={house.timeZone}
                       unreadLabel={t("unread")}
                     />

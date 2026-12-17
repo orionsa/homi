@@ -428,14 +428,14 @@ No setup task. The plan (PR #127) and this list are the setup. The one new packa
   - **Tests**: integration "008 AC-3.3 an open task due within 2 days notifies every adult once with I'll take it"; a task taken before then sends nothing; the job twice adds nothing.
   - **How to test manually**: locally, add an open to-do due tomorrow, then `npm run job -- tasks-unassigned-soon` (after 09:00): both adults get "Nobody has taken". Run it again: nothing new.
 
-- [ ] T012 [US3] Act from a notification: the action route, the worker's buttons, and buttons in the list
+- [x] T012 [US3] Act from a notification: the action route, the worker's buttons, and buttons in the list
   - **Blocked by**: T008, T009, T010, T011
   - **Covers**: AC-2.7, AC-3.8, AC-3.9
   - **Files**:
-    - src/app/api/notifications/[id]/action/route.ts (+ test);
+    - src/app/api/notifications/[id]/action/route.ts (+ test), and a test for T008's read route;
     - src/modules/notifications/queries/getForAction.ts;
-    - public/sw.js (the follow-up notification, 401 opens the link);
-    - src/app/(app)/(shell)/notifications/NotificationRow.tsx (buttons that still apply) and page.tsx (each row's subject state from tasks, shopping and finance, research R5);
+    - public/sw.js (the follow-up notification and 401 opening the link were already in T005; a tap now adds `from=notification`);
+    - src/app/(app)/(shell)/notifications/act-core.ts and act.ts (what a button does and whether it still applies, shared by the route and the list), NotificationButtons.tsx, NotificationRow.tsx (buttons that still apply), actions.ts and page.tsx (each row's subject state from tasks, shopping and finance, research R5);
     - src/app/(app)/(shell)/tasks/[id]/page.tsx (`?from=notification` keeps the buttons at the top);
     - messages/*.json;
     - tests/integration/notifications-actions.test.ts, tests/e2e/notifications-actions.spec.ts;

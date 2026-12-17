@@ -2,9 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 
+import { getMembership } from "@/lib/auth";
 import { withUserTransaction } from "@/lib/db/transaction";
+import { sendHouseAfterResponse } from "@/lib/notifications/send-after";
 import { markAllRead, markRead, type NotificationErrorCode } from "@/modules/notifications";
 
+import { actOnNotification } from "./act";
 import { notificationsAction, notificationsErrorOf } from "./notifications-server";
 
 /** What the list's actions answer: done, or the refusal's code. */
@@ -38,4 +41,23 @@ export async function markReadAction(id: string, path: string): Promise<ReadResu
     return { status: "error", ...notificationsErrorOf(error) };
   }
   return { status: "ok" };
+}
+
+/** What a button in the list answers: done or refused, with what to say. */
+export type ListActResult = { status: "done" | "refused" | "not-found"; message: string | null };
+
+/**
+ * A button on a row of the list (spec 008, AC-2.7, AC-3.8): the same as the
+ * same button on the phone notification, and the same as the app's own.
+ */
+export async function actFromListAction(id: string, action: string): Promise<ListActResult> {
+  const user = await notificationsAction("/notifications");
+  const outcome = await actOnNotification(user, id, action);
+  revalidatePath("/", "layout");
+  if (outcome.status === "not-found") return { status: "not-found", message: null };
+  if (outcome.status === "done") {
+    const current = await getMembership();
+    if (current) sendHouseAfterResponse(current.house.id);
+  }
+  return outcome;
 }

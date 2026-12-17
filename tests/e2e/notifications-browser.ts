@@ -124,16 +124,19 @@ export async function addNotificationTo(
     link: string;
     actorMemberId?: string | null;
     subject?: { type: string; id: string } | null;
+    /** The buttons it offers. */
+    actions?: string[];
   },
 ): Promise<string> {
   const sql = postgres(databaseUrl(), { max: 1, onnotice: () => {} });
   try {
     const [row] = await sql<{ id: string }[]>`
       insert into notifications.queue
-        (house_id, member_id, type, actor_member_id, subject_type, subject_id, params, link)
+        (house_id, member_id, type, actor_member_id, subject_type, subject_id, params, link, actions)
       values (${houseId}, ${memberId}, ${notification.type}, ${notification.actorMemberId ?? null},
               ${notification.subject?.type ?? null}, ${notification.subject?.id ?? null},
-              ${sql.json((notification.params ?? {}) as postgres.JSONValue)}, ${notification.link})
+              ${sql.json((notification.params ?? {}) as postgres.JSONValue)}, ${notification.link},
+              ${notification.actions ?? []})
       returning id`;
     return row!.id;
   } finally {
@@ -158,6 +161,31 @@ export async function deleteTask(taskId: string): Promise<void> {
   const sql = postgres(databaseUrl(), { max: 1, onnotice: () => {} });
   try {
     await sql`update tasks.tasks set deleted_at = now() where id = ${taskId}`;
+  } finally {
+    await sql.end();
+  }
+}
+
+/** A task's status and assignee, as the database holds them. */
+export async function taskStatusOf(
+  taskId: string,
+): Promise<{ status: string; assignee_id: string | null }> {
+  const sql = postgres(databaseUrl(), { max: 1, onnotice: () => {} });
+  try {
+    const [row] = await sql<{ status: string; assignee_id: string | null }[]>`
+      select status, assignee_id from tasks.tasks where id = ${taskId}`;
+    return row!;
+  } finally {
+    await sql.end();
+  }
+}
+
+/** Gives a task to someone else, accepted, straight in the database (as if they took it). */
+export async function giveTaskTo(taskId: string, memberId: string): Promise<void> {
+  const sql = postgres(databaseUrl(), { max: 1, onnotice: () => {} });
+  try {
+    await sql`update tasks.tasks set status = 'accepted', assignee_id = ${memberId},
+      assigned_by = ${memberId} where id = ${taskId}`;
   } finally {
     await sql.end();
   }
