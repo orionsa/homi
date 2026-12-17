@@ -4,6 +4,7 @@ import type { Transaction } from "@/lib/db/transaction";
 import { todayIn } from "@/lib/months";
 import { listHousesForJobs } from "@/modules/identity";
 
+import { notifyAskedInSeries } from "../notify";
 import { addDays } from "../rules/calendar-layout";
 import { makeOccurrences, OCCURRENCES_AHEAD_DAYS, readSeries } from "../series";
 
@@ -39,6 +40,8 @@ export async function createUpcomingOccurrences(
       const row = await readSeries(tx, house.id, id);
       if (!row) continue;
       added += (await makeOccurrences(tx, house.id, house.timeZone, row, today, ahead)).length;
+      // Spec 008 (AC-3.1): someone whose first turn just arrived is asked, once per series.
+      await notifyAskedInSeries(tx, house.id, id);
     }
   }
   return added;

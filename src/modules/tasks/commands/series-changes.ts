@@ -20,6 +20,7 @@ import {
 } from "../series";
 import { zonedMoment } from "../times";
 import { appointmentTimes } from "./appointment-times";
+import { notifyAskedInSeries, withdrawAll, withdrawAsking } from "../notify";
 import { assertActiveAdult } from "./assignment";
 import { assertSeen, writeForWhom, type LockedTask } from "./task-store";
 
@@ -207,10 +208,14 @@ export async function changeFromNow(
         .set({ deleted_at: sql`now()`, detached: false })
         .where("id", "in", replaced)
         .execute();
+      // Spec 008 (R5): nothing about the replaced dates applies any more.
+      await withdrawAll(tx, replaced);
     }
     const first = firstDateFrom(ruleOf(after), day);
     if (first === null) throw new TaskError("invalid");
     await makeOccurrences(tx, house.id, house.timeZone, after, day, first > until ? first : until);
+    // Spec 008 (AC-3.1): each adult whose turns now wait is asked once.
+    await notifyAskedInSeries(tx, house.id, after.id);
     return;
   }
 
@@ -244,6 +249,15 @@ export async function changeFromNow(
   }
   // Dates of a series split off later, replaced by splitSeries.
   await makeOccurrences(tx, house.id, house.timeZone, after, day, until);
+  if (whoChanged) {
+    // Spec 008: the old asks no longer apply (R5); each adult whose turns now
+    // wait is asked once (AC-3.1).
+    await withdrawAsking(
+      tx,
+      changing.filter((row) => !finished(row.status)).map((row) => row.id),
+    );
+    await notifyAskedInSeries(tx, house.id, after.id);
+  }
 }
 
 /**
@@ -278,6 +292,8 @@ export async function deleteFromNow(
     .set({ deleted_at: sql`now()` })
     .where("id", "in", deleting)
     .execute();
+  // Spec 008 (R5): nothing about them applies any more.
+  await withdrawAll(tx, deleting);
 }
 
 /** The template's columns for an occurrence on `day` (as makeOccurrences writes them). */

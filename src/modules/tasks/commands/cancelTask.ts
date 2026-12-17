@@ -6,6 +6,7 @@ import { requireMember } from "../current";
 import { TaskError } from "../errors";
 import { nextStatus } from "../rules/status";
 import { idSchema, seenStatusSchema } from "../schemas";
+import { withdrawAll } from "../notify";
 import { assertSeen, lockTask } from "./task-store";
 
 /**
@@ -25,4 +26,6 @@ export async function cancelTask(tx: Transaction, id: string, input: unknown): P
     .set({ status: "cancelled", cancelled_at: sql`now()`, cancelled_by: member.id })
     .where("id", "=", taskId)
     .execute();
+  // Spec 008 (R5): nothing about it applies any more.
+  await withdrawAll(tx, [taskId]);
 }

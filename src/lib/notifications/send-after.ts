@@ -27,3 +27,20 @@ export function sendAfterResponse(memberIds: readonly string[]): void {
     }
   });
 }
+
+/**
+ * The same for a whole house: after a change in tasks, shopping or money,
+ * which may have notified any of its members (spec 008, T009–T011). The
+ * caller needn't know who; only rows already due go.
+ */
+export function sendHouseAfterResponse(houseId: string): void {
+  const push = webPush(process.env);
+  if (!push) return;
+  after(async () => {
+    try {
+      await sendDue(getDb(), { houseId, push });
+    } catch (error) {
+      log.error("Sending right after an action failed", { error });
+    }
+  });
+}

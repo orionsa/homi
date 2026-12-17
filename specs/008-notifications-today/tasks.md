@@ -354,14 +354,16 @@ No setup task. The plan (PR #127) and this list are the setup. The one new packa
 
 **Independent test**: quickstart Scenario 3.
 
-- [ ] T009 [US3] Notify about tasks: asked, accepted or declined, new comment, with withdraw
+- [x] T009 [US3] Notify about tasks: asked, accepted or declined, new comment, with withdraw
   - **Blocked by**: T003
   - **Covers**: AC-3.1, AC-3.2, AC-3.4, AC-3.7, AC-5.6 (tasks part)
   - **Files**:
-    - src/modules/tasks/commands/{assignment.ts,answerTask.ts,takeTask.ts,markDone.ts,cancelTask.ts,deleteTask.ts,comments.ts,createUpcomingOccurrences.ts};
+    - src/modules/tasks/notify.ts (what tasks tells notifications, in one place);
+    - src/modules/tasks/commands/{createTask.ts,updateTask.ts,series-changes.ts,answerTask.ts,takeTask.ts,markDone.ts,cancelTask.ts,deleteTask.ts,comments.ts,createUpcomingOccurrences.ts} (assigning is in create, update and "from now on"; `assignment.ts` itself is unchanged);
     - src/modules/tasks/index.ts (`getTaskState` came with T008);
-    - src/app/(app)/(shell)/tasks/actions.ts (send after commit, `send-after.ts`);
+    - src/app/(app)/(shell)/tasks/actions.ts and tasks-server.ts (send after commit: `sendHouseAfterResponse` in `src/lib/notifications/send-after.ts`, with `sendDue`'s new `houseId`);
     - tests/integration/notifications-tasks.test.ts.
+  - **Built**: a repeating task's ask is about the person's earliest waiting turn; accepting any turn withdraws it. A "from now on" change that moves who does it splits the series, so its people are asked again about the new one.
   - **Acceptance criteria** (research R5, R9):
     - **Assigning** another adult (create, edit, reassign) enqueues `task_asked` to the assignee, with Accept and Decline and link `/tasks/<id>`. A repeating series uses key `series:<id>:asked`, so each person is asked once per series; rotation too.
     - **Accepting or declining** enqueues `task_answered` to `assigned_by` (unless it's the same person), with the reason when given.

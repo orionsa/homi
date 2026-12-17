@@ -29,7 +29,7 @@ What `src/modules/notifications/index.ts` offers. Everything else in the module 
 
 | Function | Does | Covers |
 | --- | --- | --- |
-| `sendDue(db, { memberId?, push })` | Claims due rows (all, or one member's right after an action), sends them through `push` (`web-push` in the app, a fake in tests), records deliveries, retries, drops gone devices, and bundles more than 3 into a summary. Manages its own transactions (R4). | SC-001, AC-1.7, 5.5, FR-016 |
+| `sendDue(db, { memberId?, houseId?, push })` | Claims due rows (all, or one member's or one house's right after an action), sends them through `push` (`web-push` in the app, a fake in tests), records deliveries, retries, drops gone devices, and bundles more than 3 into a summary. Manages its own transactions (R4). | SC-001, AC-1.7, 5.5, FR-016 |
 
 ## Pure rules (exported for tests and screens)
 

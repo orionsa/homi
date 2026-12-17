@@ -7,6 +7,7 @@ import { forWhomOf } from "../queries/task-rows";
 import { idSchema, seriesScopeSchema, updateTaskSchema } from "../schemas";
 import { localDayAndTime } from "../times";
 import { appointmentTimes } from "./appointment-times";
+import { notifyAsked, withdrawAsking } from "../notify";
 import { assignmentOf } from "./assignment";
 import { assertLiveEvent } from "./event-store";
 import { asksForScope, changeFromNow, isOccurrence } from "./series-changes";
@@ -91,6 +92,28 @@ export async function updateTask(
       .where("id", "=", taskId)
       .execute();
     if (changes.forWhom) await writeForWhom(tx, house.id, taskId, changes.forWhom);
+    // Spec 008: a new assignee; what asked the last one no longer applies (R5),
+    // and another adult is asked to take it (AC-3.1).
+    if (assignment) {
+      await withdrawAsking(tx, [taskId]);
+      if (assignment.status === "waiting" && assignment.assignee_id) {
+        const title =
+          changes.title ??
+          (
+            await tx
+              .selectFrom("tasks.tasks")
+              .select("title")
+              .where("id", "=", taskId)
+              .executeTakeFirstOrThrow()
+          ).title;
+        await notifyAsked(
+          tx,
+          house.id,
+          { id: taskId, title, assigneeId: assignment.assignee_id },
+          member.id,
+        );
+      }
+    }
   });
 }
 

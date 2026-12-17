@@ -2,6 +2,7 @@ import type { Transaction } from "@/lib/db/transaction";
 
 import { requireMember } from "../current";
 import { idSchema } from "../schemas";
+import { withdrawAsking } from "../notify";
 import { assignmentOf } from "./assignment";
 import { assertSeen, lockTask } from "./task-store";
 
@@ -20,4 +21,6 @@ export async function takeTask(tx: Transaction, id: string): Promise<void> {
     .set({ ...(await assignmentOf(tx, task, member.id, member.id)) })
     .where("id", "=", taskId)
     .execute();
+  // Spec 008 (R5): "nobody has taken it" no longer applies.
+  await withdrawAsking(tx, [taskId]);
 }

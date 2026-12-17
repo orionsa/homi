@@ -9,6 +9,7 @@ import { addDays } from "../rules/calendar-layout";
 import { idSchema, seriesScopeSchema } from "../schemas";
 import { makeOccurrences, OCCURRENCES_AHEAD_DAYS, readSeries } from "../series";
 import { asksForScope, deleteFromNow, isOccurrence } from "./series-changes";
+import { notifyAskedInSeries, withdrawAll } from "../notify";
 import { lockTask } from "./task-store";
 
 /**
@@ -38,6 +39,8 @@ export async function deleteTask(tx: Transaction, id: string, scope?: unknown): 
     .set({ deleted_at: sql`now()`, ...(isOccurrence(task) ? { detached: true } : {}) })
     .where("id", "=", taskId)
     .execute();
+  // Spec 008 (R5): nothing about it applies any more.
+  await withdrawAll(tx, [taskId]);
 }
 
 /**
@@ -90,6 +93,7 @@ export async function restoreTask(tx: Transaction, id: string): Promise<void> {
       from,
       addDays(today, OCCURRENCES_AHEAD_DAYS),
     );
+    await notifyAskedInSeries(tx, house.id, deleted.series_id);
     return;
   }
   if (!task.detached) throw new TaskError("not-found");

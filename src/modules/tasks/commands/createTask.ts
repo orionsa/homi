@@ -9,6 +9,7 @@ import { createTaskSchema } from "../schemas";
 import { firstDateFrom, makeOccurrences, OCCURRENCES_AHEAD_DAYS, readSeries } from "../series";
 import { appointmentTimes } from "./appointment-times";
 import { assertActiveAdult, assignmentOf } from "./assignment";
+import { notifyAsked, notifyAskedInSeries } from "../notify";
 import { assertLiveEvent } from "./event-store";
 import { writeForWhom } from "./task-store";
 
@@ -67,6 +68,15 @@ export async function createTask(tx: Transaction, input: unknown): Promise<strin
       .returning("id")
       .executeTakeFirstOrThrow();
     await writeForWhom(tx, house.id, id, forWhom);
+    // Spec 008 (AC-3.1): another adult is asked to take it.
+    if (assignment?.status === "waiting" && assignment.assignee_id) {
+      await notifyAsked(
+        tx,
+        house.id,
+        { id, title: task.title, assigneeId: assignment.assignee_id },
+        member.id,
+      );
+    }
     return id;
   });
 }
@@ -162,6 +172,8 @@ async function createSeries(
       from,
       first > ahead ? first : ahead,
     );
+    // Spec 008 (AC-3.1): each adult whose turns wait is asked once.
+    await notifyAskedInSeries(tx, house.id, seriesId);
     return made[0]!;
   });
 }
