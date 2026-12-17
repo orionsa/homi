@@ -180,6 +180,14 @@ describe("removed, leaving and erased members", () => {
     ]) {
       expect(await countOf(table, erin), table).toBe(0);
     }
+    // Nothing of hers is left in the audit log: no entry of her rows, and
+    // no copy of her comment or her device's keys anywhere.
+    const { rows: audit } = await sql<{ n: number }>`
+      select count(*)::int as n from platform.audit_log
+      where table_name like 'notifications.%'
+        and (coalesce(after ->> 'member_id', before ->> 'member_id') = ${erin.memberId}
+             or after::text like '%drill%' or before::text like '%drill%')`.execute(fixtures.db);
+    expect(audit[0]!.n).toBe(0);
     // Anna's notification stays, without the start of the comment.
     const { rows } = await sql<{ actor_member_id: string; params: Record<string, string> }>`
       select actor_member_id, params from notifications.queue
