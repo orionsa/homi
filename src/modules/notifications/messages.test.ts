@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { NOTIFICATION_TYPES, type NotificationType } from "./rules/catalog";
-import { PARAMS_SCHEMAS, writeNotification, type WritingContext } from "./messages";
+import { NOTIFICATION_ACTIONS, NOTIFICATION_TYPES, type NotificationType } from "./rules/catalog";
+import { actionButtons, PARAMS_SCHEMAS, writeNotification, type WritingContext } from "./messages";
 
 const ANNA = "11111111-1111-4111-8111-111111111111";
 const BEN = "22222222-2222-4222-8222-222222222222";
@@ -149,5 +149,19 @@ describe("what a notification says", () => {
     expect(
       PARAMS_SCHEMAS.task_comment.safeParse({ title: "x", comment: "a".repeat(101) }).success,
     ).toBe(false);
+  });
+});
+
+describe("a notification's buttons", () => {
+  it("are titled in the person's language", () => {
+    expect(actionButtons(["accept", "decline"], "en")).toEqual([
+      { action: "accept", title: "Accept" },
+      { action: "decline", title: "Decline" },
+    ]);
+    for (const language of ["he", "en"] as const) {
+      for (const { title } of actionButtons(NOTIFICATION_ACTIONS, language)) {
+        expect(title).not.toMatch(/notifications\./);
+      }
+    }
   });
 });

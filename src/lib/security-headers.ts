@@ -46,6 +46,9 @@ export type CspOptions = {
  * - The browser may talk only to the app itself and to Supabase (the https
  *   address and its wss twin for live updates).
  * - No page can be shown inside another site's frame.
+ * - The one service worker, /sw.js, comes from the app itself (spec 008,
+ *   R2). It's named here because `'strict-dynamic'` makes browsers ignore
+ *   `'self'` in script-src, which they'd otherwise use for workers.
  */
 export function contentSecurityPolicy({
   nonce,
@@ -70,6 +73,7 @@ export function contentSecurityPolicy({
     // Sign-in forms post here, and Google sign-in continues on Supabase.
     `form-action 'self' ${supabase}`,
     "frame-ancestors 'none'",
+    "worker-src 'self'",
   ];
   if (new URL(appUrl).protocol === "https:") directives.push("upgrade-insecure-requests");
   return directives.join("; ");

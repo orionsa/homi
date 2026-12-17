@@ -8,7 +8,7 @@ import type { Language } from "@/modules/identity";
 
 import en from "../../../messages/en.json";
 import he from "../../../messages/he.json";
-import type { NotificationType } from "./rules/catalog";
+import type { NotificationAction, NotificationType } from "./rules/catalog";
 
 /**
  * What a notification says (spec 008, research R6; AC-3.10).
@@ -205,4 +205,16 @@ export function writeNotification(
       };
     }
   }
+}
+
+/** A notification's buttons with their titles in the person's language, for the phone notification. */
+export function actionButtons(
+  actions: readonly string[],
+  language: Language,
+): { action: NotificationAction; title: string }[] {
+  const t = translator(language);
+  return actions.map((action) => ({
+    action: action as NotificationAction,
+    title: t(`actions.${action as NotificationAction}`),
+  }));
 }

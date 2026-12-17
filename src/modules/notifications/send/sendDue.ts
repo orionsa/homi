@@ -5,7 +5,7 @@ import { withSystemTransaction, type Transaction } from "@/lib/db/transaction";
 import type { Push, PushOutcome, PushPayload } from "@/lib/push/outcome";
 import { getMemberNames, getNotificationProfiles } from "@/modules/identity";
 
-import { writeNotification } from "../messages";
+import { actionButtons, writeNotification } from "../messages";
 import { MAX_ATTEMPTS, nextAttemptAt } from "../rules/retry";
 import {
   claimDue,
@@ -149,7 +149,7 @@ async function claimAndPrepare(
       title: written.title,
       body: written.body,
       link: row.link,
-      actions: row.actions,
+      actions: actionButtons(row.actions, profile.language),
     };
     for (const device of devices.filter((each) => each.member_id === row.member_id)) {
       if (isDue(deliveryOf.get(`${row.id}:${device.id}`), now)) {

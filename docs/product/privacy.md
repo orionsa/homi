@@ -4,6 +4,7 @@ Anyone with a Google account can sign in to Homi. This document covers the pages
 
 ## Change log
 
+- 2026-12-17: The privacy page names the push services (spec 008, T005).
 - 2026-12-16: Phone notifications pass through your phone's or browser's push service, encrypted for your device (spec 008) (product owner).
 - 2026-12-09: Terms of use page at `/terms`, linked from the homepage; signing in is agreeing to it (product owner).
 - 2026-12-09: The homepage and privacy page are built (spec 004). Erasing an account by email has a written procedure ([account-erasure runbook](../runbooks/account-erasure.md)); for now it covers accounts without a house.

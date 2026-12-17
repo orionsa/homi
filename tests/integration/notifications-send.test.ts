@@ -134,7 +134,14 @@ describe("sending phone notifications", () => {
 
     const [payload] = fake.to(phone.endpoint);
     expect(Object.keys(payload!).sort()).toEqual(["actions", "body", "id", "link", "title"]);
-    expect(payload).toMatchObject({ id, link: "/tasks", actions: ["accept", "decline"] });
+    expect(payload).toMatchObject({
+      id,
+      link: "/tasks",
+      actions: [
+        { action: "accept", title: "אישור" },
+        { action: "decline", title: "סירוב" },
+      ],
+    });
     expect(payload!.body).toContain("Take out the bins");
     // Written in the person's language (Hebrew by default).
     expect(payload!.title).toMatch(/[֐-׿]/);

@@ -29,7 +29,19 @@ const nextConfig: NextConfig = {
   // Security headers that never change, on every response (AC-7.4). The
   // Content Security Policy changes per request, so src/proxy.ts sets it.
   async headers() {
-    return [{ source: "/:path*", headers: STATIC_SECURITY_HEADERS }];
+    return [
+      { source: "/:path*", headers: STATIC_SECURITY_HEADERS },
+      // The service worker (spec 008, R2): always checked for a new version,
+      // and allowed to handle the whole app.
+      {
+        source: "/sw.js",
+        headers: [
+          { key: "Cache-Control", value: "no-cache" },
+          { key: "Service-Worker-Allowed", value: "/" },
+          { key: "Content-Type", value: "text/javascript; charset=utf-8" },
+        ],
+      },
+    ];
   },
 };
 

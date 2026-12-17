@@ -158,8 +158,9 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Everything except Next.js's own files and static files (images, icons, the manifest).
+  // Everything except Next.js's own files and static files (images, icons, the
+  // manifest), and the service worker, which a signed-out phone must still get (spec 008, R2).
   matcher: [
-    "/((?!_next/static|_next/image|favicon\\.ico|.*\\.(?:png|jpg|jpeg|svg|ico|webp|webmanifest|txt)$).*)",
+    "/((?!_next/static|_next/image|favicon\\.ico|sw\\.js$|.*\\.(?:png|jpg|jpeg|svg|ico|webp|webmanifest|txt)$).*)",
   ],
 };

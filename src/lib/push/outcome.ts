@@ -15,7 +15,8 @@ export type PushPayload = {
   title: string;
   body: string;
   link: string;
-  actions: string[];
+  /** The buttons, each with its title in the person's language. */
+  actions: { action: string; title: string }[];
 };
 
 export type PushOutcome =

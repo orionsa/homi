@@ -193,7 +193,7 @@ No setup task. The plan (PR #127) and this list are the setup. The one new packa
     2. `npm run test:integration -- notifications-send`: passes.
     3. Follow docs/runbooks/push-keys.md before testing the pull request (plan, "Owner actions"): the preview builds only once the Preview keys are in Vercel.
 
-- [ ] T005 [P] Add the service worker, its security header and proxy exception, and the privacy text about push services
+- [x] T005 [P] Add the service worker, its security header and proxy exception, and the privacy text about push services
   - **Blocked by**: none
   - **Covers**: none (FR-019; the worker is tested end to end from T006 on)
   - **Files**:
@@ -201,14 +201,15 @@ No setup task. The plan (PR #127) and this list are the setup. The one new packa
     - src/lib/security-headers.ts (`worker-src 'self'`) and security-headers.test.ts;
     - src/proxy.ts (the matcher leaves `/sw.js` alone) and its test;
     - next.config.ts (`Cache-Control: no-cache` and `Service-Worker-Allowed: /` for `/sw.js`);
-    - src/app/(public)/privacy/page.tsx and messages/*.json (the push services, as privacy.md now says);
-    - tests/e2e/privacy.spec.ts;
+    - src/app/(public)/privacy/page.tsx and messages/*.json (the push services, as privacy.md now says), docs/product/privacy.md (change log);
+    - tests/e2e/public-pages.spec.ts (where the privacy page's tests already are);
+    - src/modules/notifications/messages.ts, send/sendDue.ts (each button's title in the person's language, in the payload, since the worker doesn't know the language);
     - docs/architecture/architecture.md (change log).
   - **Acceptance criteria** (research R2):
     - `public/sw.js`:
       - `push` shows the notification from the payload (title, body, the icon, `data` with link, id and actions; action buttons where the browser has them);
       - `notificationclick` with no action focuses an open Homi window or opens one at `link?n=<id>`;
-      - with an action, it posts `{ action }` to `/api/notifications/<id>/action` and shows the answer's `message` as a short notification. A 401 opens the link instead (the route arrives in T012; until then the worker opens the link);
+      - with an action, it posts `{ action }` to `/api/notifications/<id>/action` and shows the answer's `message` as a short notification. A 401, or any answer without a `message`, opens the link instead (the route arrives in T012; until then the worker opens the link). "Open the list" and "Enter amount" open the link: they need the screen;
       - no `fetch` handler, no caching.
     - The Content Security Policy has `worker-src 'self'`.
     - A signed-out request to `/sw.js` gets the file, not the sign-in page.
