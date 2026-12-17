@@ -27,7 +27,7 @@ description: "Tasks for spec 008 — Notifications and Today"
 - **Today's new sections** follow the `tasks`, `shopping` and `finance` switches instead (AC-8.9).
 - Locally and on previews every switch is on.
 
-**Owner first**: T006 is the first task whose preview test needs the push keys in Vercel's Preview environment (plan, "Owner actions"; the runbook comes with T004). A batch stops before T006 until you've added them.
+**Owner first**: the push keys go in Vercel's Preview and Production environments before T004's pull request is tested (plan, "Owner actions"; the runbook comes with T004): from T004 on, previews and production need them to build. T006 is the first task that uses them on a screen.
 
 **How to read a task**: the checklist line says what and where. The indented block says what must be merged first (**Blocked by**), which acceptance criteria it covers, the files, its own acceptance criteria, its tests, and the steps you run before ticking the pull request's checklist.
 
@@ -249,6 +249,7 @@ No setup task. The plan (PR #127) and this list are the setup. The one new packa
       - iPhone instructions, and "add to home screen" instead of Allow when it's iOS and not the installed app (AC-1.2);
       - Android instructions with Allow;
       - Allow asks the browser, subscribes with `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, saves the device (`registerDevice`), sets `homi_device`, marks the step finished and sends the test (AC-1.3);
+      - one browser used by two accounts: the device's endpoint is unique across everyone, but a person can't see another's row, so registering takes the device over from the other person through a security-definer function with its own checks (found in the T001–T005 review);
       - a refusal or an earlier block shows how to allow it again (AC-1.4);
       - Skip goes home.
     - The checklist shows "Install and notifications" until the step is finished (AC-1.5; research R12).
