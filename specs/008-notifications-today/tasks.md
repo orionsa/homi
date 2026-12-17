@@ -598,8 +598,9 @@ No setup task. The plan (PR #127) and this list are the setup. The one new packa
     - The removal-callers test fails if a caller forgets `releaseMember`.
   - **How to test manually** (preview): with a throwaway adult in House A who allowed notifications in their browser, remove them as admin, then tap "I'm going shopping" as another adult: the removed adult's browser gets nothing.
 
-- [ ] T017 [US7] Check access, audit and the switch across all of notifications, and seed House A's notifications
+- [x] T017 [US7] Check access, audit and the switch across all of notifications, and seed House A's notifications
   - **Blocked by**: T012, T014, T015, T016
+  - **Built**: the production e2e is tests/e2e/production/notifications.spec.ts (extended, not a new file); the AC-7.2 unit test is src/app/notification-links.test.ts. Seeded notifications are marked sent, so a preview never pushes them; reminders over the coming week come from the seeded tasks and events (T013).
   - **Covers**: AC-3.11, AC-7.1, AC-7.2, AC-7.3, AC-7.4
   - **Files**: tests/integration/notifications-access.test.ts, tests/e2e/notifications-production.spec.ts, scripts/seed-notifications.ts and scripts/seed.ts, tests/integration/seed.test.ts
   - **Acceptance criteria**:

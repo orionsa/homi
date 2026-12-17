@@ -7,6 +7,7 @@ import { createDb } from "@/lib/db/client";
 import { withUserTransaction, type SignedInUser } from "@/lib/db/transaction";
 import { listTasks, listWaitingForMe } from "@/modules/tasks";
 
+import { SEEDED_TYPES, seedNotificationsId } from "../../scripts/seed-notifications.ts";
 import { seedShoppingId } from "../../scripts/seed-shopping.ts";
 import { seedTasksId } from "../../scripts/seed-tasks.ts";
 import { generateSecret } from "../../scripts/setup-local.ts";
@@ -351,6 +352,46 @@ describe("seed", () => {
     const [inB] = await sql<{ n: number }[]>`
       select (select count(*) from tasks.tasks where house_id = ${houseB!})::int
            + (select count(*) from tasks.events where house_id = ${houseB!})::int as n`;
+    expect(inB!.n).toBe(0);
+  });
+
+  it("008 the seed gives House A's adults a notification of each type and quiet hours, and House B none", async () => {
+    const [houseA, houseB] = SEED_HOUSES.map((house) => house.id);
+    const adults = SEED_MEMBERS.filter(
+      (member) => member.house === "Test House A" && member.role !== "kid",
+    );
+    for (const adult of adults) {
+      const key = adult.role === "admin" ? "admin" : "adult";
+      const ids = SEEDED_TYPES.map((type) => seedNotificationsId(houseA!, `${key}-${type}`));
+      const rows = await sql<{ type: string; read: boolean; sent: boolean }[]>`
+        select type, read_at is not null as read, sent_at is not null as sent
+        from notifications.queue
+        where id = any(${ids}::uuid[]) and member_id = ${adult.id} and deleted_at is null`;
+      // Every type once, read and unread, and none waiting to be pushed.
+      expect(rows.map((row) => row.type).sort()).toEqual([...SEEDED_TYPES].sort());
+      expect(new Set(rows.map((row) => row.read))).toEqual(new Set([true, false]));
+      expect(rows.every((row) => row.sent)).toBe(true);
+    }
+    const quiet = await sql<{ member_id: string; start_time: string; end_time: string }[]>`
+      select member_id, start_time::text, end_time::text from notifications.quiet_hours
+      where id = ${seedNotificationsId(houseA!, "adult-quiet")} and deleted_at is null`;
+    expect(quiet).toEqual([
+      {
+        member_id: SEED_MEMBERS.find((m) => m.displayName === "Adult A")!.id,
+        start_time: "22:00:00",
+        end_time: "07:00:00",
+      },
+    ]);
+    // Reminders over the coming week come from the seeded tasks and events.
+    const [reminders] = await sql<{ n: number }[]>`
+      select (select count(*) from tasks.tasks where house_id = ${houseA!} and deleted_at is null
+                and remind_at between now() and now() + interval '7 days')::int
+           + (select count(*) from tasks.events where house_id = ${houseA!} and deleted_at is null
+                and remind_at between now() and now() + interval '7 days')::int as n`;
+    expect(reminders!.n).toBeGreaterThan(0);
+    const [inB] = await sql<{ n: number }[]>`
+      select (select count(*) from notifications.queue where house_id = ${houseB!})::int
+           + (select count(*) from notifications.quiet_hours where house_id = ${houseB!})::int as n`;
     expect(inB!.n).toBe(0);
   });
 

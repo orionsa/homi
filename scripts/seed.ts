@@ -15,6 +15,7 @@ import { fileURLToPath } from "node:url";
 import postgres from "postgres";
 
 import { seedMoney } from "./seed-money.ts";
+import { seedNotifications } from "./seed-notifications.ts";
 import { seedShopping } from "./seed-shopping.ts";
 import { seedTasks } from "./seed-tasks.ts";
 
@@ -254,6 +255,11 @@ export async function seed(settings: SeedSettings): Promise<void> {
         adminId: memberId("Admin A"),
         adultId: memberId("Adult A"),
         kidId: memberId("Kid A"),
+      });
+      // Spec 008: example notifications and quiet hours for House A; House B gets none.
+      await seedNotifications(tx, SEED_HOUSES[0].id, {
+        adminId: memberId("Admin A"),
+        adultId: memberId("Adult A"),
       });
     });
   } finally {
