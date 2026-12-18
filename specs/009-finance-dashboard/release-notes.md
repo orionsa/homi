@@ -34,7 +34,7 @@ Once `dashboard` is on in production, T020 removes the old month summary: `/mone
 | --- | --- | --- | --- |
 | Acceptance coverage | SC-007 (automated part) | `npm run check:ac` on `main` (ad250ac) | **Pass.** 65 of 65 criteria named in automated tests, with no manual-only exceptions. Specs 001–008 still pass. |
 | Same numbers everywhere | SC-003, SC-009 | The dashboard, comparison, category and year tests check every figure against spec 003's month totals, to the agora (CI on #138–#140). | **Pass.** |
-| Isolation and roles | SC-006 | `tests/integration/isolation.test.ts` and the access sweep of T018 (CI on #140). | **Pass.** |
+| Isolation and roles | SC-006 | `tests/integration/isolation.test.ts` (the budget tables) and `tests/integration/finance-access.test.ts` (T018's access sweep), CI on #140. | **Pass.** |
 | Production with the switch off | US8 | `tests/e2e/production/money.spec.ts`: a production build with `dashboard` off shows the old summary and none of the new screens. | **Pass** (CI on ad250ac). |
 | CI on `main` | Every automated test | GitHub Actions on ad250ac | **Pass.** Every job green, including the production migration. |
 
