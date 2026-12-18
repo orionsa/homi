@@ -4,7 +4,8 @@ import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 
 import { withUserTransaction, type SignedInUser } from "@/lib/db/transaction";
 import { addMonths, monthOf, todayIn } from "@/lib/months";
-import { createExpense, getMonthSummary, listMonthExpenses } from "@/modules/finance";
+import { addRefund, createExpense, getMonthSummary, listMonthExpenses } from "@/modules/finance";
+import { monthTotals } from "@/modules/finance/queries/monthTotals";
 
 import { seedMoney } from "../../scripts/seed-money.ts";
 import { Fixtures, requireSupabaseApi, type TestMember } from "./fixtures";
@@ -267,5 +268,76 @@ describe("the summary's rules", () => {
       const seeded = await as(admin.user, (tx) => getMonthSummary(tx, month));
       expect(seeded.must + seeded.niceToHave, month).toBe(seeded.expenses);
     }
+  });
+});
+
+// Spec 009, T003: the month summary is now worked out by monthTotals, for one
+// month or many (research R5). The tests above pass unchanged; these check
+// that many months at once give exactly what each month gives alone.
+describe("monthTotals (spec 009)", () => {
+  it("009 AC-3.2 monthTotals over 12 months equals getMonthSummary for each of them, to the agora", async () => {
+    // The seeded house: a refunded flight, a spread electricity bill, an
+    // estimate and an expected mortgage (see the hand-worked numbers above).
+    const months = Array.from({ length: 12 }, (_, index) => addMonths(T, index - 11));
+    const house = { id: admin.houseId, timeZone: "Asia/Jerusalem" };
+    const totals = await as(admin.user, (tx) => monthTotals(tx, house, months));
+    expect([...totals.keys()]).toEqual(months);
+    let withData = 0;
+    for (const month of months) {
+      const alone = await as(admin.user, (tx) => getMonthSummary(tx, month));
+      const many = totals.get(month);
+      if (many === null) {
+        // Before the house's first data: nothing at all was spent or earned.
+        expect(alone, month).toMatchObject({ income: 0, expenses: 0 });
+        continue;
+      }
+      withData += 1;
+      expect(many, month).toEqual(alone);
+    }
+    // The spread electricity months, last month and this month all have data.
+    expect(withData).toBeGreaterThanOrEqual(4);
+    expect(totals.get(L)).toMatchObject({ expenses: 910695 });
+    expect(totals.get(T)).toMatchObject({ expenses: 748690, expected: 420000, estimated: 45000 });
+  });
+
+  it("009 AC-3.5 months before the house's first data are empty, not zero", async () => {
+    const house = { id: empty.houseId, timeZone: "Asia/Jerusalem" };
+    await as(empty.user, (tx) =>
+      createExpense(tx, { amount: 2500, categoryId: empty.categories.car!, paidOn: "2031-06-10" }),
+    );
+    const totals = await as(empty.user, (tx) =>
+      monthTotals(tx, house, ["2031-04", "2031-05", "2031-06", "2031-07"]),
+    );
+    expect(totals.get("2031-04")).toBeNull();
+    expect(totals.get("2031-05")).toBeNull();
+    expect(totals.get("2031-06")).toMatchObject({ expenses: 2500 });
+    // After the first data, an empty month is zero, not "no data".
+    expect(totals.get("2031-07")).toMatchObject({ expenses: 0, income: 0 });
+  });
+
+  it("009 AC-3.8 a refund in April for a February expense lowers February only", async () => {
+    const house = { id: empty.houseId, timeZone: "Asia/Jerusalem" };
+    const expenseId = await as(empty.user, (tx) =>
+      createExpense(tx, {
+        amount: 10000,
+        categoryId: empty.categories.clothes!,
+        paidOn: "2033-02-14",
+      }),
+    );
+    const before = await as(empty.user, (tx) =>
+      monthTotals(tx, house, ["2033-02", "2033-03", "2033-04"]),
+    );
+    await as(empty.user, (tx) =>
+      addRefund(tx, expenseId, { amount: 3000, receivedOn: "2033-04-10" }),
+    );
+    const after = await as(empty.user, (tx) =>
+      monthTotals(tx, house, ["2033-02", "2033-03", "2033-04"]),
+    );
+    expect(after.get("2033-02")!.expenses).toBe(before.get("2033-02")!.expenses - 3000);
+    expect(after.get("2033-03")).toEqual(before.get("2033-03"));
+    expect(after.get("2033-04")).toEqual(before.get("2033-04"));
+    expect(await as(empty.user, (tx) => getMonthSummary(tx, "2033-02"))).toEqual(
+      after.get("2033-02"),
+    );
   });
 });

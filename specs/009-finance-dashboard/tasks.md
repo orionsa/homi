@@ -48,13 +48,13 @@ No setup task. The plan (PR #136) and this list are the setup. No new package (d
 
 **Independent test**: `npm run test:db && npm run test:integration && npm run test:unit` pass, including the new `009 AC-…` tests, and spec 003's month-summary tests pass unchanged.
 
-- [ ] T001 Add the budgets tables, their rules and the `dashboard` switch in supabase/migrations/0031_budgets.sql
+- [x] T001 Add the budgets tables, their rules and the `dashboard` switch in supabase/migrations/0031_budgets.sql
   - **Blocked by**: none (the plan, PR #136, is merged)
   - **Covers**: AC-8.1 (database part), AC-8.3 (database part)
   - **Files**:
     - supabase/migrations/0031_budgets.sql, supabase/tests/budgets.test.sql;
     - src/lib/db/types.ts (regenerated with `npm run db:types`);
-    - src/lib/release-switches.ts (`FEATURES` gains `"dashboard"`) and src/lib/release.test.ts;
+    - src/lib/release-switches.ts (`FEATURES` gains `"dashboard"`) and tests/integration/release.test.ts (the switch row, off);
     - tests/integration/isolation.test.ts (both new tables), tests/integration/fixtures.ts and tests/e2e/fixtures.ts (clean-up of both tables; one row in each for isolation);
     - docs/architecture/data-model.md only if the built tables differ from it (it was updated with the plan).
   - **Acceptance criteria**:
@@ -70,7 +70,7 @@ No setup task. The plan (PR #136) and this list are the setup. No new package (d
     - The convention test passes for both tables; release.test.ts finds the `dashboard` row.
   - **How to test manually**: `npm run db:reset && npm run test:db`: passes. In local Supabase Studio, `finance` has `budgets` and `budget_alerts_sent`, and the switch `dashboard` is off.
 
-- [ ] T002 [P] Add the budget rules: a month's budget, thresholds, percent and tone, in src/modules/finance/arithmetic/budgetMonth.ts
+- [x] T002 [P] Add the budget rules: a month's budget, thresholds, percent and tone, in src/modules/finance/arithmetic/budgetMonth.ts
   - **Blocked by**: none
   - **Covers**: AC-1.3 (rule part), AC-2.3 (rule part), AC-4.3 (rule part), AC-4.6 (rule part)
   - **Files**: src/modules/finance/arithmetic/budgetMonth.ts and budgetMonth.test.ts
@@ -86,7 +86,7 @@ No setup task. The plan (PR #136) and this list are the setup. No new package (d
     - "009 AC-4.3 the tone is warning from 80% and over above 100%", at 79.99%, 80%, 100% and 100.01% of ₪800.
   - **How to test manually**: `npm run test:unit -- budgetMonth`: passes.
 
-- [ ] T003 Split the month summary into `monthTotals` for one or many months, in src/modules/finance/queries/monthTotals.ts
+- [x] T003 Split the month summary into `monthTotals` for one or many months, in src/modules/finance/queries/monthTotals.ts
   - **Blocked by**: none
   - **Covers**: AC-3.2 (module part), AC-3.5 (module part), AC-3.8 (module part)
   - **Files**:
@@ -94,8 +94,8 @@ No setup task. The plan (PR #136) and this list are the setup. No new package (d
     - src/modules/finance/arithmetic/trend.ts and trend.test.ts (a month's trend figures and the empty months);
     - tests/integration/finance-summary.test.ts (spec 003's tests unchanged, plus the new ones).
   - **Acceptance criteria**:
-    - `monthTotals(tx, houseId, months)` answers spec 003's `MonthSummary` for each month asked, from one grouped query over `expense_months`, one over income entries, one `loadBills` and `summarizeMonth` per month (research R5), and `null` for a month before the house's first month with any expense row or income entry.
-    - `getMonthSummary` answers exactly what it did before, through `monthTotals`.
+    - `monthTotals(tx, house, months)` answers spec 003's `MonthSummary` for each month asked, from one grouped query over `expense_months`, one over income entries, one `loadBills` and `summarizeMonth` per month (research R5), and `null` for a month before the house's first month with any expense row or income entry. (As built: it takes the caller's house, `{ id, timeZone }` from `requireMember`, because the unpaid bills' parts need the house's today.)
+    - `getMonthSummary` answers exactly what it did before, through the same code. (As built: both call `monthSummaries`, in the same file, which answers every month's full summary and the house's first month; `monthTotals` turns the months before it into `null`. `getMonthSummary` keeps answering a full summary for those months, as before: zeros plus any unpaid bills.)
     - `trend.ts`: from a `MonthSummary` or `null`, the trend's `{ income, expenses, notYetReal, left }` or `null` (contracts, `Dashboard.trend`).
   - **Tests**:
     - Spec 003's month-summary tests pass unchanged (the point of this task).
@@ -104,7 +104,7 @@ No setup task. The plan (PR #136) and this list are the setup. No new package (d
     - Unit "009 AC-3.5 months before the house's first data are empty, not zero".
   - **How to test manually**: `npm run test:integration -- finance-summary`: passes. `npm run dev` and open Money: the month summary shows the same numbers as before this change.
 
-- [ ] T004 Add `getBudgetProgress`, `listTagTotals`, stores, upcoming large expenses and `getDashboard` to the finance module
+- [x] T004 Add `getBudgetProgress`, `listTagTotals`, stores, upcoming large expenses and `getDashboard` to the finance module
   - **Blocked by**: T001, T002, T003
   - **Covers**: AC-3.2 (module part), AC-4.1 (module part), AC-4.2 (module part), AC-4.4 (module part), AC-4.6 (module part), AC-5.1 (module part), AC-5.2 (module part), AC-5.3 (module part), AC-6.1 (module part), AC-6.2, AC-6.3 (module part), AC-8.2 (module part)
   - **Files**:
@@ -118,7 +118,8 @@ No setup task. The plan (PR #136) and this list are the setup. No new package (d
     - Stores per research R7: spending, trips counted by `source_id` of `source = 'shopping'` expenses, the average over trip expenses only, rounded to the nearest agora.
     - Tags per research R8: not archived or deleted, all-time total, ₪0 tags included, largest first.
     - Upcoming per research R9: open periods of yearly and every-2-months bills due in the 3 months after the current one, soonest first then by name; `[]` unless the picked month is the current month.
-    - `range` for the month picker per research R5.
+    - `range` for the month picker per research R5. (As built: `last` is the later of this month and the last month with an expense row; unpaid bills count only once their month has begun, so they never reach past this month.)
+    - (As built: a store whose month comes to ₪0, every expense there refunded, isn't listed; with no store spending the part is hidden, AC-5.4.)
     - Everything in one transaction, for the caller's house only.
   - **Tests**:
     - Integration "009 AC-3.2 the dashboard's tiles equal spec 003's month totals to the agora", on hand-worked months with refunds, spread bills and estimates (SC-003).
@@ -139,10 +140,10 @@ No setup task. The plan (PR #136) and this list are the setup. No new package (d
 
 **Independent test**: on a preview link, set two budgets, change one, remove one and undo, and check the list (quickstart, scenario 1).
 
-- [ ] T005 [US1] Add `setBudget`, `removeBudget` and `listBudgets` to the finance module
+- [x] T005 [US1] Add `setBudget`, `removeBudget` and `listBudgets` to the finance module
   - **Blocked by**: T001, T002
   - **Covers**: AC-1.2 (module part), AC-1.3 (module part), AC-1.4 (module part), AC-1.5 (module part), AC-8.3 (module part)
-  - **Files**: src/modules/finance/commands/budgets.ts (new), src/modules/finance/queries/listBudgets.ts (new), src/modules/finance/schemas.ts (`setBudgetSchema`, `removeBudgetSchema`) and schemas.test.ts, src/modules/finance/errors.ts (`no-budget`) and errors.test.ts, src/modules/finance/index.ts, messages/he.json, messages/en.json (`money.errors.no-budget`), tests/integration/budgets.test.ts (new)
+  - **Files**: src/modules/finance/commands/budgets.ts (new), src/modules/finance/queries/listBudgets.ts (new), src/modules/finance/schemas.ts (`setBudgetSchema`, `removeBudgetSchema`) and schemas.test.ts, src/modules/finance/errors.ts (`no-budget`) and errors.test.ts, src/modules/finance/index.ts, messages/he.json, messages/en.json (`financeErrors.no-budget`, where every finance error's text is), tests/integration/budgets.test.ts (new)
   - **Acceptance criteria**:
     - As in [contracts/finance-module.md](contracts/finance-module.md) for `setBudget`, `removeBudget` and `listBudgets`.
     - `setBudget` validates `data-model.md` `budgets.amount` through finance's `amountSchema`, then inserts or updates the row for the house's current month (`budgets.starts_on`); earlier rows are never changed.
@@ -158,20 +159,21 @@ No setup task. The plan (PR #136) and this list are the setup. No new package (d
     - Refusals: another house's category and a deleted one are `not-found`; ₪0 is `invalid`.
   - **How to test manually**: `npm run test:integration -- budgets`: passes.
 
-- [ ] T006 [US1] Build money settings → Budgets at /money/settings/budgets
+- [x] T006 [US1] Build money settings → Budgets at /money/settings/budgets
   - **Blocked by**: T005
   - **Covers**: AC-1.1, AC-1.2, AC-1.3, AC-1.4, AC-1.5, AC-1.6, AC-8.5 (budgets settings part)
-  - **Files**: src/app/(app)/(shell)/money/settings/budgets/{page.tsx,BudgetsList.tsx,actions.ts} (new), src/app/(app)/(shell)/money/settings/page.tsx (the Budgets row, only while `dashboard` is released), src/app/(app)/(shell)/money/release-gate.test.ts (the new page and actions check `dashboard` too), messages/he.json, messages/en.json (`money.budgets.*`), tests/e2e/money-budgets.spec.ts (new), tests/e2e/production/money.spec.ts
+  - **Files**: src/app/(app)/(shell)/money/settings/budgets/{page.tsx,BudgetsList.tsx,actions.ts} (new), src/app/(app)/(shell)/money/settings/page.tsx (the Budgets row, only while `dashboard` is released), src/app/(app)/(shell)/money/release-gate.test.ts (the new page and actions check `dashboard` too), messages/he.json, messages/en.json (`money.budgets.*`, `money.settingsPage.budgets*`), tests/e2e/money-budgets.spec.ts (new), tests/e2e/production/money.spec.ts, tests/e2e/shell/money-screens.ts
   - **Acceptance criteria**:
     - The screen of [contracts/routes.md](contracts/routes.md) (`/money/settings/budgets`): the line "changes apply from this month on"; categories in order with their budget or "No budget"; "Hidden categories with a budget" when there are any; a `BottomSheet` with `AmountInput`, Save and "Remove budget"; the undo toast after removing (as spec 003's `UndoDelete`).
-    - Actions validate with finance's schemas, run in one user transaction and revalidate `/money`, `/money/settings/budgets` and `/`; errors come back as `money.errors.*` keys.
+    - Actions validate with finance's schemas, run in one user transaction and revalidate `/money`, `/money/settings/budgets` and `/`; errors come back as `financeErrors.*` keys (where every finance error's text is).
     - The setup checklist and money setup are unchanged (AC-1.6).
     - Phone first; at 1024 px and wider the list keeps the settings screens' width.
   - **Tests**:
     - E2E (phone, he and en) "009 AC-1.1 Budgets lists the house's categories in order with their budget or No budget".
     - "009 AC-1.2 an adult sets a budget in shekels and agorot", "009 AC-1.3 changing it shows the new amount", "009 AC-1.4 removing it can be undone from the toast", "009 AC-1.5 a hidden category with a budget is under Hidden categories with a budget".
     - "009 AC-1.6 the setup checklist and money setup say nothing about budgets".
-    - Production e2e "009 AC-8.5 with dashboard off, Budgets isn't in money settings and its address is page not found"; release-gate.test.ts covers the new page and actions.
+    - Production e2e "009 AC-8.5 with dashboard off, Budgets isn't in money settings and its address is page not found"; release-gate.test.ts covers the new page and actions. (As built: production-mode tests share one database and run side by side, so they never turn `finance` on; there both money settings and Budgets answer "page not found". That money settings leaves out the Budgets row while only `dashboard` is off is checked on the code by release-gate.test.ts, "009 AC-8.5 Budgets' page and actions answer page not found while dashboard is off".)
+    - tests/e2e/shell/money-screens.ts lists Budgets, so the desktop layout checks cover its width.
   - **How to test manually** (preview link):
     1. Money → Settings: there's a Budgets row. Open it: categories in your house's order, each "No budget".
     2. Give Gifts ₪500.50 and save: its row shows ₪500.50.

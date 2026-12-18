@@ -33,6 +33,16 @@ export const RUNS = 10;
 export const TARGET_MS = 1000;
 export const LIMIT_MS = 2000;
 
+/**
+ * The month a year before `now` ("YYYY-MM", UTC): the money dashboard is
+ * timed there too (spec 009, SC-002), so its 12-month trend reaches back
+ * into older data than this month's.
+ */
+export function yearBack(now: Date): string {
+  const year = now.getUTCFullYear() - 1;
+  return `${year}-${String(now.getUTCMonth() + 1).padStart(2, "0")}`;
+}
+
 /** The screens opened, in order. Money is added when its screen exists. */
 export const SCREENS = [
   { step: "Open Today", path: "/" },
@@ -40,6 +50,12 @@ export const SCREENS = [
   { step: "Open Profile", path: "/profile" },
   { step: "Open House settings", path: "/settings/house" },
   { step: "Open Money", path: "/money", optional: true },
+  // Spec 009: Money opens on the dashboard; here on a month a year back.
+  {
+    step: "Open Money's dashboard a year back",
+    path: `/money?month=${yearBack(new Date())}`,
+    optional: true,
+  },
 ] as const;
 
 export const LOGIN_EMAIL = "admin.a@example.com";
@@ -198,9 +214,10 @@ async function main(): Promise<void> {
         throw new Error(`${screen.path} answered ${first?.status() ?? "nothing"}.`);
       }
       // A redirect (to guided setup, say) would time another screen.
-      if (new URL(page.url()).pathname !== screen.path) {
+      const expectedPath = screen.path.split("?")[0];
+      if (new URL(page.url()).pathname !== expectedPath) {
         throw new Error(
-          `${screen.path} went to ${new URL(page.url()).pathname}: finish Admin A's setup first.`,
+          `${expectedPath} went to ${new URL(page.url()).pathname}: finish Admin A's setup first.`,
         );
       }
       console.log(`${screen.step}: first open ${seconds(coldMs)} (not counted)`);

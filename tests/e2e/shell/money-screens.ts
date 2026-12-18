@@ -102,6 +102,8 @@ export async function moneyScreensOf(house: E2eHouse): Promise<MoneyScreen[]> {
     screen(`/money/settings/categories/${await aCategoryOf(house.houseId)}`, "settings", true),
     screen("/money/settings/stores", "settings"),
     screen("/money/settings/deleted", "settings"),
+    // Spec 009 (T006): Budgets keeps the settings screens' width.
+    screen("/money/settings/budgets", "settings"),
   ];
 }
 

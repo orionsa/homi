@@ -12,6 +12,8 @@ import {
   monthSchema,
   normaliseName,
   paymentMethodSchema,
+  removeBudgetSchema,
+  setBudgetSchema,
   storeNameSchema,
   tagNameSchema,
   typedAmountSchema,
@@ -57,5 +59,19 @@ describe("finance schemas", () => {
       expect(he.financeCategories[key], key).toBeTruthy();
     }
     expect(Object.keys(en.financeCategories)).toEqual([...DEFAULT_CATEGORY_KEYS]);
+  });
+
+  it("009 a budget is a category and an amount of ₪0.01 up, typed or in agorot", () => {
+    const categoryId = "0e1a2b3c-0000-4000-8000-000000000001";
+    expect(setBudgetSchema.parse({ categoryId, amount: "500.50" })).toEqual({
+      categoryId,
+      amount: 50050,
+    });
+    expect(setBudgetSchema.parse({ categoryId, amount: 80000 }).amount).toBe(80000);
+    const zero = setBudgetSchema.safeParse({ categoryId, amount: "0" });
+    expect(zero.success).toBe(false);
+    expect(setBudgetSchema.safeParse({ categoryId, amount: 0 }).success).toBe(false);
+    expect(setBudgetSchema.safeParse({ categoryId: "nope", amount: 100 }).success).toBe(false);
+    expect(removeBudgetSchema.parse({ categoryId })).toEqual({ categoryId });
   });
 });

@@ -5,7 +5,9 @@ import {
   measureSettings,
   nineOfTen,
   requestHeaders,
+  SCREENS,
   summarise,
+  yearBack,
 } from "./measure-speed.ts";
 
 // Spec 006, T001. AC-3.3 and AC-3.4 are manual-only exceptions (tasks.md):
@@ -115,5 +117,14 @@ describe("006 AC-3.4 measuring: the table for the pull request", () => {
   it("never contains a setting's value", () => {
     const table = formatTable(results, "Measured now.");
     for (const secret of [password, bypass, "homi-git-test"]) expect(table).not.toContain(secret);
+  });
+});
+
+describe("009 SC-002 measuring the money dashboard", () => {
+  it("lists the dashboard on a month a year back among the measured screens", () => {
+    const dashboard = SCREENS.find((screen) => screen.path.startsWith("/money?month="));
+    expect(dashboard?.path).toBe(`/money?month=${yearBack(new Date())}`);
+    expect(yearBack(new Date("2027-03-15T10:00:00Z"))).toBe("2026-03");
+    expect(yearBack(new Date("2027-12-31T10:00:00Z"))).toBe("2026-12");
   });
 });

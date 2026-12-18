@@ -39,6 +39,8 @@ export const FINANCE_TABLES = [
   "finance.incomes",
   "finance.income_versions",
   "finance.income_entries",
+  "finance.budgets",
+  "finance.budget_alerts_sent",
 ] as const;
 
 export type FinanceTable = (typeof FINANCE_TABLES)[number];
@@ -288,6 +290,12 @@ export class Fixtures {
       month: "2027-01-01",
       received_on: "2027-01-01",
       amount: 800000,
+    });
+    add("finance.budgets", { category_id: category, starts_on: "2027-03-01", amount: 80000 });
+    add("finance.budget_alerts_sent", {
+      category_id: category,
+      month: "2027-03-01",
+      threshold: 80,
     });
 
     await this.db.transaction().execute(async (tx) => {

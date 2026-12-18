@@ -26,6 +26,34 @@ export type JsonValue = JsonArray | JsonObject | JsonPrimitive;
 
 export type Timestamp = ColumnType<Date, Date | string, Date | string>;
 
+export interface FinanceBudgetAlertsSent {
+  category_id: string;
+  created_at: Generated<Timestamp>;
+  created_by: string | null;
+  deleted_at: Timestamp | null;
+  deleted_by: string | null;
+  house_id: string;
+  id: Generated<string>;
+  month: Timestamp;
+  threshold: number;
+  updated_at: Generated<Timestamp>;
+  updated_by: string | null;
+}
+
+export interface FinanceBudgets {
+  amount: Int8 | null;
+  category_id: string;
+  created_at: Generated<Timestamp>;
+  created_by: string | null;
+  deleted_at: Timestamp | null;
+  deleted_by: string | null;
+  house_id: string;
+  id: Generated<string>;
+  starts_on: Timestamp;
+  updated_at: Generated<Timestamp>;
+  updated_by: string | null;
+}
+
 export interface FinanceCategories {
   color: number;
   created_at: Generated<Timestamp>;
@@ -729,6 +757,8 @@ export interface TasksTasks {
 }
 
 export interface DB {
+  "finance.budget_alerts_sent": FinanceBudgetAlertsSent;
+  "finance.budgets": FinanceBudgets;
   "finance.categories": FinanceCategories;
   "finance.expense_for_whom": FinanceExpenseForWhom;
   "finance.expense_months": FinanceExpenseMonths;

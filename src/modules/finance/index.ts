@@ -52,6 +52,7 @@ export {
 } from "./commands/incomeEntries";
 export { deleteBill, restoreBill } from "./commands/deleteBill";
 export { deleteExpense } from "./commands/deleteExpense";
+export { removeBudget, setBudget } from "./commands/budgets";
 export { addRefund, deleteRefund, restoreRefund, updateRefund } from "./commands/refunds";
 export { restoreExpense } from "./commands/restoreExpense";
 export { createStore, renameStore, setStoreHidden } from "./commands/stores";
@@ -88,7 +89,15 @@ export {
 } from "./queries/income";
 export { getRefund, type RefundDetails } from "./queries/getRefund";
 export { listBills } from "./queries/listBills";
-export { getTagSummary, listTags, searchTags, type Tag, type TagSummary } from "./queries/tags";
+export {
+  getTagSummary,
+  listTags,
+  listTagTotals,
+  searchTags,
+  type Tag,
+  type TagSummary,
+  type TagTotal,
+} from "./queries/tags";
 export { listBillsNeedingPayer } from "./queries/listBillsNeedingPayer";
 export { listStores, type Store } from "./queries/listStores";
 export { listWaitingBills, type WaitingBill } from "./queries/listWaitingBills";
@@ -107,6 +116,13 @@ export {
   type DeletedRecord,
 } from "./queries/listDeleted";
 export { getMonthSummary } from "./queries/getMonthSummary";
+export { getBudgetProgress, type BudgetProgress } from "./queries/getBudgetProgress";
+export { listBudgets, type BudgetSetting } from "./queries/listBudgets";
+export { getDashboard, TREND_MONTHS, type Dashboard } from "./queries/getDashboard";
+export type { StoreTotal } from "./queries/storeTotals";
+export type { BudgetTone } from "./arithmetic/budgetMonth";
+export type { TrendMonth, TrendTotals } from "./arithmetic/trend";
+export type { UpcomingPayment } from "./arithmetic/upcoming";
 export {
   listMonthExpenses,
   type MonthBillRow,
@@ -125,6 +141,9 @@ export {
   createCategorySchema,
   updateCategorySchema,
   refundSchema,
+  removeBudgetSchema,
+  setBudgetSchema,
+  type SetBudgetInput,
   updateRefundSchema,
   type RefundInput,
   createRecurringIncomeSchema,

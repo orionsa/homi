@@ -159,7 +159,7 @@ The app's speed targets are in [ui-ux.md](docs/product/ui-ux.md#speed-targets). 
 npm run measure:speed
 ```
 
-It signs in as Admin A, opens the main screens 10 times each and saves the profile's name 10 times (putting it back), then prints a table to paste into a pull request: per step, the time 9 of 10 tries beat and the slowest. It refuses production and never prints a setting's value. The app's server region is Dublin (`vercel.json`), next to the database.
+It signs in as Admin A, opens the main screens 10 times each (Money's dashboard twice: this month and a month a year back) and saves the profile's name 10 times (putting it back), then prints a table to paste into a pull request: per step, the time 9 of 10 tries beat and the slowest. It refuses production and never prints a setting's value. The app's server region is Dublin (`vercel.json`), next to the database.
 
 ### Dependency updates
 

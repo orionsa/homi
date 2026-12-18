@@ -342,3 +342,13 @@ export const moneyBasicsSchema = z.object({
     .max(20),
 });
 export type MoneyBasicsInput = z.input<typeof moneyBasicsSchema>;
+
+/** A category's monthly budget from this month on (spec 009, AC-1.2): ₪0.01 up, as an expense's amount. */
+export const setBudgetSchema = z.object({
+  categoryId: idSchema,
+  amount: amountSchema,
+});
+export type SetBudgetInput = z.input<typeof setBudgetSchema>;
+
+/** Ending a category's budget from this month on (spec 009, AC-1.4). */
+export const removeBudgetSchema = z.object({ categoryId: idSchema });

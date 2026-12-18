@@ -58,4 +58,31 @@ describe("the money release switch", () => {
       }
     }
   });
+
+  // Spec 009 (AC-8.5): Budgets needs the `dashboard` switch as well.
+  it("009 AC-8.5 Budgets' page and actions answer page not found while dashboard is off", () => {
+    const budgets = files.filter((path) => path.includes(join("settings", "budgets")));
+    const page = budgets.find((path) => path.endsWith("page.tsx"));
+    const actions = budgets.find((path) => path.endsWith("actions.ts"));
+    expect(page).toBeDefined();
+    expect(actions).toBeDefined();
+    // The page: moneyPage(), then the dashboard switch, before anything else.
+    expect(source(page!)).toMatch(/await moneyPage\(\);\s+await requireReleased\("dashboard"\);/);
+    // Each action: moneyAction(), then "page not found" unless dashboard is released.
+    const exported = source(actions!)
+      .split(/\nexport async function /)
+      .slice(1);
+    expect(exported.length).toBeGreaterThan(0);
+    for (const action of exported) {
+      expect(action).toMatch(
+        /await moneyAction\(PATH\);\s+if \(!\(await isReleased\("dashboard"\)\)\) notFound\(\);/,
+      );
+    }
+    // Money settings shows the Budgets row only while dashboard is released.
+    const settings = source(join(MONEY, "settings", "page.tsx"));
+    expect(settings).toMatch(/const budgets = await isReleased\("dashboard"\);/);
+    expect(settings).toMatch(
+      /\{budgets \? \(\s+<Card as="section">[\s\S]*?\/money\/settings\/budgets/,
+    );
+  });
 });
