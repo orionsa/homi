@@ -8,6 +8,7 @@ Finance replaces the monthly Google Sheet: every expense and income takes second
 - 2026-12-04: Tags on expenses, to see what a trip or project cost across categories and months; refunds linked to an expense instead of counted as income; amounts in other currencies are entered in shekels (product owner).
 - 2026-12-07: Confirmed payment methods, the refund limit, tag names ignoring case and tags not passed on by recurring bills; a spread bill says which months it covers; a removed member's recurring income stops; fixed bills are confirmed with "Paid" (spec 003) (product owner).
 - 2026-12-08: A bill's amount is per payment; a real bill sets the amount for later estimates; deleting the expense of a paid bill puts the payment back to waiting (spec 003 plan, for the product owner to confirm).
+- 2026-12-18: Budget alerts count real spending only; the dashboard replaces the month summary at the top of the money screen; upcoming large expenses are yearly and every-2-months bills in the next 3 months (spec 009) (product owner).
 
 ## Expenses
 
@@ -103,9 +104,11 @@ Each house keeps a list of stores (Shufersal, Rami Levy...). Stores are picked w
 
 An optional monthly budget per category. All adults get an alert at **80% and 100%** of a budget.
 
+- **Alerts count real spending only.** Expected bills and estimates show on the budget's progress bar (hatched) but don't set off an alert until they become real expenses.
+
 ## Dashboard
 
-One screen per month, with a month picker:
+At the top of the money screen, in place of the month summary, with the month's expenses listed under it. One month at a time, with a month picker:
 
 - **Income vs. expenses**, and what's left.
 - **Spending by category** (pie chart).
@@ -114,7 +117,7 @@ One screen per month, with a month picker:
 - **Budgets:** progress bar per category.
 - **Stores:** spending per store and average spend per trip.
 - **Tags:** the total of each tag that isn't archived, opening the tag's page.
-- **Upcoming large expenses**, such as "Car insurance, about ₪4,200, expected in March."
+- **Upcoming large expenses**, such as "Car insurance, about ₪4,200, expected in March": every payment of a yearly or every-2-months bill in the next 3 months.
 
 Estimated amounts are drawn differently from real ones (for example hatched), so a month with estimates is easy to spot.
 
