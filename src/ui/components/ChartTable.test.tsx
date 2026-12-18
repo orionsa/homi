@@ -21,7 +21,7 @@ describe("ChartTable", () => {
   );
 
   it("is a real table, visually hidden, with its caption and headers", () => {
-    expect(html).toMatch(/^<table class="sr-only"><caption>Expenses by month<\/caption>/);
+    expect(html).toMatch(/^<div class="sr-only"><table><caption>Expenses by month<\/caption>/);
     expect(html).toContain('<th scope="col">Month</th><th scope="col">Expenses</th>');
     expect(html).toContain('<th scope="row">January</th>');
   });

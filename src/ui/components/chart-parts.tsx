@@ -38,6 +38,11 @@ export function sharesOf(amounts: readonly number[]): number[] {
   return shares;
 }
 
+/** React's `useId` made safe inside `url(#…)`: letters and digits only. */
+export function safeId(id: string): string {
+  return `chart${id.replace(/[^A-Za-z0-9]/g, "")}`;
+}
+
 /** The id of a colour's hatch pattern inside one chart (`chart` keeps ids unique on the page). */
 export function hatchPatternId(chart: string, color: ChartColor): string {
   return `${chart}-hatch-${color}`;

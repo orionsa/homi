@@ -24,12 +24,15 @@ import {
   AmountInputSection,
   CategoryPickerSection,
   ComboboxSection,
+  ComparisonBarsSection,
   MoneyRowSection,
   MonthSwitcherSection,
+  PieChartSection,
   ProgressBarSection,
   SegmentedControlSection,
   ShareBarSection,
   SummaryTilesSection,
+  TrendChartSection,
 } from "./sections/MoneySection";
 import {
   ChecklistCardSection,
@@ -132,6 +135,9 @@ export default async function ComponentGalleryPage() {
       <SummaryTilesSection />
       <ProgressBarSection />
       <ShareBarSection />
+      <PieChartSection />
+      <TrendChartSection />
+      <ComparisonBarsSection />
       <SelectSection />
       <ShoppingItemRowSection />
       <TaskRowSection />

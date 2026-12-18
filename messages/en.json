@@ -243,7 +243,10 @@
       "notificationBell": "Notification bell",
       "notificationRow": "Notification row",
       "progressBar": "Progress bar",
-      "shareBar": "Share bar"
+      "shareBar": "Share bar",
+      "pieChart": "Pie chart",
+      "trendChart": "Trend chart",
+      "comparisonBars": "Comparison bars"
     },
     "rows": {
       "weights": "Weights",
@@ -312,7 +315,11 @@
       "periodSwitcher": "A week on the calendar; the arrows go to the previous and next",
       "unreadCounts": "Unread counts",
       "progressBars": "40%, 85% (warning) and 110% (over budget), each with an estimated part",
-      "shareBars": "Must and nice-to-have; all of one kind"
+      "shareBars": "Must and nice-to-have; all of one kind",
+      "pie": "Six categories, Bills with an estimated part; rows are links",
+      "trend": "12 months: two without data, this month with an estimated part, one with more out than in",
+      "trendSingle": "One category, its budget stepping from ₪800 to ₪1,000, two months over it",
+      "comparison": "Up, down and new"
     },
     "samples": {
       "text": "Hello, home",
@@ -445,7 +452,10 @@
       "must": "Must",
       "niceToHave": "Nice-to-have",
       "foodOut": "Food out",
-      "bills": "Bills"
+      "bills": "Bills",
+      "lastTwelveMonths": "The last 12 months",
+      "byCategory": "Expenses by category",
+      "comparedWith": "Compared with last month"
     }
   },
   "palettes": {
@@ -1920,7 +1930,15 @@
       "share": "Share",
       "spent": "Spent",
       "ofWhichEstimated": "Of it estimated or expected",
-      "budget": "Budget"
+      "budget": "Budget",
+      "category": "Category",
+      "month": "Month",
+      "estimate": "Of it estimated or expected",
+      "noData": "No data",
+      "change": "Change",
+      "percent": "Percent",
+      "new": "new",
+      "overBudget": "Over budget"
     }
   }
 }

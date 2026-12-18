@@ -11,12 +11,15 @@ import {
   AmountInput,
   CategoryPicker,
   Combobox,
+  ComparisonBars,
   MoneyRow,
   MonthSwitcher,
+  PieChart,
   ProgressBar,
   SegmentedControl,
   ShareBar,
   SummaryTiles,
+  TrendChart,
   type CategoryChoice,
   type ComboboxChoice,
   type MemberColor,
@@ -445,6 +448,168 @@ export function ShareBarSection() {
             labels={share}
           />
         </div>
+      </GalleryRow>
+    </GallerySection>
+  );
+}
+
+/** The twelve months of 2026 with their short and full names in the page's language. */
+function useSampleMonths() {
+  const locale = useLocale();
+  const short = new Intl.DateTimeFormat(locale, { month: "short", timeZone: "UTC" });
+  const full = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric", timeZone: "UTC" });
+  return Array.from({ length: 12 }, (_, index) => {
+    const date = new Date(Date.UTC(2026, index, 1));
+    const key = `2026-${String(index + 1).padStart(2, "0")}`;
+    return { key, label: short.format(date), fullLabel: full.format(date) };
+  });
+}
+
+/** PieChart: six categories, Bills with an estimated part; each row a link. */
+export function PieChartSection() {
+  const t = useTranslations("gallery");
+  const chart = useTranslations("ui.chart");
+  const categories = useTranslations("financeCategories");
+  const slices = (
+    [
+      ["supermarket", 3, 284050, 0],
+      ["housing", 1, 520000, 0],
+      ["bills", 2, 98000, 42000],
+      ["food_out", 4, 112000, 0],
+      ["car", 5, 64000, 0],
+      ["leisure", 10, 21000, 0],
+    ] as const
+  ).map(([key, color, amount, estimate]) => ({
+    key,
+    label: categories(key),
+    amount,
+    estimate,
+    color: color as MemberColor,
+    href: `/dev/ui?category=${key}`,
+  }));
+  return (
+    <GallerySection code="PieChart" name={t("components.pieChart")}>
+      <GalleryRow label={t("rows.pie")}>
+        <PieChart
+          label={t("samples.byCategory")}
+          slices={slices}
+          labels={{
+            part: chart("category"),
+            amount: chart("amount"),
+            share: chart("share"),
+            estimate: chart("estimate"),
+            estimated: chart("estimated"),
+          }}
+        />
+      </GalleryRow>
+    </GallerySection>
+  );
+}
+
+/** TrendChart: 12 months of income and expenses; and one category against its budget. */
+export function TrendChartSection() {
+  const t = useTranslations("gallery");
+  const chart = useTranslations("ui.chart");
+  const money = useTranslations("money");
+  const categories = useTranslations("financeCategories");
+  const months = useSampleMonths();
+  const income = [
+    1845000, 1845000, 1900000, 1845000, 1845000, 2010000, 1845000, 1845000, 1845000, 1900000,
+  ];
+  const expenses = [
+    1203050, 1544000, 1612000, 1998000, 1420000, 1388000, 1290500, 1502000, 1466000, 1652000,
+  ];
+  const pairs = months.map((month, index) => {
+    // The first two months have no data: gaps, not ₪0 columns.
+    if (index < 2) return { ...month, totals: null };
+    const at = index - 2;
+    const notYetReal = index === 11 ? 42000 : 0;
+    return {
+      ...month,
+      totals: {
+        income: income[at]!,
+        expenses: expenses[at]!,
+        notYetReal,
+        left: income[at]! - expenses[at]!,
+      },
+    };
+  });
+  const spent = [
+    72000, 81000, 64000, 92000, 78000, 99000, 105000, 88000, 97000, 91000, 112000, 70000,
+  ];
+  const single = months.map((month, index) => ({
+    ...month,
+    value: { amount: spent[index]!, estimate: index === 11 ? 20000 : 0 },
+    reference: index < 6 ? 80000 : 100000,
+  }));
+  const common = {
+    estimatedLabel: chart("estimated"),
+    emptyLabel: chart("noData"),
+    monthHeader: chart("month"),
+  };
+  return (
+    <GallerySection code="TrendChart" name={t("components.trendChart")}>
+      <GalleryRow label={t("rows.trend")}>
+        <TrendChart
+          {...common}
+          label={t("samples.lastTwelveMonths")}
+          months={pairs}
+          labels={{
+            income: money("summary.income"),
+            expenses: money("summary.expenses"),
+            estimate: chart("estimate"),
+            left: money("summary.left"),
+          }}
+        />
+      </GalleryRow>
+      <GalleryRow label={t("rows.trendSingle")}>
+        <TrendChart
+          {...common}
+          mode="single"
+          label={categories("food_out")}
+          months={single}
+          color={4}
+          labels={{
+            value: categories("food_out"),
+            estimate: chart("estimate"),
+            reference: chart("budget"),
+            over: chart("overBudget"),
+          }}
+        />
+      </GalleryRow>
+    </GallerySection>
+  );
+}
+
+/** ComparisonBars: up, down and one category that's new this month. */
+export function ComparisonBarsSection() {
+  const t = useTranslations("gallery");
+  const chart = useTranslations("ui.chart");
+  const categories = useTranslations("financeCategories");
+  return (
+    <GallerySection code="ComparisonBars" name={t("components.comparisonBars")}>
+      <GalleryRow label={t("rows.comparison")}>
+        <ComparisonBars
+          label={t("samples.comparedWith")}
+          rows={[
+            { key: "food_out", label: categories("food_out"), change: 34000, percent: 30 },
+            {
+              key: "gifts_events",
+              label: categories("gifts_events"),
+              change: 25000,
+              percent: "new",
+            },
+            { key: "car", label: categories("car"), change: -18050, percent: -22 },
+            { key: "supermarket", label: categories("supermarket"), change: 100, percent: 1 },
+          ]}
+          labels={{
+            part: chart("category"),
+            change: chart("change"),
+            percent: chart("percent"),
+            new: chart("new"),
+            estimated: chart("estimated"),
+          }}
+        />
       </GalleryRow>
     </GallerySection>
   );

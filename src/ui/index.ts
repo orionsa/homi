@@ -52,6 +52,11 @@ export { Checkbox, type CheckboxProps, type CheckboxSize } from "./components/Ch
 export { ColorPicker, type ColorPickerProps } from "./components/ColorPicker";
 export { Chip, type ChipProps, type ChipTone } from "./components/Chip";
 export { Combobox, type ComboboxChoice, type ComboboxProps } from "./components/Combobox";
+export {
+  ComparisonBars,
+  type ComparisonBarsProps,
+  type ComparisonRow,
+} from "./components/ComparisonBars";
 export { CoverPhoto } from "./components/CoverPhoto";
 export { Dialog, type DialogProps, type DialogTone } from "./components/Dialog";
 export { EmojiPicker, type EmojiPickerProps } from "./components/EmojiPicker";
@@ -80,6 +85,7 @@ export { Columns, FormWidth, PageBody, type ColumnsProps } from "./components/Pa
 export { PalettePicker, type PalettePickerProps } from "./components/PalettePicker";
 export { PeriodSwitcher, type PeriodSwitcherProps } from "./components/PeriodSwitcher";
 export { PhotoGrid, type GridPhoto, type PhotoGridProps } from "./components/PhotoGrid";
+export { PieChart, type PieChartProps, type PieSlice } from "./components/PieChart";
 export { PhotoPicker, type PhotoPickerProps } from "./components/PhotoPicker";
 export {
   ProgressBar,
@@ -111,6 +117,14 @@ export { SummaryTiles, type SummaryTilesProps } from "./components/SummaryTiles"
 export { EventRow, type EventRowProps } from "./components/EventRow";
 export { TaskRow, type TaskRowMark, type TaskRowProps } from "./components/TaskRow";
 export { TextArea, type TextAreaProps } from "./components/TextArea";
+export {
+  TrendChart,
+  type TrendChartProps,
+  type TrendMonth,
+  type TrendSeriesMonth,
+  type TrendTotals,
+  type TrendValue,
+} from "./components/TrendChart";
 export {
   Toaster,
   toast,

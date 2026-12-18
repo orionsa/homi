@@ -67,6 +67,10 @@ const COMPONENTS = [
   // Spec 009, T009.
   "ProgressBar",
   "ShareBar",
+  // Spec 009, T010.
+  "PieChart",
+  "TrendChart",
+  "ComparisonBars",
 ] as const;
 
 const PALETTES = ["teal", "indigo", "rose", "amber", "emerald", "slate"] as const;

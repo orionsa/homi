@@ -265,10 +265,11 @@ No setup task. The plan (PR #136) and this list are the setup. No new package (d
     - E2E gallery: each component at phone size in he (filled from the right) and en.
   - **How to test manually**: `npm run dev`, open `/dev/ui` → Money: progress bars at 40%, 85% (warning) and 110% ("Over budget") with a hatched part, and a must vs. nice split bar. Switch to Hebrew: they fill from the right.
 
-- [ ] T010 [P] Add `PieChart`, `TrendChart` and `ComparisonBars` to src/ui/components/
+- [x] T010 [P] Add `PieChart`, `TrendChart` and `ComparisonBars` to src/ui/components/
   - **Blocked by**: T009
   - **Covers**: AC-3.3 (component part), AC-3.5 (component part), AC-3.6 (component part), AC-3.9 (component part)
-  - **Files**: src/ui/components/{PieChart,TrendChart,ComparisonBars}.tsx and their tests, src/ui/index.ts, src/app/dev/ui/sections/MoneySection.tsx, tests/e2e/money-components.spec.ts, docs/architecture/ui-components.md
+  - **Files**: src/ui/components/{PieChart,TrendChart,ComparisonBars}.tsx and their tests, src/ui/components/ChartTable.tsx (its table now sits in a hidden box: a table ignores `sr-only`'s width and widened the page), src/ui/index.ts, src/app/dev/ui/sections/MoneySection.tsx and page.tsx, messages/he.json, messages/en.json (`ui.chart.*`, the gallery's samples), tests/e2e/money-components.spec.ts, tests/e2e/gallery.spec.ts (the three in its list), docs/architecture/ui-components.md
+  - **As built**: the trend's legend gives the last month's income, expenses, estimated part and what's left (on a phone there's no room for twelve amounts; every month's are in its table and its link's name). A month's column is narrower than 44 px on a phone when it's a link: T011 should check that against the tap-target rule (the gallery's columns aren't links).
   - **Acceptance criteria**:
     - `PieChart`: slices as SVG arcs in the given colours with hatched parts; the legend rows under it (name, amount, share) are the tap targets, each an optional link.
     - `TrendChart`: groups of income and expenses columns with the expenses' hatched part on top, and what's left as a marker with its amount; empty months drawn as gaps; a **single-series** mode with an optional **reference line** that steps month to month, and words on columns above it (research R6, R14); each column an optional link. Months follow the reading direction: in Hebrew the oldest is on the right.

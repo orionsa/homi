@@ -340,3 +340,55 @@ test("009 T009 progress and share bars fill from the start edge, with words for 
   for (const box of [track, must]) expect(box.x + box.width).toBeLessThanOrEqual(width);
   expect(violations).toEqual([]);
 });
+
+test("009 T010 the trend's oldest month is at the start edge, and the pie, trend and comparison draw", async ({
+  page,
+}, testInfo) => {
+  const hebrew = hebrewOf(testInfo);
+  const violations = watchCspViolations(page);
+  await openGallery(page, testInfo);
+
+  // The trend: January (oldest) at the start edge, December at the end.
+  const trend = section(page, "TrendChart");
+  const first = (await trend.locator('[data-month="2026-01"]').first().boundingBox())!;
+  const last = (await trend.locator('[data-month="2026-12"]').first().boundingBox())!;
+  if (hebrew) expect(first.x).toBeGreaterThan(last.x);
+  else expect(first.x).toBeLessThan(last.x);
+  // Two months without data are gaps; December's estimated part is hatched on top of its expenses.
+  await expect(trend.locator('[data-empty="true"]')).toHaveCount(2);
+  const december = trend.locator('[data-month="2026-12"]').first();
+  const hatched = (await december.locator('[data-part="estimate"]').boundingBox())!;
+  const solid = (await december.locator('[data-part="expenses"]').boundingBox())!;
+  expect(hatched.height).toBeGreaterThan(0);
+  expect(Math.abs(hatched.y + hatched.height - solid.y)).toBeLessThan(1);
+  // One series: the budget line steps up, and months above it say so in words.
+  const single = trend.locator("ol").nth(1);
+  const early = (await single
+    .locator('[data-month="2026-01"] [data-part="reference"]')
+    .boundingBox())!;
+  const late = (await single
+    .locator('[data-month="2026-12"] [data-part="reference"]')
+    .boundingBox())!;
+  expect(late.y).toBeLessThan(early.y);
+  await expect(single.locator('[data-part="over"]').first()).toBeVisible();
+
+  // The pie: six slices, Bills' estimated part hatched, and its rows are links.
+  const pie = section(page, "PieChart");
+  await expect(pie.locator('path[data-part="estimate"]')).toHaveCount(1);
+  await expect(pie.getByRole("link")).toHaveCount(6);
+
+  // Comparison bars: up towards the end edge, down towards the start edge, and one "new".
+  const comparison = section(page, "ComparisonBars");
+  const up = (await comparison.locator('[data-part="up"]').first().boundingBox())!;
+  const down = (await comparison.locator('[data-part="down"]').first().boundingBox())!;
+  if (hebrew) expect(up.x).toBeLessThan(down.x);
+  else expect(up.x).toBeGreaterThan(down.x);
+  await expect(
+    comparison.locator("li").getByText(hebrew ? "חדש" : "new", { exact: true }),
+  ).toBeVisible();
+
+  // Nothing sticks out sideways on a phone.
+  const width = await page.evaluate(() => document.documentElement.clientWidth);
+  for (const box of [first, last, up, down]) expect(box.x + box.width).toBeLessThanOrEqual(width);
+  expect(violations).toEqual([]);
+});

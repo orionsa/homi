@@ -39,31 +39,35 @@ export function ChartTable({
   estimatedLabel,
   emptyLabel = "—",
 }: ChartTableProps) {
+  // The wrapper is what's hidden: a table ignores the 1px width of
+  // `sr-only` and grows to fit its text, which would widen the page.
   return (
-    <table className="sr-only">
-      <caption>{caption}</caption>
-      <thead>
-        <tr>
-          {columns.map((column, index) => (
-            <th key={index} scope="col">
-              {column}
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((row, index) => (
-          <tr key={index}>
-            <th scope="row">{row.label}</th>
-            {row.cells.map((cell, cellIndex) => (
-              <td key={cellIndex}>
-                <Cell cell={cell} estimatedLabel={estimatedLabel} emptyLabel={emptyLabel} />
-              </td>
+    <div className="sr-only">
+      <table>
+        <caption>{caption}</caption>
+        <thead>
+          <tr>
+            {columns.map((column, index) => (
+              <th key={index} scope="col">
+                {column}
+              </th>
             ))}
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {rows.map((row, index) => (
+            <tr key={index}>
+              <th scope="row">{row.label}</th>
+              {row.cells.map((cell, cellIndex) => (
+                <td key={cellIndex}>
+                  <Cell cell={cell} estimatedLabel={estimatedLabel} emptyLabel={emptyLabel} />
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
