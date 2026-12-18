@@ -39,7 +39,8 @@ description: "Tasks for spec 006 — App shell, navigation and desktop layout"
 
 **Purpose**: find out how much of the slowness is distance, and fix that before anything else (research R1, R12).
 
-- [ ] T001 [US3] Pin the server region and measure in vercel.json and scripts/measure-speed.ts
+- [x] T001 [US3] Pin the server region and measure in vercel.json and scripts/measure-speed.ts
+  - **Built** in PR #87 (commit 01b1f69); ticked on 2026-12-18, when the spec was closed.
   - **Blocked by**: none
   - **Covers**: AC-3.3 (manual-only, region part), AC-3.4 (manual-only, targets part)
   - **Files**:
