@@ -336,17 +336,29 @@ export async function addExpenseTo(
     paidOn: string;
     description?: string;
     isMust?: boolean;
+    /** A store's name, added to the house's stores if it isn't there (spec 009). */
+    store?: string;
   },
 ): Promise<string> {
   const id = randomUUID();
   const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
   try {
     await sql.begin(async (tx) => {
+      let storeId: string | null = null;
+      if (expense.store) {
+        await tx`
+          insert into finance.stores (house_id, name) values (${houseId}, ${expense.store})
+          on conflict do nothing`;
+        storeId = (
+          await tx<{ id: string }[]>`
+            select id from finance.stores where house_id = ${houseId} and name = ${expense.store}`
+        )[0]!.id;
+      }
       await tx`
         insert into finance.expenses
-          (id, house_id, amount, category_id, is_must, paid_on, paid_by, description)
+          (id, house_id, amount, category_id, is_must, paid_on, paid_by, description, store_id)
         select ${id}, ${houseId}, ${expense.amount}, c.id, ${expense.isMust ?? true},
-               ${expense.paidOn}, ${expense.paidBy}, ${expense.description ?? null}
+               ${expense.paidOn}, ${expense.paidBy}, ${expense.description ?? null}, ${storeId}
         from finance.categories c
         where c.house_id = ${houseId} and c.default_key = ${expense.category}`;
       await tx`
@@ -378,6 +390,16 @@ export async function addTagTo(
     await sql.end();
   }
   return id;
+}
+
+/** Archives a tag straight in the database (spec 003: archived tags leave the dashboard). */
+export async function archiveTagIn(tagId: string): Promise<void> {
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    await sql`update finance.tags set archived_at = now() where id = ${tagId}`;
+  } finally {
+    await sql.end();
+  }
 }
 
 /** A recurring bill written straight in the database, with its first version (spec 003). */
@@ -415,6 +437,29 @@ export async function addBillTo(
     await sql.end();
   }
   return id;
+}
+
+/**
+ * A category's budget from a month on (spec 009, research R1), written
+ * straight in the database: `amount` in agorot, or null for "no budget from
+ * this month on". `month` is "YYYY-MM".
+ */
+export async function addBudgetTo(
+  houseId: string,
+  category: string,
+  amount: number | null,
+  month: string,
+): Promise<void> {
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    await sql`
+      insert into finance.budgets (house_id, category_id, starts_on, amount)
+      select ${houseId}, c.id, ${`${month}-01`}::date, ${amount}
+      from finance.categories c
+      where c.house_id = ${houseId} and c.default_key = ${category}`;
+  } finally {
+    await sql.end();
+  }
 }
 
 /** The seeded month of example money (scripts/seed-money.ts) in a house of its own, with a kid. */

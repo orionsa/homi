@@ -28,6 +28,14 @@ export const typedAmountSchema = z.string().transform((typed, context) => {
 /** A month: "2027-03" (stored as its first day). */
 export const monthSchema = z.string().refine(isMonth, { message: "Not a month (YYYY-MM)" });
 
+/**
+ * What the dashboard compares the picked month with (spec 009, research
+ * R13): "month", the previous month (the default), or "year", the same month
+ * last year.
+ */
+export const compareSchema = z.enum(["month", "year"]);
+export type Compare = z.infer<typeof compareSchema>;
+
 /** A day in the house's calendar: "2027-03-31". */
 export const daySchema = z.string().refine(isDay, { message: "Not a day (YYYY-MM-DD)" });
 

@@ -2,24 +2,39 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 
 import { withUserTransaction } from "@/lib/db/transaction";
+import { isReleased } from "@/lib/release";
 import { formatDay, formatMoney, formatMonth } from "@/lib/format";
 import { getTagSummary, isFinanceError, listCategories } from "@/modules/finance";
-import { Card, Columns, MoneyRow, type MoneyRowStatus, Text } from "@/ui";
+import { Button, Card, Columns, isMemberColor, MoneyRow, type MoneyRowStatus, Text } from "@/ui";
 
 import { MoneyScreen } from "../../MoneyScreen";
 
 import { categoryNamer, moneyPage } from "../../money-server";
 import { ManageTag } from "./ManageTag";
+import { TagCharts } from "./TagCharts";
 
 /**
  * What a tag cost (spec 003, AC-6.3, AC-6.4; contracts/routes.md
  * `/money/tags/[id]`): what its expenses finally cost in total, by
  * category, by month and by must or nice-to-have, and its expenses with
  * their refunds. Below: renaming, archiving or deleting it.
+ *
+ * Spec 009 (User Story 11), while `dashboard` is released: the same figures
+ * as charts above the lists (`TagCharts`), and a pie row shows only that
+ * category's expenses of the tag (`?category=`). While it's off, the page is
+ * exactly spec 003's (AC-8.5).
  */
-export default async function TagPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function TagPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ category?: string | string[] }>;
+}) {
   const { user } = await moneyPage();
+  const withCharts = await isReleased("dashboard");
   const { id } = await params;
+  const query = await searchParams;
   const t = await getTranslations("money");
   const locale = await getLocale();
   const nameOf = await categoryNamer();
@@ -37,6 +52,23 @@ export default async function TagPage({ params }: { params: Promise<{ id: string
   if (!loaded) notFound();
   const { tag, categories } = loaded;
   const categoryById = new Map(categories.map((category) => [category.id, category]));
+  const categoryOf = (categoryId: string) => {
+    const category = categoryById.get(categoryId);
+    return {
+      name: category ? nameOf(category) : "",
+      color: category && isMemberColor(category.color) ? category.color : ("muted" as const),
+    };
+  };
+  // AC-11.1: a pie row shows only that category's expenses of the tag.
+  const chosen =
+    withCharts &&
+    typeof query.category === "string" &&
+    tag.byCategory.some((each) => each.categoryId === query.category)
+      ? query.category
+      : null;
+  const shown = chosen
+    ? tag.expenses.filter((expense) => expense.categoryId === chosen)
+    : tag.expenses;
   const row = (label: string, amount: number) => (
     <div key={label} className="flex items-center justify-between gap-3">
       <dt>
@@ -55,6 +87,7 @@ export default async function TagPage({ params }: { params: Promise<{ id: string
   return (
     <MoneyScreen title={tag.name} userTitle section="tags" back="/money/tags">
       {tag.archived ? <Text tone="muted">{t("tagsPage.archived")}</Text> : null}
+      {withCharts ? <TagCharts tag={tag} categoryOf={categoryOf} /> : null}
       <Columns
         asideFirstOnPhones
         main={
@@ -63,8 +96,18 @@ export default async function TagPage({ params }: { params: Promise<{ id: string
               <Text variant="subtitle" as="h2" id="tag-expenses">
                 {t("tagsPage.expensesTitle")}
               </Text>
+              {chosen ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  <Text tone="muted">
+                    {t("showingCategory", { name: categoryOf(chosen).name })}
+                  </Text>
+                  <Button href={`/money/tags/${tag.id}#tag-expenses`} size="sm" variant="secondary">
+                    {t("allCategories")}
+                  </Button>
+                </div>
+              ) : null}
               <ul className="flex flex-col">
-                {tag.expenses.map((expense) => {
+                {shown.map((expense) => {
                   const category = categoryById.get(expense.categoryId);
                   const statuses: MoneyRowStatus[] =
                     expense.refunded > 0

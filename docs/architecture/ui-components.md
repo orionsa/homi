@@ -5,6 +5,7 @@ Every screen is built from one shared library in `src/ui/`. Screens never restyl
 ## Change log
 
 - 2026-11-30: First version.
+- 2026-12-18: `TextLink` (spec 009): text that is a link, `inline` (a category's name on its budget bar) or `row` (Today's budget lines), at least 44 px tall; screens no longer style `next/link` themselves.
 - 2026-12-18: The first chart pieces (spec 009, T009; research R6): `ProgressBar` (a budget's bar: solid real part, hatched estimated part after it, full past 100% with "Over budget by ₪…" in words), `ShareBar` (one bar in two parts, each part's name, amount and share under it) and `ChartTable` (the visually hidden table every chart draws with its numbers, for screen readers). One hatch for every estimated amount (`src/ui/hatch.ts`), and `sharesOf`, whole percentages that add up to 100. Their words are in `ui.chart`.
 - 2026-12-18: The rest of the charts (spec 009, T010): `PieChart` (slices as SVG arcs from the top, clockwise, estimated parts hatched; the rows under it are the tap targets), `TrendChart` (months as columns, oldest at the start edge so on the right in Hebrew; income and expenses with what's left as a marker, or a single series with a reference line that steps and the word "Over budget" above a column past it; months without data are gaps) and `ComparisonBars` (a bar up or down from a zero line, the change in shekels and percent, or "new"). A chart's hidden table is now inside a hidden box, since a table ignores `sr-only`'s 1px width and widened the page.
 - 2026-12-09: `Select` (spec 003, T009): a labelled choice from a list on the phone's own picker, for "paid by" and the payment method; it looks like Input. Button gains `expanded` and `controls` for a button that shows or hides part of the page ("More details"); the `Banknote` icon for empty money lists; `ChevronUp` and `ChevronDown` (not mirrored) for moving a category up or down (T022).
@@ -99,6 +100,7 @@ Dark mode follows the phone by default, or the member's choice.
 | Component | Key props | Used for |
 | --- | --- | --- |
 | `Text` | `variant` (display / title / subtitle / body / caption / label), `tone` (default / muted / danger / success / accent), `weight`, `as`, `truncate`, `userText` | All text; no raw `<p>`/`<h1>` styling in screens. `userText` for anything a person typed |
+| `TextLink` | `href`, `variant` (inline / row) | Text that is a link: a name beside its figures, a line on Today |
 | `UserText` | `truncate` | Typed text inside another component or next to other text; keeps its own direction |
 | `Button` | `variant` (primary / secondary / ghost / danger), `size` (sm / md / lg), `loading`, `icon`, `href` (link styled as a button), `wrap` (a long typed name goes onto more lines) | Actions, and links to other screens |
 | `IconButton` | `icon`, `label` (required, for screen readers), `variant`, `size` | Icon-only actions |

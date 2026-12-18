@@ -112,3 +112,80 @@ test("009 AC-8.5 with dashboard off, Budgets isn't in money settings and its add
   }
   await expect(page.locator('a[href="/money/settings/budgets"]')).toHaveCount(0);
 });
+
+// Spec 009, T015 (AC-8.5): a category's page needs `dashboard` too; with
+// both switches off, as in production until the owner turns them on, it's
+// "page not found". (That it needs `dashboard` on its own is checked on the
+// page's code in src/app/(app)/(shell)/money/release-gate.test.ts.)
+test("009 AC-8.5 with dashboard off, a category's page is page not found", async ({
+  page,
+  context,
+  member,
+  baseURL,
+}) => {
+  await signInMember(context, member, baseURL!);
+  for (const path of [
+    "/money/categories/00000000-0000-4000-8000-000000000000",
+    "/money/categories/00000000-0000-4000-8000-000000000000?month=2027-03",
+  ]) {
+    await page.goto(path);
+    await expect(
+      page.getByRole("heading", { name: /הדף לא נמצא|Page not found/ }),
+      path,
+    ).toBeVisible();
+  }
+});
+
+// Spec 009, T017 (AC-8.5): the year view needs `dashboard` too.
+test("009 AC-8.5 with dashboard off, the year view is page not found", async ({
+  page,
+  context,
+  member,
+  baseURL,
+}) => {
+  await signInMember(context, member, baseURL!);
+  for (const path of ["/money/year", "/money/year?year=2027"]) {
+    await page.goto(path);
+    await expect(
+      page.getByRole("heading", { name: /הדף לא נמצא|Page not found/ }),
+      path,
+    ).toBeVisible();
+  }
+});
+
+// Spec 009, T018 (AC-8.5): the whole of the `dashboard` switch in one place.
+// Production keeps `finance` and `notifications` off too, so each address is
+// "page not found" and nothing of the dashboard shows elsewhere. (What each
+// page does with only `dashboard` off is checked on the code in
+// src/app/(app)/(shell)/money/release-gate.test.ts, and budget alerts in
+// tests/integration/budget-alerts.test.ts.)
+test("009 AC-8.5 with dashboard off there's no dashboard, category page, year view, tag chart, Budgets, budget alert setting or Today section", async ({
+  page,
+  context,
+  member,
+  baseURL,
+}) => {
+  test.setTimeout(90_000);
+  await signInMember(context, member, baseURL!);
+  for (const path of [
+    "/money",
+    "/money?month=2027-03&compare=year",
+    "/money/categories/00000000-0000-4000-8000-000000000000",
+    "/money/year",
+    "/money/tags/00000000-0000-4000-8000-000000000000",
+    "/money/settings/budgets",
+    "/profile/notifications",
+  ]) {
+    await page.goto(path);
+    await expect(
+      page.getByRole("heading", { name: /הדף לא נמצא|Page not found/ }),
+      path,
+    ).toBeVisible();
+  }
+  await page.goto("/profile");
+  await expect(page.getByText(/התראות תקציב|Budget alerts/)).toHaveCount(0);
+  await page.goto("/");
+  await expect(page.getByText(member.displayName)).toBeVisible();
+  await expect(page.getByTestId("today-budget")).toHaveCount(0);
+  await expect(page.locator('a[href^="/money"]')).toHaveCount(0);
+});

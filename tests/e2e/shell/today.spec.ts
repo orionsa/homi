@@ -2,7 +2,9 @@ import type { Page, TestInfo } from "@playwright/test";
 
 import {
   addBillTo,
+  addBudgetTo,
   addDefaultCategories,
+  addExpenseTo,
   addEventTo,
   addShoppingTo,
   addTaskTo,
@@ -13,6 +15,7 @@ import {
   type E2eNewcomer,
 } from "../fixtures";
 import { hydrated, isHebrew, isWide, signInTo } from "../helpers";
+import { addMonths, thisMonth } from "../money-dates";
 
 // Spec 008, T019 (AC-8.1 – AC-8.8): Today's sections on phones and
 // computers, in Hebrew and English. Each test makes its own house of two (the
@@ -22,6 +25,10 @@ import { hydrated, isHebrew, isWide, signInTo } from "../helpers";
 
 const TEXT = {
   he: {
+    budget: "תקציב",
+    budgetTotal: "החודש: ₪1,056.90 מתוך ₪1,680.00 בתקציב (62%)",
+    budgetOver: "אוכל בחוץ: ₪94.50 מתוך ₪80.00, חריגה מהתקציב",
+    budgetWarning: "סופר ופארם: ₪512.40 מתוך ₪600.00 (85%), קרוב לתקציב",
     waiting: "מחכות לתשובה שלי",
     today: "היום",
     openPool: "עוד לא נלקחו",
@@ -36,6 +43,10 @@ const TEXT = {
     setup: "להשלים את ההגדרה",
   },
   en: {
+    budget: "Budget",
+    budgetTotal: "This month: ₪1,056.90 of ₪1,680.00 budgeted (62%)",
+    budgetOver: "Food out: ₪94.50 of ₪80.00, over budget",
+    budgetWarning: "Supermarket and pharmacy: ₪512.40 of ₪600.00 (85%), close to budget",
     waiting: "Waiting for my answer",
     today: "Today",
     openPool: "Nobody has taken yet",
@@ -288,5 +299,112 @@ test("008 AC-8.8 one column on phones and two from 1024 px", async ({
     // One column: coming up below, at the same start.
     expect(coming!.y).toBeGreaterThan(pool!.y);
     expect(Math.abs(coming!.x - waiting!.x)).toBeLessThan(2);
+  }
+});
+
+// Spec 009, T013 (User Story 7): this month against budget, after the bills.
+
+/**
+ * A house whose month has Food out ₪94.50 of ₪80 (over), Supermarket
+ * ₪512.40 of ₪600 (85%) and Housing ₪450 expected of ₪1,000 (45%, not
+ * listed), with the Housing bill waiting today.
+ */
+async function budgetHouse(newcomer: E2eNewcomer, outsider: E2eNewcomer, testInfo: TestInfo) {
+  const home = await house("Budget today house", newcomer, outsider, testInfo);
+  await addDefaultCategories(home.houseId);
+  await addExpenseTo(home.houseId, {
+    paidBy: home.adultId,
+    category: "food_out",
+    amount: 9450,
+    paidOn: dayIn(0),
+    description: "Falafel",
+  });
+  await addExpenseTo(home.houseId, {
+    paidBy: home.adminId,
+    category: "supermarket",
+    amount: 51240,
+    paidOn: dayIn(0),
+    description: "Weekly shop",
+  });
+  await addBillTo(home.houseId, {
+    name: "Electricity",
+    amount: 45000,
+    category: "housing",
+    payerId: home.adultId,
+    frequency: "monthly",
+    firstDueOn: dayIn(0),
+    isFixed: true,
+  });
+  await addBudgetTo(home.houseId, "food_out", 8000, thisMonth());
+  await addBudgetTo(home.houseId, "supermarket", 60000, thisMonth());
+  await addBudgetTo(home.houseId, "housing", 100000, thisMonth());
+  return home;
+}
+
+test("009 AC-7.1 Today shows the month against budget and the categories at 80% or more", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = TEXT[languageOf(testInfo)];
+  await budgetHouse(newcomer, outsider, testInfo);
+  await openToday(page, outsider);
+  const budget = section(page, "budget");
+  await expect(budget.getByRole("heading", { name: text.budget })).toBeVisible();
+  const lines = budget.getByRole("listitem");
+  await expect(lines).toHaveText([text.budgetTotal, text.budgetOver, text.budgetWarning]);
+  await lines.nth(1).getByRole("link").click();
+  await page.waitForURL((url) => url.pathname === "/money");
+});
+
+test("009 AC-7.2 without budgets the section is hidden", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = TEXT[languageOf(testInfo)];
+  // Spending and a bill, and a budget that was removed from this month on.
+  const home = await house("No budget today house", newcomer, outsider, testInfo);
+  await addDefaultCategories(home.houseId);
+  await addExpenseTo(home.houseId, {
+    paidBy: home.adultId,
+    category: "food_out",
+    amount: 9450,
+    paidOn: dayIn(0),
+  });
+  await addBillTo(home.houseId, {
+    name: "Electricity",
+    amount: 45000,
+    category: "housing",
+    payerId: home.adultId,
+    frequency: "monthly",
+    firstDueOn: dayIn(0),
+    isFixed: true,
+  });
+  await addBudgetTo(home.houseId, "food_out", 8000, addMonths(thisMonth(), -1));
+  await addBudgetTo(home.houseId, "food_out", null, thisMonth());
+  await openToday(page, outsider);
+  await expect(page.getByRole("region", { name: text.bills })).toContainText("Electricity");
+  await expect(section(page, "budget")).toHaveCount(0);
+});
+
+test("009 AC-7.3 the section comes right after the bills", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = TEXT[languageOf(testInfo)];
+  await budgetHouse(newcomer, outsider, testInfo);
+  await openToday(page, outsider);
+  const bills = await page.getByRole("region", { name: text.bills }).boundingBox();
+  const budget = await section(page, "budget").boundingBox();
+  const setup = await page.getByText(text.setup).boundingBox();
+  expect(bills).not.toBeNull();
+  expect(budget).not.toBeNull();
+  // Right after the bills, before the setup checklist.
+  expect(budget!.y).toBeGreaterThanOrEqual(bills!.y + bills!.height - 1);
+  if (setup) expect(setup.y).toBeGreaterThan(budget!.y);
+  if (isWide(page)) {
+    await expect(page.getByTestId("columns-aside").getByTestId("today-budget")).toBeVisible();
   }
 });

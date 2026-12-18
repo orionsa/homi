@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import { latestFebruary } from "./seed-budgets.ts";
+
 import {
   SEED_HOUSE_CREATORS,
   SEED_HOUSES,
@@ -59,5 +61,12 @@ describe("seed", () => {
     for (const member of SEED_MEMBERS) {
       if (member.email) expect(member.email).toMatch(/@example\.com$/);
     }
+  });
+
+  it("009 the refunded coat is in the latest February at least 2 months back", () => {
+    expect(latestFebruary("2026-12")).toBe("2026-02");
+    expect(latestFebruary("2026-04")).toBe("2026-02");
+    expect(latestFebruary("2026-03")).toBe("2025-02");
+    expect(latestFebruary("2026-02")).toBe("2025-02");
   });
 });

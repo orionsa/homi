@@ -291,7 +291,7 @@ No setup task. The plan (PR #136) and this list are the setup. No new package (d
 
 **Independent test**: on a preview link, quickstart scenario 3, steps 1–7 and 11–13.
 
-- [ ] T011 [US3] [US4] Draw the dashboard at the top of /money behind the `dashboard` switch
+- [x] T011 [US3] [US4] Draw the dashboard at the top of /money behind the `dashboard` switch
   - **Blocked by**: T004, T006, T010
   - **Covers**: AC-3.1, AC-3.2, AC-3.3, AC-3.4, AC-3.5, AC-3.6, AC-3.7, AC-3.8, AC-3.9, AC-4.1, AC-4.2, AC-4.3, AC-4.4, AC-4.5, AC-4.6, AC-8.2, AC-8.5 (dashboard part)
   - **Files**: src/app/(app)/(shell)/money/page.tsx and MoneyScreen.tsx (the dashboard in place of the month summary while released), src/app/(app)/(shell)/money/dashboard/{Dashboard,SummaryTiles,CategoryPie,MustShare,BudgetBars,Trend,EmptyMonth}.tsx (new), messages/he.json, messages/en.json (`money.dashboard.*`), tests/e2e/money-dashboard.spec.ts (new), tests/e2e/money-summary.spec.ts (runs with the switch off, as production), tests/e2e/production/money.spec.ts, docs/product/ui-ux.md only if the layout differs from what the plan wrote
@@ -304,7 +304,8 @@ No setup task. The plan (PR #136) and this list are the setup. No new package (d
     - E2E (phone he and en, and desktop) on seeded months: "009 AC-3.1 the dashboard opens on this month and follows the month picker with the list under it", "009 AC-3.2 the tiles show the month's income, expenses, what's left and the estimated part", "009 AC-3.3 a pie row opens the list filtered to its category", "009 AC-3.4 must plus nice-to-have equals the expenses", "009 AC-3.5 the trend has 12 months ending at the picked month", "009 AC-3.6 the electricity estimate is hatched and labelled", "009 AC-3.7 an empty month offers adding an expense", "009 AC-3.8 a later refund lowers its expense's month on the dashboard", "009 AC-3.9 the pie's and trend's amounts are readable in their tables".
     - "009 AC-4.1 budget bars show spent, budget, percent and what's left or over", "009 AC-4.2 a bar's spent amount equals the pie row's", "009 AC-4.3 an over-budget bar says Over budget", "009 AC-4.4 the total line is shown", "009 AC-4.5 a month without budgets links to Budgets", "009 AC-4.6 a past month's bar uses its old budget".
     - "009 AC-8.2 House B's dashboard shows nothing of House A".
-    - Production e2e "009 AC-8.5 with dashboard off, Money shows the old month summary".
+    - "009 AC-8.5 with dashboard off, Money shows the old month summary": in src/app/(app)/(shell)/money/release-gate.test.ts, on the page's code, because the production-mode copy keeps `finance` off and /money is "page not found" there (as T006 did for Budgets).
+    - As built: tests/e2e/money-summary.spec.ts runs on the dashboard locally (the same sections and numbers); its must/nice check reads the `must-or-nice` section. The desktop layout is covered by tests/e2e/shell/layouts.spec.ts (006 AC-2.3), whose section ids the dashboard keeps. The trend sits above the list in the wide column (contracts/routes.md updated). Budget bars say "Close to budget" from 80% as well as the bar's tone.
   - **How to test manually** (preview link, House A):
     1. Open Money: from the top, the tiles, the pie and its rows, must vs. nice-to-have, Budgets, the trend, then the expense list.
     2. The pie's rows add up to the expenses tile; must plus nice-to-have equals it too.
@@ -322,7 +323,7 @@ No setup task. The plan (PR #136) and this list are the setup. No new package (d
 
 ## Phase 7: User Stories 5 and 6 — Stores, tags and upcoming large expenses (P2)
 
-- [ ] T012 [US5] [US6] Add Stores, Tags and Upcoming large expenses to the dashboard
+- [x] T012 [US5] [US6] Add Stores, Tags and Upcoming large expenses to the dashboard
   - **Blocked by**: T011
   - **Covers**: AC-5.1, AC-5.2, AC-5.3, AC-5.4, AC-6.1, AC-6.3, AC-6.4
   - **Files**: src/app/(app)/(shell)/money/dashboard/{Stores,Tags,Upcoming}.tsx (new) and Dashboard.tsx, messages/he.json, messages/en.json, tests/e2e/money-dashboard.spec.ts
@@ -332,6 +333,7 @@ No setup task. The plan (PR #136) and this list are the setup. No new package (d
   - **Tests**:
     - E2E "009 AC-5.1 stores are listed by spending", "009 AC-5.2 a store shows trips and average per trip", "009 AC-5.3 a tag shows its all-time total and opens its page", "009 AC-5.4 an empty stores or tags part is hidden".
     - "009 AC-6.1 upcoming lists the yearly and every-2-months bills due in the next 3 months", "009 AC-6.3 a past month has no upcoming part", "009 AC-6.4 an upcoming payment opens its bill".
+    - As built: the three parts sit in the side column after Budgets (on phones, before the trend), so the list keeps its place beside them on computers (contracts/routes.md updated). tests/e2e/fixtures.ts gains a store on `addExpenseTo` and `archiveTagIn`.
   - **How to test manually** (preview link, House A):
     1. Money on this month: Stores shows Shufersal with its trips and average per trip; a store with only a hand-entered expense shows only its spending.
     2. Tags shows each active tag's total; the archived one isn't there. Tap one: its page.
@@ -343,7 +345,7 @@ No setup task. The plan (PR #136) and this list are the setup. No new package (d
 
 ## Phase 8: User Story 7 — Spending against budget on Today (P3)
 
-- [ ] T013 [P] [US7] Add the budget section to Today in src/app/(app)/(shell)/TodayBudget.tsx
+- [x] T013 [P] [US7] Add the budget section to Today in src/app/(app)/(shell)/TodayBudget.tsx
   - **Blocked by**: T004, T006
   - **Covers**: AC-7.1, AC-7.2, AC-7.3, AC-8.5 (Today part)
   - **Files**: src/app/(app)/(shell)/TodayBudget.tsx (new), src/app/(app)/(shell)/page.tsx, messages/he.json, messages/en.json (`today.budget.*`), tests/integration/today.test.ts, tests/e2e/today.spec.ts (new, or the existing Today checks in home.spec.ts), tests/e2e/production/today.spec.ts
@@ -354,6 +356,7 @@ No setup task. The plan (PR #136) and this list are the setup. No new package (d
   - **Tests**:
     - E2E (phone and desktop) "009 AC-7.1 Today shows the month against budget and the categories at 80% or more", "009 AC-7.2 without budgets the section is hidden", "009 AC-7.3 the section comes right after the bills".
     - Production e2e "009 AC-8.5 with dashboard off, Today has no budget section".
+    - As built: the end-to-end checks are in tests/e2e/shell/today.spec.ts, which runs on phones and on a computer screen. No new integration test: Today calls `getBudgetProgress`, whose figures tests/integration/dashboard.test.ts already checks (T004).
   - **How to test manually** (preview link, House A):
     1. Open Today: after the bills, "This month: ₪… of ₪… budgeted (…%)", with Food out and Supermarket under it. Tap a line: Money.
     2. On a laptop-width window, the section is in the second column.
@@ -363,7 +366,7 @@ No setup task. The plan (PR #136) and this list are the setup. No new package (d
 
 ## Phase 9: User Story 9 — Comparing months (P2)
 
-- [ ] T014 [US9] Add "Compared with" to the dashboard: `compareMonths`, the 13-month read and the switch
+- [x] T014 [US9] Add "Compared with" to the dashboard: `compareMonths`, the 13-month read and the switch
   - **Blocked by**: T011
   - **Covers**: AC-9.1, AC-9.2, AC-9.3, AC-9.4, AC-9.5, AC-9.6
   - **Files**: src/modules/finance/arithmetic/compareMonths.ts and compareMonths.test.ts (new), src/modules/finance/queries/getDashboard.ts (13 months, `compare`, `comparison`), src/modules/finance/index.ts, tests/integration/dashboard.test.ts, src/app/(app)/(shell)/money/page.tsx (`?compare=`), src/app/(app)/(shell)/money/dashboard/Comparison.tsx (new), messages/he.json, messages/en.json, tests/e2e/money-dashboard.spec.ts
@@ -374,7 +377,8 @@ No setup task. The plan (PR #136) and this list are the setup. No new package (d
   - **Tests**:
     - Unit "009 AC-9.1 categories are ordered by the largest change in shekels", "009 AC-9.3 nothing before says new and nothing now says −100%", rounding away from zero (₪1 on ₪1,000 is +1%, not 0%).
     - Integration "009 AC-9.2 same month last year compares with 12 months earlier", "009 AC-9.4 a month before the house's data has nothing to compare with", "009 AC-9.5 the comparison uses full totals and names the month with estimates", "009 AC-9.6 every compared figure equals the two months' dashboard figures".
-    - E2E: the switch moves between the two, and the comparison's amounts are in its table (AC-9.6).
+    - E2E "009 AC-9.6 the switch moves between last month and last year, and the comparison's amounts are in its table".
+    - As built: `getDashboard(tx, month, compare)` takes "month" or "year" (`compareSchema`); `monthSummaries` also answers the house's category order, for ties. "Compared with" sits in the side column after part 6; its switch is a pair of links drawn with `SectionTabs`.
   - **How to test manually** (preview link, House A):
     1. Money on this month: "Compared with last month" lists categories, largest change first. Check two against last month's pie.
     2. A category with nothing last month says "new".
@@ -385,7 +389,7 @@ No setup task. The plan (PR #136) and this list are the setup. No new package (d
 
 ## Phase 10: User Story 10 — One category over time (P2)
 
-- [ ] T015 [US10] Add a category's page at /money/categories/[id] with `getCategoryHistory`
+- [x] T015 [US10] Add a category's page at /money/categories/[id] with `getCategoryHistory`
   - **Blocked by**: T011
   - **Covers**: AC-10.1, AC-10.2, AC-10.3, AC-10.4, AC-10.5, AC-8.5 (category page part)
   - **Files**: src/modules/finance/queries/getCategoryHistory.ts (new), src/modules/finance/index.ts, tests/integration/dashboard.test.ts (or category-history.test.ts), src/app/(app)/(shell)/money/categories/[id]/page.tsx (new), src/app/(app)/(shell)/money/dashboard/BudgetBars.tsx (a bar opens the page), the expense list's category filter ("Over time" beside it), src/app/(app)/(shell)/money/release-gate.test.ts, messages/he.json, messages/en.json, tests/e2e/money-dashboard.spec.ts, tests/e2e/production/money.spec.ts
@@ -396,6 +400,7 @@ No setup task. The plan (PR #136) and this list are the setup. No new package (d
     - Integration "009 AC-10.1 each month's column equals that month's category total", "009 AC-10.2 the budget line follows the budget that applied each month", "009 AC-10.3 the average counts only months with data", "009 AC-10.5 a hidden category's page works and a deleted one's is not found".
     - E2E "009 AC-10.4 a budget bar and Over time open the category's page, and a column opens the filtered list"; the over-budget months say so in words (AC-10.2).
     - Production e2e "009 AC-8.5 with dashboard off, a category's page is page not found".
+    - As built: the switch check is also on the page's code in release-gate.test.ts (the production-mode copy has `finance` off). The average is `monthlyAverage` (arithmetic/averages.ts, unit-tested), shared with the year view. A budget bar's category name is the link to the page.
   - **How to test manually** (preview link, House A):
     1. On Money, tap Food out's budget bar: its page shows 12 columns, the budget line stepping from ₪800 to ₪1,000 where it changed, over-budget months marked in words, the total and the average.
     2. Tap a column: Money on that month, filtered to Food out.
@@ -406,7 +411,7 @@ No setup task. The plan (PR #136) and this list are the setup. No new package (d
 
 ## Phase 11: User Story 11 — Charts on a tag's page (P3)
 
-- [ ] T016 [P] [US11] Draw a tag's figures as charts on /money/tags/[id]
+- [x] T016 [P] [US11] Draw a tag's figures as charts on /money/tags/[id]
   - **Blocked by**: T010
   - **Covers**: AC-11.1, AC-11.2, AC-11.3, AC-8.5 (tag charts part)
   - **Files**: src/app/(app)/(shell)/money/tags/[id]/page.tsx and TagCharts.tsx (new), messages/he.json, messages/en.json, tests/e2e/money-tags.spec.ts, tests/e2e/production/money.spec.ts
@@ -415,7 +420,8 @@ No setup task. The plan (PR #136) and this list are the setup. No new package (d
     - No charts for a tag without expenses; while `dashboard` is off, the page is exactly spec 003's.
   - **Tests**:
     - E2E "009 AC-11.1 a tag's page shows its pie, month columns and must split, and a pie row filters its expenses", "009 AC-11.2 the charts' amounts equal the tag's lists", "009 AC-11.3 a tag without expenses has no charts".
-    - Production e2e "009 AC-8.5 with dashboard off, a tag's page has only its lists".
+    - "009 AC-8.5 with dashboard off, a tag's page has only its lists": on the page's code in src/app/(app)/(shell)/money/release-gate.test.ts, because the production-mode copy keeps `finance` off and a tag's page is "page not found" there (tests/e2e/production/money.spec.ts, 003 AC-9.5).
+    - As built: the charts are one card above the lists; a month between the first and last with nothing is a ₪0 column. The pie's filter (`?category=`) works only while the charts are shown.
   - **How to test manually** (preview link, House A):
     1. Open the seeded trip tag: a pie, month columns and a must/nice bar above its lists, with the same amounts as the lists.
     2. Tap a pie row: only that category's expenses of the tag.
@@ -425,7 +431,7 @@ No setup task. The plan (PR #136) and this list are the setup. No new package (d
 
 ## Phase 12: User Story 12 — The year at a glance (P2)
 
-- [ ] T017 [US12] Add the year view at /money/year with `getYear`, and the Year link
+- [x] T017 [US12] Add the year view at /money/year with `getYear`, and the Year link
   - **Blocked by**: T011, T015
   - **Covers**: AC-12.1, AC-12.2, AC-12.3, AC-12.4, AC-12.5, AC-8.5 (year view part)
   - **Files**: src/modules/finance/queries/getYear.ts and src/modules/finance/arithmetic/yearTotals.ts (+ yearTotals.test.ts) (new), src/modules/finance/index.ts, tests/integration/dashboard.test.ts (or year.test.ts), src/app/(app)/(shell)/money/year/page.tsx (new), src/app/(app)/(shell)/money/page.tsx (the Year link beside the month picker), src/app/(app)/(shell)/money/release-gate.test.ts, messages/he.json, messages/en.json, tests/e2e/money-dashboard.spec.ts, tests/e2e/production/money.spec.ts
@@ -437,6 +443,7 @@ No setup task. The plan (PR #136) and this list are the setup. No new package (d
     - Integration "009 AC-12.2 the year's totals equal the sum of its months' dashboard figures", "009 AC-12.5 the year's must and nice-to-have equal the sum of its months'".
     - E2E "009 AC-12.1 the Year link opens this year and the year picker moves", "009 AC-12.3 a month column opens the dashboard on it and empty months are gaps", "009 AC-12.4 a category opens its page", "009 AC-12.5 the year's figures are readable in their tables".
     - Production e2e "009 AC-8.5 with dashboard off, the year view is page not found".
+    - As built: a category's average is `null` when none of the year's months so far has data (a future year), and the row then has no average line (contracts/finance-module.md updated). Months before the house's first data, and months ahead with nothing in them, are gaps. The year picker isn't limited to `range`: a year outside it shows gaps and zeros. A "Year" button sits after the month picker on the dashboard. release-gate.test.ts checks the page's gate on the code.
   - **How to test manually** (preview link, House A):
     1. On Money, tap "Year": this year's income, expenses and what's left, the months so far as columns, must vs. nice-to-have and the categories.
     2. Add up the expenses of two or three columns and compare with what they show on their own dashboards.
@@ -446,7 +453,7 @@ No setup task. The plan (PR #136) and this list are the setup. No new package (d
 
 ## Phase 13: User Story 8 — Only the house's adults, and the switch (P1)
 
-- [ ] T018 [US8] Seed House A's budgets and history, sweep access and the switch across spec 009, and update the docs
+- [x] T018 [US8] Seed House A's budgets and history, sweep access and the switch across spec 009, and update the docs
   - **Blocked by**: T008, T012, T013, T014, T015, T016, T017
   - **Covers**: AC-8.1, AC-8.2, AC-8.5
   - **Files**: scripts/seed-budgets.ts (new) and scripts/seed.ts, scripts/seed.test.ts, tests/integration/seed.test.ts, tests/integration/finance-access.test.ts, tests/e2e/production/{money,today,notifications}.spec.ts, docs/product/finance.md and docs/architecture/architecture.md (change-log lines if anything differs from the plan), README.md (the seed's new data, if it lists it)
@@ -459,6 +466,7 @@ No setup task. The plan (PR #136) and this list are the setup. No new package (d
     - "009 AC-8.2 every dashboard, category, year and tag figure comes from the caller's house only".
     - Production e2e "009 AC-8.5 with dashboard off there's no dashboard, category page, year view, tag chart, Budgets, budget alert setting or Today section".
     - seed.test.ts: the seed runs twice without duplicates and House B stays empty.
+    - As built: the seed uses the shopping seed's stores (Shufersal and Rami Levy already have trips last month and this month) for the history's supermarket shops, and "Greece 2026" is the money seed's active tag, so it adds "Home office" (active) and "Birthday 2025" (archived). Food out goes over this month through a "Family dinner" of ₪1,050.00, so House A's totals for this month are higher than those written in seed-money.ts (README says so); the spec 003 tests seed money alone into their own houses, so they don't change. The hidden category is Subscriptions. The history's income is two one-off "Salary" entries a month. The production-mode test for AC-8.5 is in tests/e2e/production/money.spec.ts; the earlier per-task tests stay. No change to finance.md: nothing differs from the plan at the product level; architecture.md has the change-log line.
   - **How to test manually**:
     1. `npm run db:reset && npm run seed`, then `npm run dev`: as House A, Money shows the seeded budgets (Food out over, Supermarket in the warning tone) and a full trend.
     2. Sign in as House B: Money shows an empty dashboard, Budgets has no budgets, and none of House A's alerts are in the list.

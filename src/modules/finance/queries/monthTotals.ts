@@ -31,7 +31,12 @@ export async function monthSummaries(
   tx: Transaction,
   house: TotalsHouse,
   months: readonly Month[],
-): Promise<{ summaries: Map<Month, MonthSummary>; firstMonth: Month | null }> {
+): Promise<{
+  summaries: Map<Month, MonthSummary>;
+  firstMonth: Month | null;
+  /** The house's category ids in its order (to break ties). */
+  categoryOrder: string[];
+}> {
   const houseId = house.id;
   const asked = [...new Set(months)];
   const firstDays = asked.map(firstDayOf);
@@ -111,7 +116,7 @@ export async function monthSummaries(
       }),
     );
   }
-  return { summaries, firstMonth: first.rows[0]?.month ?? null };
+  return { summaries, firstMonth: first.rows[0]?.month ?? null, categoryOrder };
 }
 
 /**

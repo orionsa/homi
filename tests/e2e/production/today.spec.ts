@@ -61,3 +61,38 @@ test("008 AC-8.9 with tasks off Today shows none of its sections", async ({
     await deleteTask(task);
   }
 });
+
+// Spec 009, T013 (AC-8.5): with `dashboard` off (and `finance`, as in
+// production until the owner turns them on), Today has no budget section,
+// even in House A, whose seed has budgets this month (T018).
+test("009 AC-8.5 with dashboard off, Today has no budget section", async ({
+  page,
+  context,
+  member,
+  baseURL,
+}) => {
+  const cookies: { name: string; value: string }[] = [];
+  const supabase = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      cookies: {
+        getAll: () => [],
+        setAll: (set: { name: string; value: string }[]) => {
+          cookies.push(...set);
+        },
+      },
+    },
+  );
+  const { error } = await supabase.auth.signInWithPassword({
+    email: member.email,
+    password: member.password,
+  });
+  expect(error).toBeNull();
+  await context.addCookies(cookies.map(({ name, value }) => ({ name, value, url: baseURL! })));
+
+  await page.goto("/");
+  await expect(page.getByText(member.displayName)).toBeVisible();
+  await expect(page.getByTestId("today-budget")).toHaveCount(0);
+  await expect(page.getByText(/בתקציב|budgeted/)).toHaveCount(0);
+});
