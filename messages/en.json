@@ -1491,7 +1491,8 @@
       "delete": "Delete tag",
       "deleted": "Tag deleted",
       "restored": "Tag restored",
-      "inUse": "This tag is on expenses, so it can't be deleted. Archive it instead: it stays on its expenses but isn't suggested any more."
+      "inUse": "This tag is on expenses, so it can't be deleted. Archive it instead: it stays on its expenses but isn't suggested any more.",
+      "charts": "At a glance"
     },
     "categoriesPage": {
       "title": "Categories",

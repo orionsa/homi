@@ -411,7 +411,7 @@ No setup task. The plan (PR #136) and this list are the setup. No new package (d
 
 ## Phase 11: User Story 11 — Charts on a tag's page (P3)
 
-- [ ] T016 [P] [US11] Draw a tag's figures as charts on /money/tags/[id]
+- [x] T016 [P] [US11] Draw a tag's figures as charts on /money/tags/[id]
   - **Blocked by**: T010
   - **Covers**: AC-11.1, AC-11.2, AC-11.3, AC-8.5 (tag charts part)
   - **Files**: src/app/(app)/(shell)/money/tags/[id]/page.tsx and TagCharts.tsx (new), messages/he.json, messages/en.json, tests/e2e/money-tags.spec.ts, tests/e2e/production/money.spec.ts
@@ -420,7 +420,8 @@ No setup task. The plan (PR #136) and this list are the setup. No new package (d
     - No charts for a tag without expenses; while `dashboard` is off, the page is exactly spec 003's.
   - **Tests**:
     - E2E "009 AC-11.1 a tag's page shows its pie, month columns and must split, and a pie row filters its expenses", "009 AC-11.2 the charts' amounts equal the tag's lists", "009 AC-11.3 a tag without expenses has no charts".
-    - Production e2e "009 AC-8.5 with dashboard off, a tag's page has only its lists".
+    - "009 AC-8.5 with dashboard off, a tag's page has only its lists": on the page's code in src/app/(app)/(shell)/money/release-gate.test.ts, because the production-mode copy keeps `finance` off and a tag's page is "page not found" there (tests/e2e/production/money.spec.ts, 003 AC-9.5).
+    - As built: the charts are one card above the lists; a month between the first and last with nothing is a ₪0 column. The pie's filter (`?category=`) works only while the charts are shown.
   - **How to test manually** (preview link, House A):
     1. Open the seeded trip tag: a pie, month columns and a must/nice bar above its lists, with the same amounts as the lists.
     2. Tap a pie row: only that category's expenses of the tag.

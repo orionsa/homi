@@ -112,4 +112,12 @@ describe("the money release switch", () => {
     const month = source(join(MONEY, "page.tsx"));
     expect(month).toMatch(/\{dashboard \? \(\s+<Button\s+href=\{`\/money\/categories\//);
   });
+
+  it("009 AC-8.5 with dashboard off, a tag's page has only its lists", () => {
+    const page = source(join(MONEY, "tags", "[id]", "page.tsx"));
+    expect(page).toMatch(/const withCharts = await isReleased\("dashboard"\);/);
+    // The charts, and the pie's filter, only while released.
+    expect(page).toMatch(/\{withCharts \? <TagCharts /);
+    expect(page).toMatch(/const chosen =\s+withCharts &&/);
+  });
 });
