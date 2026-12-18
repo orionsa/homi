@@ -86,7 +86,8 @@ test("003 AC-2.1 this month's income, expenses and what's left", async ({
   await expect(tile(page, text.left)).toContainText("₪14,186.10");
   // AC-2.3: how much is estimated or expected, and the mark.
   await expect(page.getByText(text.notYetReal)).toBeVisible();
-  await expect(page.getByText(text.includesEstimates)).toBeVisible();
+  // Exact: spec 009's "Compared with" note starts with the same words.
+  await expect(page.getByText(text.includesEstimates, { exact: true })).toBeVisible();
   // AC-2.5: must and nice-to-have (spec 009's dashboard draws them as a
   // split bar in the same section, so the section is checked, not a tile).
   const mustOrNice = page.locator("section[aria-labelledby=must-or-nice]");

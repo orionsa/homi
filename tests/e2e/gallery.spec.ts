@@ -153,10 +153,11 @@ test.describe("gallery", () => {
     const bellMiddle = bell.x + bell.width / 2;
     expect(hebrew ? countMiddle < bellMiddle : countMiddle > bellMiddle).toBe(true);
 
-    // Text: 6 variants × 5 tones, plus weights, a cut line, typed names and mixed text.
+    // Text: 6 variants × 5 tones, plus weights, a cut line, typed names, mixed
+    // text and TextLink's two variants (spec 009).
     const text = section(page, "Text");
     await expect(text.getByText(hebrew ? "שלום, בית" : "Hello, home", { exact: true })).toHaveCount(
-      33,
+      35,
     );
     await expect(text.locator(".truncate").first()).toHaveCSS("text-overflow", "ellipsis");
     // Typed names keep their own direction whatever the page's language.
