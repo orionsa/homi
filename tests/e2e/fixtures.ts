@@ -20,6 +20,8 @@ import { gotoPastRefreshes, isHebrew } from "./helpers";
 
 /** Every finance table (spec 003), the ones that refer to others first. Fixed names, never input. */
 const FINANCE_TABLES_REFERRING_FIRST = [
+  "finance.budget_alerts_sent",
+  "finance.budgets",
   "finance.income_entries",
   "finance.income_versions",
   "finance.incomes",

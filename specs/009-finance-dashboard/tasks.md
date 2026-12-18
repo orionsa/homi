@@ -48,13 +48,13 @@ No setup task. The plan (PR #136) and this list are the setup. No new package (d
 
 **Independent test**: `npm run test:db && npm run test:integration && npm run test:unit` pass, including the new `009 AC-…` tests, and spec 003's month-summary tests pass unchanged.
 
-- [ ] T001 Add the budgets tables, their rules and the `dashboard` switch in supabase/migrations/0031_budgets.sql
+- [x] T001 Add the budgets tables, their rules and the `dashboard` switch in supabase/migrations/0031_budgets.sql
   - **Blocked by**: none (the plan, PR #136, is merged)
   - **Covers**: AC-8.1 (database part), AC-8.3 (database part)
   - **Files**:
     - supabase/migrations/0031_budgets.sql, supabase/tests/budgets.test.sql;
     - src/lib/db/types.ts (regenerated with `npm run db:types`);
-    - src/lib/release-switches.ts (`FEATURES` gains `"dashboard"`) and src/lib/release.test.ts;
+    - src/lib/release-switches.ts (`FEATURES` gains `"dashboard"`) and tests/integration/release.test.ts (the switch row, off);
     - tests/integration/isolation.test.ts (both new tables), tests/integration/fixtures.ts and tests/e2e/fixtures.ts (clean-up of both tables; one row in each for isolation);
     - docs/architecture/data-model.md only if the built tables differ from it (it was updated with the plan).
   - **Acceptance criteria**:

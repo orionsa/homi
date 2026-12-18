@@ -326,6 +326,50 @@ describe("house isolation: money (spec 003)", () => {
     }
   });
 
+  // Spec 009, T001: the two budget tables, named on their own (they are also
+  // in FINANCE_TABLES, so the tests above cover them too).
+  it("009 AC-8.1 a member of House A can't read or change House B's budgets or alerts sent", async () => {
+    const budgetTables = ["finance.budgets", "finance.budget_alerts_sent"] as const;
+    await withUserTransaction(
+      memberA.user,
+      async (tx) => {
+        for (const table of budgetTables) {
+          const found = await sql`
+            select id from ${sql.table(table)}
+            where house_id = ${memberB.houseId} or id = ${rowsOfB[table].id}`.execute(tx);
+          expect(found.rows, table).toEqual([]);
+          const updated = await sql`
+            update ${sql.table(table)} set updated_at = now() where id = ${rowsOfB[table].id}`.execute(
+            tx,
+          );
+          expect(updated.numAffectedRows, table).toBe(0n);
+          expect(await softDelete(tx, table, rowsOfB[table].id), table).toBe(false);
+        }
+      },
+      fixtures.db,
+    );
+    for (const table of budgetTables) {
+      await expect(
+        withUserTransaction(
+          memberA.user,
+          (tx) =>
+            tx
+              .insertInto(table)
+              .values(rowsOfB[table].values as never)
+              .execute(),
+          fixtures.db,
+        ),
+        table,
+      ).rejects.toThrow(/row-level security/);
+      const [row] = (
+        await sql<{ deleted: boolean }>`
+          select deleted_at is not null as deleted from ${sql.table(table)}
+          where id = ${rowsOfB[table].id}`.execute(fixtures.db)
+      ).rows;
+      expect(row, table).toEqual({ deleted: false });
+    }
+  });
+
   it("003 AC-9.1 the REST API exposes no money", async () => {
     const token = await signIn(memberB);
     const read = await fetch(`${inject("supabaseUrl")}/rest/v1/expenses`, {
