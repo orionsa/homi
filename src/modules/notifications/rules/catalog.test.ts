@@ -19,6 +19,7 @@ describe("the catalog (research R6)", () => {
       "event_reminder",
       "going_shopping",
       "bill_waiting",
+      "budget_alert",
       "test",
       "summary",
     ]);
@@ -38,6 +39,7 @@ describe("the catalog (research R6)", () => {
         event_reminder: "tasks",
         going_shopping: "shopping",
         bill_waiting: "finance",
+        budget_alert: "dashboard",
         test: null,
         summary: null,
       },
@@ -55,6 +57,7 @@ describe("the catalog (research R6)", () => {
         event_reminder: [],
         going_shopping: ["open_list"],
         bill_waiting: ["paid", "enter_amount"],
+        budget_alert: [],
         test: [],
         summary: [],
       },
@@ -62,5 +65,13 @@ describe("the catalog (research R6)", () => {
     for (const type of NOTIFICATION_TYPES) {
       for (const action of typeActions(type)) expect(NOTIFICATION_ACTIONS).toContain(action);
     }
+  });
+});
+
+describe("budget alerts (spec 009, research R4)", () => {
+  it("009 AC-2.9 Budget alerts is a setting type that follows the dashboard switch", () => {
+    expect(SETTING_TYPES).toContain("budget_alert");
+    expect(typeFeature("budget_alert")).toBe("dashboard");
+    expect(typeActions("budget_alert")).toEqual([]);
   });
 });

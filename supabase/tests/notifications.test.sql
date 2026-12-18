@@ -2,7 +2,7 @@
 -- research R8, R10, R11). Rows are this test's own, so it passes with or
 -- without the seed data.
 begin;
-select plan(89);
+select plan(91);
 
 insert into auth.users (id, email) values
   ('a0000000-0000-4000-8000-000000000081', 'notif-admin-a@example.com'),
@@ -169,6 +169,7 @@ select throws_ok($$ insert into notifications.preferences (house_id, member_id, 
 select throws_ok($$ insert into notifications.preferences (house_id, member_id, type, enabled)
                     values ('11111111-0000-4000-8000-000000000081', 'aaaaaaaa-0000-4000-8000-000000000081', 'going_shopping', true) $$,
   '23505', null, 'one setting per type and person');
+
 
 -- ---- Quiet periods (R8) -------------------------------------------------------------------------
 
@@ -382,6 +383,15 @@ reset role;
 select is((select count(*)::int from notifications.queue
            where subject_id = '6a000000' and withdrawn_at is not null), 2,
   'the withdrawn notifications stay, marked withdrawn');
+
+-- Spec 009, T007: budget alerts are a type with a setting (migration 0032).
+select lives_ok($$ insert into notifications.preferences (house_id, member_id, type, enabled)
+                   values ('11111111-0000-4000-8000-000000000081', 'aaaaaaaa-0000-4000-8000-000000000081', 'budget_alert', false) $$,
+  'budget alerts can be turned off');
+select lives_ok($$ insert into notifications.queue (house_id, member_id, type, link, params)
+                   values ('11111111-0000-4000-8000-000000000081', 'aaaaaaaa-0000-4000-8000-000000000081', 'budget_alert',
+                           '/money?month=2027-03', '{"threshold": 80}') $$,
+  'a budget alert can be queued');
 
 select * from finish();
 rollback;

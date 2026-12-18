@@ -16,7 +16,8 @@ type SettingType =
   | "task_comment"
   | "event_reminder"
   | "going_shopping"
-  | "bill_waiting";
+  | "bill_waiting"
+  | "budget_alert";
 
 /**
  * Which types come to the person's devices (spec 008, AC-5.1, AC-5.2): one

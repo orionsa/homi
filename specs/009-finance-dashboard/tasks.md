@@ -193,14 +193,14 @@ No setup task. The plan (PR #136) and this list are the setup. No new package (d
 
 **Independent test**: on a preview link, quickstart scenario 2.
 
-- [ ] T007 [US2] Add the `budget_alert` notification type: migration 0032, the catalog and its texts
+- [x] T007 [US2] Add the `budget_alert` notification type: migration 0032, the catalog and its texts
   - **Blocked by**: T001
   - **Covers**: AC-2.9 (catalog part), AC-8.4
-  - **Files**: supabase/migrations/0032_budget_alert_type.sql, supabase/tests/notifications.test.sql, src/lib/db/types.ts (regenerated), src/modules/notifications/rules/catalog.ts and catalog.test.ts, src/modules/notifications/messages.ts and its test, messages/he.json, messages/en.json (`notifications.text.budget_alert.*`, `notifications.types.budget_alert` "Budget alerts")
+  - **Files**: supabase/migrations/0032_budget_alert_type.sql, supabase/tests/notifications.test.sql, src/lib/db/types.ts (regenerated), src/modules/notifications/rules/catalog.ts and catalog.test.ts, src/modules/notifications/messages.ts and its test, messages/he.json, messages/en.json (`notifications.text.budget_alert.*`, and "Budget alerts" as `profile.notifications.types.budget_alert`, where the other settings' names are), src/app/(app)/(shell)/profile/notifications/TypesForm.tsx (the type list)
   - **Acceptance criteria**:
     - `notifications.is_type` accepts `budget_alert`; so do `queue.type` and `preferences.type` through it.
     - The catalog per [contracts/finance-module.md](contracts/finance-module.md), "Notifications catalog": in `NOTIFICATION_TYPES` and `SETTING_TYPES`, its feature `dashboard`, no actions, and its values' Zod schema per [data-model.md](data-model.md) `notifications.is_type` (the `budget_alert` values: `threshold`, `category`, `percent`, `spent`, `budget`).
-    - `messages.ts` writes research R4's three texts in he and en, the category from its key (translated) or as typed; the link is `/money?month=YYYY-MM`.
+    - `messages.ts` writes research R4's three texts in he and en, the category from its key (translated) or as typed, amounts in the app's usual format (₪800.00). The link, `/money?month=YYYY-MM`, is set by `checkBudgetAlerts` when it enqueues (T008), as every other type's link is set by its caller.
   - **Tests**:
     - pgTAP: `budget_alert` is accepted in `queue` and `preferences`.
     - Unit "009 AC-8.4 a budget alert's text holds only the category, the percentage and the amounts".

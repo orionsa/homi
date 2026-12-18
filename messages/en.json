@@ -155,7 +155,8 @@
         "task_comment": "Comments on your tasks",
         "event_reminder": "Event reminders",
         "going_shopping": "Someone is going shopping",
-        "bill_waiting": "Bills waiting to be paid"
+        "bill_waiting": "Bills waiting to be paid",
+        "budget_alert": "Budget alerts"
       },
       "quiet": {
         "title": "Quiet hours",
@@ -566,6 +567,12 @@
         "title": "Bill waiting",
         "body": "{bill}: {amount} to pay",
         "bodyEnterAmount": "{bill}, enter the amount"
+      },
+      "budget_alert": {
+        "title": "Budget alert",
+        "warning": "{category} is at {percent}% of its {budget} budget",
+        "reached": "{category} has reached its {budget} budget",
+        "over": "{category} is over budget: {spent} of {budget}"
       },
       "test": {
         "title": "Notifications are on",

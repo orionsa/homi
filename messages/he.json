@@ -155,7 +155,8 @@
         "task_comment": "תגובות על המשימות שלך",
         "event_reminder": "תזכורות לאירועים",
         "going_shopping": "מישהו יוצא לקניות",
-        "bill_waiting": "חשבונות שמחכים לתשלום"
+        "bill_waiting": "חשבונות שמחכים לתשלום",
+        "budget_alert": "התראות תקציב"
       },
       "quiet": {
         "title": "שעות שקטות",
@@ -566,6 +567,12 @@
         "title": "חשבון ממתין",
         "body": "{bill}: {amount} לתשלום",
         "bodyEnterAmount": "{bill}, צריך להזין את הסכום"
+      },
+      "budget_alert": {
+        "title": "התראת תקציב",
+        "warning": "{category}: נוצלו {percent}% מהתקציב של {budget}",
+        "reached": "{category}: התקציב של {budget} נוצל במלואו",
+        "over": "{category}: חריגה מהתקציב, {spent} מתוך {budget}"
       },
       "test": {
         "title": "ההתראות פועלות",
