@@ -373,7 +373,8 @@ description: "Tasks for spec 006 — App shell, navigation and desktop layout"
 
 ## Phase 7: Release
 
-- [ ] T008 Write the release notes with the speed numbers in specs/006-app-shell/release-notes.md
+- [x] T008 Write the release notes in specs/006-app-shell/release-notes.md
+  - **Closed without measuring** (product owner, 2026-12-18): the owner checks speed by using the app rather than by recording numbers, so the notes record that decision and Claude's checks; the script's table and the hand timing were not taken.
   - **Blocked by**: T007 merged (with #82), or T006 if the owner wants the frame's notes before money
   - **Covers**: none. This task checks AC-3.3 and AC-3.4 on production (manual-only, declared in T001), and SC-001–SC-005.
   - **Files**: specs/006-app-shell/release-notes.md, specs/006-app-shell/tasks.md
