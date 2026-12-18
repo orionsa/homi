@@ -17,6 +17,7 @@ The tables behind Homi, one Postgres schema per module. This is the design-level
 - 2026-12-16: notifications schema for spec 008 (plan): `deliveries` per device; quiet periods by day and time; the text written when shown, from the type and its values; own-member rules on every table and on the audit log; tasks gain reminder columns and `house_defaults`; setup step `notifications`. Exact rules: [spec 008 data-model.md](../../specs/008-notifications-today/data-model.md).
 - 2026-12-17: notifications can be written for someone else (spec 008, T003, migration 0021): `add_notification`, `delivery_settings` and `withdraw_notifications` are security-definer functions with their own checks, because the own-member rules stop a person from writing another person's rows.
 - 2026-12-17: notifications schema built (spec 008, T001, migration 0021): the five tables, their rules, the own-member rules, setup step `notifications`, switch `notifications`. The audit log's rule looks the row up (`notifications.is_own_row`) instead of reading `member_id` from the entry, because an update's entry holds only the columns that changed.
+- 2026-12-18: finance for spec 009 (plan): `budgets` gets a nullable amount (empty = no budget from that month on), one row per category and starting month; `budget_alerts_sent` is keyed by category, month and threshold instead of budget; the dashboard stores nothing; notifications gain the `budget_alert` type. Exact rules: [spec 009 data-model.md](../../specs/009-finance-dashboard/data-model.md).
 - 2026-12-17: migration 0030 brings `homi-test` up to the final 0021 (four functions and the queue's link check it lacked); production and local databases are unchanged (decision #87).
 - 2026-12-17: erasing removes the person's notification audit entries and clears their comment start from others' entries; the erasing window is only for the database owner's functions (migration 0029, decision #86).
 - 2026-12-17: removed and erased members (spec 008, T016, migration 0028): `notifications.release_member` (an admin of the house, or the member leaving: withdraws their unsent notifications and turns their devices off) and `notifications.erase_member` (service role only: removes their notification data for good). `platform.block_hard_delete` lets a delete through only while `platform.erasing` is set (decision #85).
@@ -97,8 +98,8 @@ How repeating tasks work:
 | `tags` | name (unique in the house, ignoring case), archived at (nullable) |
 | `expense_tags` | expense, tag |
 | `refunds` | expense, amount, received on (date), description |
-| `budgets` | category, monthly amount, effective from |
-| `budget_alerts_sent` | budget, month, threshold (80 / 100) |
+| `budgets` | category, starts on (a month), monthly amount (empty = no budget from that month on); one live row per category and month |
+| `budget_alerts_sent` | category, month, threshold (80 / 100); unique, so each is sent once |
 
 **`expense_months` is the heart of finance.** Every expense has one row per month it counts in:
 

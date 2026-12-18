@@ -9,6 +9,7 @@ Finance replaces the monthly Google Sheet: every expense and income takes second
 - 2026-12-07: Confirmed payment methods, the refund limit, tag names ignoring case and tags not passed on by recurring bills; a spread bill says which months it covers; a removed member's recurring income stops; fixed bills are confirmed with "Paid" (spec 003) (product owner).
 - 2026-12-08: A bill's amount is per payment; a real bill sets the amount for later estimates; deleting the expense of a paid bill puts the payment back to waiting (spec 003 plan, for the product owner to confirm).
 - 2026-12-18: Budget alerts count real spending only; the dashboard replaces the month summary at the top of the money screen; upcoming large expenses are yearly and every-2-months bills in the next 3 months (spec 009) (product owner).
+- 2026-12-18: Budget changes apply from the current month on; removing has Undo; hidden categories keep their budget; the trend ends at the picked month; budgets largest share first with a total; store averages from shopping trips; tags' all-time totals; upcoming only on the current month (spec 009, accepted with the spec; plan).
 
 ## Expenses
 
@@ -105,6 +106,10 @@ Each house keeps a list of stores (Shufersal, Rami Levy...). Stores are picked w
 An optional monthly budget per category. All adults get an alert at **80% and 100%** of a budget.
 
 - **Alerts count real spending only.** Expected bills and estimates show on the budget's progress bar (hatched) but don't set off an alert until they become real expenses.
+- **From this month on.** Setting, changing or removing a budget applies from the current month; earlier months keep the budget they had. Removing can be undone.
+- **Hidden categories** keep their budget until it's removed.
+- **Alerts** go once per category, threshold and month, only for the current month; the details are in [notifications.md](notifications.md#catalog).
+- Budgets are optional and not part of setup.
 
 ## Dashboard
 
@@ -113,11 +118,11 @@ At the top of the money screen, in place of the month summary, with the month's 
 - **Income vs. expenses**, and what's left.
 - **Spending by category** (pie chart).
 - **Must vs. nice-to-have** share of spending.
-- **Trend** over the last 12 months: income, expenses, what's left.
-- **Budgets:** progress bar per category.
-- **Stores:** spending per store and average spend per trip.
-- **Tags:** the total of each tag that isn't archived, opening the tag's page.
-- **Upcoming large expenses**, such as "Car insurance, about ₪4,200, expected in March": every payment of a yearly or every-2-months bill in the next 3 months.
+- **Trend** over the 12 months ending with the picked month: income, expenses, what's left. Months before the house's first data are empty, not ₪0.
+- **Budgets:** progress bar per category, largest share first, warning from 80% and "Over budget" above 100%, and the month's total against the sum of the budgets.
+- **Stores:** spending per store and average spend per shopping trip (expenses not from a trip count in the spending, not the average).
+- **Tags:** the total of each tag that isn't archived, across all months, opening the tag's page.
+- **Upcoming large expenses**, such as "Car insurance, about ₪4,200, expected in March": every payment of a yearly or every-2-months bill in the next 3 months. Shown only on the current month.
 
 Estimated amounts are drawn differently from real ones (for example hatched), so a month with estimates is easy to spot.
 

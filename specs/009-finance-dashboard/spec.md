@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-18
 
-**Status**: Draft, waiting for the product owner's approval
+**Status**: Approved and merged 2026-12-18 (PR #134); planned in [plan.md](plan.md)
 
 **Input**: User description: "Spec 009: Finance dashboard and monthly budgets (Phase 1, milestone 3), as described in docs/product/finance.md (sections "Budgets" and "Dashboard", plus the rules they rely on: estimates marked as estimates, refunds counted in the expense's month, lists and dashboard using what an expense finally cost). An optional monthly budget per category; all adults get an alert at 80% and 100% of a budget, using the notifications built in spec 008. The dashboard per finance.md, including the progress bar per category for budgets. Builds on spec 003 (money) and spec 008 (notifications); fits the spec 006 app frame. Behind a release switch." Owner decision 2026-12-18: spec 009 is the dashboard and budgets, the first part of milestone 3.
 
