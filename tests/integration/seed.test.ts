@@ -489,7 +489,7 @@ describe("seed", () => {
     // The February coat, ₪200.00 of it refunded in April.
     const T = monthOf(todayIn("Asia/Jerusalem"));
     const [coat] = await sql<{ month: string; refunded: number; received_on: string }[]>`
-      select to_char(m.month, 'YYYY-MM') as month, m.refunded, to_char(r.received_on, 'YYYY-MM') as received_on
+      select to_char(m.month, 'YYYY-MM') as month, m.refunded::int as refunded, to_char(r.received_on, 'YYYY-MM') as received_on
       from finance.expense_months m join finance.refunds r on r.expense_id = m.expense_id
       where m.id = ${id("month-coat")}`;
     expect(coat).toEqual({
