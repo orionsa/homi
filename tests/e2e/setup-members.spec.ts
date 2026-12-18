@@ -124,11 +124,14 @@ test("an adult can't open the members step", async ({ page, member }) => {
 });
 
 /**
- * The "Install and notifications" step has loaded (spec 008). On an iPhone it
- * adds its home-screen help once it runs in the browser, which moves "Skip"
- * down: clicking before that never finds the link standing still.
+ * The "Install and notifications" step has loaded (spec 008), and the
+ * previous step's message ("Shopping items saved") has gone. On an iPhone the
+ * step adds its home-screen help once it runs in the browser, which moves
+ * "Skip" down under that message; a click there would land on the message
+ * and keep it open (a message waits while the pointer is on it).
  */
 async function stepShown(page: Page): Promise<void> {
   await hydrated(page);
   await expect(page.getByRole("heading", { name: "התקנה והתראות", level: 1 })).toBeVisible();
+  await expect(page.locator('[data-slot="toast-viewport"] li')).toHaveCount(0, { timeout: 10_000 });
 }
