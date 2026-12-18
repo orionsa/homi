@@ -60,7 +60,12 @@ function currentMonth(timeZone: string): Month {
   return monthOf(todayIn(timeZone));
 }
 
-/** The category is the house's and isn't deleted (hidden is fine, AC-1.5); held until commit. */
+/**
+ * The category is the house's and isn't deleted (hidden is fine, AC-1.5).
+ * Its row is locked until commit, so budget changes to one category happen
+ * one after another: a removal can't read one month's amount while a
+ * change to it is being saved (the amount Undo puts back stays right).
+ */
 async function assertBudgetCategory(
   tx: Transaction,
   houseId: string,
@@ -74,12 +79,12 @@ async function assertBudgetCategory(
     .where("id", "=", parsed.data)
     .where("house_id", "=", houseId)
     .where("deleted_at", "is", null)
-    .forShare()
+    .forUpdate()
     .executeTakeFirst();
   if (!category) throw new FinanceError("not-found");
 }
 
-/** The budget row that applies in `month`: the latest one on or before it, locked. */
+/** The budget row that applies in `month`: the latest one on or before it. */
 async function budgetRowFor(tx: Transaction, houseId: string, categoryId: string, month: Month) {
   return tx
     .selectFrom("finance.budgets")
@@ -90,7 +95,6 @@ async function budgetRowFor(tx: Transaction, houseId: string, categoryId: string
     .where(sql<boolean>`starts_on <= ${firstDayOf(month)}::date`)
     .orderBy("starts_on", "desc")
     .limit(1)
-    .forUpdate()
     .executeTakeFirst();
 }
 

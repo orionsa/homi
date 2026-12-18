@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 
 import { sql } from "kysely";
+import { ZodError } from "zod";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { withUserTransaction, type SignedInUser } from "@/lib/db/transaction";
@@ -108,7 +109,7 @@ describe("setting a budget", () => {
       await expect(
         as(adult.user, (tx) => setBudget(tx, { categoryId: house.categories.other!, amount })),
         String(amount),
-      ).rejects.toThrow();
+      ).rejects.toBeInstanceOf(ZodError);
     }
     expect(await rows(house.categories.other!)).toEqual([]);
     expect(await rows(other.categories.car!)).toEqual([]);
