@@ -275,6 +275,47 @@ describe("every kind of change, and when nothing may be recorded", () => {
     expect(thresholds(await alertsAbout(pets.name))).toEqual([80]);
   });
 
+  it("009 AC-8.5 in production with only one of the two switches on, nothing is recorded either", async () => {
+    const setSwitch = (feature: string, on: boolean) =>
+      sql`update platform.release_switches set enabled_in_production = ${on}
+          where feature = ${feature}`.execute(fixtures.db);
+    vi.stubEnv("HOMI_ENV", "production");
+    try {
+      for (const [on, off] of [
+        ["dashboard", "notifications"],
+        ["notifications", "dashboard"],
+      ] as const) {
+        await setSwitch(on, true);
+        await setSwitch(off, false);
+        const pets = await category();
+        await budget(pets.id, 10000);
+        await spend(pets.id, 9000);
+        expect(await alertsAbout(pets.name), `${on} on, ${off} off`).toEqual([]);
+        expect(await claims(pets.id), `${on} on, ${off} off`).toEqual([]);
+      }
+      // Both on: it alerts in production too.
+      await setSwitch("dashboard", true);
+      await setSwitch("notifications", true);
+      const pets = await category();
+      await budget(pets.id, 10000);
+      await spend(pets.id, 9000);
+      expect(await claims(pets.id)).toEqual([80]);
+    } finally {
+      await setSwitch("dashboard", false);
+      await setSwitch("notifications", false);
+    }
+  });
+
+  it("two small changes saved at the same moment, each under 80% alone, still alert once", async () => {
+    const pets = await category();
+    await budget(pets.id, 10000);
+    await spend(pets.id, 7900);
+    // ₪79.50 each alone; ₪80.00 together.
+    await Promise.all([spend(pets.id, 50), spend(pets.id, 50, today, ben)]);
+    expect(thresholds(await alertsAbout(pets.name))).toEqual([80]);
+    expect(await claims(pets.id)).toEqual([80]);
+  });
+
   it("a deleted refund, a confirmed bill, a shopping trip and a moved category each alert", async () => {
     // A deleted refund: the expense counts in full again.
     const refunded = await category();

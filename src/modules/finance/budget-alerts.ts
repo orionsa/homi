@@ -62,6 +62,19 @@ export async function checkBudgetAlerts(
   const month = monthOf(todayIn(house.timeZone));
   const firstDay = firstDayOf(month);
 
+  // Changes to the same category take turns from here: each takes a lock
+  // per category (in a fixed order, so two changes can't wait on each
+  // other) until it commits. The next one then adds up spending with the
+  // first one's expense included, so two small changes saved at the same
+  // moment can't both miss a threshold. An advisory lock, not a row lock:
+  // saving an expense already holds a light lock on its category's row,
+  // and two changes upgrading it would wait on each other.
+  for (const id of [...ids].sort()) {
+    await sql`select pg_advisory_xact_lock(hashtextextended(${`budget-alerts:${id}`}, 0))`.execute(
+      tx,
+    );
+  }
+
   // Each category's budget this month (the latest row on or before it) and
   // its real spending this month, in one query.
   const { rows } = await sql<{
