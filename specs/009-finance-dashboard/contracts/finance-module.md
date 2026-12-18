@@ -41,11 +41,11 @@ In `budget-alerts.ts`. For the house's **current month** only:
 
 Does nothing in production while `dashboard` or `notifications` is off.
 
-### `monthTotals(tx, houseId, months): Promise<Map<Month, MonthSummary | null>>`
+### `monthTotals(tx, house, months): Promise<Map<Month, MonthSummary | null>>`
 
 Used by `getMonthSummary`, `getDashboard`, `getCategoryHistory` and `getYear`.
 
-In `queries/monthTotals.ts`. Spec 003's month summary for one or more months, from three queries and one `loadBills` (research R5). It answers `null` for a month before the house's first month with data. `getMonthSummary` now calls it.
+In `queries/monthTotals.ts`. Spec 003's month summary for one or more months, from three queries and one `loadBills` (research R5). `house` is the caller's `{ id, timeZone }` (the time zone gives "today" for unpaid bills). It answers `null` for a month before the house's first month with data. It's built on `monthSummaries` in the same file, which `getMonthSummary` also calls, so that function still answers a full summary for any month, as before.
 
 ## Queries
 

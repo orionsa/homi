@@ -86,7 +86,7 @@ No setup task. The plan (PR #136) and this list are the setup. No new package (d
     - "009 AC-4.3 the tone is warning from 80% and over above 100%", at 79.99%, 80%, 100% and 100.01% of ₪800.
   - **How to test manually**: `npm run test:unit -- budgetMonth`: passes.
 
-- [ ] T003 Split the month summary into `monthTotals` for one or many months, in src/modules/finance/queries/monthTotals.ts
+- [x] T003 Split the month summary into `monthTotals` for one or many months, in src/modules/finance/queries/monthTotals.ts
   - **Blocked by**: none
   - **Covers**: AC-3.2 (module part), AC-3.5 (module part), AC-3.8 (module part)
   - **Files**:
@@ -94,8 +94,8 @@ No setup task. The plan (PR #136) and this list are the setup. No new package (d
     - src/modules/finance/arithmetic/trend.ts and trend.test.ts (a month's trend figures and the empty months);
     - tests/integration/finance-summary.test.ts (spec 003's tests unchanged, plus the new ones).
   - **Acceptance criteria**:
-    - `monthTotals(tx, houseId, months)` answers spec 003's `MonthSummary` for each month asked, from one grouped query over `expense_months`, one over income entries, one `loadBills` and `summarizeMonth` per month (research R5), and `null` for a month before the house's first month with any expense row or income entry.
-    - `getMonthSummary` answers exactly what it did before, through `monthTotals`.
+    - `monthTotals(tx, house, months)` answers spec 003's `MonthSummary` for each month asked, from one grouped query over `expense_months`, one over income entries, one `loadBills` and `summarizeMonth` per month (research R5), and `null` for a month before the house's first month with any expense row or income entry. (As built: it takes the caller's house, `{ id, timeZone }` from `requireMember`, because the unpaid bills' parts need the house's today.)
+    - `getMonthSummary` answers exactly what it did before, through the same code. (As built: both call `monthSummaries`, in the same file, which answers every month's full summary and the house's first month; `monthTotals` turns the months before it into `null`. `getMonthSummary` keeps answering a full summary for those months, as before: zeros plus any unpaid bills.)
     - `trend.ts`: from a `MonthSummary` or `null`, the trend's `{ income, expenses, notYetReal, left }` or `null` (contracts, `Dashboard.trend`).
   - **Tests**:
     - Spec 003's month-summary tests pass unchanged (the point of this task).
