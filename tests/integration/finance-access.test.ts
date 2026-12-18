@@ -373,3 +373,119 @@ describe("who can do what with money", () => {
     }
   });
 });
+
+// Spec 009, T018 (AC-8.1, AC-8.2): every finance function this spec added,
+// tried by a member of another house, a newcomer and a removed member. Row
+// level security on the two new tables is checked on its own in
+// tests/integration/isolation.test.ts ("009 AC-8.1 …").
+
+/** The house's budgets and alerts sent, to prove nothing changed. */
+async function budgetFingerprint(houseId: string): Promise<string> {
+  const { rows } = await sql<{ t: string }>`
+    select string_agg(t, '|' order by t) as t from (
+      select 'b' || id || starts_on || coalesce(amount::text, '') || coalesce(deleted_at::text, '') as t
+        from finance.budgets where house_id = ${houseId}
+      union all select 'a' || id || month || threshold || coalesce(deleted_at::text, '')
+        from finance.budget_alerts_sent where house_id = ${houseId}
+    ) everything`.execute(fixtures.db);
+  return rows[0]?.t ?? "";
+}
+
+/** The spec's reads, for a house's category (and its tag, for the tag page). */
+const dashboardReads: Record<
+  string,
+  (tx: Transaction, r: Records, category: string) => Promise<unknown>
+> = {
+  listBudgets: (tx) => finance.listBudgets(tx),
+  getBudgetProgress: (tx) => finance.getBudgetProgress(tx, T),
+  getDashboard: (tx) => finance.getDashboard(tx, T),
+  getDashboardYear: (tx) => finance.getDashboard(tx, T, "year"),
+  getYear: (tx) => finance.getYear(tx, Number(T.slice(0, 4))),
+  getCategoryHistory: (tx, _r, category) => finance.getCategoryHistory(tx, category, T),
+  getTagSummary: (tx, r) => finance.getTagSummary(tx, r.tag),
+};
+
+describe("who can see and change budgets and the dashboard (spec 009)", () => {
+  let budgeted: string;
+
+  beforeAll(async () => {
+    budgeted = house.categories.supermarket!;
+    await as(admin.user, (tx) => finance.setBudget(tx, { categoryId: budgeted, amount: 5000 }));
+    // An alert already sent this month (the dashboard's alerts write these, T008).
+    await sql`
+      insert into finance.budget_alerts_sent (house_id, category_id, month, threshold)
+      values (${house.houseId}, ${budgeted}, ${`${T}-01`}, 80)
+      on conflict do nothing`.execute(fixtures.db);
+  });
+
+  it("009 AC-8.1 no one outside the house can read or change its budgets or alerts sent, through any finance function", async () => {
+    const before = await budgetFingerprint(house.houseId);
+    const tries = (category: string): Record<string, (tx: Transaction) => Promise<unknown>> => ({
+      setBudget: (tx: Transaction) => finance.setBudget(tx, { categoryId: category, amount: 9000 }),
+      removeBudget: (tx: Transaction) => finance.removeBudget(tx, { categoryId: category }),
+    });
+
+    // Another house: the category isn't found, and its lists never show this house's budget.
+    for (const [name, change] of Object.entries(tries(budgeted))) {
+      const result = await as(otherHouse.user, change).then(
+        () => "done",
+        (error: unknown) => (error instanceof FinanceError ? error.code : String(error)),
+      );
+      expect(result, name).toBe("not-found");
+    }
+    const theirs = JSON.stringify([
+      await as(otherHouse.user, (tx) => finance.listBudgets(tx)),
+      await as(otherHouse.user, (tx) => finance.getBudgetProgress(tx, T)),
+    ]);
+    expect(theirs.includes(budgeted)).toBe(false);
+    await expect(
+      as(otherHouse.user, (tx) => finance.getCategoryHistory(tx, budgeted, T)),
+    ).rejects.toEqual(new FinanceError("not-found"));
+
+    // A newcomer and a removed member: refused everything.
+    const refused = new FinanceError("not-allowed");
+    for (const user of [newcomer, removed.user]) {
+      for (const [name, change] of Object.entries(tries(budgeted))) {
+        await expect(as(user, change), name).rejects.toEqual(refused);
+      }
+      for (const [name, read] of Object.entries(dashboardReads)) {
+        await expect(
+          as(user, (tx) => read(tx, records, budgeted)),
+          name,
+        ).rejects.toEqual(refused);
+      }
+    }
+    expect(await budgetFingerprint(house.houseId)).toBe(before);
+  });
+
+  it("009 AC-8.2 every dashboard, category, year and tag figure comes from the caller's house only", async () => {
+    // The house's own adult sees its money…
+    const own = await as(adult.user, (tx) => finance.getDashboard(tx, T));
+    expect(own.summary.expenses).toBeGreaterThan(0);
+
+    // …the other house sees none of it: no category, store, tag or record of this house.
+    const ids = [...Object.values(records), ...Object.values(house.categories)];
+    for (const [name, read] of Object.entries(dashboardReads)) {
+      const result = await as(otherHouse.user, (tx) => read(tx, records, budgeted)).then(
+        (value) => JSON.stringify(value),
+        (error: unknown) => (error instanceof FinanceError ? error.code : String(error)),
+      );
+      if (name === "getCategoryHistory" || name === "getTagSummary") {
+        expect(result, name).toBe("not-found");
+        continue;
+      }
+      for (const id of ids) expect(result.includes(id), `${name} shows ${id}`).toBe(false);
+    }
+
+    // And its figures are its own: its dashboard's expenses are its own month rows.
+    const { rows } = await sql<{ total: number }>`
+      select coalesce(sum(m.amount - m.refunded), 0)::int as total
+      from finance.expense_months m join finance.expenses e on e.id = m.expense_id
+      where m.house_id = ${otherHouse.houseId} and m.month = ${`${T}-01`}
+        and e.deleted_at is null and m.deleted_at is null`.execute(fixtures.db);
+    const theirs = await as(otherHouse.user, (tx) => finance.getDashboard(tx, T));
+    expect(theirs.summary.expenses - theirs.summary.expected - theirs.summary.estimated).toBe(
+      rows[0]!.total,
+    );
+  });
+});

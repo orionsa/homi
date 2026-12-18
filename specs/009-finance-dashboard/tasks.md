@@ -453,7 +453,7 @@ No setup task. The plan (PR #136) and this list are the setup. No new package (d
 
 ## Phase 13: User Story 8 — Only the house's adults, and the switch (P1)
 
-- [ ] T018 [US8] Seed House A's budgets and history, sweep access and the switch across spec 009, and update the docs
+- [x] T018 [US8] Seed House A's budgets and history, sweep access and the switch across spec 009, and update the docs
   - **Blocked by**: T008, T012, T013, T014, T015, T016, T017
   - **Covers**: AC-8.1, AC-8.2, AC-8.5
   - **Files**: scripts/seed-budgets.ts (new) and scripts/seed.ts, scripts/seed.test.ts, tests/integration/seed.test.ts, tests/integration/finance-access.test.ts, tests/e2e/production/{money,today,notifications}.spec.ts, docs/product/finance.md and docs/architecture/architecture.md (change-log lines if anything differs from the plan), README.md (the seed's new data, if it lists it)
@@ -466,6 +466,7 @@ No setup task. The plan (PR #136) and this list are the setup. No new package (d
     - "009 AC-8.2 every dashboard, category, year and tag figure comes from the caller's house only".
     - Production e2e "009 AC-8.5 with dashboard off there's no dashboard, category page, year view, tag chart, Budgets, budget alert setting or Today section".
     - seed.test.ts: the seed runs twice without duplicates and House B stays empty.
+    - As built: the seed uses the shopping seed's stores (Shufersal and Rami Levy already have trips last month and this month) for the history's supermarket shops, and "Greece 2026" is the money seed's active tag, so it adds "Home office" (active) and "Birthday 2025" (archived). Food out goes over this month through a "Family dinner" of ₪1,050.00, so House A's totals for this month are higher than those written in seed-money.ts (README says so); the spec 003 tests seed money alone into their own houses, so they don't change. The hidden category is Subscriptions. The history's income is two one-off "Salary" entries a month. The production-mode test for AC-8.5 is in tests/e2e/production/money.spec.ts; the earlier per-task tests stay. No change to finance.md: nothing differs from the plan at the product level; architecture.md has the change-log line.
   - **How to test manually**:
     1. `npm run db:reset && npm run seed`, then `npm run dev`: as House A, Money shows the seeded budgets (Food out over, Supermarket in the warning tone) and a full trend.
     2. Sign in as House B: Money shows an empty dashboard, Budgets has no budgets, and none of House A's alerts are in the list.

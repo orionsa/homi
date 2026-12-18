@@ -5,8 +5,11 @@ import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 
 import { createDb } from "@/lib/db/client";
 import { withUserTransaction, type SignedInUser } from "@/lib/db/transaction";
+import { addMonths, monthOf, todayIn } from "@/lib/months";
+import { getBudgetProgress, getDashboard } from "@/modules/finance";
 import { listTasks, listWaitingForMe } from "@/modules/tasks";
 
+import { latestFebruary, seedBudgetsId } from "../../scripts/seed-budgets.ts";
 import { SEEDED_TYPES, seedNotificationsId } from "../../scripts/seed-notifications.ts";
 import { seedShoppingId } from "../../scripts/seed-shopping.ts";
 import { seedTasksId } from "../../scripts/seed-tasks.ts";
@@ -442,6 +445,81 @@ describe("seed", () => {
         }[task.status];
         expect(lists, `${task.id} (${task.status})`).toEqual([expected]);
       }
+    } finally {
+      await db.destroy();
+    }
+  });
+  it("009 the seed gives Test House A budgets, bills due soon and a year of history, once, and Test House B none", async () => {
+    const [houseA, houseB] = SEED_HOUSES.map((house) => house.id);
+    const id = (key: string) => seedBudgetsId(houseA!, key);
+    const counts = await sql<{ house_id: string; budgets: number; tags: number; alerts: number }[]>`
+      select h.id as house_id,
+        (select count(*)::int from finance.budgets b where b.house_id = h.id and b.deleted_at is null) as budgets,
+        (select count(*)::int from finance.tags t where t.house_id = h.id and t.deleted_at is null) as tags,
+        (select count(*)::int from finance.budget_alerts_sent a where a.house_id = h.id) as alerts
+      from identity.houses h where h.id = any(${[houseA!, houseB!]}::uuid[])`;
+    const b = counts.find((row) => row.house_id === houseB)!;
+    expect(b).toMatchObject({ budgets: 0, tags: 0, alerts: 0 });
+
+    // Run twice (beforeAll): each seeded row once.
+    const [once] = await sql<
+      { budgets: number; bills: number; history: number; entries: number }[]
+    >`
+      select
+        (select count(*)::int from finance.budgets where house_id = ${houseA!} and deleted_at is null
+           and starts_on >= date_trunc('month', now() at time zone 'Asia/Jerusalem')::date - interval '13 months') as budgets,
+        (select count(*)::int from finance.recurring_expenses where house_id = ${houseA!}
+           and name in ('Car insurance', 'Water') and deleted_at is null) as bills,
+        (select count(*)::int from finance.expenses where house_id = ${houseA!}
+           and description in ('Weekly shop', 'Groceries') and store_id is not null and source = 'manual'
+           and deleted_at is null) as history,
+        (select count(*)::int from finance.income_entries where house_id = ${houseA!}
+           and source = 'one_off' and description = 'Salary' and deleted_at is null) as entries`;
+    expect(once).toEqual({ budgets: 5, bills: 2, history: 24, entries: 24 });
+
+    const tags = await sql<{ name: string; archived: boolean }[]>`
+      select name, archived_at is not null as archived from finance.tags
+      where house_id = ${houseA!} and deleted_at is null order by name`;
+    expect(tags).toEqual([
+      { name: "Birthday 2025", archived: true },
+      { name: "Greece 2026", archived: false },
+      { name: "Home office", archived: false },
+    ]);
+
+    // The February coat, ₪200.00 of it refunded in April.
+    const T = monthOf(todayIn("Asia/Jerusalem"));
+    const [coat] = await sql<{ month: string; refunded: number; received_on: string }[]>`
+      select to_char(m.month, 'YYYY-MM') as month, m.refunded, to_char(r.received_on, 'YYYY-MM') as received_on
+      from finance.expense_months m join finance.refunds r on r.expense_id = m.expense_id
+      where m.id = ${id("month-coat")}`;
+    expect(coat).toEqual({
+      month: latestFebruary(T),
+      refunded: 20000,
+      received_on: addMonths(latestFebruary(T), 2),
+    });
+
+    // As Admin A: Supermarket in the warning tone, Food out over, the
+    // trend's first month with data inside its window, and both bills upcoming.
+    const db = createDb({ connectionString: inject("databaseUrl") });
+    try {
+      const [admin] = await sql<{ user_id: string; email: string }[]>`
+        select u.id as user_id, u.email from auth.users u where u.email = 'admin.a@example.com'`;
+      const user: SignedInUser = { id: admin!.user_id, email: admin!.email };
+      const keys = await sql<{ id: string; default_key: string; hidden: boolean }[]>`
+        select id, default_key, hidden from finance.categories where house_id = ${houseA!}`;
+      const keyOf = (categoryId: string) => keys.find((row) => row.id === categoryId)!.default_key;
+      const progress = await withUserTransaction(user, (tx) => getBudgetProgress(tx, T), db);
+      const tones = Object.fromEntries(progress.rows.map((row) => [keyOf(row.categoryId), row]));
+      expect(tones.supermarket).toMatchObject({ tone: "warning" });
+      expect(tones.food_out).toMatchObject({ tone: "over", budget: 100000 });
+      expect(tones.bills).toMatchObject({ budget: 100000 });
+      expect(tones.subscriptions).toMatchObject({ hidden: true, budget: 12000 });
+
+      const dashboard = await withUserTransaction(user, (tx) => getDashboard(tx, T), db);
+      expect(dashboard.trend.filter((month) => month.totals !== null)).toHaveLength(12);
+      // With the money seed's electricity, also every 2 months.
+      const upcoming = new Set(dashboard.upcoming.map((bill) => bill.name));
+      expect(upcoming).toEqual(new Set(["Car insurance", "Electricity", "Water"]));
     } finally {
       await db.destroy();
     }

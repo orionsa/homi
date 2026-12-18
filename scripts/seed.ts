@@ -14,6 +14,7 @@
 import { fileURLToPath } from "node:url";
 import postgres from "postgres";
 
+import { seedBudgets } from "./seed-budgets.ts";
 import { seedMoney } from "./seed-money.ts";
 import { seedNotifications } from "./seed-notifications.ts";
 import { seedShopping } from "./seed-shopping.ts";
@@ -247,6 +248,12 @@ export async function seed(settings: SeedSettings): Promise<void> {
       });
       // Spec 005: example lists and trips for House A (research R14); House B keeps only Supermarket.
       await seedShopping(tx, SEED_HOUSES[0].id, {
+        adminId: memberId("Admin A"),
+        adultId: memberId("Adult A"),
+      });
+      // Spec 009: budgets, bills due soon and a year of history for House A (research R12),
+      // after shopping, whose stores it uses; House B stays empty.
+      await seedBudgets(tx, SEED_HOUSES[0].id, {
         adminId: memberId("Admin A"),
         adultId: memberId("Adult A"),
       });
