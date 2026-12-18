@@ -1276,7 +1276,9 @@
       "categories": "Categories",
       "categoriesText": "Add, rename, reorder, hide or delete the house's categories.",
       "stores": "Stores",
-      "storesText": "Rename or hide the stores the house buys from."
+      "storesText": "Rename or hide the stores the house buys from.",
+      "budgets": "Budgets",
+      "budgetsText": "Give categories a monthly budget, and see how spending is going against it."
     },
     "deletedPage": {
       "title": "Deleted",
@@ -1504,6 +1506,25 @@
       "hidden": "Hidden",
       "hide": "Hide {name}",
       "show": "Show {name}"
+    },
+    "budgets": {
+      "title": "Budgets",
+      "appliesFromNow": "Changes apply from this month on. Earlier months keep the budget they had.",
+      "noBudget": "No budget",
+      "perMonth": "{amount} a month",
+      "listLabel": "Categories and their budgets",
+      "hiddenTitle": "Hidden categories with a budget",
+      "hidden": "Hidden",
+      "edit": "Budget for {name}: {amount}",
+      "sheetTitle": "Budget for {name}",
+      "amount": "Monthly budget",
+      "amountHint": "From this month on",
+      "save": "Save",
+      "remove": "Remove budget",
+      "close": "Close",
+      "saved": "Budget saved",
+      "removed": "Budget removed",
+      "restored": "Budget restored"
     }
   },
   "newHouse": {

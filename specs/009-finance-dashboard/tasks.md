@@ -158,10 +158,10 @@ No setup task. The plan (PR #136) and this list are the setup. No new package (d
     - Refusals: another house's category and a deleted one are `not-found`; ₪0 is `invalid`.
   - **How to test manually**: `npm run test:integration -- budgets`: passes.
 
-- [ ] T006 [US1] Build money settings → Budgets at /money/settings/budgets
+- [x] T006 [US1] Build money settings → Budgets at /money/settings/budgets
   - **Blocked by**: T005
   - **Covers**: AC-1.1, AC-1.2, AC-1.3, AC-1.4, AC-1.5, AC-1.6, AC-8.5 (budgets settings part)
-  - **Files**: src/app/(app)/(shell)/money/settings/budgets/{page.tsx,BudgetsList.tsx,actions.ts} (new), src/app/(app)/(shell)/money/settings/page.tsx (the Budgets row, only while `dashboard` is released), src/app/(app)/(shell)/money/release-gate.test.ts (the new page and actions check `dashboard` too), messages/he.json, messages/en.json (`money.budgets.*`), tests/e2e/money-budgets.spec.ts (new), tests/e2e/production/money.spec.ts
+  - **Files**: src/app/(app)/(shell)/money/settings/budgets/{page.tsx,BudgetsList.tsx,actions.ts} (new), src/app/(app)/(shell)/money/settings/page.tsx (the Budgets row, only while `dashboard` is released), src/app/(app)/(shell)/money/release-gate.test.ts (the new page and actions check `dashboard` too), messages/he.json, messages/en.json (`money.budgets.*`, `money.settingsPage.budgets*`), tests/e2e/money-budgets.spec.ts (new), tests/e2e/production/money.spec.ts, tests/e2e/shell/money-screens.ts
   - **Acceptance criteria**:
     - The screen of [contracts/routes.md](contracts/routes.md) (`/money/settings/budgets`): the line "changes apply from this month on"; categories in order with their budget or "No budget"; "Hidden categories with a budget" when there are any; a `BottomSheet` with `AmountInput`, Save and "Remove budget"; the undo toast after removing (as spec 003's `UndoDelete`).
     - Actions validate with finance's schemas, run in one user transaction and revalidate `/money`, `/money/settings/budgets` and `/`; errors come back as `money.errors.*` keys.
@@ -171,7 +171,8 @@ No setup task. The plan (PR #136) and this list are the setup. No new package (d
     - E2E (phone, he and en) "009 AC-1.1 Budgets lists the house's categories in order with their budget or No budget".
     - "009 AC-1.2 an adult sets a budget in shekels and agorot", "009 AC-1.3 changing it shows the new amount", "009 AC-1.4 removing it can be undone from the toast", "009 AC-1.5 a hidden category with a budget is under Hidden categories with a budget".
     - "009 AC-1.6 the setup checklist and money setup say nothing about budgets".
-    - Production e2e "009 AC-8.5 with dashboard off, Budgets isn't in money settings and its address is page not found"; release-gate.test.ts covers the new page and actions.
+    - Production e2e "009 AC-8.5 with dashboard off, Budgets isn't in money settings and its address is page not found"; release-gate.test.ts covers the new page and actions. (As built: production-mode tests share one database and run side by side, so they never turn `finance` on; there both money settings and Budgets answer "page not found". That money settings leaves out the Budgets row while only `dashboard` is off is checked on the code by release-gate.test.ts, "009 AC-8.5 Budgets' page and actions answer page not found while dashboard is off".)
+    - tests/e2e/shell/money-screens.ts lists Budgets, so the desktop layout checks cover its width.
   - **How to test manually** (preview link):
     1. Money → Settings: there's a Budgets row. Open it: categories in your house's order, each "No budget".
     2. Give Gifts ₪500.50 and save: its row shows ₪500.50.

@@ -34,16 +34,16 @@ const MONEY_ADDRESSES = [
   "/money/settings/categories/00000000-0000-4000-8000-000000000000",
   "/money/settings/stores",
   "/money/settings/deleted",
+  "/money/settings/budgets",
   "/setup/money",
 ];
 
-test("003 AC-9.5 money addresses are not found while finance is off", async ({
-  page,
-  context,
-  member,
-  baseURL,
-}) => {
-  test.setTimeout(90_000);
+/** Signs the member in on the production-mode copy, as the app would (see above). */
+async function signInMember(
+  context: import("@playwright/test").BrowserContext,
+  member: { email: string; password: string },
+  baseURL: string,
+) {
   const cookies: { name: string; value: string }[] = [];
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -62,7 +62,17 @@ test("003 AC-9.5 money addresses are not found while finance is off", async ({
     password: member.password,
   });
   expect(error).toBeNull();
-  await context.addCookies(cookies.map(({ name, value }) => ({ name, value, url: baseURL! })));
+  await context.addCookies(cookies.map(({ name, value }) => ({ name, value, url: baseURL })));
+}
+
+test("003 AC-9.5 money addresses are not found while finance is off", async ({
+  page,
+  context,
+  member,
+  baseURL,
+}) => {
+  test.setTimeout(90_000);
+  await signInMember(context, member, baseURL!);
 
   // Signed in: home shows the member's house, and no money.
   await page.goto("/");
@@ -78,4 +88,27 @@ test("003 AC-9.5 money addresses are not found while finance is off", async ({
       path,
     ).toBeVisible();
   }
+});
+
+// Spec 009 (AC-8.5): Budgets needs `dashboard` as well as `finance`. Both
+// are off here, as they are in production until the owner turns them on.
+// (Production tests share one database and run side by side, so they never
+// turn `finance` on; that money settings leaves out the Budgets row while
+// only `dashboard` is off is checked on the code, in
+// src/app/(app)/(shell)/money/release-gate.test.ts.)
+test("009 AC-8.5 with dashboard off, Budgets isn't in money settings and its address is page not found", async ({
+  page,
+  context,
+  member,
+  baseURL,
+}) => {
+  await signInMember(context, member, baseURL!);
+  for (const path of ["/money/settings/budgets", "/money/settings"]) {
+    await page.goto(path);
+    await expect(
+      page.getByRole("heading", { name: /הדף לא נמצא|Page not found/ }),
+      path,
+    ).toBeVisible();
+  }
+  await expect(page.locator('a[href="/money/settings/budgets"]')).toHaveCount(0);
 });
