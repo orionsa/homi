@@ -22,6 +22,7 @@ import type { SeriesScope } from "@/modules/tasks";
 
 import { saveTaskAction, type TaskFormState } from "./actions";
 import { parseRepeatChoice, type RepeatChoice } from "./repeat-form";
+import { ReminderField, type ReminderChoice } from "./ReminderField";
 import { RepeatFields, type RepeatProblem } from "./RepeatFields";
 import { ScopeDialog } from "./ScopeDialog";
 import { TaskErrorText } from "./TaskError";
@@ -40,6 +41,8 @@ export type TaskFormValues = {
   assigneeId: string;
   description: string;
   forWhom: string[];
+  /** Spec 008 (AC-4.1): its reminder; a new task's starts from the house's default. */
+  reminder: ReminderChoice;
 };
 
 export type TaskFormProps = {
@@ -64,6 +67,8 @@ export type TaskFormProps = {
    * edited has no Repeat section.
    */
   repeating?: { choice: RepeatChoice; rotation: string[]; occursOn: string };
+  /** Spec 008 (AC-4.1): "Reminder" is offered once notifications are released. */
+  reminders?: boolean;
 };
 
 /**
@@ -88,6 +93,7 @@ export function TaskForm({
   detailsOpen = false,
   event,
   repeating,
+  reminders = false,
 }: TaskFormProps) {
   const t = useTranslations("tasks.form");
   const types = useTranslations("tasks.type");
@@ -97,6 +103,8 @@ export function TaskForm({
   const [forWhom, setForWhom] = useState<string[]>(values.forWhom);
   const [titleMissing, setTitleMissing] = useState(false);
   const [type, setType] = useState(values.type);
+  const [dated, setDated] = useState(Boolean(values.dueOn || values.date));
+  const [reminder, setReminder] = useState<ReminderChoice>(values.reminder);
   const [whenMissing, setWhenMissing] = useState<"date" | "start" | null>(null);
   const [askDrop, setAskDrop] = useState(false);
   const [dropConfirmed, setDropConfirmed] = useState(false);
@@ -202,6 +210,7 @@ export function TaskForm({
           type="date"
           name="dueOn"
           defaultValue={values.dueOn || values.date}
+          onChange={(event) => setDated(event.target.value !== "")}
         />
       </div>
       <div hidden={type !== "appointment"} className="flex flex-col gap-6">
@@ -236,6 +245,17 @@ export function TaskForm({
           maxLength={200}
         />
       </div>
+      {reminders ? (
+        // Only a task with a date has a reminder (AC-4.1): hidden, never removed, otherwise.
+        <div hidden={type === "todo" && !dated}>
+          <ReminderField
+            of="task"
+            timed={type === "appointment"}
+            value={reminder}
+            onChange={setReminder}
+          />
+        </div>
+      ) : null}
       <Select
         label={t("assignee")}
         name="assigneeId"

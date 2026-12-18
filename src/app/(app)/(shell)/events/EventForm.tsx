@@ -10,6 +10,7 @@ import { Button, Input, SegmentedControl, TextArea, toast } from "@/ui";
 import { TaskErrorText } from "../tasks/TaskError";
 import { saveEventAction, type EventFormState } from "./actions";
 import { ParticipantsPicker, type PickerMember } from "./ParticipantsPicker";
+import { ReminderField, type ReminderChoice } from "../tasks/ReminderField";
 
 export type EventKindChoice = "slot" | "all_day" | "days";
 
@@ -29,6 +30,8 @@ export type EventFormValues = {
   note: string;
   participants: string[];
   guests: string[];
+  /** Spec 008 (AC-4.3): its reminder; a new event's starts from the house's default. */
+  reminder: ReminderChoice;
 };
 
 type Missing = "title" | "date" | "start" | "allDay" | "days";
@@ -46,6 +49,7 @@ export function EventForm({
   members,
   values,
   back,
+  reminders = false,
 }: {
   /** The event being changed; none when adding one. */
   eventId?: string;
@@ -53,6 +57,8 @@ export function EventForm({
   values: EventFormValues;
   /** Where Back and a saved edit go (a same-site path). */
   back: string;
+  /** Spec 008 (AC-4.3): "Reminder" is offered once notifications are released. */
+  reminders?: boolean;
 }) {
   const t = useTranslations("events.form");
   const kinds = useTranslations("events.kind");
@@ -60,6 +66,7 @@ export function EventForm({
   const [state, action, pending] = useActionState<EventFormState, FormData>(saveEventAction, null);
   const [kind, setKind] = useState<EventKindChoice>(values.kind);
   const [missing, setMissing] = useState<Missing | null>(null);
+  const [reminder, setReminder] = useState<ReminderChoice>(values.reminder);
 
   // Each saved result is handled once (the effect runs again when the page refreshes).
   const handled = useRef<unknown>(null);
@@ -161,6 +168,9 @@ export function EventForm({
         />
         <Input label={t("endOn")} type="date" name="endOn" defaultValue={values.endOn} />
       </div>
+      {reminders ? (
+        <ReminderField of="event" timed={kind === "slot"} value={reminder} onChange={setReminder} />
+      ) : null}
       <Input label={t("location")} name="location" defaultValue={values.location} maxLength={200} />
       <ParticipantsPicker
         members={members}

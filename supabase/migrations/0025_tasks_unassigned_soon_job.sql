@@ -1,0 +1,11 @@
+-- Spec 008, T011: the `tasks-unassigned-soon` job (research R9).
+--
+-- Every hour at minute 20, Supabase Cron asks the app to tell every adult
+-- about Open tasks due within the next 2 days
+-- (src/lib/jobs/tasksUnassignedSoon.ts). Each task is told once (its
+-- once-only key), so running it again adds nothing. In production the job
+-- does nothing while the `tasks` or `notifications` switch is off.
+--
+-- Scheduling by name replaces an existing schedule of the same name, so this
+-- is safe to apply again.
+select cron.schedule('tasks-unassigned-soon', '20 * * * *', $$select platform.call_job('tasks-unassigned-soon')$$);

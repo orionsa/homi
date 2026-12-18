@@ -20,6 +20,8 @@ import {
 } from "../series";
 import { zonedMoment } from "../times";
 import { appointmentTimes } from "./appointment-times";
+import { notifyAskedInSeries, withdrawAll, withdrawAsking } from "../notify";
+import { refreshTaskReminders } from "../reminders";
 import { assertActiveAdult } from "./assignment";
 import { assertSeen, writeForWhom, type LockedTask } from "./task-store";
 
@@ -125,6 +127,8 @@ export async function changeFromNow(
       ...(changes.description !== undefined ? { description: changes.description } : {}),
       ...(changes.forWhom !== undefined ? { for_whom: changes.forWhom } : {}),
       ...(changes.eventId !== undefined ? { event_id: changes.eventId } : {}),
+      // Spec 008 (AC-4.8): later occurrences get the new reminder.
+      ...(changes.reminder !== undefined ? { reminder: changes.reminder } : {}),
       start_time: startTime ?? null,
       end_time: endTime ?? null,
       location:
@@ -207,10 +211,14 @@ export async function changeFromNow(
         .set({ deleted_at: sql`now()`, detached: false })
         .where("id", "in", replaced)
         .execute();
+      // Spec 008 (R5): nothing about the replaced dates applies any more.
+      await withdrawAll(tx, replaced);
     }
     const first = firstDateFrom(ruleOf(after), day);
     if (first === null) throw new TaskError("invalid");
     await makeOccurrences(tx, house.id, house.timeZone, after, day, first > until ? first : until);
+    // Spec 008 (AC-3.1): each adult whose turns now wait is asked once.
+    await notifyAskedInSeries(tx, house.id, after.id);
     return;
   }
 
@@ -242,8 +250,23 @@ export async function changeFromNow(
       .execute();
     if (changes.forWhom) await writeForWhom(tx, house.id, row.id, changes.forWhom);
   }
+  // Spec 008 (AC-4.7): their reminders follow the new dates, times and choice.
+  await refreshTaskReminders(
+    tx,
+    house.timeZone,
+    changing.map((row) => row.id),
+  );
   // Dates of a series split off later, replaced by splitSeries.
   await makeOccurrences(tx, house.id, house.timeZone, after, day, until);
+  if (whoChanged) {
+    // Spec 008: the old asks no longer apply (R5); each adult whose turns now
+    // wait is asked once (AC-3.1).
+    await withdrawAsking(
+      tx,
+      changing.filter((row) => !finished(row.status)).map((row) => row.id),
+    );
+    await notifyAskedInSeries(tx, house.id, after.id);
+  }
 }
 
 /**
@@ -278,6 +301,8 @@ export async function deleteFromNow(
     .set({ deleted_at: sql`now()` })
     .where("id", "in", deleting)
     .execute();
+  // Spec 008 (R5): nothing about them applies any more.
+  await withdrawAll(tx, deleting);
 }
 
 /** The template's columns for an occurrence on `day` (as makeOccurrences writes them). */
@@ -287,6 +312,7 @@ function templateColumns(series: SeriesRow, day: Day, timeZone: string) {
     title: series.title,
     description: series.description,
     event_id: series.event_id,
+    reminder: series.reminder,
   };
   if (series.type === "todo") {
     return { ...common, due_on: day, starts_at: null, ends_at: null, location: null };

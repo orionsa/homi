@@ -42,7 +42,7 @@ test("005 AC-7.1 the Shopping step shows suggested items by group, none ticked",
   await page.getByRole("link", { name: "דילוג בינתיים" }).click();
   await page.waitForURL("**/setup/shopping");
   await hydrated(page);
-  await expect(page.getByText("שלב 5 מתוך 5")).toBeVisible();
+  await expect(page.getByText("שלב 5 מתוך 6")).toBeVisible();
   await expect(page.getByRole("heading", { name: "קניות", level: 1 })).toBeVisible();
 
   // By group, in the fixed order, in Hebrew.
@@ -106,8 +106,11 @@ test("005 AC-7.1 the admin can add their own item and change an item's group or 
   await expect(page.getByLabel("ביצים: קבוצה")).toHaveValue("dairy");
 
   await page.getByRole("button", { name: SAVE }).click();
-  await page.waitForURL((url) => url.pathname === "/");
+  // Spec 008: then "Install and notifications", skipped here.
+  await page.waitForURL("**/setup/notifications");
   await expect(page.getByText("מוצרי הקנייה נשמרו", { exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "דילוג בינתיים" }).click();
+  await page.waitForURL((url) => url.pathname === "/");
 
   const items = await supermarketItems(page);
   expect(items).toHaveLength(4);
@@ -128,6 +131,9 @@ test("005 AC-7.2 saved items become regular items and are on the current list", 
     await page.getByRole("checkbox", { name }).click();
   }
   await page.getByRole("button", { name: SAVE }).click();
+  // Spec 008: then "Install and notifications", skipped here.
+  await page.waitForURL("**/setup/notifications");
+  await page.getByRole("link", { name: "דילוג בינתיים" }).click();
   await page.waitForURL((url) => url.pathname === "/");
   // The step is done.
   await expect(checklistLinks(page).filter({ hasText: "מוצרי הקנייה" })).toHaveCount(0);
@@ -165,6 +171,9 @@ test("005 AC-7.3 an unfinished Shopping step is on the checklist, and finishing 
   await page.getByRole("checkbox", { name: "חלב" }).click();
   await page.getByRole("checkbox", { name: "לחם" }).click();
   await page.getByRole("button", { name: SAVE }).click();
+  // Spec 008: then "Install and notifications", skipped here.
+  await page.waitForURL("**/setup/notifications");
+  await page.getByRole("link", { name: "דילוג בינתיים" }).click();
   await page.waitForURL((url) => url.pathname === "/");
   await expect(step).toHaveCount(0);
 
@@ -174,6 +183,9 @@ test("005 AC-7.3 an unfinished Shopping step is on the checklist, and finishing 
   await page.getByRole("checkbox", { name: "חלב" }).click();
   await page.getByRole("checkbox", { name: "לחם" }).click();
   await page.getByRole("button", { name: SAVE }).click();
+  // Spec 008: then "Install and notifications", skipped here.
+  await page.waitForURL("**/setup/notifications");
+  await page.getByRole("link", { name: "דילוג בינתיים" }).click();
   await page.waitForURL((url) => url.pathname === "/");
   const items = await supermarketItems(page);
   expect(items.map((text) => text.split("\n")[0]).sort()).toEqual(["חלב", "לחם"].sort());

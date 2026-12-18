@@ -4,8 +4,9 @@ import { revalidatePath } from "next/cache";
 import { notFound, redirect } from "next/navigation";
 import { ZodError } from "zod";
 
-import { getSession, requireMember } from "@/lib/auth";
+import { getMembership, getSession, requireMember } from "@/lib/auth";
 import type { SignedInUser } from "@/lib/db/transaction";
+import { sendHouseAfterResponse } from "@/lib/notifications/send-after";
 import { isReleased, requireReleased } from "@/lib/release";
 import { signInUrl } from "@/lib/safe-next";
 import { isTaskError, type TaskErrorCode, type TaskNow } from "@/modules/tasks";
@@ -35,6 +36,15 @@ export async function tasksAction(path: string): Promise<SignedInUser> {
  * After any tasks or events change: every tasks and events page, and the
  * frame (the menu's count), show it on the next visit.
  */
+/**
+ * Spec 008 (research R4): the notifications a change made (asked, answered,
+ * a comment) go right after the response, not at the next minute's job.
+ */
+export async function sendTaskNotifications(): Promise<void> {
+  const current = await getMembership();
+  if (current) sendHouseAfterResponse(current.house.id);
+}
+
 export function revalidateTasks(): void {
   revalidatePath("/tasks", "layout");
   revalidatePath("/events", "layout");

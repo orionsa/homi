@@ -7,15 +7,25 @@ import { Button } from "./Button";
 import { IconButton } from "./IconButton";
 import { Text } from "./Text";
 
-type MenuOpener = { label: string; onOpen: () => void };
+type MenuOpener = {
+  label: string;
+  onOpen: () => void;
+  /** Drawn at the end of every TopBar under 1024 px: the notification bell (spec 008, AC-2.2). */
+  end?: ReactNode;
+};
 const MenuContext = createContext<MenuOpener | null>(null);
 
 /**
  * Gives every TopBar inside it a menu button (spec 006, AC-1.1): the app's
  * frame wraps its screens in it, with what opening the menu does.
  */
-export function NavMenuProvider({ label, onOpen, children }: MenuOpener & { children: ReactNode }) {
-  return <MenuContext.Provider value={{ label, onOpen }}>{children}</MenuContext.Provider>;
+export function NavMenuProvider({
+  label,
+  onOpen,
+  end,
+  children,
+}: MenuOpener & { children: ReactNode }) {
+  return <MenuContext.Provider value={{ label, onOpen, end }}>{children}</MenuContext.Provider>;
 }
 
 export type TopBarProps = {
@@ -32,8 +42,9 @@ export type TopBarProps = {
 /**
  * The bar at the top of every framed screen (spec 006, AC-1.1, AC-1.8,
  * AC-2.1): the menu button (under 1024 px, inside a NavMenuProvider) or
- * "Back", then the screen's title, cut with "…" rather than wrapping. From
- * 1024 px the sidebar is always there, so there's no menu button.
+ * "Back", then the screen's title, cut with "…" rather than wrapping, then
+ * the provider's `end` (the notification bell). From 1024 px the sidebar is
+ * always there, with its own bell, so there's no menu button and no `end`.
  */
 export function TopBar({ title, back, sticky = true, userText = false }: TopBarProps) {
   const menu = useContext(MenuContext);
@@ -58,6 +69,7 @@ export function TopBar({ title, back, sticky = true, userText = false }: TopBarP
           {title}
         </Text>
       </div>
+      {menu?.end ? <span className="shrink-0 lg:hidden">{menu.end}</span> : null}
     </header>
   );
 }

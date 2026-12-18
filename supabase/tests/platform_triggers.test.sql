@@ -7,7 +7,7 @@
 -- read test settings, so each step can say "act as this member of that house".
 -- identity.test.sql (T014) and the integration tests (T017) cover the real ones.
 begin;
-select plan(33);
+select plan(35);
 
 create table public.platform_fixture (
   id uuid primary key default gen_random_uuid(),
@@ -109,6 +109,20 @@ select throws_ok(
   $$ truncate public.platform_fixture $$,
   '42501', null,
   'AC-5.2 delete is blocked and soft delete keeps the row: truncate is blocked too');
+-- Spec 008 (T016): only erasing a person's account passes the block, and it
+-- needs the delete privilege, which no app role has.
+set local role authenticated;
+select set_config('platform.erasing', 'on', true);
+select throws_ok(
+  $$ delete from public.platform_fixture $$,
+  '42501', null,
+  '008 AC-6.2 the erasing setting doesn''t let the app role delete anything');
+reset role;
+select throws_ok(
+  $$ truncate public.platform_fixture $$,
+  '42501', null,
+  '008 AC-6.2 the erasing setting never lets a truncate through');
+select set_config('platform.erasing', '', true);
 set local role authenticated;
 
 select set_config('test.member', '33333333-0000-4000-8000-000000000003', true);

@@ -1,3 +1,4 @@
+import type { Reminder } from "../rules/remind-at";
 import type { Transaction } from "@/lib/db/transaction";
 
 import { requireMember } from "../current";
@@ -33,6 +34,8 @@ export type TaskDetail = TaskSummary & {
   description: string | null;
   /** An appointment's place (AC-3.1). */
   location: string | null;
+  /** Spec 008 (AC-4.1): when its assignee is reminded. */
+  reminder: Reminder;
   createdBy: TaskPerson | null;
   doneBy: TaskPerson | null;
   cancelledBy: TaskPerson | null;
@@ -67,6 +70,7 @@ export async function getTask(tx: Transaction, id: string): Promise<TaskDetail> 
     .select([
       "tasks.tasks.description",
       "tasks.tasks.location",
+      "tasks.tasks.reminder",
       "tasks.tasks.created_by",
       "tasks.tasks.done_by",
       "tasks.tasks.cancelled_by",
@@ -105,6 +109,7 @@ export async function getTask(tx: Transaction, id: string): Promise<TaskDetail> 
     ...summary!,
     description: row.description,
     location: row.location,
+    reminder: row.reminder as Reminder,
     createdBy: person(row.created_by),
     doneBy: person(row.done_by),
     cancelledBy: person(row.cancelled_by),

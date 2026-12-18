@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { requireMember } from "@/lib/auth";
 import { photoUrl } from "@/lib/photos/paths";
 import { isReleased } from "@/lib/release";
-import { Card, FormWidth, isMemberColor, PageBody, Text, TopBar } from "@/ui";
+import { Button, Card, FormWidth, isMemberColor, PageBody, Text, TopBar } from "@/ui";
 
 import { savePreference } from "./actions";
 import { ChoiceButton } from "./ChoiceButton";
@@ -21,11 +21,15 @@ const THEMES = ["system", "light", "dark"] as const;
  * Spec 002, with the `houses` switch on: the member's name, photo and colour
  * (AC-4.2), and "Leave house" after a confirmation (AC-3.9). With it off,
  * spec 001's two settings only.
+ *
+ * Spec 008, while notifications are released: a way to Profile →
+ * Notifications (AC-1.6, AC-7.4).
  */
 export default async function ProfilePage() {
   const { member, house } = await requireMember();
   const t = await getTranslations("profile");
   const housesOn = await isReleased("houses");
+  const notificationsOn = await isReleased("notifications");
   return (
     <>
       <TopBar title={t("title")} />
@@ -53,6 +57,20 @@ export default async function ProfilePage() {
             options={THEMES.map((value) => ({ value, label: t(`themes.${value}`) }))}
             selected={member.theme}
           />
+
+          {notificationsOn ? (
+            <Card as="section" labelledBy="profile-notifications">
+              <div className="flex flex-col gap-3">
+                <Text variant="subtitle" as="h2" id="profile-notifications">
+                  {t("notifications.title")}
+                </Text>
+                <Text tone="muted">{t("notifications.intro")}</Text>
+                <Button href="/profile/notifications" variant="secondary">
+                  {t("notifications.open")}
+                </Button>
+              </div>
+            </Card>
+          ) : null}
 
           {housesOn ? (
             <Card as="section">

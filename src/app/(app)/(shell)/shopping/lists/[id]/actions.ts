@@ -2,7 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 
+import { getMembership } from "@/lib/auth";
 import { withUserTransaction } from "@/lib/db/transaction";
+import { sendHouseAfterResponse } from "@/lib/notifications/send-after";
 import {
   addItem,
   removeItem,
@@ -133,6 +135,9 @@ export async function setGoingAction(
     revalidateShopping();
     // The home screen shows the sign too.
     revalidatePath("/");
+    // Spec 008 (AC-3.5): the other adults' "going shopping" goes right away.
+    const current = await getMembership();
+    if (current) sendHouseAfterResponse(current.house.id);
     return null;
   } catch (error) {
     return { error: shoppingErrorOf(error) };

@@ -143,11 +143,15 @@ export async function peopleOf(
   };
 }
 
-/** Turns rows into list rows: names, who it's for, and "Overdue" from today in the house. */
+/**
+ * Turns rows into list rows: names, who it's for, and "Overdue" from today in
+ * the house (`now` only for tests of Today around midnight).
+ */
 export async function toSummaries(
   tx: Transaction,
   timeZone: string,
   rows: readonly TaskColumns[],
+  now: Date = new Date(),
 ): Promise<TaskSummary[]> {
   const forWhom = await forWhomOf(
     tx,
@@ -161,7 +165,7 @@ export async function toSummaries(
     tx,
     rows.map((row) => row.event_id),
   );
-  const today = todayIn(timeZone);
+  const today = todayIn(timeZone, now);
   const eventOf = (id: string | null) => {
     const title = id === null ? undefined : events.get(id);
     return id !== null && title !== undefined ? { id, title } : null;

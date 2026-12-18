@@ -194,3 +194,42 @@ describe("notifications-send (spec 008)", () => {
     expect((await jobRun("notifications-send"))?.last_status).toBe("ok");
   });
 });
+
+describe("finance-bills-waiting (spec 008)", () => {
+  it("is registered and scheduled every hour at minute 25", async () => {
+    expect(typeof JOBS["finance-bills-waiting"]).toBe("function");
+    const { rows } = await sql<{ schedule: string; command: string }>`
+      select schedule, command from cron.job where jobname = 'finance-bills-waiting'`.execute(db);
+    expect(rows).toEqual([
+      {
+        schedule: "25 * * * *",
+        command: "select platform.call_job('finance-bills-waiting')",
+      },
+    ]);
+  });
+});
+
+describe("tasks-unassigned-soon (spec 008)", () => {
+  it("is registered and scheduled every hour at minute 20", async () => {
+    expect(typeof JOBS["tasks-unassigned-soon"]).toBe("function");
+    const { rows } = await sql<{ schedule: string; command: string }>`
+      select schedule, command from cron.job where jobname = 'tasks-unassigned-soon'`.execute(db);
+    expect(rows).toEqual([
+      {
+        schedule: "20 * * * *",
+        command: "select platform.call_job('tasks-unassigned-soon')",
+      },
+    ]);
+  });
+});
+
+describe("tasks-reminders (spec 008)", () => {
+  it("is registered and scheduled every 5 minutes", async () => {
+    expect(typeof JOBS["tasks-reminders"]).toBe("function");
+    const { rows } = await sql<{ schedule: string; command: string }>`
+      select schedule, command from cron.job where jobname = 'tasks-reminders'`.execute(db);
+    expect(rows).toEqual([
+      { schedule: "*/5 * * * *", command: "select platform.call_job('tasks-reminders')" },
+    ]);
+  });
+});

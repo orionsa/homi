@@ -16,8 +16,9 @@ import { getCurrentMember } from "./getCurrentMember";
  * Spec 005 (AC-7.3): also the house's "shopping" step, the same way; left
  * out while shopping isn't released.
  *
- * Spec 008: the personal "notifications" step exists in the database, but
- * isn't offered here until its screen does (T006).
+ * Spec 008 (AC-1.5; research R12): also the member's own "notifications"
+ * step ("Install and notifications") until their first device is saved; the
+ * app leaves it out while notifications aren't released.
  */
 export async function getSetupChecklist(tx: Transaction): Promise<SetupStep[]> {
   const current = await getCurrentMember(tx);
@@ -36,5 +37,6 @@ export async function getSetupChecklist(tx: Transaction): Promise<SetupStep[]> {
   if (current.member.role === "admin" && !done("members", null)) steps.push("members");
   if (current.member.role === "admin" && !done("money", null)) steps.push("money");
   if (current.member.role === "admin" && !done("shopping", null)) steps.push("shopping");
+  if (!done("notifications", current.member.id)) steps.push("notifications");
   return steps;
 }

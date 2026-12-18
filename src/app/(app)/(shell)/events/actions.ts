@@ -37,6 +37,8 @@ function eventFrom(formData: FormData) {
     note: text(formData, "note"),
     participants: formData.getAll("participants").map(String),
     guests: formData.getAll("guests").map(String),
+    // Spec 008 (AC-4.3): sent once notifications are released; the module checks it.
+    ...(text(formData, "reminder") ? { reminder: text(formData, "reminder") } : {}),
   };
   const kind = text(formData, "kind");
   if (kind === "days") {

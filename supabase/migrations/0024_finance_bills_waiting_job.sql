@@ -1,0 +1,11 @@
+-- Spec 008, T010: the `finance-bills-waiting` job (research R9).
+--
+-- Every hour at minute 25, Supabase Cron asks the app to tell every adult
+-- about bill payments whose date has come, from 09:00 house time
+-- (src/lib/jobs/financeBillsWaiting.ts). Each payment is told once (its
+-- once-only key), so running it again adds nothing. In production the job
+-- does nothing while the `finance` or `notifications` switch is off.
+--
+-- Scheduling by name replaces an existing schedule of the same name, so this
+-- is safe to apply again.
+select cron.schedule('finance-bills-waiting', '25 * * * *', $$select platform.call_job('finance-bills-waiting')$$);

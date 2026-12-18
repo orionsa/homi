@@ -138,7 +138,46 @@
     "leaveConfirm": "Leave",
     "cancel": "Cancel",
     "save": "Save",
-    "saved": "Saved"
+    "saved": "Saved",
+    "notifications": {
+      "title": "Notifications",
+      "intro": "Which devices get Homi's notifications.",
+      "open": "Notification settings",
+      "thisDevice": "This device",
+      "types": {
+        "title": "What to get",
+        "intro": "Turned off, a type still shows in your notifications list, but doesn't come to your devices.",
+        "saved": "Saved",
+        "task_asked": "Asked to take a task",
+        "task_answered": "Answers to tasks you asked for",
+        "task_reminder": "Task reminders",
+        "task_unassigned_soon": "Tasks nobody has taken",
+        "task_comment": "Comments on your tasks",
+        "event_reminder": "Event reminders",
+        "going_shopping": "Someone is going shopping",
+        "bill_waiting": "Bills waiting to be paid"
+      },
+      "quiet": {
+        "title": "Quiet hours",
+        "intro": "During quiet hours nothing comes to your devices; it waits in the list and arrives when they end. Times are in the house's time ({zone}).",
+        "none": "No quiet hours.",
+        "everyDay": "Every day",
+        "someDays": "From a day to a day",
+        "startDay": "From day",
+        "endDay": "To day",
+        "startTime": "From",
+        "endTime": "Until",
+        "add": "Add quiet hours",
+        "remove": "Remove",
+        "added": "Quiet hours added",
+        "removed": "Quiet hours removed",
+        "everyDayRange": "Every day, {start}–{end}",
+        "daysRange": "{startDay} {start} to {endDay} {end}",
+        "max": "You have the most quiet periods there can be (10). Remove one to add another.",
+        "sameTime": "Quiet hours start and end at different times.",
+        "list": "Your quiet hours"
+      }
+    }
   },
   "gallery": {
     "title": "Component gallery",
@@ -199,7 +238,9 @@
       "calendarWeek": "Calendar week",
       "calendarMonth": "Calendar month",
       "eventRow": "Event row",
-      "periodSwitcher": "Period switcher"
+      "periodSwitcher": "Period switcher",
+      "notificationBell": "Notification bell",
+      "notificationRow": "Notification row"
     },
     "rows": {
       "weights": "Weights",
@@ -265,7 +306,8 @@
       "calendarWeek": "A busy week (a list on a phone, columns on a computer)",
       "calendarMonth": "A busy month: bars across days and \"+N more\"",
       "eventRows": "Events: a range of days, a time slot, all day",
-      "periodSwitcher": "A week on the calendar; the arrows go to the previous and next"
+      "periodSwitcher": "A week on the calendar; the arrows go to the previous and next",
+      "unreadCounts": "Unread counts"
     },
     "samples": {
       "text": "Hello, home",
@@ -389,7 +431,11 @@
       "meetingWhen": "Wed 15/01 · 18:00–19:30",
       "schoolHall": "School hall",
       "sportsDay": "Sports day",
-      "sportsDayWhen": "Mon 02/03"
+      "sportsDayWhen": "Mon 02/03",
+      "unread": "{count, plural, =0 {Notifications} one {# unread notification} other {# unread notifications}}",
+      "notificationTitle": "Dana asked you to do a task",
+      "notificationBody": "Water the plants · due 18/12/2026",
+      "unreadMark": "Unread"
     }
   },
   "palettes": {
@@ -544,6 +590,35 @@
       "paid": "Paid",
       "open_list": "Open the list",
       "enter_amount": "Enter amount"
+    },
+    "list": {
+      "title": "Notifications",
+      "empty": "No notifications from the last 90 days",
+      "markAllRead": "Mark all as read",
+      "allRead": "All notifications are read.",
+      "older": "Older notifications",
+      "unread": "Unread",
+      "label": "Your notifications, newest first"
+    },
+    "act": {
+      "done": {
+        "accept": "Accepted: {title}",
+        "decline": "Declined: {title}",
+        "take": "It's yours: {title}",
+        "done": "Done: {title}",
+        "paid": "Paid: {bill}"
+      },
+      "refused": {
+        "deleted": "This task was deleted. Nothing changed.",
+        "reassigned": "This task was given to someone else. Nothing changed.",
+        "taken": "Someone already took this task. Nothing changed.",
+        "done": "This task is already done. Nothing changed.",
+        "cancelled": "This task was cancelled. Nothing changed.",
+        "notAsked": "This task isn't waiting for your answer any more. Nothing changed.",
+        "changed": "This task changed a moment ago. Open it to see how it is now.",
+        "paid": "This bill is already paid. Nothing changed.",
+        "billGone": "This bill doesn't wait for payment any more. Nothing changed."
+      }
     }
   },
   "shoppingGroups": {
@@ -1016,6 +1091,22 @@
       "oneDisabled": "How it repeats can only change from now on.",
       "close": "Close",
       "laterDisabled": "A different person or date is for this one only. To change who takes turns or which days, change them under Repeat."
+    },
+    "deletedTask": {
+      "title": "This task was deleted",
+      "body": "“{title}” was deleted. You can restore it from Deleted tasks."
+    },
+    "reminder": {
+      "label": "Reminder",
+      "none": "None",
+      "at_time": "At the time",
+      "hour_before": "1 hour before",
+      "day_before": "1 day before",
+      "eventDay_before": "The day before",
+      "two_days_before": "2 days before",
+      "week_before": "1 week before",
+      "hint": "Sent to whoever does it.",
+      "eventHint": "Sent to the adults taking part."
     }
   },
   "events": {
@@ -1543,6 +1634,14 @@
         "nappies": "Nappies",
         "wetWipes": "Wet wipes"
       }
+    },
+    "notifications": {
+      "title": "Install and notifications",
+      "intro": "Add Homi to your home screen, then let it notify you when someone asks you to take something, a reminder comes, or someone goes shopping.",
+      "iphoneTitle": "On iPhone",
+      "iphone": "In Safari, tap Share, then \"Add to Home Screen\". Open Homi from the home screen and tap \"Allow notifications\" there: iPhone sends notifications only to the home-screen app.",
+      "androidTitle": "On Android",
+      "android": "In Chrome, open the menu (⋮) and tap \"Install app\" or \"Add to Home screen\". You can allow notifications right away, here."
     }
   },
   "checklist": {
@@ -1593,7 +1692,15 @@
     "deleteText": "The house and everything in it will be hidden from everyone at once, and its invite links will stop working. Nothing is erased: for 30 days, any of its admins can restore it.",
     "deleteLabel": "Type the house's name",
     "deleteHint": "To confirm, type \"{name}\" exactly.",
-    "deleteButton": "Delete house"
+    "deleteButton": "Delete house",
+    "notifications": {
+      "title": "Notification defaults",
+      "intro": "The reminder new tasks and events start with. Each task or event can still change its own; existing ones keep theirs.",
+      "open": "Notification defaults",
+      "tasks": "New tasks",
+      "events": "New events",
+      "saved": "Defaults saved"
+    }
   },
   "welcome": {
     "tagline": "Your household, in one place.",
@@ -1738,6 +1845,33 @@
     "addEvent": "Add event",
     "shoppingItem": "Shopping item",
     "addShoppingItem": "Add shopping item",
-    "waitingCount": "{count, plural, one {# task waiting for your answer} other {# tasks waiting for your answer}}"
+    "waitingCount": "{count, plural, one {# task waiting for your answer} other {# tasks waiting for your answer}}",
+    "bell": "{count, plural, =0 {Notifications} one {# unread notification} other {# unread notifications}}"
+  },
+  "pushDevice": {
+    "allow": "Allow notifications",
+    "on": "Notifications are on. A test notification is on its way.",
+    "failed": "Notifications couldn't be turned on here. Try again in a moment.",
+    "iosBrowserTitle": "Add Homi to the home screen first",
+    "iosBrowser": "iPhone sends notifications only to Homi opened from the home screen. In Safari, tap Share, then \"Add to Home Screen\", open Homi from there and allow notifications.",
+    "unsupported": "This browser can't receive notifications. Try Chrome, Edge, Firefox or Safari, or Homi on your phone.",
+    "blockedTitle": "Notifications are blocked on this device",
+    "blocked": "To allow them, open this site's settings (the icon by the address, or the phone's Settings → Notifications → Homi), allow notifications, then come back here.",
+    "thisDeviceOn": "This device: on",
+    "thisDeviceOff": "This device: off",
+    "deviceCount": "{count, plural, =0 {None of your devices get notifications.} one {# of your devices gets notifications.} other {# of your devices get notifications.}}",
+    "turnOn": "Turn on for this device",
+    "turnOff": "Turn off for this device",
+    "turnedOff": "Notifications are off for this device.",
+    "sendTest": "Send a test",
+    "testSent": "Test sent. It arrives in a moment."
+  },
+  "today": {
+    "waiting": "Waiting for my answer",
+    "today": "Today",
+    "openPool": "Nobody has taken yet",
+    "comingUp": "Coming up",
+    "shopping": "Shopping lists",
+    "nothing": "Nothing needs you today."
   }
 }

@@ -33,7 +33,8 @@ export default async function MoneyBasicsPage() {
   const bills = idOf("bills") ?? categories[0]?.id ?? "";
   const released = await setupReleases();
   const total = stepCount(released);
-  const current = released.shopping ? total - 1 : total;
+  // New house, "you", members, then this one.
+  const current = 4;
   const next = afterMoneyStep(visibleSteps(steps, released));
   return (
     <CenteredCard>

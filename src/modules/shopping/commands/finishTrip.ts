@@ -3,6 +3,7 @@ import { sql } from "kysely";
 import type { Transaction } from "@/lib/db/transaction";
 import { todayIn } from "@/lib/months";
 import { createShoppingExpenses, createStore, isFinanceError } from "@/modules/finance";
+import { withdraw } from "@/modules/notifications";
 
 import { requireMember } from "../current";
 import { refusalsAsShoppingErrors, ShoppingError } from "../errors";
@@ -130,6 +131,8 @@ export async function finishTrip(tx: Transaction, input: unknown): Promise<Finis
       .where("id", "=", trip.id)
       .execute(),
   );
+  // Spec 008 (R5, AC-5.6): "going shopping" no longer applies.
+  await withdraw(tx, { subject: { type: "trip", id: trip.id }, types: ["going_shopping"] });
 
   let nextTripId: string | null = null;
   if (list.kind === "quick") {

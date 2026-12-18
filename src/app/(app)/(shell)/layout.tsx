@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { requireMember } from "@/lib/auth";
 import { withUserTransaction } from "@/lib/db/transaction";
 import { FEATURES, isReleased, type Feature } from "@/lib/release";
+import { countUnread } from "@/modules/notifications";
 import { countWaitingForMe } from "@/modules/tasks";
 
 import { NAV_ENTRIES, QUICK_ADD_ENTRIES, visibleEntries } from "./navigation";
@@ -32,6 +33,9 @@ export default async function ShellLayout({ children }: { children: ReactNode })
   // Spec 007 (AC-2.2): how many tasks wait for the person's answer, next to Tasks.
   const waiting = released("tasks") ? await withUserTransaction(user, countWaitingForMe) : 0;
 
+  // Spec 008 (AC-2.2): the bell's number, while notifications are released.
+  const unread = released("notifications") ? await withUserTransaction(user, countUnread) : null;
+
   const items = visibleEntries(NAV_ENTRIES, released).map((entry) => ({
     id: entry.id,
     label: navigation(entry.labelKey),
@@ -57,6 +61,11 @@ export default async function ShellLayout({ children }: { children: ReactNode })
       houseName={house.name}
       // The house's emoji is part of spec 002's house settings.
       houseEmoji={released("houses") ? house.emoji : null}
+      // Spec 008: the service worker shows notifications while Homi is closed.
+      notifications={released("notifications")}
+      bell={
+        unread === null ? null : { count: unread, label: navigation("bell", { count: unread }) }
+      }
       labels={{
         navigation: navigation("label"),
         menu: navigation("menu"),

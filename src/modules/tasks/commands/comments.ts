@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import type { Transaction } from "@/lib/db/transaction";
 
+import { notifyComment } from "../notify";
 import { requireMember } from "../current";
 import { TaskError } from "../errors";
 import { commentBodySchema, idSchema } from "../schemas";
@@ -29,6 +30,19 @@ export async function addComment(tx: Transaction, taskId: string, input: unknown
     .values({ house_id: house.id, task_id: id, author_id: member.id, body })
     .returning("id")
     .executeTakeFirstOrThrow();
+  // Spec 008 (AC-3.4): the assignee and whoever created the task hear of it.
+  const task = await tx
+    .selectFrom("tasks.tasks")
+    .select(["title", "assignee_id", "created_by"])
+    .where("id", "=", id)
+    .executeTakeFirstOrThrow();
+  await notifyComment(
+    tx,
+    house.id,
+    { id, title: task.title, assigneeId: task.assignee_id, createdBy: task.created_by },
+    member.id,
+    body,
+  );
   return row.id;
 }
 

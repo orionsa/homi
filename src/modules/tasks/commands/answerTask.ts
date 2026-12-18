@@ -4,6 +4,7 @@ import { requireMember } from "../current";
 import { TaskError } from "../errors";
 import { nextStatus } from "../rules/status";
 import { answerTaskSchema, idSchema } from "../schemas";
+import { notifyAnswered, withdrawAsking, withdrawReminders } from "../notify";
 import { acceptSeries } from "../series";
 import { assertSeen, lockTask } from "./task-store";
 
@@ -33,6 +34,26 @@ export async function answerTask(tx: Transaction, id: string, input: unknown): P
   if (task.assigneeId !== member.id) throw new TaskError("not-assignee");
   const next = nextStatus(task.status, answer);
   if (next === null) throw new TaskError("invalid");
+  const { title, assigned_by: askedBy } = await tx
+    .selectFrom("tasks.tasks")
+    .select(["title", "assigned_by"])
+    .where("id", "=", taskId)
+    .executeTakeFirstOrThrow();
+  // Accepting a repeating task accepts all the person's waiting turns:
+  // whichever of them they were asked about, that ask no longer applies.
+  const answered =
+    answer === "accept" && task.seriesId
+      ? (
+          await tx
+            .selectFrom("tasks.tasks")
+            .select("id")
+            .where("house_id", "=", house.id)
+            .where("series_id", "=", task.seriesId)
+            .where("assignee_id", "=", member.id)
+            .where("status", "=", "waiting")
+            .execute()
+        ).map((row) => row.id)
+      : [taskId];
 
   await tx
     .updateTable("tasks.tasks")
@@ -52,4 +73,16 @@ export async function answerTask(tx: Transaction, id: string, input: unknown): P
   if (answer === "accept" && task.seriesId) {
     await acceptSeries(tx, house.id, task.seriesId, member.id);
   }
+  // Spec 008: the ask is answered (R5), and whoever asked hears it (AC-3.2).
+  await withdrawAsking(tx, answered);
+  // Declined: it's open again, so a reminder waiting for them no longer applies (AC-4.7).
+  if (answer === "decline") await withdrawReminders(tx, { type: "task", ids: answered });
+  await notifyAnswered(
+    tx,
+    house.id,
+    { id: taskId, title, askedBy },
+    member.id,
+    answer === "accept" ? "accepted" : "declined",
+    answer === "decline" ? (reason ?? null) : null,
+  );
 }

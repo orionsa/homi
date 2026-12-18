@@ -18,7 +18,13 @@ import {
 } from "@/modules/tasks";
 
 import { parseRepeatChoice, ruleFromChoice } from "./repeat-form";
-import { revalidateTasks, taskErrorOf, tasksAction, type TaskFormError } from "./tasks-server";
+import {
+  revalidateTasks,
+  sendTaskNotifications,
+  taskErrorOf,
+  tasksAction,
+  type TaskFormError,
+} from "./tasks-server";
 
 /**
  * The task screens' actions (spec 007, T006; contracts/routes.md
@@ -48,6 +54,8 @@ function taskFrom(formData: FormData) {
     forWhom: formData.getAll("forWhom").map(String),
     // Only a task added from an event's page sends one (AC-6.3); an edit leaves the link as it is.
     ...(text(formData, "eventId") ? { eventId: text(formData, "eventId") } : {}),
+    // Spec 008 (AC-4.1): sent once notifications are released; the module checks it.
+    ...(text(formData, "reminder") ? { reminder: text(formData, "reminder") } : {}),
   };
   return text(formData, "type") === "appointment"
     ? {
@@ -114,6 +122,7 @@ export async function saveTaskAction(
     return { error: taskErrorOf(error) };
   }
   revalidateTasks();
+  await sendTaskNotifications();
   return { done: taskId ? "saved" : "added", to: back };
 }
 
@@ -131,6 +140,7 @@ async function change(
     return { error: taskErrorOf(error) };
   }
   revalidateTasks();
+  await sendTaskNotifications();
   return null;
 }
 

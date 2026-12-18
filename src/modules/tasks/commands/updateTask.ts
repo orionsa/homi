@@ -7,6 +7,8 @@ import { forWhomOf } from "../queries/task-rows";
 import { idSchema, seriesScopeSchema, updateTaskSchema } from "../schemas";
 import { localDayAndTime } from "../times";
 import { appointmentTimes } from "./appointment-times";
+import { notifyAsked, withdrawAsking, withdrawReminders } from "../notify";
+import { refreshTaskReminders } from "../reminders";
 import { assignmentOf } from "./assignment";
 import { assertLiveEvent } from "./event-store";
 import { asksForScope, changeFromNow, isOccurrence } from "./series-changes";
@@ -85,12 +87,39 @@ export async function updateTask(
         ...(changes.eventId !== undefined ? { event_id: changes.eventId } : {}),
         ...when,
         ...assignment,
+        ...(changes.reminder !== undefined ? { reminder: changes.reminder } : {}),
         // Changed "just this one": "from now on" leaves it as it is (AC-9.6).
         ...(isOccurrence(task) ? { detached: true } : {}),
       })
       .where("id", "=", taskId)
       .execute();
+    // Spec 008 (AC-4.7): the reminder follows the date, time and choice.
+    await refreshTaskReminders(tx, house.timeZone, [taskId]);
     if (changes.forWhom) await writeForWhom(tx, house.id, taskId, changes.forWhom);
+    // Spec 008: a new assignee; what asked the last one no longer applies (R5),
+    // and another adult is asked to take it (AC-3.1).
+    if (assignment) {
+      await withdrawAsking(tx, [taskId]);
+      // Its reminder was for the last assignee (AC-4.7).
+      await withdrawReminders(tx, { type: "task", ids: [taskId] });
+      if (assignment.status === "waiting" && assignment.assignee_id) {
+        const title =
+          changes.title ??
+          (
+            await tx
+              .selectFrom("tasks.tasks")
+              .select("title")
+              .where("id", "=", taskId)
+              .executeTakeFirstOrThrow()
+          ).title;
+        await notifyAsked(
+          tx,
+          house.id,
+          { id: taskId, title, assigneeId: assignment.assignee_id },
+          member.id,
+        );
+      }
+    }
   });
 }
 

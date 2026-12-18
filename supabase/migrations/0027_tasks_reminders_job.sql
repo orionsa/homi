@@ -1,0 +1,11 @@
+-- Spec 008, T014: the `tasks-reminders` job (research R9).
+--
+-- Every 5 minutes, Supabase Cron asks the app to send the reminders whose
+-- time has come (src/lib/jobs/tasksReminders.ts): a task's to its assignee,
+-- an event's to its adult participants. Each time is sent once, so running
+-- it again adds nothing. In production the job does nothing while the
+-- `tasks` or `notifications` switch is off.
+--
+-- Scheduling by name replaces an existing schedule of the same name, so this
+-- is safe to apply again.
+select cron.schedule('tasks-reminders', '*/5 * * * *', $$select platform.call_job('tasks-reminders')$$);

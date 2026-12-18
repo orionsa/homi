@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 
 import { withUserTransaction } from "@/lib/db/transaction";
+import { isReleased } from "@/lib/release";
 import { listMembers } from "@/modules/identity";
 import { getEvent, isTaskError, localDayAndTime } from "@/modules/tasks";
 
@@ -40,6 +41,7 @@ export default async function EditEventPage({ params }: { params: Promise<{ id: 
         eventId={event.id}
         members={pickerMembers(members)}
         back={back}
+        reminders={await isReleased("notifications")}
         values={{
           kind: event.kind,
           title: event.title,
@@ -55,6 +57,7 @@ export default async function EditEventPage({ params }: { params: Promise<{ id: 
             each.kind === "member" ? [each.person.id] : [],
           ),
           guests: event.participants.flatMap((each) => (each.kind === "guest" ? [each.name] : [])),
+          reminder: event.reminder,
         }}
       />
     </EventsScreen>

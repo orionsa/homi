@@ -135,7 +135,7 @@ Every night at 00:30 UTC the **Backup** workflow copies the production database,
 
 ### Scheduled jobs
 
-Jobs run on a timer: Supabase Cron calls the app's job endpoint (`POST /api/jobs/<name>`) with the job secret. `heartbeat` (every 10 minutes) records that the chain works in `platform.job_runs`; `finance-income`, `tasks-occurrences` and `notifications-send` (every minute: sends due phone notifications) do their feature's work. Locally nothing calls them on a timer; to run one by hand, with the app running (`npm run dev`):
+Jobs run on a timer: Supabase Cron calls the app's job endpoint (`POST /api/jobs/<name>`) with the job secret. `heartbeat` (every 10 minutes) records that the chain works in `platform.job_runs`; `finance-income`, `tasks-occurrences`, `notifications-send` (every minute: sends due phone notifications) `finance-bills-waiting` (hourly: "bill waiting" from 09:00 on a payment date) `tasks-unassigned-soon` (hourly: "nobody has taken" for open tasks due within 2 days) and `tasks-reminders` (every 5 minutes: task and event reminders) do their feature's work. Locally nothing calls them on a timer; to run one by hand, with the app running (`npm run dev`):
 
 ```bash
 npm run job -- heartbeat

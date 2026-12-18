@@ -2,7 +2,7 @@
 -- research R1, R2, R4, R5). Rows are this test's own, so it passes with or
 -- without the seed data.
 begin;
-select plan(96);
+select plan(106);
 
 insert into auth.users (id, email) values
   ('a0000000-0000-4000-8000-000000000071', 'tasks-admin-a@example.com'),
@@ -240,6 +240,29 @@ select ok(exists (select 1 from platform.audit_log
                     and before ->> 'status' = 'open' and after ->> 'status' = 'done'),
   '007 AC-10.2 a tasks change is in the audit log with before and after');
 
+-- ---- Reminders and the house's defaults (spec 008, T013) ----------------------------------------
+
+select is((select reminder from tasks.tasks where id = '6a000000-0000-4000-8000-000000000071'), 'day_before',
+  '008 AC-4.1 a task''s reminder starts at 1 day before');
+select is((select reminder from tasks.events where id = '5a000000-0000-4000-8000-000000000071'), 'day_before',
+  '008 AC-4.3 an event''s reminder starts at the day before');
+select throws_ok($$ update tasks.tasks set reminder = 'tomorrow' where id = '6a000000-0000-4000-8000-000000000071' $$,
+  '23514', null, '008 AC-4.1 a task''s reminder is one of the choices');
+select throws_ok($$ update tasks.events set reminder = 'month_before' where id = '5a000000-0000-4000-8000-000000000071' $$,
+  '23514', null, '008 AC-4.3 an event''s reminder is one of the choices');
+select is((select reminder from tasks.series limit 1), 'day_before',
+  '008 AC-4.8 a series has a reminder for its occurrences');
+select lives_ok($$ insert into tasks.house_defaults (house_id, task_reminder, event_reminder)
+                   values ('11111111-0000-4000-8000-000000000071', 'two_days_before', 'week_before') $$,
+  '008 AC-4.5 a house has reminder defaults');
+select throws_ok($$ insert into tasks.house_defaults (house_id) values ('11111111-0000-4000-8000-000000000071') $$,
+  '23505', null, '008 AC-4.5 one row of defaults per house');
+select throws_ok($$ insert into tasks.house_defaults (house_id, task_reminder)
+                    values ('22222222-0000-4000-8000-000000000072', 'hour_before') $$,
+  '23514', null, '008 AC-4.5 "1 hour before" isn''t a default (not everything has a time)');
+select is((select count(*)::int from pg_indexes where indexname in ('tasks_reminders_due', 'events_reminders_due')), 2,
+  'the reminders job has its indexes');
+
 -- ---- Only the house's members (AC-10.1), comments by their author (AC-7.2) ------------------
 
 -- As Adult A.
@@ -251,6 +274,8 @@ select is((select count(*)::int from tasks.tasks where house_id = '22222222-0000
   '007 AC-10.1 a member of House A sees none of House B''s tasks');
 select is((select count(*)::int from tasks.events where house_id = '22222222-0000-4000-8000-000000000072'), 0,
   '007 AC-10.1 a member of House A sees none of House B''s events');
+select throws_ok($$ insert into tasks.house_defaults (house_id) values ('22222222-0000-4000-8000-000000000072') $$,
+  '42501', null, '008 AC-4.5 a member of House A can''t set House B''s defaults');
 select results_eq(
   $$ with u as (update tasks.tasks set title = 'Mine' where id = '6b000000-0000-4000-8000-000000000071' returning 1)
      select count(*)::int from u $$,

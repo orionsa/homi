@@ -10,8 +10,22 @@ import {
   type BillSummary,
   type WaitingBill,
 } from "@/modules/finance";
-import { getSetupChecklist, type SetupStep } from "@/modules/identity";
-import { goingShopping, type GoingShopping } from "@/modules/shopping";
+import { getSetupChecklist, listMembers, type SetupStep } from "@/modules/identity";
+import {
+  goingShopping,
+  listCurrentListCounts,
+  type GoingShopping,
+  type ListCount,
+} from "@/modules/shopping";
+import {
+  listEventsComingUp,
+  listOpenDueSoon,
+  listToday,
+  listWaitingForMe,
+  type EventSummary,
+  type TaskSummary,
+  type TodayItem,
+} from "@/modules/tasks";
 import {
   Avatar,
   Card,
@@ -25,13 +39,23 @@ import {
   TopBar,
 } from "@/ui";
 
+import { eventWhen, participantNamer } from "./events/event-shown";
 import { NeedPayer } from "./money/bills/NeedPayer";
 import { WaitingBills } from "./money/bills/WaitingBills";
 import { visibleSteps } from "../setup/next-step";
 import { GoingSign } from "./shopping/GoingSign";
-import { listName } from "./shopping/list-name";
+import { isTyped, listName } from "./shopping/list-name";
 import { LiveRefresh } from "./shopping/LiveRefresh";
 import { shoppingReleased } from "./shopping/shopping-server";
+import { peopleNames, taskRowMaker } from "./tasks/task-rows";
+import { TodayComingUp } from "./TodayComingUp";
+import { TodayItems, type TodayRow } from "./TodayItems";
+import { TodayOpenPool } from "./TodayOpenPool";
+import { TodayShopping } from "./TodayShopping";
+import { TodayWaiting } from "./TodayWaiting";
+
+/** How many days after today "Coming up" shows (spec 008, AC-8.3). */
+const COMING_UP_DAYS = 3;
 
 /**
  * The home screen, Today (contracts/routes.md "/"; AC-1.2): the member's
@@ -52,6 +76,14 @@ import { shoppingReleased } from "./shopping/shopping-server";
  * Spec 005, while shopping is released: "<name> is going shopping" for each
  * list someone is going to, live; the shopper sees "You're going shopping"
  * with "Not going after all" (AC-6.1, AC-6.2).
+ *
+ * Spec 008 (User Story 8; research R13): Today's sections, in this order,
+ * each only while its feature is released (AC-8.9) and only when it has
+ * something (AC-8.7): waiting for my answer, today, the open pool due within
+ * 2 days (the wide column from 1024 px), then coming up (tasks), shopping
+ * lists with items and "going shopping" (shopping), bills (finance, as spec
+ * 003 built them) and the setup checklist (beside them). With all of them
+ * empty, "Nothing needs you today" (AC-8.8).
  */
 export default async function HomePage() {
   const { user, member, house } = await requireMember();
@@ -62,10 +94,16 @@ export default async function HomePage() {
   const allSteps: SetupStep[] = housesOn ? await withUserTransaction(user, getSetupChecklist) : [];
   const cover = housesOn ? photoUrl(house.coverPhotoPath) : undefined;
   const financeOn = await isReleased("finance");
+  const tasksOn = await isReleased("tasks");
   const shoppingOn = await shoppingReleased();
   // Spec 003 (AC-8.4) and spec 005 (AC-8.4): "Money basics" and "Shopping" are on
   // the checklist only while released.
-  const steps = visibleSteps(allSteps, { finance: financeOn, shopping: shoppingOn });
+  // Spec 008 (AC-1.5, AC-7.4): "Install and notifications" too, while released.
+  const steps = visibleSteps(allSteps, {
+    finance: financeOn,
+    shopping: shoppingOn,
+    notifications: await isReleased("notifications"),
+  });
   // Spec 003 (AC-3.6): bills whose payment date has come, until an adult confirms them.
   const waiting: WaitingBill[] = financeOn ? await withUserTransaction(user, listWaitingBills) : [];
   // Spec 003 (AC-4.8): bills whose payer left the house.
@@ -74,11 +112,55 @@ export default async function HomePage() {
     : [];
   // Spec 005 (AC-6.1): who is going shopping, while shopping is released.
   const going: GoingShopping[] = shoppingOn ? await withUserTransaction(user, goingShopping) : [];
+  // Spec 008 (AC-8.1–8.5): the tasks sections and the shopping lists with items.
+  const today = await getTranslations("today");
+  const read = await withUserTransaction(user, async (tx) => ({
+    waitingTasks: tasksOn ? await listWaitingForMe(tx) : ([] as TaskSummary[]),
+    todayItems: tasksOn ? await listToday(tx) : ([] as TodayItem[]),
+    openSoon: tasksOn ? await listOpenDueSoon(tx) : ([] as TaskSummary[]),
+    comingUp: tasksOn ? await listEventsComingUp(tx, COMING_UP_DAYS) : ([] as EventSummary[]),
+    lists: shoppingOn ? await listCurrentListCounts(tx) : ([] as ListCount[]),
+    members: tasksOn ? await listMembers(tx) : [],
+  }));
+  const rowOf = await taskRowMaker(read.members, house.timeZone);
+  const people = peopleNames(read.members);
+  const participantName = await participantNamer(read.members);
+  const eventRow = (event: EventSummary) => ({
+    title: event.title,
+    when: eventWhen(event, house.timeZone),
+    location: event.location ?? undefined,
+    participants:
+      event.participants.length > 0
+        ? event.participants.map(participantName).join(", ")
+        : undefined,
+    href: `/events/${event.id}`,
+  });
+  const todayRows: TodayRow[] = read.todayItems.map((item) =>
+    item.kind === "task"
+      ? { kind: "task", id: item.task.id, row: rowOf(item.task) }
+      : { kind: "event", id: item.event.id, row: eventRow(item.event) },
+  );
   const shopping = await getTranslations("shopping");
   const names = {
     supermarket: shopping("supermarketList"),
     quickList: (date: string) => shopping("quickListName", { date }),
   };
+  const listRows = read.lists.map((list) => ({
+    id: list.id,
+    name: listName(list, names, house.timeZone),
+    userName: isTyped(list),
+    count: shopping("itemCount", { count: list.itemCount }),
+  }));
+  // AC-8.7: every section empty (the setup checklist is not a section).
+  const nothing =
+    read.waitingTasks.length === 0 &&
+    todayRows.length === 0 &&
+    read.openSoon.length === 0 &&
+    read.comingUp.length === 0 &&
+    listRows.length === 0 &&
+    going.length === 0 &&
+    waiting.length === 0 &&
+    needPayer.length === 0;
   return (
     <>
       <TopBar title={navigation("today")} />
@@ -116,6 +198,38 @@ export default async function HomePage() {
                   </div>
                 </div>
               </Card>
+              {nothing ? (
+                <div data-testid="today-nothing">
+                  <Card>
+                    <Text tone="muted">{today("nothing")}</Text>
+                  </Card>
+                </div>
+              ) : null}
+              {read.waitingTasks.length > 0 ? (
+                <TodayWaiting
+                  title={today("waiting")}
+                  rows={read.waitingTasks.map((task) => ({ id: task.id, row: rowOf(task) }))}
+                  people={people}
+                />
+              ) : null}
+              {todayRows.length > 0 ? <TodayItems title={today("today")} rows={todayRows} /> : null}
+              {read.openSoon.length > 0 ? (
+                <TodayOpenPool
+                  title={today("openPool")}
+                  rows={read.openSoon.map((task) => ({ id: task.id, row: rowOf(task) }))}
+                  people={people}
+                />
+              ) : null}
+            </>
+          }
+          aside={
+            <>
+              {read.comingUp.length > 0 ? (
+                <TodayComingUp
+                  title={today("comingUp")}
+                  rows={read.comingUp.map((event) => ({ id: event.id, row: eventRow(event) }))}
+                />
+              ) : null}
               {shoppingOn ? <LiveRefresh houseId={house.id} catchUpOnFirstJoin={false} /> : null}
               {going.map((sign) => (
                 <GoingSign
@@ -127,19 +241,20 @@ export default async function HomePage() {
                   href={`/shopping/lists/${sign.listId}`}
                 />
               ))}
+              {listRows.length > 0 ? (
+                <TodayShopping title={today("shopping")} lists={listRows} />
+              ) : null}
               <WaitingBills bills={waiting} back="/" />
               <NeedPayer bills={needPayer} />
+              <ChecklistCard
+                title={checklist("title")}
+                steps={steps.map((step) => ({
+                  key: step,
+                  label: checklist(step),
+                  href: `/setup/${step}`,
+                }))}
+              />
             </>
-          }
-          aside={
-            <ChecklistCard
-              title={checklist("title")}
-              steps={steps.map((step) => ({
-                key: step,
-                label: checklist(step),
-                href: `/setup/${step}`,
-              }))}
-            />
           }
         />
       </PageBody>

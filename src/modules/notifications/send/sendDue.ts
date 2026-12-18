@@ -31,6 +31,8 @@ const TIME_BUDGET_MS = 45_000;
 export type SendDueOptions = {
   /** Only this person's rows: right after their action (research R4). All when left out. */
   memberId?: string;
+  /** Only this house's rows: right after a change that notified some of its members. */
+  houseId?: string;
   /** How to push: `web-push` in the app, a fake in tests. */
   push: Push;
 };
@@ -65,7 +67,11 @@ type Attempt = { row: ClaimedRow; device: DeviceRow; payload: PushPayload };
  */
 export async function sendDue(db: Database, options: SendDueOptions): Promise<SendDueResult> {
   const attempts = await withSystemTransaction(
-    (tx) => claimAndPrepare(tx, options.memberId ?? null),
+    (tx) =>
+      claimAndPrepare(tx, {
+        memberId: options.memberId ?? null,
+        houseId: options.houseId ?? null,
+      }),
     db,
   );
   if (!attempts) return { claimed: 0, attempted: 0, pushed: 0 };
@@ -110,9 +116,9 @@ async function pushSafely(push: Push, attempt: Attempt): Promise<PushOutcome> {
 /** Step 1: claim, bundle, and work out each push with its text. Commits before sending. */
 async function claimAndPrepare(
   tx: Transaction,
-  memberId: string | null,
+  only: { memberId: string | null; houseId: string | null },
 ): Promise<{ claimed: number; rows: ClaimedRow[]; work: Attempt[] } | null> {
-  const claimed = await claimDue(tx, memberId);
+  const claimed = await claimDue(tx, only);
   if (claimed.length === 0) return null;
 
   const memberIds = [...new Set(claimed.map((row) => row.member_id))];

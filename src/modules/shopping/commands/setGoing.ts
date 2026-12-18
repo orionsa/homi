@@ -2,7 +2,9 @@ import { sql } from "kysely";
 import { z } from "zod";
 
 import type { Transaction } from "@/lib/db/transaction";
-import { getMemberLabels } from "@/modules/identity";
+import { todayIn } from "@/lib/months";
+import { getMemberLabels, listAdults } from "@/modules/identity";
+import { enqueue, withdraw } from "@/modules/notifications";
 
 import { requireMember } from "../current";
 import { refusalsAsShoppingErrors, ShoppingError } from "../errors";
@@ -16,6 +18,9 @@ import { idSchema } from "../schemas";
  * clears the sign, only when it's the caller's own; otherwise nothing
  * changes. Finishing the trip clears it too (finishTrip). A trip that isn't
  * the house's current one: `not-found`, or `not-current` once finished.
+ *
+ * Spec 008: going tells every other adult (AC-3.5); not going takes it back
+ * if it hasn't been pushed yet (AC-5.6).
  */
 export async function setGoing(tx: Transaction, tripId: unknown, going: unknown): Promise<void> {
   const { house, member } = await requireMember(tx);
@@ -24,7 +29,15 @@ export async function setGoing(tx: Transaction, tripId: unknown, going: unknown)
   const trip = await tx
     .selectFrom("shopping.trips as t")
     .innerJoin("shopping.lists as l", "l.id", "t.list_id")
-    .select(["t.id", "t.finished_at", "t.going_by"])
+    .select([
+      "t.id",
+      "t.finished_at",
+      "t.going_by",
+      "l.id as list_id",
+      "l.name",
+      "l.is_main",
+      "l.created_at as list_created_at",
+    ])
     .where("t.id", "=", id)
     .where("t.house_id", "=", house.id)
     .where("t.deleted_at", "is", null)
@@ -50,4 +63,24 @@ export async function setGoing(tx: Transaction, tripId: unknown, going: unknown)
       .where("id", "=", trip.id)
       .execute(),
   );
+  if (!goes) {
+    // Spec 008 (R5, AC-5.6): "going shopping" no longer applies.
+    await withdraw(tx, { subject: { type: "trip", id: trip.id }, types: ["going_shopping"] });
+    return;
+  }
+  // Spec 008 (AC-3.5): every other adult hears of it, with "Open list".
+  await enqueue(tx, {
+    houseId: house.id,
+    recipients: await listAdults(tx, house.id),
+    actorMemberId: member.id,
+    type: "going_shopping",
+    subject: { type: "trip", id: trip.id },
+    params: {
+      list: trip.name,
+      main: trip.name === null && trip.is_main,
+      madeOn: todayIn(house.timeZone, trip.list_created_at),
+    },
+    link: `/shopping/lists/${trip.list_id}`,
+    actions: ["open_list"],
+  });
 }

@@ -15,6 +15,7 @@ import { uploadPhoto } from "@/lib/photos/storage";
 import { isReleased } from "@/lib/release";
 import { signInUrl } from "@/lib/safe-next";
 import { endIncomeOf } from "@/modules/finance";
+import { releaseMember } from "@/modules/notifications";
 import { releaseMemberTasks } from "@/modules/tasks";
 import {
   getCurrentMember,
@@ -62,6 +63,8 @@ export async function leaveHouseAction(): Promise<LeaveState> {
       if (me) await endIncomeOf(tx, me.member.id);
       // Spec 007 (AC-10.3; decision #76): their tasks go back to the open pool.
       if (me) await releaseMemberTasks(tx, me.member.id);
+      // Spec 008 (AC-6.1): nothing more reaches their phones.
+      if (me) await releaseMember(tx, me.member.id);
       await leaveHouse(tx);
     });
   } catch (error) {

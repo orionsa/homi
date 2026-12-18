@@ -2,7 +2,9 @@ import { getTranslations } from "next-intl/server";
 
 import { withUserTransaction } from "@/lib/db/transaction";
 import { safeNext } from "@/lib/safe-next";
+import { isReleased } from "@/lib/release";
 import { listMembers } from "@/modules/identity";
+import { getHouseDefaults } from "@/modules/tasks";
 
 import { tasksPage } from "../../tasks/tasks-server";
 import { EventForm } from "../EventForm";
@@ -23,12 +25,17 @@ export default async function NewEventPage({
   const { back: backParam } = await searchParams;
   const back = safeNext(typeof backParam === "string" ? backParam : undefined, "/events");
   const t = await getTranslations("events.form");
-  const members = await withUserTransaction(user, (tx) => listMembers(tx));
+  const { members, defaults } = await withUserTransaction(user, async (tx) => ({
+    members: await listMembers(tx),
+    // Spec 008 (AC-4.5): a new event's reminder starts from the house's default.
+    defaults: await getHouseDefaults(tx),
+  }));
   return (
     <EventsScreen title={t("newTitle")} back={back} form>
       <EventForm
         members={pickerMembers(members)}
         back={back}
+        reminders={await isReleased("notifications")}
         values={{
           kind: "slot",
           title: "",
@@ -42,6 +49,7 @@ export default async function NewEventPage({
           note: "",
           participants: [],
           guests: [],
+          reminder: defaults.eventReminder,
         }}
       />
     </EventsScreen>

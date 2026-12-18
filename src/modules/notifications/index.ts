@@ -2,8 +2,28 @@
 // queue, personal settings and quiet hours (spec 008,
 // contracts/notifications-module.md). Other code imports only from here
 // ("@/modules/notifications").
+export { registerDevice, registerDeviceSchema, removeDevice, sendTest } from "./commands/devices";
 export { enqueue, enqueueSchema, type EnqueueInput } from "./commands/enqueue";
+export { markAllRead, markRead } from "./commands/markRead";
+export { eraseMember, releaseMember } from "./commands/members";
+export {
+  addQuietPeriod,
+  removeQuietPeriod,
+  setTypeEnabled,
+  typeEnabledSchema,
+} from "./commands/settings";
 export { withdraw, withdrawSchema } from "./commands/withdraw";
+export { countUnread } from "./queries/countUnread";
+export { getForAction, type NotificationForAction } from "./queries/getForAction";
+export { getMySettings, type MySettings } from "./queries/getMySettings";
+export {
+  LIST_DAYS,
+  listMine,
+  PAGE_SIZE,
+  type ListedNotification,
+  type NotificationPage,
+  type SubjectType,
+} from "./queries/listMine";
 export { CLAIM_LIMIT } from "./send/claim";
 export { sendDue, type SendDueOptions, type SendDueResult } from "./send/sendDue";
 export {

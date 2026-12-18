@@ -6,6 +6,7 @@ import { useRef, useState, type FormEvent } from "react";
 
 import { Button, Card, Checkbox, Input, Select, Text, toast } from "@/ui";
 
+import type { NextStep } from "../next-step";
 import { saveShoppingSetupAction } from "./actions";
 
 type Group = { key: string; name: string };
@@ -22,15 +23,18 @@ const sameName = (a: string, b: string) =>
  * The "Shopping" setup step's form (spec 005, AC-7.1, AC-7.2): the suggested
  * items by group, none ticked; a ticked item shows its quantity and group,
  * which can change; "Your own items" adds more. Save sends only the ticked
- * and added items.
+ * and added items, then goes on to the next step (or home).
  */
 export function ShoppingSetupForm({
   suggested,
   groups,
+  next,
 }: {
   suggested: readonly Suggested[];
   /** All the groups, in their fixed order, with their names. */
   groups: readonly Group[];
+  /** Where to go after saving: the next guided step, or home. */
+  next: NextStep;
 }) {
   const t = useTranslations("setup.shopping");
   const errors = useTranslations("shoppingErrors");
@@ -119,7 +123,7 @@ export function ShoppingSetupForm({
         return;
       }
       toast({ message: t("saved"), tone: "success" });
-      router.push("/");
+      router.push(next);
     } catch {
       toast({ message: errors("invalid"), tone: "danger" });
     } finally {

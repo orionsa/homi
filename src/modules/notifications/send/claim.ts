@@ -26,7 +26,10 @@ export type ClaimedRow = {
  * means two runs at the same moment never take the same row. The caller
  * commits before sending anything.
  */
-export async function claimDue(tx: Transaction, memberId: string | null): Promise<ClaimedRow[]> {
+export async function claimDue(
+  tx: Transaction,
+  only: { memberId: string | null; houseId: string | null },
+): Promise<ClaimedRow[]> {
   const { rows } = await sql<ClaimedRow>`
     update notifications.queue q
     set claimed_until = now() + make_interval(mins => ${CLAIM_MINUTES})
@@ -37,7 +40,8 @@ export async function claimDue(tx: Transaction, memberId: string | null): Promis
         and withdrawn_at is null
         and deleted_at is null
         and (claimed_until is null or claimed_until < now())
-        and (${memberId}::uuid is null or member_id = ${memberId}::uuid)
+        and (${only.memberId}::uuid is null or member_id = ${only.memberId}::uuid)
+        and (${only.houseId}::uuid is null or house_id = ${only.houseId}::uuid)
       order by deliver_after, id
       limit ${CLAIM_LIMIT}
       for update skip locked

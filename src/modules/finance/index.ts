@@ -92,6 +92,11 @@ export { getTagSummary, listTags, searchTags, type Tag, type TagSummary } from "
 export { listBillsNeedingPayer } from "./queries/listBillsNeedingPayer";
 export { listStores, type Store } from "./queries/listStores";
 export { listWaitingBills, type WaitingBill } from "./queries/listWaitingBills";
+export {
+  listBillPeriodsStartingToWait,
+  type BillPeriodStartingToWait,
+} from "./queries/listBillPeriodsStartingToWait";
+export { getBillPeriodState, type BillPeriodState } from "./queries/getBillPeriodState";
 export { findDefaultCategory } from "./queries/findDefaultCategory";
 export { listExpensesBySource, type SourcedExpense } from "./queries/listExpensesBySource";
 export { listCategories, type Category } from "./queries/listCategories";

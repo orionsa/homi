@@ -31,6 +31,11 @@ const PRODUCTION_URL = `http://localhost:${PRODUCTION_PORT}`;
 // Production requires push keys (src/lib/env.ts): this copy gets a pair made
 // fresh for this run, never stored anywhere.
 const productionPushKeys = generateVAPIDKeys();
+// The local copy gets its own pair, so the browser can subscribe, and a stand-in
+// push service (HOMI_FAKE_PUSH): nothing is ever sent to Apple or Google
+// (spec 008, research R16). The tests' browsers stand in for their push
+// subscription too (tests/e2e/notifications-browser.ts).
+const localPushKeys = generateVAPIDKeys();
 
 const phones = [
   { name: "phone-ios", device: devices["iPhone 15"] },
@@ -52,6 +57,12 @@ export default defineConfig({
   use: {
     baseURL: APP_URL,
     trace: "retain-on-failure",
+    // No service workers in the test browsers (spec 008): every app page
+    // registers Homi's, and once one controls a page, WebKit sends the page's
+    // requests past Playwright's routes, so the slow-network checks stop
+    // working. The tests stand in for the worker and push themselves
+    // (tests/e2e/notifications-browser.ts).
+    serviceWorkers: "block",
   },
   projects: [
     ...phones.flatMap((phone) =>
@@ -84,7 +95,15 @@ export default defineConfig({
       // the port, Playwright stops with an error instead of testing that.
       reuseExistingServer: false,
       // A contact address, so the privacy page's contact line is tested (spec 004).
-      env: { NEXT_PUBLIC_APP_URL: APP_URL, HOMI_CONTACT_EMAIL: "privacy@example.com" },
+      env: {
+        NEXT_PUBLIC_APP_URL: APP_URL,
+        HOMI_CONTACT_EMAIL: "privacy@example.com",
+        HOMI_ENV: "local",
+        NEXT_PUBLIC_VAPID_PUBLIC_KEY: localPushKeys.publicKey,
+        VAPID_PRIVATE_KEY: localPushKeys.privateKey,
+        VAPID_SUBJECT: "https://localhost",
+        HOMI_FAKE_PUSH: "1",
+      },
       timeout: 240_000,
     },
     {

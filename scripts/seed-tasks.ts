@@ -74,8 +74,12 @@ export async function seedTasks(
     return row!.at;
   };
   const [now] = await tx<{ at: Date }[]>`select now() as at`;
+  /** The tasks and events this run wrote, for their reminder times. */
+  const written = { tasks: [] as string[], events: [] as string[] };
   /** Puts a seeded row back as documented: inserted the first time, reset after. */
   const put = async (table: string, row: Row) => {
+    if (table === "tasks.tasks") written.tasks.push(String(row.id));
+    if (table === "tasks.events") written.events.push(String(row.id));
     const columns = Object.keys(row).filter((column) => column !== "id");
     await tx`
       insert into ${tx(table)} ${tx(row as Record<string, never>)}
@@ -279,7 +283,7 @@ export async function seedTasks(
   const [existing] = await tx<{ starts_on: string; ends_on: string | null; deleted: boolean }[]>`
     select starts_on::text, ends_on::text, deleted_at is not null as deleted
     from tasks.series where id = ${series}`;
-  if (existing?.deleted) return;
+  if (existing?.deleted) return seedReminders(tx, written);
   const startsOn = existing?.starts_on ?? today;
   if (!existing) {
     await tx`
@@ -312,8 +316,50 @@ export async function seedTasks(
           values (${id(`trash-${day}`)}, ${houseId}, 'todo', 'Take out the trash', ${day},
                   ${turn === adminId ? "accepted" : "waiting"}, ${turn}, ${adminId}, ${series},
                   ${day}, ${number}, ${adminId})`;
+        written.tasks.push(id(`trash-${day}`));
       }
     }
     number += 1;
   }
+  await seedReminders(tx, written);
+}
+
+/**
+ * Spec 008 (T013): the seeded tasks' and events' reminder times, as the app
+ * works them out (src/modules/tasks/rules/remind-at.ts): each keeps its
+ * reminder ("1 day before" unless a tester changed it), and its time follows
+ * the dates the seed just set, in Israel time, 09:00 for dates without a
+ * time. One whose time has passed is handled, so nothing old is sent.
+ */
+async function seedReminders(
+  tx: postgres.TransactionSql,
+  written: { tasks: string[]; events: string[] },
+): Promise<void> {
+  const zone = "Asia/Jerusalem";
+  const daysBefore = tx`(case reminder when 'day_before' then 1 when 'two_days_before' then 2
+    when 'week_before' then 7 else 0 end)`;
+  await tx`
+    update tasks.tasks set remind_at = case
+        when reminder = 'none' or (starts_at is null and due_on is null) then null
+        when starts_at is not null and reminder = 'hour_before' then starts_at - interval '1 hour'
+        when starts_at is not null
+          then ((starts_at at time zone ${zone}) - ${daysBefore} * interval '1 day') at time zone ${zone}
+        else ((due_on - ${daysBefore}) + time '09:00') at time zone ${zone}
+      end
+    where id = any(${written.tasks}::uuid[])`;
+  await tx`
+    update tasks.events set remind_at = case
+        when reminder = 'none' then null
+        when starts_at is not null and reminder = 'hour_before' then starts_at - interval '1 hour'
+        when starts_at is not null
+          then ((starts_at at time zone ${zone}) - ${daysBefore} * interval '1 day') at time zone ${zone}
+        else ((start_on - ${daysBefore}) + time '09:00') at time zone ${zone}
+      end
+    where id = any(${written.events}::uuid[])`;
+  await tx`
+    update tasks.tasks set reminded_for = case when remind_at <= now() then remind_at end
+    where id = any(${written.tasks}::uuid[])`;
+  await tx`
+    update tasks.events set reminded_for = case when remind_at <= now() then remind_at end
+    where id = any(${written.events}::uuid[])`;
 }

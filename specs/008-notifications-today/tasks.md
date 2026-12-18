@@ -229,19 +229,22 @@ No setup task. The plan (PR #127) and this list are the setup. The one new packa
 
 **Independent test**: quickstart Scenario 1.
 
-- [ ] T006 [US1] Turn on notifications: devices, the install step, this device in the profile, and sign-out
+- [x] T006 [US1] Turn on notifications: devices, the install step, this device in the profile, and sign-out
   - **Blocked by**: T004, T005; **needs the owner first**: the push keys in Vercel's Preview environment (docs/runbooks/push-keys.md)
   - **Covers**: AC-1.1, AC-1.2, AC-1.3, AC-1.4, AC-1.5, AC-1.6, AC-1.7, AC-6.3, AC-7.4 (screens part)
   - **Files**:
-    - src/modules/notifications/commands/{registerDevice,removeDevice,sendTest}.ts, src/modules/notifications/queries/getMySettings.ts (device part), index.ts;
+    - src/modules/notifications/commands/devices.ts (`registerDevice`, `removeDevice`, `sendTest`), src/modules/notifications/queries/getMySettings.ts (device part), index.ts;
+    - supabase/migrations/0023_notifications_devices.sql (`notifications.take_over_device`, one browser used by two accounts) and supabase/tests/notifications-devices.test.sql;
+    - src/app/(app)/(shell)/notifications/{notifications-server.ts (the switch, like shopping-server.ts), device-actions.ts (turning this device on and off, the test; shared by the step and the profile), DeviceStatus.tsx (what this browser can do, and the iPhone and blocked help)};
     - src/modules/identity/queries/getSetupChecklist.ts (the `notifications` step) and finishSetupStep;
-    - src/app/(app)/setup/notifications/{page.tsx,AllowNotifications.tsx,actions.ts}, src/app/(app)/setup/next-step.ts (+ test: the last step);
-    - src/app/(app)/(shell)/profile/notifications/{page.tsx,ThisDevice.tsx,actions.ts}, a link from the profile page;
+    - src/app/(app)/setup/notifications/{page.tsx,AllowNotifications.tsx}, src/app/(app)/setup/next-step.ts (+ test: the last step), releases.ts, and the Shopping step (Save and Skip go on to it);
+    - src/app/(app)/(shell)/profile/notifications/{page.tsx,ThisDevice.tsx}, a link from the profile page;
     - src/lib/notifications/{browser.ts (support, standalone, permission, subscribe), device-cookie.ts};
     - src/app/(app)/(shell)/ShellClient.tsx (registers the worker while released);
     - src/app/sign-out/route.ts (turns off this device);
     - messages/*.json;
-    - tests/integration/notifications-devices.test.ts, tests/e2e/notifications-setup.spec.ts;
+    - src/lib/push/send.ts and src/lib/env.ts (`HOMI_FAKE_PUSH`: local runs only, pushes accepted without being sent), playwright.config.ts (a push key pair for the local app, and the fake);
+    - tests/integration/notifications-devices.test.ts, tests/e2e/notifications-setup.spec.ts, tests/e2e/notifications-browser.ts (the browser's subscription and permission, stood in for), tests/e2e/production/notifications.spec.ts; the setup tests that went home after Shopping or "you" now pass the new step;
     - docs/pre-production-checks.md (new checks, below).
   - **Acceptance criteria**:
     - As in [contracts/routes.md](contracts/routes.md) for `/setup/notifications` and `/profile/notifications` (the device part).
@@ -252,6 +255,7 @@ No setup task. The plan (PR #127) and this list are the setup. The one new packa
       - one browser used by two accounts: the device's endpoint is unique across everyone, but a person can't see another's row, so registering takes the device over from the other person through a security-definer function with its own checks (found in the T001–T005 review);
       - a refusal or an earlier block shows how to allow it again (AC-1.4);
       - Skip goes home.
+    - **The test notification** goes to that one device (the person's other devices are marked finished for it), and right away, even during quiet hours: it checks the device, and the person asked for it.
     - The checklist shows "Install and notifications" until the step is finished (AC-1.5; research R12).
     - **Profile → Notifications:**
       - this device on or off;
@@ -291,10 +295,10 @@ No setup task. The plan (PR #127) and this list are the setup. The one new packa
 
 **Independent test**: quickstart Scenario 2.
 
-- [ ] T007 [P] [US2] Add NotificationBell to src/ui/components/
+- [x] T007 [P] [US2] Add NotificationBell to src/ui/components/
   - **Blocked by**: none
   - **Covers**: AC-2.2 (component part)
-  - **Files**: src/ui/components/NotificationBell.tsx (+ NotificationBell.test.tsx), src/ui/index.ts, src/app/dev/ui/sections/ (gallery entry: none, 3, 12), messages/*.json, tests/e2e/gallery.spec.ts, docs/architecture/ui-components.md (components table, change log)
+  - **Files**: src/ui/components/NotificationBell.tsx (+ NotificationBell.test.tsx), src/ui/index.ts and icons.tsx (the bell icon), src/app/dev/ui/sections/NotificationsSection.tsx and page.tsx (gallery entry: none, 3, 12), messages/*.json, tests/e2e/gallery.spec.ts, docs/architecture/ui-components.md (components table, change log)
   - **Acceptance criteria**:
     - A link with a bell icon, at least 44 px.
     - The count is shown as 1–9 or "9+", hidden at 0.
@@ -303,16 +307,19 @@ No setup task. The plan (PR #127) and this list are the setup. The one new packa
   - **Tests**: unit "008 AC-2.2 the bell shows the unread count up to 9+ and nothing at zero", and its accessible name; the gallery's size and axe checks.
   - **How to test manually**: `/dev/ui?lang=he` and `?lang=en&theme=dark`: the bell shows nothing, 3 and "9+", and mirrors correctly.
 
-- [ ] T008 [US2] Build the notification list: `/notifications`, the bell in the frame, marking read
+- [x] T008 [US2] Build the notification list: `/notifications`, the bell in the frame, marking read
   - **Blocked by**: T006, T007
   - **Covers**: AC-2.1, AC-2.2, AC-2.3, AC-2.4, AC-2.5, AC-2.6, AC-2.7 (list part), AC-2.8
   - **Files**:
     - src/modules/notifications/queries/{listMine,countUnread}.ts, commands/markRead.ts, index.ts;
-    - src/app/(app)/(shell)/notifications/{page.tsx,NotificationRow.tsx,actions.ts};
+    - src/app/(app)/(shell)/notifications/{page.tsx,NotificationRow.tsx,row-words.ts,MarkAllRead.tsx,actions.ts};
+    - src/ui/components/NotificationRow.tsx (the row's look, with its gallery section), TopBar.tsx (`NavMenuProvider`'s `end`: the bell under 1024 px), NavList.tsx (`bell`, for the sidebar), the `CheckCheck` icon;
     - src/app/(app)/(shell)/layout.tsx and ShellClient.tsx (the bell, `countUnread` while released, `?n=` marks read);
-    - src/app/api/notifications/read/route.ts (the worker's tap);
+    - src/app/api/notifications/read/route.ts (the worker's tap) and public/sw.js (posts it);
+    - src/modules/tasks/queries/getTaskState.ts (brought forward from T009) and src/app/(app)/(shell)/tasks/[id]/page.tsx: a deleted task's page says it was deleted (AC-2.7; spec, edge cases);
     - messages/*.json;
-    - tests/integration/notifications-list.test.ts, tests/e2e/notifications-list.spec.ts, tests/e2e/shell/ (the bell's place).
+    - tests/integration/notifications-list.test.ts, tests/e2e/notifications-list.spec.ts (the phone projects), tests/e2e/shell/navigation.spec.ts (the bell's place, phones and computers), tests/e2e/production/notifications.spec.ts (AC-7.4: no bell, no list).
+  - **Built**: a row opens its link with `?n=<id>`, like a phone notification, so the frame marks both the same way.
   - **Acceptance criteria**:
     - As in [contracts/routes.md](contracts/routes.md) for `/notifications`, `?n=`, the frame and `POST /api/notifications/read` (same site, own rows only).
     - `listMine`:
@@ -347,20 +354,22 @@ No setup task. The plan (PR #127) and this list are the setup. The one new packa
 
 **Independent test**: quickstart Scenario 3.
 
-- [ ] T009 [US3] Notify about tasks: asked, accepted or declined, new comment, with withdraw
+- [x] T009 [US3] Notify about tasks: asked, accepted or declined, new comment, with withdraw
   - **Blocked by**: T003
   - **Covers**: AC-3.1, AC-3.2, AC-3.4, AC-3.7, AC-5.6 (tasks part)
   - **Files**:
-    - src/modules/tasks/commands/{assignment.ts,answerTask.ts,takeTask.ts,markDone.ts,cancelTask.ts,deleteTask.ts,comments.ts,createUpcomingOccurrences.ts};
-    - src/modules/tasks/queries/getTaskState.ts, src/modules/tasks/index.ts;
-    - src/app/(app)/(shell)/tasks/actions.ts (send after commit, `send-after.ts`);
+    - src/modules/tasks/notify.ts (what tasks tells notifications, in one place);
+    - src/modules/tasks/commands/{createTask.ts,updateTask.ts,series-changes.ts,answerTask.ts,takeTask.ts,markDone.ts,cancelTask.ts,deleteTask.ts,comments.ts,createUpcomingOccurrences.ts} (assigning is in create, update and "from now on"; `assignment.ts` itself is unchanged);
+    - src/modules/tasks/index.ts (`getTaskState` came with T008);
+    - src/app/(app)/(shell)/tasks/actions.ts and tasks-server.ts (send after commit: `sendHouseAfterResponse` in `src/lib/notifications/send-after.ts`, with `sendDue`'s new `houseId`);
     - tests/integration/notifications-tasks.test.ts.
+  - **Built**: a repeating task's ask is about the person's earliest waiting turn; accepting any turn withdraws it. A "from now on" change that moves who does it splits the series, so its people are asked again about the new one.
   - **Acceptance criteria** (research R5, R9):
     - **Assigning** another adult (create, edit, reassign) enqueues `task_asked` to the assignee, with Accept and Decline and link `/tasks/<id>`. A repeating series uses key `series:<id>:asked`, so each person is asked once per series; rotation too.
     - **Accepting or declining** enqueues `task_answered` to `assigned_by` (unless it's the same person), with the reason when given.
     - **A comment** enqueues `task_comment` to the assignee and the creator, once each, never the author, with the start of the comment.
     - **Withdraw:** take, answer, reassign, cancel, done and delete withdraw the task's `task_asked` and `task_unassigned_soon`; done, cancel and delete also withdraw `task_reminder`.
-    - `getTaskState(tx, id)`: status, assignee, deleted.
+    - `getTaskState(tx, id)`: status, assignee, deleted (built in T008).
     - Notifications are sent right after the action commits (`after()`).
   - **Tests**: integration (fake push service):
     - "008 AC-3.1 assigning someone notifies them with accept and decline";
@@ -376,16 +385,17 @@ No setup task. The plan (PR #127) and this list are the setup. The one new packa
     4. Adult 1 comments on a task adult 2 created: adult 2 gets it; adult 1 gets nothing.
     5. Adult 1 assigns a task to themself: nobody gets anything.
 
-- [ ] T010 [US3] Notify about going shopping and bills waiting, with their withdraw and the bills job
+- [x] T010 [US3] Notify about going shopping and bills waiting, with their withdraw and the bills job
   - **Blocked by**: T003
   - **Covers**: AC-3.5, AC-3.6, AC-5.6 (shopping and finance part)
   - **Files**:
     - src/modules/shopping/commands/{setGoing,finishTrip}.ts, src/modules/shopping/queries/getTripState.ts, index.ts;
     - src/modules/finance/commands/confirmBillPeriod.ts, src/modules/finance/queries/{listBillPeriodsStartingToWait,getBillPeriodState}.ts, index.ts;
     - src/lib/jobs/financeBillsWaiting.ts and registry.ts;
-    - a new migration with the next free number (the `finance-bills-waiting` schedule);
-    - the shopping and money page actions (send after commit);
-    - tests/integration/notifications-shopping.test.ts, tests/integration/notifications-bills.test.ts.
+    - supabase/migrations/0024_finance_bills_waiting_job.sql (the `finance-bills-waiting` schedule);
+    - the shopping page's `setGoingAction` (send after commit; confirming a bill and finishing a trip only take back, so they send nothing);
+    - tests/integration/notifications-shopping.test.ts, tests/integration/notifications-bills.test.ts, tests/integration/jobs.test.ts (the schedule).
+  - **Built**: "Bill waiting" opens the payment's page (`/money/bills/<id>/<month>`), where "Paid" or "Enter amount" is.
   - **Acceptance criteria**:
     - **"I'm going shopping"** enqueues `going_shopping` to every other adult, with "Open list" and the list's name.
     - **"Not going after all" and finishing the trip** withdraw it.
@@ -405,10 +415,10 @@ No setup task. The plan (PR #127) and this list are the setup. The one new packa
     1. As adult 1, tap "I'm going shopping": adult 2 gets "<adult 1> is going shopping (Supermarket)".
     2. Locally, with a fixed bill due today: `npm run job -- finance-bills-waiting` after 09:00: both adults get "Bill waiting". Run it again: nothing new.
 
-- [ ] T011 [US3] Alert all adults about unassigned tasks due within 2 days
+- [x] T011 [US3] Alert all adults about unassigned tasks due within 2 days
   - **Blocked by**: T009
   - **Covers**: AC-3.3
-  - **Files**: src/modules/tasks/commands/alertUnassignedSoon.ts, index.ts, src/lib/jobs/tasksUnassignedSoon.ts and registry.ts, a new migration with the next free number (the `tasks-unassigned-soon` schedule), tests/integration/notifications-tasks.test.ts
+  - **Files**: src/modules/tasks/commands/alertUnassignedSoon.ts, index.ts, src/lib/jobs/tasksUnassignedSoon.ts and registry.ts, supabase/migrations/0025_tasks_unassigned_soon_job.sql (the `tasks-unassigned-soon` schedule), tests/integration/notifications-tasks.test.ts, tests/integration/jobs.test.ts (the schedule)
   - **Acceptance criteria** (research R9):
     - **Which tasks:** Open, not deleted, due within the next 2 days:
       - an appointment starting within 48 hours;
@@ -418,14 +428,14 @@ No setup task. The plan (PR #127) and this list are the setup. The one new packa
   - **Tests**: integration "008 AC-3.3 an open task due within 2 days notifies every adult once with I'll take it"; a task taken before then sends nothing; the job twice adds nothing.
   - **How to test manually**: locally, add an open to-do due tomorrow, then `npm run job -- tasks-unassigned-soon` (after 09:00): both adults get "Nobody has taken". Run it again: nothing new.
 
-- [ ] T012 [US3] Act from a notification: the action route, the worker's buttons, and buttons in the list
+- [x] T012 [US3] Act from a notification: the action route, the worker's buttons, and buttons in the list
   - **Blocked by**: T008, T009, T010, T011
   - **Covers**: AC-2.7, AC-3.8, AC-3.9
   - **Files**:
-    - src/app/api/notifications/[id]/action/route.ts (+ test);
+    - src/app/api/notifications/[id]/action/route.ts (+ test), and a test for T008's read route;
     - src/modules/notifications/queries/getForAction.ts;
-    - public/sw.js (the follow-up notification, 401 opens the link);
-    - src/app/(app)/(shell)/notifications/NotificationRow.tsx (buttons that still apply) and page.tsx (each row's subject state from tasks, shopping and finance, research R5);
+    - public/sw.js (the follow-up notification and 401 opening the link were already in T005; a tap now adds `from=notification`);
+    - src/app/(app)/(shell)/notifications/act-core.ts and act.ts (what a button does and whether it still applies, shared by the route and the list), NotificationButtons.tsx, NotificationRow.tsx (buttons that still apply), actions.ts and page.tsx (each row's subject state from tasks, shopping and finance, research R5);
     - src/app/(app)/(shell)/tasks/[id]/page.tsx (`?from=notification` keeps the buttons at the top);
     - messages/*.json;
     - tests/integration/notifications-actions.test.ts, tests/e2e/notifications-actions.spec.ts;
@@ -462,16 +472,17 @@ No setup task. The plan (PR #127) and this list are the setup. The one new packa
 
 **Independent test**: quickstart Scenario 4.
 
-- [ ] T013 [US4] Add the reminder field, the house defaults, and filling in existing tasks and events, in a new migration (the next free number, `…_reminders.sql`)
+- [x] T013 [US4] Add the reminder field, the house defaults, and filling in existing tasks and events, in a new migration (`0026_reminders.sql`)
   - **Blocked by**: T003
   - **Covers**: AC-4.1, AC-4.3 (field part), AC-4.4, AC-4.5, AC-4.6 (filling-in part), AC-4.8
   - **Files**:
-    - supabase/migrations/…_reminders.sql (the next free number), supabase/tests/tasks.test.sql (new checks), src/lib/db/types.ts;
+    - supabase/migrations/0026_reminders.sql, supabase/tests/tasks.test.sql (new checks), src/lib/db/types.ts;
     - src/modules/tasks/rules/remind-at.ts (+ test), src/modules/tasks/schemas.ts;
-    - src/modules/tasks/commands/{createTask,updateTask,createEvent,updateEvent,createUpcomingOccurrences,series-changes}.ts;
+    - src/modules/tasks/reminders.ts (built: the house's defaults, and `remind_at` worked out again after each save from what the row holds, so every write path shares one rule), series.ts (occurrences copy the series' reminder);
+    - src/modules/tasks/commands/{createTask,updateTask,createEvent,updateEvent,series-changes}.ts (createUpcomingOccurrences goes through series.ts), queries/{getTask,getEvent}.ts (their reminder, for the edit forms);
     - src/modules/tasks/commands/houseDefaults.ts and queries/getHouseDefaults.ts, index.ts;
-    - src/app/(app)/(shell)/tasks/TaskForm.tsx, the event form;
-    - src/app/(app)/(shell)/settings/house/notifications/{page.tsx,actions.ts} and a link from house settings;
+    - src/app/(app)/(shell)/tasks/TaskForm.tsx and ReminderField.tsx (shared with the event form), the new and edit pages, actions.ts; events/EventForm.tsx, its pages and actions.ts;
+    - src/app/(app)/(shell)/settings/house/notifications/{page.tsx,actions.ts,DefaultsForm.tsx} and a link from house settings;
     - messages/*.json;
     - tests/integration/tasks-reminders.test.ts, tests/e2e/reminders.spec.ts;
     - scripts/seed-tasks.ts (reminders on the seeded tasks and events).
@@ -506,10 +517,10 @@ No setup task. The plan (PR #127) and this list are the setup. The one new packa
     2. Add a time-slot event: it offers "1 hour before"; an all-day one doesn't.
     3. House settings → Notification defaults: tasks "2 days before". A new task starts there; an existing one keeps its own.
 
-- [ ] T014 [US4] Send due reminders: the `tasks-reminders` job
+- [x] T014 [US4] Send due reminders: the `tasks-reminders` job
   - **Blocked by**: T013
   - **Covers**: AC-4.2, AC-4.3, AC-4.6, AC-4.7
-  - **Files**: src/modules/tasks/commands/sendDueReminders.ts, index.ts, src/lib/jobs/tasksReminders.ts and registry.ts, a new migration with the next free number (the `tasks-reminders` schedule), messages/*.json, tests/integration/tasks-reminders.test.ts, tests/e2e/reminders.spec.ts, docs/pre-production-checks.md
+  - **Files**: src/modules/tasks/commands/sendDueReminders.ts, index.ts, src/lib/jobs/tasksReminders.ts and registry.ts, supabase/migrations/0027_tasks_reminders_job.sql (the `tasks-reminders` schedule), tests/integration/tasks-reminders.test.ts and jobs.test.ts, tests/e2e/reminders.spec.ts (and helpers in notifications-browser.ts), docs/pre-production-checks.md. No new messages: the reminder texts came with T003.
   - **Acceptance criteria** (research R9):
     - **Every 5 minutes**, for tasks and events where `remind_at <= now()`, `remind_at` isn't `reminded_for`, not deleted, and the task isn't Done or Cancelled:
       - enqueue `task_reminder` to the assignee (none if Open; "Done" for a to-do);
@@ -539,10 +550,11 @@ No setup task. The plan (PR #127) and this list are the setup. The one new packa
 
 **Independent test**: quickstart Scenario 5.
 
-- [ ] T015 [US5] Build types on or off and quiet periods in personal settings
+- [x] T015 [US5] Build types on or off and quiet periods in personal settings
   - **Blocked by**: T006, T009
   - **Covers**: AC-5.1, AC-5.2, AC-5.3, AC-5.4, AC-5.5, AC-5.6, AC-5.7 (screens part)
-  - **Files**: src/modules/notifications/commands/{setTypeEnabled,quietPeriods}.ts, queries/getMySettings.ts (types and periods), index.ts, src/app/(app)/(shell)/profile/notifications/{TypesForm.tsx,QuietPeriods.tsx,actions.ts}, messages/*.json, tests/integration/notifications-settings.test.ts, tests/e2e/notifications-settings.spec.ts
+  - **Files**: src/modules/notifications/commands/settings.ts (built: `setTypeEnabled`, `addQuietPeriod` and `removeQuietPeriod` in one file), queries/getMySettings.ts (types and periods), index.ts, src/app/(app)/(shell)/profile/notifications/{TypesForm.tsx,QuietPeriods.tsx,actions.ts,page.tsx}, messages/*.json, tests/integration/notifications-settings.test.ts, tests/e2e/notifications-settings.spec.ts (and helpers in notifications-browser.ts)
+  - **Built**: each type's on/off is a `Checkbox` (the UI library has no switch; ticked is on). Sending during and after quiet hours, bundling and withdrawing were already built in T003–T005; the e2e tests end the quiet hours by moving the waiting rows' time, since waiting for the real end would take hours.
   - **Acceptance criteria**:
     - Each type of a released feature with a switch, all on to start with (AC-5.1).
     - **Quiet periods** (at most 10): add as "every day" from a time to a time, or from a day and time to a day and time; remove (AC-5.3). Shown in the house's time zone (AC-5.7).
@@ -569,9 +581,10 @@ No setup task. The plan (PR #127) and this list are the setup. The one new packa
 
 **Independent test**: quickstart Scenario 6.
 
-- [ ] T016 [US6] Release a removed member's notifications and erase a person's notification data
+- [x] T016 [US6] Release a removed member's notifications and erase a person's notification data
   - **Blocked by**: T006, T009
   - **Covers**: AC-6.1, AC-6.2
+  - **Built**: both in src/modules/notifications/commands/members.ts, calling database functions of migration 0028 (`notifications.release_member`, `notifications.erase_member`): the own-member rules stop an admin changing another person's rows directly. Erasing passes the hard-delete block through `platform.erasing` (decision #85; pgTAP in platform_triggers.test.sql).
   - **Files**: src/modules/notifications/commands/{releaseMember,eraseMember}.ts, index.ts, src/app/(app)/(shell)/members/actions.ts and profile/actions.ts (call `releaseMember` next to `releaseMemberTasks`), src/app/removal-callers.test.ts (checks `releaseMember(` too), tests/integration/notifications-removal.test.ts, docs/runbooks/account-erasure.md (the step for the notifications tables, for the erasure spec)
   - **Acceptance criteria** (research R10):
     - **`releaseMember(tx, memberId)`:** withdraws their unsent notifications and soft-deletes their devices, in the same transaction as the removal or leaving. A removed member no longer sees the house's list (row-level security).
@@ -585,8 +598,9 @@ No setup task. The plan (PR #127) and this list are the setup. The one new packa
     - The removal-callers test fails if a caller forgets `releaseMember`.
   - **How to test manually** (preview): with a throwaway adult in House A who allowed notifications in their browser, remove them as admin, then tap "I'm going shopping" as another adult: the removed adult's browser gets nothing.
 
-- [ ] T017 [US7] Check access, audit and the switch across all of notifications, and seed House A's notifications
+- [x] T017 [US7] Check access, audit and the switch across all of notifications, and seed House A's notifications
   - **Blocked by**: T012, T014, T015, T016
+  - **Built**: the production e2e is tests/e2e/production/notifications.spec.ts (extended, not a new file); the AC-7.2 unit test is src/app/notification-links.test.ts. Seeded notifications are marked sent, so a preview never pushes them; reminders over the coming week come from the seeded tasks and events (T013).
   - **Covers**: AC-3.11, AC-7.1, AC-7.2, AC-7.3, AC-7.4
   - **Files**: tests/integration/notifications-access.test.ts, tests/e2e/notifications-production.spec.ts, scripts/seed-notifications.ts and scripts/seed.ts, tests/integration/seed.test.ts
   - **Acceptance criteria**:
@@ -624,8 +638,9 @@ No setup task. The plan (PR #127) and this list are the setup. The one new packa
 
 **Independent test**: quickstart Scenario 7.
 
-- [ ] T018 [P] [US8] Add Today's queries to tasks and shopping
+- [x] T018 [P] [US8] Add Today's queries to tasks and shopping
   - **Blocked by**: none
+  - **Built**: each query takes an optional `now` (for the midnight tests). Today's done, cancelled and deleted tasks are left out, appointments included; events without a time come by their first day, so one that began yesterday is before today's all-day one. `listOpenDueSoon` uses T011's constants (`UNASSIGNED_SOON_HOURS`, `TODO_TIME`). `listCurrentListCounts` is `listLists` without the empty lists.
   - **Covers**: AC-8.2 (module part), AC-8.3 (module part), AC-8.4 (module part), AC-8.5 (module part)
   - **Files**: src/modules/tasks/queries/{listToday,listOpenDueSoon,listEventsComingUp}.ts, src/modules/tasks/index.ts, src/modules/shopping/queries/listCurrentListCounts.ts, src/modules/shopping/index.ts, tests/integration/today.test.ts
   - **Acceptance criteria** (research R13):
@@ -646,8 +661,9 @@ No setup task. The plan (PR #127) and this list are the setup. The one new packa
     - around midnight in the house's zone.
   - **How to test manually**: `npm run test:integration -- today`: passes.
 
-- [ ] T019 [US8] Build Today's sections
+- [x] T019 [US8] Build Today's sections
   - **Blocked by**: T018
+  - **Built**: the e2e tests are tests/e2e/shell/today.spec.ts (so they run on the desktop projects too) and tests/e2e/production/today.spec.ts; the sections share a `TodaySection.tsx` wrapper. From 1024 px waiting, today and the open pool are in the wide column, and coming up, shopping, bills and the setup checklist beside them. "Nothing needs you today" counts every section, the going-shopping sign and bills included, but not the setup checklist.
   - **Covers**: AC-8.1, AC-8.2, AC-8.3, AC-8.4, AC-8.5, AC-8.6, AC-8.7, AC-8.8, AC-8.9
   - **Files**: src/app/(app)/(shell)/page.tsx and new section components beside it (TodayWaiting, TodayItems, TodayOpenPool, TodayComingUp, TodayShopping), messages/*.json, tests/e2e/today.spec.ts (phone and desktop, he and en), tests/e2e/today-production.spec.ts
   - **Acceptance criteria**:

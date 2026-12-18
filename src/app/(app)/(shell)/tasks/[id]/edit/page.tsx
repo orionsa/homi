@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
 import { withUserTransaction } from "@/lib/db/transaction";
+import { isReleased } from "@/lib/release";
 import { getTask, isTaskError, localDayAndTime } from "@/modules/tasks";
 
 import { taskFormData } from "../../form-data";
@@ -41,6 +42,7 @@ export default async function EditTaskPage({ params }: { params: Promise<{ id: s
         members={data.members}
         back={`/tasks/${task.id}`}
         detailsOpen
+        reminders={await isReleased("notifications")}
         repeating={
           task.repeat
             ? {
@@ -62,6 +64,7 @@ export default async function EditTaskPage({ params }: { params: Promise<{ id: s
           assigneeId: task.assignee?.id ?? "",
           description: task.description ?? "",
           forWhom: task.forWhom.map((person) => person.id),
+          reminder: task.reminder,
         }}
       />
     </TasksScreen>
