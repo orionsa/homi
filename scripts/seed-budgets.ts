@@ -16,8 +16,9 @@
  * - History: for each of the 12 months before last month, two supermarket
  *   shops (at Shufersal and Rami Levy, the shopping seed's stores, which have
  *   trips last month and this month), food out, fuel, the mortgage, and two
- *   salaries as one-off income; Food out goes over its ₪800.00 budget every
- *   third month.
+ *   salaries as one-off income; Food out comes to ₪860.00 every third month,
+ *   over its ₪800.00 budget 6, 9 and 12 months back (3 months back the
+ *   budget is already ₪1,000.00).
  * - A ₪640.00 winter coat bought in the latest February before last month,
  *   ₪200.00 of it refunded in the April after.
  * - Tags: "Home office" (active) on three expenses, and "Birthday 2025"
@@ -103,7 +104,7 @@ function monthExpenses(month: string, back: number): Expense[] {
       month,
       day: 12,
       category: "food_out",
-      // Over ₪800.00 every third month.
+      // ₪860.00 every third month: over the ₪800.00 budget 6, 9 and 12 months back.
       amount: back % 3 === 0 ? 86000 : 52000 + 2000 * (back % 5),
       isMust: false,
       by: "adult",
@@ -281,6 +282,12 @@ export async function seedBudgets(
               ${budget.amount})`;
   }
 
+  // A tag of the same name the testers made would clash with the seeded one
+  // (names are unique in a house): it gets " (yours)" after its name.
+  await tx`
+    update finance.tags set name = name || ' (yours)'
+    where house_id = ${houseId} and deleted_at is null and not (id = any(${tagIds}::uuid[]))
+      and lower(name) in ('home office', 'birthday 2025')`;
   await tx`
     insert into finance.tags (id, house_id, name, archived_at)
     values (${tags["home-office"]}, ${houseId}, 'Home office', null),

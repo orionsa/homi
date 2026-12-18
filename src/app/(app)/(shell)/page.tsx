@@ -129,10 +129,10 @@ export default async function HomePage() {
         categories: await listCategories(tx, { includeHidden: true }),
       }))
     : null;
-  const categoryName = await categoryNamer();
+  const categoryName = budget ? await categoryNamer() : null;
   const budgetNameOf = (id: string) => {
     const category = budget?.categories.find((each) => each.id === id);
-    return category ? categoryName(category) : "";
+    return category && categoryName ? categoryName(category) : "";
   };
   // Spec 005 (AC-6.1): who is going shopping, while shopping is released.
   const going: GoingShopping[] = shoppingOn ? await withUserTransaction(user, goingShopping) : [];

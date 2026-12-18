@@ -14,7 +14,10 @@ export type YearView = YearFigures & {
   year: number;
   /** January to December; null figures before the house's first data. */
   months: { month: Month; totals: TrendTotals | null }[];
-  /** The year picker's range: the first year with data (null: none yet) to the last. */
+  /**
+   * The years with data: the first (null: none yet) to the last. The page's
+   * picker isn't limited to it: a year outside shows gaps and zeros.
+   */
   range: { first: number | null; last: number };
 };
 

@@ -1,8 +1,8 @@
 import { getTranslations } from "next-intl/server";
-import Link from "next/link";
 
 import { formatMoney } from "@/lib/format";
 import type { BudgetProgress } from "@/modules/finance";
+import { TextLink } from "@/ui";
 
 import { TodaySection } from "./TodaySection";
 
@@ -49,12 +49,9 @@ export async function TodayBudget({
     <TodaySection id="today-budget" title={t("title")}>
       {lines.map((line) => (
         <li key={line.key} data-line={line.key}>
-          <Link
-            href="/money"
-            className="flex min-h-11 items-center rounded-lg border border-border bg-card px-3 py-2 text-body text-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-          >
+          <TextLink href="/money" variant="row">
             {line.text}
-          </Link>
+          </TextLink>
         </li>
       ))}
     </TodaySection>

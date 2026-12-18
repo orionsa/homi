@@ -128,4 +128,11 @@ describe("the money release switch", () => {
     const month = source(join(MONEY, "page.tsx"));
     expect(month).toMatch(/\{dashboard \? \(\s+<div[^>]*>\s+<Button href=\{`\/money\/year\?year=/);
   });
+
+  it("009 AC-8.5 with dashboard off, Today has no budget section even with finance on", () => {
+    const today = source(join(process.cwd(), "src/app/(app)/(shell)/page.tsx"));
+    expect(today).toMatch(/const budgetOn = financeOn && \(await isReleased\("dashboard"\)\);/);
+    expect(today).toMatch(/budgetOn\s+\? await withUserTransaction/);
+    expect(today).toMatch(/\{budget \? \(?\s*<TodayBudget/);
+  });
 });

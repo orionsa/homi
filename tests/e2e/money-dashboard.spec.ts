@@ -508,14 +508,17 @@ test("009 AC-6.1 upcoming lists the yearly and every-2-months bills due in the n
   const upcoming = part(page, "upcoming");
   await expect(upcoming.getByRole("heading", { name: text.upcoming })).toBeVisible();
   const rows = upcoming.getByRole("listitem");
-  // Soonest first: water next month (an estimate, "About"), then the insurance.
-  await expect(rows).toHaveCount(2);
+  // Soonest first: water next month (an estimate, "About"), the insurance,
+  // then water again: every 2 months, its next payment is in the window too.
+  await expect(rows).toHaveCount(3);
   await expect(rows.nth(0)).toContainText("Water");
   await expect(rows.nth(0)).toContainText("₪310.00");
   await expect(rows.nth(0)).toContainText(text.about);
   await expect(rows.nth(1)).toContainText("Car insurance");
   await expect(rows.nth(1)).toContainText("₪4,200.00");
   await expect(rows.nth(1)).not.toContainText(text.about);
+  await expect(rows.nth(2)).toContainText("Water");
+  await expect(rows.nth(2)).toContainText(text.about);
   await expect(upcoming).not.toContainText("Internet");
   // AC-6.4
   await rows.nth(0).getByRole("link").click();

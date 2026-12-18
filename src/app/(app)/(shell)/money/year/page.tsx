@@ -55,8 +55,8 @@ export default async function YearPage({
     <MoneyScreen title={t("year.title")} section="month" back="/money">
       <PeriodSwitcher
         title={String(year)}
-        previousHref={`/money/year?year=${year - 1}`}
-        nextHref={`/money/year?year=${year + 1}`}
+        previousHref={`/money/year?year=${Math.max(2000, year - 1)}`}
+        nextHref={`/money/year?year=${Math.min(2100, year + 1)}`}
         label={t("year.picker")}
         previousLabel={t("year.previous")}
         nextLabel={t("year.next")}

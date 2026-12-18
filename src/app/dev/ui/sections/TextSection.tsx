@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 
-import { Text, type TextTone, type TextVariant, type TextWeight } from "@/ui";
+import { Text, TextLink, type TextTone, type TextVariant, type TextWeight } from "@/ui";
 
 import { GalleryRow, GallerySection } from "./GallerySection";
 
@@ -60,6 +60,15 @@ export function TextSection() {
       </GalleryRow>
       <GalleryRow label={t("rows.mixed")}>
         <Text>{t("samples.mixed")}</Text>
+      </GalleryRow>
+      {/* TextLink (spec 009): text that is a link, inline and as a row. */}
+      <GalleryRow label={t("rows.link")}>
+        <TextLink href="/dev/ui">{t("samples.text")}</TextLink>
+        <div className="w-full">
+          <TextLink href="/dev/ui" variant="row">
+            {t("samples.text")}
+          </TextLink>
+        </div>
       </GalleryRow>
     </GallerySection>
   );

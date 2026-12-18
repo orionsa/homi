@@ -105,7 +105,7 @@ type YearView = {
   totals: { income: number; expenses: number; left: number; expected: number; estimated: number; must: number; niceToHave: number };
   months: { month: Month; totals: { income: number; expenses: number; notYetReal: number; left: number } | null }[]; // Jan–Dec
   categories: { categoryId: string; total: number; average: number | null }[]; // largest total first; null when no month so far has data
-  range: { first: number | null; last: number };
+  range: { first: number | null; last: number };  // the years with data; the picker isn't limited to it (2000–2100)
 };
 ```
 

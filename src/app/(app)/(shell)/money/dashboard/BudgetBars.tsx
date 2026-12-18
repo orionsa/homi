@@ -1,9 +1,8 @@
 import { getTranslations } from "next-intl/server";
-import Link from "next/link";
 
 import { formatMoney } from "@/lib/format";
 import type { BudgetProgress } from "@/modules/finance";
-import { Button, Card, ProgressBar, Text } from "@/ui";
+import { Button, Card, ProgressBar, Text, TextLink } from "@/ui";
 
 import type { CategoryInfo, ChartLabels } from "./chart-labels";
 
@@ -55,12 +54,9 @@ export async function BudgetBars({
                     className="flex flex-col gap-1"
                   >
                     <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                      <Link
-                        href={`/money/categories/${row.categoryId}?month=${month}`}
-                        className="min-h-11 content-center font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                      >
+                      <TextLink href={`/money/categories/${row.categoryId}?month=${month}`}>
                         {name}
-                      </Link>
+                      </TextLink>
                       <Text tone="muted">
                         {t("spentOf", {
                           spent: formatMoney(row.spent),

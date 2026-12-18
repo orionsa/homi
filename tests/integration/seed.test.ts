@@ -510,16 +510,23 @@ describe("seed", () => {
       const keyOf = (categoryId: string) => keys.find((row) => row.id === categoryId)!.default_key;
       const progress = await withUserTransaction(user, (tx) => getBudgetProgress(tx, T), db);
       const tones = Object.fromEntries(progress.rows.map((row) => [keyOf(row.categoryId), row]));
-      expect(tones.supermarket).toMatchObject({ tone: "warning" });
-      expect(tones.food_out).toMatchObject({ tone: "over", budget: 100000 });
+      // ₪512.40 of ₪600.00 and ₪1,144.50 of ₪1,000.00.
+      expect(tones.supermarket).toMatchObject({ tone: "warning", spent: 51240, budget: 60000 });
+      expect(tones.food_out).toMatchObject({ tone: "over", spent: 114450, budget: 100000 });
       expect(tones.bills).toMatchObject({ budget: 100000 });
       expect(tones.subscriptions).toMatchObject({ hidden: true, budget: 12000 });
 
       const dashboard = await withUserTransaction(user, (tx) => getDashboard(tx, T), db);
       expect(dashboard.trend.filter((month) => month.totals !== null)).toHaveLength(12);
-      // With the money seed's electricity, also every 2 months.
-      const upcoming = new Set(dashboard.upcoming.map((bill) => bill.name));
-      expect(upcoming).toEqual(new Set(["Car insurance", "Electricity", "Water"]));
+      // With the money seed's electricity, also every 2 months: both are due
+      // next month and again in three months, the insurance in two.
+      expect(dashboard.upcoming.map((bill) => [bill.name, bill.dueMonth])).toEqual([
+        ["Electricity", addMonths(T, 1)],
+        ["Water", addMonths(T, 1)],
+        ["Car insurance", addMonths(T, 2)],
+        ["Electricity", addMonths(T, 3)],
+        ["Water", addMonths(T, 3)],
+      ]);
     } finally {
       await db.destroy();
     }
