@@ -366,7 +366,7 @@ No setup task. The plan (PR #136) and this list are the setup. No new package (d
 
 ## Phase 9: User Story 9 — Comparing months (P2)
 
-- [ ] T014 [US9] Add "Compared with" to the dashboard: `compareMonths`, the 13-month read and the switch
+- [x] T014 [US9] Add "Compared with" to the dashboard: `compareMonths`, the 13-month read and the switch
   - **Blocked by**: T011
   - **Covers**: AC-9.1, AC-9.2, AC-9.3, AC-9.4, AC-9.5, AC-9.6
   - **Files**: src/modules/finance/arithmetic/compareMonths.ts and compareMonths.test.ts (new), src/modules/finance/queries/getDashboard.ts (13 months, `compare`, `comparison`), src/modules/finance/index.ts, tests/integration/dashboard.test.ts, src/app/(app)/(shell)/money/page.tsx (`?compare=`), src/app/(app)/(shell)/money/dashboard/Comparison.tsx (new), messages/he.json, messages/en.json, tests/e2e/money-dashboard.spec.ts
@@ -377,7 +377,8 @@ No setup task. The plan (PR #136) and this list are the setup. No new package (d
   - **Tests**:
     - Unit "009 AC-9.1 categories are ordered by the largest change in shekels", "009 AC-9.3 nothing before says new and nothing now says −100%", rounding away from zero (₪1 on ₪1,000 is +1%, not 0%).
     - Integration "009 AC-9.2 same month last year compares with 12 months earlier", "009 AC-9.4 a month before the house's data has nothing to compare with", "009 AC-9.5 the comparison uses full totals and names the month with estimates", "009 AC-9.6 every compared figure equals the two months' dashboard figures".
-    - E2E: the switch moves between the two, and the comparison's amounts are in its table (AC-9.6).
+    - E2E "009 AC-9.6 the switch moves between last month and last year, and the comparison's amounts are in its table".
+    - As built: `getDashboard(tx, month, compare)` takes "month" or "year" (`compareSchema`); `monthSummaries` also answers the house's category order, for ties. "Compared with" sits in the side column after part 6; its switch is a pair of links drawn with `SectionTabs`.
   - **How to test manually** (preview link, House A):
     1. Money on this month: "Compared with last month" lists categories, largest change first. Check two against last month's pie.
     2. A category with nothing last month says "new".

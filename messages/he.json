@@ -1568,7 +1568,17 @@
       "tags": "תגיות",
       "upcoming": "הוצאות גדולות בקרוב",
       "expectedIn": "צפוי ב{month}",
-      "about": "בערך"
+      "about": "בערך",
+      "comparison": {
+        "title": "בהשוואה ל{month}",
+        "titleEmpty": "השוואה לחודש אחר",
+        "switchLabel": "השוואה עם",
+        "lastMonth": "חודש קודם",
+        "lastYear": "אותו חודש בשנה שעברה",
+        "nothing": "אין עם מה להשוות",
+        "expenses": "הוצאות: {picked} לעומת {other} ({change})",
+        "estimatesIn": "כולל הערכות: {months}"
+      }
     }
   },
   "newHouse": {

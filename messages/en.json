@@ -1568,7 +1568,17 @@
       "tags": "Tags",
       "upcoming": "Upcoming large expenses",
       "expectedIn": "Expected in {month}",
-      "about": "About"
+      "about": "About",
+      "comparison": {
+        "title": "Compared with {month}",
+        "titleEmpty": "Compared with another month",
+        "switchLabel": "Compare with",
+        "lastMonth": "Last month",
+        "lastYear": "Same month last year",
+        "nothing": "Nothing to compare with",
+        "expenses": "Expenses: {picked} against {other} ({change})",
+        "estimatesIn": "Includes estimates: {months}"
+      }
     }
   },
   "newHouse": {

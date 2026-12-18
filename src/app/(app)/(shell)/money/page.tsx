@@ -61,7 +61,11 @@ import { MoneyScreen } from "./MoneyScreen";
 export default async function MoneyPage({
   searchParams,
 }: {
-  searchParams: Promise<{ month?: string | string[]; category?: string | string[] }>;
+  searchParams: Promise<{
+    month?: string | string[];
+    category?: string | string[];
+    compare?: string | string[];
+  }>;
 }) {
   const { user, house } = await moneyPage();
   const params = await searchParams;
@@ -76,7 +80,9 @@ export default async function MoneyPage({
 
   const { items, categories, summary, dashboard, waiting, needPayer, members } =
     await withUserTransaction(user, async (tx) => {
-      const dashboard = withDashboard ? await getDashboard(tx, month) : null;
+      // Spec 009 (AC-9.2): `&compare=year` compares with the same month last year.
+      const compare = params.compare === "year" ? "year" : "month";
+      const dashboard = withDashboard ? await getDashboard(tx, month, compare) : null;
       return {
         items: await listMonthExpenses(tx, month),
         categories: await listCategories(tx, { includeHidden: true }),

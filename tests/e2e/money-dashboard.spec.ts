@@ -532,3 +532,50 @@ test("009 AC-6.3 a past month has no upcoming part", async ({
   await expect(page.locator("section[aria-labelledby=budgets]")).toBeVisible();
   await expect(part(page, "upcoming")).toHaveCount(0);
 });
+
+// T014: "Compared with" (User Story 9).
+
+/** A month's name as the app writes it: "March 2027", "מרץ 2027". */
+function monthName(month: string, testInfo: TestInfo): string {
+  const [year, number] = month.split("-").map(Number) as [number, number];
+  return new Intl.DateTimeFormat(languageOf(testInfo), {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(Date.UTC(year, number - 1, 1)));
+}
+
+test("009 AC-9.6 the switch moves between last month and last year, and the comparison's amounts are in its table", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const hebrew = languageOf(testInfo) === "he";
+  await seededHouse(newcomer, outsider, testInfo);
+  const L = addMonths(thisMonth(), -1);
+  await signInTo(page, newcomer, "/money");
+  await hydrated(page);
+  const comparison = part(page, "comparison");
+  const title = `${hebrew ? "בהשוואה ל" : "Compared with "}${monthName(L, testInfo)}`;
+  await expect(comparison.getByRole("heading", { name: title })).toBeVisible();
+  // This month against last month: Leisure ₪1,800 against ₪1,850, Gifts new.
+  const table = page.getByRole("table", { name: title });
+  await expect(table).toContainText("-₪50.00");
+  await expect(table).toContainText("-3%");
+  await expect(table).toContainText(hebrew ? "חדש" : "new");
+  await expect(comparison).toContainText(hebrew ? "כולל הערכות" : "Includes estimates");
+
+  // Same month last year: before the house's first data.
+  await comparison
+    .getByRole("link", { name: hebrew ? "אותו חודש בשנה שעברה" : "Same month last year" })
+    .click();
+  await expect(page).toHaveURL(/compare=year/);
+  await expect(part(page, "comparison")).toContainText(
+    hebrew ? "אין עם מה להשוות" : "Nothing to compare with",
+  );
+  await part(page, "comparison")
+    .getByRole("link", { name: hebrew ? "חודש קודם" : "Last month" })
+    .click();
+  await expect(page).not.toHaveURL(/compare=year/);
+  await expect(part(page, "comparison").getByRole("heading", { name: title })).toBeVisible();
+});

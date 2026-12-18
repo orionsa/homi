@@ -118,7 +118,12 @@ export {
 export { getMonthSummary } from "./queries/getMonthSummary";
 export { getBudgetProgress, type BudgetProgress } from "./queries/getBudgetProgress";
 export { listBudgets, type BudgetSetting } from "./queries/listBudgets";
-export { getDashboard, TREND_MONTHS, type Dashboard } from "./queries/getDashboard";
+export {
+  getDashboard,
+  TREND_MONTHS,
+  type Dashboard,
+  type MonthComparison,
+} from "./queries/getDashboard";
 export type { StoreTotal } from "./queries/storeTotals";
 export type { BudgetTone } from "./arithmetic/budgetMonth";
 export type { TrendMonth, TrendTotals } from "./arithmetic/trend";
@@ -165,6 +170,8 @@ export {
   type CreateExpenseInput,
   type UpdateExpenseInput,
   categoryNameSchema,
+  compareSchema,
+  type Compare,
   daySchema,
   DEFAULT_CATEGORY_KEYS,
   descriptionSchema,

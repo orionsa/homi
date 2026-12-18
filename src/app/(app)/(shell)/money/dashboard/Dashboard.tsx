@@ -2,6 +2,7 @@ import type { Dashboard as DashboardData } from "@/modules/finance";
 import { BudgetBars } from "./BudgetBars";
 import { CategoryPie } from "./CategoryPie";
 import { chartLabels, type CategoryInfo } from "./chart-labels";
+import { Comparison } from "./Comparison";
 import { EmptyMonth } from "./EmptyMonth";
 import { MustShare } from "./MustShare";
 import { Stores } from "./Stores";
@@ -13,7 +14,8 @@ import { Upcoming } from "./Upcoming";
  * The dashboard's parts beside (on phones, above) the month's expense list
  * (spec 009, contracts/routes.md `/money`): the tiles, spending by category,
  * must vs. nice-to-have and budgets (parts 1–4), then stores, tags and
- * upcoming large expenses (part 6, each only when it has something). The
+ * upcoming large expenses (part 6, each only when it has something), and
+ * "Compared with" (part 7). The
  * trend (part 5) goes with the list, across its wider column (`Trend`).
  *
  * A month with no income and no spending shows "Nothing in this month yet"
@@ -55,6 +57,7 @@ export async function Dashboard({
       <Stores stores={dashboard.stores} withTrips={withTrips} />
       <Tags tags={dashboard.tags} />
       <Upcoming upcoming={dashboard.upcoming} locale={locale} />
+      <Comparison dashboard={dashboard} categoryOf={categoryOf} locale={locale} />
     </>
   );
 }

@@ -36,6 +36,7 @@ let seeded: MoneyMember;
 let other: MoneyMember;
 let shops: MoneyMember;
 let bills: MoneyMember;
+let compared: MoneyMember;
 
 const today = todayIn("Asia/Jerusalem");
 const T = monthOf(today);
@@ -93,6 +94,21 @@ beforeAll(async () => {
   other = await fixtures.moneyHouse("Dashboard other house");
   shops = await fixtures.moneyHouse("Dashboard shops house");
   bills = await fixtures.moneyHouse("Dashboard bills house");
+
+  // T014: Food out ₪690 in November 2032, ₪500 in October 2033 and ₪930 in
+  // November 2033, with ₪600 of Gifts new in November 2033.
+  compared = await fixtures.moneyHouse("Dashboard compare house");
+  await as(compared.user, async (tx) => {
+    const c = compared.categories;
+    for (const [paidOn, categoryId, amount] of [
+      ["2032-11-05", c.food_out!, 69000],
+      ["2033-10-05", c.food_out!, 50000],
+      ["2033-11-05", c.food_out!, 93000],
+      ["2033-11-20", c.gifts_events!, 60000],
+    ] as const) {
+      await createExpense(tx, { amount, categoryId, paidOn });
+    }
+  });
 });
 
 afterAll(async () => {
@@ -416,5 +432,75 @@ describe("only the house's own data", () => {
   it("the month picker's range runs from the first month with data to the last", async () => {
     const { range } = await as(shops.user, (tx) => getDashboard(tx, "2034-03"));
     expect(range).toEqual({ first: "2034-02", last: "2034-05" });
+  });
+});
+
+describe("compared with (T014)", () => {
+  it("009 AC-9.2 same month last year compares with 12 months earlier", async () => {
+    const c = compared.categories;
+    const byMonth = await as(compared.user, (tx) => getDashboard(tx, "2033-11"));
+    expect(byMonth.compare).toBe("month");
+    expect(byMonth.comparison).toMatchObject({
+      other: "2033-10",
+      expenses: { picked: 153000, other: 50000, change: 103000 },
+    });
+    const byYear = await as(compared.user, (tx) => getDashboard(tx, "2033-11", "year"));
+    expect(byYear.compare).toBe("year");
+    expect(byYear.comparison).toEqual({
+      other: "2032-11",
+      expenses: { picked: 153000, other: 69000, change: 84000 },
+      estimatesIn: [],
+      categories: [
+        { categoryId: c.gifts_events!, picked: 60000, other: 0, change: 60000, percent: "new" },
+        { categoryId: c.food_out!, picked: 93000, other: 69000, change: 24000, percent: 35 },
+      ],
+    });
+  });
+
+  it("009 AC-9.4 a month before the house's data has nothing to compare with", async () => {
+    // A year back from this month is before the seeded house's first data.
+    const dashboard = await as(seeded.user, (tx) => getDashboard(tx, T, "year"));
+    expect(dashboard.comparison).toBeNull();
+    // So is the month before the compare house's first month.
+    const first = await as(compared.user, (tx) => getDashboard(tx, "2032-11"));
+    expect(first.comparison).toBeNull();
+    // Anything other than "month" or "year" is refused.
+    await expect(as(seeded.user, (tx) => getDashboard(tx, T, "week"))).rejects.toThrow();
+  });
+
+  it("009 AC-9.5 the comparison uses full totals and names the month with estimates", async () => {
+    const dashboard = await as(seeded.user, (tx) => getDashboard(tx, T));
+    // Both seeded months have the electricity estimate; this month also the
+    // expected mortgage, which counts in the full total.
+    expect(dashboard.comparison!.other).toBe(L);
+    expect(dashboard.comparison!.estimatesIn).toEqual(["picked", "other"]);
+    expect(dashboard.comparison!.expenses).toEqual({
+      picked: 748690,
+      other: 910695,
+      change: 748690 - 910695,
+    });
+  });
+
+  it("009 AC-9.6 every compared figure equals the two months' dashboard figures", async () => {
+    const dashboard = await as(seeded.user, (tx) => getDashboard(tx, T));
+    const last = await as(seeded.user, (tx) => getDashboard(tx, L));
+    const totalIn = (summary: typeof dashboard.summary, id: string) =>
+      summary.categories.find((each) => each.categoryId === id)?.total ?? 0;
+    const comparison = dashboard.comparison!;
+    expect(comparison.expenses.picked).toBe(dashboard.summary.expenses);
+    expect(comparison.expenses.other).toBe(last.summary.expenses);
+    const ids = new Set([
+      ...dashboard.summary.categories.map((each) => each.categoryId),
+      ...last.summary.categories.map((each) => each.categoryId),
+    ]);
+    expect(comparison.categories.map((row) => row.categoryId).sort()).toEqual([...ids].sort());
+    for (const row of comparison.categories) {
+      expect(row.picked, row.categoryId).toBe(totalIn(dashboard.summary, row.categoryId));
+      expect(row.other, row.categoryId).toBe(totalIn(last.summary, row.categoryId));
+      expect(row.change).toBe(row.picked - row.other);
+    }
+    // Largest change in shekels first.
+    const sizes = comparison.categories.map((row) => Math.abs(row.change));
+    expect([...sizes].sort((a, b) => b - a)).toEqual(sizes);
   });
 });

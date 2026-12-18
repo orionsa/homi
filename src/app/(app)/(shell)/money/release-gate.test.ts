@@ -94,7 +94,7 @@ describe("the money release switch", () => {
     const page = source(join(MONEY, "page.tsx"));
     expect(page).toMatch(/const withDashboard = await isReleased\("dashboard"\);/);
     // The dashboard is read only when released; otherwise the month summary.
-    expect(page).toMatch(/withDashboard \? await getDashboard\(tx, month\) : null/);
+    expect(page).toMatch(/withDashboard \? await getDashboard\(tx, month, compare\) : null/);
     expect(page).toMatch(/dashboard \? dashboard\.summary : await getMonthSummary\(tx, month\)/);
     // Drawn only when read: the dashboard's parts, else the summary's.
     expect(page).toMatch(
