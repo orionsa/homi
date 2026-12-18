@@ -2,8 +2,9 @@ import { describe, expect, it, vi } from "vitest";
 
 // Server-only code, tested outside Next.js: stand-ins for what it imports.
 vi.mock("server-only", () => ({}));
-vi.mock("@/lib/auth", () => ({ getSession: vi.fn() }));
-vi.mock("@/lib/db/transaction", () => ({ withUserTransaction: vi.fn() }));
+const getReleaseSwitches = vi.fn(async () => new Map([["tasks", true]]));
+vi.mock("@/lib/auth", () => ({ getReleaseSwitches }));
+vi.mock("@/lib/env", () => ({ parseEnv: () => ({ HOMI_ENV: "production" }) }));
 vi.mock("next/navigation", () => ({
   notFound: vi.fn(() => {
     throw new Error("NEXT_NOT_FOUND");
@@ -58,5 +59,15 @@ describe("requireReleased", () => {
       requireReleased("foundation", context("production", ["foundation"])),
     ).resolves.toBeUndefined();
     await expect(requireReleased("foundation", context("test"))).resolves.toBeUndefined();
+  });
+});
+
+describe("the request's switches (spec 006, T006)", () => {
+  it("006 T006 in production, isReleased answers from the switches read once for the request", async () => {
+    getReleaseSwitches.mockClear();
+    expect(await isReleased("tasks")).toBe(true);
+    // No row read for it: a switch that isn't in the table counts as off.
+    expect(await isReleased("shopping")).toBe(false);
+    expect(getReleaseSwitches).toHaveBeenCalledTimes(2);
   });
 });

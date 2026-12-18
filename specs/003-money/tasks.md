@@ -388,7 +388,7 @@ description: "Tasks for spec 003 — Money"
 
 ## Phase 12: Release
 
-- [ ] T026 Release Money: run the quickstart and write the release notes in specs/003-money/release-notes.md
+- [x] T026 Release Money: run the quickstart and write the release notes in specs/003-money/release-notes.md
   - **Blocked by**: T025
   - **Covers**: none (checks SC-001, SC-002, SC-009 on the real thing)
   - **Files**: specs/003-money/release-notes.md, specs/003-money/tasks.md
