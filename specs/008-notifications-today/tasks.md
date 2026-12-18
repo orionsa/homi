@@ -697,7 +697,7 @@ No setup task. The plan (PR #127) and this list are the setup. The one new packa
 
 ## Phase 10: Release
 
-- [ ] T020 Release notifications: run the quickstart and the pre-production checks, and write specs/008-notifications-today/release-notes.md
+- [x] T020 Release notifications: run the quickstart and the pre-production checks, and write specs/008-notifications-today/release-notes.md
   - **Blocked by**: T017, T019
   - **Covers**: none (checks SC-001–SC-009 on the real thing)
   - **Files**: specs/008-notifications-today/release-notes.md, specs/008-notifications-today/tasks.md
