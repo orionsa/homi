@@ -1,0 +1,352 @@
+import type { Page, TestInfo } from "@playwright/test";
+
+import {
+  addBudgetTo,
+  addDefaultCategories,
+  createNewcomer,
+  expect,
+  houseOfTwo,
+  removeNewcomer,
+  seedMoneyIn,
+  test,
+  type E2eHouse,
+  type E2eNewcomer,
+} from "./fixtures";
+import { hydrated, isHebrew, signInTo } from "./helpers";
+import { addMonths, thisMonth } from "./money-dates";
+
+// Spec 009: the dashboard at the top of the money screen (T011 and the tasks
+// after it), on the seeded months of example money (scripts/seed-money.ts:
+// last month L and this month T, totals worked out by hand there) in a house
+// of the test's own. Locally the `dashboard` switch is on.
+
+const TEXT = {
+  he: {
+    income: "הכנסות",
+    expenses: "הוצאות",
+    left: "נשאר",
+    notYetReal: "מזה ₪4,650.00 משוער או צפוי",
+    supermarket: "סופר ופארם",
+    foodOut: "אוכל בחוץ",
+    bills: "חשבונות",
+    leisure: "פנאי",
+    pieLabel: "הוצאות לפי קטגוריה",
+    trend: "12 החודשים האחרונים",
+    overBudget: "חריגה מהתקציב",
+    closeToBudget: "קרוב לתקציב",
+    of: "מתוך",
+    left87: "נשארו ₪87.60",
+    total: "קטגוריות עם תקציב: ₪1,056.90 מתוך ₪1,680.00",
+    noBudgets: "לא הוגדרו תקציבים",
+    setBudgets: "הגדרת תקציבים",
+    empty: "אין עדיין כלום בחודש הזה",
+    addExpense: "+ הוצאה",
+    previousMonth: "החודש הקודם",
+  },
+  en: {
+    income: "Income",
+    expenses: "Expenses",
+    left: "What's left",
+    notYetReal: "₪4,650.00 of it estimated or expected",
+    supermarket: "Supermarket and pharmacy",
+    foodOut: "Food out",
+    bills: "Bills",
+    leisure: "Leisure",
+    pieLabel: "Expenses by category",
+    trend: "The last 12 months",
+    overBudget: "Over budget",
+    closeToBudget: "Close to budget",
+    of: "of",
+    left87: "₪87.60 left",
+    total: "Budgeted categories: ₪1,056.90 of ₪1,680.00",
+    noBudgets: "No budgets set",
+    setBudgets: "Set budgets",
+    empty: "Nothing in this month yet",
+    addExpense: "+ Expense",
+    previousMonth: "Previous month",
+  },
+};
+
+const languageOf = (testInfo: TestInfo) => (isHebrew(testInfo.project.use.locale) ? "he" : "en");
+
+/**
+ * A house of the test's own with the seeded months and budgets:
+ * Supermarket ₪600 and Bills ₪1,000 from this month, Food out ₪150 from
+ * last month and ₪80 from this month. This month that's Supermarket
+ * ₪512.40 (85%, warning), Food out ₪94.50 (over), Bills ₪450.00 (all of it
+ * the electricity estimate).
+ */
+async function seededHouse(
+  newcomer: E2eNewcomer,
+  outsider: E2eNewcomer,
+  testInfo: TestInfo,
+): Promise<E2eHouse> {
+  const house = await houseOfTwo("Dashboard house", newcomer, outsider, languageOf(testInfo));
+  await addDefaultCategories(house.houseId);
+  await seedMoneyIn(house);
+  const T = thisMonth();
+  await addBudgetTo(house.houseId, "food_out", 15000, addMonths(T, -1));
+  await addBudgetTo(house.houseId, "food_out", 8000, T);
+  await addBudgetTo(house.houseId, "supermarket", 60000, T);
+  await addBudgetTo(house.houseId, "bills", 100000, T);
+  return house;
+}
+
+/** A summary tile's amount: the term's definition. */
+const tile = (page: Page, name: string) =>
+  page.locator("dl div").filter({ has: page.getByRole("term").getByText(name, { exact: true }) });
+
+const pie = (page: Page) => page.locator("section[aria-labelledby=by-category]");
+const budgets = (page: Page) => page.locator("section[aria-labelledby=budgets]");
+const bar = (page: Page, name: string) =>
+  budgets(page).locator("li[data-budget]").filter({ hasText: name });
+const trend = (page: Page) => page.locator("section[aria-labelledby=trend]");
+const listItems = (page: Page) =>
+  page.locator("section[aria-labelledby=month-expenses]").getByRole("listitem");
+
+test("009 AC-3.1 the dashboard opens on this month and follows the month picker with the list under it", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = TEXT[languageOf(testInfo)];
+  await seededHouse(newcomer, outsider, testInfo);
+  await signInTo(page, newcomer, "/money");
+  await hydrated(page);
+  // This month: the tiles, then the list under the same picker.
+  await expect(tile(page, text.expenses)).toContainText("₪7,486.90");
+  await expect(listItems(page).filter({ hasText: "Falafel" })).toHaveCount(1);
+  // The order on a phone: tiles, pie, must or nice, budgets, trend, list.
+  const tops = [];
+  for (const id of ["by-category", "must-or-nice", "budgets", "trend", "month-expenses"]) {
+    tops.push((await page.locator(`section[aria-labelledby=${id}]`).boundingBox())!.y);
+  }
+  expect([...tops].sort((a, b) => a - b)).toEqual(tops);
+
+  await page.getByRole("link", { name: text.previousMonth }).click();
+  await expect(page).toHaveURL(new RegExp(`month=${addMonths(thisMonth(), -1)}`));
+  await expect(tile(page, text.expenses)).toContainText("₪9,106.95");
+  await expect(listItems(page).filter({ hasText: "Groceries" })).toHaveCount(1);
+  await expect(listItems(page).filter({ hasText: "Falafel" })).toHaveCount(0);
+});
+
+test("009 AC-3.2 the tiles show the month's income, expenses, what's left and the estimated part", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = TEXT[languageOf(testInfo)];
+  await seededHouse(newcomer, outsider, testInfo);
+  await signInTo(page, newcomer, "/money");
+  await expect(tile(page, text.income)).toContainText("₪21,673.00");
+  await expect(tile(page, text.expenses)).toContainText("₪7,486.90");
+  await expect(tile(page, text.left)).toContainText("₪14,186.10");
+  await expect(page.getByText(text.notYetReal)).toBeVisible();
+});
+
+test("009 AC-3.3 a pie row opens the list filtered to its category; 009 AC-3.4 must plus nice-to-have equals the expenses", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = TEXT[languageOf(testInfo)];
+  await seededHouse(newcomer, outsider, testInfo);
+  await signInTo(page, newcomer, "/money");
+  await hydrated(page);
+  // AC-3.4: ₪5,442.40 + ₪2,044.50 = ₪7,486.90.
+  const mustOrNice = page.locator("section[aria-labelledby=must-or-nice]");
+  await expect(mustOrNice).toContainText("₪5,442.40");
+  await expect(mustOrNice).toContainText("₪2,044.50");
+  // AC-3.3: the pie's rows, largest first, add up to the expenses.
+  await expect(pie(page).locator("li[data-slice]").first()).toContainText("₪4,200.00");
+  await pie(page)
+    .getByRole("link", { name: new RegExp(text.supermarket) })
+    .click();
+  await expect(page).toHaveURL(/category=/);
+  await expect(listItems(page)).toHaveCount(1);
+  await expect(listItems(page).first()).toContainText("Weekly shop");
+});
+
+test("009 AC-3.5 the trend has 12 months ending at the picked month", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  await seededHouse(newcomer, outsider, testInfo);
+  const T = thisMonth();
+  await signInTo(page, newcomer, "/money");
+  const months = trend(page).locator("li[data-month]");
+  await expect(months).toHaveCount(12);
+  await expect(months.first()).toHaveAttribute("data-month", addMonths(T, -11));
+  await expect(months.last()).toHaveAttribute("data-month", T);
+  // Before the house's first data: a gap, not ₪0.
+  await expect(months.first()).toHaveAttribute("data-empty", "true");
+  await expect(months.last()).toHaveAttribute("data-empty", "false");
+
+  // 13 months back: every month of the trend is before the first data.
+  await page.goto(`/money?month=${addMonths(T, -13)}`);
+  await expect(trend(page).locator("li[data-month]")).toHaveCount(12);
+  await expect(trend(page).locator('li[data-empty="false"]')).toHaveCount(0);
+});
+
+test("009 AC-3.6 the electricity estimate is hatched and labelled", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = TEXT[languageOf(testInfo)];
+  await seededHouse(newcomer, outsider, testInfo);
+  await signInTo(page, newcomer, "/money");
+  await expect(page.getByText(text.notYetReal)).toBeVisible();
+  await expect(pie(page).locator('path[data-part="estimate"]').first()).toBeAttached();
+  await expect(bar(page, text.bills).locator('[data-part="estimate"]')).toBeAttached();
+  await expect(
+    trend(page).locator(`li[data-month="${thisMonth()}"] [data-part="estimate"]`),
+  ).toBeAttached();
+});
+
+test("009 AC-3.7 an empty month offers adding an expense", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = TEXT[languageOf(testInfo)];
+  await seededHouse(newcomer, outsider, testInfo);
+  await signInTo(page, newcomer, `/money?month=${addMonths(thisMonth(), 2)}`, "/money");
+  await expect(page.getByText(text.empty)).toBeVisible();
+  await expect(page.getByRole("link", { name: text.addExpense })).toHaveAttribute(
+    "href",
+    "/money/expenses/new",
+  );
+  await expect(tile(page, text.income)).toHaveCount(0);
+});
+
+test("009 AC-3.8 a later refund lowers its expense's month on the dashboard", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = TEXT[languageOf(testInfo)];
+  await seededHouse(newcomer, outsider, testInfo);
+  // The ₪2,450.00 flight last month, ₪600.00 refunded this month.
+  await signInTo(page, newcomer, `/money?month=${addMonths(thisMonth(), -1)}`, "/money");
+  await expect(pie(page).locator("li[data-slice]").filter({ hasText: text.leisure })).toContainText(
+    "₪1,850.00",
+  );
+  await page.goto("/money");
+  await expect(pie(page).locator("li[data-slice]").filter({ hasText: text.leisure })).toContainText(
+    "₪1,800.00",
+  );
+  await expect(tile(page, text.expenses)).toContainText("₪7,486.90");
+});
+
+test("009 AC-3.9 the pie's and trend's amounts are readable in their tables", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = TEXT[languageOf(testInfo)];
+  await seededHouse(newcomer, outsider, testInfo);
+  await signInTo(page, newcomer, "/money");
+  const pieTable = page.getByRole("table", { name: text.pieLabel });
+  await expect(pieTable).toContainText("₪4,200.00");
+  await expect(pieTable).toContainText("₪512.40");
+  const trendTable = page.getByRole("table", { name: text.trend });
+  await expect(trendTable).toContainText("₪21,673.00");
+  await expect(trendTable).toContainText("₪7,486.90");
+});
+
+test("009 AC-4.1 budget bars show spent, budget, percent and what's left or over; 009 AC-4.3 an over-budget bar says Over budget", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = TEXT[languageOf(testInfo)];
+  await seededHouse(newcomer, outsider, testInfo);
+  await signInTo(page, newcomer, "/money");
+  // Largest percentage first: Food out (118%), Supermarket (85%), Bills (45%).
+  const rows = budgets(page).locator("li[data-budget]");
+  await expect(rows).toHaveCount(3);
+  await expect(rows.nth(0)).toContainText(text.foodOut);
+  await expect(rows.nth(1)).toContainText(text.supermarket);
+  await expect(rows.nth(2)).toContainText(text.bills);
+
+  const supermarket = bar(page, text.supermarket);
+  await expect(supermarket).toContainText(`₪512.40 ${text.of} ₪600.00 (85%)`);
+  await expect(supermarket).toContainText(text.left87);
+  await expect(supermarket).toContainText(text.closeToBudget);
+  await expect(supermarket).toHaveAttribute("data-tone", "warning");
+
+  const foodOut = bar(page, text.foodOut);
+  await expect(foodOut).toContainText(`₪94.50 ${text.of} ₪80.00 (118%)`);
+  await expect(foodOut).toContainText(text.overBudget);
+  await expect(foodOut).toContainText("₪14.50");
+  await expect(foodOut).toHaveAttribute("data-tone", "over");
+});
+
+test("009 AC-4.2 a bar's spent amount equals the pie row's; 009 AC-4.4 the total line is shown", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = TEXT[languageOf(testInfo)];
+  await seededHouse(newcomer, outsider, testInfo);
+  await signInTo(page, newcomer, "/money");
+  for (const [name, amount] of [
+    [text.supermarket, "₪512.40"],
+    [text.foodOut, "₪94.50"],
+    [text.bills, "₪450.00"],
+  ] as const) {
+    await expect(pie(page).locator("li[data-slice]").filter({ hasText: name })).toContainText(
+      amount,
+    );
+    await expect(bar(page, name)).toContainText(amount);
+  }
+  await expect(budgets(page)).toContainText(text.total);
+});
+
+test("009 AC-4.5 a month without budgets links to Budgets; 009 AC-4.6 a past month's bar uses its old budget", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = TEXT[languageOf(testInfo)];
+  await seededHouse(newcomer, outsider, testInfo);
+  const T = thisMonth();
+  // Last month: Food out's ₪150 budget from then, not this month's ₪80.
+  await signInTo(page, newcomer, `/money?month=${addMonths(T, -1)}`, "/money");
+  await expect(budgets(page).locator("li[data-budget]")).toHaveCount(1);
+  await expect(bar(page, text.foodOut)).toContainText(`₪186.00 ${text.of} ₪150.00`);
+  // The month before: no budgets yet.
+  await page.goto(`/money?month=${addMonths(T, -2)}`);
+  await expect(budgets(page)).toContainText(text.noBudgets);
+  await expect(budgets(page).getByRole("link", { name: text.setBudgets })).toHaveAttribute(
+    "href",
+    "/money/settings/budgets",
+  );
+});
+
+test("009 AC-8.2 House B's dashboard shows nothing of House A", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = TEXT[languageOf(testInfo)];
+  // House A: the seeded months and budgets. House B: a new, empty house of two other logins.
+  await seededHouse(newcomer, outsider, testInfo);
+  const adminB = await createNewcomer(false);
+  const adultB = await createNewcomer(false);
+  try {
+    const houseB = await houseOfTwo("Dashboard house B", adminB, adultB, languageOf(testInfo));
+    await addDefaultCategories(houseB.houseId);
+    await signInTo(page, adminB, "/money");
+    await expect(page.getByText(text.empty)).toBeVisible();
+    await expect(budgets(page)).toContainText(text.noBudgets);
+    await expect(pie(page)).toHaveCount(0);
+    await expect(page.getByText("Weekly shop")).toHaveCount(0);
+    await expect(page.getByText("₪7,486.90")).toHaveCount(0);
+  } finally {
+    await removeNewcomer(adminB);
+    await removeNewcomer(adultB);
+  }
+});

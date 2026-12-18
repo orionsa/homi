@@ -1550,6 +1550,19 @@
       "saved": "התקציב נשמר",
       "removed": "התקציב הוסר",
       "restored": "התקציב חזר"
+    },
+    "dashboard": {
+      "pieLabel": "הוצאות לפי קטגוריה",
+      "budgets": "תקציבים",
+      "noBudgets": "לא הוגדרו תקציבים",
+      "setBudgets": "הגדרת תקציבים",
+      "spentOf": "{spent} מתוך {budget} ({percent}%)",
+      "closeToBudget": "קרוב לתקציב",
+      "left": "נשארו {amount}",
+      "total": "קטגוריות עם תקציב: {spent} מתוך {budget}",
+      "trend": "12 החודשים האחרונים",
+      "empty": "אין עדיין כלום בחודש הזה",
+      "addExpense": "+ הוצאה"
     }
   },
   "newHouse": {

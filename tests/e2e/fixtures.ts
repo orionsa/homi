@@ -417,6 +417,29 @@ export async function addBillTo(
   return id;
 }
 
+/**
+ * A category's budget from a month on (spec 009, research R1), written
+ * straight in the database: `amount` in agorot, or null for "no budget from
+ * this month on". `month` is "YYYY-MM".
+ */
+export async function addBudgetTo(
+  houseId: string,
+  category: string,
+  amount: number | null,
+  month: string,
+): Promise<void> {
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    await sql`
+      insert into finance.budgets (house_id, category_id, starts_on, amount)
+      select ${houseId}, c.id, ${`${month}-01`}::date, ${amount}
+      from finance.categories c
+      where c.house_id = ${houseId} and c.default_key = ${category}`;
+  } finally {
+    await sql.end();
+  }
+}
+
 /** The seeded month of example money (scripts/seed-money.ts) in a house of its own, with a kid. */
 export async function seedMoneyIn(house: E2eHouse): Promise<void> {
   const kidId = await addKidTo(house.houseId, "Kid");

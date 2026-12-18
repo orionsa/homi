@@ -291,7 +291,7 @@ No setup task. The plan (PR #136) and this list are the setup. No new package (d
 
 **Independent test**: on a preview link, quickstart scenario 3, steps 1–7 and 11–13.
 
-- [ ] T011 [US3] [US4] Draw the dashboard at the top of /money behind the `dashboard` switch
+- [x] T011 [US3] [US4] Draw the dashboard at the top of /money behind the `dashboard` switch
   - **Blocked by**: T004, T006, T010
   - **Covers**: AC-3.1, AC-3.2, AC-3.3, AC-3.4, AC-3.5, AC-3.6, AC-3.7, AC-3.8, AC-3.9, AC-4.1, AC-4.2, AC-4.3, AC-4.4, AC-4.5, AC-4.6, AC-8.2, AC-8.5 (dashboard part)
   - **Files**: src/app/(app)/(shell)/money/page.tsx and MoneyScreen.tsx (the dashboard in place of the month summary while released), src/app/(app)/(shell)/money/dashboard/{Dashboard,SummaryTiles,CategoryPie,MustShare,BudgetBars,Trend,EmptyMonth}.tsx (new), messages/he.json, messages/en.json (`money.dashboard.*`), tests/e2e/money-dashboard.spec.ts (new), tests/e2e/money-summary.spec.ts (runs with the switch off, as production), tests/e2e/production/money.spec.ts, docs/product/ui-ux.md only if the layout differs from what the plan wrote
@@ -304,7 +304,8 @@ No setup task. The plan (PR #136) and this list are the setup. No new package (d
     - E2E (phone he and en, and desktop) on seeded months: "009 AC-3.1 the dashboard opens on this month and follows the month picker with the list under it", "009 AC-3.2 the tiles show the month's income, expenses, what's left and the estimated part", "009 AC-3.3 a pie row opens the list filtered to its category", "009 AC-3.4 must plus nice-to-have equals the expenses", "009 AC-3.5 the trend has 12 months ending at the picked month", "009 AC-3.6 the electricity estimate is hatched and labelled", "009 AC-3.7 an empty month offers adding an expense", "009 AC-3.8 a later refund lowers its expense's month on the dashboard", "009 AC-3.9 the pie's and trend's amounts are readable in their tables".
     - "009 AC-4.1 budget bars show spent, budget, percent and what's left or over", "009 AC-4.2 a bar's spent amount equals the pie row's", "009 AC-4.3 an over-budget bar says Over budget", "009 AC-4.4 the total line is shown", "009 AC-4.5 a month without budgets links to Budgets", "009 AC-4.6 a past month's bar uses its old budget".
     - "009 AC-8.2 House B's dashboard shows nothing of House A".
-    - Production e2e "009 AC-8.5 with dashboard off, Money shows the old month summary".
+    - "009 AC-8.5 with dashboard off, Money shows the old month summary": in src/app/(app)/(shell)/money/release-gate.test.ts, on the page's code, because the production-mode copy keeps `finance` off and /money is "page not found" there (as T006 did for Budgets).
+    - As built: tests/e2e/money-summary.spec.ts runs on the dashboard locally (the same sections and numbers); its must/nice check reads the `must-or-nice` section. The desktop layout is covered by tests/e2e/shell/layouts.spec.ts (006 AC-2.3), whose section ids the dashboard keeps. The trend sits above the list in the wide column (contracts/routes.md updated). Budget bars say "Close to budget" from 80% as well as the bar's tone.
   - **How to test manually** (preview link, House A):
     1. Open Money: from the top, the tiles, the pie and its rows, must vs. nice-to-have, Budgets, the trend, then the expense list.
     2. The pie's rows add up to the expenses tile; must plus nice-to-have equals it too.

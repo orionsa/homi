@@ -1550,6 +1550,19 @@
       "saved": "Budget saved",
       "removed": "Budget removed",
       "restored": "Budget restored"
+    },
+    "dashboard": {
+      "pieLabel": "Expenses by category",
+      "budgets": "Budgets",
+      "noBudgets": "No budgets set",
+      "setBudgets": "Set budgets",
+      "spentOf": "{spent} of {budget} ({percent}%)",
+      "closeToBudget": "Close to budget",
+      "left": "{amount} left",
+      "total": "Budgeted categories: {spent} of {budget}",
+      "trend": "The last 12 months",
+      "empty": "Nothing in this month yet",
+      "addExpense": "+ Expense"
     }
   },
   "newHouse": {

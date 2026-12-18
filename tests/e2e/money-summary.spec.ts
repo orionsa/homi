@@ -12,7 +12,11 @@ import { hydrated, isHebrew, signInTo, watchCspViolations } from "./helpers";
 
 // Spec 003, T010: the month summary on the money screen (User Story 2), on
 // the seeded month of example money (scripts/seed-money.ts) in a house of
-// the test's own. Its totals were worked out by hand in that file.
+// the test's own. Its totals were worked out by hand in that file. Locally
+// the `dashboard` switch is on, so these run on spec 009's dashboard, which
+// shows the same numbers in the same sections (by-category, must-or-nice);
+// with the switch off (production), the page is spec 003's summary, and the
+// page's branch is checked in money/release-gate.test.ts.
 
 const TEXT = {
   he: {
@@ -83,9 +87,13 @@ test("003 AC-2.1 this month's income, expenses and what's left", async ({
   // AC-2.3: how much is estimated or expected, and the mark.
   await expect(page.getByText(text.notYetReal)).toBeVisible();
   await expect(page.getByText(text.includesEstimates)).toBeVisible();
-  // AC-2.5: must and nice-to-have.
-  await expect(tile(page, text.must)).toContainText("₪5,442.40");
-  await expect(tile(page, text.nice)).toContainText("₪2,044.50");
+  // AC-2.5: must and nice-to-have (spec 009's dashboard draws them as a
+  // split bar in the same section, so the section is checked, not a tile).
+  const mustOrNice = page.locator("section[aria-labelledby=must-or-nice]");
+  await expect(mustOrNice).toContainText(text.must);
+  await expect(mustOrNice).toContainText("₪5,442.40");
+  await expect(mustOrNice).toContainText(text.nice);
+  await expect(mustOrNice).toContainText("₪2,044.50");
   expect(violations).toEqual([]);
 });
 
