@@ -2,6 +2,7 @@ import { sql } from "kysely";
 
 import type { Transaction } from "@/lib/db/transaction";
 
+import { checkBudgetAlerts } from "../budget-alerts";
 import { requireMember } from "../current";
 import { refusalsAsFinanceErrors } from "../errors";
 import { writeExpenseMonths } from "../expense-months";
@@ -93,6 +94,8 @@ export async function updateExpense(
       }),
     );
   }
+  // Spec 009 (research R3): the old and the new category's budget alerts.
+  await checkBudgetAlerts(tx, [current.categoryId, change.categoryId]);
 }
 
 /** "From now on" on a bill's expense: the bill changes from that payment's due month on. */

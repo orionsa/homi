@@ -30,6 +30,13 @@ export {
 } from "./components/CalendarWeek";
 export { type CalendarBar, type CalendarEntry } from "./components/calendar-entry";
 export { Card, type CardPadding, type CardProps } from "./components/Card";
+export {
+  ChartTable,
+  type ChartTableCell,
+  type ChartTableProps,
+  type ChartTableRow,
+} from "./components/ChartTable";
+export { chartColor, sharesOf, type ChartColor } from "./components/chart-parts";
 export { CenteredCard, type CenteredCardProps } from "./components/CenteredCard";
 export {
   ChecklistCard,
@@ -45,6 +52,11 @@ export { Checkbox, type CheckboxProps, type CheckboxSize } from "./components/Ch
 export { ColorPicker, type ColorPickerProps } from "./components/ColorPicker";
 export { Chip, type ChipProps, type ChipTone } from "./components/Chip";
 export { Combobox, type ComboboxChoice, type ComboboxProps } from "./components/Combobox";
+export {
+  ComparisonBars,
+  type ComparisonBarsProps,
+  type ComparisonRow,
+} from "./components/ComparisonBars";
 export { CoverPhoto } from "./components/CoverPhoto";
 export { Dialog, type DialogProps, type DialogTone } from "./components/Dialog";
 export { EmojiPicker, type EmojiPickerProps } from "./components/EmojiPicker";
@@ -73,7 +85,14 @@ export { Columns, FormWidth, PageBody, type ColumnsProps } from "./components/Pa
 export { PalettePicker, type PalettePickerProps } from "./components/PalettePicker";
 export { PeriodSwitcher, type PeriodSwitcherProps } from "./components/PeriodSwitcher";
 export { PhotoGrid, type GridPhoto, type PhotoGridProps } from "./components/PhotoGrid";
+export { PieChart, type PieChartProps, type PieSlice } from "./components/PieChart";
 export { PhotoPicker, type PhotoPickerProps } from "./components/PhotoPicker";
+export {
+  ProgressBar,
+  type ProgressBarLabels,
+  type ProgressBarProps,
+  type ProgressBarTone,
+} from "./components/ProgressBar";
 export {
   QuickAddButton,
   type QuickAddButtonProps,
@@ -91,12 +110,21 @@ export {
   type ShoppingItemPerson,
   type ShoppingItemRowProps,
 } from "./components/ShoppingItemRow";
+export { ShareBar, type ShareBarPart, type ShareBarProps } from "./components/ShareBar";
 export { SideNav, type SideNavProps } from "./components/SideNav";
 export { Steps, type StepsProps } from "./components/Steps";
 export { SummaryTiles, type SummaryTilesProps } from "./components/SummaryTiles";
 export { EventRow, type EventRowProps } from "./components/EventRow";
 export { TaskRow, type TaskRowMark, type TaskRowProps } from "./components/TaskRow";
 export { TextArea, type TextAreaProps } from "./components/TextArea";
+export {
+  TrendChart,
+  type TrendChartProps,
+  type TrendMonth,
+  type TrendSeriesMonth,
+  type TrendTotals,
+  type TrendValue,
+} from "./components/TrendChart";
 export {
   Toaster,
   toast,
@@ -119,6 +147,7 @@ export { NavMenuProvider, TopBar, type TopBarProps } from "./components/TopBar";
 export { UserText, type UserTextProps } from "./components/UserText";
 export { DirectionProvider } from "./direction";
 export { fontVariables } from "./fonts";
+export { hatchBackground } from "./hatch";
 export {
   ArrowLeft,
   ArrowRight,

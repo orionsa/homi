@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
 
+import { hatchTint } from "../../src/ui/hatch.ts";
 import { watchCspViolations } from "./helpers";
 
 // Spec 001, T034: the component gallery at /dev/ui (AC-3.1 to AC-3.6).
@@ -63,6 +64,13 @@ const COMPONENTS = [
   // Spec 008, T007.
   "NotificationBell",
   "NotificationRow",
+  // Spec 009, T009.
+  "ProgressBar",
+  "ShareBar",
+  // Spec 009, T010.
+  "PieChart",
+  "TrendChart",
+  "ComparisonBars",
 ] as const;
 
 const PALETTES = ["teal", "indigo", "rose", "amber", "emerald", "slate"] as const;
@@ -397,17 +405,25 @@ test.describe("gallery", () => {
     const lang = languageOf(testInfo);
     const hebrew = lang === "he";
 
-    /** The palette's accent colour and the text colour on top of it. */
+    /**
+     * The palette's accent colour, the text colour on top of it, and the
+     * accent's faint tint under a hatched (estimated) part (spec 009).
+     */
     const accentColours = () =>
-      page.evaluate(() => {
+      page.evaluate((tint) => {
         const probe = document.createElement("div");
         probe.className = "bg-accent text-accent-foreground";
+        probe.style.borderColor = tint;
         document.body.append(probe);
         const style = getComputedStyle(probe);
-        const colours = { accent: style.backgroundColor, onAccent: style.color };
+        const colours = {
+          accent: style.backgroundColor,
+          onAccent: style.color,
+          tint: style.borderTopColor,
+        };
         probe.remove();
         return colours;
-      });
+      }, hatchTint("var(--accent)"));
 
     /** Every colour of every element in the component sections, in page order. */
     const allColours = () =>
@@ -476,8 +492,8 @@ test.describe("gallery", () => {
       // accent and is now this palette's.
       const all = await allColours();
       expect(all.length, palette).toBe(teal.all.length);
-      const tealAccent = [teal.accent.accent, teal.accent.onAccent];
-      const thisAccent = [accent.accent, accent.onAccent];
+      const tealAccent = [teal.accent.accent, teal.accent.onAccent, teal.accent.tint];
+      const thisAccent = [accent.accent, accent.onAccent, accent.tint];
       const unexpected = all.flatMap((now, index) =>
         now.colours.flatMap((colour, property) => {
           const before = teal.all[index]!.colours[property]!;

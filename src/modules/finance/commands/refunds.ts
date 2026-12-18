@@ -4,6 +4,7 @@ import type { Transaction } from "@/lib/db/transaction";
 import { toAgorot } from "@/lib/money";
 import { todayIn } from "@/lib/months";
 
+import { checkBudgetAlerts } from "../budget-alerts";
 import { requireMember } from "../current";
 import { FinanceError, refusalsAsFinanceErrors } from "../errors";
 import { refundsOf, writeExpenseMonths } from "../expense-months";
@@ -35,6 +36,9 @@ async function recount(tx: Transaction, expense: LockedExpense): Promise<void> {
     coversFrom: expense.coversFrom,
     coversMonths: expense.coversMonths,
   });
+  // Spec 009 (research R3): the expense's category's budget alerts. A
+  // deleted or restored refund can raise its month's spending again.
+  await checkBudgetAlerts(tx, [expense.categoryId]);
 }
 
 /** Adds a refund to an expense (AC-5.1–5.3): amount, date received (today), description. */

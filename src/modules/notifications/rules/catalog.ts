@@ -15,6 +15,7 @@ export const NOTIFICATION_TYPES = [
   "event_reminder",
   "going_shopping",
   "bill_waiting",
+  "budget_alert",
   "test",
   "summary",
 ] as const;
@@ -31,6 +32,7 @@ export const SETTING_TYPES = [
   "event_reminder",
   "going_shopping",
   "bill_waiting",
+  "budget_alert",
 ] as const satisfies readonly NotificationType[];
 
 export type SettingType = (typeof SETTING_TYPES)[number];
@@ -61,6 +63,9 @@ const FEATURE_OF: Record<NotificationType, Feature | null> = {
   event_reminder: "tasks",
   going_shopping: "shopping",
   bill_waiting: "finance",
+  // Spec 009 (research R4): "Budget alerts" shows in personal settings only
+  // while the dashboard is released; the dashboard itself needs `finance`.
+  budget_alert: "dashboard",
   test: null,
   summary: null,
 };
@@ -79,6 +84,7 @@ const ACTIONS_OF: Record<NotificationType, readonly NotificationAction[]> = {
   event_reminder: [],
   going_shopping: ["open_list"],
   bill_waiting: ["paid", "enter_amount"],
+  budget_alert: [],
   test: [],
   summary: [],
 };

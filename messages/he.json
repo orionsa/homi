@@ -155,7 +155,8 @@
         "task_comment": "תגובות על המשימות שלך",
         "event_reminder": "תזכורות לאירועים",
         "going_shopping": "מישהו יוצא לקניות",
-        "bill_waiting": "חשבונות שמחכים לתשלום"
+        "bill_waiting": "חשבונות שמחכים לתשלום",
+        "budget_alert": "התראות תקציב"
       },
       "quiet": {
         "title": "שעות שקטות",
@@ -240,7 +241,12 @@
       "eventRow": "שורת אירוע",
       "periodSwitcher": "מעבר בין תקופות",
       "notificationBell": "פעמון ההתראות",
-      "notificationRow": "שורת התראה"
+      "notificationRow": "שורת התראה",
+      "progressBar": "פס התקדמות",
+      "shareBar": "פס חלוקה",
+      "pieChart": "תרשים עוגה",
+      "trendChart": "תרשים מגמה",
+      "comparisonBars": "פסי השוואה"
     },
     "rows": {
       "weights": "עובי",
@@ -307,7 +313,13 @@
       "calendarMonth": "חודש עמוס: פסים לאורך ימים ו\"עוד N+\"",
       "eventRows": "אירועים: כמה ימים, שעות, יום שלם",
       "periodSwitcher": "שבוע בלוח השנה; החצים עוברים לקודם ולבא",
-      "unreadCounts": "מספר שלא נקראו"
+      "unreadCounts": "מספר שלא נקראו",
+      "progressBars": "40%, 85% (אזהרה) ו־110% (חריגה), כל אחד עם חלק משוער",
+      "shareBars": "חובה ורשות; הכול מסוג אחד",
+      "pie": "שש קטגוריות, לחשבונות חלק משוער; השורות הן קישורים",
+      "trend": "12 חודשים: שניים בלי נתונים, החודש עם חלק משוער, אחד שבו יצא יותר משנכנס",
+      "trendSingle": "קטגוריה אחת, התקציב עולה מ־₪800 ל־₪1,000, שני חודשים מעליו",
+      "comparison": "עלייה, ירידה וחדש"
     },
     "samples": {
       "text": "שלום, בית",
@@ -435,7 +447,15 @@
       "unread": "{count, plural, =0 {התראות} one {התראה אחת שלא נקראה} other {# התראות שלא נקראו}}",
       "notificationTitle": "דנה ביקשה ממך לעשות משימה",
       "notificationBody": "להשקות את העציצים · עד 18/12/2026",
-      "unreadMark": "לא נקראה"
+      "unreadMark": "לא נקראה",
+      "mustAndNice": "חובה ורשות",
+      "must": "חובה",
+      "niceToHave": "רשות",
+      "foodOut": "אוכל בחוץ",
+      "bills": "חשבונות",
+      "lastTwelveMonths": "12 החודשים האחרונים",
+      "byCategory": "הוצאות לפי קטגוריה",
+      "comparedWith": "בהשוואה לחודש שעבר"
     }
   },
   "palettes": {
@@ -566,6 +586,12 @@
         "title": "חשבון ממתין",
         "body": "{bill}: {amount} לתשלום",
         "bodyEnterAmount": "{bill}, צריך להזין את הסכום"
+      },
+      "budget_alert": {
+        "title": "התראת תקציב",
+        "warning": "{category}: נוצלו {percent}% מהתקציב של {budget}",
+        "reached": "{category}: התקציב של {budget} נוצל במלואו",
+        "over": "{category}: חריגה מהתקציב, {spent} מתוך {budget}"
       },
       "test": {
         "title": "ההתראות פועלות",
@@ -1894,5 +1920,25 @@
     "comingUp": "בקרוב",
     "shopping": "רשימות קניות",
     "nothing": "אין היום שום דבר שמחכה לך."
+  },
+  "ui": {
+    "chart": {
+      "estimated": "משוער",
+      "overBy": "חריגה מהתקציב ב־{amount}",
+      "part": "חלק",
+      "amount": "סכום",
+      "share": "אחוז",
+      "spent": "הוצאה",
+      "ofWhichEstimated": "מתוכה משוער או צפוי",
+      "budget": "תקציב",
+      "category": "קטגוריה",
+      "month": "חודש",
+      "estimate": "מתוכה משוער או צפוי",
+      "noData": "אין נתונים",
+      "change": "שינוי",
+      "percent": "אחוז",
+      "new": "חדש",
+      "overBudget": "חריגה"
+    }
   }
 }

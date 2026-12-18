@@ -193,14 +193,14 @@ No setup task. The plan (PR #136) and this list are the setup. No new package (d
 
 **Independent test**: on a preview link, quickstart scenario 2.
 
-- [ ] T007 [US2] Add the `budget_alert` notification type: migration 0032, the catalog and its texts
+- [x] T007 [US2] Add the `budget_alert` notification type: migration 0032, the catalog and its texts
   - **Blocked by**: T001
   - **Covers**: AC-2.9 (catalog part), AC-8.4
-  - **Files**: supabase/migrations/0032_budget_alert_type.sql, supabase/tests/notifications.test.sql, src/lib/db/types.ts (regenerated), src/modules/notifications/rules/catalog.ts and catalog.test.ts, src/modules/notifications/messages.ts and its test, messages/he.json, messages/en.json (`notifications.text.budget_alert.*`, `notifications.types.budget_alert` "Budget alerts")
+  - **Files**: supabase/migrations/0032_budget_alert_type.sql, supabase/tests/notifications.test.sql, src/lib/db/types.ts (regenerated), src/modules/notifications/rules/catalog.ts and catalog.test.ts, src/modules/notifications/messages.ts and its test, messages/he.json, messages/en.json (`notifications.text.budget_alert.*`, and "Budget alerts" as `profile.notifications.types.budget_alert`, where the other settings' names are), src/app/(app)/(shell)/profile/notifications/TypesForm.tsx (the type list)
   - **Acceptance criteria**:
     - `notifications.is_type` accepts `budget_alert`; so do `queue.type` and `preferences.type` through it.
     - The catalog per [contracts/finance-module.md](contracts/finance-module.md), "Notifications catalog": in `NOTIFICATION_TYPES` and `SETTING_TYPES`, its feature `dashboard`, no actions, and its values' Zod schema per [data-model.md](data-model.md) `notifications.is_type` (the `budget_alert` values: `threshold`, `category`, `percent`, `spent`, `budget`).
-    - `messages.ts` writes research R4's three texts in he and en, the category from its key (translated) or as typed; the link is `/money?month=YYYY-MM`.
+    - `messages.ts` writes research R4's three texts in he and en, the category from its key (translated) or as typed, amounts in the app's usual format (₪800.00). The link, `/money?month=YYYY-MM`, is set by `checkBudgetAlerts` when it enqueues (T008), as every other type's link is set by its caller.
   - **Tests**:
     - pgTAP: `budget_alert` is accepted in `queue` and `preferences`.
     - Unit "009 AC-8.4 a budget alert's text holds only the category, the percentage and the amounts".
@@ -208,11 +208,11 @@ No setup task. The plan (PR #136) and this list are the setup. No new package (d
     - Unit "009 AC-2.9 Budget alerts is a setting type that follows the dashboard switch".
   - **How to test manually**: `npm run db:reset && npm run test:db && npm run test:unit -- notifications`: pass.
 
-- [ ] T008 [US2] Check budget alerts after every money change, in src/modules/finance/budget-alerts.ts
+- [x] T008 [US2] Check budget alerts after every money change, in src/modules/finance/budget-alerts.ts
   - **Blocked by**: T005, T007
   - **Covers**: AC-2.1, AC-2.2, AC-2.3, AC-2.4, AC-2.5, AC-2.6, AC-2.7, AC-2.8, AC-2.9, AC-8.5 (alerts part)
   - **Files**:
-    - src/modules/finance/budget-alerts.ts (new), budget-alerts.test.ts and budget-alert-callers.test.ts (new);
+    - src/modules/finance/budget-alerts.ts (new) and budget-alert-callers.test.ts (new). No separate budget-alerts.test.ts: its rules are T002's unit-tested `thresholdsReached`, `alertToSend` and `budgetPercent`, and the function itself is a database query, tested in tests/integration/budget-alerts.test.ts;
     - the commands that now call it: src/modules/finance/commands/{createExpense,updateExpense,deleteExpense,restoreExpense,refunds,confirmBillPeriod,createShoppingExpenses,categories,budgets}.ts;
     - tests/integration/budget-alerts.test.ts (new);
     - tests/e2e/notifications-settings.spec.ts ("Budget alerts" in the list).
@@ -234,8 +234,8 @@ No setup task. The plan (PR #136) and this list are the setup. No new package (d
     - E2E "009 AC-2.9 Budget alerts appears in personal settings and can be turned off".
   - **How to test manually** (preview link, two browsers as House A's two adults, notifications on in both):
     1. As adult 1, set Pets to ₪100 (Money → Settings → Budgets). Add a ₪79 Pets expense: no alert.
-    2. Add ₪2 more: both browsers get "Pets is at 81% of its ₪100 budget", adult 1 included. Tap it: Money on this month.
-    3. Add ₪30: both get "Pets is over budget: ₪111 of ₪100". Add ₪5: nothing new.
+    2. Add ₪2 more: both browsers get "Pets is at 81% of its ₪100.00 budget", adult 1 included. Tap it: Money on this month.
+    3. Add ₪30: both get "Pets is over budget: ₪111.00 of ₪100.00". Add ₪5: nothing new.
     4. Refund ₪40 on the ₪79 expense, then add ₪10: nothing new.
     5. Set Toys to ₪50 and add a ₪60 Toys expense: only the over-budget alert.
     6. Add a ₪500 Pets expense dated last month: nothing.
@@ -249,10 +249,10 @@ No setup task. The plan (PR #136) and this list are the setup. No new package (d
 
 **Purpose**: the six components of research R6 in `@/ui` and the gallery. They draw what they're given; no money rules.
 
-- [ ] T009 [P] Add `ProgressBar`, `ShareBar` and `ChartTable`, with the hatched pattern, to src/ui/components/
+- [x] T009 [P] Add `ProgressBar`, `ShareBar` and `ChartTable`, with the hatched pattern, to src/ui/components/
   - **Blocked by**: none
   - **Covers**: AC-3.6 (component part), AC-3.9 (component part), AC-4.3 (component part)
-  - **Files**: src/ui/components/{ProgressBar,ShareBar,ChartTable}.tsx and their tests, src/ui/hatch.ts (the SVG pattern and its CSS background), src/ui/index.ts, src/app/dev/ui/sections/MoneySection.tsx (gallery), messages/he.json, messages/en.json (`ui.chart.*`: "estimated", "Over budget"), tests/e2e/money-components.spec.ts, docs/architecture/ui-components.md (the components, change log)
+  - **Files**: src/ui/components/{ProgressBar,ShareBar,ChartTable}.tsx and their tests, src/ui/hatch.ts (the hatch's measurements and its CSS background), src/ui/components/chart-parts.tsx (chart colours, `sharesOf`, and the hatch as an SVG pattern, for T010), src/ui/index.ts, src/app/dev/ui/sections/MoneySection.tsx and page.tsx (gallery), messages/he.json, messages/en.json (`ui.chart.*`: "estimated", "Over budget by …", the hidden tables' headers; the gallery's names and samples), tests/e2e/money-components.spec.ts, tests/e2e/gallery.spec.ts (the two components in its list; the palette check accepts the accent's tint under a hatched part), docs/architecture/ui-components.md (the components, change log)
   - **Acceptance criteria**:
     - `ProgressBar`: `value`, `max`, `estimate` (hatched), `tone` (`normal`, `warning`, `over`); `over` shows "Over budget" in words; past 100% the bar is full and says by how much.
     - `ShareBar`: one bar in two parts with each part's amount and share as text.
@@ -265,10 +265,11 @@ No setup task. The plan (PR #136) and this list are the setup. No new package (d
     - E2E gallery: each component at phone size in he (filled from the right) and en.
   - **How to test manually**: `npm run dev`, open `/dev/ui` → Money: progress bars at 40%, 85% (warning) and 110% ("Over budget") with a hatched part, and a must vs. nice split bar. Switch to Hebrew: they fill from the right.
 
-- [ ] T010 [P] Add `PieChart`, `TrendChart` and `ComparisonBars` to src/ui/components/
+- [x] T010 [P] Add `PieChart`, `TrendChart` and `ComparisonBars` to src/ui/components/
   - **Blocked by**: T009
   - **Covers**: AC-3.3 (component part), AC-3.5 (component part), AC-3.6 (component part), AC-3.9 (component part)
-  - **Files**: src/ui/components/{PieChart,TrendChart,ComparisonBars}.tsx and their tests, src/ui/index.ts, src/app/dev/ui/sections/MoneySection.tsx, tests/e2e/money-components.spec.ts, docs/architecture/ui-components.md
+  - **Files**: src/ui/components/{PieChart,TrendChart,ComparisonBars}.tsx and their tests, src/ui/components/ChartTable.tsx (its table now sits in a hidden box: a table ignores `sr-only`'s width and widened the page), src/ui/index.ts, src/app/dev/ui/sections/MoneySection.tsx and page.tsx, messages/he.json, messages/en.json (`ui.chart.*`, the gallery's samples), tests/e2e/money-components.spec.ts, tests/e2e/gallery.spec.ts (the three in its list), docs/architecture/ui-components.md
+  - **As built**: the trend's legend gives the last month's income, expenses, estimated part and what's left (on a phone there's no room for twelve amounts; every month's are in the hidden table; a month's link is named with the month). A month's column is narrower than 44 px on a phone when it's a link: T011 should check that against the tap-target rule (the gallery's columns aren't links).
   - **Acceptance criteria**:
     - `PieChart`: slices as SVG arcs in the given colours with hatched parts; the legend rows under it (name, amount, share) are the tap targets, each an optional link.
     - `TrendChart`: groups of income and expenses columns with the expenses' hatched part on top, and what's left as a marker with its amount; empty months drawn as gaps; a **single-series** mode with an optional **reference line** that steps month to month, and words on columns above it (research R6, R14); each column an optional link. Months follow the reading direction: in Hebrew the oldest is on the right.

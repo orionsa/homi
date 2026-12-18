@@ -24,6 +24,11 @@ import type { NotificationAction, NotificationType } from "./rules/catalog";
  */
 
 const day = z.string().refine(isDay);
+
+/** A default category's key, as messages/*.json "financeCategories" names it. */
+type CategoryKey = keyof typeof en.financeCategories;
+const isCategoryKey = (value: string): value is CategoryKey =>
+  Object.hasOwn(en.financeCategories, value);
 const line = z.string().min(1).max(200);
 
 /** When a reminder or an alert is about: an appointment's or event's start, or a date. */
@@ -66,6 +71,22 @@ export const PARAMS_SCHEMAS = {
     bill: line,
     /** A fixed bill's amount in agorot; null for a variable bill (the amount is entered). */
     amountAgorot: z.number().int().nullable(),
+  }),
+  /**
+   * Spec 009 (research R4; data-model.md `notifications.is_type`). The
+   * category is a default category's key, written in the reader's language,
+   * or the house's own name as typed. Amounts are in agorot; `percent` is
+   * spending ÷ budget, rounded down.
+   */
+  budget_alert: z.object({
+    threshold: z.union([z.literal(80), z.literal(100)]),
+    category: z.union([
+      z.object({ key: z.string().refine(isCategoryKey) }),
+      z.object({ name: z.string().min(1).max(60) }),
+    ]),
+    percent: z.number().int().min(80),
+    spent: z.number().int().min(0),
+    budget: z.number().int().min(1),
   }),
   test: z.object({}),
   summary: z.object({ count: z.number().int().min(1) }),
@@ -193,6 +214,24 @@ export function writeNotification(
                 amount: isolate(formatMoney(params.amountAgorot)),
               }),
       };
+    }
+    case "budget_alert": {
+      const params = PARAMS_SCHEMAS.budget_alert.parse(notification.params);
+      const category = isolate(
+        "key" in params.category
+          ? MESSAGES[context.language].financeCategories[params.category.key as CategoryKey]
+          : params.category.name,
+      );
+      const budget = isolate(formatMoney(params.budget));
+      const spent = isolate(formatMoney(params.spent));
+      // 80%: "is at 82%"; 100% exactly: "has reached"; above: "is over budget" (R4).
+      const body =
+        params.threshold === 80
+          ? t("text.budget_alert.warning", { category, percent: params.percent, budget })
+          : params.spent > params.budget
+            ? t("text.budget_alert.over", { category, spent, budget })
+            : t("text.budget_alert.reached", { category, budget });
+      return { title: t("text.budget_alert.title"), body };
     }
     case "test":
       PARAMS_SCHEMAS.test.parse(notification.params);

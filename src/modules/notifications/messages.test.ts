@@ -30,6 +30,13 @@ const EXAMPLES: Record<NotificationType, unknown> = {
   event_reminder: { title: "Dinner", at: "2027-07-01T16:00:00Z" },
   going_shopping: { list: null, main: true, madeOn: "2027-03-02" },
   bill_waiting: { bill: "Electricity", amountAgorot: 125000 },
+  budget_alert: {
+    threshold: 80,
+    category: { key: "food_out" },
+    percent: 82,
+    spent: 65600,
+    budget: 80000,
+  },
   test: {},
   summary: { count: 4 },
 };
@@ -148,6 +155,74 @@ describe("what a notification says", () => {
     expect(PARAMS_SCHEMAS.summary.safeParse({ count: 0 }).success).toBe(false);
     expect(
       PARAMS_SCHEMAS.task_comment.safeParse({ title: "x", comment: "a".repeat(101) }).success,
+    ).toBe(false);
+  });
+});
+
+describe("a budget alert (spec 009, research R4)", () => {
+  const alert = (params: Record<string, unknown>) => ({
+    type: "budget_alert" as const,
+    actorMemberId: null,
+    params: { category: { key: "food_out" }, ...params },
+  });
+  const write = (params: Record<string, unknown>, language: "he" | "en") => {
+    const written = writeNotification(alert(params), jerusalem(language));
+    return { title: plain(written.title), body: plain(written.body) };
+  };
+  const at82 = { threshold: 80, percent: 82, spent: 65600, budget: 80000 };
+  const at100 = { threshold: 100, percent: 100, spent: 80000, budget: 80000 };
+  const over = { threshold: 100, percent: 101, spent: 81000, budget: 80000 };
+
+  it("says 80%, exactly 100% and over budget in English", () => {
+    expect(write(at82, "en")).toEqual({
+      title: "Budget alert",
+      body: "Food out is at 82% of its ₪800.00 budget",
+    });
+    expect(write(at100, "en").body).toBe("Food out has reached its ₪800.00 budget");
+    expect(write(over, "en").body).toBe("Food out is over budget: ₪810.00 of ₪800.00");
+  });
+
+  it("says 80%, exactly 100% and over budget in Hebrew", () => {
+    expect(write(at82, "he")).toEqual({
+      title: "התראת תקציב",
+      body: "אוכל בחוץ: נוצלו 82% מהתקציב של ₪800.00",
+    });
+    expect(write(at100, "he").body).toBe("אוכל בחוץ: התקציב של ₪800.00 נוצל במלואו");
+    expect(write(over, "he").body).toBe("אוכל בחוץ: חריגה מהתקציב, ₪810.00 מתוך ₪800.00");
+  });
+
+  it("names a default category in the reader's language and the house's own as typed", () => {
+    expect(write({ ...at82, category: { key: "supermarket" } }, "en").body).toMatch(
+      /^Supermarket and pharmacy is at/,
+    );
+    expect(write({ ...at82, category: { name: "Pets" } }, "en").body).toMatch(/^Pets is at/);
+    expect(write({ ...at82, category: { name: "Pets" } }, "he").body).toMatch(/^Pets: /);
+  });
+
+  it("009 AC-8.4 a budget alert's text holds only the category, the percentage and the amounts", () => {
+    for (const language of ["he", "en"] as const) {
+      for (const params of [at82, at100, over]) {
+        const { title, body } = write({ ...params, category: { name: "Pets" } }, language);
+        // Take out the category, the percentage and the amounts: only fixed words are left.
+        const rest = `${title} ${body}`
+          .replace("Pets", "")
+          .replace(`${params.percent}%`, "")
+          .replace(/₪[\d,]+\.\d\d/g, "");
+        expect(rest, `${language} ${params.threshold}`).not.toMatch(/[\d₪]/);
+      }
+    }
+    // Nothing else can be stored with it: who, what for or where are not values.
+    expect(
+      PARAMS_SCHEMAS.budget_alert.safeParse({ ...at82, category: { name: "Pets" }, note: "x" })
+        .data,
+    ).not.toHaveProperty("note");
+    expect(
+      PARAMS_SCHEMAS.budget_alert.safeParse({ ...at82, threshold: 90, category: { name: "Pets" } })
+        .success,
+    ).toBe(false);
+    expect(
+      PARAMS_SCHEMAS.budget_alert.safeParse({ ...at82, category: { key: "not_a_category" } })
+        .success,
     ).toBe(false);
   });
 });
