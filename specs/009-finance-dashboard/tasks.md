@@ -70,7 +70,7 @@ No setup task. The plan (PR #136) and this list are the setup. No new package (d
     - The convention test passes for both tables; release.test.ts finds the `dashboard` row.
   - **How to test manually**: `npm run db:reset && npm run test:db`: passes. In local Supabase Studio, `finance` has `budgets` and `budget_alerts_sent`, and the switch `dashboard` is off.
 
-- [ ] T002 [P] Add the budget rules: a month's budget, thresholds, percent and tone, in src/modules/finance/arithmetic/budgetMonth.ts
+- [x] T002 [P] Add the budget rules: a month's budget, thresholds, percent and tone, in src/modules/finance/arithmetic/budgetMonth.ts
   - **Blocked by**: none
   - **Covers**: AC-1.3 (rule part), AC-2.3 (rule part), AC-4.3 (rule part), AC-4.6 (rule part)
   - **Files**: src/modules/finance/arithmetic/budgetMonth.ts and budgetMonth.test.ts
