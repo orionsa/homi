@@ -72,6 +72,7 @@ export default async function MoneyPage({
   const locale = await getLocale();
   const nameOf = await categoryNamer();
   const withDashboard = await isReleased("dashboard");
+  const withShopping = await isReleased("shopping");
 
   const { items, categories, summary, dashboard, waiting, needPayer, members } =
     await withUserTransaction(user, async (tx) => {
@@ -196,7 +197,12 @@ export default async function MoneyPage({
         aside={
           <>
             {dashboard ? (
-              <Dashboard dashboard={dashboard} categoryOf={categoryOf} />
+              <Dashboard
+                dashboard={dashboard}
+                categoryOf={categoryOf}
+                locale={locale}
+                withTrips={withShopping}
+              />
             ) : (
               monthSummaryParts()
             )}

@@ -323,7 +323,7 @@ No setup task. The plan (PR #136) and this list are the setup. No new package (d
 
 ## Phase 7: User Stories 5 and 6 — Stores, tags and upcoming large expenses (P2)
 
-- [ ] T012 [US5] [US6] Add Stores, Tags and Upcoming large expenses to the dashboard
+- [x] T012 [US5] [US6] Add Stores, Tags and Upcoming large expenses to the dashboard
   - **Blocked by**: T011
   - **Covers**: AC-5.1, AC-5.2, AC-5.3, AC-5.4, AC-6.1, AC-6.3, AC-6.4
   - **Files**: src/app/(app)/(shell)/money/dashboard/{Stores,Tags,Upcoming}.tsx (new) and Dashboard.tsx, messages/he.json, messages/en.json, tests/e2e/money-dashboard.spec.ts
@@ -333,6 +333,7 @@ No setup task. The plan (PR #136) and this list are the setup. No new package (d
   - **Tests**:
     - E2E "009 AC-5.1 stores are listed by spending", "009 AC-5.2 a store shows trips and average per trip", "009 AC-5.3 a tag shows its all-time total and opens its page", "009 AC-5.4 an empty stores or tags part is hidden".
     - "009 AC-6.1 upcoming lists the yearly and every-2-months bills due in the next 3 months", "009 AC-6.3 a past month has no upcoming part", "009 AC-6.4 an upcoming payment opens its bill".
+    - As built: the three parts sit in the side column after Budgets (on phones, before the trend), so the list keeps its place beside them on computers (contracts/routes.md updated). tests/e2e/fixtures.ts gains a store on `addExpenseTo` and `archiveTagIn`.
   - **How to test manually** (preview link, House A):
     1. Money on this month: Stores shows Shufersal with its trips and average per trip; a store with only a hand-entered expense shows only its spending.
     2. Tags shows each active tag's total; the archived one isn't there. Tap one: its page.

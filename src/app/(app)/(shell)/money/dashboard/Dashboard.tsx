@@ -4,13 +4,17 @@ import { CategoryPie } from "./CategoryPie";
 import { chartLabels, type CategoryInfo } from "./chart-labels";
 import { EmptyMonth } from "./EmptyMonth";
 import { MustShare } from "./MustShare";
+import { Stores } from "./Stores";
 import { MonthTiles } from "./SummaryTiles";
+import { Tags } from "./Tags";
+import { Upcoming } from "./Upcoming";
 
 /**
  * The dashboard's parts beside (on phones, above) the month's expense list
- * (spec 009, contracts/routes.md `/money`, parts 1–4): the tiles, spending
- * by category, must vs. nice-to-have, and budgets. The trend (part 5) goes
- * with the list, across its wider column (`Trend`).
+ * (spec 009, contracts/routes.md `/money`): the tiles, spending by category,
+ * must vs. nice-to-have and budgets (parts 1–4), then stores, tags and
+ * upcoming large expenses (part 6, each only when it has something). The
+ * trend (part 5) goes with the list, across its wider column (`Trend`).
  *
  * A month with no income and no spending shows "Nothing in this month yet"
  * in place of the tiles and charts (AC-3.7); its budgets still show.
@@ -18,9 +22,14 @@ import { MonthTiles } from "./SummaryTiles";
 export async function Dashboard({
   dashboard,
   categoryOf,
+  locale,
+  withTrips,
 }: {
   dashboard: DashboardData;
   categoryOf: (id: string) => CategoryInfo;
+  locale: string;
+  /** Stores' trips and averages only while shopping is released (AC-5.2). */
+  withTrips: boolean;
 }) {
   const labels = await chartLabels();
   const { summary, month } = dashboard;
@@ -43,6 +52,9 @@ export async function Dashboard({
         </>
       )}
       <BudgetBars budgets={dashboard.budgets} categoryOf={categoryOf} labels={labels} />
+      <Stores stores={dashboard.stores} withTrips={withTrips} />
+      <Tags tags={dashboard.tags} />
+      <Upcoming upcoming={dashboard.upcoming} locale={locale} />
     </>
   );
 }

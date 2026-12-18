@@ -1,8 +1,14 @@
 import type { Page, TestInfo } from "@playwright/test";
 
 import {
+  addBillTo,
   addBudgetTo,
   addDefaultCategories,
+  addExpenseTo,
+  addFinishedTrip,
+  addShoppingTo,
+  addTagTo,
+  archiveTagIn,
   createNewcomer,
   expect,
   houseOfTwo,
@@ -22,6 +28,11 @@ import { addMonths, thisMonth } from "./money-dates";
 
 const TEXT = {
   he: {
+    stores: "חנויות",
+    tags: "תגיות",
+    upcoming: "הוצאות גדולות בקרוב",
+    twoTrips: "2 קניות · ₪250.00 לקנייה",
+    about: "בערך",
     income: "הכנסות",
     expenses: "הוצאות",
     left: "נשאר",
@@ -44,6 +55,11 @@ const TEXT = {
     previousMonth: "החודש הקודם",
   },
   en: {
+    stores: "Stores",
+    tags: "Tags",
+    upcoming: "Upcoming large expenses",
+    twoTrips: "2 trips · ₪250.00 a trip",
+    about: "About",
     income: "Income",
     expenses: "Expenses",
     left: "What's left",
@@ -349,4 +365,170 @@ test("009 AC-8.2 House B's dashboard shows nothing of House A", async ({
     await removeNewcomer(adminB);
     await removeNewcomer(adultB);
   }
+});
+
+// T012: stores, tags and upcoming large expenses (User Stories 5 and 6).
+
+/**
+ * A house of its own with: two Shufersal trips this month (₪300 and ₪200),
+ * a hand-entered ₪120 Rami Levy expense (no trip), the tag "Kitchen" on it
+ * and an archived tag; a yearly bill due in two months, a variable
+ * every-2-months bill due next month, and a monthly bill.
+ */
+async function storesTagsAndBills(
+  newcomer: E2eNewcomer,
+  outsider: E2eNewcomer,
+  testInfo: TestInfo,
+) {
+  const house = await houseOfTwo("Dashboard lists house", newcomer, outsider, languageOf(testInfo));
+  await addDefaultCategories(house.houseId);
+  const T = thisMonth();
+  const supermarket = await addShoppingTo(house.houseId, {});
+  for (const [day, must] of [
+    ["01", 30000],
+    ["02", 20000],
+  ] as const) {
+    await addFinishedTrip(house.houseId, supermarket.listId, {
+      finishedBy: house.adminId,
+      storeName: "Shufersal",
+      must,
+      notMust: 0,
+      finishedAt: new Date(`${T}-${day}T10:00:00Z`),
+      items: [{ name: "Milk", group: "dairy", bought: true }],
+    });
+  }
+  const hardware = await addExpenseTo(house.houseId, {
+    paidBy: house.adultId,
+    category: "supermarket",
+    amount: 12000,
+    paidOn: `${T}-01`,
+    description: "Hand-entered",
+    store: "Rami Levy",
+  });
+  const kitchen = await addTagTo(house.houseId, "Kitchen", [hardware]);
+  const archived = await addTagTo(house.houseId, "Old trip", [hardware]);
+  await archiveTagIn(archived);
+  const insurance = await addBillTo(house.houseId, {
+    name: "Car insurance",
+    amount: 420000,
+    category: "car",
+    payerId: house.adminId,
+    frequency: "yearly",
+    firstDueOn: `${addMonths(T, 2)}-10`,
+    isFixed: true,
+  });
+  const water = await addBillTo(house.houseId, {
+    name: "Water",
+    amount: 31000,
+    category: "bills",
+    payerId: house.adminId,
+    frequency: "bimonthly",
+    firstDueOn: `${addMonths(T, 1)}-05`,
+    isFixed: false,
+  });
+  await addBillTo(house.houseId, {
+    name: "Internet",
+    amount: 9900,
+    category: "bills",
+    payerId: house.adminId,
+    frequency: "monthly",
+    firstDueOn: `${addMonths(T, 1)}-05`,
+    isFixed: true,
+  });
+  return { house, kitchen, insurance, water };
+}
+
+const part = (page: Page, id: string) => page.locator(`section[aria-labelledby=${id}]`);
+
+test("009 AC-5.1 stores are listed by spending; 009 AC-5.2 a store shows trips and average per trip", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = TEXT[languageOf(testInfo)];
+  await storesTagsAndBills(newcomer, outsider, testInfo);
+  await signInTo(page, newcomer, "/money");
+  const stores = part(page, "stores").locator("li[data-store]");
+  await expect(part(page, "stores").getByRole("heading", { name: text.stores })).toBeVisible();
+  await expect(stores).toHaveCount(2);
+  // AC-5.1: Shufersal ₪500.00, then Rami Levy ₪120.00.
+  await expect(stores.nth(0)).toContainText("Shufersal");
+  await expect(stores.nth(0)).toContainText("₪500.00");
+  await expect(stores.nth(1)).toContainText("Rami Levy");
+  await expect(stores.nth(1)).toContainText("₪120.00");
+  // AC-5.2: trips and average only for the trips' store.
+  await expect(stores.nth(0)).toContainText(text.twoTrips);
+  await expect(stores.nth(1)).not.toContainText("·");
+});
+
+test("009 AC-5.3 a tag shows its all-time total and opens its page", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = TEXT[languageOf(testInfo)];
+  const { kitchen } = await storesTagsAndBills(newcomer, outsider, testInfo);
+  await signInTo(page, newcomer, "/money");
+  await hydrated(page);
+  const tags = part(page, "tags");
+  await expect(tags.getByRole("heading", { name: text.tags })).toBeVisible();
+  await expect(tags.getByRole("listitem")).toHaveCount(1);
+  await expect(tags).toContainText("Kitchen");
+  await expect(tags).toContainText("₪120.00");
+  await expect(tags).not.toContainText("Old trip");
+  await tags.getByRole("link", { name: /Kitchen/ }).click();
+  await page.waitForURL(`**/money/tags/${kitchen}`);
+});
+
+test("009 AC-5.4 an empty stores or tags part is hidden", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  // The seeded months have a tag but no store; a fresh house has neither.
+  await seededHouse(newcomer, outsider, testInfo);
+  await signInTo(page, newcomer, "/money");
+  await expect(part(page, "by-category")).toBeVisible();
+  await expect(part(page, "stores")).toHaveCount(0);
+  await expect(part(page, "tags")).toHaveCount(1);
+  // Two months ahead: still no store; tags are all-time, so they stay.
+  await page.goto(`/money?month=${addMonths(thisMonth(), 2)}`);
+  await expect(part(page, "stores")).toHaveCount(0);
+});
+
+test("009 AC-6.1 upcoming lists the yearly and every-2-months bills due in the next 3 months; 009 AC-6.4 an upcoming payment opens its bill", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = TEXT[languageOf(testInfo)];
+  const { water } = await storesTagsAndBills(newcomer, outsider, testInfo);
+  await signInTo(page, newcomer, "/money");
+  await hydrated(page);
+  const upcoming = part(page, "upcoming");
+  await expect(upcoming.getByRole("heading", { name: text.upcoming })).toBeVisible();
+  const rows = upcoming.getByRole("listitem");
+  // Soonest first: water next month (an estimate, "About"), then the insurance.
+  await expect(rows).toHaveCount(2);
+  await expect(rows.nth(0)).toContainText("Water");
+  await expect(rows.nth(0)).toContainText("₪310.00");
+  await expect(rows.nth(0)).toContainText(text.about);
+  await expect(rows.nth(1)).toContainText("Car insurance");
+  await expect(rows.nth(1)).toContainText("₪4,200.00");
+  await expect(rows.nth(1)).not.toContainText(text.about);
+  await expect(upcoming).not.toContainText("Internet");
+  // AC-6.4
+  await rows.nth(0).getByRole("link").click();
+  await page.waitForURL(`**/money/bills/${water}`);
+});
+
+test("009 AC-6.3 a past month has no upcoming part", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  await storesTagsAndBills(newcomer, outsider, testInfo);
+  await signInTo(page, newcomer, `/money?month=${addMonths(thisMonth(), -1)}`, "/money");
+  await expect(page.locator("section[aria-labelledby=budgets]")).toBeVisible();
+  await expect(part(page, "upcoming")).toHaveCount(0);
 });

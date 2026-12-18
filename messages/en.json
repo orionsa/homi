@@ -1562,7 +1562,13 @@
       "total": "Budgeted categories: {spent} of {budget}",
       "trend": "The last 12 months",
       "empty": "Nothing in this month yet",
-      "addExpense": "+ Expense"
+      "addExpense": "+ Expense",
+      "stores": "Stores",
+      "trips": "{trips, plural, one {# trip} other {# trips}} · {average} a trip",
+      "tags": "Tags",
+      "upcoming": "Upcoming large expenses",
+      "expectedIn": "Expected in {month}",
+      "about": "About"
     }
   },
   "newHouse": {

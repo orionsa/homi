@@ -1562,7 +1562,13 @@
       "total": "קטגוריות עם תקציב: {spent} מתוך {budget}",
       "trend": "12 החודשים האחרונים",
       "empty": "אין עדיין כלום בחודש הזה",
-      "addExpense": "+ הוצאה"
+      "addExpense": "+ הוצאה",
+      "stores": "חנויות",
+      "trips": "{trips, plural, one {קנייה אחת} other {# קניות}} · {average} לקנייה",
+      "tags": "תגיות",
+      "upcoming": "הוצאות גדולות בקרוב",
+      "expectedIn": "צפוי ב{month}",
+      "about": "בערך"
     }
   },
   "newHouse": {

@@ -98,7 +98,7 @@ describe("the money release switch", () => {
     expect(page).toMatch(/dashboard \? dashboard\.summary : await getMonthSummary\(tx, month\)/);
     // Drawn only when read: the dashboard's parts, else the summary's.
     expect(page).toMatch(
-      /\{dashboard \? \(\s+<Dashboard [\s\S]*?\) : \(\s+monthSummaryParts\(\)\s+\)\}/,
+      /\{dashboard \? \(\s+<Dashboard\s[\s\S]*?\) : \(\s+monthSummaryParts\(\)\s+\)\}/,
     );
     expect(page).toMatch(/\{dashboard \? <Trend /);
   });
