@@ -1,6 +1,7 @@
 import type { Transaction } from "@/lib/db/transaction";
 import { todayIn } from "@/lib/months";
 
+import { checkBudgetAlerts } from "../budget-alerts";
 import { requireMember } from "../current";
 import { refusalsAsFinanceErrors } from "../errors";
 import { writeExpenseMonths } from "../expense-months";
@@ -40,7 +41,7 @@ export async function createExpense(
   const paidOn = expense.paidOn ?? todayIn(house.timeZone);
   if (expense.storeId) await assertStoreInHouse(tx, house.id, expense.storeId);
 
-  return refusalsAsFinanceErrors(async () => {
+  const id = await refusalsAsFinanceErrors(async () => {
     const { id } = await tx
       .insertInto("finance.expenses")
       .values({
@@ -70,4 +71,7 @@ export async function createExpense(
     if (expense.tagIds) await writeExpenseTags(tx, house.id, id, expense.tagIds);
     return id;
   });
+  // Spec 009 (research R3): this month's budget alerts, in the same transaction.
+  await checkBudgetAlerts(tx, [expense.categoryId]);
+  return id;
 }

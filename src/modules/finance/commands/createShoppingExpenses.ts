@@ -1,5 +1,6 @@
 import type { Transaction } from "@/lib/db/transaction";
 
+import { checkBudgetAlerts } from "../budget-alerts";
 import { requireMember } from "../current";
 import { refusalsAsFinanceErrors } from "../errors";
 import { writeExpenseMonths } from "../expense-months";
@@ -86,8 +87,11 @@ export async function createShoppingExpenses(
     });
   };
 
-  return {
+  const created = {
     mustExpenseId: await create(trip.mustAmount, true, trip.mustDescription),
     notMustExpenseId: await create(trip.notMustAmount, false, trip.notMustDescription),
   };
+  // Spec 009 (research R3): this month's budget alerts, in the same transaction.
+  await checkBudgetAlerts(tx, [trip.categoryId]);
+  return created;
 }

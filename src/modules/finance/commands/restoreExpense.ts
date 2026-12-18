@@ -1,5 +1,6 @@
 import type { Transaction } from "@/lib/db/transaction";
 
+import { checkBudgetAlerts } from "../budget-alerts";
 import { requireMember } from "../current";
 import { idSchema } from "../schemas";
 import { reclaimBillPayment } from "./bill-expense";
@@ -21,4 +22,6 @@ export async function restoreExpense(tx: Transaction, id: string): Promise<void>
     .set({ deleted_at: null })
     .where("id", "=", expenseId)
     .execute();
+  // Spec 009 (research R3): this month's budget alerts, in the same transaction.
+  await checkBudgetAlerts(tx, [expense.categoryId]);
 }

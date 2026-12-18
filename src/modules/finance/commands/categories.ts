@@ -2,6 +2,7 @@ import { sql } from "kysely";
 
 import type { Transaction } from "@/lib/db/transaction";
 
+import { checkBudgetAlerts } from "../budget-alerts";
 import { requireMember } from "../current";
 import { defaultCategoryKeyNamed } from "../default-names";
 import { FinanceError, refusalsAsFinanceErrors } from "../errors";
@@ -202,6 +203,8 @@ export async function deleteCategory(tx: Transaction, id: string, moveTo?: strin
         .where("category_id", "=", current.id)
         .execute();
     }
+    // Spec 009 (research R3): the category the expenses moved to may now be over.
+    await checkBudgetAlerts(tx, [target.id]);
   }
   await tx
     .updateTable("finance.categories")

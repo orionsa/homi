@@ -4,6 +4,7 @@ import type { Transaction } from "@/lib/db/transaction";
 import { addMonths, firstDayOf, todayIn, type Month } from "@/lib/months";
 import { withdraw } from "@/modules/notifications";
 
+import { checkBudgetAlerts } from "../budget-alerts";
 import { FREQUENCY_MONTHS } from "../arithmetic/billPeriods";
 import { requireMember } from "../current";
 import { FinanceError, refusalsAsFinanceErrors } from "../errors";
@@ -135,6 +136,8 @@ export async function confirmBillPeriod(
       subject: { type: "bill_period", id: `${loaded.id}:${month.data}` },
       types: ["bill_waiting"],
     });
+    // Spec 009 (research R3): a paid bill is real spending now.
+    await checkBudgetAlerts(tx, [period.categoryId]);
     return { expenseId, alreadyPaid: false };
   });
 }

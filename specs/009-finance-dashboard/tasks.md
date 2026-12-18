@@ -208,11 +208,11 @@ No setup task. The plan (PR #136) and this list are the setup. No new package (d
     - Unit "009 AC-2.9 Budget alerts is a setting type that follows the dashboard switch".
   - **How to test manually**: `npm run db:reset && npm run test:db && npm run test:unit -- notifications`: pass.
 
-- [ ] T008 [US2] Check budget alerts after every money change, in src/modules/finance/budget-alerts.ts
+- [x] T008 [US2] Check budget alerts after every money change, in src/modules/finance/budget-alerts.ts
   - **Blocked by**: T005, T007
   - **Covers**: AC-2.1, AC-2.2, AC-2.3, AC-2.4, AC-2.5, AC-2.6, AC-2.7, AC-2.8, AC-2.9, AC-8.5 (alerts part)
   - **Files**:
-    - src/modules/finance/budget-alerts.ts (new), budget-alerts.test.ts and budget-alert-callers.test.ts (new);
+    - src/modules/finance/budget-alerts.ts (new) and budget-alert-callers.test.ts (new). No separate budget-alerts.test.ts: its rules are T002's unit-tested `thresholdsReached`, `alertToSend` and `budgetPercent`, and the function itself is a database query, tested in tests/integration/budget-alerts.test.ts;
     - the commands that now call it: src/modules/finance/commands/{createExpense,updateExpense,deleteExpense,restoreExpense,refunds,confirmBillPeriod,createShoppingExpenses,categories,budgets}.ts;
     - tests/integration/budget-alerts.test.ts (new);
     - tests/e2e/notifications-settings.spec.ts ("Budget alerts" in the list).
@@ -234,8 +234,8 @@ No setup task. The plan (PR #136) and this list are the setup. No new package (d
     - E2E "009 AC-2.9 Budget alerts appears in personal settings and can be turned off".
   - **How to test manually** (preview link, two browsers as House A's two adults, notifications on in both):
     1. As adult 1, set Pets to ₪100 (Money → Settings → Budgets). Add a ₪79 Pets expense: no alert.
-    2. Add ₪2 more: both browsers get "Pets is at 81% of its ₪100 budget", adult 1 included. Tap it: Money on this month.
-    3. Add ₪30: both get "Pets is over budget: ₪111 of ₪100". Add ₪5: nothing new.
+    2. Add ₪2 more: both browsers get "Pets is at 81% of its ₪100.00 budget", adult 1 included. Tap it: Money on this month.
+    3. Add ₪30: both get "Pets is over budget: ₪111.00 of ₪100.00". Add ₪5: nothing new.
     4. Refund ₪40 on the ₪79 expense, then add ₪10: nothing new.
     5. Set Toys to ₪50 and add a ₪60 Toys expense: only the over-budget alert.
     6. Add a ₪500 Pets expense dated last month: nothing.

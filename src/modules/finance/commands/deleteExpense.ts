@@ -2,6 +2,7 @@ import { sql } from "kysely";
 
 import type { Transaction } from "@/lib/db/transaction";
 
+import { checkBudgetAlerts } from "../budget-alerts";
 import { requireMember } from "../current";
 import { idSchema } from "../schemas";
 import { releaseBillPayment } from "./bill-expense";
@@ -25,4 +26,6 @@ export async function deleteExpense(tx: Transaction, id: string): Promise<void> 
     .execute();
   // A bill's payment it confirmed goes back to waiting (research R10).
   await releaseBillPayment(tx, expense);
+  // Spec 009 (research R3): it only lowers spending, but every change checks.
+  await checkBudgetAlerts(tx, [expense.categoryId]);
 }

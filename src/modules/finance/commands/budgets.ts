@@ -4,6 +4,7 @@ import type { Transaction } from "@/lib/db/transaction";
 import { toAgorot } from "@/lib/money";
 import { firstDayOf, monthOf, todayIn, type Month } from "@/lib/months";
 
+import { checkBudgetAlerts } from "../budget-alerts";
 import { requireMember } from "../current";
 import { FinanceError, refusalsAsFinanceErrors } from "../errors";
 import { idSchema, removeBudgetSchema, setBudgetSchema } from "../schemas";
@@ -25,15 +26,14 @@ import { idSchema, removeBudgetSchema, setBudgetSchema } from "../schemas";
  * Refuses `not-found` for a category that isn't the house's or is deleted;
  * an amount of 0 or out of range is refused by the schema, with the
  * amount's own reason (as on the expense form).
- *
- * (T008 adds the budget-alert check at the end, so a budget set below what's
- * already spent alerts at once, AC-2.8.)
  */
 export async function setBudget(tx: Transaction, input: unknown): Promise<void> {
   const { house } = await requireMember(tx);
   const { categoryId, amount } = setBudgetSchema.parse(input);
   await assertBudgetCategory(tx, house.id, categoryId);
   await writeThisMonth(tx, house.id, categoryId, currentMonth(house.timeZone), amount);
+  // A budget set below what's already spent this month alerts at once (AC-2.8).
+  await checkBudgetAlerts(tx, [categoryId]);
 }
 
 /**

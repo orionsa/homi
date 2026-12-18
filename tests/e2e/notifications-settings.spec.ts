@@ -30,6 +30,7 @@ import {
 const TEXT = {
   he: {
     going: "מישהו יוצא לקניות",
+    budgetAlerts: "התראות תקציב",
     goingShopping: "אני יוצא/ת לקניות",
     isGoing: "יוצא/ת לקניות",
     everyDay: "כל יום",
@@ -43,6 +44,7 @@ const TEXT = {
   },
   en: {
     going: "Someone is going shopping",
+    budgetAlerts: "Budget alerts",
     goingShopping: "I'm going shopping",
     isGoing: "is going shopping",
     everyDay: "Every day",
@@ -155,6 +157,30 @@ test("008 AC-5.2 a type turned off arrives in the list but not on the device", a
   expect(await pushedOf(house.adultId)).not.toContain(row!.id);
   await page.goto("/notifications");
   await expect(page.getByTestId("notification-row").first()).toContainText(text.isGoing);
+});
+
+test("009 AC-2.9 Budget alerts appears in personal settings and can be turned off", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = TEXT[languageOf(testInfo)];
+  const house = await houseOfTwo("Budget alerts house", newcomer, outsider, languageOf(testInfo));
+  await addDefaultCategories(house.houseId);
+
+  // Locally the dashboard is released, so its setting is listed, on to start with.
+  await signInTo(page, outsider, "/profile/notifications");
+  await hydrated(page);
+  const budgetAlerts = page.getByRole("checkbox", { name: text.budgetAlerts });
+  await expect(budgetAlerts).toBeChecked();
+  await budgetAlerts.click();
+  await expect(budgetAlerts).not.toBeChecked();
+  await expect(
+    page.getByRole("region", { name: /התראות|Notifications/ }).getByText(text.saved),
+  ).toBeVisible();
+  await page.reload();
+  await hydrated(page);
+  await expect(budgetAlerts).not.toBeChecked();
 });
 
 test("008 AC-5.3 a quiet period is added and removed", async ({
