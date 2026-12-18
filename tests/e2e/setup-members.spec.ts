@@ -61,10 +61,7 @@ test("002 AC-1.7 the checklist lists unfinished steps and disappears when done",
   await page.waitForURL("**/setup/shopping");
   await page.getByRole("link", { name: "דילוג בינתיים" }).click();
   // Spec 008: then "Install and notifications", skipped here.
-  await page.waitForURL("**/setup/notifications");
-  await stepShown(page);
-  await page.getByRole("link", { name: "דילוג בינתיים" }).click();
-  await page.waitForURL((url) => url.pathname === "/");
+  await skipNotificationsStep(page);
   await expect(checklistLinks(page)).toHaveText([
     "להוסיף את השם, התמונה והצבע שלך",
     "להגדיר את בסיס הכסף",
@@ -77,10 +74,7 @@ test("002 AC-1.7 the checklist lists unfinished steps and disappears when done",
   await page.waitForURL("**/setup/shopping");
   await page.getByRole("button", { name: "שמירת מוצרי הקנייה" }).click();
   // Spec 008: then "Install and notifications", skipped here.
-  await page.waitForURL("**/setup/notifications");
-  await stepShown(page);
-  await page.getByRole("link", { name: "דילוג בינתיים" }).click();
-  await page.waitForURL((url) => url.pathname === "/");
+  await skipNotificationsStep(page);
   await expect(checklistLinks(page)).toHaveText([
     "להוסיף את השם, התמונה והצבע שלך",
     "להתקין ולהפעיל התראות",
@@ -92,10 +86,7 @@ test("002 AC-1.7 the checklist lists unfinished steps and disappears when done",
   await expect(page.getByText("שלב 2 מתוך 6")).toHaveCount(0);
   await page.getByRole("button", { name: "שמירה והמשך" }).click();
   // Spec 008: then "Install and notifications", skipped here.
-  await page.waitForURL("**/setup/notifications");
-  await stepShown(page);
-  await page.getByRole("link", { name: "דילוג בינתיים" }).click();
-  await page.waitForURL((url) => url.pathname === "/");
+  await skipNotificationsStep(page);
   await expect(checklistLinks(page)).toHaveText(["להתקין ולהפעיל התראות"]);
 });
 
@@ -124,14 +115,19 @@ test("an adult can't open the members step", async ({ page, member }) => {
 });
 
 /**
- * The "Install and notifications" step has loaded (spec 008), and the
- * previous step's message ("Shopping items saved") has gone. On an iPhone the
- * step adds its home-screen help once it runs in the browser, which moves
- * "Skip" down under that message; a click there would land on the message
- * and keep it open (a message waits while the pointer is on it).
+ * Skips the "Install and notifications" step (spec 008) once it has loaded.
+ * On an iPhone the step adds its home-screen help once it runs in the
+ * browser, which moves "Skip" down under the previous step's "saved" message.
+ * A tap there lands on the message, and in the test browser those messages
+ * can stay up for a long while, so "Skip" is pressed from the keyboard, as a
+ * keyboard or screen-reader user would.
  */
-async function stepShown(page: Page): Promise<void> {
+async function skipNotificationsStep(page: Page): Promise<void> {
+  await page.waitForURL("**/setup/notifications");
   await hydrated(page);
   await expect(page.getByRole("heading", { name: "התקנה והתראות", level: 1 })).toBeVisible();
-  await expect(page.locator('[data-slot="toast-viewport"] li')).toHaveCount(0, { timeout: 10_000 });
+  const skip = page.getByRole("link", { name: "דילוג בינתיים" });
+  await skip.focus();
+  await page.keyboard.press("Enter");
+  await page.waitForURL((url) => url.pathname === "/");
 }
