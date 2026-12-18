@@ -177,3 +177,33 @@ export async function getTagSummary(tx: Transaction, id: string): Promise<TagSum
     }),
   };
 }
+
+/** A tag on the dashboard: what its expenses finally cost, across all months. */
+export type TagTotal = { tagId: string; name: string; total: number };
+
+/**
+ * The house's tags with their all-time totals (spec 009, AC-5.3; research
+ * R8): tags that aren't archived or deleted, each with the month rows (paid
+ * minus refunds) of its expenses that aren't deleted, over all months. The
+ * same sum as `getTagSummary`'s total, for every tag in one query. ₪0 tags
+ * are included; largest first, then by name. Tag totals are never added
+ * together.
+ */
+export async function listTagTotals(tx: Transaction): Promise<TagTotal[]> {
+  const { house } = await requireMember(tx);
+  return tagTotalsOf(tx, house.id);
+}
+
+export async function tagTotalsOf(tx: Transaction, houseId: string): Promise<TagTotal[]> {
+  const rows = await sql<{ id: string; name: string; total: string }>`
+    select t.id, t.name, coalesce(sum(m.amount - m.refunded), 0)::text as total
+    from finance.tags t
+    left join finance.expense_tags x on x.tag_id = t.id and x.deleted_at is null
+    left join finance.expenses e on e.id = x.expense_id and e.deleted_at is null
+    left join finance.expense_months m on m.expense_id = e.id and m.deleted_at is null
+    where t.house_id = ${houseId} and t.deleted_at is null and t.archived_at is null
+    group by t.id, t.name`.execute(tx);
+  return rows.rows
+    .map((row) => ({ tagId: row.id, name: row.name, total: toAgorot(row.total) }))
+    .sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
+}

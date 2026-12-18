@@ -104,7 +104,7 @@ No setup task. The plan (PR #136) and this list are the setup. No new package (d
     - Unit "009 AC-3.5 months before the house's first data are empty, not zero".
   - **How to test manually**: `npm run test:integration -- finance-summary`: passes. `npm run dev` and open Money: the month summary shows the same numbers as before this change.
 
-- [ ] T004 Add `getBudgetProgress`, `listTagTotals`, stores, upcoming large expenses and `getDashboard` to the finance module
+- [x] T004 Add `getBudgetProgress`, `listTagTotals`, stores, upcoming large expenses and `getDashboard` to the finance module
   - **Blocked by**: T001, T002, T003
   - **Covers**: AC-3.2 (module part), AC-4.1 (module part), AC-4.2 (module part), AC-4.4 (module part), AC-4.6 (module part), AC-5.1 (module part), AC-5.2 (module part), AC-5.3 (module part), AC-6.1 (module part), AC-6.2, AC-6.3 (module part), AC-8.2 (module part)
   - **Files**:

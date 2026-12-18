@@ -1,0 +1,412 @@
+import { randomUUID } from "node:crypto";
+
+import { sql } from "kysely";
+import postgres from "postgres";
+import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
+
+import { withUserTransaction, type SignedInUser } from "@/lib/db/transaction";
+import { addMonths, monthOf, todayIn } from "@/lib/months";
+import {
+  addRefund,
+  createBill,
+  createExpense,
+  createShoppingExpenses,
+  createStore,
+  createTag,
+  getBudgetProgress,
+  getDashboard,
+  getMonthSummary,
+  listTagTotals,
+  skipBillPeriod,
+} from "@/modules/finance";
+
+import { seedMoney } from "../../scripts/seed-money.ts";
+import { Fixtures, requireSupabaseApi, type TestMember } from "./fixtures";
+
+// Spec 009, T004: the dashboard's numbers (getDashboard, getBudgetProgress,
+// listTagTotals, stores and upcoming large expenses). The seeded house
+// (scripts/seed-money.ts) has a refunded flight, a spread electricity bill
+// with an estimate and an expected mortgage; its month totals were worked
+// out by hand for spec 003 and are written here as plain numbers.
+
+const fixtures = new Fixtures();
+const pg = postgres(inject("databaseUrl"), { max: 1, onnotice: () => {} });
+type MoneyMember = TestMember & { categories: Record<string, string> };
+let seeded: MoneyMember;
+let other: MoneyMember;
+let shops: MoneyMember;
+let bills: MoneyMember;
+
+const today = todayIn("Asia/Jerusalem");
+const T = monthOf(today);
+const L = addMonths(T, -1);
+
+const as = <R>(user: SignedInUser, step: Parameters<typeof withUserTransaction<R>>[1]) =>
+  withUserTransaction(user, step, fixtures.db);
+
+/** A budget row written directly, as setBudget (T005) will write it. */
+async function budget(
+  house: MoneyMember,
+  categoryId: string,
+  startsOn: string,
+  amount: number | null,
+) {
+  await sql`
+    insert into finance.budgets (house_id, category_id, starts_on, amount)
+    values (${house.houseId}, ${categoryId}, ${`${startsOn}-01`}::date, ${amount})`.execute(
+    fixtures.db,
+  );
+}
+
+beforeAll(async () => {
+  requireSupabaseApi();
+  seeded = await fixtures.moneyHouse("Dashboard seeded house");
+  const adult = await fixtures.memberWithLogin(seeded.houseId, "adult", "Dashboard adult");
+  const kidId = await fixtures.kidIn(seeded.houseId, "Dashboard kid");
+  await pg.begin((tx) =>
+    seedMoney(
+      tx,
+      seeded.houseId,
+      { adminId: seeded.memberId, adultId: adult.memberId, kidId },
+      today,
+    ),
+  );
+  const c = seeded.categories;
+  // This month: Food out ₪94.50 of ₪80 (over), Bills ₪450 estimated of ₪500
+  // (90%), Supermarket ₪512.40 of ₪600 (85%), Leisure (hidden) ₪1,800 of
+  // ₪2,000 (90%). Food out was ₪100 until this month.
+  await budget(seeded, c.food_out!, addMonths(T, -2), 10000);
+  await budget(seeded, c.food_out!, T, 8000);
+  await budget(seeded, c.bills!, L, 50000);
+  await budget(seeded, c.supermarket!, L, 60000);
+  await budget(seeded, c.leisure!, T, 200000);
+  await sql`update finance.categories set hidden = true where id = ${c.leisure!}`.execute(
+    fixtures.db,
+  );
+  // A deleted category's budget is ignored.
+  const gone = randomUUID();
+  await sql`
+    insert into finance.categories (id, house_id, name, emoji, color, sort_order, deleted_at)
+    values (${gone}, ${seeded.houseId}, 'Gone', '🗑️', 1, 50, now())`.execute(fixtures.db);
+  await budget(seeded, gone, L, 100);
+
+  other = await fixtures.moneyHouse("Dashboard other house");
+  shops = await fixtures.moneyHouse("Dashboard shops house");
+  bills = await fixtures.moneyHouse("Dashboard bills house");
+});
+
+afterAll(async () => {
+  await fixtures.cleanUp();
+  await pg.end();
+});
+
+describe("the dashboard's numbers", () => {
+  it("009 AC-3.2 the dashboard's tiles equal spec 003's month totals to the agora", async () => {
+    for (const month of [L, T]) {
+      const dashboard = await as(seeded.user, (tx) => getDashboard(tx, month));
+      const summary = await as(seeded.user, (tx) => getMonthSummary(tx, month));
+      expect(dashboard.summary, month).toEqual(summary);
+      // The trend's last month is the picked month, with the same figures.
+      expect(dashboard.trend).toHaveLength(12);
+      expect(dashboard.trend.at(-1)).toEqual({
+        month,
+        totals: {
+          income: summary.income,
+          expenses: summary.expenses,
+          notYetReal: summary.expected + summary.estimated,
+          left: summary.left,
+        },
+      });
+    }
+    // The hand-worked numbers of spec 003's seeded months.
+    const current = await as(seeded.user, (tx) => getDashboard(tx, T));
+    expect(current.summary).toMatchObject({
+      income: 2167300,
+      expenses: 748690,
+      left: 1418610,
+      expected: 420000,
+      estimated: 45000,
+    });
+    expect(current.isCurrentMonth).toBe(true);
+    const last = await as(seeded.user, (tx) => getDashboard(tx, L));
+    expect(last.summary).toMatchObject({ expenses: 910695, left: 1256605, estimated: 45000 });
+    expect(last.isCurrentMonth).toBe(false);
+    // The trend of last month ends at last month and matches this month's trend.
+    expect(current.trend.slice(0, 11)).toEqual(last.trend.slice(1));
+  });
+
+  it("009 AC-3.5 the trend has 12 months, empty before the house's first data", async () => {
+    const dashboard = await as(seeded.user, (tx) => getDashboard(tx, addMonths(T, 3)));
+    expect(dashboard.trend.map((each) => each.month)).toEqual(
+      Array.from({ length: 12 }, (_, index) => addMonths(T, index - 8)),
+    );
+    const firstWithData = dashboard.range.first!;
+    for (const each of dashboard.trend) {
+      if (each.month < firstWithData) expect(each.totals, each.month).toBeNull();
+      else expect(each.totals, each.month).not.toBeNull();
+    }
+    expect(dashboard.trend[0]!.totals).toBeNull();
+  });
+});
+
+describe("budgets on the dashboard", () => {
+  it("009 AC-4.1 budgets are listed largest percentage first", async () => {
+    const c = seeded.categories;
+    const { budgets } = await as(seeded.user, (tx) => getDashboard(tx, T));
+    // Bills and Leisure are both at exactly 90%: Bills comes first in the house's order.
+    expect(budgets.rows.map((row) => [row.categoryId, row.percent, row.tone])).toEqual([
+      [c.food_out, 118, "over"],
+      [c.bills, 90, "warning"],
+      [c.leisure, 90, "warning"],
+      [c.supermarket, 85, "warning"],
+    ]);
+    // A hidden category keeps its budget (AC-1.5); a deleted one isn't listed.
+    expect(budgets.rows.find((row) => row.categoryId === c.leisure)?.hidden).toBe(true);
+    expect(budgets.rows.filter((row) => row.hidden)).toHaveLength(1);
+  });
+
+  it("009 AC-4.2 a budget bar's spent amount equals the category's month total", async () => {
+    const { budgets, summary } = await as(seeded.user, (tx) => getDashboard(tx, T));
+    for (const row of budgets.rows) {
+      const category = summary.categories.find((each) => each.categoryId === row.categoryId);
+      expect(row.spent, row.categoryId).toBe(category?.total ?? 0);
+      expect(row.notYetReal, row.categoryId).toBe(category?.notYetReal ?? 0);
+    }
+    // Bills' ₪450 is all estimated, drawn hatched.
+    const billsRow = budgets.rows.find((row) => row.categoryId === seeded.categories.bills);
+    expect(billsRow).toMatchObject({ spent: 45000, notYetReal: 45000, budget: 50000 });
+    // getBudgetProgress (used by Today) answers the same.
+    expect(await as(seeded.user, (tx) => getBudgetProgress(tx, T))).toEqual(budgets);
+  });
+
+  it("009 AC-4.4 the total line sums budgeted categories only", async () => {
+    const { budgets } = await as(seeded.user, (tx) => getDashboard(tx, T));
+    expect(budgets.total).toEqual({
+      spent: 9450 + 45000 + 180000 + 51240,
+      budget: 8000 + 50000 + 200000 + 60000,
+    });
+    // A month before any budget: no rows and no total.
+    const early = await as(seeded.user, (tx) => getBudgetProgress(tx, addMonths(T, -6)));
+    expect(early).toEqual({ rows: [], total: null });
+  });
+
+  it("009 AC-4.6 a past month uses the budget that applied then", async () => {
+    const c = seeded.categories;
+    const { budgets } = await as(seeded.user, (tx) => getDashboard(tx, L));
+    // Last month Food out still had ₪100 (186%), then Supermarket 128% and
+    // Bills 90%; Leisure had no budget yet.
+    expect(budgets.rows.map((row) => [row.categoryId, row.budget, row.spent])).toEqual([
+      [c.food_out, 10000, 18600],
+      [c.supermarket, 60000, 77105],
+      [c.bills, 50000, 45000],
+    ]);
+    expect(budgets.rows.some((row) => row.categoryId === c.leisure)).toBe(false);
+  });
+});
+
+describe("stores and tags", () => {
+  const month = "2034-03";
+
+  beforeAll(async () => {
+    const c = shops.categories;
+    await as(shops.user, async (tx) => {
+      const shufersal = await createStore(tx, "Shufersal");
+      const ikea = await createStore(tx, "IKEA");
+      const trip = (mustAmount: number, notMustAmount: number) =>
+        createShoppingExpenses(tx, {
+          tripId: randomUUID(),
+          mustAmount,
+          notMustAmount,
+          categoryId: c.supermarket!,
+          storeId: shufersal,
+          paidBy: shops.memberId,
+          paidOn: "2034-03-10",
+        });
+      // Two trips: ₪100 + ₪20 and ₪50.01.
+      await trip(10000, 2000);
+      await trip(5001, 0);
+      // A manual expense at the same store: in its spending, not its average.
+      await createExpense(tx, {
+        amount: 3000,
+        categoryId: c.supermarket!,
+        paidOn: "2034-03-12",
+        storeId: shufersal,
+      });
+      await createExpense(tx, {
+        amount: 50000,
+        categoryId: c.home_maintenance!,
+        paidOn: "2034-03-20",
+        storeId: ikea,
+      });
+      // Another month's trip doesn't count in March.
+      await createShoppingExpenses(tx, {
+        tripId: randomUUID(),
+        mustAmount: 7000,
+        notMustAmount: 0,
+        categoryId: c.supermarket!,
+        storeId: shufersal,
+        paidBy: shops.memberId,
+        paidOn: "2034-04-02",
+      });
+
+      // Tags: Greece across two months with a refund, Empty with nothing, Old archived.
+      const greece = await createTag(tx, "Greece");
+      await createTag(tx, "Empty");
+      const old = await createTag(tx, "Old");
+      const flight = await createExpense(tx, {
+        amount: 10000,
+        categoryId: c.leisure!,
+        paidOn: "2034-02-01",
+        tagIds: [greece, old],
+      });
+      await createExpense(tx, {
+        amount: 5000,
+        categoryId: c.leisure!,
+        paidOn: "2034-05-01",
+        tagIds: [greece],
+      });
+      await addRefund(tx, flight, { amount: 1000, receivedOn: "2034-06-01" });
+      await sql`update finance.tags set archived_at = now() where id = ${old}`.execute(tx);
+    });
+  });
+
+  it("009 AC-5.1 stores are listed by spending, largest first", async () => {
+    const { stores } = await as(shops.user, (tx) => getDashboard(tx, month));
+    expect(stores.map((store) => [store.name, store.spent])).toEqual([
+      ["IKEA", 50000],
+      ["Shufersal", 10000 + 2000 + 5001 + 3000],
+    ]);
+    // A month with no store spending has none.
+    expect((await as(shops.user, (tx) => getDashboard(tx, "2034-01"))).stores).toEqual([]);
+  });
+
+  it("009 AC-5.2 a store's average counts only its trips' expenses", async () => {
+    const { stores } = await as(shops.user, (tx) => getDashboard(tx, month));
+    // (₪120 + ₪50.01) ÷ 2 = ₪85.005, to the nearest agora ₪85.01.
+    expect(stores.find((store) => store.name === "Shufersal")).toMatchObject({
+      trips: 2,
+      averagePerTrip: 8501,
+    });
+    expect(stores.find((store) => store.name === "IKEA")).toMatchObject({
+      trips: 0,
+      averagePerTrip: null,
+    });
+  });
+
+  it("009 AC-5.3 tags show all-time totals and leave out archived tags", async () => {
+    const { tags } = await as(shops.user, (tx) => getDashboard(tx, month));
+    expect(tags.map((tag) => [tag.name, tag.total])).toEqual([
+      ["Greece", 10000 + 5000 - 1000],
+      ["Empty", 0],
+    ]);
+    expect(await as(shops.user, (tx) => listTagTotals(tx))).toEqual(tags);
+  });
+});
+
+describe("upcoming large expenses", () => {
+  let insurance: string;
+  let arnona: string;
+
+  beforeAll(async () => {
+    const c = bills.categories;
+    const due = (month: string) => `${month}-10`;
+    await as(bills.user, async (tx) => {
+      const bill = (input: Record<string, unknown>) =>
+        createBill(tx, { categoryId: c.bills!, isFixed: true, ...input });
+      insurance = await bill({
+        name: "Insurance",
+        amount: 240000,
+        frequency: "yearly",
+        firstDueOn: due(addMonths(T, 2)),
+      });
+      arnona = await bill({
+        name: "Arnona",
+        amount: 90000,
+        frequency: "bimonthly",
+        counting: "paid_month",
+        firstDueOn: due(addMonths(T, 1)),
+      });
+      await bill({
+        name: "Water",
+        amount: 15000,
+        frequency: "bimonthly",
+        isFixed: false,
+        firstDueOn: due(addMonths(T, 3)),
+      });
+      await bill({
+        name: "Rent",
+        amount: 500000,
+        frequency: "monthly",
+        firstDueOn: due(addMonths(T, 1)),
+      });
+      await bill({
+        name: "Car licence",
+        amount: 120000,
+        frequency: "yearly",
+        firstDueOn: due(addMonths(T, 4)),
+      });
+      await bill({
+        name: "Old gym",
+        amount: 30000,
+        frequency: "yearly",
+        firstDueOn: due(addMonths(T, -10)),
+        endsOn: `${addMonths(T, 1)}-01`,
+      });
+    });
+  });
+
+  it("009 AC-6.1 upcoming lists yearly and every-2-months payments in the next 3 months, soonest first", async () => {
+    const { upcoming } = await as(bills.user, (tx) => getDashboard(tx, T));
+    expect(upcoming).toEqual([
+      { billId: arnona, name: "Arnona", dueMonth: addMonths(T, 1), amount: 90000, estimate: false },
+      {
+        billId: insurance,
+        name: "Insurance",
+        dueMonth: addMonths(T, 2),
+        amount: 240000,
+        estimate: false,
+      },
+      { billId: arnona, name: "Arnona", dueMonth: addMonths(T, 3), amount: 90000, estimate: false },
+      expect.objectContaining({
+        name: "Water",
+        dueMonth: addMonths(T, 3),
+        amount: 15000,
+        estimate: true,
+      }),
+    ]);
+  });
+
+  it("009 AC-6.2 an ended bill or a skipped payment isn't listed", async () => {
+    await as(bills.user, (tx) => skipBillPeriod(tx, arnona, addMonths(T, 1)));
+    const { upcoming } = await as(bills.user, (tx) => getDashboard(tx, T));
+    expect(upcoming.map((each) => [each.name, each.dueMonth])).toEqual([
+      ["Insurance", addMonths(T, 2)],
+      ["Arnona", addMonths(T, 3)],
+      ["Water", addMonths(T, 3)],
+    ]);
+    expect(upcoming.some((each) => each.name === "Old gym")).toBe(false);
+  });
+
+  it("009 AC-6.3 a past month has no upcoming list", async () => {
+    expect((await as(bills.user, (tx) => getDashboard(tx, L))).upcoming).toEqual([]);
+    expect((await as(bills.user, (tx) => getDashboard(tx, addMonths(T, 1)))).upcoming).toEqual([]);
+  });
+});
+
+describe("only the house's own data", () => {
+  it("009 AC-8.2 the dashboard reads only the caller's house", async () => {
+    const dashboard = await as(other.user, (tx) => getDashboard(tx, T));
+    expect(dashboard.summary).toMatchObject({ income: 0, expenses: 0, categories: [] });
+    expect(dashboard.budgets).toEqual({ rows: [], total: null });
+    expect(dashboard.stores).toEqual([]);
+    expect(dashboard.tags).toEqual([]);
+    expect(dashboard.upcoming).toEqual([]);
+    expect(dashboard.range).toEqual({ first: null, last: T });
+    expect(dashboard.trend.every((each) => each.totals === null)).toBe(true);
+  });
+
+  it("the month picker's range runs from the first month with data to the last", async () => {
+    const { range } = await as(shops.user, (tx) => getDashboard(tx, "2034-03"));
+    expect(range).toEqual({ first: "2034-02", last: "2034-05" });
+  });
+});

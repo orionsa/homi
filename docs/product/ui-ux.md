@@ -17,6 +17,7 @@ The app is designed for a phone held in one hand first, with a real layout on co
 - 2026-12-11: Speed targets for opening screens and saving changes, and how they're measured, replace the assumed defaults (spec 006, AC-3.3, AC-3.4).
 - 2026-12-16: Today's sections and their order, and the notification bell (spec 008) (product owner).
 - 2026-12-17: Which of Today's sections sit in which column from 1024 px, as built (spec 008, T019).
+- 2026-12-18: The speed script also times the money dashboard on a month a year back (spec 009, T004).
 
 ## Navigation
 
@@ -56,7 +57,7 @@ Agreed in spec 006 (2026-12-11), after the first money test showed requests of 3
 
 **How they're measured:** as a signed-in member, in a house with a month of data, over a normal phone connection.
 
-- **Test address:** `scripts/measure-speed.ts` (README, "Measuring speed") signs in as Admin A, opens Today, Members, Profile, House settings (and Money, once it's on the frame) 10 times each, and saves the profile's name 10 times. It prints the 9-of-10 time and the slowest per step. A first, untimed open of each screen lets a sleeping server start; it's printed on its own line.
+- **Test address:** `scripts/measure-speed.ts` (README, "Measuring speed") signs in as Admin A, opens Today, Members, Profile, House settings (and Money, once it's on the frame, plus the money dashboard on a month a year back from spec 009) 10 times each, and saves the profile's name 10 times. It prints the 9-of-10 time and the slowest per step. A first, untimed open of each screen lets a sleeping server start; it's printed on its own line.
 - **Production:** it has no test logins, so the product owner times the same screens by hand on a phone over mobile data (spec 006 quickstart, Scenario 4, step 5).
 - **Recorded:** each pull request that may change speed shows the script's table, and each release's notes record both measurements.
 
