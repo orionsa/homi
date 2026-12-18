@@ -24,6 +24,8 @@ export const FINANCE_ERROR_CODES = [
   "paid-again",
   /** A shopping trip whose expenses were already saved (spec 005, research R4). */
   "already-recorded",
+  /** Removing a budget from a category that has none this month (spec 009, AC-1.4). */
+  "no-budget",
   /** The input doesn't meet the rules (an amount, a length, a date …). */
   "invalid",
 ] as const;

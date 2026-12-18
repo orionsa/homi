@@ -139,10 +139,10 @@ No setup task. The plan (PR #136) and this list are the setup. No new package (d
 
 **Independent test**: on a preview link, set two budgets, change one, remove one and undo, and check the list (quickstart, scenario 1).
 
-- [ ] T005 [US1] Add `setBudget`, `removeBudget` and `listBudgets` to the finance module
+- [x] T005 [US1] Add `setBudget`, `removeBudget` and `listBudgets` to the finance module
   - **Blocked by**: T001, T002
   - **Covers**: AC-1.2 (module part), AC-1.3 (module part), AC-1.4 (module part), AC-1.5 (module part), AC-8.3 (module part)
-  - **Files**: src/modules/finance/commands/budgets.ts (new), src/modules/finance/queries/listBudgets.ts (new), src/modules/finance/schemas.ts (`setBudgetSchema`, `removeBudgetSchema`) and schemas.test.ts, src/modules/finance/errors.ts (`no-budget`) and errors.test.ts, src/modules/finance/index.ts, messages/he.json, messages/en.json (`money.errors.no-budget`), tests/integration/budgets.test.ts (new)
+  - **Files**: src/modules/finance/commands/budgets.ts (new), src/modules/finance/queries/listBudgets.ts (new), src/modules/finance/schemas.ts (`setBudgetSchema`, `removeBudgetSchema`) and schemas.test.ts, src/modules/finance/errors.ts (`no-budget`) and errors.test.ts, src/modules/finance/index.ts, messages/he.json, messages/en.json (`financeErrors.no-budget`, where every finance error's text is), tests/integration/budgets.test.ts (new)
   - **Acceptance criteria**:
     - As in [contracts/finance-module.md](contracts/finance-module.md) for `setBudget`, `removeBudget` and `listBudgets`.
     - `setBudget` validates `data-model.md` `budgets.amount` through finance's `amountSchema`, then inserts or updates the row for the house's current month (`budgets.starts_on`); earlier rows are never changed.

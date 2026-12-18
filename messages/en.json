@@ -486,6 +486,7 @@
     "tag-in-use": "This tag is on expenses, so it can't be deleted. You can archive it instead.",
     "paid-again": "This bill payment was paid again in the meantime, so this expense can't be restored.",
     "already-recorded": "This shopping trip's expenses are already in money.",
+    "no-budget": "This category has no budget this month.",
     "invalid": "Something here isn't right. Check it and try again."
   },
   "financeCategories": {

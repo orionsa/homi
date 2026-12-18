@@ -52,6 +52,7 @@ export {
 } from "./commands/incomeEntries";
 export { deleteBill, restoreBill } from "./commands/deleteBill";
 export { deleteExpense } from "./commands/deleteExpense";
+export { removeBudget, setBudget } from "./commands/budgets";
 export { addRefund, deleteRefund, restoreRefund, updateRefund } from "./commands/refunds";
 export { restoreExpense } from "./commands/restoreExpense";
 export { createStore, renameStore, setStoreHidden } from "./commands/stores";
@@ -116,6 +117,7 @@ export {
 } from "./queries/listDeleted";
 export { getMonthSummary } from "./queries/getMonthSummary";
 export { getBudgetProgress, type BudgetProgress } from "./queries/getBudgetProgress";
+export { listBudgets, type BudgetSetting } from "./queries/listBudgets";
 export { getDashboard, TREND_MONTHS, type Dashboard } from "./queries/getDashboard";
 export type { StoreTotal } from "./queries/storeTotals";
 export type { BudgetTone } from "./arithmetic/budgetMonth";
@@ -139,6 +141,9 @@ export {
   createCategorySchema,
   updateCategorySchema,
   refundSchema,
+  removeBudgetSchema,
+  setBudgetSchema,
+  type SetBudgetInput,
   updateRefundSchema,
   type RefundInput,
   createRecurringIncomeSchema,
