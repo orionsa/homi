@@ -241,7 +241,9 @@
       "eventRow": "Event row",
       "periodSwitcher": "Period switcher",
       "notificationBell": "Notification bell",
-      "notificationRow": "Notification row"
+      "notificationRow": "Notification row",
+      "progressBar": "Progress bar",
+      "shareBar": "Share bar"
     },
     "rows": {
       "weights": "Weights",
@@ -308,7 +310,9 @@
       "calendarMonth": "A busy month: bars across days and \"+N more\"",
       "eventRows": "Events: a range of days, a time slot, all day",
       "periodSwitcher": "A week on the calendar; the arrows go to the previous and next",
-      "unreadCounts": "Unread counts"
+      "unreadCounts": "Unread counts",
+      "progressBars": "40%, 85% (warning) and 110% (over budget), each with an estimated part",
+      "shareBars": "Must and nice-to-have; all of one kind"
     },
     "samples": {
       "text": "Hello, home",
@@ -436,7 +440,12 @@
       "unread": "{count, plural, =0 {Notifications} one {# unread notification} other {# unread notifications}}",
       "notificationTitle": "Dana asked you to do a task",
       "notificationBody": "Water the plants · due 18/12/2026",
-      "unreadMark": "Unread"
+      "unreadMark": "Unread",
+      "mustAndNice": "Must and nice-to-have",
+      "must": "Must",
+      "niceToHave": "Nice-to-have",
+      "foodOut": "Food out",
+      "bills": "Bills"
     }
   },
   "palettes": {
@@ -1901,5 +1910,17 @@
     "comingUp": "Coming up",
     "shopping": "Shopping lists",
     "nothing": "Nothing needs you today."
+  },
+  "ui": {
+    "chart": {
+      "estimated": "estimated",
+      "overBy": "Over budget by {amount}",
+      "part": "Part",
+      "amount": "Amount",
+      "share": "Share",
+      "spent": "Spent",
+      "ofWhichEstimated": "Of it estimated or expected",
+      "budget": "Budget"
+    }
   }
 }

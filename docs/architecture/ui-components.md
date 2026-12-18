@@ -5,6 +5,7 @@ Every screen is built from one shared library in `src/ui/`. Screens never restyl
 ## Change log
 
 - 2026-11-30: First version.
+- 2026-12-18: The first chart pieces (spec 009, T009; research R6): `ProgressBar` (a budget's bar: solid real part, hatched estimated part after it, full past 100% with "Over budget by ₪…" in words), `ShareBar` (one bar in two parts, each part's name, amount and share under it) and `ChartTable` (the visually hidden table every chart draws with its numbers, for screen readers). One hatch for every estimated amount (`src/ui/hatch.ts`), and `sharesOf`, whole percentages that add up to 100. Their words are in `ui.chart`.
 - 2026-12-09: `Select` (spec 003, T009): a labelled choice from a list on the phone's own picker, for "paid by" and the payment method; it looks like Input. Button gains `expanded` and `controls` for a button that shows or hides part of the page ("More details"); the `Banknote` icon for empty money lists; `ChevronUp` and `ChevronDown` (not mirrored) for moving a category up or down (T022).
 - 2026-12-12: Button gains `wrap`, so a long typed name (a category's) goes onto more lines beside other buttons instead of pushing them under it; the `Eye` and `EyeOff` icons, for hiding and showing a category again (spec 003, PR #82's second test round).
 - 2026-12-11: `Spinner` is exported for buttons that aren't `Button` (profile's chips, spec 006, T005).
@@ -151,9 +152,11 @@ Dark mode follows the phone by default, or the member's choice.
 | `Tabs` | `items` | Views inside a section |
 | `EmptyState` | `icon`, `title`, `description`, `action` | First-use screens |
 | `Toast` | `toast({ message, tone, action })`, `action` (`label`, `onPress(toastId)`, `pendingLabel`); `updateToast(id, changes)` | Feedback after actions. With a `pendingLabel` ("Undoing…"), pressing the action keeps the toast open with no timer until `onPress` shows the outcome with `updateToast` (spec 006, AC-3.2) |
-| `ProgressBar` | `value`, `tone`, `estimate` (hatched) | Budgets |
+| `ProgressBar` | `label`, `value`, `max`, `estimate` (hatched), `tone` (`normal` / `warning` / `over`), `labels` | A budget: fills from the start edge; past 100% it's full and says "Over budget by ₪…" in words |
+| `ShareBar` | `label`, two `parts` (`label`, `amount`, `color`), `labels` | Must and nice-to-have: one bar in two, each part's amount and share in words under it |
+| `ChartTable` | `caption`, `columns`, `rows` (amounts, text, or empty), `estimatedLabel` | The visually hidden table with a chart's numbers (every chart draws one) |
 
-Charts for the finance dashboard are added in milestone 3, with the same tokens.
+**Charts (spec 009, research R6).** Our own SVG and CSS, no chart library (decision #90). They only draw what they're given; the money rules stay in the finance module. Colours are the category colours (the twelve member colours) and the status tokens, through `chartColor`. Every estimated or expected amount is drawn with the one hatch in `src/ui/hatch.ts`: thin diagonal stripes in the part's colour over a faint tint of it, as a CSS background on bars and the same stripes as an SVG `<pattern>` in charts. The drawn chart is hidden from screen readers; its `ChartTable` says the same numbers. Bars fill from the start edge, so from the right in Hebrew.
 
 **Which screen uses which frame piece (spec 006, T004).**
 

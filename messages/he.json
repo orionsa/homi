@@ -241,7 +241,9 @@
       "eventRow": "שורת אירוע",
       "periodSwitcher": "מעבר בין תקופות",
       "notificationBell": "פעמון ההתראות",
-      "notificationRow": "שורת התראה"
+      "notificationRow": "שורת התראה",
+      "progressBar": "פס התקדמות",
+      "shareBar": "פס חלוקה"
     },
     "rows": {
       "weights": "עובי",
@@ -308,7 +310,9 @@
       "calendarMonth": "חודש עמוס: פסים לאורך ימים ו\"עוד N+\"",
       "eventRows": "אירועים: כמה ימים, שעות, יום שלם",
       "periodSwitcher": "שבוע בלוח השנה; החצים עוברים לקודם ולבא",
-      "unreadCounts": "מספר שלא נקראו"
+      "unreadCounts": "מספר שלא נקראו",
+      "progressBars": "40%, 85% (אזהרה) ו־110% (חריגה), כל אחד עם חלק משוער",
+      "shareBars": "חובה ורשות; הכול מסוג אחד"
     },
     "samples": {
       "text": "שלום, בית",
@@ -436,7 +440,12 @@
       "unread": "{count, plural, =0 {התראות} one {התראה אחת שלא נקראה} other {# התראות שלא נקראו}}",
       "notificationTitle": "דנה ביקשה ממך לעשות משימה",
       "notificationBody": "להשקות את העציצים · עד 18/12/2026",
-      "unreadMark": "לא נקראה"
+      "unreadMark": "לא נקראה",
+      "mustAndNice": "חובה ורשות",
+      "must": "חובה",
+      "niceToHave": "רשות",
+      "foodOut": "אוכל בחוץ",
+      "bills": "חשבונות"
     }
   },
   "palettes": {
@@ -1901,5 +1910,17 @@
     "comingUp": "בקרוב",
     "shopping": "רשימות קניות",
     "nothing": "אין היום שום דבר שמחכה לך."
+  },
+  "ui": {
+    "chart": {
+      "estimated": "משוער",
+      "overBy": "חריגה מהתקציב ב־{amount}",
+      "part": "חלק",
+      "amount": "סכום",
+      "share": "אחוז",
+      "spent": "הוצאה",
+      "ofWhichEstimated": "מתוכה משוער או צפוי",
+      "budget": "תקציב"
+    }
   }
 }

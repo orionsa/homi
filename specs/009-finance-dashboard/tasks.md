@@ -249,10 +249,10 @@ No setup task. The plan (PR #136) and this list are the setup. No new package (d
 
 **Purpose**: the six components of research R6 in `@/ui` and the gallery. They draw what they're given; no money rules.
 
-- [ ] T009 [P] Add `ProgressBar`, `ShareBar` and `ChartTable`, with the hatched pattern, to src/ui/components/
+- [x] T009 [P] Add `ProgressBar`, `ShareBar` and `ChartTable`, with the hatched pattern, to src/ui/components/
   - **Blocked by**: none
   - **Covers**: AC-3.6 (component part), AC-3.9 (component part), AC-4.3 (component part)
-  - **Files**: src/ui/components/{ProgressBar,ShareBar,ChartTable}.tsx and their tests, src/ui/hatch.ts (the SVG pattern and its CSS background), src/ui/index.ts, src/app/dev/ui/sections/MoneySection.tsx (gallery), messages/he.json, messages/en.json (`ui.chart.*`: "estimated", "Over budget"), tests/e2e/money-components.spec.ts, docs/architecture/ui-components.md (the components, change log)
+  - **Files**: src/ui/components/{ProgressBar,ShareBar,ChartTable}.tsx and their tests, src/ui/hatch.ts (the hatch's measurements and its CSS background), src/ui/components/chart-parts.tsx (chart colours, `sharesOf`, and the hatch as an SVG pattern, for T010), src/ui/index.ts, src/app/dev/ui/sections/MoneySection.tsx and page.tsx (gallery), messages/he.json, messages/en.json (`ui.chart.*`: "estimated", "Over budget by …", the hidden tables' headers; the gallery's names and samples), tests/e2e/money-components.spec.ts, tests/e2e/gallery.spec.ts (the two components in its list; the palette check accepts the accent's tint under a hatched part), docs/architecture/ui-components.md (the components, change log)
   - **Acceptance criteria**:
     - `ProgressBar`: `value`, `max`, `estimate` (hatched), `tone` (`normal`, `warning`, `over`); `over` shows "Over budget" in words; past 100% the bar is full and says by how much.
     - `ShareBar`: one bar in two parts with each part's amount and share as text.

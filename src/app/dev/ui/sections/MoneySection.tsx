@@ -13,7 +13,9 @@ import {
   Combobox,
   MoneyRow,
   MonthSwitcher,
+  ProgressBar,
   SegmentedControl,
+  ShareBar,
   SummaryTiles,
   type CategoryChoice,
   type ComboboxChoice,
@@ -355,6 +357,92 @@ export function SummaryTilesSection() {
             labels={labels}
             expensesNote={money("summary.notYetReal", { amount: formatMoney(42000) })}
             estimatesMark={money("summary.includesEstimates")}
+          />
+        </div>
+      </GalleryRow>
+    </GallerySection>
+  );
+}
+
+/** The chart components' words, as a screen gives them (spec 009, T009). */
+function useChartLabels() {
+  const chart = useTranslations("ui.chart");
+  return {
+    progress: {
+      part: chart("part"),
+      amount: chart("amount"),
+      value: chart("spent"),
+      estimate: chart("ofWhichEstimated"),
+      max: chart("budget"),
+      estimated: chart("estimated"),
+      overBy: (amount: string) => chart("overBy", { amount }),
+    },
+    share: {
+      part: chart("part"),
+      amount: chart("amount"),
+      share: chart("share"),
+      estimated: chart("estimated"),
+    },
+  };
+}
+
+/** ProgressBar: 40%, 85% (warning) and 110% (over budget), each with an estimated part. */
+export function ProgressBarSection() {
+  const t = useTranslations("gallery");
+  const { progress } = useChartLabels();
+  const bars = [
+    { name: t("samples.groceries"), value: 40000, estimate: 5000, tone: "normal" as const },
+    { name: t("samples.bills"), value: 85000, estimate: 25000, tone: "warning" as const },
+    { name: t("samples.foodOut"), value: 110000, estimate: 10000, tone: "over" as const },
+  ];
+  return (
+    <GallerySection code="ProgressBar" name={t("components.progressBar")}>
+      <GalleryRow label={t("rows.progressBars")}>
+        <ul className="flex w-full flex-col gap-4">
+          {bars.map((bar) => (
+            <li key={bar.name} className="flex flex-col gap-1">
+              <span className="text-label text-foreground">{bar.name}</span>
+              <ProgressBar
+                label={bar.name}
+                value={bar.value}
+                max={100000}
+                estimate={bar.estimate}
+                tone={bar.tone}
+                labels={progress}
+              />
+            </li>
+          ))}
+        </ul>
+      </GalleryRow>
+    </GallerySection>
+  );
+}
+
+/** ShareBar: must and nice-to-have; and everything of one kind. */
+export function ShareBarSection() {
+  const t = useTranslations("gallery");
+  const { share } = useChartLabels();
+  const must = t("samples.must");
+  const nice = t("samples.niceToHave");
+  return (
+    <GallerySection code="ShareBar" name={t("components.shareBar")}>
+      <GalleryRow label={t("rows.shareBars")}>
+        <div className="flex w-full flex-col gap-4">
+          <ShareBar
+            label={t("samples.mustAndNice")}
+            parts={[
+              { label: must, amount: 842050 },
+              { label: nice, amount: 361000 },
+            ]}
+            labels={share}
+          />
+          <ShareBar
+            label={t("samples.mustAndNice")}
+            parts={[
+              { label: must, amount: 120000 },
+              { label: nice, amount: 0 },
+            ]}
+            labels={share}
           />
         </div>
       </GalleryRow>

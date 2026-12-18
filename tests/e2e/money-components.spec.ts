@@ -293,3 +293,50 @@ test("003 T007 Escape in open suggestions inside a sheet closes only the suggest
   await page.keyboard.press("Escape");
   await expect(sheet).toBeHidden();
 });
+
+test("009 T009 progress and share bars fill from the start edge, with words for over budget", async ({
+  page,
+}, testInfo) => {
+  const hebrew = hebrewOf(testInfo);
+  const violations = watchCspViolations(page);
+  await openGallery(page, testInfo);
+  const bars = section(page, "ProgressBar");
+
+  // Three bars: normal, warning and over budget, each with a hatched part.
+  await expect(bars.locator('[data-tone="normal"]')).toHaveCount(1);
+  await expect(bars.locator('[data-tone="warning"]')).toHaveCount(1);
+  await expect(bars.locator('[data-tone="over"]')).toHaveCount(1);
+  await expect(bars.locator('[data-part="estimate"]')).toHaveCount(2);
+  await expect(
+    bars.getByText(hebrew ? "חריגה מהתקציב ב־₪100.00" : "Over budget by ₪100.00"),
+  ).toBeVisible();
+
+  // Each bar's solid part starts at the start edge: the right in Hebrew, the left in English.
+  for (const tone of ["normal", "warning", "over"]) {
+    const track = (await bars.locator(`[data-tone="${tone}"]`).boundingBox())!;
+    const real = (await bars.locator(`[data-tone="${tone}"] [data-part="real"]`).boundingBox())!;
+    if (hebrew)
+      expect(Math.abs(real.x + real.width - (track.x + track.width)), tone).toBeLessThan(1);
+    else expect(Math.abs(real.x - track.x), tone).toBeLessThan(1);
+    // The hatched part comes right after the solid one, towards the end.
+    const estimate = bars.locator(`[data-tone="${tone}"] [data-part="estimate"]`);
+    if ((await estimate.count()) === 1) {
+      const hatched = (await estimate.boundingBox())!;
+      if (hebrew) expect(Math.abs(hatched.x + hatched.width - real.x), tone).toBeLessThan(1);
+      else expect(Math.abs(hatched.x - (real.x + real.width)), tone).toBeLessThan(1);
+    }
+  }
+
+  // The split bar: must first, at the start edge, with its share in words.
+  const share = section(page, "ShareBar");
+  const track = (await share.locator('[data-part="0"]').first().locator("..").boundingBox())!;
+  const must = (await share.locator('[data-part="0"]').first().boundingBox())!;
+  if (hebrew) expect(Math.abs(must.x + must.width - (track.x + track.width))).toBeLessThan(1);
+  else expect(Math.abs(must.x - track.x)).toBeLessThan(1);
+  await expect(share.locator("li").getByText("70%")).toBeVisible();
+
+  // Nothing sticks out sideways on a phone.
+  const width = await page.evaluate(() => document.documentElement.clientWidth);
+  for (const box of [track, must]) expect(box.x + box.width).toBeLessThanOrEqual(width);
+  expect(violations).toEqual([]);
+});

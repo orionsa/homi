@@ -26,7 +26,9 @@ import {
   ComboboxSection,
   MoneyRowSection,
   MonthSwitcherSection,
+  ProgressBarSection,
   SegmentedControlSection,
+  ShareBarSection,
   SummaryTilesSection,
 } from "./sections/MoneySection";
 import {
@@ -128,6 +130,8 @@ export default async function ComponentGalleryPage() {
       <ComboboxSection />
       <MoneyRowSection />
       <SummaryTilesSection />
+      <ProgressBarSection />
+      <ShareBarSection />
       <SelectSection />
       <ShoppingItemRowSection />
       <TaskRowSection />
