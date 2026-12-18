@@ -579,3 +579,46 @@ test("009 AC-9.6 the switch moves between last month and last year, and the comp
   await expect(page).not.toHaveURL(/compare=year/);
   await expect(part(page, "comparison").getByRole("heading", { name: title })).toBeVisible();
 });
+
+// T015: a category over time (User Story 10).
+
+test("009 AC-10.4 a budget bar and Over time open the category's page, and a column opens the filtered list", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = TEXT[languageOf(testInfo)];
+  const hebrew = languageOf(testInfo) === "he";
+  await seededHouse(newcomer, outsider, testInfo);
+  const T = thisMonth();
+  const L = addMonths(T, -1);
+  await signInTo(page, newcomer, "/money");
+  await hydrated(page);
+
+  // Food out's bar: its page on this month, 12 columns, the budget line.
+  await bar(page, text.foodOut).getByRole("link", { name: text.foodOut }).click();
+  await page.waitForURL(new RegExp(`/money/categories/[^?]+\\?month=${T}`));
+  await expect(page.getByRole("heading", { name: text.foodOut, level: 1 })).toBeVisible();
+  const columns = page.locator("section[aria-labelledby=category-months] li[data-month]");
+  await expect(columns).toHaveCount(12);
+  // AC-10.2 in words: over ₪150 last month (₪186) and ₪80 this month (₪94.50).
+  const over = page.locator("#category-over");
+  await expect(over).toContainText(monthName(L, testInfo));
+  await expect(over).toContainText(monthName(T, testInfo));
+  const chartTable = page.getByRole("table", { name: new RegExp(text.foodOut) });
+  await expect(chartTable).toContainText("₪186.00");
+  await expect(chartTable).toContainText("₪150.00");
+  // The 12 months' total: ₪186.00 + ₪94.50.
+  await expect(page.locator("section[aria-labelledby=category-figures]")).toContainText("₪280.50");
+
+  // A column opens that month's list, filtered to Food out.
+  await page.getByRole("link", { name: monthName(L, testInfo), exact: true }).click();
+  await page.waitForURL(new RegExp(`month=${L}&category=`));
+  await expect(listItems(page)).toHaveCount(1);
+  await expect(listItems(page).first()).toContainText("Pizza night");
+
+  // "Over time" beside the list's filter: Food out's page again.
+  await page.getByRole("link", { name: hebrew ? "לאורך זמן" : "Over time" }).click();
+  await page.waitForURL(new RegExp(`/money/categories/[^?]+\\?month=${L}`));
+  await expect(page.getByRole("heading", { name: text.foodOut, level: 1 })).toBeVisible();
+});

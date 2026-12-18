@@ -1579,6 +1579,17 @@
         "expenses": "הוצאות: {picked} לעומת {other} ({change})",
         "estimatesIn": "כולל הערכות: {months}"
       }
+    },
+    "categoryPage": {
+      "months": "12 החודשים האחרונים",
+      "chartLabel": "{name}, 12 החודשים האחרונים",
+      "overIn": "חריגה מהתקציב ב: {months}",
+      "figures": "ב־12 החודשים האלה",
+      "total": "סך הכול",
+      "average": "ממוצע לחודש",
+      "noAverage": "עוד אין נתונים",
+      "hidden": "הקטגוריה מוסתרת. התקציב שלה עדיין נספר.",
+      "overTime": "לאורך זמן"
     }
   },
   "newHouse": {

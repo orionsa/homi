@@ -140,6 +140,15 @@ export default async function MoneyPage({
                   <Button href={`${monthHref(month)}#month-expenses`} size="sm" variant="secondary">
                     {t("allCategories")}
                   </Button>
+                  {dashboard ? (
+                    <Button
+                      href={`/money/categories/${chosen}?month=${month}`}
+                      size="sm"
+                      variant="secondary"
+                    >
+                      {t("categoryPage.overTime")}
+                    </Button>
+                  ) : null}
                 </div>
               ) : null}
               {shown.length === 0 ? (

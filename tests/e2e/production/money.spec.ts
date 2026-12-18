@@ -112,3 +112,26 @@ test("009 AC-8.5 with dashboard off, Budgets isn't in money settings and its add
   }
   await expect(page.locator('a[href="/money/settings/budgets"]')).toHaveCount(0);
 });
+
+// Spec 009, T015 (AC-8.5): a category's page needs `dashboard` too; with
+// both switches off, as in production until the owner turns them on, it's
+// "page not found". (That it needs `dashboard` on its own is checked on the
+// page's code in src/app/(app)/(shell)/money/release-gate.test.ts.)
+test("009 AC-8.5 with dashboard off, a category's page is page not found", async ({
+  page,
+  context,
+  member,
+  baseURL,
+}) => {
+  await signInMember(context, member, baseURL!);
+  for (const path of [
+    "/money/categories/00000000-0000-4000-8000-000000000000",
+    "/money/categories/00000000-0000-4000-8000-000000000000?month=2027-03",
+  ]) {
+    await page.goto(path);
+    await expect(
+      page.getByRole("heading", { name: /הדף לא נמצא|Page not found/ }),
+      path,
+    ).toBeVisible();
+  }
+});

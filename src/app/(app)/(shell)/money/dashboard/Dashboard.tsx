@@ -53,7 +53,12 @@ export async function Dashboard({
           <MustShare summary={summary} labels={labels} />
         </>
       )}
-      <BudgetBars budgets={dashboard.budgets} categoryOf={categoryOf} labels={labels} />
+      <BudgetBars
+        budgets={dashboard.budgets}
+        month={month}
+        categoryOf={categoryOf}
+        labels={labels}
+      />
       <Stores stores={dashboard.stores} withTrips={withTrips} />
       <Tags tags={dashboard.tags} />
       <Upcoming upcoming={dashboard.upcoming} locale={locale} />

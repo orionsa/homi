@@ -389,7 +389,7 @@ No setup task. The plan (PR #136) and this list are the setup. No new package (d
 
 ## Phase 10: User Story 10 — One category over time (P2)
 
-- [ ] T015 [US10] Add a category's page at /money/categories/[id] with `getCategoryHistory`
+- [x] T015 [US10] Add a category's page at /money/categories/[id] with `getCategoryHistory`
   - **Blocked by**: T011
   - **Covers**: AC-10.1, AC-10.2, AC-10.3, AC-10.4, AC-10.5, AC-8.5 (category page part)
   - **Files**: src/modules/finance/queries/getCategoryHistory.ts (new), src/modules/finance/index.ts, tests/integration/dashboard.test.ts (or category-history.test.ts), src/app/(app)/(shell)/money/categories/[id]/page.tsx (new), src/app/(app)/(shell)/money/dashboard/BudgetBars.tsx (a bar opens the page), the expense list's category filter ("Over time" beside it), src/app/(app)/(shell)/money/release-gate.test.ts, messages/he.json, messages/en.json, tests/e2e/money-dashboard.spec.ts, tests/e2e/production/money.spec.ts
@@ -400,6 +400,7 @@ No setup task. The plan (PR #136) and this list are the setup. No new package (d
     - Integration "009 AC-10.1 each month's column equals that month's category total", "009 AC-10.2 the budget line follows the budget that applied each month", "009 AC-10.3 the average counts only months with data", "009 AC-10.5 a hidden category's page works and a deleted one's is not found".
     - E2E "009 AC-10.4 a budget bar and Over time open the category's page, and a column opens the filtered list"; the over-budget months say so in words (AC-10.2).
     - Production e2e "009 AC-8.5 with dashboard off, a category's page is page not found".
+    - As built: the switch check is also on the page's code in release-gate.test.ts (the production-mode copy has `finance` off). The average is `monthlyAverage` (arithmetic/averages.ts, unit-tested), shared with the year view. A budget bar's category name is the link to the page.
   - **How to test manually** (preview link, House A):
     1. On Money, tap Food out's budget bar: its page shows 12 columns, the budget line stepping from ₪800 to ₪1,000 where it changed, over-budget months marked in words, the total and the average.
     2. Tap a column: Money on that month, filtered to Food out.

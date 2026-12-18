@@ -14,6 +14,7 @@ import {
   createStore,
   createTag,
   getBudgetProgress,
+  getCategoryHistory,
   getDashboard,
   getMonthSummary,
   listTagTotals,
@@ -502,5 +503,73 @@ describe("compared with (T014)", () => {
     // Largest change in shekels first.
     const sizes = comparison.categories.map((row) => Math.abs(row.change));
     expect([...sizes].sort((a, b) => b - a)).toEqual(sizes);
+  });
+});
+
+describe("a category over time (T015)", () => {
+  it("009 AC-10.1 each month's column equals that month's category total", async () => {
+    const c = seeded.categories;
+    const history = await as(seeded.user, (tx) => getCategoryHistory(tx, c.bills!, T));
+    expect(history.months).toHaveLength(12);
+    expect(history.months.at(-1)!.month).toBe(T);
+    for (const each of history.months) {
+      const dashboard = await as(seeded.user, (tx) => getDashboard(tx, each.month));
+      const slice = dashboard.summary.categories.find((row) => row.categoryId === c.bills!);
+      const hasData = dashboard.trend.at(-1)!.totals !== null;
+      expect(each.total, each.month).toBe(hasData ? (slice?.total ?? 0) : null);
+      expect(each.notYetReal, each.month).toBe(slice?.notYetReal ?? 0);
+    }
+    // This month's Bills is the ₪450 electricity estimate, all of it hatched.
+    expect(history.months.at(-1)).toMatchObject({ total: 45000, notYetReal: 45000 });
+  });
+
+  it("009 AC-10.2 the budget line follows the budget that applied each month", async () => {
+    const c = seeded.categories;
+    const history = await as(seeded.user, (tx) => getCategoryHistory(tx, c.food_out!, T));
+    const budgetOf = (month: string) => history.months.find((each) => each.month === month)!.budget;
+    expect(budgetOf(addMonths(T, -3))).toBeNull();
+    expect(budgetOf(addMonths(T, -2))).toBe(10000);
+    expect(budgetOf(L)).toBe(10000);
+    expect(budgetOf(T)).toBe(8000);
+  });
+
+  it("009 AC-10.3 the average counts only months with data", async () => {
+    const c = seeded.categories;
+    // Three months ahead: the 12 months run past this month.
+    const history = await as(seeded.user, (tx) =>
+      getCategoryHistory(tx, c.supermarket!, addMonths(T, 3)),
+    );
+    const counted = history.months.filter((each) => each.total !== null && each.month <= T);
+    expect(counted.length).toBeGreaterThan(0);
+    expect(counted.length).toBeLessThan(12);
+    const sum = counted.reduce((total, each) => total + each.total!, 0);
+    expect(history.average).toBe(Math.round(sum / counted.length));
+    expect(history.total).toBe(
+      history.months.reduce((total, each) => total + (each.total ?? 0), 0),
+    );
+    // A house with no data has no average.
+    const empty = await as(other.user, (tx) => getCategoryHistory(tx, other.categories.car!, T));
+    expect(empty.average).toBeNull();
+    expect(empty.total).toBe(0);
+    expect(empty.months.every((each) => each.total === null)).toBe(true);
+  });
+
+  it("009 AC-10.5 a hidden category's page works and a deleted one's is not found", async () => {
+    const c = seeded.categories;
+    // Leisure is hidden in the seeded house, with a ₪2,000 budget this month.
+    const hidden = await as(seeded.user, (tx) => getCategoryHistory(tx, c.leisure!, T));
+    expect(hidden.hidden).toBe(true);
+    expect(hidden.months.at(-1)).toMatchObject({ total: 180000, budget: 200000 });
+
+    const deleted = randomUUID();
+    await sql`
+      insert into finance.categories (id, house_id, name, emoji, color, sort_order, deleted_at)
+      values (${deleted}, ${seeded.houseId}, 'Deleted', '🗑️', 1, 60, now())`.execute(fixtures.db);
+    for (const id of [deleted, other.categories.car!, randomUUID(), "not-an-id"]) {
+      await expect(
+        as(seeded.user, (tx) => getCategoryHistory(tx, id, T)),
+        id,
+      ).rejects.toMatchObject({ code: "not-found" });
+    }
   });
 });

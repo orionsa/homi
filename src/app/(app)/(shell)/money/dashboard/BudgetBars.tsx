@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import Link from "next/link";
 
 import { formatMoney } from "@/lib/format";
 import type { BudgetProgress } from "@/modules/finance";
@@ -12,14 +13,18 @@ import type { CategoryInfo, ChartLabels } from "./chart-labels";
  * what's left or, from the bar, how much it's over. The tone is said in
  * words too ("Close to budget", "Over budget"), never by colour alone. Then
  * the month's total against the sum of the budgets. Without budgets: "No
- * budgets set", linking to Budgets.
+ * budgets set", linking to Budgets. A category's name opens its page over
+ * time on the picked month (T015, AC-10.4).
  */
 export async function BudgetBars({
   budgets,
+  month,
   categoryOf,
   labels,
 }: {
   budgets: BudgetProgress;
+  /** The picked month: a bar opens its category's page on it (AC-10.4). */
+  month: string;
   categoryOf: (id: string) => CategoryInfo;
   labels: ChartLabels;
 }) {
@@ -50,7 +55,12 @@ export async function BudgetBars({
                     className="flex flex-col gap-1"
                   >
                     <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                      <Text weight="medium">{name}</Text>
+                      <Link
+                        href={`/money/categories/${row.categoryId}?month=${month}`}
+                        className="min-h-11 content-center font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                      >
+                        {name}
+                      </Link>
                       <Text tone="muted">
                         {t("spentOf", {
                           spent: formatMoney(row.spent),

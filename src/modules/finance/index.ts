@@ -124,6 +124,7 @@ export {
   type Dashboard,
   type MonthComparison,
 } from "./queries/getDashboard";
+export { getCategoryHistory, type CategoryHistory } from "./queries/getCategoryHistory";
 export type { StoreTotal } from "./queries/storeTotals";
 export type { BudgetTone } from "./arithmetic/budgetMonth";
 export type { TrendMonth, TrendTotals } from "./arithmetic/trend";

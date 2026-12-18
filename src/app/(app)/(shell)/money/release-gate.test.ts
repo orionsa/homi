@@ -102,4 +102,14 @@ describe("the money release switch", () => {
     );
     expect(page).toMatch(/\{dashboard \? <Trend /);
   });
+
+  // Spec 009 (AC-8.5): the dashboard's own pages need the `dashboard` switch
+  // as well as `finance`: "page not found" while it's off.
+  it("009 AC-8.5 with dashboard off, a category's page is page not found", () => {
+    const page = source(join(MONEY, "categories", "[id]", "page.tsx"));
+    expect(page).toMatch(/await moneyPage\(\);\s+await requireReleased\("dashboard"\);/);
+    // "Over time" beside the list's filter only when the dashboard is read.
+    const month = source(join(MONEY, "page.tsx"));
+    expect(month).toMatch(/\{dashboard \? \(\s+<Button\s+href=\{`\/money\/categories\//);
+  });
 });

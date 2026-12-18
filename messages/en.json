@@ -1579,6 +1579,17 @@
         "expenses": "Expenses: {picked} against {other} ({change})",
         "estimatesIn": "Includes estimates: {months}"
       }
+    },
+    "categoryPage": {
+      "months": "The last 12 months",
+      "chartLabel": "{name}, the last 12 months",
+      "overIn": "Over budget in: {months}",
+      "figures": "Over these 12 months",
+      "total": "Total",
+      "average": "Monthly average",
+      "noAverage": "No data yet",
+      "hidden": "This category is hidden. Its budget still counts.",
+      "overTime": "Over time"
     }
   },
   "newHouse": {
