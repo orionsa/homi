@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-18
 
-**Status**: Draft, waiting for the product owner's approval
+**Status**: Approved and merged 2026-12-18 (PR #134); planned in [plan.md](plan.md)
 
 **Input**: User description: "Spec 009: Finance dashboard and monthly budgets (Phase 1, milestone 3), as described in docs/product/finance.md (sections "Budgets" and "Dashboard", plus the rules they rely on: estimates marked as estimates, refunds counted in the expense's month, lists and dashboard using what an expense finally cost). An optional monthly budget per category; all adults get an alert at 80% and 100% of a budget, using the notifications built in spec 008. The dashboard per finance.md, including the progress bar per category for budgets. Builds on spec 003 (money) and spec 008 (notifications); fits the spec 006 app frame. Behind a release switch." Owner decision 2026-12-18: spec 009 is the dashboard and budgets, the first part of milestone 3.
 
@@ -18,7 +18,8 @@ Money (spec 003) replaced the monthly Google Sheet's totals: income, expenses, w
 - a **budget alert** to all adults at **80% and 100%** of a budget, through the notifications of spec 008;
 - the **finance dashboard**, one screen per month with a month picker: income vs. expenses and what's left, spending by category (pie chart), must vs. nice-to-have, the 12-month trend, budgets, stores, tags and upcoming large expenses;
 - **estimated amounts drawn differently** (hatched) everywhere on the dashboard, so a month with estimates is easy to spot;
-- **this month's spending against budget on Today**, which spec 008 left for budgets.
+- **this month's spending against budget on Today**, which spec 008 left for budgets;
+- **more charts and comparisons** (owner's addition, 2026-12-18): each category this month against last month and the same month last year; one category over 12 months; charts on a tag's page; and a year view.
 
 **Actors**
 
@@ -34,6 +35,7 @@ Money (spec 003) replaced the monthly Google Sheet's totals: income, expenses, w
 - Q: Where does the dashboard live? → A: It replaces spec 003's month summary at the top of the money screen; the expense list stays under it. (AC-3.1)
 - Q: Do expected bills and estimates count toward the 80% and 100% alerts? → A: No, alerts use real spending only; the progress bar still shows expected and estimated amounts, hatched. (AC-2.6)
 - Q: What is an "upcoming large expense"? → A: Every payment of a yearly or every-2-months bill in the next 3 months. (AC-6.1)
+- Q (after the spec was merged, with the plan): Should finance have more graphics? → A: Yes, in this spec: comparing months, one category over time, charts on tag pages, and a year view (User Stories 9–12).
 
 Everything marked *(default assumed; confirm or change)* is a proposed answer the product docs don't give.
 
@@ -185,7 +187,78 @@ Budgets, the dashboard and budget alerts are the house's money: only its adults 
 2. **AC-8.2** — **Given** the dashboard, **When** it is worked out, **Then** it uses only its own house's data, and a person can only open it for their own house.
 3. **AC-8.3** — **Given** any change to a budget, **When** it is saved, **Then** it is in the house's audit log with who changed what, and budgets are soft-deleted, never removed for good (except by account or house erasure rules already in place).
 4. **AC-8.4** — **Given** a budget alert, **When** it is sent to a phone, **Then** it carries only the category name, the percentage and the amounts, nothing else of the house (spec 008 AC-7.2).
-5. **AC-8.5** — **Given** production with the `dashboard` release switch off, **When** anyone uses Homi, **Then** there's no dashboard, no Budgets in money settings, no budget alerts, no "Budget alerts" in personal settings and no budget section on Today; on previews and locally the switch is on. The dashboard also needs the `finance` switch, and budget alerts the `notifications` switch.
+5. **AC-8.5** — **Given** production with the `dashboard` release switch off, **When** anyone uses Homi, **Then** there's no dashboard, no category pages, no year view, no charts on tag pages (spec 003's lists stay), no Budgets in money settings, no budget alerts, no "Budget alerts" in personal settings and no budget section on Today; on previews and locally the switch is on. The dashboard also needs the `finance` switch, and budget alerts the `notifications` switch.
+
+---
+
+### User Story 9 - Comparing months (Priority: P2)
+
+On the December dashboard, "Compared with November" shows each category's change: Food out +₪240 (+35%), Supermarket −₪180 (−5%), Gifts new (₪600, nothing in November). A switch changes the comparison to December last year.
+
+**Why this priority**: "Are we spending more than usual?" is the question after "are we on budget?", and the household now answers it by flipping between months.
+
+**Independent Test**: On a preview link with seeded House A, compare the picked month with the previous month and with the same month last year, and check every change against the two months' category totals.
+
+**Acceptance Scenarios**:
+
+1. **AC-9.1** — **Given** a picked month, **When** the dashboard shows it, **Then** "Compared with" shows the month's expenses and each category's total next to the same figures for the previous month, with the change in shekels and in percent, as a bar going up or down from zero per category. The categories are those with spending in either month, largest change in shekels first (up or down). *(order: default assumed; confirm or change)*
+2. **AC-9.2** — **Given** the comparison, **When** an adult switches it to "Same month last year", **Then** the same figures are shown against the month 12 months earlier. *(previous month by default: default assumed; confirm or change)*
+3. **AC-9.3** — **Given** a category with nothing in the compared month, **When** its change is shown, **Then** it says "new" instead of a percent; with nothing in the picked month, it shows the full decrease (−100%).
+4. **AC-9.4** — **Given** a compared month before the house's first month with data, **When** the comparison is shown, **Then** it says there's nothing to compare with, instead of showing everything as new.
+5. **AC-9.5** — **Given** either month includes expected or estimated amounts, **When** the comparison is shown, **Then** the figures are the months' full totals (as on the dashboard), and a note says which month includes estimates. *(full totals, not real spending only: default assumed; confirm or change)*
+6. **AC-9.6** — **Given** the comparison, **When** it's shown, **Then** every figure in it equals the two months' own dashboard figures, to the agora, and is readable as text (AC-3.9).
+
+---
+
+### User Story 10 - One category over time (Priority: P2)
+
+From the Food out budget bar, an adult opens Food out's page: its last 12 months as columns, ₪640 to ₪910, with the budget drawn as a line (₪800 until September, ₪1,000 since), its monthly average ₪760 and its 12-month total.
+
+**Why this priority**: It answers "is this category creeping up?" and "is the budget realistic?", which one month can't.
+
+**Independent Test**: On a preview link, open a category's page for a month, and check each column against that month's category total and the budget line against the budget that applied each month.
+
+**Acceptance Scenarios**:
+
+1. **AC-10.1** — **Given** a category and a month, **When** an adult opens the category's page, **Then** it shows the category's total for each of the 12 months ending with that month (months before the house's first data empty, as AC-3.5), with expected or estimated parts hatched (AC-3.6).
+2. **AC-10.2** — **Given** the category had a budget in some of those months, **When** the page is shown, **Then** the budget that applied in each month is drawn as a line over the columns, and months over budget are marked in words as well as colour (AC-4.3).
+3. **AC-10.3** — **Given** the 12 months, **When** the page is shown, **Then** it shows their total and the monthly average over the months that have data. *(average over months with data: default assumed; confirm or change)*
+4. **AC-10.4** — **Given** the dashboard, **When** an adult taps a category's budget bar, or "Over time" next to the category filter of the expense list, **Then** the category's page opens on the picked month; tapping a column opens that month's expense list filtered to the category. *(where it's opened from: default assumed; confirm or change)*
+5. **AC-10.5** — **Given** a hidden category, **When** its page is opened, **Then** it works the same; a deleted category's page is "not found".
+
+---
+
+### User Story 11 - Charts on a tag's page (Priority: P3)
+
+The "Greece 2026" page shows a pie of what the trip cost by category (Leisure, Food out, Transport), its spending by month as columns (March to July), and its must vs. nice-to-have split, above the list of its expenses.
+
+**Why this priority**: The tag page already has every number (spec 003); charts make a trip or a project readable at a glance.
+
+**Independent Test**: On a preview link, open a seeded tag and check that the pie, the columns and the split show the same amounts as the page's lists.
+
+**Acceptance Scenarios**:
+
+1. **AC-11.1** — **Given** a tag with expenses, **When** its page is opened, **Then** its split by category is a pie chart (AC-3.3's chart, each slice opening the tag's expenses in that category), its split by month is columns from its first to its last month with spending, and must vs. nice-to-have is the dashboard's split bar.
+2. **AC-11.2** — **Given** those charts, **When** they're shown, **Then** their amounts are exactly spec 003's tag figures (AC-6.3), readable as text (AC-3.9); tags never include expected bills (a bill doesn't pass tags on), so nothing is hatched.
+3. **AC-11.3** — **Given** a tag with no expenses, **When** its page is opened, **Then** no charts are shown, as now.
+
+---
+
+### User Story 12 - The year at a glance (Priority: P2)
+
+In January the household opens the year view for last year: income ₪288,000, expenses ₪251,400, saved ₪36,600; the twelve months side by side; and each category's year total and monthly average, largest first.
+
+**Why this priority**: The Google Sheet's yearly tab is the one thing the dashboard's single month doesn't replace.
+
+**Independent Test**: On a preview link with 14 months of seeded data, open this year and last year, and check the totals against the sum of the twelve months' dashboard figures.
+
+**Acceptance Scenarios**:
+
+1. **AC-12.1** — **Given** an adult, **When** they open the year view, **Then** it shows a calendar year (January to December in the house time zone; this year by default) with a year picker, reached from a "Year" link on the dashboard. *(calendar year, and the link's place: default assumed; confirm or change)*
+2. **AC-12.2** — **Given** a year, **When** it's shown, **Then** it shows the year's income, expenses and what's left (saved), each the exact sum of its months' figures on the dashboard, with how much is estimated or expected.
+3. **AC-12.3** — **Given** a year, **When** it's shown, **Then** its twelve months are drawn side by side as income and expenses with what's left (the trend's chart, AC-3.5), months before the house's first data and months still ahead without data empty; tapping a month opens the dashboard on it.
+4. **AC-12.4** — **Given** a year, **When** it's shown, **Then** each category with spending shows its year total and its monthly average over the year's months that have data so far, largest total first, each opening the category's page (User Story 10) on the year's last month with data. *(average over months with data: default assumed; confirm or change)*
+5. **AC-12.5** — **Given** a year, **When** it's shown, **Then** must vs. nice-to-have for the year is shown as on the dashboard (AC-3.4), and every figure is readable as text (AC-3.9).
 
 ---
 
@@ -227,6 +300,13 @@ Budgets, the dashboard and budget alerts are the house's money: only its adults 
 - **FR-008**: Every amount on the dashboard MUST match spec 003's totals to the agora, and expected or estimated amounts MUST be drawn differently (hatched) and labelled.
 - **FR-009**: Every chart's numbers MUST also be available as text, in Hebrew and English.
 
+**More charts and comparisons**
+
+- **FR-016**: The dashboard MUST compare the picked month's expenses and category totals with the previous month, and on request with the same month last year, in shekels and percent.
+- **FR-017**: Each category MUST have a page with its 12 months ending at a picked month, its budget line, total and monthly average.
+- **FR-018**: A tag's page MUST show its split by category, by month and by must or nice-to-have as charts, with the same amounts as its lists.
+- **FR-019**: A year view MUST show a calendar year's income, expenses and what's left, its months side by side, must vs. nice-to-have, and each category's year total and monthly average; every figure the exact sum of its months'.
+
 **Today**
 
 - **FR-010**: Today MUST show this month's spending against budget, and the categories at 80% or more, while the month has budgets.
@@ -243,7 +323,7 @@ Budgets, the dashboard and budget alerts are the house's money: only its adults 
 
 - **Budget**: one category's monthly amount in agorot, from a month on (a later change starts a new amount from its month). Soft-deleted when removed.
 - **Budget alert sent**: that a budget's 80% or 100% alert went out for a month, so it isn't sent again.
-- **Dashboard month**: not stored; worked out from spec 003's month rows, income, recurring bills, stores, trips and tags.
+- **Dashboard month, category page, year view**: not stored; worked out from spec 003's month rows, income, recurring bills, stores, trips and tags.
 
 ## Success Criteria *(mandatory)*
 
@@ -256,7 +336,8 @@ Budgets, the dashboard and budget alerts are the house's money: only its adults 
 - **SC-005**: Setting a budget for a category takes under 15 seconds.
 - **SC-006**: The isolation tests prove zero cross-house or kid access to budgets, alerts and dashboard data.
 - **SC-007**: 100% of the acceptance scenarios in this spec are covered by an automated test and a manual test step.
-- **SC-008**: The household stops keeping a budget column in the Google Sheet.
+- **SC-008**: The household stops keeping a budget column, and the yearly tab, in the Google Sheet.
+- **SC-009**: Every figure in the comparison, the category page and the year view equals the matching months' dashboard figures, to the agora, over the automated tests.
 
 ## Out of Scope
 
@@ -277,7 +358,7 @@ Budgets, the dashboard and budget alerts are the house's money: only its adults 
 - **The month picker** goes back to the house's first month with data and forward to months that already have expected bills or future-dated expenses.
 - **Charts** need a way to draw a pie, bars and a trend line in Hebrew (right to left) and English; ui-components.md says charts come in milestone 3 with the same tokens. Whether that's our own drawing or a free library is a plan decision, with a decision-log entry if it adds a dependency.
 - **Alert texts** name the category in the recipient's language (default categories are translated; the house's own names are as typed).
-- **Every "default assumed" point** in this spec (budget changes from the current month, removal with undo, hidden categories' budgets, no setup step, one alert per threshold per month, only 100% when jumping past both, the person who caused it also alerted, no alerts for past months, alerting at once when a budget is lowered under spending, the 12 months ending at the picked month, budget order and totals, stores' averages from trips only, all-time tag totals, upcoming list only for the current month, Today's budget section and place, future-dated expenses) is proposed here; the product docs don't say. Confirm or change.
+- **Every "default assumed" point** in this spec (budget changes from the current month, removal with undo, hidden categories' budgets, no setup step, one alert per threshold per month, only 100% when jumping past both, the person who caused it also alerted, no alerts for past months, alerting at once when a budget is lowered under spending, the 12 months ending at the picked month, budget order and totals, stores' averages from trips only, all-time tag totals, upcoming list only for the current month, Today's budget section and place, future-dated expenses; and for the added charts: the comparison's order and default, full totals in comparisons, where the category page opens from, averages over months with data, the calendar year and its link) is proposed here; the product docs don't say. Confirm or change.
 - **Release switches**: `dashboard` is new; the dashboard also needs `finance`, alerts also need `notifications`, and Stores' trips need `shopping` (without it, Stores shows spending only).
 - **Product documents** updated with this spec: finance.md (budgets' rules, alerts on real spending only, the dashboard replacing the month summary, upcoming large expenses), notifications.md (budget alert details), ui-ux.md (Today's budget section, the dashboard's place in navigation), each with a change-log line.
 - **Seeded test data** gains, for House A, budgets on several categories (one past 80%, one over 100%, one with an estimate in it, one changed mid-year), yearly and every-2-months bills for upcoming expenses, and 12+ months of expenses and income for the trend; House B stays empty for isolation tests.

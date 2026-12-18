@@ -8,6 +8,7 @@ Notifications arrive on the phone after the app is installed to the home screen.
 - 2026-12-07: Fixed recurring bills also wait for an adult to confirm them with "Paid" (spec 003) (product owner).
 - 2026-12-16: No notification is urgent: during quiet hours every notification waits; the house's notification defaults are the default reminder times (spec 008) (product owner).
 - 2026-12-16: Reminder choices, quiet periods, more than 3 arriving as one, a type turned off still in the list, 90 days in the list, 09:00 for things without a time, buttons acting as in the app (spec 008, accepted with the spec; plan).
+- 2026-12-18: Budget alerts: once per category, threshold and month; only 100% when a change jumps past both; also to the adult who caused it; only for the current month (spec 009, accepted with the spec; plan).
 
 ## Catalog
 
@@ -25,7 +26,7 @@ Notifications arrive on the phone after the app is installed to the home screen.
 | Document about to expire | Via its renewal task | Open | [Documents](documents.md#turning-into-a-task) |
 | Weekly digest (Sunday morning) | Everyone | Open Today | This document |
 
-People never get a notification about their own action (assigning yourself, your own comment). For a repeating task, each person is asked once, the first time. The open-pool alert goes once per task, from 09:00 on the day it's first due within 2 days.
+People never get a notification about their own action (assigning yourself, your own comment). A budget alert is the exception: it's about the house's budget, so the adult whose expense crossed the line gets it too. Each budget alert goes once per category, threshold and month, even if spending drops back and crosses again; a change that jumps past both 80% and 100% sends only the 100% one; and changes to past months never alert. For a repeating task, each person is asked once, the first time. The open-pool alert goes once per task, from 09:00 on the day it's first due within 2 days.
 
 A button on a notification does exactly what the same button does in the app. If it no longer applies (someone else took the task), nothing changes and Homi says what happened. Declining from a notification has no reason, and "Done" from a reminder doesn't ask "Did this cost anything?"; both are available in the app.
 

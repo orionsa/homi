@@ -13,6 +13,7 @@ The app is designed for a phone held in one hand first, with a real layout on co
 - 2026-12-05: Home-screen icon files made from the logo (T035).
 - 2026-12-09: A language switch before sign-in (Hebrew or English), remembered by the browser until someone is a member (spec 004; product owner).
 - 2026-12-11: Navigation chosen: a sidebar on computers and a drawer on phones, with an always-visible + button, in place of the bottom bar default; screens use the width on computers (spec 006; product owner).
+- 2026-12-18: Today's budget section, right after the bills (spec 009, accepted with the spec; plan).
 - 2026-12-11: Speed targets for opening screens and saving changes, and how they're measured, replace the assumed defaults (spec 006, AC-3.3, AC-3.4).
 - 2026-12-16: Today's sections and their order, and the notification bell (spec 008) (product owner).
 - 2026-12-17: Which of Today's sections sit in which column from 1024 px, as built (spec 008, T019).
@@ -28,7 +29,7 @@ Chosen by the product owner on 2026-12-11; the details are in [spec 006](../../s
 
 ## Today screen
 
-In this order (spec 008), each part hidden when it's empty, and shown only while its part of the app is released; with nothing at all, "Nothing needs you today". One column on phones; from 1024 px, 1–3 in the wide column and 4–7 beside them (research R13).
+In this order (spec 008), each part hidden when it's empty, and shown only while its part of the app is released; with nothing at all, "Nothing needs you today". One column on phones; from 1024 px, 1–3 in the wide column and 4–8 beside them (research R13).
 
 1. Waiting for my answer (task requests), with Accept and Decline
 2. Today: appointments and timed events by time, all-day and multi-day events, to-dos due today, and my own overdue to-dos
@@ -36,9 +37,10 @@ In this order (spec 008), each part hidden when it's empty, and shown only while
 4. Coming up: events from tomorrow to 3 days ahead
 5. The current shopping lists, each with how many items it has, and who's going shopping
 6. Bills waiting and bills that need a new payer
-7. The setup checklist, until setup is complete
+7. This month's spending against budget: spending in budgeted categories against the sum of their budgets, and each category at 80% or more (spec 009)
+8. The setup checklist, until setup is complete
 
-Later: this month's spending against budget (with budgets) and upcoming renewals (with documents).
+Later: upcoming renewals (with documents).
 
 **The bell:** in the top bar on phones and in the sidebar on computers, with the number of notifications not yet read; it opens the notification list ([notifications.md](notifications.md#the-notification-list)).
 
