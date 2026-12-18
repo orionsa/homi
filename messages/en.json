@@ -1511,7 +1511,6 @@
       "title": "Budgets",
       "appliesFromNow": "Changes apply from this month on. Earlier months keep the budget they had.",
       "noBudget": "No budget",
-      "perMonth": "{amount} a month",
       "listLabel": "Categories and their budgets",
       "hiddenTitle": "Hidden categories with a budget",
       "hidden": "Hidden",

@@ -147,7 +147,7 @@ function BudgetSheet({
         setError(result.error);
         return;
       }
-      onOpenChange(false);
+      openChange(false);
       toast({ message: t("saved"), tone: "success" });
       router.refresh();
     });
@@ -160,7 +160,7 @@ function BudgetSheet({
         setError(result.error);
         return;
       }
-      onOpenChange(false);
+      openChange(false);
       showUndo(
         t("removed"),
         () => setBudgetAction(item.categoryId, result.previousAmount),
@@ -170,10 +170,19 @@ function BudgetSheet({
     });
   }
 
+  // Closing the sheet forgets any message, so reopening starts clean.
+  function openChange(next: boolean) {
+    if (!next) {
+      setAmountError(undefined);
+      setError(null);
+    }
+    onOpenChange(next);
+  }
+
   return (
     <BottomSheet
       open={open}
-      onOpenChange={onOpenChange}
+      onOpenChange={openChange}
       title={t("sheetTitle", { name: item.name })}
       closeLabel={t("close")}
     >
