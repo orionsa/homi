@@ -62,16 +62,24 @@ The whole tour, for the release. Each task's pull request has its own "How to te
 12. Use VoiceOver (Mac) or a screen reader on the pie and trend: the amounts are read out. In Hebrew the trend's oldest month is on the right.
 13. On a laptop window: the dashboard sits beside or above the list as the month summary did, and nothing overflows.
 
-## Scenario 4: Today (US7)
+## Scenario 4: more charts (US9–US12)
+
+1. **Compared with:** on the current month, the comparison lists each category against last month, largest change first. Check two of them against last month's pie. A category with nothing last month says "new". Switch to "Same month last year" and check one category again. Pick the house's first month with data: it says there's nothing to compare with.
+2. **A category over time:** tap Food out's budget bar. Its page shows 12 columns, the budget line stepping from ₪800 to ₪1,000 where it changed, over-budget months marked in words, the total and the average. Tap a column: the expense list for that month and category. From the expense list's Supermarket filter, "Over time" opens Supermarket's page.
+3. **A tag's page:** open the seeded trip tag. The pie, the month columns and the must/nice bar show the same amounts as the lists under them. Tap a pie row: only that category's expenses of the tag.
+4. **The year:** tap "Year" on the dashboard. This year's income, expenses and what's left; check expenses against the sum of the months you can see in the columns. Pick last year: twelve full months. Tap a month column: the dashboard on that month. Tap a category: its page.
+5. Read the comparison and the year view with a screen reader: every amount is read out.
+
+## Scenario 5: Today (US7)
 
 1. Open Today. After the bills sections there's "This month: ₪… of ₪… budgeted (…%)", with Food out and Supermarket listed under it. Tapping a line opens Money.
 2. Remove every budget: the section is gone. Undo the last one: it's back.
 
-## Scenario 5: isolation and the switch (US8)
+## Scenario 6: isolation and the switch (US8)
 
 1. Sign in as House B. Money shows an empty dashboard, Budgets shows House B's categories with no budgets, and none of House A's alerts are in its list.
 2. As House B, open `/money/settings/budgets` with a House A category id in the form (dev tools): it answers "not found".
-3. Production with `dashboard` off (checked by the release-gate test, and by you after the release): `/money` shows the old month summary, there's no Budgets in settings, no budget section on Today, and no "Budget alerts" in personal settings.
+3. Production with `dashboard` off (checked by the release-gate test, and by you after the release): `/money` shows the old month summary, `/money/year` and the category pages are "page not found", tag pages have only their lists, there's no Budgets in settings, no budget section on Today, and no "Budget alerts" in personal settings.
 
 ## Undo after testing
 

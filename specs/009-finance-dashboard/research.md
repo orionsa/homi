@@ -7,6 +7,8 @@ Most of this spec reads money that spec 003 already stores, so the main risk is 
 - a once-per-month record of alerts (R2, R3);
 - charts drawn by Homi itself, without a library (R6).
 
+The owner added four chart features after the spec was merged (User Stories 9–12, R13–R16). They all read `monthTotals` too, so every chart agrees with the dashboard.
+
 ## R1. Budgets: one row per category and starting month
 
 - **Decision:** `finance.budgets` holds one row per category per month in which its budget started or changed: `category_id`, `starts_on` (the first day of a month), `amount` (agorot, more than 0, or **null for "no budget from this month on"**).
@@ -94,7 +96,7 @@ Most of this spec reads money that spec 003 already stores, so the main risk is 
   - the bill periods: `loadBills` once, then `billPartsIn` per month in memory;
   - `summarizeMonth` for each month.
 
-  `getMonthSummary` becomes `monthTotals` for one month. A new `getDashboard(tx, month)` asks for the 12 months ending at the picked month, and in the same transaction for:
+  `getMonthSummary` becomes `monthTotals` for one month. A new `getDashboard(tx, month)` asks for the 13 months ending at the picked month (the trend's 12, and the same month last year for the comparison, R13), and in the same transaction for:
   - budgets with their progress (R1);
   - stores (R7) and tags (R8);
   - upcoming large expenses (R9), for the current month only (AC-6.3).
@@ -111,18 +113,19 @@ Most of this spec reads money that spec 003 already stores, so the main risk is 
 
 ## R6. Charts: our own SVG components in `@/ui`, no library
 
-- **Decision:** five new components in `src/ui`, each only drawing what it's given:
+- **Decision:** six new components in `src/ui`, each only drawing what it's given:
   - **`ProgressBar`**: `value`, `max`, `estimate` (the hatched part), `tone` (`normal` / `warning` / `over`). Already planned in ui-components.md for budgets.
   - **`PieChart`**: slices with an amount, a colour (the category's colour from spec 003's palette) and a hatched part. The slices are drawn as SVG arcs.
   - **`ShareBar`**: one bar split in two, for must vs. nice-to-have.
-  - **`TrendChart`**: 12 groups of two columns (income, expenses, the expenses' estimated part hatched on top), and what's left as a marker with its amount. Months follow the reading direction: in Hebrew the oldest month is on the right.
+  - **`TrendChart`**: 12 groups of two columns (income, expenses, the expenses' estimated part hatched on top), and what's left as a marker with its amount. Months follow the reading direction: in Hebrew the oldest month is on the right. It also draws a **single series** (one category's months, R14; a tag's months, R15), with an optional **reference line** that can step from month to month (the budget that applied).
+  - **`ComparisonBars`**: one row per category with a bar going up or down from a zero line, and the change in shekels and percent beside it (R13).
   - **`ChartTable`**: a visually hidden table under each chart with the same numbers, for screen readers and anyone who can't tell the colours apart (AC-3.9).
 - **How they're drawn:**
   - **Hatching** is one SVG `<pattern>` of diagonal lines in the slice's own colour, and the same pattern as a CSS background for the progress bar, so "estimated" looks the same everywhere (AC-3.6).
   - **Each chart's legend** is a list of rows under it, each with its name, amount and share. **The rows are the tap targets** (a category's row opens the filtered list, AC-3.3), because a thin slice is too small to tap on a phone.
   - **Colours** come from the design tokens. The warning and over-budget tones also carry words ("Over budget"), never colour alone (AC-4.3).
 - **Rationale:**
-  - A pie, a split bar, a progress bar and grouped columns are about 300 lines of plain SVG in all.
+  - A pie, a split bar, a progress bar, up-and-down bars and grouped columns are about 400 lines of plain SVG in all.
   - A library would bring its own styles, left-to-right assumptions and a dependency to keep updated (constitution V, VI). Decision #77 chose the same for the calendar.
   - No new dependency means no decision is needed for FR-014, but one is recorded anyway (decision #90) so the next chart doesn't reopen the question.
 - **Alternatives:**
@@ -178,7 +181,8 @@ Most of this spec reads money that spec 003 already stores, so the main risk is 
     - `/money/settings/budgets` is "page not found" and the settings list has no Budgets row;
     - `checkBudgetAlerts` does nothing (R3);
     - "Budget alerts" isn't in personal settings (R4);
-    - Today has no budget section.
+    - Today has no budget section;
+    - there's no comparison, no category page, no year view, and tag pages keep spec 003's lists without charts (R13–R16).
   - **The old summary** stays in the code behind the switch until the release. Its removal is the release task's last step, after the owner turns `dashboard` on, so production never shows a gap.
 - **Rationale:** `main` must be releasable after every merge (constitution VIII). Swapping the summary out without a switch would show a half-built dashboard in production.
 - **Alternatives:** removing the summary at the first dashboard task (production would change before you approved it).
@@ -199,3 +203,50 @@ Most of this spec reads money that spec 003 already stores, so the main risk is 
   - **isolation:** both tables in `tests/integration/isolation.test.ts`;
   - **end-to-end:** the dashboard, budgets settings and Today, at phone size in he and en and on desktop;
   - **release gate:** a production-mode test for the `dashboard` switch.
+
+## R13. Comparing months (User Story 9)
+
+- **Decision:** a pure function, `compareMonths(picked, other)`, in `arithmetic/compareMonths.ts`, takes two `MonthSummary` values and answers:
+  - the expenses of both and their change;
+  - per category, both totals and the change in agorot and percent (rounded to a whole percent, away from zero, so a real change never shows as 0%), `"new"` when the other month had nothing;
+  - categories with spending in either month, largest change in shekels first (up or down), ties in the house's order.
+
+  `getDashboard` asks `monthTotals` for 13 months (the picked month and the 12 before it), so last year's same month comes with the trend at no extra cost. The previous month is the default; `?compare=year` switches to the same month last year, a link rather than a client-side switch, so it works without JavaScript and keeps the month picker's links simple.
+- **Totals compared** are the full ones (with expected and estimated parts), the same figures the dashboard shows for each month (AC-9.5), with a note naming the month that includes estimates.
+- **A month before the house's first data** gives "nothing to compare with" (AC-9.4): `monthTotals` already answers `null` for it.
+- **Alternatives:** comparing real spending only (the dashboard's own figures for those months would then differ from the comparison's).
+
+## R14. A category's page (User Story 10)
+
+- **Decision:** `/money/categories/<id>?month=YYYY-MM` and a query, `getCategoryHistory(tx, categoryId, month)`:
+  - the category's total and hatched part for each of the 12 months ending at `month`, from `monthTotals` (the same 12 months as the trend);
+  - the budget that applied each month, from `finance.budgets` (R1), read in one query of the category's rows;
+  - the 12 months' total, and the monthly average over months that have data (not before the house's first month, and not after the current month), rounded to the nearest agora.
+
+  It opens from a budget bar and from an "Over time" link beside the expense list's category filter (AC-10.4). Each column links to that month's filtered list. A hidden category works the same; a deleted one is "not found" (AC-10.5).
+- **Alternatives:** a bottom sheet on the dashboard (no address to come back to, and too cramped for 12 columns and a line on a phone).
+
+## R15. Charts on a tag's page (User Story 11)
+
+- **Decision:** spec 003's `/money/tags/<id>` keeps `getTagSummary` unchanged and draws its existing figures:
+  - `byCategory` as a `PieChart`, each row opening the tag's expenses in that category (a filter on the same page, `?category=`);
+  - `byMonth` as a single-series `TrendChart` from the tag's first month to its last, months in between with nothing shown as empty columns;
+  - `must` and `niceToHave` as the `ShareBar`.
+
+  While `dashboard` is off in production the page stays exactly as spec 003 built it (lists only). A tag never has expected or estimated amounts (a bill doesn't pass tags on), so nothing is hatched (AC-11.2).
+- **Alternatives:** a 12-month window for tags (a long project would be cut).
+
+## R16. The year view (User Story 12)
+
+- **Decision:** `/money/year?year=YYYY` and a query, `getYear(tx, year)`:
+  - `monthTotals` for January to December of that year, in the house's time zone;
+  - the year's income, expenses, what's left, expected and estimated: the sums of the twelve months (months with no data count as nothing), so they equal the dashboard's months to the agora (SC-009);
+  - must and nice-to-have, summed the same way;
+  - per category: the year total and the monthly average over the months "with data so far" (from the house's first month with data, up to the current month or December), largest total first;
+  - the twelve months as the trend's chart, each column opening the dashboard on its month.
+
+  The year picker goes from the house's first year with data to the current year, or the next year when it already has expected bills or future-dated expenses. The dashboard has a "Year" link next to the month picker. The money section bar doesn't change (spec 006, AC-5.1).
+- **Alternatives:**
+  - the last 12 months (the dashboard's trend already is that);
+  - a financial year that starts in another month (Israeli households report by calendar year);
+  - a sixth money section (one more tab on a narrow phone for a screen opened a few times a year).

@@ -10,6 +10,7 @@ Finance replaces the monthly Google Sheet: every expense and income takes second
 - 2026-12-08: A bill's amount is per payment; a real bill sets the amount for later estimates; deleting the expense of a paid bill puts the payment back to waiting (spec 003 plan, for the product owner to confirm).
 - 2026-12-18: Budget alerts count real spending only; the dashboard replaces the month summary at the top of the money screen; upcoming large expenses are yearly and every-2-months bills in the next 3 months (spec 009) (product owner).
 - 2026-12-18: Budget changes apply from the current month on; removing has Undo; hidden categories keep their budget; the trend ends at the picked month; budgets largest share first with a total; store averages from shopping trips; tags' all-time totals; upcoming only on the current month (spec 009, accepted with the spec; plan).
+- 2026-12-18: More charts: comparing a month with the previous month and the same month last year, a page per category over 12 months, charts on a tag's page, and a year view (spec 009) (product owner).
 
 ## Expenses
 
@@ -73,7 +74,7 @@ Tags group expenses that belong together across categories and months, such as a
 - **Added any time:** to a new expense, or later to any expense, including ones created by a shopping trip, a task or a recurring bill. Each expense is tagged on its own; a recurring bill doesn't pass tags to its future expenses.
 - **Refunds count:** a refund takes its expense's tags, so a tag's total is what was finally paid.
 - **Archiving:** when the trip is over, archive the tag. It no longer appears when picking tags, but stays on its expenses and in the tag's page. A tag can be renamed. A tag that's on any expense can't be deleted, only archived, like a category.
-- **The tag's page:** what it finally cost in total; split by category, by month and by must or nice-to-have; and the list of its expenses with their refunds.
+- **The tag's page:** what it finally cost in total; split by category (a pie chart), by month (columns) and by must or nice-to-have; and the list of its expenses with their refunds.
 - **Totals are per tag.** An expense with two tags is counted in both tags' totals, so tag totals are never added together.
 
 ## Categories
@@ -124,7 +125,13 @@ At the top of the money screen, in place of the month summary, with the month's 
 - **Tags:** the total of each tag that isn't archived, across all months, opening the tag's page.
 - **Upcoming large expenses**, such as "Car insurance, about ₪4,200, expected in March": every payment of a yearly or every-2-months bill in the next 3 months. Shown only on the current month.
 
+- **Compared with:** each category's spending against the previous month, or the same month last year, in shekels and percent ("new" for a category with nothing in the other month).
+
 Estimated amounts are drawn differently from real ones (for example hatched), so a month with estimates is easy to spot.
+
+**A category over time:** each category has a page with its last 12 months as columns, the budget that applied each month as a line, and its total and monthly average. It opens from the category's budget bar and from the expense list's category filter.
+
+**The year:** a calendar year at a glance, from the dashboard's "Year" link: income, expenses and what's left (saved) for the year, the twelve months side by side, must vs. nice-to-have, and each category's year total and monthly average.
 
 ## Phase 2
 

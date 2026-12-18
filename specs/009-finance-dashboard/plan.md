@@ -10,7 +10,8 @@ Money gets a dashboard and monthly budgets. This spec adds:
 - **an optional budget per category**, from a month on;
 - **an alert to every adult** at 80% and 100% of a budget;
 - **the dashboard** at the top of the money screen, in place of the month summary: the tiles, a pie by category, must vs. nice-to-have, budgets' progress bars, the 12-month trend, stores, tags and upcoming large bills, with estimates hatched;
-- **a budget section on Today.**
+- **a budget section on Today;**
+- **more charts, added by you after the spec** (User Stories 9–12): each category against last month and the same month last year, a page per category over 12 months with its budget line, charts on a tag's page, and a year view.
 
 **How:**
 
@@ -24,7 +25,8 @@ Money gets a dashboard and monthly budgets. This spec adds:
 
   An alert exists only if the change saved, and arrives within spec 008's minute. No new scheduled job.
 - **The dashboard stores nothing** (R5). Spec 003's month summary is split, so the summary, the dashboard and its 12-month trend all come from one function, `monthTotals`. The dashboard and the expense list can't disagree.
-- **Charts are drawn by Homi itself** (R6): a pie, a split bar, progress bars and trend columns in plain SVG, in `@/ui`. Each has a hidden table with the same numbers for screen readers. No chart library.
+- **The new charts reuse the same pieces** (R13–R16): the comparison, a category's page and the year view are all `monthTotals` over 12 or 13 months, and the tag page draws the figures spec 003 already works out. Every number on them equals the dashboard's for the same months (SC-009).
+- **Charts are drawn by Homi itself** (R6): a pie, a split bar, progress bars, up-and-down bars and trend columns in plain SVG, in `@/ui`. Each has a hidden table with the same numbers for screen readers. No chart library.
 - **Behind a new `dashboard` release switch** (R11). Until you turn it on, production keeps spec 003's month summary and sends no budget alerts.
 
 Decisions and their reasons: [research.md](research.md). Tables: [data-model.md](data-model.md). Addresses: [contracts/routes.md](contracts/routes.md). Module functions: [contracts/finance-module.md](contracts/finance-module.md). Manual tour: [quickstart.md](quickstart.md).
@@ -59,8 +61,8 @@ Migrations 0031 and 0032.
 - `main` releasable after every merge.
 
 **Scale/Scope**: 2–3 houses, about 20 categories each, a few budget changes a month. The scope is:
-- 1 new screen (Budgets) and 1 reworked screen (the money month), plus 1 Today section;
-- 5 new `@/ui` components;
+- 3 new screens (Budgets, a category's page, the year) and 2 reworked ones (the money month, a tag's page), plus 1 Today section;
+- 6 new `@/ui` components;
 - 2 tables and 1 notification type.
 
 ## Constitution Check
@@ -69,12 +71,12 @@ Migrations 0031 and 0032.
 
 | Principle | How this plan complies | Status |
 | --- | --- | --- |
-| I. Product documents are the source of truth | Behaviour traces to finance.md ("Budgets", "Dashboard"), notifications.md (the budget alert row) and ui-ux.md (Today). This PR writes the spec's accepted defaults into finance.md, notifications.md and ui-ux.md, each with a change-log line. Points the spec leaves open are flagged below. | Pass |
+| I. Product documents are the source of truth | Behaviour traces to finance.md ("Budgets", "Dashboard", "Tags"; the new charts added there by you in this PR), notifications.md (the budget alert row) and ui-ux.md (Today). This PR writes the spec's accepted defaults into finance.md, notifications.md and ui-ux.md, each with a change-log line. Points the spec leaves open are flagged below. | Pass |
 | II. Module boundaries | Everything new is in `src/modules/finance` and its schema. Finance calls `notifications.enqueue` and `identity.listAdults` through their index files, inside its transaction, as spec 008's "bill waiting" does. Stores' trip counts come from finance's own expenses, so finance doesn't read shopping (R7). The one change in `notifications` is its own catalog and type list. | Pass |
 | III. Data safety | Both tables are household tables with RLS, audit and soft-delete columns. Removing a budget writes "no budget from this month on" and deletes nothing (R1). Alert records are only added. Money is in agorot; the month and "this month" are in the house's time zone. | Pass |
-| IV. Every acceptance criterion tested | All 46 criteria map to tests named `009 AC-x.y` and to quickstart steps. Isolation tests cover both tables. A callers test fails if a money command forgets the alert check. The release gate is checked in production mode. No real-phone check is needed: budget alerts reuse spec 008's delivery, which is already on the pre-production list. | Pass |
-| V. Simplicity and zero cost | No package and no service. Charts are about 300 lines of SVG (decision #90). No scheduled job and no stored totals. | Pass |
-| VI. Mobile-first, Hebrew-first, one design system | `ProgressBar`, `PieChart`, `ShareBar`, `TrendChart` and `ChartTable` go in `@/ui` and the gallery. Every text is in he and en. Charts follow the reading direction. Tap targets are list rows, not thin slices. One column on phones, the spec 006 columns from 1024 px. | Pass |
+| IV. Every acceptance criterion tested | All 65 criteria map to tests named `009 AC-x.y` and to quickstart steps. Isolation tests cover both tables. A callers test fails if a money command forgets the alert check. The release gate is checked in production mode. No real-phone check is needed: budget alerts reuse spec 008's delivery, which is already on the pre-production list. | Pass |
+| V. Simplicity and zero cost | No package and no service. Charts are about 400 lines of SVG (decision #90). No scheduled job and no stored totals. | Pass |
+| VI. Mobile-first, Hebrew-first, one design system | `ProgressBar`, `PieChart`, `ShareBar`, `TrendChart`, `ComparisonBars` and `ChartTable` go in `@/ui` and the gallery. Every text is in he and en. Charts follow the reading direction. Tap targets are list rows, not thin slices. One column on phones, the spec 006 columns from 1024 px. | Pass |
 | VII. Reviewable by a human | One task per pull request, or a batch when you call `/batch-tasks`. You test and merge each. | Pass |
 | VIII. Public repository, production-ready | The `dashboard` switch keeps production exactly as it is now. The seed holds amounts and names only. Errors come back as translation keys. | Pass |
 
@@ -92,8 +94,13 @@ Points the spec doesn't settle, which this plan decides. Tell me if you want any
    - Refunds on a trip's expenses lower its store's average.
 4. **Tags with ₪0** still appear on the dashboard, as long as they aren't archived (R8).
 5. **The trend** shows income and expenses as two columns per month, with the estimated part of the expenses hatched on top, and what's left as a marker with its amount (R6). It isn't three lines: hatching a line can't show an estimate.
-6. **The old month summary stays in the code**, behind the switch, until you turn `dashboard` on. The release task then removes it (R11).
-7. **Technical, for your information:**
+6. **The new charts' details** (R13–R16, all marked "default assumed" in the spec):
+   - The comparison defaults to last month; "same month last year" is one tap away. It compares full totals, estimates included, as each month's dashboard shows them.
+   - A category's page opens from its budget bar and from "Over time" beside the expense list's category filter; the pie's rows still filter the list.
+   - Averages (category page, year) count only months with data, so a house in its fourth month isn't averaged over 12.
+   - The year is a calendar year, opened from a "Year" link beside the month picker; money's section bar doesn't get a sixth tab.
+7. **The old month summary stays in the code**, behind the switch, until you turn `dashboard` on. The release task then removes it (R11).
+8. **Technical, for your information:**
    - **No new package:** our own chart components (decision #90).
    - **The architecture's sketch changes a little:** alerts are recorded per category, not per budget row, and a budget's amount can be empty for "no budget from here". docs/architecture/data-model.md is updated in this PR, with decisions #88–#90.
 
@@ -105,7 +112,7 @@ Points the spec doesn't settle, which this plan decides. Tell me if you want any
 specs/009-finance-dashboard/
 ├── spec.md
 ├── plan.md                    # this file
-├── research.md                # R1–R12
+├── research.md                # R1–R16
 ├── data-model.md              # budgets, budget_alerts_sent, the new type
 ├── quickstart.md              # the manual tour
 ├── contracts/
@@ -132,16 +139,18 @@ src/
 ├── modules/finance/
 │   ├── index.ts                              # contract: contracts/finance-module.md
 │   ├── budget-alerts.ts (+ test, callers test)
-│   ├── arithmetic/budgetMonth.ts, trend.ts   # pure rules, unit-tested
+│   ├── arithmetic/budgetMonth.ts, trend.ts, compareMonths.ts, yearTotals.ts  # pure rules, unit-tested
 │   ├── commands/budgets.ts                   # setBudget, removeBudget
 │   ├── commands/*                            # each spending command calls checkBudgetAlerts
-│   └── queries/monthTotals.ts, getDashboard.ts, getBudgetProgress.ts, listBudgets.ts, tags.ts
+│   └── queries/monthTotals.ts, getDashboard.ts, getBudgetProgress.ts, listBudgets.ts, tags.ts, getCategoryHistory.ts, getYear.ts
 ├── modules/notifications/
 │   ├── rules/catalog.ts                      # budget_alert
 │   └── messages.ts                           # its texts and values
-├── ui/components/ProgressBar.tsx, PieChart.tsx, ShareBar.tsx, TrendChart.tsx, ChartTable.tsx
+├── ui/components/ProgressBar.tsx, PieChart.tsx, ShareBar.tsx, TrendChart.tsx, ComparisonBars.tsx, ChartTable.tsx
 ├── app/(app)/(shell)/
 │   ├── money/page.tsx, money/dashboard/*      # the dashboard's parts, behind the switch
+│   ├── money/categories/[id]/, money/year/    # a category over time, the year
+│   ├── money/tags/[id]/page.tsx               # charts behind the switch
 │   ├── money/settings/page.tsx, money/settings/budgets/  # Budgets
 │   ├── page.tsx, TodayBudget.tsx              # Today's section
 │   └── profile/notifications/                 # unchanged code: the type appears by its feature
@@ -169,22 +178,26 @@ Each step is one or more task pull requests into `main` (or a batch, when you ca
 2. **One set of numbers** (R5): `monthTotals`, with `getMonthSummary` moved onto it; spec 003's summary tests still pass unchanged. Then `getBudgetProgress`, `listTagTotals`, stores, upcoming and `getDashboard`, tested against hand-worked months (SC-003). Speed measurement page.
 3. **Budgets settings, US1:** `setBudget`, `removeBudget`, `listBudgets`, `/money/settings/budgets`, the settings row, undo.
 4. **Alerts, US2:** `checkBudgetAlerts`, the calls in every spending command and the callers test, the `budget_alert` type and texts, "Budget alerts" in personal settings.
-5. **Chart components:** `ProgressBar`, `PieChart`, `ShareBar`, `TrendChart`, `ChartTable` in `@/ui` and the gallery, with hatching, both directions and screen-reader tables.
+5. **Chart components:** `ProgressBar`, `PieChart`, `ShareBar`, `TrendChart` (with the single-series and reference-line variants), `ComparisonBars`, `ChartTable` in `@/ui` and the gallery, with hatching, both directions and screen-reader tables.
 6. **The dashboard, US3–US4:** the money page's top behind the switch: tiles, pie, must vs. nice, budgets, trend, the empty month, both widths.
 7. **Stores, tags and upcoming, US5–US6.**
 8. **Today, US7.**
-9. **Seed, isolation and the switch, US8:** `seed-budgets.ts`, the full role and isolation sweep, the production-mode release gate, docs.
-10. **Release:** you run the quickstart and turn on `dashboard` in production; then the old month summary is removed.
+9. **Compared with, US9:** `compareMonths`, the 13-month dashboard read, the comparison part and its switch.
+10. **A category over time, US10:** `getCategoryHistory`, `/money/categories/[id]`, the links from budget bars and the list's filter.
+11. **Tag charts, US11:** the tag page's charts behind the switch.
+12. **The year, US12:** `getYear`, `/money/year`, the "Year" link.
+13. **Seed, isolation and the switch, US8:** `seed-budgets.ts`, the full role and isolation sweep, the production-mode release gate, docs.
+14. **Release:** you run the quickstart and turn on `dashboard` in production; then the old month summary is removed.
 
-Steps 3–4 (budgets and alerts) and steps 5–7 (charts and dashboard) don't depend on each other once step 2 is in. Either can go first.
+Steps 3–4 (budgets and alerts) and steps 5–7 (charts and dashboard) don't depend on each other once step 2 is in. Either can go first. Steps 9–12 need the chart components (step 5) and, except the tag charts, the dashboard (step 6).
 
 ## Owner actions (things only you can do)
 
 | When | What | Guide |
 | --- | --- | --- |
-| This PR | Approve the plan, including flagged points 1–6. | This PR |
+| This PR | Approve the amended spec (User Stories 9–12) and the plan, including flagged points 1–7. | This PR |
 | Each task or batch | Run its "How to test" on the preview, then merge. | The pull request |
-| Step 10 | Run the quickstart on a preview, then turn on `dashboard` in production. `notifications` must also be on for alerts to go out there. | quickstart.md, release-switches runbook |
+| Step 14 | Run the quickstart on a preview, then turn on `dashboard` in production. `notifications` must also be on for alerts to go out there. | quickstart.md, release-switches runbook |
 
 Nothing needs keys, accounts or settings in Vercel or Supabase.
 

@@ -43,6 +43,8 @@ Does nothing in production while `dashboard` or `notifications` is off.
 
 ### `monthTotals(tx, houseId, months): Promise<Map<Month, MonthSummary | null>>`
 
+Used by `getMonthSummary`, `getDashboard`, `getCategoryHistory` and `getYear`.
+
 In `queries/monthTotals.ts`. Spec 003's month summary for one or more months, from three queries and one `loadBills` (research R5). It answers `null` for a month before the house's first month with data. `getMonthSummary` now calls it.
 
 ## Queries
@@ -57,6 +59,8 @@ type Dashboard = {
   month: Month;
   isCurrentMonth: boolean;
   summary: MonthSummary;               // spec 003's, unchanged: tiles, categories, must / nice
+  compare: "month" | "year";           // ?compare=, default "month"
+  comparison: MonthComparison | null;  // null: the other month is before the house's first data
   trend: { month: Month; totals: { income: number; expenses: number; notYetReal: number; left: number } | null }[]; // 12, oldest first
   budgets: BudgetProgress;             // as getBudgetProgress
   stores: { storeId: string; name: string; spent: number; trips: number; averagePerTrip: number | null }[]; // largest first
@@ -67,6 +71,45 @@ type Dashboard = {
 ```
 
 All amounts are in agorot. `stores` reads `trips` and `averagePerTrip` from finance's own rows (research R7). `upcoming` lists the open periods of yearly and every-2-months bills due in the 3 months after the current one (R9).
+
+```ts
+type MonthComparison = {
+  other: Month;
+  expenses: { picked: number; other: number; change: number };
+  estimatesIn: ("picked" | "other")[];
+  categories: { categoryId: string; picked: number; other: number; change: number; percent: number | "new" }[];
+};
+```
+
+The comparison comes from `compareMonths` (research R13), over the same `monthTotals` as the trend.
+
+### `getCategoryHistory(tx, categoryId, month): Promise<CategoryHistory>`
+
+```ts
+type CategoryHistory = {
+  categoryId: string;
+  hidden: boolean;
+  months: { month: Month; total: number | null; notYetReal: number; budget: number | null }[]; // 12, oldest first
+  total: number;
+  average: number | null;   // over months with data (research R14)
+};
+```
+
+Refuses `not-found` for a category that isn't in the house or is deleted (AC-10.5).
+
+### `getYear(tx, year): Promise<YearView>`
+
+```ts
+type YearView = {
+  year: number;
+  totals: { income: number; expenses: number; left: number; expected: number; estimated: number; must: number; niceToHave: number };
+  months: { month: Month; totals: { income: number; expenses: number; notYetReal: number; left: number } | null }[]; // Jan–Dec
+  categories: { categoryId: string; total: number; average: number }[]; // largest total first
+  range: { first: number | null; last: number };
+};
+```
+
+Every total is the sum of its months' `monthTotals` (research R16, SC-009).
 
 ### `getBudgetProgress(tx, month): Promise<BudgetProgress>`
 
@@ -94,6 +137,10 @@ The settings screen's list: every category that isn't deleted, in order, with `h
 ### `listTagTotals(tx): Promise<{ tagId; name; total }[]>`
 
 Tags that aren't archived or deleted, each with what its expenses finally cost across all months (research R8). Also exported for the tags screen's later use.
+
+### `compareMonths(picked, other): MonthComparison` (arithmetic, internal)
+
+Pure; unit-tested (research R13).
 
 ## Errors
 

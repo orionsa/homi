@@ -69,7 +69,8 @@ That a category's 80% or 100% alert went out for a month (research R2).
 | Worked out | From |
 | --- | --- |
 | A month's totals, by category and must | `expense_months`, `income_entries`, bill periods (spec 003, `monthTotals`) |
-| The 12-month trend | the same, for 12 months in one pass |
+| The 12-month trend, the comparison, a category's 12 months, the year | the same, for 12 or 13 months in one pass |
+| A category's budget line | that category's `budgets` rows |
 | Budget progress | `budgets` + the month's totals per category |
 | Stores and trips | `expenses.store_id`, `source = 'shopping'`, `source_id`, and `expense_months` |
 | Tag totals | `expense_tags`, `expense_months` |
