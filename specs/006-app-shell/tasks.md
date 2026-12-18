@@ -292,29 +292,26 @@ description: "Tasks for spec 006 — App shell, navigation and desktop layout"
   - **How to test manually** (preview link):
     1. Quickstart Scenario 4, steps 1–2: in your browser's developer tools, choose a slow network ("Slow 4G"), then tap navigation items and save buttons.
 
-- [ ] T006 [US3] Make fewer trips to the database if T001's numbers still miss the targets, in src/lib/release.ts and src/lib/auth.ts
-  - **Blocked by**: T001 (its after-region numbers), T003
+- [x] T006 [US3] Make fewer trips to the database (steps 1 and 2 of research R2), in src/lib/release-switches.ts, src/lib/release.ts and src/lib/auth.ts
+  - **Blocked by**: T003. Built without T001's after-region numbers: the product owner asked for steps 1 and 2 anyway, as a clean start before spec 009 (2026-12-18). Step 3 (`getClaims`) is not done: it would let a signed-out device keep opening pages until its token runs out.
   - **Covers**: AC-3.3 (manual-only, code part)
-  - **Files** (only those needed, in research R2's order):
-    - src/lib/release.ts (`readReleaseSwitches`, one query per request) with src/lib/release.test.ts;
-    - src/app/(app)/(shell)/layout.tsx (membership and switches in one transaction);
-    - src/lib/auth.ts (`getClaims` in pages);
-    - docs/architecture/decisions.md (for `getClaims`);
-    - docs/runbooks/accounts-setup.md (switching on signing keys, if the projects still use the shared secret).
+  - **Files**:
+    - src/lib/release-switches.ts (new): `FEATURES`, `readReleaseSwitch` (still used by the jobs) and `readReleaseSwitches`, every switch in one query. Kept apart from release.ts so auth.ts can use it without the two files importing each other;
+    - src/lib/auth.ts: one cached read per request gives both `getMembership` and `getReleaseSwitches`, in one transaction;
+    - src/lib/release.ts: `isReleased` answers from `getReleaseSwitches`; it re-exports what release-switches.ts has, so other imports didn't change;
+    - src/lib/auth.test.ts (new), src/lib/release.test.ts, tests/integration/release.test.ts;
+    - docs/architecture/architecture.md (change log).
   - **Acceptance criteria**:
-    - **If T001's after-region numbers already meet the targets:** this task's pull request only records that, with the table, and is closed without code. It's ticked with a note.
-    - **Otherwise:**
-      - each step is its own commit, with the script's table after it;
-      - the steps stop when the targets are met;
-      - behaviour is unchanged: the whole test suite passes, and signing out on one device still signs out within the token's lifetime (documented).
+    - every page reads the person's membership and all the release switches in one transaction, once per request, instead of one transaction for the membership and one per switch;
+    - behaviour is unchanged: the whole test suite passes; signed out, every switch still counts as off; a flipped switch still takes effect on the next request.
   - **Tests**:
-    - integration: `readReleaseSwitches` returns every switch and is read once per request;
-    - unit: `isReleased` uses it;
-    - existing sign-in tests pass;
-    - with `getClaims`, a test with a tampered token is refused.
+    - integration: `readReleaseSwitches` returns every switch, as a signed-in person, and sees a flip at once;
+    - unit: `isReleased` answers from the request's switches; membership and switches come from one transaction, once per request; signed out, no transaction and every switch off.
   - **How to test manually**:
-    1. Read the table in the pull request.
-    2. On your phone, over mobile data, open Today, Members and Profile three times each. Each opens in about a second or less.
+    1. On the preview link, click through Today, Money, Shopping, Tasks and Members: everything appears as before.
+    2. T001's speed table is still to come; it will show the numbers with this change in.
+
+---
 
 **Checkpoint**: the frame on `main` is complete and fast. Money comes next, in its own pull request.
 

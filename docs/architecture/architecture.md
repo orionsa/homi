@@ -111,6 +111,7 @@ Homi is one Next.js app on Vercel, backed by Supabase, organised as a modular mo
 - 2026-12-17: The service worker (spec 008, T005): `public/sw.js` shows phone notifications and handles taps and buttons, with no `fetch` handler and no caching (decision #79). The Content Security Policy gains `worker-src 'self'`, the request proxy leaves `/sw.js` alone, and it's served `no-cache`.
 - 2026-12-17: Sending notifications (spec 008, T004): `web-push` 4.0.0 and the push keys (required in production and on previews), the sender (`sendDue`: claim, commit, push, record each device's result), and the `notifications-send` job every minute (migration 0022). The job registry has a second kind of job that runs its own transactions, so none stays open while waiting on a push service (decision #80).
 - 2026-12-17: The notifications module's first code (spec 008, T002): its errors, input checks, the catalog, quiet hours, device labels and the retry plan, as pure rules in `rules/`; identity gains `listAdults` and `getNotificationProfiles`. The house-clock helpers (`localDayAndTime`, `zonedMoment`) move from the tasks module to `src/lib/zoned-time.ts`, so notifications uses them without importing tasks (tasks will call notifications).
+- 2026-12-18: Fewer trips to the database (spec 006, T006, research R2 steps 1 and 2): all the release switches are read in one query (`readReleaseSwitches`, `src/lib/release-switches.ts`), in the same transaction as the person's membership, once per request (`readRequestBasics` in `src/lib/auth.ts`, behind `getMembership` and `getReleaseSwitches`). Before, each page used one transaction for the membership and one per switch. Step 3 (`getClaims` instead of `getUser`) is not done.
 
 ## At a glance
 
@@ -337,7 +338,7 @@ Every change keeps the app production-ready:
 
 ## Release switches
 
-`main` deploys to production on every merge, so unfinished work must be invisible there. Each feature (spec) has a release switch, off in production and on locally and in previews until the product owner approves the finished feature. Switches are rows in `platform.release_switches`, flipped by the product owner in the Supabase dashboard; they take effect on the next request with no code change or redeploy. Pages call `requireReleased(feature)` and links check `isReleased(feature)` (`src/lib/release.ts`); the steps for flipping a switch are in [docs/runbooks/release-switches.md](../runbooks/release-switches.md).
+`main` deploys to production on every merge, so unfinished work must be invisible there. Each feature (spec) has a release switch, off in production and on locally and in previews until the product owner approves the finished feature. Switches are rows in `platform.release_switches`, flipped by the product owner in the Supabase dashboard; they take effect on the next request with no code change or redeploy. Pages call `requireReleased(feature)` and links check `isReleased(feature)` (`src/lib/release.ts`), which answer from every switch read once per request, together with the person's membership; the steps for flipping a switch are in [docs/runbooks/release-switches.md](../runbooks/release-switches.md).
 
 ## Free-tier limits to watch
 

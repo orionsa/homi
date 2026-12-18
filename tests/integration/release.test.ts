@@ -12,7 +12,7 @@ import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 
 import { createDb, type Database } from "@/lib/db/client";
 import { withUserTransaction } from "@/lib/db/transaction";
-import { FEATURES, readReleaseSwitch } from "@/lib/release";
+import { FEATURES, readReleaseSwitch, readReleaseSwitches } from "@/lib/release";
 
 let db: Database;
 let original: boolean;
@@ -66,6 +66,19 @@ describe("readReleaseSwitch", () => {
       db,
     );
     await expect(attempt).rejects.toThrow(/permission denied/);
+  });
+});
+
+describe("readReleaseSwitches (spec 006, T006)", () => {
+  it("006 T006 reads every switch in one query, as a signed-in person, and sees a flip at once", async () => {
+    await setFoundation(false);
+    const before = await withUserTransaction(user, readReleaseSwitches, db);
+    expect([...before.keys()].sort()).toEqual([...FEATURES].sort());
+    expect(before.get("foundation")).toBe(false);
+
+    await setFoundation(true);
+    const after = await withUserTransaction(user, readReleaseSwitches, db);
+    expect(after.get("foundation")).toBe(true);
   });
 });
 

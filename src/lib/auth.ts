@@ -6,6 +6,7 @@ import { cache } from "react";
 
 import { withUserTransaction, type SignedInUser } from "@/lib/db/transaction";
 import { googlePictureUrl } from "@/lib/photos/storage";
+import { NO_SWITCHES, readReleaseSwitches, type ReleaseSwitches } from "@/lib/release-switches";
 import { REQUEST_PATH_HEADER } from "@/lib/request-path";
 import { safeNext, signInUrl } from "@/lib/safe-next";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -58,14 +59,38 @@ export async function requireUser(): Promise<SignedInUser> {
 }
 
 /**
+ * What almost every page needs from the database, read in one transaction once
+ * per request (spec 006, T006; research R2, step 2): the person's member and
+ * house, and every release switch. The server and the database are far enough
+ * apart that each transaction costs several network round trips, so reading
+ * these together saves a transaction on every page.
+ */
+const readRequestBasics = cache(
+  async (): Promise<{ membership: CurrentMember | null; switches: ReleaseSwitches }> => {
+    const user = await getSession();
+    if (!user) return { membership: null, switches: NO_SWITCHES };
+    return withUserTransaction(user, async (tx) => ({
+      membership: await getCurrentMember(tx),
+      switches: await readReleaseSwitches(tx),
+    }));
+  },
+);
+
+/**
  * The signed-in person's member and house, or null (signed out, or no house).
  * Once per request. Used for their language and theme on every page.
  */
-export const getMembership = cache(async (): Promise<CurrentMember | null> => {
-  const user = await getSession();
-  if (!user) return null;
-  return withUserTransaction(user, getCurrentMember);
-});
+export async function getMembership(): Promise<CurrentMember | null> {
+  return (await readRequestBasics()).membership;
+}
+
+/**
+ * Which features are switched on in production, for this request; all off when
+ * signed out. Pages ask through `isReleased` in src/lib/release.ts.
+ */
+export async function getReleaseSwitches(): Promise<ReleaseSwitches> {
+  return (await readRequestBasics()).switches;
+}
 
 /** The signed-in person with their member and house; without a house, the no-house screen (AC-1.8). */
 export async function requireMember(): Promise<{ user: SignedInUser } & CurrentMember> {

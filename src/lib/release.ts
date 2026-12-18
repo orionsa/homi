@@ -1,11 +1,10 @@
 import "server-only";
 
 import { notFound } from "next/navigation";
-import { cache } from "react";
 
-import { getSession } from "@/lib/auth";
-import { withUserTransaction, type Transaction } from "@/lib/db/transaction";
+import { getReleaseSwitches } from "@/lib/auth";
 import { parseEnv, type Env } from "@/lib/env";
+import type { Feature } from "@/lib/release-switches";
 
 /**
  * Release switches (spec 001, AC-7.6, FR-046; research R11; decision #26).
@@ -18,44 +17,30 @@ import { parseEnv, type Env } from "@/lib/env";
  * The product owner flips a switch in the Supabase dashboard
  * (docs/runbooks/release-switches.md). It takes effect on the next request:
  * nothing is cached beyond one request, and no code change or redeploy is
- * needed.
+ * needed. All the switches are read once per request, in one query.
  *
  * A gated page starts with `await requireReleased("feature")`; a link to it
  * is shown only when `await isReleased("feature")`.
  */
 
-/** Every feature with a switch. Each one's row is added by a migration, off. */
-export const FEATURES = [
-  "foundation",
-  "houses",
-  "finance",
-  "shopping",
-  "tasks",
-  "notifications",
-] as const;
-
-export type Feature = (typeof FEATURES)[number];
-
-/** Whether the feature's switch is on in production. A missing row counts as off. */
-export async function readReleaseSwitch(tx: Transaction, feature: Feature): Promise<boolean> {
-  const row = await tx
-    .selectFrom("platform.release_switches")
-    .select("enabled_in_production")
-    .where("feature", "=", feature)
-    .executeTakeFirst();
-  return row?.enabled_in_production ?? false;
-}
+export {
+  FEATURES,
+  readReleaseSwitch,
+  readReleaseSwitches,
+  type Feature,
+  type ReleaseSwitches,
+} from "@/lib/release-switches";
 
 /**
- * Reads a switch once per request. The table is readable only when signed
- * in; signed out, every switch counts as off (unreleased pages are
- * members-only anyway).
+ * A switch for this request. All switches are read in one query, together with
+ * the person's membership, once per request (src/lib/auth.ts,
+ * `getReleaseSwitches`; spec 006, T006). Signed out, every switch counts as
+ * off: the table is readable only when signed in, and unreleased pages are
+ * members-only anyway.
  */
-const readForThisRequest = cache(async (feature: Feature): Promise<boolean> => {
-  const user = await getSession();
-  if (!user) return false;
-  return withUserTransaction(user, (tx) => readReleaseSwitch(tx, feature));
-});
+async function readForThisRequest(feature: Feature): Promise<boolean> {
+  return (await getReleaseSwitches()).get(feature) ?? false;
+}
 
 export type ReleaseContext = {
   homiEnv: Env["HOMI_ENV"];
