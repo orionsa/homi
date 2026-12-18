@@ -118,7 +118,8 @@ No setup task. The plan (PR #136) and this list are the setup. No new package (d
     - Stores per research R7: spending, trips counted by `source_id` of `source = 'shopping'` expenses, the average over trip expenses only, rounded to the nearest agora.
     - Tags per research R8: not archived or deleted, all-time total, ₪0 tags included, largest first.
     - Upcoming per research R9: open periods of yearly and every-2-months bills due in the 3 months after the current one, soonest first then by name; `[]` unless the picked month is the current month.
-    - `range` for the month picker per research R5.
+    - `range` for the month picker per research R5. (As built: `last` is the later of this month and the last month with an expense row; unpaid bills count only once their month has begun, so they never reach past this month.)
+    - (As built: a store whose month comes to ₪0, every expense there refunded, isn't listed; with no store spending the part is hidden, AC-5.4.)
     - Everything in one transaction, for the caller's house only.
   - **Tests**:
     - Integration "009 AC-3.2 the dashboard's tiles equal spec 003's month totals to the agora", on hand-worked months with refunds, spread bills and estimates (SC-003).
@@ -164,7 +165,7 @@ No setup task. The plan (PR #136) and this list are the setup. No new package (d
   - **Files**: src/app/(app)/(shell)/money/settings/budgets/{page.tsx,BudgetsList.tsx,actions.ts} (new), src/app/(app)/(shell)/money/settings/page.tsx (the Budgets row, only while `dashboard` is released), src/app/(app)/(shell)/money/release-gate.test.ts (the new page and actions check `dashboard` too), messages/he.json, messages/en.json (`money.budgets.*`, `money.settingsPage.budgets*`), tests/e2e/money-budgets.spec.ts (new), tests/e2e/production/money.spec.ts, tests/e2e/shell/money-screens.ts
   - **Acceptance criteria**:
     - The screen of [contracts/routes.md](contracts/routes.md) (`/money/settings/budgets`): the line "changes apply from this month on"; categories in order with their budget or "No budget"; "Hidden categories with a budget" when there are any; a `BottomSheet` with `AmountInput`, Save and "Remove budget"; the undo toast after removing (as spec 003's `UndoDelete`).
-    - Actions validate with finance's schemas, run in one user transaction and revalidate `/money`, `/money/settings/budgets` and `/`; errors come back as `money.errors.*` keys.
+    - Actions validate with finance's schemas, run in one user transaction and revalidate `/money`, `/money/settings/budgets` and `/`; errors come back as `financeErrors.*` keys (where every finance error's text is).
     - The setup checklist and money setup are unchanged (AC-1.6).
     - Phone first; at 1024 px and wider the list keeps the settings screens' width.
   - **Tests**:

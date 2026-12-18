@@ -403,6 +403,14 @@ describe("only the house's own data", () => {
     expect(dashboard.upcoming).toEqual([]);
     expect(dashboard.range).toEqual({ first: null, last: T });
     expect(dashboard.trend.every((each) => each.totals === null)).toBe(true);
+    // Nothing of the seeded house: none of its categories, budgets or tags.
+    const seededIds = new Set(Object.values(seeded.categories));
+    expect(dashboard.summary.categories.some((each) => seededIds.has(each.categoryId))).toBe(false);
+    expect(
+      (await as(other.user, (tx) => getBudgetProgress(tx, T))).rows.some((row) =>
+        seededIds.has(row.categoryId),
+      ),
+    ).toBe(false);
   });
 
   it("the month picker's range runs from the first month with data to the last", async () => {
