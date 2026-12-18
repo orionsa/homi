@@ -476,7 +476,8 @@ No setup task. The plan (PR #136) and this list are the setup. No new package (d
 
 ## Phase 14: Release
 
-- [ ] T019 Release the dashboard: run the quickstart and write specs/009-finance-dashboard/release-notes.md
+- [x] T019 Release the dashboard: run the quickstart and write specs/009-finance-dashboard/release-notes.md
+  - **Built without measuring** (product owner, 2026-12-18): `npm run measure:speed` was not run; the owner checks the dashboard's speed by using it on the preview. The notes say so in place of the times.
   - **Blocked by**: T018
   - **Covers**: none. This task checks SC-001–SC-009 on a preview and, after the owner turns the switch on, on production.
   - **Files**: specs/009-finance-dashboard/release-notes.md (new), specs/009-finance-dashboard/tasks.md
