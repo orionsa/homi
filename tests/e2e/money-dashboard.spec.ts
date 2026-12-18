@@ -622,3 +622,83 @@ test("009 AC-10.4 a budget bar and Over time open the category's page, and a col
   await page.waitForURL(new RegExp(`/money/categories/[^?]+\\?month=${L}`));
   await expect(page.getByRole("heading", { name: text.foodOut, level: 1 })).toBeVisible();
 });
+
+// T017: the year at a glance (User Story 12).
+
+const yearText = {
+  he: { year: "שנה", title: "השנה", previous: "השנה הקודמת", saved: "נחסך" },
+  en: { year: "Year", title: "The year", previous: "Previous year", saved: "Saved" },
+};
+
+test("009 AC-12.1 the Year link opens this year and the year picker moves", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = yearText[languageOf(testInfo)];
+  await seededHouse(newcomer, outsider, testInfo);
+  const year = Number(thisMonth().slice(0, 4));
+  await signInTo(page, newcomer, "/money");
+  await hydrated(page);
+  await page.getByRole("link", { name: text.year, exact: true }).click();
+  await page.waitForURL(`**/money/year?year=${year}`);
+  await expect(page.getByRole("heading", { name: text.title, level: 1 })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: text.year })).toContainText(String(year));
+  await expect(tile(page, text.saved)).toBeVisible();
+  await page.getByRole("link", { name: text.previous }).click();
+  await page.waitForURL(`**/money/year?year=${year - 1}`);
+  await expect(page.getByRole("navigation", { name: text.year })).toContainText(String(year - 1));
+});
+
+test("009 AC-12.3 a month column opens the dashboard on it and empty months are gaps", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  await seededHouse(newcomer, outsider, testInfo);
+  const T = thisMonth();
+  await signInTo(page, newcomer, `/money/year?year=${T.slice(0, 4)}`, "/money/year");
+  const months = page.locator("section[aria-labelledby=year-months] li[data-month]");
+  await expect(months).toHaveCount(12);
+  // The seeded data spans about four months: the rest are gaps, not ₪0.
+  await expect(months.and(page.locator('[data-empty="true"]'))).not.toHaveCount(0);
+  const current = page.locator(`section[aria-labelledby=year-months] li[data-month="${T}"]`);
+  await expect(current).toHaveAttribute("data-empty", "false");
+  await current.getByRole("link").click();
+  await page.waitForURL(`**/money?month=${T}`);
+  await expect(page.locator("section[aria-labelledby=trend]")).toBeVisible();
+});
+
+test("009 AC-12.4 a category opens its page", async ({ page, newcomer, outsider }, testInfo) => {
+  const text = TEXT[languageOf(testInfo)];
+  await seededHouse(newcomer, outsider, testInfo);
+  const T = thisMonth();
+  await signInTo(page, newcomer, `/money/year?year=${T.slice(0, 4)}`, "/money/year");
+  await hydrated(page);
+  const rows = page.locator("section[aria-labelledby=year-categories] li[data-category]");
+  await expect(rows.first()).toBeVisible();
+  await rows.filter({ hasText: text.supermarket }).getByRole("link").click();
+  await page.waitForURL(new RegExp(`/money/categories/[^?]+\\?month=${T}`));
+  await expect(page.getByRole("heading", { name: text.supermarket, level: 1 })).toBeVisible();
+});
+
+test("009 AC-12.5 the year's figures are readable in their tables", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const hebrew = languageOf(testInfo) === "he";
+  await seededHouse(newcomer, outsider, testInfo);
+  const T = thisMonth();
+  const year = T.slice(0, 4);
+  await signInTo(page, newcomer, `/money/year?year=${year}`, "/money/year");
+  const months = page.getByRole("table", {
+    name: hebrew ? `${year} חודש אחרי חודש` : `${year} month by month`,
+  });
+  // This month's income and expenses, as on its dashboard.
+  await expect(months).toContainText("₪21,673.00");
+  await expect(months).toContainText("₪7,486.90");
+  const split = page.locator("section[aria-labelledby=must-or-nice]").getByRole("table");
+  await expect(split).toBeAttached();
+  await expect(split).toContainText(hebrew ? "הכרחי" : "Must");
+});

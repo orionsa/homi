@@ -1591,6 +1591,17 @@
       "noAverage": "No data yet",
       "hidden": "This category is hidden. Its budget still counts.",
       "overTime": "Over time"
+    },
+    "year": {
+      "title": "The year",
+      "link": "Year",
+      "picker": "Year",
+      "previous": "Previous year",
+      "next": "Next year",
+      "saved": "Saved",
+      "months": "Month by month",
+      "monthsLabel": "{year} month by month",
+      "average": "{amount} a month on average"
     }
   },
   "newHouse": {

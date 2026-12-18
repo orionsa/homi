@@ -17,6 +17,7 @@ import {
   getCategoryHistory,
   getDashboard,
   getMonthSummary,
+  getYear,
   listTagTotals,
   skipBillPeriod,
 } from "@/modules/finance";
@@ -571,5 +572,87 @@ describe("a category over time (T015)", () => {
         id,
       ).rejects.toMatchObject({ code: "not-found" });
     }
+  });
+});
+
+describe("the year (T017)", () => {
+  /** The sum of each month's dashboard figures, for the months that have data. */
+  async function sumOfMonths(member: MoneyMember, year: number) {
+    const sum = {
+      income: 0,
+      expenses: 0,
+      left: 0,
+      expected: 0,
+      estimated: 0,
+      must: 0,
+      niceToHave: 0,
+    };
+    for (let number = 1; number <= 12; number += 1) {
+      const month = `${year}-${String(number).padStart(2, "0")}`;
+      const dashboard = await as(member.user, (tx) => getDashboard(tx, month));
+      if (dashboard.trend.at(-1)!.totals === null) continue;
+      for (const key of Object.keys(sum) as (keyof typeof sum)[])
+        sum[key] += dashboard.summary[key];
+    }
+    return sum;
+  }
+
+  it("009 AC-12.2 the year's totals equal the sum of its months' dashboard figures", async () => {
+    for (const [member, year] of [
+      [seeded, Number(T.slice(0, 4))],
+      [seeded, Number(T.slice(0, 4)) - 1],
+      [compared, 2033],
+    ] as const) {
+      const view = await as(member.user, (tx) => getYear(tx, year));
+      const sum = await sumOfMonths(member, year);
+      expect(view.year).toBe(year);
+      expect(view.months.map((each) => each.month)).toEqual(
+        Array.from({ length: 12 }, (_, index) => `${year}-${String(index + 1).padStart(2, "0")}`),
+      );
+      expect(view.totals, String(year)).toMatchObject({
+        income: sum.income,
+        expenses: sum.expenses,
+        left: sum.left,
+        expected: sum.expected,
+        estimated: sum.estimated,
+      });
+    }
+    // The compare house's 2033: ₪500 in October, ₪1,530 in November.
+    const plain = await as(compared.user, (tx) => getYear(tx, 2033));
+    expect(plain.totals).toMatchObject({ income: 0, expenses: 203000, left: -203000 });
+    // Before its first month and after its last, months are gaps.
+    expect(plain.months.find((each) => each.month === "2033-01")!.totals).toBeNull();
+    expect(plain.months.find((each) => each.month === "2033-12")!.totals).toBeNull();
+    expect(plain.range).toEqual({ first: 2032, last: 2033 });
+    // Category averages are over months with data so far: none yet in 2033.
+    expect(plain.categories.map((row) => [row.total, row.average])).toEqual([
+      [143000, null],
+      [60000, null],
+    ]);
+  });
+
+  it("009 AC-12.5 the year's must and nice-to-have equal the sum of its months'", async () => {
+    const year = Number(T.slice(0, 4));
+    const view = await as(seeded.user, (tx) => getYear(tx, year));
+    const sum = await sumOfMonths(seeded, year);
+    expect(view.totals.must).toBe(sum.must);
+    expect(view.totals.niceToHave).toBe(sum.niceToHave);
+    expect(view.totals.must + view.totals.niceToHave).toBe(view.totals.expenses);
+    // Each category's year total is the sum of its months' slices.
+    for (const row of view.categories) {
+      let total = 0;
+      for (const each of view.months) {
+        if (each.totals === null) continue;
+        const dashboard = await as(seeded.user, (tx) => getDashboard(tx, each.month));
+        total +=
+          dashboard.summary.categories.find((slice) => slice.categoryId === row.categoryId)
+            ?.total ?? 0;
+      }
+      expect(row.total, row.categoryId).toBe(total);
+    }
+    // Only the caller's house: another house's year is empty.
+    const empty = await as(other.user, (tx) => getYear(tx, year));
+    expect(empty.categories).toEqual([]);
+    expect(empty.months.every((each) => each.totals === null)).toBe(true);
   });
 });

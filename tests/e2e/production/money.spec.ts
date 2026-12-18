@@ -135,3 +135,20 @@ test("009 AC-8.5 with dashboard off, a category's page is page not found", async
     ).toBeVisible();
   }
 });
+
+// Spec 009, T017 (AC-8.5): the year view needs `dashboard` too.
+test("009 AC-8.5 with dashboard off, the year view is page not found", async ({
+  page,
+  context,
+  member,
+  baseURL,
+}) => {
+  await signInMember(context, member, baseURL!);
+  for (const path of ["/money/year", "/money/year?year=2027"]) {
+    await page.goto(path);
+    await expect(
+      page.getByRole("heading", { name: /הדף לא נמצא|Page not found/ }),
+      path,
+    ).toBeVisible();
+  }
+});

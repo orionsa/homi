@@ -123,6 +123,13 @@ export default async function MoneyPage({
         previousLabel={t("previousMonth")}
         nextLabel={t("nextMonth")}
       />
+      {dashboard ? (
+        <div className="flex justify-end">
+          <Button href={`/money/year?year=${month.slice(0, 4)}`} size="sm" variant="secondary">
+            {t("year.link")}
+          </Button>
+        </div>
+      ) : null}
       <Columns
         asideFirstOnPhones
         main={

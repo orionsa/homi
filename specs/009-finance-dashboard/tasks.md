@@ -431,7 +431,7 @@ No setup task. The plan (PR #136) and this list are the setup. No new package (d
 
 ## Phase 12: User Story 12 — The year at a glance (P2)
 
-- [ ] T017 [US12] Add the year view at /money/year with `getYear`, and the Year link
+- [x] T017 [US12] Add the year view at /money/year with `getYear`, and the Year link
   - **Blocked by**: T011, T015
   - **Covers**: AC-12.1, AC-12.2, AC-12.3, AC-12.4, AC-12.5, AC-8.5 (year view part)
   - **Files**: src/modules/finance/queries/getYear.ts and src/modules/finance/arithmetic/yearTotals.ts (+ yearTotals.test.ts) (new), src/modules/finance/index.ts, tests/integration/dashboard.test.ts (or year.test.ts), src/app/(app)/(shell)/money/year/page.tsx (new), src/app/(app)/(shell)/money/page.tsx (the Year link beside the month picker), src/app/(app)/(shell)/money/release-gate.test.ts, messages/he.json, messages/en.json, tests/e2e/money-dashboard.spec.ts, tests/e2e/production/money.spec.ts
@@ -443,6 +443,7 @@ No setup task. The plan (PR #136) and this list are the setup. No new package (d
     - Integration "009 AC-12.2 the year's totals equal the sum of its months' dashboard figures", "009 AC-12.5 the year's must and nice-to-have equal the sum of its months'".
     - E2E "009 AC-12.1 the Year link opens this year and the year picker moves", "009 AC-12.3 a month column opens the dashboard on it and empty months are gaps", "009 AC-12.4 a category opens its page", "009 AC-12.5 the year's figures are readable in their tables".
     - Production e2e "009 AC-8.5 with dashboard off, the year view is page not found".
+    - As built: a category's average is `null` when none of the year's months so far has data (a future year), and the row then has no average line (contracts/finance-module.md updated). Months before the house's first data, and months ahead with nothing in them, are gaps. The year picker isn't limited to `range`: a year outside it shows gaps and zeros. A "Year" button sits after the month picker on the dashboard. release-gate.test.ts checks the page's gate on the code.
   - **How to test manually** (preview link, House A):
     1. On Money, tap "Year": this year's income, expenses and what's left, the months so far as columns, must vs. nice-to-have and the categories.
     2. Add up the expenses of two or three columns and compare with what they show on their own dashboards.

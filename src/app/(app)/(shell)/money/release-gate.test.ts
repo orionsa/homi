@@ -120,4 +120,12 @@ describe("the money release switch", () => {
     expect(page).toMatch(/\{withCharts \? <TagCharts /);
     expect(page).toMatch(/const chosen =\s+withCharts &&/);
   });
+
+  it("009 AC-8.5 with dashboard off, the year view is page not found", () => {
+    const page = source(join(MONEY, "year", "page.tsx"));
+    expect(page).toMatch(/await moneyPage\(\);\s+await requireReleased\("dashboard"\);/);
+    // The Year link only when the dashboard is read.
+    const month = source(join(MONEY, "page.tsx"));
+    expect(month).toMatch(/\{dashboard \? \(\s+<div[^>]*>\s+<Button href=\{`\/money\/year\?year=/);
+  });
 });
