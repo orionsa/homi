@@ -3,11 +3,16 @@ import { getTranslations } from "next-intl/server";
 import { requireMember } from "@/lib/auth";
 import { photoUrl } from "@/lib/photos/paths";
 import { withUserTransaction } from "@/lib/db/transaction";
+import { monthOf, todayIn } from "@/lib/months";
 import { isReleased } from "@/lib/release";
 import {
+  getBudgetProgress,
   listBillsNeedingPayer,
+  listCategories,
   listWaitingBills,
   type BillSummary,
+  type BudgetProgress,
+  type Category,
   type WaitingBill,
 } from "@/modules/finance";
 import { getSetupChecklist, listMembers, type SetupStep } from "@/modules/identity";
@@ -42,12 +47,14 @@ import {
 import { eventWhen, participantNamer } from "./events/event-shown";
 import { NeedPayer } from "./money/bills/NeedPayer";
 import { WaitingBills } from "./money/bills/WaitingBills";
+import { categoryNamer } from "./money/money-server";
 import { visibleSteps } from "../setup/next-step";
 import { GoingSign } from "./shopping/GoingSign";
 import { isTyped, listName } from "./shopping/list-name";
 import { LiveRefresh } from "./shopping/LiveRefresh";
 import { shoppingReleased } from "./shopping/shopping-server";
 import { peopleNames, taskRowMaker } from "./tasks/task-rows";
+import { TodayBudget } from "./TodayBudget";
 import { TodayComingUp } from "./TodayComingUp";
 import { TodayItems, type TodayRow } from "./TodayItems";
 import { TodayOpenPool } from "./TodayOpenPool";
@@ -84,6 +91,10 @@ const COMING_UP_DAYS = 3;
  * lists with items and "going shopping" (shopping), bills (finance, as spec
  * 003 built them) and the setup checklist (beside them). With all of them
  * empty, "Nothing needs you today" (AC-8.8).
+ *
+ * Spec 009 (User Story 7; research R10), while `finance` and `dashboard` are
+ * released: this month's spending against budget, right after the bills,
+ * hidden without budgets this month (AC-7.1–7.3).
  */
 export default async function HomePage() {
   const { user, member, house } = await requireMember();
@@ -110,6 +121,19 @@ export default async function HomePage() {
   const needPayer: BillSummary[] = financeOn
     ? await withUserTransaction(user, listBillsNeedingPayer)
     : [];
+  // Spec 009 (AC-7.1): this month against budget, while the dashboard is released.
+  const budgetOn = financeOn && (await isReleased("dashboard"));
+  const budget: { progress: BudgetProgress; categories: Category[] } | null = budgetOn
+    ? await withUserTransaction(user, async (tx) => ({
+        progress: await getBudgetProgress(tx, monthOf(todayIn(house.timeZone))),
+        categories: await listCategories(tx, { includeHidden: true }),
+      }))
+    : null;
+  const categoryName = await categoryNamer();
+  const budgetNameOf = (id: string) => {
+    const category = budget?.categories.find((each) => each.id === id);
+    return category ? categoryName(category) : "";
+  };
   // Spec 005 (AC-6.1): who is going shopping, while shopping is released.
   const going: GoingShopping[] = shoppingOn ? await withUserTransaction(user, goingShopping) : [];
   // Spec 008 (AC-8.1–8.5): the tasks sections and the shopping lists with items.
@@ -160,7 +184,8 @@ export default async function HomePage() {
     listRows.length === 0 &&
     going.length === 0 &&
     waiting.length === 0 &&
-    needPayer.length === 0;
+    needPayer.length === 0 &&
+    (budget === null || budget.progress.total === null);
   return (
     <>
       <TopBar title={navigation("today")} />
@@ -246,6 +271,7 @@ export default async function HomePage() {
               ) : null}
               <WaitingBills bills={waiting} back="/" />
               <NeedPayer bills={needPayer} />
+              {budget ? <TodayBudget budgets={budget.progress} nameOf={budgetNameOf} /> : null}
               <ChecklistCard
                 title={checklist("title")}
                 steps={steps.map((step) => ({

@@ -1938,7 +1938,13 @@
     "openPool": "Nobody has taken yet",
     "comingUp": "Coming up",
     "shopping": "Shopping lists",
-    "nothing": "Nothing needs you today."
+    "nothing": "Nothing needs you today.",
+    "budget": {
+      "title": "Budget",
+      "total": "This month: {spent} of {budget} budgeted ({percent}%)",
+      "warning": "{name}: {spent} of {budget} ({percent}%), close to budget",
+      "over": "{name}: {spent} of {budget}, over budget"
+    }
   },
   "ui": {
     "chart": {

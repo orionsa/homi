@@ -1938,7 +1938,13 @@
     "openPool": "עוד לא נלקחו",
     "comingUp": "בקרוב",
     "shopping": "רשימות קניות",
-    "nothing": "אין היום שום דבר שמחכה לך."
+    "nothing": "אין היום שום דבר שמחכה לך.",
+    "budget": {
+      "title": "תקציב",
+      "total": "החודש: {spent} מתוך {budget} בתקציב ({percent}%)",
+      "warning": "{name}: {spent} מתוך {budget} ({percent}%), קרוב לתקציב",
+      "over": "{name}: {spent} מתוך {budget}, חריגה מהתקציב"
+    }
   },
   "ui": {
     "chart": {

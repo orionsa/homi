@@ -345,7 +345,7 @@ No setup task. The plan (PR #136) and this list are the setup. No new package (d
 
 ## Phase 8: User Story 7 — Spending against budget on Today (P3)
 
-- [ ] T013 [P] [US7] Add the budget section to Today in src/app/(app)/(shell)/TodayBudget.tsx
+- [x] T013 [P] [US7] Add the budget section to Today in src/app/(app)/(shell)/TodayBudget.tsx
   - **Blocked by**: T004, T006
   - **Covers**: AC-7.1, AC-7.2, AC-7.3, AC-8.5 (Today part)
   - **Files**: src/app/(app)/(shell)/TodayBudget.tsx (new), src/app/(app)/(shell)/page.tsx, messages/he.json, messages/en.json (`today.budget.*`), tests/integration/today.test.ts, tests/e2e/today.spec.ts (new, or the existing Today checks in home.spec.ts), tests/e2e/production/today.spec.ts
@@ -356,6 +356,7 @@ No setup task. The plan (PR #136) and this list are the setup. No new package (d
   - **Tests**:
     - E2E (phone and desktop) "009 AC-7.1 Today shows the month against budget and the categories at 80% or more", "009 AC-7.2 without budgets the section is hidden", "009 AC-7.3 the section comes right after the bills".
     - Production e2e "009 AC-8.5 with dashboard off, Today has no budget section".
+    - As built: the end-to-end checks are in tests/e2e/shell/today.spec.ts, which runs on phones and on a computer screen. No new integration test: Today calls `getBudgetProgress`, whose figures tests/integration/dashboard.test.ts already checks (T004).
   - **How to test manually** (preview link, House A):
     1. Open Today: after the bills, "This month: ₪… of ₪… budgeted (…%)", with Food out and Supermarket under it. Tap a line: Money.
     2. On a laptop-width window, the section is in the second column.
