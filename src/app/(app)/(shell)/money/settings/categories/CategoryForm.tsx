@@ -47,6 +47,14 @@ export function CategoryForm({
   );
   const [chosenEmoji, setChosenEmoji] = useState<string | null>(emoji);
   const [chosenColor, setChosenColor] = useState<CategoryColor>(color);
+  // After a category is added, the page sends the next free colour: the form
+  // starts again with it, and with no emoji chosen.
+  const [offeredColor, setOfferedColor] = useState<CategoryColor>(color);
+  if (offeredColor !== color) {
+    setOfferedColor(color);
+    setChosenColor(color);
+    setChosenEmoji(emoji);
+  }
   const [emojiMissing, setEmojiMissing] = useState(false);
   const handled = useRef<unknown>(null);
   const formRef = useRef<HTMLFormElement>(null);

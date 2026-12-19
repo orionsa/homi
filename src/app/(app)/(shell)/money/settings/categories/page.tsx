@@ -65,8 +65,10 @@ export default async function CategoriesPage() {
           {free === undefined ? (
             <Text tone="muted">{t("categoriesPage.full", { count: categoryColors.length })}</Text>
           ) : (
-            // Keyed by the free colour: after adding one, the form starts again with the next.
-            <CategoryForm key={free} color={free} taken={taken} />
+            // Not keyed by the free colour: saving refreshes this page in the same
+            // response, and a new form would miss its "Category added" message.
+            // The form moves to the next free colour itself.
+            <CategoryForm color={free} taken={taken} />
           )}
         </div>
       </Card>

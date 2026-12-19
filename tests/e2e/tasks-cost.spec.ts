@@ -155,7 +155,8 @@ test("007 AC-8.2 yes opens money's form prefilled", async ({
   // A task id that isn't the house's is ignored: an empty new expense.
   await page.goto(`/money/expenses/new?task=00000000-0000-4000-8000-000000000000`);
   await hydrated(page);
-  await expect(page.getByLabel(text.description)).toBeHidden();
+  // The description is always shown now (owner, 2026-12-19): it's empty.
+  await expect(page.getByLabel(text.description)).toHaveValue("");
   await expect(page.getByRole("radio", { name: text.housing })).not.toBeChecked();
 });
 

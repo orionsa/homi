@@ -171,7 +171,8 @@ test("003 AC-1.1 quick add opens with the amount focused and must selected", asy
   await expect(page.getByLabel(text.date)).toBeHidden();
   // The description and tags are optional but always shown (owner, 2026-12-19).
   await expect(page.getByLabel(text.description, { exact: true })).toBeVisible();
-  await expect(page.getByLabel(text.tags, { exact: true })).toBeVisible();
+  // The tags field is a combobox; its suggestions list has the same name.
+  await expect(page.getByRole("combobox", { name: text.tags, exact: true })).toBeVisible();
   await details.click();
   await expect(page.getByLabel(text.date)).toHaveValue(todayInIsrael());
   expect(violations).toEqual([]);
