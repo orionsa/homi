@@ -84,7 +84,13 @@ export function PieChart({ label, slices, labels }: PieChartProps) {
       >
         <defs>
           {hatchedColors.map((color) => (
-            <HatchPattern key={color} id={hatchPatternId(chartId, color)} color={color} />
+            <HatchPattern
+              key={color}
+              id={hatchPatternId(chartId, color)}
+              color={color}
+              // The pie is 100 units drawn 160 px wide (size-40).
+              unitsPerPixel={100 / 160}
+            />
           ))}
         </defs>
         {total === 0 ? (

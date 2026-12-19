@@ -54,9 +54,22 @@ export function hatchPatternId(chart: string, color: ChartColor): string {
  * gap, angle and tint as `hatchBackground` (src/ui/hatch.ts). Fill an
  * estimated part with `url(#<id>)`.
  */
-export function HatchPattern({ id, color }: { id: string; color: ChartColor }) {
+export function HatchPattern({
+  id,
+  color,
+  unitsPerPixel = 1,
+}: {
+  id: string;
+  color: ChartColor;
+  /**
+   * How many of the SVG's units one screen pixel is, so the stripes are as
+   * thin as on the bars however large the chart is drawn.
+   */
+  unitsPerPixel?: number;
+}) {
   const css = chartColor(color);
-  const size = HATCH.stripe + HATCH.gap;
+  const stripe = HATCH.stripe * unitsPerPixel;
+  const size = (HATCH.stripe + HATCH.gap) * unitsPerPixel;
   return (
     <pattern
       id={id}
@@ -65,8 +78,8 @@ export function HatchPattern({ id, color }: { id: string; color: ChartColor }) {
       height={size}
       patternTransform={`rotate(${HATCH.angle})`}
     >
-      <rect width={size} height={size} fill={hatchTint(css)} />
-      <rect width={HATCH.stripe} height={size} fill={css} />
+      <rect width={size} height={size} fill={css} />
+      <rect width={stripe} height={size} fill={hatchTint(css)} />
     </pattern>
   );
 }

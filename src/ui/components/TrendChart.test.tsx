@@ -70,7 +70,7 @@ describe("TrendChart, income and expenses", () => {
     const april = column(html, "2027-04");
     // ₪800 real under ₪200 hatched.
     expect(april).toMatch(
-      /data-part="estimate"[^>]*height:20.00%;background-color:color-mix[^"]*background-image:repeating-linear-gradient/,
+      /data-part="estimate"[^>]*height:20.00%;background-color:var\([^"]*background-image:repeating-linear-gradient\(45deg, color-mix/,
     );
     expect(april).toMatch(/data-part="expenses"[^>]*height:80.00%/);
   });
