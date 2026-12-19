@@ -5,7 +5,8 @@ import { notFound, redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { ZodError } from "zod";
 
-import { getSession, requireMember } from "@/lib/auth";
+import { getMembership, getSession, requireMember } from "@/lib/auth";
+import { sendHouseAfterResponse } from "@/lib/notifications/send-after";
 import type { SignedInUser } from "@/lib/db/transaction";
 import { isReleased, requireReleased } from "@/lib/release";
 import { signInUrl } from "@/lib/safe-next";
@@ -32,10 +33,22 @@ export async function moneyAction(path: string): Promise<SignedInUser> {
   return user;
 }
 
-/** After any money change: every money page, and home (its cards), show it on the next visit (AC-1.6). */
-export function revalidateMoney(): void {
+/**
+ * After any money change:
+ *
+ * - every money page, and home (its cards), show it on the next visit
+ *   (spec 003, AC-1.6);
+ * - the house's notifications that are now due go out right after the
+ *   response, as after a change in tasks or shopping (spec 008, research R4).
+ *   A change that crossed a budget threshold (spec 009, User Story 2) then
+ *   reaches the adults' phones within seconds, not at the next minute's
+ *   `notifications-send` job, which also never runs locally.
+ */
+export async function afterMoneyChange(): Promise<void> {
   revalidatePath("/money", "layout");
   revalidatePath("/");
+  const current = await getMembership();
+  if (current) sendHouseAfterResponse(current.house.id);
 }
 
 /**

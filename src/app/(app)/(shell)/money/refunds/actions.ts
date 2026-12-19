@@ -4,7 +4,7 @@ import { withUserTransaction } from "@/lib/db/transaction";
 import { addRefund, deleteRefund, getRefund, restoreRefund, updateRefund } from "@/modules/finance";
 
 import type { MoneyFormError } from "../expenses/actions";
-import { moneyAction, moneyErrorOf, revalidateMoney } from "../money-server";
+import { moneyAction, moneyErrorOf, afterMoneyChange } from "../money-server";
 
 /**
  * The refund screens' actions (spec 003, T019; contracts/routes.md
@@ -42,7 +42,7 @@ export async function saveRefundAction(
   } catch (error) {
     return { error: moneyErrorOf(error) };
   }
-  revalidateMoney();
+  await afterMoneyChange();
   return { done: refundId ? "saved" : "added", to };
 }
 
@@ -56,7 +56,7 @@ export async function deleteRefundAction(refundId: string): Promise<Result> {
   } catch (error) {
     return { error: moneyErrorOf(error) };
   }
-  revalidateMoney();
+  await afterMoneyChange();
   return null;
 }
 
@@ -67,6 +67,6 @@ export async function restoreRefundAction(refundId: string): Promise<Result> {
   } catch (error) {
     return { error: moneyErrorOf(error) };
   }
-  revalidateMoney();
+  await afterMoneyChange();
   return null;
 }

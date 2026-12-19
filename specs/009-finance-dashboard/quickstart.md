@@ -2,6 +2,10 @@
 
 The whole tour, for the release. Each task's pull request has its own "How to test".
 
+## Change log
+
+- 2026-12-19: Scenario 3 step 7 names the seeded refund correctly (the winter coat in Clothes, not Supermarket); scenario 2 step 8 says it's an expense, not a budget. Found in the owner's first round.
+
 ## Before you start
 
 - **Where:**
@@ -29,7 +33,7 @@ The whole tour, for the release. Each task's pull request has its own "How to te
 5. Add ₪5: no third alert.
 6. Refund ₪40 on the ₪79 expense (Pets drops to ₪76), then add ₪10 (₪86): no new alert, since 80% was already sent this month.
 7. Set Toys to ₪50 and add a ₪60 expense at once: only the 100% alert arrives.
-8. Add a ₪500 Pets expense dated last month: no alert.
+8. Add a ₪500 Pets **expense** dated last month (budgets themselves can't be set for past months): no alert.
 9. In Profile → Notifications, turn "Budget alerts" off as adult 2 and cross a threshold in another category. Adult 2 has it in the list but gets no phone notification.
 10. Set Bills to a budget below its estimated electricity. The bar passes 80%, hatched, and no alert is sent.
 
@@ -54,7 +58,7 @@ The whole tour, for the release. Each task's pull request has its own "How to te
    - Food out shows "Over budget" in words, with the over-budget tone.
    - Supermarket shows the warning tone.
    - On a month before Food out's change, its bar uses the old ₪800.
-7. Find the seeded February refund that arrived in April. February's Supermarket slice and bar are lower by it, and April's are unchanged.
+7. Find the seeded refund: a ₪640 "Winter coat" in Clothes, bought in the latest February before last month, with ₪200 refunded on 1 April after it. On that February, Clothes in the pie is ₪440 and the coat is marked "Refunded" in the list; April's Clothes isn't lowered by it. (Clothes has no budget, so there's no bar to check.)
 8. Check Stores: Shufersal shows its trips and average per trip, and a store with a manual expense only shows its spending.
 9. Check Tags: each non-archived tag shows its all-time total, and tapping one opens its page. The archived tag isn't there.
 10. Check Upcoming: the yearly and every-2-months bills due in the next 3 months, "about" on the variable one, soonest first. Tapping one opens the bill. Skip one of them in the bill: it disappears from the list.

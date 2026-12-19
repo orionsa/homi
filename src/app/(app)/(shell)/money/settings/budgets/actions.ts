@@ -7,13 +7,13 @@ import { isReleased } from "@/lib/release";
 import { removeBudget, setBudget } from "@/modules/finance";
 
 import type { MoneyFormError } from "../../expenses/actions";
-import { moneyAction, moneyErrorOf, revalidateMoney } from "../../money-server";
+import { moneyAction, moneyErrorOf, afterMoneyChange } from "../../money-server";
 
 /**
  * Budgets' actions (spec 009, T006; contracts/routes.md, "Rules for the
  * changed routes"): each validates with finance's schemas inside the
  * command, runs in one user transaction, and on success shows on every
- * money page and Today (`revalidateMoney`). Refusals come back as
+ * money page and Today (`afterMoneyChange`). Refusals come back as
  * "financeErrors" keys. Both need the `finance` and `dashboard` switches.
  */
 
@@ -37,7 +37,7 @@ export async function setBudgetAction(
   } catch (error) {
     return { error: moneyErrorOf(error) };
   }
-  revalidateMoney();
+  await afterMoneyChange();
   return null;
 }
 
@@ -53,6 +53,6 @@ export async function removeBudgetAction(
   } catch (error) {
     return { error: moneyErrorOf(error) };
   }
-  revalidateMoney();
+  await afterMoneyChange();
   return removed;
 }
