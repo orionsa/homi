@@ -185,10 +185,10 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
     - "010 AC-6.3 restoring a document inside its window creates a new renewal task".
   - **How to test manually**: `npm run test:integration -- documents`: passes. (Screens come with T008.)
 
-- [ ] T006 [US3] Add `listDocuments`, `getDocument`, `listDeletedDocuments`, `listCarLabels` and `listForBill` in src/modules/documents/queries/
+- [x] T006 [US3] Add `listDocuments`, `getDocument`, `listDeletedDocuments`, `listCarLabels` and `listForBill` in src/modules/documents/queries/
   - **Blocked by**: T005
   - **Covers**: AC-1.4 (module part), AC-3.1 (module part), AC-3.2 (module part), AC-3.3 (module part), AC-3.5 (module part), AC-6.5 (module part), AC-8.4 (documents part)
-  - **Files**: src/modules/documents/queries/{list,get,deleted,cars,forBill}.ts (new), src/modules/documents/index.ts, tests/integration/documents-list.test.ts (new)
+  - **Files**: src/modules/documents/queries/{list,get,deleted,cars,forBill}.ts (new; list.ts also holds the row reading and owners the others share), src/modules/documents/index.ts, tests/integration/documents-list.test.ts (new)
   - **Acceptance criteria**:
     - As in [contracts/documents-module.md](contracts/documents-module.md), Queries, for these five, by research R12: one query for the documents (filters `memberId`, `carLabel`, `type` in SQL), one `tasks.getRenewalTasks` call, then `rules/renewal-state.ts`.
     - Each row: group, renewal state, owner (member's name and colour; "former member" for a removed member; or the car), days to expiry, the open task's assignee or none.
