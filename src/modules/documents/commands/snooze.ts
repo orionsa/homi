@@ -47,6 +47,27 @@ async function documentOfTask(
 }
 
 /**
+ * The snoozes a "Renewal coming up" about this task still offers (AC-9.5;
+ * the notification list's buttons): none unless it's the current renewal
+ * task of a live document of the caller's house, open with nobody on it;
+ * and only those that come back before the expiry date.
+ */
+export async function snoozesOffered(
+  tx: Transaction,
+  taskId: unknown,
+  now: Date = new Date(),
+): Promise<SnoozeDays[]> {
+  const { house } = await requireMember(tx);
+  const task = idSchema.safeParse(taskId);
+  if (!task.success) return [];
+  const document = await documentOfTask(tx, house.id, task.data);
+  if (!document) return [];
+  const state = (await getRenewalTasks(tx, house.id, [task.data])).get(task.data);
+  if (!stillOpen(state)) return [];
+  return snoozesThatFit(now, document.expires_on, house.timeZone);
+}
+
+/**
  * "Remind me tomorrow" or "Remind me in a week" on "Renewal coming up"
  * (research R6; contracts/documents-module.md): brings it back to the caller
  * only, at 09:00 house time 1 or 7 days from today. Replaces the caller's

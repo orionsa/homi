@@ -460,10 +460,11 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
     - A new snooze replaces the earlier one; both adults snoozing each get their own (edge cases); running the job twice sends each once.
   - **How to test manually**: `npm run test:integration -- snoozes`: passes. (The buttons come with T018.)
 
-- [ ] T018 [US9] Make "Remind me tomorrow" and "Remind me in a week" work from the phone and the notification list
+- [x] T018 [US9] Make "Remind me tomorrow" and "Remind me in a week" work from the phone and the notification list
   - **Blocked by**: T017
   - **Covers**: AC-9.2, AC-9.3, AC-9.5, AC-9.7
-  - **Files**: src/app/(app)/(shell)/notifications/act-core.ts (`snooze_day`, `snooze_week` call `documents.snoozeRenewal`; `actionsThatApply` shows them while the task is Open and before the expiry), its test, src/app/api/notifications/[id]/action/route.ts (if it lists actions), the service worker's action list (if it lists them), messages/he.json, messages/en.json ("We'll remind you tomorrow", "… on <date>"), tests/e2e/notifications-actions.spec.ts
+  - **Files**: src/app/(app)/(shell)/notifications/act-core.ts (`snooze_day`, `snooze_week` call `documents.snoozeRenewal`; `actionsThatApply` shows them while the task is Open and before the expiry), its test,
+    - As built: act-core has no unit test file (it reads the database), so its tests are integration tests in tests/integration/snoozes.test.ts ("010 AC-9.5 …", "010 AC-9.2 …", "010 AC-9.3 …"); act.ts writes the answers; documents gains `snoozesOffered` for the list; the route and the service worker needed no change (they pass any button on). On a renewal, "someone already took it" names who ("Dana has it"); other tasks' answers are unchanged. src/app/api/notifications/[id]/action/route.ts (if it lists actions), the service worker's action list (if it lists them), messages/he.json, messages/en.json ("We'll remind you tomorrow", "… on <date>"), tests/e2e/notifications-actions.spec.ts
   - **Acceptance criteria**:
     - The buttons act from the phone and from the list like spec 008's "Paid" and "I'll take it": they answer when it'll come back, or what happened ("Dana has it").
     - "I'll take it" on a renewal notification takes the task as in the app; if someone else took it first, nothing changes and Homi says who has it.

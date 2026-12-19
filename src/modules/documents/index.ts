@@ -3,7 +3,7 @@
 // imports only from here ("@/modules/documents").
 export { createDocument } from "./commands/create";
 export { createDueRenewals, RENEWALS_FROM } from "./commands/renewals";
-export { sendDueSnoozes, snoozeRenewal } from "./commands/snooze";
+export { sendDueSnoozes, snoozeRenewal, snoozesOffered } from "./commands/snooze";
 export { deleteDocument, restoreDocument } from "./commands/delete";
 export {
   attachFile,

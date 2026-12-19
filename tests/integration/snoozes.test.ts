@@ -1,4 +1,6 @@
 import { sql } from "kysely";
+
+import { actionsThatApply, runAction } from "@/app/(app)/(shell)/notifications/act-core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { withSystemTransaction, withUserTransaction } from "@/lib/db/transaction";
@@ -220,5 +222,69 @@ describe("snoozes (research R6)", () => {
     // Yoni's replaced week-long snooze never comes.
     await sendAt(at(7, "09:35"));
     expect(await noticesOf(yoni, taskId)).toHaveLength(2);
+  });
+});
+
+describe("the snooze buttons (T018; research R6)", () => {
+  /** A member's newest "Renewal coming up" about a task, as acting on it needs it. */
+  async function newest(member: TestMember, taskId: string) {
+    const { rows } = await sql<{ id: string; actions: string[] }>`
+      select id, actions from notifications.queue
+      where member_id = ${member.memberId} and subject_id = ${taskId} and type = 'renewal_coming_up'
+      order by created_at desc limit 1`.execute(fixtures.db);
+    return rows[0]!;
+  }
+  const offered = async (member: TestMember, taskId: string) => {
+    const notice = await newest(member, taskId);
+    return as(member, (tx) =>
+      actionsThatApply(
+        tx,
+        { subject: { type: "task", id: taskId }, actions: notice.actions as never },
+        member.memberId,
+      ),
+    );
+  };
+  const press = (member: TestMember, id: string, action: string) =>
+    runAction(member.user, member.memberId, id, action, fixtures.db);
+
+  it("010 AC-9.5 the snooze buttons are offered only while the task is open and before their time reaches the expiry", async () => {
+    const month = await houseWithRenewal("Buttons month house", 30);
+    expect(await offered(month.yoni, month.taskId)).toEqual(["take", "snooze_day", "snooze_week"]);
+
+    const soon = await houseWithRenewal("Buttons soon house", 5);
+    expect(await offered(soon.yoni, soon.taskId)).toEqual(["take", "snooze_day"]);
+
+    await as(month.dana, (tx) => takeTask(tx, month.taskId));
+    expect(await offered(month.yoni, month.taskId)).toEqual([]);
+  });
+
+  it("010 AC-9.2 I'll take it on a renewal notification takes the task, or says who has it", async () => {
+    const { dana, yoni, taskId } = await houseWithRenewal("Buttons take house");
+    // Dana gets her own after a snooze, so both have one to press.
+    await snooze(dana, taskId, 1, at(0, "10:00"));
+    await sendAt(at(1, "09:35"));
+
+    const taken = await press(yoni, (await newest(yoni, taskId)).id, "take");
+    expect(taken).toMatchObject({ status: "done", action: "take" });
+    const late = await press(dana, (await newest(dana, taskId)).id, "take");
+    expect(late).toEqual({
+      status: "refused",
+      refusal: "hasIt",
+      values: { name: "Buttons take house Yoni" },
+    });
+    expect(await press(dana, (await newest(dana, taskId)).id, "snooze_week")).toEqual({
+      status: "refused",
+      refusal: "hasIt",
+      values: { name: "Buttons take house Yoni" },
+    });
+  });
+
+  it("010 AC-9.3 Remind me tomorrow from a notification saves the snooze and says when", async () => {
+    const { yoni, taskId } = await houseWithRenewal("Buttons snooze house");
+    const result = await press(yoni, (await newest(yoni, taskId)).id, "snooze_day");
+    expect(result).toMatchObject({ status: "done", action: "snooze_day" });
+    const remindAt = (result as { values: { remindAt: Date } }).values.remindAt;
+    expect(remindAt).toEqual(at(1, "09:00"));
+    expect((await snoozesOf(taskId)).filter((row) => row.deleted_at === null)).toHaveLength(1);
   });
 });

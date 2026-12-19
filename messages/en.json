@@ -660,7 +660,9 @@
         "decline": "Declined: {title}",
         "take": "It's yours: {title}",
         "done": "Done: {title}",
-        "paid": "Paid: {bill}"
+        "paid": "Paid: {bill}",
+        "snooze_day": "We'll remind you tomorrow: {title}",
+        "snooze_week": "We'll remind you on {date}: {title}"
       },
       "refused": {
         "deleted": "This task was deleted. Nothing changed.",
@@ -671,7 +673,9 @@
         "notAsked": "This task isn't waiting for your answer any more. Nothing changed.",
         "changed": "This task changed a moment ago. Open it to see how it is now.",
         "paid": "This bill is already paid. Nothing changed.",
-        "billGone": "This bill doesn't wait for payment any more. Nothing changed."
+        "billGone": "This bill doesn't wait for payment any more. Nothing changed.",
+        "hasIt": "{name} has it. Nothing changed.",
+        "tooLate": "That would be after the expiry date. Nothing changed."
       }
     }
   },
