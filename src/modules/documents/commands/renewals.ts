@@ -8,7 +8,7 @@ import { enqueue, type NotificationAction } from "@/modules/notifications";
 import { createRenewalTask } from "@/modules/tasks";
 
 import { isInsideWindow, snoozesThatFit } from "../rules/renewal-state";
-import { renewalKindFor } from "../schemas";
+import { renewalKindFor, type DocumentType } from "../schemas";
 import { lockDocument } from "./document-store";
 
 /** The house, as renewals need it: which house, and its calendar. */
@@ -58,32 +58,15 @@ export async function ensureRenewal(
     .where("id", "=", document.id)
     .execute();
 
-  const owner = document.memberId
-    ? ((await getMemberNames(tx, [document.memberId])).get(document.memberId)?.name ?? null)
-    : document.carLabel;
-  const snoozes: NotificationAction[] = snoozesThatFit(now, document.expiresOn, house.timeZone).map(
-    (days) => (days === 1 ? "snooze_day" : "snooze_week"),
-  );
-  await enqueue(
-    tx,
-    {
-      houseId: house.id,
-      recipients: await listAdults(tx, house.id),
-      actorMemberId: actorId,
-      type: "renewal_coming_up",
-      subject: { type: "task", id: taskId },
-      params: {
-        name: document.name,
-        kind: renewalKindFor(document.type),
-        expiresOn: document.expiresOn,
-        owner,
-      },
-      link: `/tasks/${taskId}`,
-      actions: ["take", ...snoozes],
-      dedupeKey: `renewal:${taskId}:coming-up`,
-    },
+  await sendComingUp(tx, {
+    house,
+    document,
+    taskId,
+    recipients: await listAdults(tx, house.id),
+    actorId,
+    dedupeKey: `renewal:${taskId}:coming-up`,
     now,
-  );
+  });
   return taskId;
 }
 
@@ -121,4 +104,60 @@ export async function createDueRenewals(
     }
   }
   return { created };
+}
+
+/** What "Renewal coming up" needs of a document. */
+export type ComingUpDocument = {
+  name: string;
+  type: DocumentType;
+  memberId: string | null;
+  carLabel: string | null;
+  expiresOn: string;
+};
+
+/**
+ * Sends "Renewal coming up" about a renewal task (research R5, R6): its
+ * name and kind, expiry date and owner (a member's name or the car), never
+ * the notes or the file (AC-8.3); "I'll take it" and the snoozes that still
+ * fit before the expiry date (AC-9.5); opening the task (AC-9.1).
+ */
+export async function sendComingUp(
+  tx: Transaction,
+  notice: {
+    house: RenewalHouse;
+    document: ComingUpDocument;
+    taskId: string;
+    recipients: string[];
+    actorId: string | null;
+    dedupeKey: string;
+    now: Date;
+  },
+): Promise<number> {
+  const { house, document, taskId, now } = notice;
+  const owner = document.memberId
+    ? ((await getMemberNames(tx, [document.memberId])).get(document.memberId)?.name ?? null)
+    : document.carLabel;
+  const snoozes: NotificationAction[] = snoozesThatFit(now, document.expiresOn, house.timeZone).map(
+    (days) => (days === 1 ? "snooze_day" : "snooze_week"),
+  );
+  return enqueue(
+    tx,
+    {
+      houseId: house.id,
+      recipients: notice.recipients,
+      actorMemberId: notice.actorId,
+      type: "renewal_coming_up",
+      subject: { type: "task", id: taskId },
+      params: {
+        name: document.name,
+        kind: renewalKindFor(document.type),
+        expiresOn: document.expiresOn,
+        owner,
+      },
+      link: `/tasks/${taskId}`,
+      actions: ["take", ...snoozes],
+      dedupeKey: notice.dedupeKey,
+    },
+    now,
+  );
 }

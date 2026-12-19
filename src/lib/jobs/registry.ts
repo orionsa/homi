@@ -44,7 +44,7 @@ export const JOBS: Readonly<Record<string, Job>> = {
   "tasks-unassigned-soon": tasksUnassignedSoon,
   // Spec 008: due reminders, every 5 minutes (migration 0027).
   "tasks-reminders": tasksReminders,
-  // Spec 010: renewal tasks (and, from T017, snoozes), every hour at minute 35 (migration 0038).
+  // Spec 010: renewal tasks and due snoozes, every hour at minute 35 (migration 0038).
   "documents-renewals": documentsRenewals,
 };
 

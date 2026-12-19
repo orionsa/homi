@@ -442,10 +442,11 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
 
 **Independent test**: on a preview link, snooze "Renewal coming up" for tomorrow as one adult, run the job the next day (or move the clock locally): back for that adult only; take the task as the other, and see the snoozed one not come back.
 
-- [ ] T017 [US9] Add `snoozeRenewal` and send due snoozes from the `documents-renewals` job
+- [x] T017 [US9] Add `snoozeRenewal` and send due snoozes from the `documents-renewals` job
   - **Blocked by**: T016
   - **Covers**: AC-9.3 (module part), AC-9.4, AC-9.5 (module part), AC-9.6, AC-9.7 (module part)
   - **Files**: src/modules/documents/commands/snooze.ts (new), commands/job.ts (`sendDueSnoozes` after `createDueRenewals`), src/modules/documents/index.ts, tests/integration/snoozes.test.ts (new)
+    - As built: there is no commands/job.ts; `sendDueSnoozes` is in snooze.ts and the job (src/lib/jobs/documentsRenewals.ts) calls it after `createDueRenewals`. The notification is built once, `sendComingUp` in commands/renewals.ts, for the first one and each return.
   - **Acceptance criteria**:
     - `snoozeRenewal` and `sendDueSnoozes` as in [contracts/documents-module.md](contracts/documents-module.md) and research R6: `renewal_snoozes.remind_at` at 09:00 house time 1 or 7 days on; a new snooze replaces the person's waiting one; refused `changed` when the task was taken, done, cancelled or deleted, and `snooze-too-late` on or after the expiry date.
     - A due snooze that still applies is sent as a new `renewal_coming_up` to that person only (dedupe `renewal:<task id>:snooze:<snooze id>`, the buttons that still fit); every due snooze gets `renewal_snoozes.sent_at`, sent or not.
