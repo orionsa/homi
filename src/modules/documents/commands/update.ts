@@ -1,15 +1,13 @@
 import { z } from "zod";
 
 import type { Transaction } from "@/lib/db/transaction";
-import { getRenewalTasks, syncRenewalTask } from "@/modules/tasks";
+import { syncRenewalTask } from "@/modules/tasks";
 
 import { requireMember } from "../current";
 import { DocumentError, refusalsAsDocumentErrors } from "../errors";
-import { documentInputSchema, idSchema, isIdDocument } from "../schemas";
+import { documentInputSchema, idSchema, isIdDocument, renewalKindFor } from "../schemas";
 import { assertLiveBill, assertMemberOfHouse, lockDocument } from "./document-store";
 import { ensureRenewal } from "./renewals";
-
-const BEFORE_DONE: readonly string[] = ["open", "waiting", "accepted"];
 
 /** When the form loaded the document: its `updated_at`, as an ISO time. */
 const seenSchema = z.object({ seenUpdatedAt: z.coerce.date() });
@@ -19,9 +17,9 @@ const seenSchema = z.object({ seenUpdatedAt: z.coerce.date() });
  *
  * - Refuses `changed` when someone saved the document since the form loaded it.
  * - A change to an ID type clears its file in the same update (AC-2.3).
- * - Its open renewal task follows: new name, due date and for-whom (AC-4.6,
- *   research R3), and it now stands for the new expiry date, so no second
- *   task is made for it. (A new date past the window finishing the task
+ * - Its open renewal task follows: new kind, name, due date and for-whom
+ *   (AC-4.6, research R3), only when one of those changed, and it now stands
+ *   for the new expiry date, so no second task is made for it. (A new date past the window finishing the task
  *   comes with T019.)
  * - Then `ensureRenewal`: an earlier date or a longer lead time may put it
  *   inside its window now (edge cases).
@@ -42,11 +40,6 @@ export async function updateDocument(tx: Transaction, id: unknown, input: unknow
   await assertMemberOfHouse(tx, house.id, change.memberId, current.memberId);
   await assertLiveBill(tx, change.recurringExpenseId, current.recurringExpenseId);
 
-  const task = current.renewalTaskId
-    ? (await getRenewalTasks(tx, house.id, [current.renewalTaskId])).get(current.renewalTaskId)
-    : undefined;
-  const taskIsOpen = task !== undefined && !task.deleted && BEFORE_DONE.includes(task.status);
-
   await refusalsAsDocumentErrors(() =>
     tx
       .updateTable("documents.documents")
@@ -60,20 +53,37 @@ export async function updateDocument(tx: Transaction, id: unknown, input: unknow
         notes: change.notes,
         recurring_expense_id: change.recurringExpenseId,
         ...(isIdDocument(change.type) ? { file_path: null, file_name: null, file_size: null } : {}),
-        ...(taskIsOpen ? { renewal_for: change.expiresOn } : {}),
       })
       .where("id", "=", current.id)
       .execute(),
   );
-  if (taskIsOpen && current.renewalTaskId) {
-    await syncRenewalTask(tx, {
+  // Only what the task shows: a change to the notes leaves the task (and
+  // anything someone changed on it) alone.
+  const taskChanges =
+    change.name !== current.name ||
+    change.type !== current.type ||
+    change.expiresOn !== current.expiresOn ||
+    change.memberId !== current.memberId;
+  if (current.renewalTaskId && taskChanges) {
+    // syncRenewalTask locks the task and answers whether it was still open,
+    // so a "Mark done" at the same moment can't leave the new date without
+    // its renewal.
+    const synced = await syncRenewalTask(tx, {
       houseId: house.id,
       timeZone: house.timeZone,
       taskId: current.renewalTaskId,
+      kind: renewalKindFor(change.type),
       name: change.name,
       dueOn: change.expiresOn,
       forWhom: change.memberId,
     });
+    if (synced) {
+      await tx
+        .updateTable("documents.documents")
+        .set({ renewal_for: change.expiresOn })
+        .where("id", "=", current.id)
+        .execute();
+    }
   }
   await ensureRenewal(tx, house, current.id, member.id);
 }

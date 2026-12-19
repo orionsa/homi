@@ -38,6 +38,7 @@ const createRenewalSchema = houseSchema.extend({
 
 const syncRenewalSchema = houseSchema.extend({
   taskId: idSchema,
+  kind: z.enum(RENEWAL_KINDS),
   name: titleSchema,
   dueOn: daySchema,
   forWhom: idSchema.nullable(),
@@ -83,24 +84,29 @@ export async function createRenewalTask(tx: Transaction, input: unknown): Promis
 
 /**
  * Keeps an open renewal task in step with its document (AC-4.6, research
- * R3): its title, due date (and with it the reminder) and for-whom. A task
- * that is done or cancelled, deleted, or not a renewal task, is left alone.
+ * R3): its kind, title, due date (and with it the reminder) and for-whom. A
+ * task that is done or cancelled, deleted, or not a renewal task, is left
+ * alone. The task is locked first, so the answer holds until the
+ * transaction ends: a "Mark done" at the same moment waits for it.
+ *
+ * @returns whether the task was open and was changed
  */
-export async function syncRenewalTask(tx: Transaction, input: unknown): Promise<void> {
+export async function syncRenewalTask(tx: Transaction, input: unknown): Promise<boolean> {
   const change = syncRenewalSchema.parse(input);
   const task = await lockRenewalTask(tx, change.houseId, change.taskId);
-  if (!task || !BEFORE_DONE.includes(task.status)) return;
+  if (!task || !BEFORE_DONE.includes(task.status)) return false;
   const current = (await forWhomOf(tx, [change.taskId])).get(change.taskId) ?? [];
   const forWhom = await forWhomFrom(tx, change.houseId, change.forWhom, current);
   await refusalsAsTaskErrors(() =>
     tx
       .updateTable("tasks.tasks")
-      .set({ title: change.name, due_on: change.dueOn })
+      .set({ title: change.name, due_on: change.dueOn, renewal_kind: change.kind })
       .where("id", "=", change.taskId)
       .execute(),
   );
   await refreshTaskReminders(tx, change.timeZone, [change.taskId]);
   await writeForWhom(tx, change.houseId, change.taskId, forWhom);
+  return true;
 }
 
 /**

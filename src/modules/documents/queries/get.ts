@@ -21,7 +21,7 @@ export type DocumentDetail = DocumentSummary & {
   recurringExpenseId: string | null;
   /** The linked bill, only while it is live (AC-6.5). */
   bill: BillLink | null;
-  /** Its file: where it's stored (under `/document-files/`), its name and size. */
+  /** Its file: its path in the `documents` bucket (served at `/document-files/<path>`), its name and size. */
   file: { path: string; name: string; size: number } | null;
   /** The expiry date its latest renewal task was made for. */
   renewalFor: Day | null;

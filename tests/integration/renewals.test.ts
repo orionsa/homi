@@ -165,6 +165,7 @@ describe("creating a renewal task (AC-4.4, AC-4.5)", () => {
         houseId: dana.houseId,
         timeZone: ZONE,
         taskId: named,
+        kind: "renew",
         name: "Car insurance",
         dueOn: addDays(today(), 21),
         forWhom: leaving,
@@ -185,13 +186,18 @@ describe("keeping it in step with its document (AC-4.6)", () => {
         houseId: dana.houseId,
         timeZone: ZONE,
         taskId: id,
+        kind: "car_test",
         name: "Car insurance (Mazda)",
         dueOn: newDue,
         forWhom: kid,
       }),
     );
     const row = await rowOf(id);
-    expect(row).toMatchObject({ due_on: newDue, title: "Car insurance (Mazda)" });
+    expect(row).toMatchObject({
+      due_on: newDue,
+      title: "Car insurance (Mazda)",
+      renewal_kind: "car_test",
+    });
     expect(row.remind_at).toEqual(zonedMoment(addDays(newDue, -1), "09:00", ZONE));
     expect((await as(dana, (tx) => getTask(tx, id))).forWhom.map((p) => p.id)).toEqual([kid]);
 
@@ -202,6 +208,7 @@ describe("keeping it in step with its document (AC-4.6)", () => {
         houseId: dana.houseId,
         timeZone: ZONE,
         taskId: id,
+        kind: "renew",
         name: "Car insurance",
         dueOn: addDays(today(), 14),
         forWhom: null,
@@ -211,16 +218,18 @@ describe("keeping it in step with its document (AC-4.6)", () => {
 
     // Done: left alone.
     await as(yoni, (tx) => markDone(tx, id, { seenStatus: "accepted" }));
-    await as(dana, (tx) =>
+    const synced = await as(dana, (tx) =>
       syncRenewalTask(tx, {
         houseId: dana.houseId,
         timeZone: ZONE,
         taskId: id,
+        kind: "renew",
         name: "Renamed later",
         dueOn: addDays(today(), 40),
         forWhom: null,
       }),
     );
+    expect(synced).toBe(false);
     expect(await rowOf(id)).toMatchObject({ due_on: addDays(today(), 14), title: "Car insurance" });
   });
 
@@ -255,6 +264,7 @@ describe("keeping it in step with its document (AC-4.6)", () => {
         houseId: dana.houseId,
         timeZone: ZONE,
         taskId: plainId,
+        kind: "renew",
         name: "Changed",
         dueOn: today(),
         forWhom: null,

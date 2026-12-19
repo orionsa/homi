@@ -350,6 +350,38 @@ describe("renewal tasks", () => {
     await edit(id, { name: "Driving licence" });
     expect((await tasksOf(id))[0]).toMatchObject({ status: "done", title: "Licence" });
   });
+  it("010 AC-4.6 changing the document's type changes its open task's kind", async () => {
+    const id = await newDocument({ type: "insurance", expiresOn: addDays(today(), 20) });
+    await edit(id, { type: "car_test" });
+    expect((await tasksOf(id))[0]!.renewal_kind).toBe("car_test");
+  });
+
+  it("010 AC-4.6 a change to the notes only leaves the open task as someone changed it", async () => {
+    const id = await newDocument({ name: "Insurance", expiresOn: addDays(today(), 20) });
+    const [task] = await tasksOf(id);
+    await sql`update tasks.tasks set title = 'Call the agent' where id = ${task!.id}`.execute(
+      fixtures.db,
+    );
+    await edit(id, { notes: "New agent" });
+    expect((await tasksOf(id))[0]!.title).toBe("Call the agent");
+  });
+
+  it("010 AC-4.2 a new date inside the window after the renewal was done gets its own task", async () => {
+    const id = await newDocument({
+      name: "Licence",
+      type: "licence",
+      expiresOn: addDays(today(), 20),
+    });
+    const [task] = await tasksOf(id);
+    await as(dana, (tx) => markDone(tx, task!.id, { seenStatus: "open" }));
+    await edit(id, { expiresOn: addDays(today(), 25) });
+    const tasks = await tasksOf(id);
+    expect(tasks.map((t) => [t.status, t.due_on])).toEqual([
+      ["done", addDays(today(), 20)],
+      ["open", addDays(today(), 25)],
+    ]);
+    expect((await documentRow(id)).renewal_for).toBe(addDays(today(), 25));
+  });
 });
 
 describe("updateDocument", () => {
@@ -402,7 +434,7 @@ describe("deleteDocument and restoreDocument", () => {
     expect(await refusal(as(dana, (tx) => deleteDocument(tx, id)))).toBe("not-found");
   });
 
-  it("010 AC-6.2 when cancelling the task fails, the document isn't deleted either", async () => {
+  it("010 AC-6.2 when the change fails after the delete, neither the delete nor the cancel is kept", async () => {
     const id = await newDocument({ expiresOn: addDays(today(), 10) });
     const failing = as(dana, async (tx) => {
       await deleteDocument(tx, id);

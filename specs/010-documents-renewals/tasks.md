@@ -87,7 +87,7 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
     - `tasks.renewal_document_id` and `tasks.renewal_kind` as in [data-model.md](data-model.md) (tasks.tasks, two new columns), with the check that they're set together and the index.
     - The six functions of [contracts/documents-module.md](contracts/documents-module.md#what-documents-call-in-tasks), each taking the caller's transaction and an explicit house id (and the house's time zone for the two that write a due date, as built):
       - `createRenewalTask`: an Open to-do with no assignee, due `dueOn`, titled `name`, with both columns, for-whom, and the house's default reminder (`refreshTaskReminders`); `created_by` is the actor, or null from the job (shown as "Homi"). Answers its id.
-      - `syncRenewalTask`: title, due date (moving its reminder) and for-whom of an Open, Waiting or Accepted renewal task; nothing for a done or cancelled one.
+      - `syncRenewalTask`: kind, title, due date (moving its reminder) and for-whom of an Open, Waiting or Accepted renewal task, with the task locked, answering whether it did; nothing for a done or cancelled one.
       - `finishRenewalTask`: Done by the signed-in adult, as `markDone`, withdrawing its notifications.
       - `cancelRenewalTask`: as `cancelTask`, by the signed-in adult.
       - `getRenewalTasks`, `listRenewalHistory`.
@@ -167,7 +167,7 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
   - **Acceptance criteria**:
     - As in [contracts/documents-module.md](contracts/documents-module.md) for these commands, except the file (T013), the direct date change that finishes a task (T019) and the notification (T016):
       - `createDocument` checks the member is a member of the house (kids included) and the bill is live through `finance.getBillLinks`, refusing `not-found` and `bill-not-found`.
-      - `updateDocument` refuses `changed` when `seenUpdatedAt` is stale; with an open renewal task it calls `tasks.syncRenewalTask` with the new name, due date and for-whom (AC-4.6) and sets `documents.renewal_for` to the new expiry date, so no second task is made for it; a change to an ID type clears the file; then `ensureRenewal`.
+      - `updateDocument` refuses `changed` when `seenUpdatedAt` is stale; when the name, type, expiry date or member changed it calls `tasks.syncRenewalTask` with the new kind, name, due date and for-whom (AC-4.6), and only if that task was still open sets `documents.renewal_for` to the new expiry date, so no second task is made for it; a change to an ID type clears the file; then `ensureRenewal`.
       - `deleteDocument` soft-deletes and calls `tasks.cancelRenewalTask` for an open renewal task, in the same transaction. `restoreDocument` clears `deleted_at` and `documents.renewal_for`, then `ensureRenewal`.
     - `ensureRenewal` locks the row (`for update`); if the document is live, inside its window or expired, and `documents.renewal_for` isn't its `documents.expires_on`, it calls `tasks.createRenewalTask` (kind from the type, title the name, for-whom the member) and sets `documents.renewal_task_id` and `documents.renewal_for` (research R2).
     - `finance.getBillLinks(tx, ids)`: for each id of the caller's house, name, amount per payment ("about" for a variable bill), and whether it's live (not deleted, not ended). Read only.
