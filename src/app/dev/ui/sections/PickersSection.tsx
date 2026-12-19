@@ -4,20 +4,23 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import {
+  categoryColors,
   ColorPicker,
   EmojiPicker,
   PalettePicker,
   Steps,
+  type CategoryColor,
   type MemberColor,
   type PaletteId,
 } from "@/ui";
 
 import { GalleryRow, GallerySection } from "./GallerySection";
 
-/** ColorPicker: the 12 member colours. */
+/** ColorPicker: the 12 member colours, and the 24 category colours with some taken. */
 export function ColorPickerSection() {
   const t = useTranslations("gallery");
   const [color, setColor] = useState<MemberColor>(6);
+  const [categoryColor, setCategoryColor] = useState<CategoryColor>(15);
   return (
     <GallerySection code="ColorPicker" name={t("components.colorPicker")}>
       <GalleryRow label={t("rows.choose")}>
@@ -26,6 +29,17 @@ export function ColorPickerSection() {
           value={color}
           onChange={setColor}
           colorName={(n) => t("samples.colourN", { n })}
+        />
+      </GalleryRow>
+      <GalleryRow label={t("rows.categoryColours")}>
+        <ColorPicker
+          legend={t("samples.yourColour")}
+          value={categoryColor}
+          onChange={setCategoryColor}
+          colorName={(n) => t("samples.colourN", { n })}
+          colors={categoryColors}
+          taken={[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]}
+          takenName={(n) => t("samples.colourTaken", { n })}
         />
       </GalleryRow>
     </GallerySection>

@@ -39,10 +39,23 @@ const lastMonth = addMonths(month, -1);
 const as = <T>(member: TestMember, step: Parameters<typeof withUserTransaction<T>>[1]) =>
   withUserTransaction(member.user, step, fixtures.db);
 
-/** A category of the house's own, with a name only this test uses. */
+/**
+ * A category of the house's own, with a name only this test uses, in the
+ * first free colour (decision #91: a colour each, 24 at most). The test's
+ * categories are deleted after it, so the next test has colours free.
+ */
+const made: string[] = [];
 async function category(): Promise<{ id: string; name: string }> {
   const name = `Cat ${randomUUID().slice(0, 8)}`;
-  const id = await as(anna, (tx) => createCategory(tx, { name, emoji: "🐶", color: 5 }));
+  const { rows } = await sql<{ free: number }>`
+    select min(n)::int as free from generate_series(1, 24) as n
+    where not exists (
+      select 1 from finance.categories c
+      where c.house_id = ${anna.houseId} and c.deleted_at is null and c.color = n
+    )`.execute(fixtures.db);
+  const color = rows[0]!.free;
+  const id = await as(anna, (tx) => createCategory(tx, { name, emoji: "🐶", color }));
+  made.push(id);
   return { id, name };
 }
 
@@ -92,8 +105,13 @@ beforeAll(async () => {
   ben = await fixtures.memberWithLogin(anna.houseId, "adult", "Budget alerts Ben");
 });
 
-afterEach(() => {
+afterEach(async () => {
   vi.unstubAllEnvs();
+  for (const id of made.splice(0)) {
+    await sql`update finance.categories set deleted_at = now() where id = ${id}`.execute(
+      fixtures.db,
+    );
+  }
 });
 
 afterAll(() => fixtures.cleanUp());

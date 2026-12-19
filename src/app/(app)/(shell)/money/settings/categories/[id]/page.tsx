@@ -4,7 +4,7 @@ import { z } from "zod";
 
 import { withUserTransaction } from "@/lib/db/transaction";
 import { isCategoryInUse, listCategories } from "@/modules/finance";
-import { Card, isMemberColor, Text } from "@/ui";
+import { Card, isCategoryColor, Text } from "@/ui";
 
 import { MoneyScreen } from "../../../MoneyScreen";
 
@@ -48,7 +48,11 @@ export default async function CategoryPage({ params }: { params: Promise<{ id: s
             categoryId={category.id}
             name={name}
             emoji={category.emoji}
-            color={isMemberColor(category.color) ? category.color : 1}
+            color={isCategoryColor(category.color) ? category.color : 1}
+            taken={categories
+              .filter((each) => each.id !== category.id)
+              .map((each) => each.color)
+              .filter(isCategoryColor)}
           />
         </div>
       </Card>

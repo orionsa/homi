@@ -65,6 +65,13 @@ describe("a new house's categories", () => {
     expect(categories.every((category) => category.emoji !== "" && category.color >= 1)).toBe(true);
   });
 
+  it("decision 91 the 14 default categories each have a colour of their own", async () => {
+    const categories = await as(creator, (tx) => listCategories(tx, { includeHidden: true }));
+    const colours = categories.map((category) => category.color);
+    expect(new Set(colours).size).toBe(colours.length);
+    expect(colours.every((colour) => colour >= 1 && colour <= 24)).toBe(true);
+  });
+
   it("setting up the money basics twice adds nothing", async () => {
     await as(creator, setUpHouseMoney);
     const { rows } = await sql<{ n: number }>`
@@ -96,7 +103,7 @@ describe("a new house's categories", () => {
 describe("the house's own categories (T022)", () => {
   it("003 AC-7.2 a new or renamed category keeps its name in both languages", async () => {
     const pets = await as(creator, (tx) =>
-      createCategory(tx, { name: "  Pets  ", emoji: "🐶", color: 5 }),
+      createCategory(tx, { name: "  Pets  ", emoji: "🐶", color: 15 }),
     );
     const all = await as(creator, (tx) => listCategories(tx, { includeHidden: true }));
     expect(all.at(-1)).toMatchObject({
@@ -104,7 +111,7 @@ describe("the house's own categories (T022)", () => {
       name: "Pets",
       defaultKey: null,
       emoji: "🐶",
-      color: 5,
+      color: 15,
     });
 
     // Not another category's name, ignoring case, nor a default name in either language.
@@ -206,10 +213,56 @@ describe("the house's own categories (T022)", () => {
 
     // An empty category is deleted at once, and can be restored.
     const empty = await as(creator, (tx) =>
-      createCategory(tx, { name: "Empty", emoji: "📦", color: 2 }),
+      createCategory(tx, { name: "Empty", emoji: "📦", color: 16 }),
     );
     await as(creator, (tx) => deleteCategory(tx, empty));
     await as(creator, (tx) => restoreCategory(tx, empty));
     expect((await as(creator, (tx) => listCategories(tx))).map((c) => c.id)).toContain(empty);
+  });
+
+  it("decision 91 no two categories share a colour, and a house has at most 24", async () => {
+    const colours = async () =>
+      (await as(creator, (tx) => listCategories(tx, { includeHidden: true }))).map(
+        (category) => category.color,
+      );
+    const free = async () => {
+      const used = await colours();
+      return Array.from({ length: 24 }, (_, n) => n + 1).find((n) => !used.includes(n))!;
+    };
+    const taken = (await colours())[0]!;
+    // Adding or recolouring to a colour another category has is refused.
+    await expect(
+      as(creator, (tx) => createCategory(tx, { name: "Same colour", emoji: "🎨", color: taken })),
+    ).rejects.toEqual(new FinanceError("color-taken"));
+    const mine = await as(creator, async (tx) =>
+      createCategory(tx, { name: "Colour test", emoji: "🎨", color: await free() }),
+    );
+    await expect(as(creator, (tx) => updateCategory(tx, mine, { color: taken }))).rejects.toEqual(
+      new FinanceError("color-taken"),
+    );
+
+    // Deleted, its colour is free for another; restored, it gets a free one.
+    const own = (await colours()).at(-1)!;
+    await as(creator, (tx) => deleteCategory(tx, mine));
+    const thief = await as(creator, (tx) =>
+      createCategory(tx, { name: "Took the colour", emoji: "🎨", color: own }),
+    );
+    await as(creator, (tx) => restoreCategory(tx, mine));
+    const after = await colours();
+    expect(new Set(after).size).toBe(after.length);
+    expect(after).toContain(own);
+
+    // Fill every colour: the 25th is refused, whatever colour it asks for.
+    let n = 0;
+    while ((await colours()).length < 24) {
+      const colour = await free();
+      await as(creator, (tx) =>
+        createCategory(tx, { name: `Filler ${(n += 1)}`, emoji: "🎨", color: colour }),
+      );
+    }
+    await expect(
+      as(creator, (tx) => createCategory(tx, { name: "One too many", emoji: "🎨", color: 1 })),
+    ).rejects.toEqual(new FinanceError("too-many-categories"));
+    void thief;
   });
 });

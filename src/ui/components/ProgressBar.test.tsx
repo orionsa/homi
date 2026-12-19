@@ -44,7 +44,7 @@ describe("ProgressBar", () => {
     expect(html).toMatch(/data-part="estimate"[^>]*inset-inline-start:60.00%/);
     // The one hatch pattern, in the tone's colour.
     expect(html).toMatch(
-      /data-part="estimate"[^>]*background-image:repeating-linear-gradient\(45deg, var\(--warning\) 0 2px, transparent 2px 6px\)/,
+      /data-part="estimate"[^>]*background-color:var\(--warning\);background-image:repeating-linear-gradient\(45deg, color-mix\(in srgb, var\(--warning\) 55%, var\(--card\)\) 0 1.5px, transparent 1.5px 5.5px\)/,
     );
     expect(html).toContain(
       '<th scope="row">Of it estimated or expected</th><td><bdi dir="ltr">₪250.00</bdi> (estimated)</td>',

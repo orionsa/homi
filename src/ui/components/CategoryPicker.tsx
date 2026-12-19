@@ -3,7 +3,7 @@
 import { useId } from "react";
 
 import { cn } from "../lib/utils";
-import { memberColorBackground, type MemberColor } from "../member-colors";
+import { categoryColorBackground, type CategoryColor } from "../category-colors";
 import { UserText } from "./UserText";
 
 export type CategoryChoice = {
@@ -11,8 +11,8 @@ export type CategoryChoice = {
   /** The name in the person's language: a default category's translation, or the name the house gave it. */
   name: string;
   emoji: string;
-  /** The circle behind the emoji: one of the 12 member colours. */
-  color: MemberColor;
+  /** The circle behind the emoji: one of the 24 category colours. */
+  color: CategoryColor;
 };
 
 export type CategoryPickerProps = {
@@ -74,7 +74,7 @@ export function CategoryPicker({
                   aria-hidden="true"
                   className={cn(
                     "flex size-9 shrink-0 items-center justify-center rounded-full text-subtitle",
-                    memberColorBackground[category.color],
+                    categoryColorBackground[category.color],
                   )}
                 >
                   {category.emoji}

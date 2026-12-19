@@ -113,11 +113,14 @@ test("the colour and palette pickers work with the arrow keys", async ({ page },
   const hebrew = hebrewOf(testInfo);
   await openGallery(page, testInfo);
   const colours = section(page, "ColorPicker");
-  await colours.getByRole("radio", { name: hebrew ? "צבע 6" : "Colour 6" }).focus();
+  // Exact: the gallery's second picker has "Colour 6, taken" too.
+  await colours.getByRole("radio", { name: hebrew ? "צבע 6" : "Colour 6", exact: true }).focus();
   // Down is "next" in every browser and both directions (left and right
   // differ between Safari and Chrome in right-to-left).
   await page.keyboard.press("ArrowDown");
-  await expect(colours.getByRole("radio", { name: hebrew ? "צבע 7" : "Colour 7" })).toBeChecked();
+  await expect(
+    colours.getByRole("radio", { name: hebrew ? "צבע 7" : "Colour 7", exact: true }),
+  ).toBeChecked();
 
   const palettes = section(page, "PalettePicker");
   await palettes.getByText(hebrew ? "ורד" : "Rose", { exact: true }).click();

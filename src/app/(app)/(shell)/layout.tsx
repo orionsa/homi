@@ -22,7 +22,7 @@ import { ShellClient } from "./ShellClient";
  * marks the current item from the address.
  */
 export default async function ShellLayout({ children }: { children: ReactNode }) {
-  const { user, house } = await requireMember();
+  const { user, house, member } = await requireMember();
   const navigation = await getTranslations("navigation");
   const common = await getTranslations("common");
 
@@ -64,7 +64,14 @@ export default async function ShellLayout({ children }: { children: ReactNode })
       // Spec 008: the service worker shows notifications while Homi is closed.
       notifications={released("notifications")}
       bell={
-        unread === null ? null : { count: unread, label: navigation("bell", { count: unread }) }
+        unread === null
+          ? null
+          : {
+              count: unread,
+              label: navigation("bell", { count: unread }),
+              // Decision #92: the bell and list update live on the person's channel.
+              memberId: member.id,
+            }
       }
       labels={{
         navigation: navigation("label"),

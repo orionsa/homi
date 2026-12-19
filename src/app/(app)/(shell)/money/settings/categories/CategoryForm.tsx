@@ -5,24 +5,38 @@ import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { sendKeepingValues } from "@/lib/send-form";
 
-import { Button, ColorPicker, EmojiPicker, Input, Text, toast, type MemberColor } from "@/ui";
+import {
+  Button,
+  categoryColors,
+  ColorPicker,
+  EmojiPicker,
+  Input,
+  Text,
+  toast,
+  type CategoryColor,
+} from "@/ui";
 
 import { addCategoryAction, saveCategoryAction, type CategoryFormState } from "./actions";
 
 /**
  * A category's name, emoji and colour (spec 003, AC-7.2): adding one, or
  * changing one (`categoryId`). The name shows as typed in both languages.
+ * Each category has a colour of its own (decision #91): the colours the
+ * house's other categories have are offered crossed out.
  */
 export function CategoryForm({
   categoryId,
   name = "",
   emoji = null,
-  color = 1,
+  color,
+  taken,
 }: {
   categoryId?: string;
   name?: string;
   emoji?: string | null;
-  color?: MemberColor;
+  color: CategoryColor;
+  /** The colours of the house's other categories, hidden ones too. */
+  taken: readonly CategoryColor[];
 }) {
   const t = useTranslations("money.categoriesPage");
   const errors = useTranslations("financeErrors");
@@ -32,7 +46,15 @@ export function CategoryForm({
     null,
   );
   const [chosenEmoji, setChosenEmoji] = useState<string | null>(emoji);
-  const [chosenColor, setChosenColor] = useState<MemberColor>(color);
+  const [chosenColor, setChosenColor] = useState<CategoryColor>(color);
+  // After a category is added, the page sends the next free colour: the form
+  // starts again with it, and with no emoji chosen.
+  const [offeredColor, setOfferedColor] = useState<CategoryColor>(color);
+  if (offeredColor !== color) {
+    setOfferedColor(color);
+    setChosenColor(color);
+    setChosenEmoji(emoji);
+  }
   const [emojiMissing, setEmojiMissing] = useState(false);
   const handled = useRef<unknown>(null);
   const formRef = useRef<HTMLFormElement>(null);
@@ -100,6 +122,9 @@ export function CategoryForm({
         value={chosenColor}
         onChange={setChosenColor}
         colorName={(number) => t("colorName", { number })}
+        colors={categoryColors}
+        taken={taken}
+        takenName={(number) => t("colorTaken", { number })}
         name="color"
       />
       {error ? (

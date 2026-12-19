@@ -5,7 +5,7 @@ import { withUserTransaction } from "@/lib/db/transaction";
 import { isReleased } from "@/lib/release";
 import { formatDay, formatMoney, formatMonth } from "@/lib/format";
 import { getTagSummary, isFinanceError, listCategories } from "@/modules/finance";
-import { Button, Card, Columns, isMemberColor, MoneyRow, type MoneyRowStatus, Text } from "@/ui";
+import { Button, Card, Columns, isCategoryColor, MoneyRow, type MoneyRowStatus, Text } from "@/ui";
 
 import { MoneyScreen } from "../../MoneyScreen";
 
@@ -56,7 +56,7 @@ export default async function TagPage({
     const category = categoryById.get(categoryId);
     return {
       name: category ? nameOf(category) : "",
-      color: category && isMemberColor(category.color) ? category.color : ("muted" as const),
+      color: category && isCategoryColor(category.color) ? category.color : ("muted" as const),
     };
   };
   // AC-11.1: a pie row shows only that category's expenses of the tag.

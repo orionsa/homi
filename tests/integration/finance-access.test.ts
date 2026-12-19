@@ -38,6 +38,12 @@ type Records = {
   category: string;
 };
 
+/** The first colour none of the caller's categories has (decision #91: a colour each). */
+async function freeColour(tx: Transaction): Promise<number> {
+  const used = (await finance.listCategories(tx, { includeHidden: true })).map((c) => c.color);
+  return [...Array(24).keys()].map((n) => n + 1).find((n) => !used.includes(n)) ?? 24;
+}
+
 async function recordsIn(
   by: TestMember & { categories?: Record<string, string> },
   categories: Record<string, string>,
@@ -48,7 +54,7 @@ async function recordsIn(
     const category = await finance.createCategory(tx, {
       name: `Cat ${Math.random().toString().slice(2, 10)}`,
       emoji: "📦",
-      color: 3,
+      color: await freeColour(tx),
     });
     const expense = await finance.createExpense(tx, {
       amount: 10000,
@@ -182,11 +188,11 @@ const creates: [string, (tx: Transaction, cats: Record<string, string>) => Promi
   ["createStore", (tx) => finance.createStore(tx, `New store ${Math.random()}`)],
   [
     "createCategory",
-    (tx) =>
+    async (tx) =>
       finance.createCategory(tx, {
         name: `New ${Math.random().toString().slice(2, 8)}`,
         emoji: "🧪",
-        color: 2,
+        color: await freeColour(tx),
       }),
   ],
   ["setUpHouseMoney", (tx) => finance.setUpHouseMoney(tx)],

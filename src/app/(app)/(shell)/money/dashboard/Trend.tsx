@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import type { Dashboard } from "@/modules/finance";
 import { Card, Text, TrendChart } from "@/ui";
 
+import { monthViewHref, type MonthView } from "../month-view";
 import { chartLabels, monthLabels } from "./chart-labels";
 
 /**
@@ -11,7 +12,16 @@ import { chartLabels, monthLabels } from "./chart-labels";
  * marker. Months before the house's first data are gaps, not ₪0. Each
  * column opens the dashboard on its month.
  */
-export async function Trend({ trend, locale }: { trend: Dashboard["trend"]; locale: string }) {
+export async function Trend({
+  trend,
+  locale,
+  view,
+}: {
+  trend: Dashboard["trend"];
+  locale: string;
+  /** The month's address as shown: a column keeps its filter and comparison. */
+  view: MonthView;
+}) {
   const t = await getTranslations("money");
   const labels = await chartLabels();
   return (
@@ -26,7 +36,7 @@ export async function Trend({ trend, locale }: { trend: Dashboard["trend"]; loca
           months={trend.map((month) => ({
             key: month.month,
             ...monthLabels(month.month, locale),
-            href: `/money?month=${month.month}`,
+            href: monthViewHref(view, { month: month.month }),
             totals: month.totals,
           }))}
           labels={{

@@ -6,7 +6,12 @@ import { checkBudgetAlerts } from "../budget-alerts";
 import { requireMember } from "../current";
 import { defaultCategoryKeyNamed } from "../default-names";
 import { FinanceError, refusalsAsFinanceErrors } from "../errors";
-import { createCategorySchema, idSchema, updateCategorySchema } from "../schemas";
+import {
+  CATEGORY_COLOR_COUNT,
+  createCategorySchema,
+  idSchema,
+  updateCategorySchema,
+} from "../schemas";
 
 /**
  * The house's categories (spec 003, User Story 7; research R11): its own
@@ -57,11 +62,33 @@ async function nameToStore(
   return name;
 }
 
-/** Adds a category at the end of the house's order (AC-7.2). */
+/**
+ * The colours the house's categories have (not deleted; hidden ones too),
+ * locking them so two people adding at once can't both take the last one.
+ */
+async function coloursInUse(tx: Transaction, houseId: string): Promise<number[]> {
+  const rows = await tx
+    .selectFrom("finance.categories")
+    .select("color")
+    .where("house_id", "=", houseId)
+    .where("deleted_at", "is", null)
+    .forUpdate()
+    .execute();
+  return rows.map((row) => row.color);
+}
+
+/**
+ * Adds a category at the end of the house's order (AC-7.2). Each category
+ * has a colour of its own (decision #91): `color-taken` for a colour another
+ * category has, and `too-many-categories` once all 24 are used.
+ */
 export async function createCategory(tx: Transaction, input: unknown): Promise<string> {
   const { house } = await requireMember(tx);
   const category = createCategorySchema.parse(input);
   const name = await nameToStore(tx, house.id, category.name, null);
+  const used = await coloursInUse(tx, house.id);
+  if (used.length >= CATEGORY_COLOR_COUNT) throw new FinanceError("too-many-categories");
+  if (used.includes(category.color)) throw new FinanceError("color-taken");
   const { next } = await tx
     .selectFrom("finance.categories")
     .select(sql<number>`coalesce(max(sort_order), 0)::int + 1`.as("next"))
@@ -213,14 +240,27 @@ export async function deleteCategory(tx: Transaction, id: string, moveTo?: strin
     .execute();
 }
 
-/** Brings a deleted category back (AC-7.5); `name-taken` if its name is in use now. */
+/**
+ * Brings a deleted category back (AC-7.5); `name-taken` if its name is in use
+ * now. If another category took its colour meanwhile, it comes back with the
+ * first free one (decision #91); with all 24 used, `too-many-categories`.
+ */
 export async function restoreCategory(tx: Transaction, id: string): Promise<void> {
   const { house } = await requireMember(tx);
   const current = await categoryOf(tx, house.id, id, true);
+  const used = await coloursInUse(tx, house.id);
+  if (used.length >= CATEGORY_COLOR_COUNT) throw new FinanceError("too-many-categories");
+  const { color } = await tx
+    .selectFrom("finance.categories")
+    .select("color")
+    .where("id", "=", current.id)
+    .executeTakeFirstOrThrow();
+  let free = color;
+  for (let next = 1; used.includes(free); next += 1) free = next;
   await refusalsAsFinanceErrors(() =>
     tx
       .updateTable("finance.categories")
-      .set({ deleted_at: null })
+      .set({ deleted_at: null, color: free })
       .where("id", "=", current.id)
       .execute(),
   );

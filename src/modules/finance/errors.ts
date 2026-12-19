@@ -26,6 +26,10 @@ export const FINANCE_ERROR_CODES = [
   "already-recorded",
   /** Removing a budget from a category that has none this month (spec 009, AC-1.4). */
   "no-budget",
+  /** Another of the house's categories has this colour (decision #91). */
+  "color-taken",
+  /** The house already has 24 categories, one per colour (decision #91). */
+  "too-many-categories",
   /** The input doesn't meet the rules (an amount, a length, a date …). */
   "invalid",
 ] as const;
@@ -73,6 +77,10 @@ export function fromDatabaseError(error: unknown): FinanceError | null {
   if (code === "42501") return new FinanceError("not-allowed");
   if (code === "23505" && typeof constraint === "string" && NAME_INDEXES.includes(constraint)) {
     return new FinanceError("name-taken");
+  }
+  // One colour per category (migration 0033, decision #91).
+  if (code === "23505" && constraint === "categories_color_once") {
+    return new FinanceError("color-taken");
   }
   // A table's own check (an amount, a length, a month …).
   if (code === "23514") return new FinanceError("invalid");

@@ -7,7 +7,7 @@
 -- check run at the end of each statement instead, and builds each expense
 -- with its month rows in one statement.
 begin;
-select plan(88);
+select plan(89);
 
 set constraints all immediate;
 
@@ -52,13 +52,13 @@ select is((select count(*)::int from finance.categories
   '003 AC-7.1 adding the defaults again adds nothing');
 select is((select count(*)::int from finance.categories
            where house_id = '11111111-0000-4000-8000-000000000031'
-             and (emoji = '' or color not between 1 and 12 or name is not null)), 0,
-  '003 AC-7.1 each default has an emoji, a member colour and a translated (empty) name');
+             and (emoji = '' or color not between 1 and 24 or name is not null)), 0,
+  '003 AC-7.1 each default has an emoji, a category colour and a translated (empty) name');
 
 -- Fixture rows for each house: a category, store and tag of its own.
 insert into finance.categories (id, house_id, name, emoji, color, sort_order) values
-  ('ca000000-0000-4000-8000-000000000031', '11111111-0000-4000-8000-000000000031', 'Pets', '🐶', 1, 15),
-  ('cb000000-0000-4000-8000-000000000031', '22222222-0000-4000-8000-000000000032', 'Pets', '🐶', 1, 15);
+  ('ca000000-0000-4000-8000-000000000031', '11111111-0000-4000-8000-000000000031', 'Pets', '🐶', 15, 15),
+  ('cb000000-0000-4000-8000-000000000031', '22222222-0000-4000-8000-000000000032', 'Pets', '🐶', 15, 15);
 insert into finance.stores (id, house_id, name) values
   ('5a000000-0000-4000-8000-000000000031', '11111111-0000-4000-8000-000000000031', 'Shufersal'),
   ('5b000000-0000-4000-8000-000000000031', '22222222-0000-4000-8000-000000000032', 'Shufersal');
@@ -81,21 +81,24 @@ select throws_ok($$ insert into finance.categories (house_id, emoji, color, sort
                     values ('11111111-0000-4000-8000-000000000031', '🐶', 1, 16) $$,
   '23514', null, 'a category has a default key or a name');
 select throws_ok($$ insert into finance.categories (house_id, name, emoji, color, sort_order)
-                    values ('11111111-0000-4000-8000-000000000031', 'PETS', '🐶', 1, 16) $$,
+                    values ('11111111-0000-4000-8000-000000000031', 'PETS', '🐶', 16, 16) $$,
   '23505', null, '003 AC-7.2 category names are unique in a house, ignoring case');
 select throws_ok($$ insert into finance.categories (house_id, default_key, emoji, color, sort_order)
-                    values ('11111111-0000-4000-8000-000000000031', 'housing', '🏠', 1, 16) $$,
+                    values ('11111111-0000-4000-8000-000000000031', 'housing', '🏠', 16, 16) $$,
   '23505', null, 'each default category once per house');
 update finance.categories set deleted_at = now() where id = 'ca000000-0000-4000-8000-000000000031';
 select lives_ok($$ insert into finance.categories (house_id, name, emoji, color, sort_order)
-                   values ('11111111-0000-4000-8000-000000000031', 'pets', '🐱', 2, 16) $$,
+                   values ('11111111-0000-4000-8000-000000000031', 'pets', '🐱', 15, 16) $$,
   'a deleted category''s name can be used again');
 update finance.categories set deleted_at = now()
   where house_id = '11111111-0000-4000-8000-000000000031' and name = 'pets';
 update finance.categories set deleted_at = null where id = 'ca000000-0000-4000-8000-000000000031';
 select throws_ok($$ insert into finance.categories (house_id, name, emoji, color, sort_order)
-                    values ('11111111-0000-4000-8000-000000000031', 'Toys', '🐶', 13, 16) $$,
-  '23514', null, 'a category colour is one of the 12 member colours');
+                    values ('11111111-0000-4000-8000-000000000031', 'Toys', '🐶', 25, 16) $$,
+  '23514', null, 'a category colour is one of the 24 category colours');
+select throws_ok($$ insert into finance.categories (house_id, name, emoji, color, sort_order)
+                    values ('11111111-0000-4000-8000-000000000031', 'Toys', '🐶', 15, 16) $$,
+  '23505', null, 'decision 91 no two categories in a house share a colour');
 select throws_ok($$ insert into finance.stores (house_id, name)
                     values ('11111111-0000-4000-8000-000000000031', 'SHUFERSAL') $$,
   '23505', null, '003 AC-7.6 store names are unique in a house, ignoring case');

@@ -185,6 +185,12 @@ export {
   type Icon,
   type NavIcon,
 } from "./icons";
+export {
+  categoryColorBackground,
+  categoryColors,
+  isCategoryColor,
+  type CategoryColor,
+} from "./category-colors";
 export { firstWord, memberLabels, type LabelledMember } from "./member-labels";
 export {
   isMemberColor,
