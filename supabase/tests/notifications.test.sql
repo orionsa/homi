@@ -2,7 +2,7 @@
 -- research R8, R10, R11). Rows are this test's own, so it passes with or
 -- without the seed data.
 begin;
-select plan(91);
+select plan(95);
 
 insert into auth.users (id, email) values
   ('a0000000-0000-4000-8000-000000000081', 'notif-admin-a@example.com'),
@@ -392,6 +392,24 @@ select lives_ok($$ insert into notifications.queue (house_id, member_id, type, l
                    values ('11111111-0000-4000-8000-000000000081', 'aaaaaaaa-0000-4000-8000-000000000081', 'budget_alert',
                            '/money?month=2027-03', '{"threshold": 80}') $$,
   'a budget alert can be queued');
+
+-- Spec 010, T015: "Renewal coming up", with its snooze buttons (migration 0037).
+select lives_ok($$ insert into notifications.preferences (house_id, member_id, type, enabled)
+                   values ('11111111-0000-4000-8000-000000000081', 'aaaaaaaa-0000-4000-8000-000000000081', 'renewal_coming_up', false) $$,
+  'renewals can be turned off');
+select lives_ok($$ insert into notifications.queue (house_id, member_id, type, link, params, actions)
+                   values ('11111111-0000-4000-8000-000000000081', 'aaaaaaaa-0000-4000-8000-000000000081', 'renewal_coming_up',
+                           '/tasks/6a000000-0000-4000-8000-000000000099', '{"name": "Car insurance"}',
+                           array['take', 'snooze_day', 'snooze_week']) $$,
+  'a renewal notification can be queued with I''ll take it and both snoozes');
+select throws_ok($$ insert into notifications.queue (house_id, member_id, type, link, actions)
+                    values ('11111111-0000-4000-8000-000000000081', 'aaaaaaaa-0000-4000-8000-000000000081', 'renewal_coming_up',
+                            '/', array['snooze_month']) $$,
+  '23514', null, 'an unknown button is still refused');
+select throws_ok($$ insert into notifications.queue (house_id, member_id, type, link, actions)
+                    values ('11111111-0000-4000-8000-000000000081', 'aaaaaaaa-0000-4000-8000-000000000081', 'renewal_coming_up',
+                            '/', array['take', 'snooze_day', 'snooze_week', 'done']) $$,
+  '23514', null, 'still at most three buttons');
 
 select * from finish();
 rollback;

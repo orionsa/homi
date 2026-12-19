@@ -156,7 +156,8 @@
         "event_reminder": "Event reminders",
         "going_shopping": "Someone is going shopping",
         "bill_waiting": "Bills waiting to be paid",
-        "budget_alert": "Budget alerts"
+        "budget_alert": "Budget alerts",
+        "renewal_coming_up": "Renewals"
       },
       "quiet": {
         "title": "Quiet hours",
@@ -618,6 +619,12 @@
       "summary": {
         "title": "{count} new notifications in Homi",
         "body": "Open the list to see them."
+      },
+      "renewal_coming_up": {
+        "title": "Renewal coming up",
+        "renew": "Renew: {document}, expires {date}",
+        "car_test": "Car test: {document}, expires {date}",
+        "warranty": "Warranty ends: {document}, on {date}"
       }
     },
     "people": {
@@ -634,7 +641,9 @@
       "done": "Done",
       "paid": "Paid",
       "open_list": "Open the list",
-      "enter_amount": "Enter amount"
+      "enter_amount": "Enter amount",
+      "snooze_day": "Remind me tomorrow",
+      "snooze_week": "Remind me in a week"
     },
     "list": {
       "title": "Notifications",

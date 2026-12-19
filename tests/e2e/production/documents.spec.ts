@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 
+import type { BrowserContext } from "@playwright/test";
 import { createServerClient } from "@supabase/ssr";
 
 import { SEED_HOUSES } from "../../../scripts/seed.ts";
@@ -15,6 +16,33 @@ import { addDocumentTo, expect, removeDocument, test } from "../fixtures";
 
 const houseA = SEED_HOUSES.find((house) => house.name === "Test House A")!.id;
 
+/** Signs the seeded member in through Supabase directly (the sign-in page is the same in any mode). */
+async function signIn(
+  context: BrowserContext,
+  member: { email: string; password: string },
+  baseURL: string,
+): Promise<void> {
+  const cookies: { name: string; value: string }[] = [];
+  const supabase = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      cookies: {
+        getAll: () => [],
+        setAll: (set: { name: string; value: string }[]) => {
+          cookies.push(...set);
+        },
+      },
+    },
+  );
+  const { error } = await supabase.auth.signInWithPassword({
+    email: member.email,
+    password: member.password,
+  });
+  expect(error).toBeNull();
+  await context.addCookies(cookies.map(({ name, value }) => ({ name, value, url: baseURL })));
+}
+
 test("010 AC-8.6 with documents off there's no Documents in navigation and /documents is page not found", async ({
   page,
   context,
@@ -28,25 +56,7 @@ test("010 AC-8.6 with documents off there's no Documents in navigation and /docu
     expiresOn: "2030-01-01",
   });
   try {
-    const cookies: { name: string; value: string }[] = [];
-    const supabase = createServerClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-      {
-        cookies: {
-          getAll: () => [],
-          setAll: (set: { name: string; value: string }[]) => {
-            cookies.push(...set);
-          },
-        },
-      },
-    );
-    const { error } = await supabase.auth.signInWithPassword({
-      email: member.email,
-      password: member.password,
-    });
-    expect(error).toBeNull();
-    await context.addCookies(cookies.map(({ name, value }) => ({ name, value, url: baseURL! })));
+    await signIn(context, member, baseURL!);
 
     await page.goto("/");
     await expect(page.getByText(member.displayName)).toBeVisible();
@@ -69,4 +79,24 @@ test("010 AC-8.6 with documents off there's no Documents in navigation and /docu
   } finally {
     await removeDocument(document);
   }
+});
+
+test("010 AC-8.6 with documents off Renewals isn't in personal settings and a document's file isn't served", async ({
+  page,
+  context,
+  member,
+  baseURL,
+}) => {
+  test.setTimeout(90_000);
+  await signIn(context, member, baseURL!);
+  await page.goto("/");
+  await expect(page.getByText(member.displayName)).toBeVisible();
+  await page.goto("/profile");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.getByText(/^(חידושים|Renewals)$/)).toHaveCount(0);
+  // The file address answers as if nothing were there.
+  const file = await page.request.get(
+    `/document-files/${houseA}/documents/${randomUUID()}/${randomUUID()}.pdf`,
+  );
+  expect(file.status()).toBe(404);
 });

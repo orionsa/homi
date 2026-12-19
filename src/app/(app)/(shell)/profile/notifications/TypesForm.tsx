@@ -17,7 +17,8 @@ type SettingType =
   | "event_reminder"
   | "going_shopping"
   | "bill_waiting"
-  | "budget_alert";
+  | "budget_alert"
+  | "renewal_coming_up";
 
 /**
  * Which types come to the person's devices (spec 008, AC-5.1, AC-5.2): one

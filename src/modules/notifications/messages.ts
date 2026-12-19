@@ -88,6 +88,17 @@ export const PARAMS_SCHEMAS = {
     spent: z.number().int().min(0),
     budget: z.number().int().min(1),
   }),
+  /**
+   * Spec 010 (data-model.md, Notifications; AC-8.3): the document's name, the
+   * kind of renewal (its task's words), its expiry date, and whose it is (a
+   * member's name or a car's, or null for the house). Never its notes or file.
+   */
+  renewal_coming_up: z.object({
+    name: z.string().min(1).max(80),
+    kind: z.enum(["renew", "car_test", "warranty"]),
+    expiresOn: day,
+    owner: z.string().min(1).max(80).nullable(),
+  }),
   test: z.object({}),
   summary: z.object({ count: z.number().int().min(1) }),
 } satisfies Record<NotificationType, z.ZodType>;
@@ -232,6 +243,20 @@ export function writeNotification(
             ? t("text.budget_alert.over", { category, spent, budget })
             : t("text.budget_alert.reached", { category, budget });
       return { title: t("text.budget_alert.title"), body };
+    }
+    case "renewal_coming_up": {
+      const params = PARAMS_SCHEMAS.renewal_coming_up.parse(notification.params);
+      // Its name, and whose it is in brackets: "Passport (Noam)".
+      const document = params.owner
+        ? `${isolate(params.name)} (${isolate(params.owner)})`
+        : isolate(params.name);
+      return {
+        title: t("text.renewal_coming_up.title"),
+        body: t(`text.renewal_coming_up.${params.kind}`, {
+          document,
+          date: isolate(formatDay(params.expiresOn)),
+        }),
+      };
     }
     case "test":
       PARAMS_SCHEMAS.test.parse(notification.params);

@@ -37,6 +37,7 @@ const EXAMPLES: Record<NotificationType, unknown> = {
     spent: 65600,
     budget: 80000,
   },
+  renewal_coming_up: { name: "Passport", kind: "renew", expiresOn: "2028-08-14", owner: "Noam" },
   test: {},
   summary: { count: 4 },
 };
@@ -224,6 +225,46 @@ describe("a budget alert (spec 009, research R4)", () => {
       PARAMS_SCHEMAS.budget_alert.safeParse({ ...at82, category: { key: "not_a_category" } })
         .success,
     ).toBe(false);
+  });
+});
+
+describe("Renewal coming up (spec 010)", () => {
+  const renewal = (params: Record<string, unknown>) => ({
+    type: "renewal_coming_up" as const,
+    actorMemberId: null,
+    params,
+  });
+  const write = (params: Record<string, unknown>, language: "he" | "en") => {
+    const written = writeNotification(renewal(params), jerusalem(language));
+    return { title: plain(written.title), body: plain(written.body) };
+  };
+  const passport = { name: "Passport", kind: "renew", expiresOn: "2028-08-14", owner: "Noam" };
+
+  it("010 AC-8.3 a renewal notification carries only the title with its words, the owner and the expiry date", () => {
+    expect(write(passport, "en")).toEqual({
+      title: "Renewal coming up",
+      body: "Renew: Passport (Noam), expires 14/08/2028",
+    });
+    expect(write(passport, "he")).toEqual({
+      title: "חידוש מתקרב",
+      body: "חידוש: Passport (Noam), בתוקף עד 14/08/2028",
+    });
+    expect(
+      write({ name: "Mazda 3", kind: "car_test", expiresOn: "2027-11-30", owner: null }, "en").body,
+    ).toBe("Car test: Mazda 3, expires 30/11/2027");
+    expect(
+      write({ name: "Fridge", kind: "warranty", expiresOn: "2027-05-01", owner: null }, "en").body,
+    ).toBe("Warranty ends: Fridge, on 01/05/2027");
+    // Only these values are kept: never the notes or the file.
+    const parsed = PARAMS_SCHEMAS.renewal_coming_up.safeParse({
+      ...passport,
+      notes: "Number 1234",
+      file: "x.pdf",
+    });
+    expect(parsed.data).toEqual(passport);
+    expect(PARAMS_SCHEMAS.renewal_coming_up.safeParse({ ...passport, kind: "other" }).success).toBe(
+      false,
+    );
   });
 });
 

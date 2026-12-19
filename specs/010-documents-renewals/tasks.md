@@ -383,7 +383,7 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
 
 **Independent test**: on a preview link, add a document expiring in 31 days and run the job (or wait for it): no task; move the date to 30 days: a task, and the other adult gets "Renewal coming up"; run the job again: still one task.
 
-- [ ] T015 [US9] Add the `renewal_coming_up` notification type, its texts and buttons, and "Renewals" in personal settings
+- [x] T015 [US9] Add the `renewal_coming_up` notification type, its texts and buttons, and "Renewals" in personal settings
   - **Blocked by**: T002
   - **Covers**: AC-8.3, AC-9.4 (withdraw part), AC-9.6 (settings part), AC-8.6 (settings part)
   - **Files**:
@@ -391,7 +391,8 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
     - src/lib/db/types.ts (regenerated);
     - src/modules/notifications/rules/catalog.ts and messages.ts (+ their tests), messages/he.json, messages/en.json (`notifications.renewal_coming_up`, the two snooze buttons, "Renewals");
     - src/modules/tasks/notify.ts (`renewal_coming_up` in `withdrawAsking` and `withdrawAll`) and its test;
-    - tests/integration/notifications-*.test.ts as needed, tests/e2e/production/notifications.spec.ts.
+    - tests/integration/renewal-notifications.test.ts (new), tests/e2e/notifications-settings.spec.ts, tests/e2e/production/documents.spec.ts (the production check sits with documents' other switch checks; with notifications also off there, it checks Profile and that a file address answers not found).
+    - As built, also: profile/notifications/TypesForm.tsx and notifications/NotificationButtons.tsx know the new type and buttons (the buttons act with T018).
   - **Acceptance criteria**:
     - The catalog row of [data-model.md](data-model.md), Notifications: type, recipients, subject (`task`), params (`name`, `kind`, `expiresOn`, `owner`), buttons (`take`, `snooze_day`, `snooze_week`), feature `documents`.
     - The text "Renew: <name> (<owner>), expires <date>", "Car test: …", "Warranty ends: …" by kind, in the recipient's language; nothing from notes or the file.
