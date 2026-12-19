@@ -561,6 +561,7 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
   - **Acceptance criteria**:
     - Research R10: removes for good the person's own documents and snoozes, with their audit entries; answers every file path those documents ever had (current and from the audit log), for the caller to delete from the bucket with the service role. Other members' documents and snoozes are untouched; done renewal tasks stay (tasks' own erasure rules).
     - Not callable with a member's session.
+    - Also lists the bucket's objects under `<house>/documents/<document id>/` for each of those documents: a file uploaded whose attaching then failed (the document deleted or made an ID document at that moment) is in neither `file_path` nor the audit log (found by T008–T019's review).
   - **Tests**:
     - Integration "010 AC-8.5 erasing a member removes their documents and snoozes for good and answers every file path they had", and leaves other members' documents, and done renewal tasks, in place.
     - A member's session calling it is refused.
