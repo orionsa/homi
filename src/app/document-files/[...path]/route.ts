@@ -39,7 +39,15 @@ export async function GET(
   };
   if (type === "application/pdf") {
     headers["Content-Security-Policy"] = "sandbox";
-    headers["Content-Disposition"] = `inline; filename*=UTF-8''${encodeURIComponent(name)}`;
+    headers["Content-Disposition"] = `inline; filename*=UTF-8''${headerName(name)}`;
   }
   return new Response(file, { headers });
+}
+
+/** A file name for `filename*` (RFC 5987): encodeURIComponent leaves ' ( ) * as they are. */
+function headerName(name: string): string {
+  return encodeURIComponent(name).replace(
+    /['()*]/g,
+    (character) => `%${character.charCodeAt(0).toString(16).toUpperCase()}`,
+  );
 }

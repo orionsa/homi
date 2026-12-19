@@ -46,6 +46,14 @@ describe("GET /document-files/[...path]", () => {
     );
   });
 
+  it("escapes ' ( ) * in the file name, which encodeURIComponent leaves", async () => {
+    fileName.value = "Dana's policy (2027)*.pdf";
+    const response = await get(`${HOUSE}/documents/${DOCUMENT}/${FILE}.pdf`);
+    expect(response.headers.get("Content-Disposition")).toBe(
+      "inline; filename*=UTF-8''Dana%27s%20policy%20%282027%29%2A.pdf",
+    );
+  });
+
   it("serves a photo without the PDF's extra headers", async () => {
     stored.value = new Blob(["x"], { type: "image/webp" });
     const response = await get(`${HOUSE}/documents/${DOCUMENT}/${FILE}.webp`);

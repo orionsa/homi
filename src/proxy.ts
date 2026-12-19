@@ -23,13 +23,13 @@ import { contentSecurityPolicy, createNonce } from "@/lib/security-headers";
  *    request (Next.js reads the nonce from it and adds it to its own scripts
  *    and styles) and on the response (AC-7.4). The other security headers are
  *    in next.config.ts.
+ * 7. In production, answers "page not found" for every developer address,
+ *    before anything else runs (AC-7.5, FR-045). Each developer page also
+ *    checks for itself, so a page is hidden even if this list misses it.
  *
  * A document's file (`/document-files/...`, spec 010, AC-8.2) gets neither
  * "no-store" nor the page policy: it sets its own private cache and, for a
  * PDF, a "sandbox" policy. Photos don't pass here at all, by their extension.
- * 7. In production, answers "page not found" for every developer address,
- *    before anything else runs (AC-7.5, FR-045). Each developer page also
- *    checks for itself, so a page is hidden even if this list misses it.
  */
 
 /** Reachable without signing in (contracts/routes.md). */
