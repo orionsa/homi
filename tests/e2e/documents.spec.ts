@@ -1,0 +1,400 @@
+import type { Page, TestInfo } from "@playwright/test";
+
+import {
+  addDocumentTo,
+  addKidTo,
+  addTaskTo,
+  expect,
+  houseOfTwo,
+  linkRenewalTask,
+  renewalTasksOf,
+  test,
+} from "./fixtures";
+import { hydrated, isHebrew, openNavigation, signInTo } from "./helpers";
+
+// Spec 010: Documents — the list, the form, a document's page — on both
+// phone profiles, in Hebrew and English. Made-up names and dates only.
+
+const TEXT = {
+  he: {
+    documents: "מסמכים",
+    add: "הוספת מסמך",
+    empty: /כאן שומרים את כל מה שבבית שפג תוקפו/,
+    type: "סוג",
+    name: "שם",
+    whose: { member: "של מישהו מהבית", car: "של רכב", house: "של הבית" },
+    member: "של מי",
+    car: "רכב",
+    expiresOn: "תאריך תפוגה",
+    leadDays: "כמה ימים לפני להתחיל את החידוש",
+    notes: "הערות (לא חובה)",
+    save: "שמירה",
+    added: "המסמך נוסף",
+    nameMissing: "צריך לתת שם למסמך.",
+    groups: { renewSoon: "לחדש בקרוב", later: "בהמשך", expired: "פג תוקף" },
+    types: ["ביטוח", "אחריות", "טסט", "רישיון נהיגה", "דרכון", "תעודת זהות", "אחר"],
+    insurance: "ביטוח",
+    passport: "דרכון",
+    warranty: "אחריות",
+    open: "במשימות הפתוחות",
+    hasIt: (name: string) => `אצל ${name}`,
+    inMonths: /בעוד \d+ ימים/,
+    expiredYesterday: "פג אתמול",
+    renewPassport: /חידוש:\s*\W*Passport/,
+    warrantyEnds: /סוף אחריות:\s*\W*Fridge warranty/,
+    leadDaysValue: "90 ימים לפני",
+    history: "חידושים קודמים",
+    noHistory: "עוד לא היו חידושים.",
+  },
+  en: {
+    documents: "Documents",
+    add: "Add a document",
+    empty: /Keep everything in the house that expires here/,
+    type: "Type",
+    name: "Name",
+    whose: { member: "A member", car: "A car", house: "The house" },
+    member: "Who",
+    car: "Car",
+    expiresOn: "Expiry date",
+    leadDays: "Start the renewal this many days before",
+    notes: "Notes (optional)",
+    save: "Save",
+    added: "Document added",
+    nameMissing: "Give the document a name.",
+    groups: { renewSoon: "Renew soon", later: "Later", expired: "Expired" },
+    types: ["Insurance", "Warranty", "Car test", "Driving licence", "Passport", "ID card", "Other"],
+    insurance: "Insurance",
+    passport: "Passport",
+    warranty: "Warranty",
+    open: "Open pool",
+    hasIt: (name: string) => `${name} has it`,
+    inMonths: /in \d+ days/,
+    expiredYesterday: "expired yesterday",
+    renewPassport: /Renew:\s*\W*Passport/,
+    warrantyEnds: /Warranty ends:\s*\W*Fridge warranty/,
+    leadDaysValue: "90 days before",
+    history: "Past renewals",
+    noHistory: "No renewals yet.",
+  },
+};
+
+type Text = (typeof TEXT)["en"];
+
+const languageOf = (testInfo: TestInfo) => (isHebrew(testInfo.project.use.locale) ? "he" : "en");
+const main = (page: Page) => page.getByRole("main");
+const toasts = (page: Page) => page.getByRole("region", { name: /התראות|Notifications/ });
+const group = (page: Page, name: string) =>
+  main(page).getByRole("list", { name, exact: true }).getByRole("listitem");
+/** The car's field: a text field with suggestions. */
+const carField = (page: Page, text: Text) =>
+  page.getByRole("combobox", { name: text.car, exact: true });
+/** Picks one of a segmented control's choices (its label takes the tap). */
+const choose = (page: Page, name: string) =>
+  page.getByRole("radio", { name, exact: true }).locator("..").click();
+
+/** A day `count` days from today in Israel, as YYYY-MM-DD. */
+function dayFromToday(count: number): string {
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jerusalem" }).format(new Date());
+  const day = new Date(`${today}T12:00:00Z`);
+  day.setUTCDate(day.getUTCDate() + count);
+  return day.toISOString().slice(0, 10);
+}
+const shown = (day: string) => day.split("-").reverse().join("/");
+
+/** Fills the form's first fields: type, name and expiry date. */
+async function fillDocument(
+  page: Page,
+  text: Text,
+  document: { type: string; name: string; expiresOn: string },
+) {
+  await page.getByLabel(text.type, { exact: true }).selectOption({ label: document.type });
+  await page.getByLabel(text.name, { exact: true }).fill(document.name);
+  await page.getByLabel(text.expiresOn).fill(document.expiresOn);
+}
+
+/** Saves the form and waits for the document's page. */
+async function saveDocument(page: Page, text: Text, name: string) {
+  await page.getByRole("button", { name: text.save, exact: true }).click();
+  await expect(toasts(page).getByText(text.added)).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+}
+
+test("010 AC-1.1 an adult adds a document and sees it in the list; 010 AC-3.4 with no documents, one line and Add", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = TEXT[languageOf(testInfo)];
+  await houseOfTwo("Documents house", newcomer, outsider, languageOf(testInfo));
+  await signInTo(page, newcomer, "/documents");
+  await hydrated(page);
+
+  // Documents is in the menu, after Events.
+  const navigation = await openNavigation(page);
+  const links = await navigation.getByRole("link").allTextContents();
+  const events = links.findIndex((link) => /אירועים|Events/.test(link));
+  expect(links[events + 1]).toContain(text.documents);
+  await page.keyboard.press("Escape");
+
+  // Empty: one line on what it's for, and Add.
+  await expect(main(page).getByText(text.empty)).toBeVisible();
+  await main(page).getByRole("link", { name: text.add }).click();
+  await expect(page).toHaveURL(/\/documents\/new$/);
+  await hydrated(page);
+
+  await fillDocument(page, text, {
+    type: text.insurance,
+    name: "Car insurance",
+    expiresOn: dayFromToday(150),
+  });
+  await choose(page, text.whose.car);
+  await carField(page, text).fill("Mazda 3");
+  await carField(page, text).press("Enter");
+  await saveDocument(page, text, "Car insurance");
+
+  await page.goto("/documents");
+  const later = group(page, text.groups.later);
+  await expect(later).toHaveCount(1);
+  await expect(later.first()).toContainText("Car insurance");
+  await expect(later.first()).toContainText("Mazda 3");
+  await expect(later.first()).toContainText(shown(dayFromToday(150)));
+  await expect(later.first()).toContainText(text.inMonths);
+});
+
+test("010 AC-1.2 the type choices are in the member's language", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = TEXT[languageOf(testInfo)];
+  await houseOfTwo("Document types house", newcomer, outsider, languageOf(testInfo));
+  await signInTo(page, newcomer, "/documents/new");
+  await hydrated(page);
+  await expect(page.getByLabel(text.type, { exact: true }).locator("option")).toHaveText(
+    text.types,
+  );
+});
+
+test("010 AC-1.3 a document can be a member's, a car's or the house's, not two; 010 AC-1.6 notes are saved and shown", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = TEXT[languageOf(testInfo)];
+  const house = await houseOfTwo("Document owners house", newcomer, outsider, languageOf(testInfo));
+  await addKidTo(house.houseId, "Noam");
+  await signInTo(page, newcomer, "/documents/new");
+  await hydrated(page);
+
+  // A car typed, then the member chosen instead: only the member is saved.
+  await fillDocument(page, text, {
+    type: text.passport,
+    name: "Passport",
+    expiresOn: dayFromToday(400),
+  });
+  await choose(page, text.whose.car);
+  await carField(page, text).fill("Fiat");
+  await carField(page, text).press("Enter");
+  await choose(page, text.whose.member);
+  await page.getByLabel(text.member, { exact: true }).selectOption({ label: "Noam" });
+  await page.getByLabel(text.notes).fill("Renew at the post office.\nBring a photo.");
+  await saveDocument(page, text, "Passport");
+  await expect(main(page)).toContainText("Noam");
+  await expect(main(page)).not.toContainText("Fiat");
+  await expect(main(page)).toContainText("Renew at the post office.");
+  await expect(main(page)).toContainText("Bring a photo.");
+
+  // The house's: no owner.
+  await page.goto("/documents/new");
+  await hydrated(page);
+  await fillDocument(page, text, {
+    type: text.insurance,
+    name: "Home insurance",
+    expiresOn: dayFromToday(300),
+  });
+  await saveDocument(page, text, "Home insurance");
+  await expect(main(page)).toContainText(text.whose.house);
+});
+
+test("010 AC-1.4 a car name already used is suggested", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = TEXT[languageOf(testInfo)];
+  const house = await houseOfTwo("Document cars house", newcomer, outsider, languageOf(testInfo));
+  await addDocumentTo(house.houseId, {
+    name: "Car insurance",
+    type: "insurance",
+    expiresOn: dayFromToday(200),
+    carLabel: "Mazda 3",
+  });
+  await signInTo(page, newcomer, "/documents/new");
+  await hydrated(page);
+  await choose(page, text.whose.car);
+  await carField(page, text).fill("maz");
+  await expect(page.getByRole("option", { name: "Mazda 3", exact: true })).toBeVisible();
+  await page.getByRole("option", { name: "Mazda 3", exact: true }).click();
+  await fillDocument(page, text, {
+    type: TEXT[languageOf(testInfo)].types[2]!,
+    name: "Car test",
+    expiresOn: dayFromToday(250),
+  });
+  await saveDocument(page, text, "Car test");
+  await expect(main(page)).toContainText("Mazda 3");
+});
+
+test("010 AC-1.8 the lead time can be changed from 30", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = TEXT[languageOf(testInfo)];
+  await houseOfTwo("Document lead house", newcomer, outsider, languageOf(testInfo));
+  await signInTo(page, newcomer, "/documents/new");
+  await hydrated(page);
+  await expect(page.getByLabel(text.leadDays)).toHaveValue("30");
+
+  // 60 days away with 90 days' lead: inside its window, so "Renew soon" at once.
+  await fillDocument(page, text, {
+    type: text.passport,
+    name: "Passport",
+    expiresOn: dayFromToday(60),
+  });
+  await page.getByLabel(text.leadDays).fill("90");
+  await saveDocument(page, text, "Passport");
+  await expect(main(page)).toContainText(text.leadDaysValue);
+  await expect(main(page)).toContainText(text.open);
+  await page.goto("/documents");
+  await expect(group(page, text.groups.renewSoon).first()).toContainText("Passport");
+});
+
+test("010 AC-1.9 a past expiry date is saved as expired with its renewal task", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = TEXT[languageOf(testInfo)];
+  await houseOfTwo("Document expired house", newcomer, outsider, languageOf(testInfo));
+  await signInTo(page, newcomer, "/documents/new");
+  await hydrated(page);
+  await fillDocument(page, text, {
+    type: text.warranty,
+    name: "Fridge warranty",
+    expiresOn: dayFromToday(-1),
+  });
+  await saveDocument(page, text, "Fridge warranty");
+  await expect(main(page).getByRole("link", { name: text.warrantyEnds })).toBeVisible();
+
+  await page.goto("/documents");
+  const expired = group(page, text.groups.expired);
+  await expect(expired.first()).toContainText("Fridge warranty");
+  await expect(expired.first()).toContainText(text.expiredYesterday);
+  await expect(expired.first()).toContainText(text.open);
+
+  // A refused save keeps what was typed.
+  await page.goto("/documents/new");
+  await hydrated(page);
+  await page.getByLabel(text.notes).fill("Kept");
+  await page.getByRole("button", { name: text.save, exact: true }).click();
+  await expect(main(page)).toContainText(text.nameMissing);
+  await expect(page.getByLabel(text.notes)).toHaveValue("Kept");
+});
+
+test("010 AC-3.1 the list shows renew soon, later and expired; 010 AC-3.2 a row's state is in words", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = TEXT[languageOf(testInfo)];
+  const house = await houseOfTwo("Document groups house", newcomer, outsider, languageOf(testInfo));
+  const kid = await addKidTo(house.houseId, "Noam");
+  await addDocumentTo(house.houseId, {
+    name: "Late insurance",
+    type: "insurance",
+    expiresOn: dayFromToday(200),
+  });
+  await addDocumentTo(house.houseId, {
+    name: "Early insurance",
+    type: "insurance",
+    expiresOn: dayFromToday(100),
+  });
+  await addDocumentTo(house.houseId, {
+    name: "Old warranty",
+    type: "warranty",
+    expiresOn: dayFromToday(-40),
+  });
+  await addDocumentTo(house.houseId, {
+    name: "New warranty",
+    type: "warranty",
+    expiresOn: dayFromToday(-3),
+  });
+  const passport = await addDocumentTo(house.houseId, {
+    name: "Passport",
+    type: "passport",
+    expiresOn: dayFromToday(10),
+    memberId: kid,
+  });
+  const taken = await addDocumentTo(house.houseId, {
+    name: "Licence",
+    type: "licence",
+    expiresOn: dayFromToday(20),
+  });
+  const licenceTask = await addTaskTo(house.houseId, {
+    title: "Licence",
+    dueOn: dayFromToday(20),
+    status: "accepted",
+    assigneeId: house.adultId,
+    renewal: { documentId: taken, kind: "renew" },
+  });
+  await linkRenewalTask(taken, licenceTask);
+  await signInTo(page, newcomer, "/documents");
+  await hydrated(page);
+  // Opening the list doesn't make tasks: the passport's comes from the job or a save.
+  expect(await renewalTasksOf(passport)).toEqual([]);
+
+  const headings = await main(page).getByRole("heading", { level: 2 }).allTextContents();
+  expect(headings).toEqual([text.groups.renewSoon, text.groups.later, text.groups.expired]);
+  await expect(group(page, text.groups.renewSoon)).toHaveText([/Passport/, /Licence/]);
+  await expect(group(page, text.groups.later)).toHaveText([/Early insurance/, /Late insurance/]);
+  await expect(group(page, text.groups.expired)).toHaveText([/New warranty/, /Old warranty/]);
+
+  // The licence's task is taken: who has it, in words.
+  const adultFirst = house.adultName.split(" ")[0]!;
+  await expect(group(page, text.groups.renewSoon).nth(1)).toContainText(text.hasIt(adultFirst));
+  // The passport is Noam's: his name on the row.
+  await expect(group(page, text.groups.renewSoon).first()).toContainText("Noam");
+});
+
+test("010 AC-3.5 a document's page shows its fields, its renewal task and past renewals", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = TEXT[languageOf(testInfo)];
+  const house = await houseOfTwo("Document page house", newcomer, outsider, languageOf(testInfo));
+  const kid = await addKidTo(house.houseId, "Noam");
+  await signInTo(page, newcomer, "/documents/new");
+  await hydrated(page);
+  await fillDocument(page, text, {
+    type: text.passport,
+    name: "Passport",
+    expiresOn: dayFromToday(10),
+  });
+  await choose(page, text.whose.member);
+  await page.getByLabel(text.member, { exact: true }).selectOption({ label: "Noam" });
+  await page.getByLabel(text.notes).fill("Kept in the drawer");
+  await saveDocument(page, text, "Passport");
+
+  await expect(main(page)).toContainText(text.passport);
+  await expect(main(page)).toContainText("Noam");
+  await expect(main(page)).toContainText(shown(dayFromToday(10)));
+  await expect(main(page)).toContainText("Kept in the drawer");
+  await expect(main(page)).toContainText(text.open);
+  await expect(main(page)).toContainText(text.noHistory);
+  expect(kid).toBeTruthy();
+
+  // Its renewal task opens from the page.
+  await main(page).getByRole("link", { name: text.renewPassport }).click();
+  await expect(page).toHaveURL(/\/tasks\/[0-9a-f-]+$/);
+});

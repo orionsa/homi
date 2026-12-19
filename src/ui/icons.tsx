@@ -91,6 +91,7 @@ export const navIcons = {
   money: Wallet,
   shopping: ShoppingCart,
   events: CalendarDays,
+  documents: FileText,
   houseSettings: Settings,
   members: Users,
   profile: CircleUser,

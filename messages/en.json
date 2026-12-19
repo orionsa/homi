@@ -1967,7 +1967,8 @@
     "shoppingItem": "Shopping item",
     "addShoppingItem": "Add shopping item",
     "waitingCount": "{count, plural, one {# task waiting for your answer} other {# tasks waiting for your answer}}",
-    "bell": "{count, plural, =0 {Notifications} one {# unread notification} other {# unread notifications}}"
+    "bell": "{count, plural, =0 {Notifications} one {# unread notification} other {# unread notifications}}",
+    "documents": "Documents"
   },
   "pushDevice": {
     "allow": "Allow notifications",
@@ -2054,6 +2055,60 @@
       "due": "Renewal task on its way",
       "car": "Car",
       "former": "{name} (former member)"
+    },
+    "title": "Documents",
+    "back": "Back",
+    "add": "Add a document",
+    "empty": "Keep everything in the house that expires here: insurance, car tests, passports, warranties. Homi starts each renewal in time.",
+    "groups": {
+      "renew_soon": "Renew soon",
+      "later": "Later",
+      "expired": "Expired"
+    },
+    "form": {
+      "newTitle": "New document",
+      "editTitle": "Edit document",
+      "type": "Type",
+      "name": "Name",
+      "nameMissing": "Give the document a name.",
+      "whose": "Whose is it?",
+      "owner": {
+        "member": "A member",
+        "car": "A car",
+        "house": "The house"
+      },
+      "member": "Who",
+      "chooseMember": "Choose…",
+      "memberMissing": "Choose whose it is.",
+      "car": "Car",
+      "carHint": "For example Mazda 3. Names you used before are suggested.",
+      "useCar": "Use \"{name}\"",
+      "removeCar": "Remove {name}",
+      "carMissing": "Write the car's name.",
+      "expiresOn": "Expiry date",
+      "expiresOnMissing": "Choose the expiry date.",
+      "leadDays": "Start the renewal this many days before",
+      "leadDaysHint": "30 unless you change it, up to 180. A passport may need 90.",
+      "leadDaysWrong": "A number of days from 1 to 180.",
+      "notes": "Notes (optional)",
+      "save": "Save",
+      "added": "Document added",
+      "saved": "Changes saved"
+    },
+    "page": {
+      "type": "Type",
+      "whose": "Whose",
+      "house": "The house",
+      "expiresOn": "Expires",
+      "leadDays": "The renewal starts",
+      "leadDaysValue": "{count, plural, one {# day before} other {# days before}}",
+      "notes": "Notes",
+      "renewal": "Renewal",
+      "renewalLater": "Its renewal task comes when the renewal starts.",
+      "history": "Past renewals",
+      "noHistory": "No renewals yet.",
+      "historyEntry": "Renewed the expiry of {expiresOn}: {name}, on {date}",
+      "someone": "Someone"
     }
   }
 }

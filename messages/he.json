@@ -1967,7 +1967,8 @@
     "shoppingItem": "פריט לקנייה",
     "addShoppingItem": "הוספת פריט לקנייה",
     "waitingCount": "{count, plural, one {משימה אחת מחכה לתשובה שלך} other {# משימות מחכות לתשובה שלך}}",
-    "bell": "{count, plural, =0 {התראות} one {התראה אחת שלא נקראה} other {# התראות שלא נקראו}}"
+    "bell": "{count, plural, =0 {התראות} one {התראה אחת שלא נקראה} other {# התראות שלא נקראו}}",
+    "documents": "מסמכים"
   },
   "pushDevice": {
     "allow": "לאפשר התראות",
@@ -2054,6 +2055,60 @@
       "due": "משימת חידוש בדרך",
       "car": "רכב",
       "former": "{name} (לשעבר)"
+    },
+    "title": "מסמכים",
+    "back": "חזרה",
+    "add": "הוספת מסמך",
+    "empty": "כאן שומרים את כל מה שבבית שפג תוקפו: ביטוחים, טסטים, דרכונים, אחריות. Homi מתחיל כל חידוש בזמן.",
+    "groups": {
+      "renew_soon": "לחדש בקרוב",
+      "later": "בהמשך",
+      "expired": "פג תוקף"
+    },
+    "form": {
+      "newTitle": "מסמך חדש",
+      "editTitle": "עריכת מסמך",
+      "type": "סוג",
+      "name": "שם",
+      "nameMissing": "צריך לתת שם למסמך.",
+      "whose": "של מי?",
+      "owner": {
+        "member": "של מישהו מהבית",
+        "car": "של רכב",
+        "house": "של הבית"
+      },
+      "member": "של מי",
+      "chooseMember": "בחירה…",
+      "memberMissing": "צריך לבחור של מי.",
+      "car": "רכב",
+      "carHint": "למשל מאזדה 3. שמות שכבר כתבתם יוצעו.",
+      "useCar": "שימוש ב-\"{name}\"",
+      "removeCar": "הסרת {name}",
+      "carMissing": "צריך לכתוב את שם הרכב.",
+      "expiresOn": "תאריך תפוגה",
+      "expiresOnMissing": "צריך לבחור תאריך תפוגה.",
+      "leadDays": "כמה ימים לפני להתחיל את החידוש",
+      "leadDaysHint": "30 אם לא משנים, עד 180. לדרכון אולי צריך 90.",
+      "leadDaysWrong": "מספר ימים בין 1 ל-180.",
+      "notes": "הערות (לא חובה)",
+      "save": "שמירה",
+      "added": "המסמך נוסף",
+      "saved": "השינויים נשמרו"
+    },
+    "page": {
+      "type": "סוג",
+      "whose": "של מי",
+      "house": "של הבית",
+      "expiresOn": "תוקף עד",
+      "leadDays": "החידוש מתחיל",
+      "leadDaysValue": "{count, plural, one {יום אחד לפני} two {יומיים לפני} other {# ימים לפני}}",
+      "notes": "הערות",
+      "renewal": "חידוש",
+      "renewalLater": "משימת החידוש תגיע כשהחידוש יתחיל.",
+      "history": "חידושים קודמים",
+      "noHistory": "עוד לא היו חידושים.",
+      "historyEntry": "חידוש התוקף של {expiresOn}: {name}, ב-{date}",
+      "someone": "מישהו"
     }
   }
 }

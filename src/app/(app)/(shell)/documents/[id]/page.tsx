@@ -1,0 +1,126 @@
+import { getTranslations } from "next-intl/server";
+import { notFound } from "next/navigation";
+import type { ReactNode } from "react";
+
+import { withUserTransaction } from "@/lib/db/transaction";
+import { formatDate, formatDay, isolate } from "@/lib/format";
+import { getDocument, isDocumentError, renewalKindFor } from "@/modules/documents";
+import { Card, Chip, firstWord, Text, TextLink, UserText } from "@/ui";
+
+import { documentWords } from "../document-shown";
+import { documentsPage } from "../documents-server";
+import { DocumentsScreen } from "../DocumentsScreen";
+
+/**
+ * One document (spec 010, AC-3.5; contracts/routes.md `/documents/[id]`):
+ * every field, its renewal in words with its current task (who has it, or
+ * the open pool) opening the task, and its past renewals. Another house's
+ * document, a deleted one or an unknown id: "page not found".
+ */
+export default async function DocumentPage({ params }: { params: Promise<{ id: string }> }) {
+  const { user, house } = await documentsPage();
+  const { id } = await params;
+  const t = await getTranslations("documents");
+  const renewal = await getTranslations("tasks.renewal");
+  const document = await withUserTransaction(user, async (tx) => {
+    try {
+      return await getDocument(tx, id);
+    } catch (error) {
+      if (isDocumentError(error) && error.code === "not-found") return null;
+      throw error;
+    }
+  });
+  if (!document) notFound();
+  const words = await documentWords();
+  const owner = words.owner(document.owner);
+  const state = words.state(document);
+
+  const fields: { label: string; value: ReactNode }[] = [
+    { label: t("page.type"), value: t(`types.${document.type}`) },
+    {
+      label: t("page.whose"),
+      value: owner ? <UserText>{owner.label}</UserText> : t("page.house"),
+    },
+    {
+      label: t("page.expiresOn"),
+      value: `${formatDay(document.expiresOn)} · ${words.distance(document.daysToExpiry)}`,
+    },
+    { label: t("page.leadDays"), value: t("page.leadDaysValue", { count: document.leadDays }) },
+  ];
+  if (document.notes) {
+    fields.push({
+      label: t("page.notes"),
+      value: (
+        <span className="whitespace-pre-line">
+          <UserText>{document.notes}</UserText>
+        </span>
+      ),
+    });
+  }
+
+  return (
+    <DocumentsScreen title={document.name} userTitle back="/documents" form>
+      <Card as="section">
+        <dl className="flex flex-col gap-3">
+          {fields.map((field) => (
+            <div key={field.label} className="flex flex-col gap-0.5">
+              <dt>
+                <Text variant="caption" tone="muted">
+                  {field.label}
+                </Text>
+              </dt>
+              <dd>
+                <Text>{field.value}</Text>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </Card>
+
+      <section className="flex flex-col gap-2" aria-labelledby="document-renewal">
+        <Text variant="subtitle" as="h2" id="document-renewal">
+          {t("page.renewal")}
+        </Text>
+        {state ? (
+          <div className="flex">
+            <Chip tone={state.tone}>{state.label}</Chip>
+          </div>
+        ) : (
+          <Text tone="muted">
+            {t("page.renewalLater", { date: formatDay(document.expiresOn) })}
+          </Text>
+        )}
+        {document.task && document.state === "open" ? (
+          <Text>
+            <TextLink href={`/tasks/${document.task.id}`}>
+              {renewal(renewalKindFor(document.type), { name: isolate(document.name) })}
+            </TextLink>
+          </Text>
+        ) : null}
+      </section>
+
+      <section className="flex flex-col gap-2" aria-labelledby="document-history">
+        <Text variant="subtitle" as="h2" id="document-history">
+          {t("page.history")}
+        </Text>
+        {document.history.length === 0 ? (
+          <Text tone="muted">{t("page.noHistory")}</Text>
+        ) : (
+          <ul className="flex flex-col gap-1" aria-label={t("page.history")}>
+            {document.history.map((entry) => (
+              <li key={entry.taskId}>
+                <Text>
+                  {t("page.historyEntry", {
+                    expiresOn: entry.dueOn ? formatDay(entry.dueOn) : "—",
+                    name: entry.doneBy ? firstWord(entry.doneBy.name) : t("page.someone"),
+                    date: formatDate(entry.doneAt, house.timeZone),
+                  })}
+                </Text>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </DocumentsScreen>
+  );
+}

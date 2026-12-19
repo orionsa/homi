@@ -215,17 +215,17 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
   - **Tests**: unit "010 AC-3.2 DocumentRow shows its name, type, owner, expiry and state in words", in rtl and ltr. The gallery shows it in each state.
   - **How to test manually**: `npm run dev`, open `/dev/ui`: `DocumentRow` in each state, in Hebrew and English, at phone size.
 
-- [ ] T008 [US1] Add Documents: navigation, the list, the form for a new document and a document's page, behind `documents`
+- [x] T008 [US1] Add Documents: navigation, the list, the form for a new document and a document's page, behind `documents`
   - **Blocked by**: T003, T006, T007
   - **Covers**: AC-1.1, AC-1.2, AC-1.3, AC-1.4, AC-1.6, AC-1.8, AC-1.9, AC-3.1, AC-3.2, AC-3.4, AC-3.5 (without the file and the renewal buttons), AC-8.6 (pages part)
   - **Files**:
     - src/app/(app)/(shell)/navigation.ts and navigation.test.ts (Documents after Events, while released);
-    - src/app/(app)/(shell)/documents/{page,DocumentsList}.tsx, documents/new/page.tsx, documents/DocumentForm.tsx, documents/[id]/page.tsx, documents/actions.ts (create) (new);
+    - src/app/(app)/(shell)/documents/{page,DocumentsList,DocumentsScreen}.tsx, documents/new/page.tsx, documents/DocumentForm.tsx, documents/[id]/page.tsx, documents/actions.ts (create), documents/{documents-server,document-shown,form-data}.ts and documents/release-gate.test.ts (new); src/ui/icons.tsx (the Documents icon);
     - messages/he.json, messages/en.json (`documents.*`);
-    - tests/e2e/documents.spec.ts (new), tests/e2e/production/documents.spec.ts (new) or an existing production spec.
+    - tests/e2e/documents.spec.ts (new), tests/e2e/production/documents.spec.ts (new), tests/e2e/fixtures.ts (`addDocumentTo`, `linkRenewalTask`, `renewalTasksOf`, `removeDocument`).
   - **Acceptance criteria**:
     - The pages of [contracts/routes.md](contracts/routes.md) for `/documents`, `/documents/new` and `/documents/[id]`, without the file (T014), the bill (T009) and the renewal buttons (T020). Filters and the side-by-side layout come with T010.
-    - The form: type (`Chip`s, in the member's language), name, whose (member chips with kids, "a car" with a `Combobox` of `listCarLabels`, or the house), expiry date, "Start the renewal 30 days before" (1–180), notes. Errors keep what was typed (`sendKeepingValues`). Save goes to the document.
+    - The form: type (a `Select`, in the member's language), name, whose (a `SegmentedControl`: a member, chosen with a `Select` that includes kids; "a car" with a `Combobox` of `listCarLabels`; or the house), expiry date, "Start the renewal this many days before" (1–180, 30 to start), notes. Errors keep what was typed (`sendKeepingValues`). Save goes to the document. *(As built: `Select`s rather than chips, as tasks' and money's forms choose from seven or more options; the owner kinds are a `SegmentedControl` so only one can be chosen, AC-1.3.)*
     - The list: the three groups with `DocumentRow`; empty: one line on what Documents is for, and "Add".
     - A document's page: every field, its renewal state and current task (assignee or "open pool", opening `/tasks/<id>`), past renewals.
     - Both pages and the action check `documents` and `tasks`; with either off, "page not found" and no Documents in navigation.
