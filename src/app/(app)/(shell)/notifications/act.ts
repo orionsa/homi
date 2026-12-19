@@ -6,6 +6,7 @@ import { getMembership } from "@/lib/auth";
 import type { SignedInUser } from "@/lib/db/transaction";
 import { formatDate, isolate } from "@/lib/format";
 
+import { documentsReleased } from "../documents/documents-server";
 import { runAction } from "./act-core";
 
 export { ACTING_ACTIONS, actionsThatApply, isActing, type ActingAction } from "./act-core";
@@ -28,7 +29,14 @@ export async function actOnNotification(
 ): Promise<ActOutcome> {
   const current = await getMembership();
   if (!current) return { status: "not-found" };
-  const result = await runAction(user, current.member.id, notificationId, action);
+  const result = await runAction(
+    user,
+    current.member.id,
+    notificationId,
+    action,
+    undefined,
+    await documentsReleased(),
+  );
   if (result.status === "not-found") return result;
   const t = await getTranslations("notifications.act");
   if (result.status === "refused") {

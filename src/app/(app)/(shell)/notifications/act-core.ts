@@ -83,7 +83,9 @@ export type ActResult =
  * Does one button of one of the person's (`me`) notifications. `not-found`
  * for anyone else's, an unknown one, or a button it doesn't offer. Done or
  * refused, the notification is marked read. A refusal by the module (it
- * changed a moment ago) saves nothing. `db` is only passed by tests.
+ * changed a moment ago) saves nothing. `db` is only passed by tests;
+ * `renewalsOn` is whether documents are released (the caller reads the
+ * switches).
  */
 export async function runAction(
   user: SignedInUser,
@@ -91,6 +93,7 @@ export async function runAction(
   notificationId: string,
   action: string,
   db?: Database,
+  renewalsOn = true,
 ): Promise<ActResult> {
   let result: ActResult;
   try {
@@ -100,6 +103,9 @@ export async function runAction(
         const notification = await getForAction(tx, notificationId);
         if (!notification?.subject || !isActing(action)) return { status: "not-found" };
         if (!notification.actions.includes(action)) return { status: "not-found" };
+        // A renewal's buttons do nothing while documents are off (spec 010, AC-8.6).
+        if (notification.type === "renewal_coming_up" && !renewalsOn)
+          return { status: "not-found" };
         if (action === "paid") return payBill(tx, notification);
         if (isSnooze(action)) return snooze(tx, notification.subject.id, action, me);
         const result = await actOnTask(tx, notification.subject.id, action, me);
@@ -224,17 +230,22 @@ async function payBill(tx: Transaction, notification: NotificationForAction): Pr
  * it's Open, Done until it's done or cancelled, Paid and Enter amount while
  * the payment waits, Open list while the trip is on. None for a deleted
  * subject. The snoozes while the renewal task is Open and they come back
- * before its expiry date (spec 010, AC-9.5). `states` is shared between
+ * before its expiry date (spec 010, AC-9.5); none of a renewal's while
+ * documents are off (`renewalsOn`, AC-8.6). `states` is shared between
  * rows, so each subject is read once.
  */
 export async function actionsThatApply(
   tx: Transaction,
-  notification: Pick<NotificationForAction, "subject" | "actions">,
+  notification: Pick<NotificationForAction, "subject" | "actions"> & {
+    type?: NotificationForAction["type"];
+  },
   me: string,
   states: Map<string, unknown> = new Map(),
+  renewalsOn = true,
 ): Promise<NotificationAction[]> {
   const { subject, actions } = notification;
   if (!subject || actions.length === 0) return [];
+  if (notification.type === "renewal_coming_up" && !renewalsOn) return [];
   const key = `${subject.type}:${subject.id}`;
   const read = async <T>(load: () => Promise<T>): Promise<T> => {
     if (!states.has(key)) states.set(key, await load());

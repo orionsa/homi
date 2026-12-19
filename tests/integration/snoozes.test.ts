@@ -279,6 +279,29 @@ describe("the snooze buttons (T018; research R6)", () => {
     });
   });
 
+  it("010 AC-8.6 while documents are off, a renewal's buttons aren't offered and do nothing", async () => {
+    const { yoni, taskId } = await houseWithRenewal("Buttons off house");
+    const notice = await newest(yoni, taskId);
+    const listed = await as(yoni, (tx) =>
+      actionsThatApply(
+        tx,
+        {
+          type: "renewal_coming_up",
+          subject: { type: "task", id: taskId },
+          actions: notice.actions as never,
+        },
+        yoni.memberId,
+        new Map(),
+        false,
+      ),
+    );
+    expect(listed).toEqual([]);
+    expect(
+      await runAction(yoni.user, yoni.memberId, notice.id, "snooze_day", fixtures.db, false),
+    ).toEqual({ status: "not-found" });
+    expect(await snoozesOf(taskId)).toEqual([]);
+  });
+
   it("010 AC-9.3 Remind me tomorrow from a notification saves the snooze and says when", async () => {
     const { yoni, taskId } = await houseWithRenewal("Buttons snooze house");
     const result = await press(yoni, (await newest(yoni, taskId)).id, "snooze_day");
