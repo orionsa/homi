@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-19
 
-**Status**: Draft
+**Status**: Approved and merged 2026-12-19 (PR #145); planned in [plan.md](plan.md)
 
 **Input**: User description: "Spec 010: Documents and renewals (Phase 1, milestone 3), as described in docs/product/documents.md, plus the rules it relies on in the other product docs (notifications, money, tasks, privacy, ui-ux). Builds on spec 003 (money), 007 (tasks and events), 008 (notifications and Today) and fits the spec 006 app frame. Behind a release switch."
 

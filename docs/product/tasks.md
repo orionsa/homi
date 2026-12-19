@@ -7,6 +7,7 @@ Tasks replace the WhatsApp group: every household job has a clear owner, a statu
 - 2026-11-30: Created from the agreed product plan.
 - 2026-12-14: Any adult can mark any task done; until notifications exist, a decline shows on the task, tasks waiting for an answer are listed first in Tasks, and reminders are added with notifications (spec 007) (product owner).
 - 2026-12-16: The reminder field arrives with notifications, starting from the house's default (spec 008) (product owner).
+- 2026-12-19: Renewal tasks from documents are ordinary to-dos; marking one done asks "Renewed until?" (spec 010, accepted with the spec; plan).
 
 ## Two kinds of task
 
@@ -66,6 +67,10 @@ A task with no assignee waits in the open pool, where anyone can tap "I'll take 
 - Accepting a repeating task accepts all its occurrences. With rotation, each member accepts once for all their turns.
 - **Rotation:** a repeating task can alternate between chosen members in a set order (taking out the trash). Each occurrence goes to the next person in turn, who gets the usual confirmation request (once, see above). To skip or swap a turn, reassign that one occurrence.
 - Editing asks **"just this one"** or **"from now on."**
+
+## Renewal tasks
+
+A document's expiry creates a to-do in the open pool, titled by its type ("Renew: Car insurance") and linked to the document ([documents.md](documents.md#turning-into-a-task)). It works like any task. Marking it done asks "Renewed until?" first, then "Did this cost anything?" unless the document is linked to a recurring bill.
 
 ## From task to expense
 
