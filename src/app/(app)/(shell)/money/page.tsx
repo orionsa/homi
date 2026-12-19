@@ -1,13 +1,12 @@
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { withUserTransaction } from "@/lib/db/transaction";
-import { formatDay, formatMoney } from "@/lib/format";
+import { formatDay } from "@/lib/format";
 import { isMonth, monthOf, todayIn } from "@/lib/months";
 import { photoUrl } from "@/lib/photos/paths";
 import { isReleased } from "@/lib/release";
 import {
   getDashboard,
-  getMonthSummary,
   listCategories,
   listBillsNeedingPayer,
   listMonthExpenses,
@@ -17,13 +16,11 @@ import { listMembers } from "@/modules/identity";
 import {
   Banknote,
   Button,
-  Card,
   Columns,
   EmptyState,
   isMemberColor,
   MoneyRow,
   MonthSwitcher,
-  SummaryTiles,
   Text,
   type MoneyRowStatus,
 } from "@/ui";
@@ -52,11 +49,12 @@ import { MoneyScreen } from "./MoneyScreen";
  * nice", "by category" and bills waiting; on phones the totals come first.
  * Adding an expense is the frame's "+".
  *
- * Spec 009 (T011; contracts/routes.md `/money`): while `dashboard` is
- * released, the dashboard takes the month summary's place: the tiles, the
- * pie, must vs. nice-to-have and budgets in the side column, and the trend
- * above the list in the wide one. While it's off (production until the
- * owner turns it on), the month summary is exactly as before (AC-8.5).
+ * Spec 009 (T011; contracts/routes.md `/money`): the dashboard takes the
+ * month summary's place: the tiles, the pie, must vs. nice-to-have and
+ * budgets in the side column, and the trend above the list in the wide one.
+ * Since T020 it's drawn whenever money is released; spec 003's old summary
+ * is gone (research R11). The links to the dashboard's own pages (the year,
+ * a category over time) still follow the `dashboard` switch.
  */
 export default async function MoneyPage({
   searchParams,
@@ -78,21 +76,21 @@ export default async function MoneyPage({
   const withDashboard = await isReleased("dashboard");
   const withShopping = await isReleased("shopping");
 
-  const { items, categories, summary, dashboard, waiting, needPayer, members } =
-    await withUserTransaction(user, async (tx) => {
+  const { items, categories, dashboard, waiting, needPayer, members } = await withUserTransaction(
+    user,
+    async (tx) => {
       // Spec 009 (AC-9.2): `&compare=year` compares with the same month last year.
       const compare = params.compare === "year" ? "year" : "month";
-      const dashboard = withDashboard ? await getDashboard(tx, month, compare) : null;
       return {
         items: await listMonthExpenses(tx, month),
         categories: await listCategories(tx, { includeHidden: true }),
-        summary: dashboard ? dashboard.summary : await getMonthSummary(tx, month),
-        dashboard,
+        dashboard: await getDashboard(tx, month, compare),
         waiting: await listWaitingBills(tx),
         needPayer: await listBillsNeedingPayer(tx),
         members: await listMembers(tx),
       };
-    });
+    },
+  );
   // Spec 006 (AC-4.1): the payer's first name next to their avatar.
   const labelOf = memberLabeler(members);
   const categoryById = new Map(categories.map((category) => [category.id, category]));
@@ -103,7 +101,6 @@ export default async function MoneyPage({
   const shown = chosen ? items.filter((item) => item.categoryId === chosen) : items;
 
   const monthHref = (other: string) => `/money?month=${other}`;
-  const categoryHref = (id: string) => `/money?month=${month}&category=${id}#month-expenses`;
   const here = chosen ? `/money?month=${month}&category=${chosen}` : monthHref(month);
   const categoryOf = (id: string) => {
     const category = categoryById.get(id);
@@ -123,7 +120,7 @@ export default async function MoneyPage({
         previousLabel={t("previousMonth")}
         nextLabel={t("nextMonth")}
       />
-      {dashboard ? (
+      {withDashboard ? (
         <div className="flex justify-end">
           <Button href={`/money/year?year=${month.slice(0, 4)}`} size="sm" variant="secondary">
             {t("year.link")}
@@ -134,7 +131,7 @@ export default async function MoneyPage({
         asideFirstOnPhones
         main={
           <>
-            {dashboard ? <Trend trend={dashboard.trend} locale={locale} /> : null}
+            <Trend trend={dashboard.trend} locale={locale} />
             <section className="flex flex-col gap-3" aria-labelledby="month-expenses">
               <Text variant="subtitle" as="h2" id="month-expenses">
                 {t("listTitle")}
@@ -147,7 +144,7 @@ export default async function MoneyPage({
                   <Button href={`${monthHref(month)}#month-expenses`} size="sm" variant="secondary">
                     {t("allCategories")}
                   </Button>
-                  {dashboard ? (
+                  {withDashboard ? (
                     <Button
                       href={`/money/categories/${chosen}?month=${month}`}
                       size="sm"
@@ -218,16 +215,12 @@ export default async function MoneyPage({
         }
         aside={
           <>
-            {dashboard ? (
-              <Dashboard
-                dashboard={dashboard}
-                categoryOf={categoryOf}
-                locale={locale}
-                withTrips={withShopping}
-              />
-            ) : (
-              monthSummaryParts()
-            )}
+            <Dashboard
+              dashboard={dashboard}
+              categoryOf={categoryOf}
+              locale={locale}
+              withTrips={withShopping}
+            />
             <WaitingBills bills={waiting} back={here} />
             <NeedPayer bills={needPayer} />
           </>
@@ -235,97 +228,4 @@ export default async function MoneyPage({
       />
     </MoneyScreen>
   );
-
-  /**
-   * Spec 003's month summary, exactly as before the dashboard: shown while
-   * `dashboard` is off (spec 009, AC-8.5). Removed by the release task
-   * (T020) once the dashboard is on in production.
-   */
-  function monthSummaryParts() {
-    const notYetReal = summary.expected + summary.estimated;
-    return (
-      <>
-        <SummaryTiles
-          income={summary.income}
-          expenses={summary.expenses}
-          left={summary.left}
-          labels={{
-            income: t("summary.income"),
-            expenses: t("summary.expenses"),
-            left: t("summary.left"),
-          }}
-          expensesNote={
-            notYetReal > 0
-              ? t("summary.notYetReal", { amount: formatMoney(notYetReal) })
-              : undefined
-          }
-          estimatesMark={summary.includesEstimates ? t("summary.includesEstimates") : undefined}
-        />
-        <Card as="section" labelledBy="must-or-nice">
-          <div className="flex flex-col gap-2">
-            <Text variant="subtitle" as="h2" id="must-or-nice">
-              {t("mustOrNice")}
-            </Text>
-            <dl className="flex flex-col gap-1">
-              {(
-                [
-                  ["status.must", summary.must],
-                  ["status.niceToHave", summary.niceToHave],
-                ] as const
-              ).map(([label, amount]) => (
-                <div key={label} className="flex items-center justify-between gap-3">
-                  <dt>
-                    <Text>{t(label)}</Text>
-                  </dt>
-                  <dd>
-                    <Text weight="medium">
-                      <bdi dir="ltr">{formatMoney(amount)}</bdi>
-                    </Text>
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        </Card>
-
-        {summary.categories.length > 0 ? (
-          <Card as="section" labelledBy="by-category">
-            <div className="flex flex-col gap-2">
-              <Text variant="subtitle" as="h2" id="by-category">
-                {t("byCategory")}
-              </Text>
-              <ul className="flex flex-col">
-                {summary.categories.map((total) => {
-                  const category = categoryById.get(total.categoryId);
-                  const name = category ? nameOf(category) : "";
-                  return (
-                    <li key={total.categoryId}>
-                      <MoneyRow
-                        amount={total.total}
-                        label={name}
-                        emoji={category?.emoji}
-                        statuses={
-                          total.notYetReal > 0
-                            ? [
-                                {
-                                  label: t("summary.notYetReal", {
-                                    amount: formatMoney(total.notYetReal),
-                                  }),
-                                  tone: "estimate",
-                                },
-                              ]
-                            : []
-                        }
-                        href={categoryHref(total.categoryId)}
-                      />
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          </Card>
-        ) : null}
-      </>
-    );
-  }
 }

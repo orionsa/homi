@@ -12,11 +12,10 @@ import { hydrated, isHebrew, signInTo, watchCspViolations } from "./helpers";
 
 // Spec 003, T010: the month summary on the money screen (User Story 2), on
 // the seeded month of example money (scripts/seed-money.ts) in a house of
-// the test's own. Its totals were worked out by hand in that file. Locally
-// the `dashboard` switch is on, so these run on spec 009's dashboard, which
-// shows the same numbers in the same sections (by-category, must-or-nice);
-// with the switch off (production), the page is spec 003's summary, and the
-// page's branch is checked in money/release-gate.test.ts.
+// the test's own. Its totals were worked out by hand in that file. Since
+// spec 009's T020 the money screen always draws the dashboard, which shows
+// these numbers in the same sections (by-category, must-or-nice), so these
+// keep spec 003's month-summary criteria covered on it.
 
 const TEXT = {
   he: {
