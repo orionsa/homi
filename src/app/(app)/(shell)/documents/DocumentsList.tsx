@@ -12,7 +12,14 @@ const GROUPS: readonly DocumentGroup[] = ["renew_soon", "later", "expired"];
  * "Expired", in that order; a group with nothing in it isn't shown. The
  * documents come already in order (`listDocuments`).
  */
-export async function DocumentsList({ documents }: { documents: readonly DocumentSummary[] }) {
+export async function DocumentsList({
+  documents,
+  current,
+}: {
+  documents: readonly DocumentSummary[];
+  /** The document open beside the list (AC-3.6): its row is marked as the current page. */
+  current?: string;
+}) {
   const t = await getTranslations("documents.groups");
   const words = await documentWords();
   return (
@@ -28,7 +35,7 @@ export async function DocumentsList({ documents }: { documents: readonly Documen
             </Text>
             <ul className="flex flex-col" aria-label={t(group)}>
               {inGroup.map((document) => (
-                <li key={document.id}>
+                <li key={document.id} aria-current={document.id === current ? "page" : undefined}>
                   <DocumentRow {...words.row(document)} />
                 </li>
               ))}

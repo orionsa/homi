@@ -2116,6 +2116,16 @@
       "someone": "Someone",
       "bill": "Bill",
       "aboutAmount": "about {amount}"
+    },
+    "filters": {
+      "label": "Filters",
+      "hint": "Choosing a filter shows the list straight away.",
+      "member": "Whose",
+      "car": "Car",
+      "type": "Type",
+      "any": "All",
+      "clear": "Clear filters",
+      "none": "No documents match these filters."
     }
   }
 }

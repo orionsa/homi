@@ -48,6 +48,10 @@ const TEXT = {
     leadDaysValue: "90 ימים לפני",
     bill: "חשבון מקושר (לא חובה)",
     billDocuments: "מסמכים",
+    filterMember: "של מי",
+    filterCar: "רכב",
+    filterType: "סוג",
+    clear: "ניקוי הסינון",
     history: "חידושים קודמים",
     noHistory: "עוד לא היו חידושים.",
   },
@@ -80,6 +84,10 @@ const TEXT = {
     leadDaysValue: "90 days before",
     bill: "Linked bill (optional)",
     billDocuments: "Documents",
+    filterMember: "Whose",
+    filterCar: "Car",
+    filterType: "Type",
+    clear: "Clear filters",
     history: "Past renewals",
     noHistory: "No renewals yet.",
   },
@@ -490,4 +498,69 @@ test("010 AC-6.5 ending the bill hides the link, restoring it brings it back", a
   await setBillEnd(bill, null);
   await page.goto(`/documents/${document}`);
   await expect(billLink).toBeVisible();
+});
+
+test("010 AC-3.3 filters by member, car and type combine and clear", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = TEXT[languageOf(testInfo)];
+  const house = await houseOfTwo(
+    "Document filters house",
+    newcomer,
+    outsider,
+    languageOf(testInfo),
+  );
+  const noam = await addKidTo(house.houseId, "Noam");
+  await addDocumentTo(house.houseId, {
+    name: "Noam's passport",
+    type: "passport",
+    expiresOn: dayFromToday(300),
+    memberId: noam,
+  });
+  await addDocumentTo(house.houseId, {
+    name: "Noam's ID",
+    type: "id_card",
+    expiresOn: dayFromToday(400),
+    memberId: noam,
+  });
+  await addDocumentTo(house.houseId, {
+    name: "Car insurance",
+    type: "insurance",
+    expiresOn: dayFromToday(200),
+    carLabel: "Mazda 3",
+  });
+  await addDocumentTo(house.houseId, {
+    name: "Car test",
+    type: "car_test",
+    expiresOn: dayFromToday(250),
+    carLabel: "Mazda 3",
+  });
+  await addDocumentTo(house.houseId, {
+    name: "Fridge warranty",
+    type: "warranty",
+    expiresOn: dayFromToday(100),
+  });
+  await signInTo(page, newcomer, "/documents");
+  await hydrated(page);
+  const rows = () => main(page).getByRole("listitem");
+  await expect(rows()).toHaveCount(5);
+
+  // By Noam: only his two.
+  await page.getByLabel(text.filterMember, { exact: true }).selectOption({ label: "Noam" });
+  await expect(page).toHaveURL(/member=/);
+  await expect(rows()).toHaveCount(2);
+  // And the type Passport: still his passport.
+  await page.getByLabel(text.filterType, { exact: true }).selectOption({ label: text.passport });
+  await expect(page).toHaveURL(/member=.*type=passport/);
+  await expect(rows()).toHaveText([/Noam's passport/]);
+  // Clear: everything.
+  await main(page).getByRole("link", { name: text.clear }).click();
+  await expect(page).toHaveURL(/\/documents$/);
+  await expect(rows()).toHaveCount(5);
+
+  // By the car: its two.
+  await page.getByLabel(text.filterCar, { exact: true }).selectOption({ label: "Mazda 3" });
+  await expect(rows()).toHaveText([/Car insurance/, /Car test/]);
 });

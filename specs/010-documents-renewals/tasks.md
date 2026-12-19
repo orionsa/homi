@@ -266,16 +266,16 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
 
 **Independent test**: on a preview link, filter by member, car and type, combine and clear; on a laptop window, the list and the open document side by side.
 
-- [ ] T010 [US3] Add the list's filters and the side-by-side layout from 1024 px
+- [x] T010 [US3] Add the list's filters and the side-by-side layout from 1024 px
   - **Blocked by**: T008
   - **Covers**: AC-3.3, AC-3.6
-  - **Files**: src/app/(app)/(shell)/documents/{page,DocumentsList,DocumentFilters}.tsx, documents/[id]/page.tsx (inside `Columns` beside the list from 1024 px), messages/he.json, messages/en.json, tests/e2e/documents.spec.ts
+  - **Files**: src/app/(app)/(shell)/documents/{page,DocumentsList,DocumentFilters}.tsx, documents/[id]/page.tsx (inside `Columns` beside the list from 1024 px; on phones the list isn't shown there), messages/he.json, messages/en.json, tests/e2e/documents.spec.ts, tests/e2e/shell/documents.spec.ts
   - **Acceptance criteria**:
-    - Filter chips for member, car and type in the address (`?member=&car=&type=`), combining and clearable; only filters that have values are offered.
+    - Filters for member, car and type in the address (`?member=&car=&type=`), combining and clearable; only filters that have values are offered. *(As built: `Select`s that act at once, like Tasks' filters (spec 007), rather than chips.)*
     - One column on phones; from 1024 px the list and the open document sit side by side (`Columns`, as money's screens, spec 006).
   - **Tests**:
     - E2E "010 AC-3.3 filters by member, car and type combine and clear".
-    - E2E (desktop) "010 AC-3.6 on a computer the list and the open document sit side by side; on a phone one column".
+    - E2E (desktop and phones, tests/e2e/shell/documents.spec.ts, since only shell tests run on the desktop profiles) "010 AC-3.6 on a computer the list and the open document sit side by side; on a phone one column".
   - **How to test manually** (preview link, House A, with the documents from T008):
     1. Filter by Noam: only his. Add the type Passport: still his passport. Clear: everything.
     2. Filter by the car "Mazda 3": only its documents.
