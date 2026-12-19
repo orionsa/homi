@@ -97,6 +97,13 @@ export const TASK_STATUSES = ["open", "waiting", "accepted", "done", "cancelled"
 export const taskStatusSchema = z.enum(TASK_STATUSES);
 export type TaskStatus = z.infer<typeof taskStatusSchema>;
 
+/**
+ * Which words go before a renewal task's title ("Renew:", "Car test:",
+ * "Warranty ends:"; spec 010, research R3).
+ */
+export const RENEWAL_KINDS = ["renew", "car_test", "warranty"] as const;
+export type RenewalKind = (typeof RENEWAL_KINDS)[number];
+
 export const EVENT_KINDS = ["slot", "all_day", "days"] as const;
 export const eventKindSchema = z.enum(EVENT_KINDS);
 export type EventKind = z.infer<typeof eventKindSchema>;

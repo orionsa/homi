@@ -101,7 +101,7 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
     - Spec 007's task tests pass unchanged.
   - **How to test manually**: `npm run db:reset && npm run test:integration -- renewals`: passes. `npm run dev`: Tasks looks and works as before.
 
-- [ ] T003 Show the words before a renewal's title wherever a task title shows, in each person's language
+- [x] T003 Show the words before a renewal's title wherever a task title shows, in each person's language
   - **Blocked by**: T002
   - **Covers**: AC-4.5 (title part)
   - **Files**:

@@ -28,9 +28,7 @@ export {
   cancelRenewalTask,
   createRenewalTask,
   finishRenewalTask,
-  RENEWAL_KINDS,
   syncRenewalTask,
-  type RenewalKind,
 } from "./commands/renewals";
 export { REMINDER_LATE_HOURS, sendDueReminders } from "./commands/sendDueReminders";
 export { takeTask } from "./commands/takeTask";
@@ -110,6 +108,7 @@ export {
   idSchema,
   locationSchema,
   normalizeLine,
+  RENEWAL_KINDS,
   repeatRuleSchema,
   rotationSchema,
   SERIES_SCOPES,
@@ -132,6 +131,7 @@ export {
   type HouseDefaults,
   type EventInput,
   type EventKind,
+  type RenewalKind,
   type RepeatRule,
   type TaskFilters,
   type TaskStatus,

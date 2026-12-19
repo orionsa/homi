@@ -7,7 +7,7 @@ import { listActiveMemberIds } from "@/modules/identity";
 import { requireMember } from "../current";
 import { refusalsAsTaskErrors, TaskError } from "../errors";
 import { houseDefaultsOf, refreshTaskReminders } from "../reminders";
-import { daySchema, idSchema, titleSchema } from "../schemas";
+import { daySchema, idSchema, RENEWAL_KINDS, titleSchema } from "../schemas";
 import { forWhomOf } from "../queries/task-rows";
 import { cancelTask } from "./cancelTask";
 import { markDone } from "./markDone";
@@ -21,10 +21,6 @@ import { writeForWhom } from "./task-store";
  * keep it in step with its document. Everything else (taking, assigning,
  * declining, comments, reminders, the 2-day alert) is spec 007's and 008's.
  */
-
-/** Which words go before a renewal's title ("Renew:", "Car test:", "Warranty ends:"). */
-export const RENEWAL_KINDS = ["renew", "car_test", "warranty"] as const;
-export type RenewalKind = (typeof RENEWAL_KINDS)[number];
 
 const houseSchema = z.object({
   houseId: idSchema,

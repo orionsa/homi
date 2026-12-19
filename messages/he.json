@@ -1138,6 +1138,12 @@
       "week_before": "שבוע לפני",
       "hint": "נשלחת למי שעושה את המשימה.",
       "eventHint": "נשלחת למבוגרים שמשתתפים."
+    },
+    "renewal": {
+      "renew": "חידוש: {name}",
+      "car_test": "טסט: {name}",
+      "warranty": "סוף אחריות: {name}",
+      "document": "מסמך"
     }
   },
   "events": {

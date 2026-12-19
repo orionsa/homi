@@ -19,6 +19,7 @@ import {
   Button,
   CalendarDays,
   Card,
+  FileText,
   Chip,
   EmptyState,
   isMemberColor,
@@ -29,6 +30,7 @@ import {
   type ChipTone,
 } from "@/ui";
 
+import { renewalTitle } from "../renewal-title";
 import { peopleNames } from "../task-rows";
 import { TaskButtons } from "../TaskButtons";
 import { taskWhen } from "../task-when";
@@ -76,6 +78,10 @@ export default async function TaskPage({
   const fromNotification = (await searchParams).from === "notification";
   const t = await getTranslations("tasks");
   const finance = await isReleased("finance");
+  // Spec 010 (AC-4.5): a renewal task links to its document while documents
+  // are released (the page itself already needs tasks).
+  const documents = await isReleased("documents");
+  const renewalWords = await getTranslations("tasks.renewal");
   const locale = await getLocale();
   const loaded = await withUserTransaction(user, async (tx) => {
     try {
@@ -181,6 +187,23 @@ export default async function TaskPage({
       value: <UserText>{task.forWhom.map(nameOf).join(", ")}</UserText>,
     });
   }
+  // Spec 010 (AC-4.5): a renewal task's document, with a way to it.
+  if (task.renewalDocumentId && documents) {
+    fields.push({
+      label: renewalWords("document"),
+      value: (
+        <Button
+          href={`/documents/${task.renewalDocumentId}`}
+          variant="ghost"
+          size="sm"
+          icon={FileText}
+          wrap
+        >
+          <UserText>{task.title}</UserText>
+        </Button>
+      ),
+    });
+  }
   // AC-6.3: its event, while the event isn't deleted, with a way to it.
   if (task.event) {
     fields.push({
@@ -258,7 +281,7 @@ export default async function TaskPage({
   );
 
   return (
-    <TasksScreen title={task.title} userTitle back="/tasks" form>
+    <TasksScreen title={renewalTitle(renewalWords, task)} userTitle back="/tasks" form>
       <div className="flex flex-wrap gap-2">
         <Chip tone={STATUS_TONE[task.status] ?? "neutral"}>{t(`status.${task.status}`)}</Chip>
         {task.overdue ? <Chip tone="warning">{t("row.overdue")}</Chip> : null}

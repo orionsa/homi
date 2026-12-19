@@ -1138,6 +1138,12 @@
       "week_before": "1 week before",
       "hint": "Sent to whoever does it.",
       "eventHint": "Sent to the adults taking part."
+    },
+    "renewal": {
+      "renew": "Renew: {name}",
+      "car_test": "Car test: {name}",
+      "warranty": "Warranty ends: {name}",
+      "document": "Document"
     }
   },
   "events": {

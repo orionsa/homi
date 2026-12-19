@@ -5,7 +5,7 @@ import type { DB } from "@/lib/db/types";
 import { todayIn, type Day } from "@/lib/months";
 import { getMemberLabels } from "@/modules/identity";
 
-import type { TaskStatus, TaskType } from "../schemas";
+import type { RenewalKind, TaskStatus, TaskType } from "../schemas";
 
 /** A member named on a task, as lists show them (former members marked, AC-10.3). */
 export type TaskPerson = {
@@ -40,6 +40,11 @@ export type TaskSummary = {
   doneAt: Date | null;
   cancelledAt: Date | null;
   createdAt: Date;
+  /**
+   * A document's renewal task (spec 010, research R3): which words go before
+   * its title, in each person's language. Null for every other task.
+   */
+  renewalKind: RenewalKind | null;
 };
 
 type TaskQuery = SelectQueryBuilder<DB, "tasks.tasks", object>;
@@ -62,6 +67,7 @@ export function selectTaskColumns(query: TaskQuery) {
     "tasks.tasks.cancelled_at",
     "tasks.tasks.created_at",
     "tasks.tasks.event_id",
+    "tasks.tasks.renewal_kind",
   ]);
 }
 
@@ -81,6 +87,7 @@ export type TaskColumns = {
   cancelled_at: Date | string | null;
   created_at: Date | string;
   event_id: string | null;
+  renewal_kind: string | null;
 };
 
 const BEFORE_DONE: readonly string[] = ["open", "waiting", "accepted"];
@@ -194,5 +201,6 @@ export async function toSummaries(
     doneAt: asDate(row.done_at),
     cancelledAt: asDate(row.cancelled_at),
     createdAt: asDate(row.created_at),
+    renewalKind: row.renewal_kind as RenewalKind | null,
   }));
 }

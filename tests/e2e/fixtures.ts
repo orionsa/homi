@@ -895,6 +895,8 @@ export async function addTaskTo(
     forWhom?: string[];
     /** The event it's linked to. */
     eventId?: string;
+    /** A document's renewal task (spec 010): the document and the words before its title. */
+    renewal?: { documentId: string; kind: "renew" | "car_test" | "warranty" };
   },
 ): Promise<string> {
   const id = randomUUID();
@@ -902,11 +904,12 @@ export async function addTaskTo(
   try {
     await sql`
       insert into tasks.tasks (id, house_id, type, title, due_on, starts_at, ends_at, status,
-                               assignee_id, assigned_by, event_id)
+                               assignee_id, assigned_by, event_id, renewal_document_id, renewal_kind)
       values (${id}, ${houseId}, ${task.startsAt ? "appointment" : "todo"}, ${task.title},
               ${task.dueOn ?? null}, ${task.startsAt ?? null}, ${task.endsAt ?? null},
               ${task.status ?? "open"}, ${task.assigneeId ?? null},
-              ${task.assignedBy ?? task.assigneeId ?? null}, ${task.eventId ?? null})`;
+              ${task.assignedBy ?? task.assigneeId ?? null}, ${task.eventId ?? null},
+              ${task.renewal?.documentId ?? null}, ${task.renewal?.kind ?? null})`;
     for (const memberId of task.forWhom ?? []) {
       await sql`
         insert into tasks.task_for_whom (house_id, task_id, member_id)
