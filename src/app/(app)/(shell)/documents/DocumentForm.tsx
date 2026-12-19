@@ -2,13 +2,20 @@
 
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useActionState, useEffect, useRef, useState, type FormEvent } from "react";
+import {
+  startTransition,
+  useActionState,
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
 
 import { isolate } from "@/lib/format";
-import { sendKeepingValues } from "@/lib/send-form";
 import {
   Button,
   Combobox,
+  Dialog,
   Input,
   SegmentedControl,
   Select,
@@ -19,6 +26,7 @@ import {
 } from "@/ui";
 
 import { saveDocumentAction, type DocumentFormState } from "./actions";
+import { FileField, kindOf, type ShownFile } from "./FileField";
 
 /** The types, in the form's order (AC-1.2; `DOCUMENT_TYPES`). */
 const TYPES = [
@@ -30,6 +38,9 @@ const TYPES = [
   "id_card",
   "other",
 ] as const;
+
+/** ID documents keep no file (AC-2.1; `ID_DOCUMENT_TYPES`). */
+const ID_TYPES: readonly string[] = ["licence", "passport", "id_card"];
 
 export type OwnerKind = "member" | "car" | "house";
 
@@ -60,7 +71,13 @@ type Missing = "name" | "expiresOn" | "member" | "car" | "leadDays";
  * member of the house, kids included, or a car, with the car names already
  * used offered, or the house), its expiry date, how many days before it the
  * renewal starts (30 unless changed), and notes. Errors keep what was typed
- * (`sendKeepingValues`); the server checks everything again.
+ * (the form sends itself, as `sendKeepingValues` does); the server checks
+ * everything again.
+ *
+ * Its file (AC-1.5, AC-6.4): one PDF or photo, sent with the form, or the
+ * current one removed. An ID document has no file field, says why, and hints
+ * not to write its number in the notes (AC-2.1, AC-2.4); changing a
+ * document with a file to an ID type asks first (AC-2.3).
  */
 export function DocumentForm({
   documentId,
@@ -70,6 +87,7 @@ export function DocumentForm({
   cars,
   bills,
   back,
+  file = null,
 }: {
   /** The document being changed; none when adding one. */
   documentId?: string;
@@ -86,10 +104,13 @@ export function DocumentForm({
   bills: readonly FormBill[] | null;
   /** Where Back goes (a same-site path). */
   back: string;
+  /** The document's saved file, when it has one. */
+  file?: ShownFile | null;
 }) {
   const t = useTranslations("documents.form");
   const types = useTranslations("documents.types");
   const errors = useTranslations("documents.errors");
+  const files = useTranslations("documents.file");
   const router = useRouter();
   const [state, action, pending] = useActionState<DocumentFormState, FormData>(
     saveDocumentAction,
@@ -106,13 +127,25 @@ export function DocumentForm({
       : [],
   );
   const [missing, setMissing] = useState<Missing | null>(null);
+  const [type, setType] = useState(values.type);
+  const [chosen, setChosen] = useState<File | null>(null);
+  const [removed, setRemoved] = useState(false);
+  // The form as it will be sent, while "The file will be removed" is asked.
+  const [confirming, setConfirming] = useState<FormData | null>(null);
+  const isId = ID_TYPES.includes(type);
+  const shownFile: ShownFile | null = chosen
+    ? { name: chosen.name, size: chosen.size, kind: kindOf(chosen) }
+    : removed
+      ? null
+      : file;
 
   // Each saved result is handled once (the effect runs again when the page refreshes).
   const handled = useRef<unknown>(null);
   useEffect(() => {
     if (state && "done" in state && handled.current !== state) {
       handled.current = state;
-      toast({ message: t(state.done), tone: "success" });
+      if (state.fileError) toast({ message: t("fileNotSaved"), tone: "danger" });
+      else toast({ message: t(state.done), tone: "success" });
       router.push(state.to);
     }
   }, [state, router, t]);
@@ -128,11 +161,16 @@ export function DocumentForm({
     else if (owner === "car" && car.length === 0) found = "car";
     else if (!Number.isInteger(lead) || lead < 1 || lead > 180) found = "leadDays";
     setMissing(found);
-    if (found) {
-      event.preventDefault();
+    // The form sends itself, so the fields keep what was typed (as `sendKeepingValues`).
+    event.preventDefault();
+    if (found) return;
+    if (chosen && !isId) data.set("file", chosen);
+    else if (removed) data.set("removeFile", "1");
+    if (isId && (chosen || (file && !removed))) {
+      setConfirming(data);
       return;
     }
-    sendKeepingValues(event, action);
+    startTransition(() => action(data));
   }
 
   const error = state && "error" in state ? state.error : null;
@@ -145,7 +183,8 @@ export function DocumentForm({
         label={t("type")}
         name="type"
         defaultValue={values.type}
-        options={TYPES.map((type) => ({ value: type, label: types(type) }))}
+        onChange={(event) => setType(event.target.value)}
+        options={TYPES.map((value) => ({ value, label: types(value) }))}
       />
       <Input
         label={t("name")}
@@ -215,7 +254,32 @@ export function DocumentForm({
         defaultValue={values.leadDays}
         error={missing === "leadDays" ? t("leadDaysWrong") : undefined}
       />
-      <TextArea label={t("notes")} name="notes" defaultValue={values.notes} maxLength={1000} />
+      <TextArea
+        label={t("notes")}
+        hint={isId ? t("notesIdHint") : undefined}
+        name="notes"
+        defaultValue={values.notes}
+        maxLength={1000}
+      />
+      {isId ? (
+        <Text variant="caption" tone="muted">
+          {files("idOnly")}
+        </Text>
+      ) : (
+        <FileField
+          heading="label"
+          file={shownFile}
+          onFile={(next) => {
+            setChosen(next);
+            setRemoved(false);
+          }}
+          onRemove={() => {
+            setChosen(null);
+            setRemoved(file !== null);
+          }}
+          busy={pending}
+        />
+      )}
       {bills ? (
         <Select
           label={t("bill")}
@@ -244,6 +308,22 @@ export function DocumentForm({
       <Button type="submit" loading={pending} fullWidth>
         {t("save")}
       </Button>
+      <Dialog
+        open={confirming !== null}
+        onOpenChange={(open) => {
+          if (!open) setConfirming(null);
+        }}
+        title={t("typeChange.title")}
+        description={t("typeChange.description")}
+        confirmLabel={t("typeChange.confirm")}
+        cancelLabel={t("typeChange.cancel")}
+        tone="danger"
+        onConfirm={() => {
+          const data = confirming;
+          setConfirming(null);
+          if (data) startTransition(() => action(data));
+        }}
+      />
     </form>
   );
 }

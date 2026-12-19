@@ -2,10 +2,13 @@ import "server-only";
 
 import { getTranslations } from "next-intl/server";
 
+import { documentFileUrl } from "@/lib/document-files/paths";
 import { formatDay } from "@/lib/format";
 import { photoUrl } from "@/lib/photos/paths";
 import type { DocumentOwner, DocumentSummary } from "@/modules/documents";
 import { firstWord, isMemberColor, type ChipTone, type DocumentRowProps } from "@/ui";
+
+import type { ShownFile } from "./FileField";
 
 /**
  * How a document is written on the screens (spec 010, AC-3.2): its owner,
@@ -69,4 +72,17 @@ export async function documentWords() {
   }
 
   return { distance, owner, state, row };
+}
+
+/** A document's saved file as the screens show it, opening at Homi's own address (AC-8.2). */
+export function shownFile(
+  file: { path: string; name: string; size: number } | null,
+): ShownFile | null {
+  if (!file) return null;
+  return {
+    name: file.name,
+    size: file.size,
+    kind: file.path.endsWith(".pdf") ? "pdf" : "photo",
+    href: documentFileUrl(file.path),
+  };
 }

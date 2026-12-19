@@ -10,6 +10,9 @@
 
 export const DOCUMENTS_BUCKET = "documents";
 
+/** The largest file a document holds: 3 MB, as the bucket's own limit (research R7). */
+export const DOCUMENT_FILE_MAX_BYTES = 3 * 1024 * 1024;
+
 /** The kinds of file a document holds, by type, with the extension each is stored with. */
 export const DOCUMENT_FILE_TYPES = {
   "application/pdf": "pdf",
@@ -55,4 +58,10 @@ export function documentFileUrl(path: string | null | undefined): string | undef
 export function documentFileTypeOf(path: string): DocumentFileType {
   if (path.endsWith(".pdf")) return "application/pdf";
   return path.endsWith(".webp") ? "image/webp" : "image/jpeg";
+}
+
+/** A file's size as people read it: "240 KB", "1.2 MB" (always in Latin units, in both languages). */
+export function formatFileSize(bytes: number): string {
+  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }

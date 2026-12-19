@@ -6,6 +6,7 @@ import { getDocument, isDocumentError, listCarLabels } from "@/modules/documents
 import { listMembers } from "@/modules/identity";
 
 import { DocumentForm } from "../../DocumentForm";
+import { shownFile } from "../../document-shown";
 import { documentsPage } from "../../documents-server";
 import { DocumentsScreen } from "../../DocumentsScreen";
 import { formBills, formMembers } from "../../form-data";
@@ -50,6 +51,7 @@ export default async function EditDocumentPage({ params }: { params: Promise<{ i
         cars={loaded.cars}
         bills={bills}
         back={back}
+        file={shownFile(document.file)}
         values={{
           type: document.type,
           name: document.name,

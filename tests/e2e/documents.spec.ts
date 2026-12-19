@@ -4,6 +4,7 @@ import {
   auditOf,
   addBillTo,
   addDefaultCategories,
+  addDocumentFile,
   addDocumentTo,
   addKidTo,
   addTaskTo,
@@ -730,4 +731,238 @@ test("010 AC-6.3 restoring a document inside its window creates a new renewal ta
     "cancelled",
     "open",
   ]);
+});
+
+// T014: a document's file, in the form and on its page (AC-1.5, AC-2.1,
+// AC-2.3, AC-2.4, AC-6.4). Small generated files only, no personal data.
+
+const FILE_TEXT = {
+  he: {
+    open: "פתיחה",
+    replace: "החלפה",
+    remove: "הסרה",
+    attach: "צירוף קובץ",
+    attached: "הקובץ צורף",
+    removed: "הקובץ הוסר",
+    idOnly: "לביטחונכם, ב־Homi שומרים רק את תאריך התפוגה של תעודות מזהות, אף פעם לא סריקה.",
+    notesIdHint: "לא לכתוב כאן את מספר המסמך.",
+    tooBig: "הקובץ גדול מדי. קובץ PDF יכול להיות עד 3MB.",
+    wrongType: "בחרו קובץ PDF או תמונה.",
+    willBeRemoved: "הקובץ יוסר",
+    confirmRemove: "שמירה והסרת הקובץ",
+    cancel: "ביטול",
+    idCard: "תעודת זהות",
+  },
+  en: {
+    open: "Open",
+    replace: "Replace",
+    remove: "Remove",
+    attach: "Attach a file",
+    attached: "File attached",
+    removed: "File removed",
+    idOnly: "For your safety, Homi keeps only the expiry date of ID documents, never a scan.",
+    notesIdHint: "Don't write the document's number here.",
+    tooBig: "The file is too big. A PDF can be up to 3 MB.",
+    wrongType: "Choose a PDF or a photo.",
+    willBeRemoved: "The file will be removed",
+    confirmRemove: "Save and remove the file",
+    cancel: "Cancel",
+    idCard: "ID card",
+  },
+};
+
+/** A small file that starts as a PDF does: Homi checks only its type, size and first bytes. */
+function pdfFile(name: string, size = 2000) {
+  const buffer = Buffer.alloc(size, 0x20);
+  buffer.write("%PDF-1.7\n");
+  return { name, mimeType: "application/pdf", buffer };
+}
+
+/** A real picture, drawn by the browser, so the phone-side shrinking can read it. */
+async function pngFile(page: Page, name: string) {
+  const png = await page.evaluate(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 800;
+    canvas.height = 600;
+    const context = canvas.getContext("2d")!;
+    context.fillStyle = "#0f766e";
+    context.fillRect(0, 0, 800, 600);
+    return canvas.toDataURL("image/png").split(",")[1]!;
+  });
+  return { name, mimeType: "image/png", buffer: Buffer.from(png, "base64") };
+}
+
+const fileInput = (page: Page) => page.getByTestId("document-file");
+const openLink = (page: Page, open: string) => main(page).getByRole("link", { name: open });
+
+test("010 AC-1.5 an adult attaches a PDF and a photo and opens them; a big PDF and a .docx are refused", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = TEXT[languageOf(testInfo)];
+  const files = FILE_TEXT[languageOf(testInfo)];
+  const house = await houseOfTwo("Document file house", newcomer, outsider, languageOf(testInfo));
+  const document = await addDocumentTo(house.houseId, {
+    name: "Car insurance",
+    type: "insurance",
+    expiresOn: dayFromToday(200),
+  });
+
+  // In the form: chosen, then saved with the document.
+  await signInTo(page, newcomer, `/documents/${document}/edit`);
+  await hydrated(page);
+  await fileInput(page).setInputFiles(pdfFile("policy.pdf"));
+  await expect(main(page).getByText("policy.pdf")).toBeVisible();
+  await page.getByRole("button", { name: text.save, exact: true }).click();
+  await expect(toasts(page).getByText(text.saved)).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Car insurance" })).toBeVisible();
+  const pdf = openLink(page, files.open);
+  await expect(pdf).toHaveAttribute("target", "_blank");
+  await expect(pdf).toHaveAttribute(
+    "href",
+    new RegExp(`^/document-files/${house.houseId}/documents/${document}/[0-9a-f-]{36}\\.pdf$`),
+  );
+  const opened = await page.request.get((await pdf.getAttribute("href"))!);
+  expect(opened.status()).toBe(200);
+  expect(opened.headers()["content-type"]).toBe("application/pdf");
+
+  // On its page: a photo, made smaller on the phone, stored at once.
+  await hydrated(page);
+  await fileInput(page).setInputFiles(await pngFile(page, "receipt.png"));
+  await expect(toasts(page).getByText(files.attached)).toBeVisible();
+  await expect(openLink(page, files.open)).toHaveAttribute("href", /\.(webp|jpg)$/);
+  await expect(main(page).getByText(/^receipt\.(webp|jpg)$/)).toBeVisible();
+  const photo = await page.request.get((await openLink(page, files.open).getAttribute("href"))!);
+  expect(photo.status()).toBe(200);
+  expect(photo.headers()["content-type"]).toMatch(/^image\/(webp|jpeg)$/);
+
+  // Refused, saying what's allowed.
+  await fileInput(page).setInputFiles(pdfFile("big.pdf", 3 * 1024 * 1024 + 1));
+  await expect(main(page).getByRole("alert")).toHaveText(files.tooBig);
+  await fileInput(page).setInputFiles({
+    name: "letter.docx",
+    mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    buffer: Buffer.from("PK"),
+  });
+  await expect(main(page).getByRole("alert")).toHaveText(files.wrongType);
+  await expect(main(page).getByText(/^receipt\.(webp|jpg)$/)).toBeVisible();
+});
+
+test("010 AC-6.4 replacing a file shows the new one, removing it shows none", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const files = FILE_TEXT[languageOf(testInfo)];
+  const house = await houseOfTwo(
+    "Document replace house",
+    newcomer,
+    outsider,
+    languageOf(testInfo),
+  );
+  const document = await addDocumentTo(house.houseId, {
+    name: "Car insurance",
+    type: "insurance",
+    expiresOn: dayFromToday(200),
+  });
+  const old = await addDocumentFile(house.houseId, document, {
+    type: "application/pdf",
+    name: "old-policy.pdf",
+  });
+  await signInTo(page, outsider, `/documents/${document}`);
+  await hydrated(page);
+  await expect(openLink(page, files.open)).toHaveAttribute("href", `/document-files/${old}`);
+  await expect(main(page).getByRole("button", { name: files.replace })).toBeVisible();
+
+  await fileInput(page).setInputFiles(pdfFile("new-policy.pdf"));
+  await expect(toasts(page).getByText(files.attached)).toBeVisible();
+  await expect(main(page).getByText("new-policy.pdf")).toBeVisible();
+  await expect(main(page).getByText("old-policy.pdf")).toHaveCount(0);
+  await expect(openLink(page, files.open)).not.toHaveAttribute("href", `/document-files/${old}`);
+  // The old file is kept, but no longer opens.
+  expect((await page.request.get(`/document-files/${old}`)).status()).toBe(404);
+
+  const current = (await openLink(page, files.open).getAttribute("href"))!;
+  await main(page).getByRole("button", { name: files.remove }).click();
+  await expect(toasts(page).getByText(files.removed)).toBeVisible();
+  await expect(main(page).getByRole("button", { name: files.attach })).toBeVisible();
+  await expect(openLink(page, files.open)).toHaveCount(0);
+  expect((await page.request.get(current)).status()).toBe(404);
+});
+
+test("010 AC-2.1 an ID document has no file field and says why; 010 AC-2.4 an ID document's notes hint not to write its number", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = TEXT[languageOf(testInfo)];
+  const files = FILE_TEXT[languageOf(testInfo)];
+  await houseOfTwo("Document ID house", newcomer, outsider, languageOf(testInfo));
+  await signInTo(page, newcomer, "/documents/new");
+  await hydrated(page);
+  // Insurance: a file field, and no hint in the notes.
+  await expect(fileInput(page)).toBeAttached();
+  await expect(main(page).getByText(files.notesIdHint)).toHaveCount(0);
+
+  for (const type of text.types.slice(3, 6)) {
+    await page.getByLabel(text.type, { exact: true }).selectOption({ label: type });
+    await expect(fileInput(page)).toHaveCount(0);
+    await expect(main(page).getByText(files.idOnly)).toBeVisible();
+    await expect(page.getByLabel(text.notes)).toHaveAccessibleDescription(files.notesIdHint);
+  }
+
+  await fillDocument(page, text, {
+    type: text.passport,
+    name: "Passport",
+    expiresOn: dayFromToday(400),
+  });
+  await saveDocument(page, text, "Passport");
+  // Its page has no file either, and says why.
+  await expect(main(page).getByText(files.idOnly)).toBeVisible();
+  await expect(fileInput(page)).toHaveCount(0);
+});
+
+test("010 AC-2.3 changing to an ID type warns that the file will be removed and drops it", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = TEXT[languageOf(testInfo)];
+  const files = FILE_TEXT[languageOf(testInfo)];
+  const house = await houseOfTwo("Document type house", newcomer, outsider, languageOf(testInfo));
+  const document = await addDocumentTo(house.houseId, {
+    name: "Car insurance",
+    type: "insurance",
+    expiresOn: dayFromToday(200),
+  });
+  const path = await addDocumentFile(house.houseId, document, {
+    type: "application/pdf",
+    name: "policy.pdf",
+  });
+  await signInTo(page, newcomer, `/documents/${document}/edit`);
+  await hydrated(page);
+  await expect(main(page).getByText("policy.pdf")).toBeVisible();
+  await page.getByLabel(text.type, { exact: true }).selectOption({ label: files.idCard });
+
+  // Asked first; Cancel keeps everything as it was.
+  await page.getByRole("button", { name: text.save, exact: true }).click();
+  const dialog = page.getByRole("alertdialog", { name: files.willBeRemoved });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: files.cancel }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page).toHaveURL(new RegExp(`/documents/${document}/edit$`));
+  expect((await page.request.get(`/document-files/${path}`)).status()).toBe(200);
+
+  // Saving: the file is gone from the document, and its address answers not found.
+  await page.getByRole("button", { name: text.save, exact: true }).click();
+  await page
+    .getByRole("alertdialog", { name: files.willBeRemoved })
+    .getByRole("button", { name: files.confirmRemove })
+    .click();
+  await expect(toasts(page).getByText(text.saved)).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`/documents/${document}$`));
+  await expect(main(page).getByText(files.idOnly)).toBeVisible();
+  await expect(main(page).getByText("policy.pdf")).toHaveCount(0);
+  expect((await page.request.get(`/document-files/${path}`)).status()).toBe(404);
 });

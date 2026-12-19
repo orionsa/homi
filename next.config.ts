@@ -26,6 +26,9 @@ const nextConfig: NextConfig = {
   distDir: process.env.HOMI_DIST_DIR || ".next",
   reactStrictMode: true,
   poweredByHeader: false,
+  // A document's file is sent to a server action: a PDF up to 3 MB, plus the
+  // form around it (spec 010, research R7). The default limit is 1 MB.
+  experimental: { serverActions: { bodySizeLimit: "4mb" } },
   // Security headers that never change, on every response (AC-7.4). The
   // Content Security Policy changes per request, so src/proxy.ts sets it.
   async headers() {

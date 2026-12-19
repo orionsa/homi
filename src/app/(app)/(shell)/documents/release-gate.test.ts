@@ -43,8 +43,8 @@ describe("the documents release switch", () => {
     expect(actions.length).toBeGreaterThan(0);
     for (const file of actions) {
       const text = source(file);
-      // `change` is the shared step every small action goes through.
-      const exported = text.split(/\n(?:export )?async function /).slice(1);
+      // Every exported action; `change` is the shared step every small one goes through.
+      const exported = text.split(/\nexport async function /).slice(1);
       expect(exported.length, file).toBeGreaterThan(0);
       for (const action of exported) {
         const name = action.slice(0, action.indexOf("("));

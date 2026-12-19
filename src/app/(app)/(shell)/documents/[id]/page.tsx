@@ -5,18 +5,26 @@ import type { ReactNode } from "react";
 import { withUserTransaction } from "@/lib/db/transaction";
 import { formatDate, formatDay, formatMoney, isolate } from "@/lib/format";
 import { isReleased } from "@/lib/release";
-import { getDocument, isDocumentError, listDocuments, renewalKindFor } from "@/modules/documents";
+import {
+  getDocument,
+  isDocumentError,
+  isIdDocument,
+  listDocuments,
+  renewalKindFor,
+} from "@/modules/documents";
 import { Card, Chip, Columns, firstWord, Text, TextLink, UserText } from "@/ui";
 
-import { documentWords } from "../document-shown";
+import { documentWords, shownFile } from "../document-shown";
 import { documentsPage } from "../documents-server";
 import { DocumentButtons } from "../DocumentButtons";
 import { DocumentsList } from "../DocumentsList";
 import { DocumentsScreen } from "../DocumentsScreen";
+import { DocumentFile } from "./DocumentFile";
 
 /**
  * One document (spec 010, AC-3.5; contracts/routes.md `/documents/[id]`):
- * every field, its linked bill opening it (AC-1.7), its renewal in words with its current task (who has it, or
+ * every field, its file (AC-1.5; none for an ID document, which says why,
+ * AC-2.1), its linked bill opening it (AC-1.7), its renewal in words with its current task (who has it, or
  * the open pool) opening the task, and its past renewals. From 1024 px the
  * list sits beside it (AC-3.6). Another house's
  * document, a deleted one or an unknown id: "page not found".
@@ -99,6 +107,14 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
                 ))}
               </dl>
             </Card>
+
+            {isIdDocument(document.type) ? (
+              <Text variant="caption" tone="muted">
+                {t("file.idOnly")}
+              </Text>
+            ) : (
+              <DocumentFile documentId={document.id} file={shownFile(document.file)} />
+            )}
 
             <section className="flex flex-col gap-2" aria-labelledby="document-renewal">
               <Text variant="subtitle" as="h2" id="document-renewal">

@@ -2102,7 +2102,15 @@
       "bill": "Linked bill (optional)",
       "billHint": "For example the yearly car insurance payment.",
       "noBill": "None",
-      "billEnded": "The bill it's linked to (ended or deleted)"
+      "billEnded": "The bill it's linked to (ended or deleted)",
+      "notesIdHint": "Don't write the document's number here.",
+      "fileNotSaved": "The document was saved, but its file wasn't. Try attaching it again here.",
+      "typeChange": {
+        "title": "The file will be removed",
+        "description": "Passports, ID cards and driving licences don't keep a file, only the expiry date. Saving removes this document's file.",
+        "confirm": "Save and remove the file",
+        "cancel": "Cancel"
+      }
     },
     "page": {
       "type": "Type",
@@ -2149,7 +2157,16 @@
     "file": {
       "open": "Open",
       "replace": "Replace",
-      "remove": "Remove"
+      "remove": "Remove",
+      "title": "File",
+      "attach": "Attach a file",
+      "hint": "A PDF up to 3 MB, or a photo.",
+      "working": "Getting the file ready…",
+      "attached": "File attached",
+      "removed": "File removed",
+      "idOnly": "For your safety, Homi keeps only the expiry date of ID documents, never a scan.",
+      "none": "No file.",
+      "willRemove": "The file will be removed when you save."
     }
   }
 }

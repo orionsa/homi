@@ -351,7 +351,7 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
     - E2E headers "010 AC-8.2 a document file is served by Homi with a private cache, nosniff and, for a PDF, a sandbox".
   - **How to test manually**: `npm run test:db && npm run test:integration -- documents-files && npm run test:e2e -- headers`: pass. (The file field comes with T014.)
 
-- [ ] T014 [US2] Add the file to the form and the document's page, the ID-document line and notes hint, and the type-change warning
+- [x] T014 [US2] Add the file to the form and the document's page, the ID-document line and notes hint, and the type-change warning
   - **Blocked by**: T011, T012, T013
   - **Covers**: AC-1.5, AC-2.1, AC-2.3, AC-2.4, AC-6.4
   - **Files**:
@@ -359,6 +359,7 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
     - messages/he.json, messages/en.json;
     - tests/e2e/documents.spec.ts (with small generated files, no personal data), tests/e2e/fixtures.ts if needed;
     - docs/pre-production-checks.md (choosing a photo from the camera roll for a document; opening a document's PDF from the installed app), with the spec, task, pull request and the `documents` switch.
+    - As built: the file field is `FileField.tsx` (used by the form and, through `[id]/DocumentFile.tsx`, by the page), with `prepare-file.ts` (+ test) getting a chosen file ready on the phone; `document-shown.ts` gains `shownFile`; the edit page passes the saved file; the module gains `newFilePath` (a fresh path, refusing an ID document before anything is uploaded); `src/lib/document-files/paths.ts` gains the shared 3 MB limit and `formatFileSize`; next.config.ts raises server actions' body limit to 4 MB so a 3 MB PDF fits. If the file can't be stored after the document is saved, the form says so and opens the document's form again.
   - **Acceptance criteria**:
     - The form's file field and the page's file per [contracts/routes.md](contracts/routes.md) (`/documents/new`, `/documents/[id]`, `/documents/[id]/edit`) and research R7: photos made smaller on the device (1600 px, under 300 KB) as task photos are; a PDF sent as it is; what's refused is said in words.
     - ID types: no file field, and the line "For your safety, Homi keeps only the expiry date of ID documents, never a scan."; the notes show the hint not to write the document's number.

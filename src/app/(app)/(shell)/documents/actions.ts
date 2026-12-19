@@ -1,13 +1,22 @@
 "use server";
 
-import { withUserTransaction } from "@/lib/db/transaction";
+import { withUserTransaction, type SignedInUser } from "@/lib/db/transaction";
+import { uploadDocumentFile } from "@/lib/document-files/storage";
 import { safeNext } from "@/lib/safe-next";
 import {
+  attachFile,
+  checkFile,
   createDocument,
   deleteDocument,
+  DocumentError,
+  isIdDocument,
+  newFilePath,
+  removeFile,
   restoreDocument,
   updateDocument,
   type DocumentErrorCode,
+  type DocumentFile,
+  type DocumentType,
 } from "@/modules/documents";
 
 import { documentErrorOf, documentsAction, revalidateDocuments } from "./documents-server";
@@ -21,7 +30,10 @@ import { documentErrorOf, documentsAction, revalidateDocuments } from "./documen
  */
 
 export type DocumentFormState =
-  { error: DocumentErrorCode } | { done: "added" | "saved"; to: string } | null;
+  | { error: DocumentErrorCode }
+  /** Saved; `fileError` when the document was saved but its new file wasn't. */
+  | { done: "added" | "saved"; to: string; fileError?: DocumentErrorCode }
+  | null;
 
 export type DocumentActionResult = { error: DocumentErrorCode } | null;
 
@@ -49,9 +61,41 @@ function documentFrom(formData: FormData) {
   };
 }
 
+/** A file the form sent under `name`, or null when none was chosen. */
+function fileIn(formData: FormData, name: string): File | null {
+  const value = formData.get(name);
+  return value instanceof File && value.size > 0 ? value : null;
+}
+
+/** Checks a sent file (AC-1.5): its size, type and first bytes. Refuses before anything is saved. */
+async function checked(file: File): Promise<DocumentFile> {
+  const head = new Uint8Array(await file.slice(0, 16).arrayBuffer());
+  return checkFile({ name: file.name, size: file.size, type: file.type, head });
+}
+
+/**
+ * Stores a checked file for a document and points the document at it
+ * (research R7): a new path, uploaded with the person's own session, then
+ * `attachFile`. If anything fails after the upload, the stored file is no
+ * document's current file, so nobody can read it.
+ */
+async function storeFile(user: SignedInUser, documentId: string, file: File, valid: DocumentFile) {
+  const path = await withUserTransaction(user, (tx) => newFilePath(tx, documentId, valid.type));
+  try {
+    await uploadDocumentFile(path, new Blob([file], { type: valid.type }));
+  } catch {
+    throw new DocumentError("invalid");
+  }
+  await withUserTransaction(user, (tx) =>
+    attachFile(tx, documentId, { path, name: valid.name, size: valid.size }),
+  );
+}
+
 /**
  * Adds a document (AC-1.1), then opens its page; or saves a change to one
  * (AC-6.1), refused `changed` if someone saved it since the form loaded.
+ * With it, a new file (`file`, AC-1.5) or the current one removed
+ * (`removeFile`, AC-6.4). An ID document never keeps one (AC-2.3).
  */
 export async function saveDocumentAction(
   _previous: DocumentFormState,
@@ -62,18 +106,38 @@ export async function saveDocumentAction(
     documentId ? `/documents/${documentId}/edit` : "/documents/new",
   );
   const document = documentFrom(formData);
+  const isId = isIdDocument(document.type as DocumentType);
+  const file = isId ? null : fileIn(formData, "file");
   let id = documentId;
   try {
+    // A wrong file is refused before anything is saved.
+    const valid = file ? await checked(file) : null;
     await withUserTransaction(user, async (tx) => {
       if (documentId) {
         await updateDocument(tx, documentId, {
           ...document,
           seenUpdatedAt: text(formData, "seenUpdatedAt"),
         });
+        if (!isId && !file && text(formData, "removeFile") === "1") {
+          await removeFile(tx, documentId);
+        }
       } else {
         id = await createDocument(tx, document);
       }
     });
+    if (file && valid) {
+      try {
+        await storeFile(user, id!, file, valid);
+      } catch (error) {
+        // The document is saved: open its form again, so the file can be tried again.
+        revalidateDocuments();
+        return {
+          done: documentId ? "saved" : "added",
+          to: `/documents/${id}/edit`,
+          fileError: documentErrorOf(error),
+        };
+      }
+    }
   } catch (error) {
     return { error: documentErrorOf(error) };
   }
@@ -82,6 +146,28 @@ export async function saveDocumentAction(
     ? safeNext(formData.get("back"), `/documents/${documentId}`)
     : `/documents/${id}`;
   return { done: documentId ? "saved" : "added", to };
+}
+
+/** "Attach a file" or "Replace" on a document's page (AC-1.5, AC-6.4): the file sent as `file`. */
+export async function attachFileAction(
+  documentId: string,
+  formData: FormData,
+): Promise<DocumentActionResult> {
+  const user = await documentsAction(`/documents/${documentId}`);
+  const file = fileIn(formData, "file");
+  try {
+    if (!file) throw new DocumentError("file-type");
+    await storeFile(user, documentId, file, await checked(file));
+  } catch (error) {
+    return { error: documentErrorOf(error) };
+  }
+  revalidateDocuments();
+  return null;
+}
+
+/** "Remove" on a document's page (AC-6.4): the document then shows no file. */
+export async function removeFileAction(documentId: string): Promise<DocumentActionResult> {
+  return change(`/documents/${documentId}`, (tx) => removeFile(tx, documentId));
 }
 
 /** Runs one change in a user transaction; a refusal comes back to the screen. */

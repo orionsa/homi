@@ -1,5 +1,7 @@
+import { randomUUID } from "node:crypto";
+
 import type { Transaction } from "@/lib/db/transaction";
-import { fileOwner } from "@/lib/document-files/paths";
+import { documentFilePath, fileOwner } from "@/lib/document-files/paths";
 
 import { requireMember } from "../current";
 import { DocumentError, refusalsAsDocumentErrors } from "../errors";
@@ -10,6 +12,7 @@ import {
   MAX_FILE_BYTES,
   normalizeLine,
   type DocumentFile,
+  type FileType,
 } from "../schemas";
 import { lockDocument } from "./document-store";
 
@@ -26,6 +29,21 @@ export function checkFile(file: unknown): DocumentFile {
   if (typeof size === "number" && size > MAX_FILE_BYTES) throw new DocumentError("file-too-big");
   // Another type, or the right type whose first bytes say otherwise (or it's empty).
   throw new DocumentError("file-type");
+}
+
+/**
+ * A new path to upload a document's file to (research R7): under its house
+ * and document, with a fresh random name. Refuses `id-document-file` for an
+ * ID document before anything is uploaded (AC-2.2); the bucket and
+ * `attachFile` refuse it again.
+ */
+export async function newFilePath(tx: Transaction, id: unknown, type: FileType): Promise<string> {
+  const { house } = await requireMember(tx);
+  const documentId = idSchema.safeParse(id);
+  if (!documentId.success) throw new DocumentError("invalid");
+  const document = await lockDocument(tx, house.id, documentId.data);
+  if (isIdDocument(document.type)) throw new DocumentError("id-document-file");
+  return documentFilePath(house.id, document.id, type, randomUUID());
 }
 
 /** A stored file, as the document points at it. */

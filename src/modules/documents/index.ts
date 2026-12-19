@@ -3,7 +3,13 @@
 // imports only from here ("@/modules/documents").
 export { createDocument } from "./commands/create";
 export { deleteDocument, restoreDocument } from "./commands/delete";
-export { attachFile, checkFile, removeFile, type AttachedFile } from "./commands/files";
+export {
+  attachFile,
+  checkFile,
+  newFilePath,
+  removeFile,
+  type AttachedFile,
+} from "./commands/files";
 export { updateDocument } from "./commands/update";
 export { listCarLabels } from "./queries/cars";
 export { listDeletedDocuments, type DeletedDocument } from "./queries/deleted";
