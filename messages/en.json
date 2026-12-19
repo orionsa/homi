@@ -2010,5 +2010,19 @@
       "new": "new",
       "overBudget": "Over budget"
     }
+  },
+  "documents": {
+    "errors": {
+      "not-allowed": "You can't do that.",
+      "not-found": "This wasn't found. It may have been deleted.",
+      "invalid": "Something here isn't right. Check it and try again.",
+      "id-document-file": "Passports, ID cards and driving licences don't keep a file: only the expiry date.",
+      "file-too-big": "The file is too big. A PDF can be up to 3 MB.",
+      "file-type": "Choose a PDF or a photo.",
+      "bill-not-found": "That bill has ended or was deleted. Choose another one.",
+      "date-not-later": "The new expiry date has to be after the current one.",
+      "snooze-too-late": "That would be after the expiry date.",
+      "changed": "Someone changed this document a moment ago. Here's how it is now."
+    }
   }
 }

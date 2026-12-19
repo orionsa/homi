@@ -120,7 +120,7 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
     1. `npm run test:e2e -- renewals`: passes.
     2. Open Tasks: every ordinary task looks as before.
 
-- [ ] T004 [P] Add the documents module's skeleton and the renewal rules, in src/modules/documents/ and src/modules/documents/rules/renewal-state.ts
+- [x] T004 [P] Add the documents module's skeleton and the renewal rules, in src/modules/documents/ and src/modules/documents/rules/renewal-state.ts
   - **Blocked by**: T001
   - **Covers**: AC-1.2 (schema part), AC-1.8 (schema part), AC-3.1 (rule part), AC-3.2 (rule part), AC-4.1 (rule part), AC-9.5 (rule part)
   - **Files**:
@@ -129,7 +129,7 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
     - the boundaries lint config, if it lists modules by name (it should already name `documents`, constitution II).
   - **Acceptance criteria**:
     - `documentInputSchema` per [data-model.md](data-model.md): `documents.name`, `documents.type`, `documents.expires_on`, `documents.member_id` or `documents.car_label` (not both), `documents.notes`, `documents.lead_days` (default 30), `documents.recurring_expense_id`. `documentFileSchema` per `documents.file_name` and `documents.file_size`, narrowed to a PDF starting with `%PDF-`, or WebP or JPEG (research R7).
-    - `DocumentError` with the codes of [contracts/documents-module.md](contracts/documents-module.md), and `documentErrors` translating them (`documents.errors.*` in he and en).
+    - `DocumentError` with the codes of [contracts/documents-module.md](contracts/documents-module.md) (`DOCUMENT_ERROR_CODES`, with `not-allowed` as every module has), each with its message in `documents.errors.*` in he and en (as built).
     - `ID_DOCUMENT_TYPES` = passport, ID card, driving licence; `renewalKindFor(type)` as in data-model.md.
     - `renewal-state.ts`, pure, with "today" passed in (research R2, R12):
       - `windowStart(expiresOn, leadDays)`, `isInsideWindow(today, …)`;

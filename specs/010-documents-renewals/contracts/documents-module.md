@@ -2,7 +2,7 @@
 
 `src/modules/documents/index.ts` is new. Every function takes the caller's transaction (`tx`). Functions used by the app find the house from the signed-in member (`requireMember`), as every module does. Functions used by the job take the house explicitly and run in the job's system transaction.
 
-Refusals are `DocumentError` codes, translated in `documentErrors` (messages `documents.errors.*`): `not-found`, `invalid`, `id-document-file`, `file-too-big`, `file-type`, `bill-not-found`, `date-not-later`, `snooze-too-late`, `changed`.
+Refusals are `DocumentError` codes (`DOCUMENT_ERROR_CODES`), translated by the screens from messages `documents.errors.*`: `not-allowed` (a newcomer or removed member, as in every module), `not-found`, `invalid`, `id-document-file`, `file-too-big`, `file-type`, `bill-not-found`, `date-not-later`, `snooze-too-late`, `changed`.
 
 ## Commands
 
