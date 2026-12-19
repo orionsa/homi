@@ -786,6 +786,8 @@ export interface TasksTasks {
   remind_at: Timestamp | null;
   reminded_for: Timestamp | null;
   reminder: Generated<string>;
+  renewal_document_id: string | null;
+  renewal_kind: string | null;
   series_id: string | null;
   starts_at: Timestamp | null;
   status: Generated<string>;

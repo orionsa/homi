@@ -24,6 +24,14 @@ export {
   type PhotoStorage,
 } from "./commands/photos";
 export { releaseMemberTasks } from "./commands/releaseMemberTasks";
+export {
+  cancelRenewalTask,
+  createRenewalTask,
+  finishRenewalTask,
+  RENEWAL_KINDS,
+  syncRenewalTask,
+  type RenewalKind,
+} from "./commands/renewals";
 export { REMINDER_LATE_HOURS, sendDueReminders } from "./commands/sendDueReminders";
 export { takeTask } from "./commands/takeTask";
 export { updateEvent } from "./commands/updateEvent";
@@ -41,6 +49,12 @@ export { getTaskState, type TaskState } from "./queries/getTaskState";
 export { listEvents, PAST_EVENTS_LIMIT } from "./queries/listEvents";
 export { listEventsComingUp } from "./queries/listEventsComingUp";
 export { listOpenDueSoon } from "./queries/listOpenDueSoon";
+export {
+  getRenewalTasks,
+  listRenewalHistory,
+  type RenewalHistoryEntry,
+  type RenewalTaskState,
+} from "./queries/renewals";
 export { listToday, type TodayItem } from "./queries/listToday";
 export { DONE_PAGE_SIZE, listTasks } from "./queries/listTasks";
 export { countWaitingForMe, listWaitingForMe } from "./queries/listWaitingForMe";

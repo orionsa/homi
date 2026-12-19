@@ -75,17 +75,17 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
     - The convention test passes for both tables; release.test.ts finds the `documents` row.
   - **How to test manually**: `npm run db:reset && npm run test:db`: passes. In local Supabase Studio, `documents` has `documents` and `renewal_snoozes`, Storage has a private `documents` bucket, and the switch `documents` is off.
 
-- [ ] T002 [P] Add the renewal columns to tasks and the renewal functions documents call, in src/modules/tasks/commands/renewals.ts and src/modules/tasks/queries/renewals.ts
+- [x] T002 [P] Add the renewal columns to tasks and the renewal functions documents call, in src/modules/tasks/commands/renewals.ts and src/modules/tasks/queries/renewals.ts
   - **Blocked by**: none
   - **Covers**: AC-4.4 (task part), AC-4.5 (for-whom part), AC-4.6 (task part)
   - **Files**:
-    - supabase/migrations/0036_tasks_renewals.sql, supabase/tests/tasks.test.sql (or a new tasks-renewals.test.sql);
+    - supabase/migrations/0036_tasks_renewals.sql, supabase/tests/tasks-renewals.test.sql (new);
     - src/lib/db/types.ts (regenerated);
     - src/modules/tasks/commands/renewals.ts, src/modules/tasks/queries/renewals.ts (new), src/modules/tasks/index.ts (exports);
     - tests/integration/renewals.test.ts (new).
   - **Acceptance criteria**:
     - `tasks.renewal_document_id` and `tasks.renewal_kind` as in [data-model.md](data-model.md) (tasks.tasks, two new columns), with the check that they're set together and the index.
-    - The six functions of [contracts/documents-module.md](contracts/documents-module.md#what-documents-call-in-tasks), each taking the caller's transaction and an explicit house id:
+    - The six functions of [contracts/documents-module.md](contracts/documents-module.md#what-documents-call-in-tasks), each taking the caller's transaction and an explicit house id (and the house's time zone for the two that write a due date, as built):
       - `createRenewalTask`: an Open to-do with no assignee, due `dueOn`, titled `name`, with both columns, for-whom, and the house's default reminder (`refreshTaskReminders`); `created_by` is the actor, or null from the job (shown as "Homi"). Answers its id.
       - `syncRenewalTask`: title, due date (moving its reminder) and for-whom of an Open, Waiting or Accepted renewal task; nothing for a done or cancelled one.
       - `finishRenewalTask`: Done by the signed-in adult, as `markDone`, withdrawing its notifications.

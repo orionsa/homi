@@ -90,14 +90,14 @@ For the one erasure path, service role only (research R10): removes for good the
 
 ## What documents call in tasks
 
-New in `src/modules/tasks/index.ts` (research R3). Each takes documents' transaction and an explicit house id: they are also used by the job, where there's no signed-in member.
+New in `src/modules/tasks/index.ts` (research R3). Each takes documents' transaction and an explicit house id: they are also used by the job, where there's no signed-in member. The two that write a due date also take the house's time zone (`timeZone`), for the reminder's time, since tasks can't read identity's houses table (built in T002).
 
 | Function | What it does |
 | --- | --- |
-| `createRenewalTask(tx, { houseId, documentId, kind, name, dueOn, forWhom: memberId \| null })` | Adds an Open to-do with no assignee, due `dueOn`, titled `name`, with `renewal_document_id` and `renewal_kind`, the house's default reminder (`refreshTaskReminders`), and for-whom. Answers its id. |
-| `syncRenewalTask(tx, { houseId, taskId, name, dueOn, forWhom })` | For an Open, Waiting or Accepted renewal task: sets title, due date (moving its reminder, spec 008) and for-whom. Does nothing for a done or cancelled one. |
-| `finishRenewalTask(tx, { houseId, taskId })` | Marks it Done by the signed-in adult, as `markDone` does, withdrawing its notifications. |
-| `cancelRenewalTask(tx, { houseId, taskId })` | Cancels it, as `cancelTask` does, by the signed-in adult. |
+| `createRenewalTask(tx, { houseId, timeZone, documentId, kind, name, dueOn, forWhom: memberId \| null })` | Adds an Open to-do with no assignee, due `dueOn`, titled `name`, with `renewal_document_id` and `renewal_kind`, the house's default reminder (`refreshTaskReminders`), and for-whom. Answers its id. |
+| `syncRenewalTask(tx, { houseId, timeZone, taskId, name, dueOn, forWhom })` | For an Open, Waiting or Accepted renewal task: sets title, due date (moving its reminder, spec 008) and for-whom. Does nothing for a done or cancelled one. |
+| `finishRenewalTask(tx, { houseId, taskId })` | Marks it Done by the signed-in adult, as `markDone` does, withdrawing its notifications. Does nothing for one already done or cancelled. |
+| `cancelRenewalTask(tx, { houseId, taskId })` | Cancels it, as `cancelTask` does, by the signed-in adult. Does nothing for one already done or cancelled. |
 | `getRenewalTasks(tx, houseId, taskIds)` | Each task's status, assignee (name, colour), done by and at, and whether it's deleted. |
 | `listRenewalHistory(tx, houseId, documentId)` | The document's done renewal tasks: due date, done by, done at. |
 
