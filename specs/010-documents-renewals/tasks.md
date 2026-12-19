@@ -324,15 +324,18 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
   - **Tests**: unit "010 AC-1.5 FileRow shows the file's name and size and opens it in a new tab", "010 AC-6.4 FileRow offers Replace and Remove", in rtl and ltr.
   - **How to test manually**: `npm run dev`, open `/dev/ui`: `FileRow` for a PDF and a photo, in Hebrew and English.
 
-- [ ] T013 [US2] Store, attach and serve document files, refusing them for ID documents everywhere
+- [x] T013 [US2] Store, attach and serve document files, refusing them for ID documents everywhere
   - **Blocked by**: T005
   - **Covers**: AC-1.5 (server part), AC-2.2, AC-2.3 (server part), AC-6.4 (server part), AC-8.1 (file part), AC-8.2
   - **Files**:
     - src/lib/document-files/paths.ts and storage.ts (+ tests) (new): the path, the checks (`documentFileSchema`), upload with the person's session, read;
     - src/modules/documents/commands/files.ts (`attachFile`, `removeFile`) (new), commands/update.ts (a change to an ID type clears the file), src/modules/documents/index.ts;
-    - src/app/document-files/[...path]/route.ts (new), modelled on src/app/photos/[...path];
+    - src/modules/documents/queries/fileName.ts (`fileNameOf`, the current file's name for `Content-Disposition`, under the house rules) (new);
+    - src/app/document-files/[...path]/route.ts (+ route.test.ts) (new), modelled on src/app/photos/[...path];
+    - src/proxy.ts (+ test): leaves `/document-files/`'s `Cache-Control` and content security policy to the route (a PDF's address passes through the proxy, unlike photos', which skip it by extension);
     - supabase/tests/documents.test.sql (storage rules);
-    - tests/integration/documents-files.test.ts (new), tests/e2e/headers.spec.ts (the file route's headers).
+    - tests/integration/documents-files.test.ts (new), tests/e2e/headers.spec.ts (the file route's headers), tests/e2e/fixtures.ts (`addDocumentFile`; removing a test's stored document files).
+    - As built, `updateDocument` already cleared the file on a change to an ID type (T005); T013 tests it.
   - **Acceptance criteria**:
     - Research R7: a new random path per upload under `<house>/documents/<document>/`; `attachFile` sets `documents.file_path`, `documents.file_name`, `documents.file_size`, refusing `id-document-file` and a path outside the document; `removeFile` clears them.
     - `updateDocument` to an ID type clears the three file columns in the same update (AC-2.3).

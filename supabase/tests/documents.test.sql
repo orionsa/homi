@@ -1,9 +1,9 @@
 -- Spec 010, T001: the documents schema's rules (specs/010-documents-renewals/
 -- data-model.md; research R1, R2, R6, R11). Rows are this test's own, so it
 -- passes with or without the seed data. The bucket's upload and read rules
--- are tested with T013.
+-- (research R7) are tested at the end, with T013.
 begin;
-select plan(32);
+select plan(44);
 
 insert into auth.users (id, email) values
   ('a0000000-0000-4000-8000-000000000101', 'docs-admin-a@example.com'),
@@ -193,6 +193,101 @@ select results_eq(
   $$ select public, file_size_limit, allowed_mime_types from storage.buckets where id = 'documents' $$,
   $$ values (false, 3145728::bigint, array['application/pdf', 'image/webp', 'image/jpeg']) $$,
   'the documents bucket is private, 3 MB, PDF, WebP and JPEG');
+
+-- ---- The bucket's upload and read rules (R7; T013) ------------------------------------------
+--
+-- File paths: <house>/documents/<document>/<random>.<pdf|webp|jpg>. Rows in
+-- storage.objects stand for stored files; the rules decide who may add and
+-- read them, whatever the app does.
+
+insert into documents.documents (id, house_id, name, type, expires_on) values
+  ('d3000000-0000-4000-8000-000000000101', '11111111-0000-4000-8000-000000000101', 'Passport', 'passport', '2030-01-31'),
+  ('d4000000-0000-4000-8000-000000000101', '11111111-0000-4000-8000-000000000101', 'ID card', 'id_card', '2030-01-31'),
+  ('d5000000-0000-4000-8000-000000000101', '11111111-0000-4000-8000-000000000101', 'Licence', 'licence', '2030-01-31'),
+  ('d6000000-0000-4000-8000-000000000101', '11111111-0000-4000-8000-000000000101', 'Old warranty', 'warranty', '2026-01-31');
+update documents.documents set deleted_at = now() where id = 'd6000000-0000-4000-8000-000000000101';
+
+-- A path for a file of a document.
+create function pg_temp.file_of(house text, doc text, file text) returns text language sql as $$
+  select house || '/documents/' || doc || '/' || file || '.pdf';
+$$;
+grant execute on function pg_temp.file_of(text, text, text) to authenticated;
+
+-- Adds a file as the signed-in person would, by its path.
+create function pg_temp.upload(path text) returns void language sql as $$
+  insert into storage.objects (bucket_id, name) values ('documents', path);
+$$;
+grant execute on function pg_temp.upload(text) to authenticated;
+
+-- Stored files (added by the system), and the car insurance pointing at one of them.
+insert into storage.objects (bucket_id, name) values
+  ('documents', pg_temp.file_of('11111111-0000-4000-8000-000000000101', 'd1000000-0000-4000-8000-000000000101', 'f1000000-0000-4000-8000-000000000001')),
+  ('documents', pg_temp.file_of('11111111-0000-4000-8000-000000000101', 'd1000000-0000-4000-8000-000000000101', 'f1000000-0000-4000-8000-000000000002')),
+  ('documents', pg_temp.file_of('11111111-0000-4000-8000-000000000101', 'd6000000-0000-4000-8000-000000000101', 'f6000000-0000-4000-8000-000000000001'));
+update documents.documents
+set file_path = pg_temp.file_of('11111111-0000-4000-8000-000000000101', 'd1000000-0000-4000-8000-000000000101', 'f1000000-0000-4000-8000-000000000002'),
+    file_name = 'policy.pdf', file_size = 1024
+where id = 'd1000000-0000-4000-8000-000000000101';
+update documents.documents
+set file_path = pg_temp.file_of('11111111-0000-4000-8000-000000000101', 'd6000000-0000-4000-8000-000000000101', 'f6000000-0000-4000-8000-000000000001'),
+    file_name = 'receipt.pdf', file_size = 1024
+where id = 'd6000000-0000-4000-8000-000000000101';
+
+-- As Adult A, of House A.
+select set_config('request.jwt.claims',
+  '{"sub": "b0000000-0000-4000-8000-000000000101", "email": "docs-adult-a@example.com", "role": "authenticated"}', true);
+set local role authenticated;
+
+select lives_ok($$ select pg_temp.upload(pg_temp.file_of('11111111-0000-4000-8000-000000000101',
+                     'd1000000-0000-4000-8000-000000000101', 'f1000000-0000-4000-8000-000000000003')) $$,
+  'a member adds a file to their house''s live document');
+select throws_ok($$ select pg_temp.upload(pg_temp.file_of('11111111-0000-4000-8000-000000000101',
+                      'd3000000-0000-4000-8000-000000000101', 'f3000000-0000-4000-8000-000000000001')) $$,
+  '42501', null, '010 AC-2.2 the bucket refuses an upload for a passport, an ID card or a driving licence: passport');
+select throws_ok($$ select pg_temp.upload(pg_temp.file_of('11111111-0000-4000-8000-000000000101',
+                      'd4000000-0000-4000-8000-000000000101', 'f4000000-0000-4000-8000-000000000001')) $$,
+  '42501', null, '010 AC-2.2 the bucket refuses an upload for a passport, an ID card or a driving licence: ID card');
+select throws_ok($$ select pg_temp.upload(pg_temp.file_of('11111111-0000-4000-8000-000000000101',
+                      'd5000000-0000-4000-8000-000000000101', 'f5000000-0000-4000-8000-000000000001')) $$,
+  '42501', null, '010 AC-2.2 the bucket refuses an upload for a passport, an ID card or a driving licence: driving licence');
+select throws_ok($$ select pg_temp.upload(pg_temp.file_of('11111111-0000-4000-8000-000000000101',
+                      'd6000000-0000-4000-8000-000000000101', 'f6000000-0000-4000-8000-000000000002')) $$,
+  '42501', null, 'the bucket refuses an upload for a deleted document');
+select throws_ok($$ select pg_temp.upload(pg_temp.file_of('22222222-0000-4000-8000-000000000102',
+                      'd2000000-0000-4000-8000-000000000101', 'f2000000-0000-4000-8000-000000000001')) $$,
+  '42501', null, 'the bucket refuses an upload for another house''s document');
+select throws_ok($$ select pg_temp.upload('11111111-0000-4000-8000-000000000101/documents/d1000000-0000-4000-8000-000000000101/policy.pdf') $$,
+  '42501', null, 'the bucket refuses a path that isn''t a new random name');
+
+select results_eq(
+  $$ select name from storage.objects where bucket_id = 'documents' order by name $$,
+  $$ values (pg_temp.file_of('11111111-0000-4000-8000-000000000101', 'd1000000-0000-4000-8000-000000000101', 'f1000000-0000-4000-8000-000000000002')) $$,
+  '010 AC-6.4 a replaced or removed file can''t be read any more: a member reads only the current file of a live document');
+select ok(not documents.may_read_file(pg_temp.file_of('11111111-0000-4000-8000-000000000101',
+            'd6000000-0000-4000-8000-000000000101', 'f6000000-0000-4000-8000-000000000001')),
+  '010 AC-8.1 a member of another house can''t read a document''s file: nor anyone, once the document is deleted');
+reset role;
+
+-- As Admin B, of House B.
+select set_config('request.jwt.claims',
+  '{"sub": "d0000000-0000-4000-8000-000000000101", "email": "docs-admin-b@example.com", "role": "authenticated"}', true);
+set local role authenticated;
+select is_empty($$ select name from storage.objects where bucket_id = 'documents' $$,
+  '010 AC-8.1 a member of another house can''t read a document''s file');
+select ok(not documents.may_read_file(pg_temp.file_of('11111111-0000-4000-8000-000000000101',
+            'd1000000-0000-4000-8000-000000000101', 'f1000000-0000-4000-8000-000000000002')),
+  '010 AC-8.1 a member of another house can''t read a document''s file, even by its exact path');
+reset role;
+
+-- Changed to an ID document: the file is dropped, and its path can't be read (AC-2.3).
+update documents.documents set type = 'id_card', file_path = null, file_name = null, file_size = null
+where id = 'd1000000-0000-4000-8000-000000000101';
+select set_config('request.jwt.claims',
+  '{"sub": "b0000000-0000-4000-8000-000000000101", "email": "docs-adult-a@example.com", "role": "authenticated"}', true);
+set local role authenticated;
+select is_empty($$ select name from storage.objects where bucket_id = 'documents' $$,
+  'a file dropped when the type changed to an ID document can''t be read');
+reset role;
 
 select * from finish();
 rollback;

@@ -23,6 +23,10 @@ import { contentSecurityPolicy, createNonce } from "@/lib/security-headers";
  *    request (Next.js reads the nonce from it and adds it to its own scripts
  *    and styles) and on the response (AC-7.4). The other security headers are
  *    in next.config.ts.
+ *
+ * A document's file (`/document-files/...`, spec 010, AC-8.2) gets neither
+ * "no-store" nor the page policy: it sets its own private cache and, for a
+ * PDF, a "sandbox" policy. Photos don't pass here at all, by their extension.
  * 7. In production, answers "page not found" for every developer address,
  *    before anything else runs (AC-7.5, FR-045). Each developer page also
  *    checks for itself, so a page is hidden even if this list misses it.
@@ -65,6 +69,7 @@ export const NOT_FOUND_ADDRESS = "/_page-not-found";
 
 export async function proxy(request: NextRequest) {
   const path = `${request.nextUrl.pathname}${request.nextUrl.search}`;
+  const isDocumentFile = request.nextUrl.pathname.startsWith("/document-files/");
   const env = parseEnv(process.env);
   const csp = contentSecurityPolicy({
     nonce: createNonce(),
@@ -80,7 +85,7 @@ export async function proxy(request: NextRequest) {
     requestHeaders.set(REQUEST_PATH_HEADER, path);
     requestHeaders.set("Content-Security-Policy", csp);
     const next = NextResponse.next({ request: { headers: requestHeaders } });
-    next.headers.set("Content-Security-Policy", csp);
+    if (!isDocumentFile) next.headers.set("Content-Security-Policy", csp);
     return next;
   };
 
@@ -153,7 +158,7 @@ export async function proxy(request: NextRequest) {
     return redirectTo(safeNext(request.nextUrl.searchParams.get("next")));
   }
 
-  response.headers.set("Cache-Control", "private, no-store");
+  if (!isDocumentFile) response.headers.set("Cache-Control", "private, no-store");
   return response;
 }
 

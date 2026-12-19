@@ -196,6 +196,7 @@ export async function removeNewcomer(newcomer: E2eNewcomer): Promise<void> {
         body: JSON.stringify({ prefixes: photos }),
       });
     }
+    for (const house of houses) await removeDocumentFiles(sql, `${house}/`);
     await sql.begin(async (tx) => {
       await tx`set local session_replication_role = replica`;
       if (houses.length > 0) {
@@ -998,9 +999,68 @@ export async function auditOf(
 }
 
 /** Removes a document for good, with its renewal tasks: clean-up after a test in a seeded house. */
+/**
+ * Stores a small generated file for a document with full access and points
+ * the document at it (spec 010, T013): no personal data, just the first bytes
+ * its type needs. Returns its path in the `documents` bucket.
+ */
+export async function addDocumentFile(
+  houseId: string,
+  documentId: string,
+  file: { type: "application/pdf" | "image/webp"; name: string },
+): Promise<string> {
+  const bytes = new Uint8Array(2000);
+  const encoder = new TextEncoder();
+  if (file.type === "application/pdf") bytes.set(encoder.encode("%PDF-1.7\n"));
+  else {
+    bytes.set(encoder.encode("RIFF"));
+    bytes.set(encoder.encode("WEBP"), 8);
+  }
+  const extension = file.type === "application/pdf" ? "pdf" : "webp";
+  const path = `${houseId}/documents/${documentId}/${randomUUID()}.${extension}`;
+  const response = await fetch(
+    `${setting("NEXT_PUBLIC_SUPABASE_URL")}/storage/v1/object/documents/${path}`,
+    {
+      method: "POST",
+      headers: { ...adminHeaders(), "Content-Type": file.type },
+      body: bytes,
+    },
+  );
+  if (!response.ok) throw new Error(`Couldn't store the test file: ${response.status}`);
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    await sql`
+      update documents.documents
+      set file_path = ${path}, file_name = ${file.name}, file_size = ${bytes.length}
+      where id = ${documentId}`;
+  } finally {
+    await sql.end();
+  }
+  return path;
+}
+
+/** Removes a test's stored document files under a document (spec 010). */
+async function removeDocumentFiles(sql: postgres.Sql, prefix: string): Promise<void> {
+  const files = (
+    await sql<{ name: string }[]>`
+      select name from storage.objects
+      where bucket_id = 'documents' and name like ${`${prefix}%`}`
+  ).map((row) => row.name);
+  if (files.length > 0) {
+    await fetch(`${setting("NEXT_PUBLIC_SUPABASE_URL")}/storage/v1/object/documents`, {
+      method: "DELETE",
+      headers: adminHeaders(),
+      body: JSON.stringify({ prefixes: files }),
+    });
+  }
+}
+
 export async function removeDocument(documentId: string): Promise<void> {
   const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
   try {
+    const [house] = await sql<{ house_id: string }[]>`
+      select house_id from documents.documents where id = ${documentId}`;
+    if (house) await removeDocumentFiles(sql, `${house.house_id}/documents/${documentId}/`);
     await sql.begin(async (tx) => {
       await tx`set local session_replication_role = replica`;
       await tx`delete from documents.renewal_snoozes where document_id = ${documentId}`;

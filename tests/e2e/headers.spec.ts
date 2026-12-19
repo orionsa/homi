@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-import { signInWithForm, watchCspViolations } from "./helpers";
+import { addDocumentFile, addDocumentTo, houseOfTwo, test as withPeople } from "./fixtures";
+import { signInTo, signInWithForm, watchCspViolations } from "./helpers";
 
 // Spec 001, T027: security headers and the Content Security Policy (AC-7.4),
 // on the production build these tests run against (playwright.config.ts).
@@ -60,3 +61,57 @@ test("AC-7.4 no CSP violations in the component gallery", async ({ page }) => {
   await page.waitForLoadState("networkidle");
   expect(violations).toEqual([]);
 });
+
+// Spec 010, T013: a document's file is served by Homi, with the person's
+// session, never by a lasting public link (AC-8.2, contracts/routes.md).
+withPeople(
+  "010 AC-8.2 a document file is served by Homi with a private cache, nosniff and, for a PDF, a sandbox",
+  async ({ page, newcomer, outsider }) => {
+    const house = await houseOfTwo("Document files house", newcomer, outsider, "en");
+    const id = await addDocumentTo(house.houseId, {
+      name: "Car insurance",
+      type: "insurance",
+      expiresOn: "2030-01-01",
+    });
+    const pdf = await addDocumentFile(house.houseId, id, {
+      type: "application/pdf",
+      name: "פוליסה 2030.pdf",
+    });
+    await signInTo(page, newcomer, "/documents");
+
+    const response = await page.request.get(`/document-files/${pdf}`);
+    expect(response.status()).toBe(200);
+    const headers = response.headers();
+    expect(headers["content-type"]).toBe("application/pdf");
+    expect(headers["x-content-type-options"]).toBe("nosniff");
+    expect(headers["cache-control"]).toBe("private, max-age=31536000, immutable");
+    expect(headers["content-security-policy"]).toBe("sandbox");
+    expect(headers["content-disposition"]).toBe(
+      `inline; filename*=UTF-8''${encodeURIComponent("פוליסה 2030.pdf")}`,
+    );
+
+    // A photo: the same private cache and nosniff, shown as an image.
+    const photoDocument = await addDocumentTo(house.houseId, {
+      name: "Fridge warranty",
+      type: "warranty",
+      expiresOn: "2030-01-01",
+    });
+    const photo = await addDocumentFile(house.houseId, photoDocument, {
+      type: "image/webp",
+      name: "receipt.webp",
+    });
+    const image = await page.request.get(`/document-files/${photo}`);
+    expect(image.status()).toBe(200);
+    expect(image.headers()["content-type"]).toBe("image/webp");
+    expect(image.headers()["x-content-type-options"]).toBe("nosniff");
+    expect(image.headers()["cache-control"]).toBe("private, max-age=31536000, immutable");
+
+    // The old file of a document is no longer served once it has a new one.
+    await addDocumentFile(house.houseId, id, { type: "application/pdf", name: "new.pdf" });
+    expect((await page.request.get(`/document-files/${pdf}`)).status()).toBe(404);
+
+    // Signed out, nothing.
+    await page.context().clearCookies();
+    expect((await page.request.get(`/document-files/${photo}`)).status()).toBe(404);
+  },
+);
