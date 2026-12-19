@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -31,6 +31,5 @@
 
 ## Notes
 
-- Two [NEEDS CLARIFICATION] markers wait for the product owner: Question 1 (files: types, size, how many; AC-1.5, FR-012) and Question 2 (a notification when a renewal task first appears; AC-4.4).
+- Both questions answered by the product owner on 2026-12-19: one file per document (a PDF up to 3 MB or a smaller photo), and a "Renewal coming up" notification with "Remind me tomorrow" and "Remind me in a week" (User Story 9). All items pass.
 - Like specs 003–009, the spec names the house's own terms where the product and architecture docs already fix them (`house_id`, row level security, soft delete, release switch names, `tasks.createRenewalTask()` in Assumptions). These are the constitution's rules, not new implementation choices.
-- Items marked incomplete require spec updates before `/speckit-clarify` or `/speckit-plan`.

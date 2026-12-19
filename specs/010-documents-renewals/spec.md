@@ -17,6 +17,7 @@ Today the household remembers expiry dates in their heads, in a calendar placeho
 - a **Documents** part of the app: a list of everything in the house that expires, each with its name, type, whose it is (a member or a car), its expiry date, notes, an optional file (a policy PDF, a warranty receipt) and an optional link to a recurring bill;
 - **ID documents** (passports, ID cards, driving licences) that keep only the expiry date, never a scan;
 - a **renewal task** for each document: a to-do due on the expiry date that appears in the open pool **30 days** before, and is taken, assigned, reminded and done like any task;
+- a **"Renewal coming up" notification** to every adult when a renewal task appears, with "I'll take it", "Remind me tomorrow" and "Remind me in a week";
 - **entering the new expiry date** when the renewal is done, so the next renewal comes on its own when its time comes;
 - **upcoming renewals on Today**, the section ui-ux.md left for documents.
 
@@ -31,6 +32,8 @@ Today the household remembers expiry dates in their heads, in a calendar placeho
 ### Session 2026-12-19
 
 - Q: Which part of milestone 3 is spec 010? → A: Documents and renewals (product owner, 2026-12-19).
+- Q: Which files can a document have? → A: One file per document: a PDF up to 3 MB, or a photo made smaller on the phone like task photos. (AC-1.5, FR-012)
+- Q: Should anyone be told when a renewal task first appears, 30 days ahead? → A: Yes, with "Remind me tomorrow" and "Remind me in a week" (product owner). Read as: every adult gets one notification when it appears, with "I'll take it" and the two snooze buttons; a snooze brings it back to that person only, while nobody has taken the task. (User Story 9)
 
 Everything marked *(default assumed; confirm or change)* is a proposed answer the product docs don't give.
 
@@ -50,7 +53,7 @@ An adult opens Documents and taps "Add". They choose the type "Insurance", name 
 2. **AC-1.2** — **Given** the type list, **When** an adult chooses a type, **Then** the choices are: insurance, warranty, car test, driving licence, passport, ID card, other ([data-model.md](../../docs/architecture/data-model.md#documents)), in the member's language.
 3. **AC-1.3** — **Given** a document, **When** an adult says whose it is, **Then** they can choose one member of the house (kids included), or a car, or neither ("the house"); not both. *(at most one of the two: default assumed; confirm or change)*
 4. **AC-1.4** — **Given** a car, **When** an adult enters it, **Then** it is a short free-text name (for example "Mazda 3"), and names already used for the house's other documents are offered as suggestions, so the same car is written the same way. There is no separate list of cars to manage. *(free text with suggestions: default assumed; confirm or change)*
-5. **AC-1.5** — **Given** a document that isn't an ID document, **When** an adult attaches a file, **Then** it is saved with the document and any adult of the house can open it from the document. [NEEDS CLARIFICATION: which files, how large and how many per document? See Question 1.]
+5. **AC-1.5** — **Given** a document that isn't an ID document, **When** an adult attaches a file, **Then** it is saved with the document and any adult of the house can open it from the document. A document has at most one file: a PDF of up to 3 MB, or a photo (from the camera or the camera roll) made smaller on the phone as task photos are (spec 007). Any other type or a larger PDF is refused with a message saying what's allowed.
 6. **AC-1.6** — **Given** a document, **When** an adult adds notes, **Then** they are saved and shown on the document (for example the policy number or the agent's phone).
 7. **AC-1.7** — **Given** the house's recurring bills (spec 003), **When** an adult links a document to one, **Then** the document shows the bill (name and amount) and opens it, and the bill shows the document and opens it ([documents.md](../../docs/product/documents.md#item-fields): "the car insurance policy and its yearly payment"). Only bills that aren't deleted or ended can be chosen. *(a link shown both ways: default assumed; confirm or change)*
 8. **AC-1.8** — **Given** a document with a renewal lead time, **When** it is added, **Then** its lead time is 30 days, and an adult can change it per document from 1 to 180 days (a passport may need 90). *(changeable per document: the data model has it; the range is a default assumed; confirm or change)*
@@ -107,7 +110,7 @@ Thirty days before the car test expires, "Car test: Mazda 3" appears in the open
 1. **AC-4.1** — **Given** a document whose renewal window starts today (its expiry date minus its lead time, in the house time zone), **When** the daily renewals check runs, **Then** one to-do is created: no assignee (so it is in the open pool), due on the expiry date, titled by type ("Renew: Car insurance", "Car test: Mazda 3", "Warranty ends: Fridge"), with a link to the document, and created by Homi rather than by a member. *(titles: default assumed; confirm or change)*
 2. **AC-4.2** — **Given** a document that is saved already inside its window or already expired, **When** it is saved, **Then** its renewal task is created at once, not the next day.
 3. **AC-4.3** — **Given** the renewals check, **When** it runs twice, or a day was missed, **Then** each document has at most one open renewal task, and a document whose window started on a missed day gets its task on the next run.
-4. **AC-4.4** — **Given** a renewal task, **When** it exists, **Then** it is a to-do like any other (spec 007): it can be taken, assigned, declined, reassigned, commented on, given photos, and cancelled; it gets the house's default reminder (spec 008) and the "due within 2 days with no assignee" alert to all adults ([tasks.md](../../docs/product/tasks.md#open-pool)). Documents add no notification of their own ([notifications.md](../../docs/product/notifications.md#catalog): "via its renewal task"). [NEEDS CLARIFICATION: should anyone be told when the task first appears, 30 days ahead? See Question 2.]
+4. **AC-4.4** — **Given** a renewal task, **When** it exists, **Then** it is a to-do like any other (spec 007): it can be taken, assigned, declined, reassigned, commented on, given photos, and cancelled; it gets the house's default reminder (spec 008) and the "due within 2 days with no assignee" alert to all adults ([tasks.md](../../docs/product/tasks.md#open-pool)). Besides these, the task's first appearance notifies every adult (User Story 9).
 5. **AC-4.5** — **Given** a renewal task, **When** it is shown in a task list, on Today or on the calendar, **Then** it is marked as a renewal and links to its document; its for-whom is the document's member, when there is one. *(for-whom from the document's member: default assumed; confirm or change)*
 6. **AC-4.6** — **Given** an open renewal task, **When** an adult changes the document's expiry date to another date whose window has already started (an earlier date, or a slightly later one), **Then** the task's due date moves with it (and its reminder, spec 008).
 
@@ -187,6 +190,27 @@ Documents, their files and their renewal tasks belong to the house: only its adu
 
 ---
 
+### User Story 9 - Told when a renewal comes up, and "remind me later" (Priority: P1)
+
+Thirty days before the car test, both adults get "Car test: Mazda 3 expires on 30/11. Renew it?" with "I'll take it", "Remind me tomorrow" and "Remind me in a week". Dana is busy and taps "Remind me in a week"; Yossi does nothing. A week later only Dana gets it again, and this time she taps "I'll take it". Yossi gets nothing more about it: the task has an owner.
+
+**Why this priority**: Without it, a renewal in the open pool is silent for 28 of its 30 days, and the point of the 30 days is to start early (product owner, 2026-12-19).
+
+**Independent Test**: On a preview link, add a document that enters its window, see the notification in both adults' lists, snooze it for tomorrow as one adult and move the clock or run the job by hand; see it come back to that adult only; take the task as the other and see the snoozed one not come back.
+
+**Acceptance Scenarios**:
+
+1. **AC-9.1** — **Given** a renewal task that has just been created with no assignee (AC-4.1, AC-4.2), **When** it is created, **Then** every adult of the house gets one "Renewal coming up" notification with the document's name, its expiry date, and the buttons "I'll take it", "Remind me tomorrow" and "Remind me in a week"; tapping the notification itself opens the renewal task.
+2. **AC-9.2** — **Given** that notification, **When** an adult taps "I'll take it", **Then** they take the task as with "I'll take it" in the app (spec 007); if someone else took it first, nothing changes and Homi says who has it ([notifications.md](../../docs/product/notifications.md#catalog)).
+3. **AC-9.3** — **Given** that notification, **When** an adult taps "Remind me tomorrow" or "Remind me in a week", **Then** the same notification comes back to that adult only, at 09:00 house time the next day or 7 days later; the other adults are not affected. They can snooze again each time it comes back.
+4. **AC-9.4** — **Given** a snoozed renewal notification, **When** its time comes and the task has an assignee, is done or cancelled, or its document was deleted, **Then** it isn't sent; it stopped applying (as notifications that stop applying during quiet hours, [notifications.md](../../docs/product/notifications.md#preferences-and-quiet-hours)).
+5. **AC-9.5** — **Given** a snooze that would bring it back on or after the expiry date, **When** the buttons are shown, **Then** that button isn't offered ("Remind me in a week" disappears in the last 7 days, "Remind me tomorrow" on the last day). *(default assumed; confirm or change)*
+6. **AC-9.6** — **Given** spec 008's preferences and quiet hours, **When** a renewal notification is sent or comes back, **Then** it follows them like any other: it can be turned off per person as "Renewals" (still in the list), waits for quiet hours, and appears in personal settings only while this feature is released. The "due within 2 days with no assignee" alert still comes as for any task (AC-4.4), whatever was snoozed.
+7. **AC-9.7** — **Given** the notification list (spec 008), **When** a renewal notification comes back after a snooze, **Then** it shows as new and unread in that adult's list, and the snooze buttons work there as on the phone (a button acts as the same button in the app). *(default assumed; confirm or change)*
+8. **AC-9.8** — **Given** a renewal task created already assigned (a document restored or created again by an adult who assigns it at once), **When** it is created, **Then** only spec 007's assignment notification is sent, not "Renewal coming up". *(default assumed; confirm or change)*
+
+---
+
 ### Edge Cases
 
 - **A document added with an expiry date today**: inside its window and not yet expired; its task is created at once, due today.
@@ -196,6 +220,8 @@ Documents, their files and their renewal tasks belong to the house: only its adu
 - **"Renewed until?" with a date on or before the old expiry date**: refused, with a message; the task stays done.
 - **A renewal task deleted rather than cancelled** (spec 007): treated as cancelled (AC-5.6).
 - **A renewal task taken out of the open pool and declined**: back to the open pool, as any task.
+- **Both adults snooze**: each gets it back on their own day; the first to tap "I'll take it" stops the other's.
+- **A snooze across quiet hours**: it waits until they end, as any notification.
 - **Two adults finishing the same renewal task at once**: the first wins; the second is told it's already done (spec 007), and isn't asked for a date.
 - **The house's time zone and summer time**: the window starts at the start of the day in the house time zone (Asia/Jerusalem); the daily check doesn't create a task twice around a clock change.
 - **A kid's document**: shown with the kid's name and colour; the kid is the renewal task's for-whom; adults handle it.
@@ -219,6 +245,7 @@ Documents, their files and their renewal tasks belong to the house: only its adu
 - **FR-005**: The renewals check MUST run daily, be safe to run twice, and catch up after a missed day.
 - **FR-006**: Renewal tasks MUST behave as ordinary to-dos for taking, assigning, reminders, alerts, comments and cancelling, and link to their document.
 - **FR-007**: Marking a renewal task done MUST ask for the new expiry date; a later date updates the document so the next renewal comes on its own; skipping it MUST leave the document asking for the date.
+- **FR-017**: When a renewal task is created in the open pool, every adult MUST get one "Renewal coming up" notification with "I'll take it", "Remind me tomorrow" and "Remind me in a week"; a snooze MUST bring it back to that adult only, at 09:00 house time, and only while the task still has no assignee and isn't done or cancelled.
 - **FR-008**: Changing a document's expiry date MUST move its open renewal task's due date while the new date's window has started, or mark the task done when the new date's window hasn't started yet.
 
 **Connections**
@@ -229,7 +256,7 @@ Documents, their files and their renewal tasks belong to the house: only its adu
 **Shared rules**
 
 - **FR-011**: Documents MUST be a house table with `house_id`, row level security, audit columns and the audit log, and soft delete; only the house's active adults may read or change documents and their files, enforced by the app and by the database and storage rules, with isolation tests.
-- **FR-012**: Files MUST be private to the house and served only through Homi with the person's session. [NEEDS CLARIFICATION: Question 1 decides the file types, size and number.]
+- **FR-012**: A document MUST have at most one file, a PDF of up to 3 MB or a photo made smaller on the phone; files MUST be private to the house and served only through Homi with the person's session.
 - **FR-013**: All new screens and texts MUST be in Hebrew and English, mobile-first, built from the shared components (`@/ui`), inside the app frame of spec 006, with logical start/end layout.
 - **FR-014**: The feature MUST sit behind its own release switch (`documents`), which also needs `tasks`: off in production until the product owner approves it, on locally and on previews.
 - **FR-015**: Free tiers only: files MUST stay within the storage plan's limits; no paid service.
@@ -239,6 +266,7 @@ Documents, their files and their renewal tasks belong to the house: only its adu
 
 - **Document**: something the house keeps that expires. Name, type, owner (a member, a car name, or neither), expiry date, renewal lead time, notes, an optional file (never for ID documents), an optional linked recurring bill, its current renewal task, and whether it is waiting for a new expiry date after a renewal. Soft-deleted.
 - **Renewal**: a to-do in tasks that belongs to a document and one expiry date; done, cancelled or open. Past renewals of a document are its done renewal tasks with the expiry date each renewed.
+- **Renewal snooze**: that one adult asked to be reminded of one renewal task again, and when (09:00 house time, tomorrow or in a week).
 - **Document file**: a stored file of a document, private to the house; replaced files are kept but no longer shown.
 
 ## Success Criteria *(mandatory)*
@@ -249,6 +277,7 @@ Documents, their files and their renewal tasks belong to the house: only its adu
 - **SC-002**: An adult adds a document with a name, type, owner and date in under 30 seconds, and with a file in under 60 seconds.
 - **SC-003**: An adult answers "when does X expire, and who is handling it?" from the documents list in under 10 seconds.
 - **SC-004**: Documents opens, and saves a change, within the speed targets (ui-ux.md: under 1 second 9 times out of 10).
+- **SC-008**: Over the automated tests, a snoozed renewal notification comes back to the adult who snoozed it, and only to them, at the time chosen, and never once the task has an owner.
 - **SC-005**: After the household's first year with Homi, no tracked document lapsed without a renewal task having been in the open pool or assigned for at least its lead time.
 - **SC-006**: The isolation tests prove zero cross-house or non-adult access to documents and their files, and zero files stored for ID documents.
 - **SC-007**: 100% of the acceptance scenarios in this spec are covered by an automated test and a manual test step.
@@ -258,7 +287,7 @@ Documents, their files and their renewal tasks belong to the house: only its adu
 - **Reading the expiry date from a file or photo** (scanning a policy): not in the product docs.
 - **A list of cars as its own thing** (plate, model, mileage): a car is a name on a document (AC-1.4).
 - **Files on tasks and events other than photos** (a doctor's referral PDF): tasks.md lists them, but spec 007 left them "with documents"; this spec adds files to documents only. *(default assumed; confirm or change)*
-- **A notification of its own for documents**: renewal tasks bring the notifications ([notifications.md](../../docs/product/notifications.md#catalog)), unless Question 2 says otherwise.
+- **Snoozing other notifications** (task reminders, the open-pool alert, bills): only the renewal notification has "Remind me tomorrow" and "Remind me in a week" in this spec.
 - **Documents in the weekly digest**: the digest spec.
 - **Quick add of a document from "+"**: ui-ux.md lists expenses, tasks, events and shopping items. *(default assumed; confirm or change)*
 - **Receipt photos on expenses**: phase 2.
@@ -271,8 +300,8 @@ Documents, their files and their renewal tasks belong to the house: only its adu
 - **Modules**: documents are the `documents` module; the renewals check calls `tasks.createRenewalTask()` ([architecture.md](../../docs/architecture/architecture.md#boundary-rules)); the link to a bill is a call to finance's public functions, never its tables. Where tasks must tell documents that a renewal task was done or cancelled, the plan decides how, within the boundary rules.
 - **"Did this cost anything?"** keeps spec 007's prefill (Home maintenance) for renewal tasks; a smarter category by type is not in this spec.
 - **Files** are kept out of the nightly backup in phase 1, as photos are (decision #57), unless the plan finds a free way to include them; the plan records the choice.
-- **Every "default assumed" point** in this spec (one owner at most, cars as free text, the bill link both ways, lead time per document and its range, driving licence as an ID document, the type change dropping the file, the notes hint, the list's groups and order, past renewals on the document, task titles, for-whom from the document, skipping "Did this cost anything?" for linked bills, a direct date change finishing the task, "Not done after all" keeping the date, cancelled renewals not coming back on their own, deleting a document cancelling its task, a removed bill dropping the link, Today's section and its place, an erased member's documents removed, a shorter lead time not withdrawing a task, files on tasks left out, no quick add) is proposed here; the product docs don't say. Confirm or change.
-- **Release switches**: `documents` is new and needs `tasks`; the bill link needs `finance`; renewal notifications need `notifications`.
-- **Product documents** updated with this spec: documents.md (ID documents defined, the lead time, "Renewed until?", what happens on cancel, delete and a direct date change), ui-ux.md (Today's Renewals section and its place), notifications.md (the renewal row's details), privacy.md (documents and their files in what Homi stores; documents in what erasing removes), each with a change-log line.
+- **Every "default assumed" point** in this spec (one owner at most, cars as free text, the bill link both ways, lead time per document and its range, driving licence as an ID document, the type change dropping the file, the notes hint, the list's groups and order, past renewals on the document, task titles, for-whom from the document, skipping "Did this cost anything?" for linked bills, a direct date change finishing the task, "Not done after all" keeping the date, cancelled renewals not coming back on their own, deleting a document cancelling its task, a removed bill dropping the link, Today's section and its place, snooze buttons hidden near the expiry date, a snoozed notification shown as new, no "Renewal coming up" for a task created already assigned, an erased member's documents removed, a shorter lead time not withdrawing a task, files on tasks left out, no quick add) is proposed here; the product docs don't say. Confirm or change.
+- **Release switches**: `documents` is new and needs `tasks`; the bill link needs `finance`; the "Renewal coming up" notification and the task's reminders need `notifications`.
+- **Product documents** updated with this spec: documents.md (ID documents defined, one file per document, the lead time, the notification when a renewal comes up, "Renewed until?", what happens on cancel, delete and a direct date change), ui-ux.md (Today's Renewals section and its place), notifications.md (the "Renewal coming up" row, its snooze buttons and the "Renewals" preference), privacy.md (documents and their files in what Homi stores; documents in what erasing removes), each with a change-log line.
 - **Seeded test data** gains, for House A, documents of every type in every state (renew soon with a task taken, renew soon in the open pool, later, expired, waiting for a new date, cancelled), one with a file and one linked to a yearly bill; House B gets one document for isolation tests.
 - **Workflow**: tasks for this spec follow the per-task routine, or `/batch-tasks` when the product owner calls it.
