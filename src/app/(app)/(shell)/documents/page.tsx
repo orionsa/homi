@@ -7,7 +7,7 @@ import {
   type DocumentFilters as Filters,
   type DocumentSummary,
 } from "@/modules/documents";
-import { Button, EmptyState, FileText, Plus, Text, type SelectOption } from "@/ui";
+import { Button, EmptyState, FileText, Plus, Text, Trash2, type SelectOption } from "@/ui";
 
 import { documentWords } from "./document-shown";
 import { documentsPage } from "./documents-server";
@@ -37,6 +37,18 @@ function filtersFrom(params: Params): { values: DocumentFilterValues; filters: F
  * renewal state in words; filters by member, car and type that combine and
  * clear (AC-3.3). With none, one line on what Documents is for, and "Add".
  */
+/** "Deleted documents", at the bottom of the list (AC-6.2). */
+async function DeletedLink() {
+  const t = await getTranslations("documents");
+  return (
+    <div>
+      <Button href="/documents/deleted" variant="ghost" size="sm" icon={Trash2}>
+        {t("deletedLink")}
+      </Button>
+    </div>
+  );
+}
+
 export default async function DocumentsPage({ searchParams }: { searchParams: Promise<Params> }) {
   const { user } = await documentsPage();
   const t = await getTranslations("documents");
@@ -59,6 +71,7 @@ export default async function DocumentsPage({ searchParams }: { searchParams: Pr
             </Button>
           }
         />
+        <DeletedLink />
       </DocumentsScreen>
     );
   }
@@ -76,6 +89,7 @@ export default async function DocumentsPage({ searchParams }: { searchParams: Pr
       ) : (
         <DocumentsList documents={shown} />
       )}
+      <DeletedLink />
     </DocumentsScreen>
   );
 }

@@ -10,6 +10,7 @@ import { Card, Chip, Columns, firstWord, Text, TextLink, UserText } from "@/ui";
 
 import { documentWords } from "../document-shown";
 import { documentsPage } from "../documents-server";
+import { DocumentButtons } from "../DocumentButtons";
 import { DocumentsList } from "../DocumentsList";
 import { DocumentsScreen } from "../DocumentsScreen";
 
@@ -143,6 +144,7 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
                 </ul>
               )}
             </section>
+            <DocumentButtons documentId={document.id} />
           </>
         }
         aside={

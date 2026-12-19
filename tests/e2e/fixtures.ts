@@ -976,6 +976,27 @@ export async function linkRenewalTask(documentId: string, taskId: string): Promi
   }
 }
 
+/** A row's history in the house's audit log (spec 001): each change's action, who made it, and the row after it. */
+export async function auditOf(
+  rowId: string,
+): Promise<
+  { action: string; actorMemberId: string | null; after: Record<string, unknown> | null }[]
+> {
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    const rows = await sql<
+      { action: string; actor_member_id: string | null; after: Record<string, unknown> | null }[]
+    >`select action, actor_member_id, after from platform.audit_log where row_id = ${rowId} order by id`;
+    return rows.map((row) => ({
+      action: row.action,
+      actorMemberId: row.actor_member_id,
+      after: row.after,
+    }));
+  } finally {
+    await sql.end();
+  }
+}
+
 /** Removes a document for good, with its renewal tasks: clean-up after a test in a seeded house. */
 export async function removeDocument(documentId: string): Promise<void> {
   const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });

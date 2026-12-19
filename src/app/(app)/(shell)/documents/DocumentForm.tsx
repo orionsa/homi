@@ -63,12 +63,18 @@ type Missing = "name" | "expiresOn" | "member" | "car" | "leadDays";
  * (`sendKeepingValues`); the server checks everything again.
  */
 export function DocumentForm({
+  documentId,
+  seenUpdatedAt,
   values,
   members,
   cars,
   bills,
   back,
 }: {
+  /** The document being changed; none when adding one. */
+  documentId?: string;
+  /** When the document was last saved, as the form loaded it (ISO): a later save refuses `changed`. */
+  seenUpdatedAt?: string;
   values: DocumentFormValues;
   members: readonly FormMember[];
   /** The car names already used on the house's documents (AC-1.4). */
@@ -133,6 +139,8 @@ export function DocumentForm({
   return (
     <form action={action} onSubmit={checkBeforeSending} className="flex flex-col gap-6" noValidate>
       <input type="hidden" name="back" value={back} />
+      {documentId ? <input type="hidden" name="documentId" value={documentId} /> : null}
+      {seenUpdatedAt ? <input type="hidden" name="seenUpdatedAt" value={seenUpdatedAt} /> : null}
       <Select
         label={t("type")}
         name="type"
@@ -145,7 +153,7 @@ export function DocumentForm({
         defaultValue={values.name}
         maxLength={80}
         required
-        autoFocus
+        autoFocus={!documentId}
         error={missing === "name" ? t("nameMissing") : undefined}
       />
       <SegmentedControl

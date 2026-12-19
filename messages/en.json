@@ -2126,6 +2126,21 @@
       "any": "All",
       "clear": "Clear filters",
       "none": "No documents match these filters."
+    },
+    "deletedLink": "Deleted documents",
+    "actions": {
+      "edit": "Edit",
+      "delete": "Delete document",
+      "deleted": "Document deleted",
+      "undo": "Undo",
+      "undoFailed": "Couldn't undo. Check your connection and restore it from Deleted documents.",
+      "restored": "Document restored"
+    },
+    "deletedPage": {
+      "title": "Deleted documents",
+      "empty": "No deleted documents.",
+      "details": "{type} · expires {expiresOn} · deleted on {date}",
+      "restore": "Restore"
     }
   }
 }

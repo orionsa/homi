@@ -1,6 +1,7 @@
 import type { Page, TestInfo } from "@playwright/test";
 
 import {
+  auditOf,
   addBillTo,
   addDefaultCategories,
   addDocumentTo,
@@ -52,6 +53,14 @@ const TEXT = {
     filterCar: "רכב",
     filterType: "סוג",
     clear: "ניקוי הסינון",
+    edit: "עריכה",
+    delete: "מחיקת המסמך",
+    deleted: "המסמך נמחק",
+    undo: "ביטול",
+    restored: "המסמך הוחזר",
+    saved: "השינויים נשמרו",
+    deletedLink: "מסמכים שנמחקו",
+    restore: "שחזור",
     history: "חידושים קודמים",
     noHistory: "עוד לא היו חידושים.",
   },
@@ -88,6 +97,14 @@ const TEXT = {
     filterCar: "Car",
     filterType: "Type",
     clear: "Clear filters",
+    edit: "Edit",
+    delete: "Delete document",
+    deleted: "Document deleted",
+    undo: "Undo",
+    restored: "Document restored",
+    saved: "Changes saved",
+    deletedLink: "Deleted documents",
+    restore: "Restore",
     history: "Past renewals",
     noHistory: "No renewals yet.",
   },
@@ -563,4 +580,154 @@ test("010 AC-3.3 filters by member, car and type combine and clear", async ({
   // By the car: its two.
   await page.getByLabel(text.filterCar, { exact: true }).selectOption({ label: "Mazda 3" });
   await expect(rows()).toHaveText([/Car insurance/, /Car test/]);
+});
+
+test("010 AC-6.1 an adult changes every field and the change is in the house's history", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = TEXT[languageOf(testInfo)];
+  const house = await houseOfTwo("Document edit house", newcomer, outsider, languageOf(testInfo));
+  await addKidTo(house.houseId, "Noam");
+  const document = await addDocumentTo(house.houseId, {
+    name: "Passport",
+    type: "passport",
+    expiresOn: dayFromToday(300),
+    carLabel: "Mazda 3",
+    notes: "Old notes",
+  });
+  await signInTo(page, outsider, `/documents/${document}`);
+  await main(page).getByRole("link", { name: text.edit, exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(`/documents/${document}/edit$`));
+  await hydrated(page);
+  await expect(page.getByLabel(text.name, { exact: true })).toHaveValue("Passport");
+  await expect(carField(page, text)).toBeAttached();
+
+  await page.getByLabel(text.type, { exact: true }).selectOption({ label: text.warranty });
+  await page.getByLabel(text.name, { exact: true }).fill("Fridge warranty");
+  await choose(page, text.whose.member);
+  await page.getByLabel(text.member, { exact: true }).selectOption({ label: "Noam" });
+  await page.getByLabel(text.expiresOn).fill(dayFromToday(320));
+  await page.getByLabel(text.leadDays).fill("60");
+  await page.getByLabel(text.notes).fill("New notes");
+  await page.getByRole("button", { name: text.save, exact: true }).click();
+  await expect(toasts(page).getByText(text.saved)).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Fridge warranty" })).toBeVisible();
+  await expect(main(page)).toContainText(text.warranty);
+  await expect(main(page)).toContainText("Noam");
+  await expect(main(page)).not.toContainText("Mazda 3");
+  await expect(main(page)).toContainText(shown(dayFromToday(320)));
+  await expect(main(page)).toContainText("New notes");
+
+  // In the house's history, by the adult who changed it.
+  const history = await auditOf(document);
+  const update = history.findLast((entry) => entry.action === "update");
+  expect(update?.actorMemberId).toBe(house.adultId);
+  expect(update?.after).toMatchObject({
+    name: "Fridge warranty",
+    type: "warranty",
+    car_label: null,
+    lead_days: 60,
+    notes: "New notes",
+  });
+});
+
+test("010 AC-4.6 moving the expiry date by a few days moves the open task's due date", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = TEXT[languageOf(testInfo)];
+  await houseOfTwo("Document move house", newcomer, outsider, languageOf(testInfo));
+  await signInTo(page, newcomer, "/documents/new");
+  await hydrated(page);
+  await fillDocument(page, text, {
+    type: text.passport,
+    name: "Passport",
+    expiresOn: dayFromToday(10),
+  });
+  await saveDocument(page, text, "Passport");
+  const document = page.url().split("/").pop()!;
+  expect((await renewalTasksOf(document)).map((task) => task.dueOn)).toEqual([dayFromToday(10)]);
+
+  await page.goto(`/documents/${document}/edit`);
+  await hydrated(page);
+  await page.getByLabel(text.expiresOn).fill(dayFromToday(13));
+  await page.getByRole("button", { name: text.save, exact: true }).click();
+  await expect(toasts(page).getByText(text.saved)).toBeVisible();
+  await expect(main(page)).toContainText(shown(dayFromToday(13)));
+  // Still one task, now due on the new date.
+  const tasks = await renewalTasksOf(document);
+  expect(tasks.map((task) => [task.status, task.dueOn])).toEqual([["open", dayFromToday(13)]]);
+});
+
+test("010 AC-6.2 deleting a document removes it from the list and cancels its open task; undo brings it back", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = TEXT[languageOf(testInfo)];
+  await houseOfTwo("Document delete house", newcomer, outsider, languageOf(testInfo));
+  await signInTo(page, newcomer, "/documents/new");
+  await hydrated(page);
+  await fillDocument(page, text, {
+    type: text.passport,
+    name: "Passport",
+    expiresOn: dayFromToday(10),
+  });
+  await saveDocument(page, text, "Passport");
+  const document = page.url().split("/").pop()!;
+  await hydrated(page);
+
+  await main(page).getByRole("button", { name: text.delete }).click();
+  await expect(page).toHaveURL(/\/documents$/);
+  await expect(toasts(page).getByText(text.deleted)).toBeVisible();
+  await expect(main(page).getByRole("link", { name: /Passport/ })).toHaveCount(0);
+  expect((await renewalTasksOf(document)).map((task) => task.status)).toEqual(["cancelled"]);
+
+  // Undo: back, with a new renewal task in the open pool.
+  await toasts(page).getByRole("button", { name: text.undo }).click();
+  await expect(toasts(page).getByText(text.restored)).toBeVisible();
+  await expect(main(page).getByRole("link", { name: /Passport/ })).toBeVisible();
+  expect((await renewalTasksOf(document)).map((task) => task.status)).toEqual([
+    "cancelled",
+    "open",
+  ]);
+});
+
+test("010 AC-6.3 restoring a document inside its window creates a new renewal task", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = TEXT[languageOf(testInfo)];
+  await houseOfTwo("Document restore house", newcomer, outsider, languageOf(testInfo));
+  await signInTo(page, newcomer, "/documents/new");
+  await hydrated(page);
+  await fillDocument(page, text, {
+    type: text.passport,
+    name: "Passport",
+    expiresOn: dayFromToday(10),
+  });
+  await saveDocument(page, text, "Passport");
+  const document = page.url().split("/").pop()!;
+  await hydrated(page);
+  await main(page).getByRole("button", { name: text.delete }).click();
+  await expect(page).toHaveURL(/\/documents$/);
+
+  await main(page).getByRole("link", { name: text.deletedLink }).click();
+  await expect(page).toHaveURL(/\/documents\/deleted$/);
+  await hydrated(page);
+  const row = main(page).getByRole("listitem").filter({ hasText: "Passport" });
+  await row.getByRole("button", { name: text.restore }).click();
+  await expect(toasts(page).getByText(text.restored)).toBeVisible();
+  await expect(main(page).getByRole("listitem")).toHaveCount(0);
+
+  await page.goto("/documents");
+  await expect(group(page, text.groups.renewSoon).first()).toContainText(text.open);
+  expect((await renewalTasksOf(document)).map((task) => task.status)).toEqual([
+    "cancelled",
+    "open",
+  ]);
 });

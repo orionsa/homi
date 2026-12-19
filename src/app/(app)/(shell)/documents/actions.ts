@@ -1,7 +1,14 @@
 "use server";
 
 import { withUserTransaction } from "@/lib/db/transaction";
-import { createDocument, type DocumentErrorCode } from "@/modules/documents";
+import { safeNext } from "@/lib/safe-next";
+import {
+  createDocument,
+  deleteDocument,
+  restoreDocument,
+  updateDocument,
+  type DocumentErrorCode,
+} from "@/modules/documents";
 
 import { documentErrorOf, documentsAction, revalidateDocuments } from "./documents-server";
 
@@ -15,6 +22,8 @@ import { documentErrorOf, documentsAction, revalidateDocuments } from "./documen
 
 export type DocumentFormState =
   { error: DocumentErrorCode } | { done: "added" | "saved"; to: string } | null;
+
+export type DocumentActionResult = { error: DocumentErrorCode } | null;
 
 /** A text field as sent; missing means "". */
 function text(formData: FormData, name: string): string {
@@ -40,19 +49,62 @@ function documentFrom(formData: FormData) {
   };
 }
 
-/** Adds a document (AC-1.1), then opens its page. */
+/**
+ * Adds a document (AC-1.1), then opens its page; or saves a change to one
+ * (AC-6.1), refused `changed` if someone saved it since the form loaded.
+ */
 export async function saveDocumentAction(
   _previous: DocumentFormState,
   formData: FormData,
 ): Promise<DocumentFormState> {
-  const user = await documentsAction("/documents/new");
+  const documentId = text(formData, "documentId") || undefined;
+  const user = await documentsAction(
+    documentId ? `/documents/${documentId}/edit` : "/documents/new",
+  );
   const document = documentFrom(formData);
-  let id: string;
+  let id = documentId;
   try {
-    id = await withUserTransaction(user, (tx) => createDocument(tx, document));
+    await withUserTransaction(user, async (tx) => {
+      if (documentId) {
+        await updateDocument(tx, documentId, {
+          ...document,
+          seenUpdatedAt: text(formData, "seenUpdatedAt"),
+        });
+      } else {
+        id = await createDocument(tx, document);
+      }
+    });
   } catch (error) {
     return { error: documentErrorOf(error) };
   }
   revalidateDocuments();
-  return { done: "added", to: `/documents/${id}` };
+  const to = documentId
+    ? safeNext(formData.get("back"), `/documents/${documentId}`)
+    : `/documents/${id}`;
+  return { done: documentId ? "saved" : "added", to };
+}
+
+/** Runs one change in a user transaction; a refusal comes back to the screen. */
+async function change(
+  path: string,
+  step: Parameters<typeof withUserTransaction<void>>[1],
+): Promise<DocumentActionResult> {
+  const user = await documentsAction(path);
+  try {
+    await withUserTransaction(user, step);
+  } catch (error) {
+    return { error: documentErrorOf(error) };
+  }
+  revalidateDocuments();
+  return null;
+}
+
+/** "Delete document" (AC-6.2): its open renewal task is cancelled with it. The page offers "Undo". */
+export async function deleteDocumentAction(documentId: string): Promise<DocumentActionResult> {
+  return change(`/documents/${documentId}`, (tx) => deleteDocument(tx, documentId));
+}
+
+/** Brings a deleted document back (AC-6.3): "Undo", or "Deleted documents". */
+export async function restoreDocumentAction(documentId: string): Promise<DocumentActionResult> {
+  return change("/documents/deleted", (tx) => restoreDocument(tx, documentId));
 }

@@ -289,10 +289,10 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
 
 **Independent test**: on a preview link, edit every field of a document, delete one with an open renewal task and see the task cancelled, restore it and see a new task.
 
-- [ ] T011 [US6] Add editing, deleting with undo, and "Deleted documents" with restore
+- [x] T011 [US6] Add editing, deleting with undo, and "Deleted documents" with restore
   - **Blocked by**: T008
   - **Covers**: AC-4.6 (screen part), AC-6.1, AC-6.2, AC-6.3
-  - **Files**: src/app/(app)/(shell)/documents/[id]/edit/page.tsx, documents/deleted/page.tsx (new), documents/[id]/page.tsx (Edit, Delete with the undo toast), documents/DocumentForm.tsx (filled, with `seenUpdatedAt`), documents/actions.ts (update, delete, restore), messages/he.json, messages/en.json, tests/e2e/documents.spec.ts
+  - **Files**: src/app/(app)/(shell)/documents/[id]/edit/page.tsx, documents/deleted/{page,RestoreDocumentButton}.tsx, documents/DocumentButtons.tsx (new), documents/[id]/page.tsx (Edit, Delete with the undo toast), documents/page.tsx ("Deleted documents"), tests/e2e/fixtures.ts (`auditOf`), documents/DocumentForm.tsx (filled, with `seenUpdatedAt`), documents/actions.ts (update, delete, restore), messages/he.json, messages/en.json, tests/e2e/documents.spec.ts
   - **Acceptance criteria**:
     - `/documents/[id]/edit` and `/documents/deleted` as in [contracts/routes.md](contracts/routes.md), except the type-change warning (T014).
     - Delete shows the usual undo toast; "Deleted documents" at the bottom of the list lists them with "Restore".
@@ -303,7 +303,7 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
     - "010 AC-6.3 restoring a document inside its window creates a new renewal task".
     - "010 AC-4.6 moving the expiry date by a few days moves the open task's due date".
   - **How to test manually** (preview link, House A):
-    1. Edit Noam's passport: change its name, notes and lead time; save: the changes show. Open house settings → history: the change is there, with your name.
+    1. Edit Noam's passport: change its name, notes and lead time; save: the changes show. *(The house's history has no screen yet; the automated test checks the audit log has the change, by you.)*
     2. Move its expiry date 3 days later: its renewal task's due date moves too.
     3. Delete it: gone from the list, and its task is cancelled in Tasks. Tap Undo: it's back, with a new task in the open pool.
     4. Delete it again, wait for the toast to go, open "Deleted documents" and restore it: back in the list, with a renewal task.
