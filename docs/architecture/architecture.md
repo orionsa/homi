@@ -116,6 +116,7 @@ Homi is one Next.js app on Vercel, backed by Supabase, organised as a modular mo
 - 2026-12-19: The old month summary is gone (spec 009, T020, research R11): `/money` always draws `getDashboard` wherever `finance` is released. The `dashboard` switch row stays and still gates Budgets, budget alerts, a category's page, the year view, tag charts, Today's budget section and the links to them. `getMonthSummary` stays in the finance module (its tests and spec 003's numbers rely on it).
 - 2026-12-19: Money's actions send notifications right away (spec 009 follow-up): `revalidateMoney()` became `afterMoneyChange()`, which also calls `sendHouseAfterResponse` for the person's house, as tasks and shopping already did. Budget alerts no longer wait for the `notifications-send` job.
 - 2026-12-19: From spec 009's first test round: each category has its own colour, from 24 (decision #91, migration 0033); the bell and notifications list update live on the person's private Realtime channel, listened to by `NotificationsLive` in the frame (decision #92, migration 0034); the money month's links keep its category filter and comparison (`month-view.ts`); an expense's description and tags are outside "More details".
+- 2026-12-19: Documents and renewals planned (spec 010, plan): the `documents` module and schema, renewal tasks as ordinary tasks with `renewal_document_id` and `renewal_kind`, a document reading its task's state rather than being told (decision #93), the hourly `documents-renewals` job from 09:00 house time (decision #94), snoozes as rows the job turns into notifications (decision #95), and files in their own private `documents` bucket, readable only while they're a live document's current file (decision #96).
 
 ## At a glance
 
@@ -181,7 +182,7 @@ Modules with pure rules (no database) keep them in `rules/`, each with its unit 
 3. Cross-module effects are **direct calls** to public functions. When both sides must succeed together, the caller passes its transaction so they commit or roll back as one. Examples:
     - `shopping.finishTrip()` calls `finance.createShoppingExpenses()` in the same transaction.
     - The new-house action calls `finance.setUpHouseMoney()` and then `shopping.setUpHouseShopping()`, which reads money's Supermarket category through `finance.findDefaultCategory()`.
-    - The daily documents job calls `tasks.createRenewalTask()`.
+    - The hourly documents job, and saving a document inside its renewal window, call `tasks.createRenewalTask()`. Tasks never call documents: a document reads its task's state (`tasks.getRenewalTasks`) when it's shown (decision #93).
     - `identity.removeMember()` calls `tasks.returnOpenTasksToPool()`.
 4. Screens that combine modules (Today, the weekly digest) compose public query functions, never tables.
 
@@ -226,7 +227,7 @@ Vercel Hobby only allows daily cron jobs, so Supabase Cron calls the app's job e
 | Bills whose payment date is today (`finance-bills-waiting`; from 09:00 house time, once per payment; built in spec 008, T010, migration 0024; nothing in production while `finance` or `notifications` is off) | Hourly, at minute 25 | finance |
 | Create upcoming occurrences of repeating tasks (`tasks-occurrences`, 60 days ahead; built in spec 007, T018, migration 0019; nothing in production while `tasks` is off) | Daily, at 02:15 UTC | tasks |
 | Add monthly income entries (`finance-income`; fills every missing month, so it runs hourly; built in spec 003, T015, migration 0013; nothing in production while `finance` is off) | Hourly, at minute 5 | finance |
-| Documents entering their 30-day renewal window | Daily | documents |
+| Renewal tasks for documents whose window has started, and due snoozes of "Renewal coming up" (`documents-renewals`; from 09:00 house time; spec 010, migration 0038; nothing in production while `documents`, `tasks` or `notifications` is off) | Hourly, at minute 35 | documents |
 | Weekly digest | Hourly check; sends at each house's Sunday-morning time | notifications |
 
 Every job is idempotent: running it twice produces the same result. Locally, each job can be triggered by hand with one command (`npm run job -- <name>`).
@@ -249,7 +250,8 @@ Writes go through server actions as everywhere else. After each change to a trip
 - Photos are resized on the device before upload (`src/lib/photos/resize.ts`: longest side 512 px for a member's photo, 1600 px for a cover; WebP, or JPEG where the browser can't make WebP; under 300 KB) to stay within the 1 GB storage and 5 GB monthly traffic limits. The `photos` bucket itself refuses anything over 300 KB or of another type.
 - Files live in private buckets under `<house_id>/<module>/<id>/...`. Photos: `<house_id>/members/<member_id>/<random>.webp`, `<house_id>/house/<random>.webp`, and from spec 007 `<house_id>/tasks/<task_id>/<random>.webp` and `<house_id>/events/<event_id>/<random>.webp` (1600 px, at most 10 per task or event; the tasks module's own path functions and storage policies decide who reads and stores them, decision #74). Access rules allow only members of that house; who may upload which photo is checked by `identity.may_upload_photo` and, for tasks and events, `tasks.may_upload_photo` (the task or event must exist in that house and not be deleted). Removing a task or event photo soft-deletes its row; the file stays. Files are only ever added, never replaced or deleted.
 - The app shows photos through its own address, `/photos/<path>`, which reads the file with the person's own session and lets the browser keep it privately (each upload has a new name). So pages load images only from Homi itself (content security policy `img-src 'self'`) (decision #57).
-- ID documents store no file at all (product rule).
+- Document files (spec 010, decision #96) live in their own private bucket, `documents` (3 MB; PDF, WebP or JPEG), at `<house_id>/documents/<document_id>/<random>.<ext>`, one current file per document; photos are made smaller on the phone first (1600 px). `documents.may_upload_file` lets an active member add one to a live document that isn't an ID document; `documents.may_read_file` lets them read only a live document's current file, so a replaced or removed file can't be opened. They're served through `/document-files/<path>` with the person's session; PDFs with `Content-Security-Policy: sandbox`. Like photos, they aren't in the nightly backup.
+- ID documents store no file at all (product rule): a table check, the upload rule and the module each refuse one.
 
 ## Internationalisation
 

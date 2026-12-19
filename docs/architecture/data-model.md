@@ -27,6 +27,7 @@ The tables behind Homi, one Postgres schema per module. This is the design-level
 - 2026-12-17: the `finance-bills-waiting` schedule (spec 008, T010, migration 0024): hourly at minute 25.
 - 2026-12-17: one browser used by two accounts (spec 008, T006, migration 0023): `notifications.take_over_device` turns the other person's device off when the caller holds the same subscription (address and both keys), so a device follows whoever allowed notifications last.
 - 2026-12-19: `finance.categories.color` is 1–24 and unique per house among categories not deleted (migration 0033, decision #91); `notifications.queue` announces each row added, read, withdrawn or removed on its person's Realtime channel (migration 0034, decision #92).
+- 2026-12-19: documents planned (spec 010, plan): `documents.documents` and `documents.renewal_snoozes`, two renewal columns on `tasks.tasks`, the `documents` bucket (migrations 0035–0038, not yet built).
 
 ## Conventions (every table)
 
@@ -72,7 +73,7 @@ Rules: a login user belongs to at most one non-removed member (one house per use
 
 Reminders (spec 008): tasks and events have `reminder` (none, at the time, 1 hour before for a time, 1/2/7 days before), `remind_at` (when it comes, worked out by the tasks module on every save; 09:00 house time for dates without a time) and `reminded_for` (the time it was sent or skipped for); a series has the `reminder` its occurrences copy; `house_defaults` holds the house's defaults for new tasks and events. Exact rules: [spec 008 data-model.md](../../specs/008-notifications-today/data-model.md).
 
-Renewal columns come with documents, and files other than photos with documents. Exact rules: [spec 007 data-model.md](../../specs/007-tasks-events/data-model.md).
+Renewal columns (spec 010): `renewal_document_id` (plain id) and `renewal_kind` (`renew` / `car_test` / `warranty`) on `tasks`; a renewal task is otherwise an ordinary to-do. Files other than photos come only on documents, not on tasks. Exact rules: [spec 007 data-model.md](../../specs/007-tasks-events/data-model.md).
 
 How repeating tasks work:
 
@@ -133,7 +134,10 @@ A list's unfinished trip is its current list. A recurring list has exactly one; 
 
 | Table | Key fields |
 | --- | --- |
-| `documents` | name, type (`insurance` / `warranty` / `car_test` / `licence` / `passport` / `id_card` / `other`), member (nullable), car label (nullable), expires on, file path (always null for ID types), notes, recurring expense (nullable), lead days (default 30), current renewal task (nullable) |
+| `documents` | name, type (`insurance` / `warranty` / `car_test` / `licence` / `passport` / `id_card` / `other`), member or car label (at most one), expires on, lead days (1–180, default 30), notes, file path + original name + size (always null for ID types), recurring expense (nullable, plain id), renewal task + the expiry date it was made for (plain id and date) |
+| `renewal_snoozes` | member (own-member policy), document, renewal task (plain id), remind at, sent at |
+
+Where a renewal stands (later, open, waiting for a new date, cancelled) is worked out from the document and its task's state on every read, never stored (decision #93). Exact rules: [spec 010 data-model.md](../../specs/010-documents-renewals/data-model.md).
 
 ## notifications
 

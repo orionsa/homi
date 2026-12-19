@@ -4,6 +4,7 @@ Anyone with a Google account can sign in to Homi. This document covers the pages
 
 ## Change log
 
+- 2026-12-19: Documents: what Homi keeps (never a scan of an ID document), and erasing removes a person's own documents (spec 010, accepted with the spec; plan).
 - 2026-12-17: The privacy page names the push services (spec 008, T005).
 - 2026-12-16: Phone notifications pass through your phone's or browser's push service, encrypted for your device (spec 008) (product owner).
 - 2026-12-09: Terms of use page at `/terms`, linked from the homepage; signing in is agreeing to it (product owner).
@@ -26,7 +27,7 @@ The product owner approves the final wording. The page must state these facts, a
 **What Homi collects**
 
 - From Google, when you sign in: your name, email address and profile picture.
-- What your household enters: tasks, events, shopping lists, money (expenses, income, budgets) and, later, documents.
+- What your household enters: tasks, events, shopping lists, money (expenses, income, budgets) and documents (names, expiry dates, notes and an optional file such as a policy PDF; for passports, ID cards and driving licences only the expiry date, never a scan).
 - Cookies: only the ones that keep you signed in.
 
 **Who can see it:** only the members of your house, as their role allows ([roles](houses-and-members.md#roles)).
@@ -85,6 +86,7 @@ Someone asks by email to the contact address. The product owner erases the accou
 ### What erasing removes
 
 - **The account and profile:** sign-in, name, email, photo, colour and settings.
+- **Their own documents:** documents that were theirs (their passport, their driving licence) are removed with their files. Renewal tasks already done stay, anonymised like other tasks.
 - **Records in a house others still use stay, anonymised.** Tasks they created or were assigned, events, shopping items, and expenses or income they paid stay, but show **"Deleted member"** instead of their name and photo. House totals and history stay correct.
 - **"Who changed what" history:** the entries stay, showing "Deleted member", and their name, email and photo are removed from the saved before-and-after copies.
 - **Backups:** their data leaves the nightly backups within 30 days, as old copies are replaced. If a backup is ever restored, every erased account is erased again. To do that, Homi keeps a list of erased account ids and nothing else about them.
