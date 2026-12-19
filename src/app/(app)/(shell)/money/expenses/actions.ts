@@ -16,7 +16,7 @@ import {
 } from "@/modules/finance";
 import { getTaskForExpense } from "@/modules/tasks";
 
-import { moneyAction, moneyErrorOf, revalidateMoney } from "../money-server";
+import { moneyAction, moneyErrorOf, afterMoneyChange } from "../money-server";
 
 /**
  * The expense screens' actions (spec 003, T009; contracts/routes.md
@@ -112,7 +112,7 @@ export async function saveExpenseAction(
   } catch (error) {
     return { error: moneyErrorOf(error) };
   }
-  revalidateMoney();
+  await afterMoneyChange();
   return { done: expenseId ? "saved" : "added", to: back };
 }
 
@@ -127,7 +127,7 @@ export async function deleteExpenseAction(expenseId: string): Promise<DeleteResu
       await deleteExpense(tx, expenseId);
       return monthOf(paidOn);
     });
-    revalidateMoney();
+    await afterMoneyChange();
     return { month };
   } catch (error) {
     return { error: moneyErrorOf(error) };
@@ -144,6 +144,6 @@ export async function restoreExpenseAction(
   } catch (error) {
     return { error: moneyErrorOf(error) };
   }
-  revalidateMoney();
+  await afterMoneyChange();
   return null;
 }

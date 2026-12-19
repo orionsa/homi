@@ -4,7 +4,7 @@ import { withUserTransaction } from "@/lib/db/transaction";
 import { finishTrip } from "@/modules/shopping";
 
 import { revalidateShopping, shoppingAction, shoppingErrorOf } from "../../../shopping-server";
-import { revalidateMoney } from "../../../../money/money-server";
+import { afterMoneyChange } from "../../../../money/money-server";
 import type { ShoppingActionError } from "../actions";
 
 /**
@@ -38,7 +38,7 @@ export async function finishTripAction(
     await withUserTransaction(user, (tx) => finishTrip(tx, input));
     revalidateShopping();
     // Money's month and expenses show the new expenses.
-    revalidateMoney();
+    await afterMoneyChange();
     return { finished: true };
   } catch (error) {
     return { error: shoppingErrorOf(error) };

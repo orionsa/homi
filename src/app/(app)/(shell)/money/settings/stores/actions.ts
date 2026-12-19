@@ -4,7 +4,7 @@ import { withUserTransaction } from "@/lib/db/transaction";
 import { renameStore, setStoreHidden } from "@/modules/finance";
 
 import type { MoneyFormError } from "../../expenses/actions";
-import { moneyAction, moneyErrorOf, revalidateMoney } from "../../money-server";
+import { moneyAction, moneyErrorOf, afterMoneyChange } from "../../money-server";
 
 /** Store settings' actions (spec 003, T023; contracts/routes.md `/money/settings/stores`). */
 
@@ -24,7 +24,7 @@ export async function renameStoreAction(
   } catch (error) {
     return { error: moneyErrorOf(error) };
   }
-  revalidateMoney();
+  await afterMoneyChange();
   return { done: true };
 }
 
@@ -39,6 +39,6 @@ export async function setStoreHiddenAction(
   } catch (error) {
     return { error: moneyErrorOf(error) };
   }
-  revalidateMoney();
+  await afterMoneyChange();
   return null;
 }
