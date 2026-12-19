@@ -1,6 +1,9 @@
 // The documents module: the house's documents that expire, their renewals
 // and their files (spec 010, contracts/documents-module.md). Other code
 // imports only from here ("@/modules/documents").
+export { createDocument } from "./commands/create";
+export { deleteDocument, restoreDocument } from "./commands/delete";
+export { updateDocument } from "./commands/update";
 export {
   DOCUMENT_ERROR_CODES,
   DocumentError,

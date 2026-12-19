@@ -157,17 +157,17 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
 
 **Independent test**: on a preview link, add one document of each type, with and without a member, a car, notes and a linked bill, and see each in the list with its details; add one expiring in 10 days and see its renewal task in Tasks.
 
-- [ ] T005 [US1] Add `createDocument`, `updateDocument`, `deleteDocument`, `restoreDocument`, `ensureRenewal` and finance's `getBillLinks`
+- [x] T005 [US1] Add `createDocument`, `updateDocument`, `deleteDocument`, `restoreDocument`, `ensureRenewal` and finance's `getBillLinks`
   - **Blocked by**: T002, T004
   - **Covers**: AC-1.1 (module part), AC-1.3 (module part), AC-1.7 (module part), AC-1.8 (module part), AC-1.9 (module part), AC-4.2, AC-4.3 (module part), AC-4.6 (module part), AC-6.1 (module part), AC-6.2 (module part), AC-6.3 (module part)
   - **Files**:
-    - src/modules/documents/commands/{create,update,delete,renewals}.ts (new; `ensureRenewal` in renewals.ts, not exported), src/modules/documents/index.ts;
-    - src/modules/finance/queries/getBillLinks.ts (new) and src/modules/finance/index.ts;
-    - tests/integration/documents.test.ts (new), tests/integration/finance-bills.test.ts (or a new bill-links test).
+    - src/modules/documents/commands/{create,update,delete,renewals}.ts (new; `ensureRenewal` in renewals.ts, not exported), src/modules/documents/commands/document-store.ts (new: the row lock and the member and bill checks they share), src/modules/documents/index.ts;
+    - src/modules/finance/queries/getBillLinks.ts (new), src/modules/finance/queries/loadBills.ts (a `billIds` option) and src/modules/finance/index.ts;
+    - tests/integration/documents.test.ts (new; also tests `getBillLinks`, and `ensureRenewal` directly for two runs at once).
   - **Acceptance criteria**:
     - As in [contracts/documents-module.md](contracts/documents-module.md) for these commands, except the file (T013), the direct date change that finishes a task (T019) and the notification (T016):
       - `createDocument` checks the member is a member of the house (kids included) and the bill is live through `finance.getBillLinks`, refusing `not-found` and `bill-not-found`.
-      - `updateDocument` refuses `changed` when `seenUpdatedAt` is stale; with an open renewal task it calls `tasks.syncRenewalTask` with the new name, due date and for-whom (AC-4.6); then `ensureRenewal`.
+      - `updateDocument` refuses `changed` when `seenUpdatedAt` is stale; with an open renewal task it calls `tasks.syncRenewalTask` with the new name, due date and for-whom (AC-4.6) and sets `documents.renewal_for` to the new expiry date, so no second task is made for it; a change to an ID type clears the file; then `ensureRenewal`.
       - `deleteDocument` soft-deletes and calls `tasks.cancelRenewalTask` for an open renewal task, in the same transaction. `restoreDocument` clears `deleted_at` and `documents.renewal_for`, then `ensureRenewal`.
     - `ensureRenewal` locks the row (`for update`); if the document is live, inside its window or expired, and `documents.renewal_for` isn't its `documents.expires_on`, it calls `tasks.createRenewalTask` (kind from the type, title the name, for-whom the member) and sets `documents.renewal_task_id` and `documents.renewal_for` (research R2).
     - `finance.getBillLinks(tx, ids)`: for each id of the caller's house, name, amount per payment ("about" for a variable bill), and whether it's live (not deleted, not ended). Read only.

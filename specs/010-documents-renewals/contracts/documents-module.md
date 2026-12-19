@@ -26,7 +26,7 @@ Refusals are `DocumentError` codes (`DOCUMENT_ERROR_CODES`), translated by the s
   - **to an ID type:** clears the file in the same update (AC-2.3);
   - **with an open renewal task:**
     - a new expiry date whose window hasn't started: `tasks.finishRenewalTask` (AC-5.4);
-    - otherwise: `tasks.syncRenewalTask` with the new name, due date and for-whom (AC-4.6, R3);
+    - otherwise: `tasks.syncRenewalTask` with the new name, due date and for-whom (AC-4.6, R3), and `renewal_for` becomes the new expiry date (the open task stands for it, so `ensureRenewal` makes no second one);
   - **then `ensureRenewal`:** a longer lead time or an earlier date may put it inside its window now (edge cases).
 
 ### `deleteDocument(tx, id)` / `restoreDocument(tx, id)`

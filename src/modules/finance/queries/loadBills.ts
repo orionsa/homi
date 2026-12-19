@@ -30,7 +30,13 @@ export type LoadedBill = {
   deletedBy: string | null;
 };
 
-type Options = { billId?: string; includeDeleted?: boolean; forUpdate?: boolean };
+type Options = {
+  billId?: string;
+  /** Only these bills (spec 010: a document's bill). */
+  billIds?: readonly string[];
+  includeDeleted?: boolean;
+  forUpdate?: boolean;
+};
 
 /** The house's bills (not deleted, unless asked), each with its versions and stored periods. */
 export async function loadBills(
@@ -57,6 +63,10 @@ export async function loadBills(
     .orderBy("created_at")
     .orderBy("id");
   if (options.billId !== undefined) query = query.where("id", "=", options.billId);
+  if (options.billIds !== undefined) {
+    if (options.billIds.length === 0) return [];
+    query = query.where("id", "in", [...options.billIds]);
+  }
   if (!options.includeDeleted) query = query.where("deleted_at", "is", null);
   if (options.forUpdate) query = query.forUpdate();
   const bills = await query.execute();
