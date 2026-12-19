@@ -305,12 +305,17 @@ export const refundSchema = z.object({
 export type RefundInput = z.input<typeof refundSchema>;
 export const updateRefundSchema = refundSchema.partial();
 
-/** A category's look (AC-7.2): one emoji and one of the 12 member colours. */
+/**
+ * A category's look (AC-7.2): one emoji and one of the 24 category colours
+ * (decision #91: 1–12 are the member colours, 13–24 lighter ones), unique in
+ * the house.
+ */
 export const categoryEmojiSchema = z
   .string()
   .trim()
   .refine((emoji) => isSingleEmoji(emoji), { message: "One emoji only." });
-export const categoryColorSchema = z.coerce.number().int().min(1).max(12);
+export const CATEGORY_COLOR_COUNT = 24;
+export const categoryColorSchema = z.coerce.number().int().min(1).max(CATEGORY_COLOR_COUNT);
 
 /** A new category (AC-7.2): a name (1–30 characters), an emoji and a colour. */
 export const createCategorySchema = z.object({

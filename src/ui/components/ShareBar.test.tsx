@@ -30,9 +30,9 @@ describe("ShareBar", () => {
     />,
   );
 
-  it("draws one bar in two parts, the first at the start edge", () => {
+  it("draws one bar in two parts, the first at the start edge, must green and nice-to-have red", () => {
     expect(html).toMatch(
-      /data-part="0" class="h-full" style="width:70%;background-color:var\(--accent\)"[\s\S]*data-part="1" class="h-full" style="width:30%;background-color:var\(--info\)"/,
+      /data-part="0" class="h-full" style="width:70%;background-color:var\(--success\)"[\s\S]*data-part="1" class="h-full" style="width:30%;background-color:var\(--danger\)"/,
     );
   });
 

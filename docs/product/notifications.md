@@ -9,6 +9,7 @@ Notifications arrive on the phone after the app is installed to the home screen.
 - 2026-12-16: No notification is urgent: during quiet hours every notification waits; the house's notification defaults are the default reminder times (spec 008) (product owner).
 - 2026-12-16: Reminder choices, quiet periods, more than 3 arriving as one, a type turned off still in the list, 90 days in the list, 09:00 for things without a time, buttons acting as in the app (spec 008, accepted with the spec; plan).
 - 2026-12-18: Budget alerts: once per category, threshold and month; only 100% when a change jumps past both; also to the adult who caused it; only for the current month (spec 009, accepted with the spec; plan).
+- 2026-12-19: The bell and the list update live while Homi is open, without reloading (product owner, from the first test round of spec 009).
 
 ## Catalog
 
@@ -44,6 +45,8 @@ Tasks with a date and events have a reminder: none, at the time, 1 hour before (
 ## The notification list
 
 Every notification is kept in the list behind the bell, with the number not yet read, for 90 days. Tapping one opens what it's about and marks it read; "Mark all as read" clears the number.
+
+**Live:** while Homi is open, a new notification shows in the bell's number and the list at once, without reloading; reading one on one device clears it on the others.
 
 ## Weekly digest
 

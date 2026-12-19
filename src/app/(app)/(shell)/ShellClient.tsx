@@ -17,6 +17,7 @@ import {
 import { registerWorker, unsubscribe } from "@/lib/notifications/browser";
 
 import { markReadAction } from "./notifications/actions";
+import { NotificationsLive } from "./notifications/NotificationsLive";
 import { currentEntryId, onQuickAddScreen, quickAddHref } from "./navigation";
 import { setScreenRefresher } from "./screen-refresh";
 
@@ -29,8 +30,11 @@ export type ShellClientProps = {
   houseEmoji: string | null;
   /** Whether notifications are released (spec 008): then the service worker is registered. */
   notifications: boolean;
-  /** The notification bell (spec 008, AC-2.2): the unread count and its name; null while not released. */
-  bell: { count: number; label: string } | null;
+  /**
+   * The notification bell (spec 008, AC-2.2): the unread count and its name,
+   * and whose it is, so it updates live (decision #92); null while not released.
+   */
+  bell: { count: number; label: string; memberId: string } | null;
   labels: { navigation: string; menu: string; close: string; add: string; signOut: string };
   children: ReactNode;
 };
@@ -161,6 +165,7 @@ export function ShellClient({
         quickAdd={<QuickAddButton kinds={kindsHere} label={labels.add} variant="labelled" />}
       />
       <div className="min-h-dvh lg:ps-64">{children}</div>
+      {bell ? <NotificationsLive memberId={bell.memberId} /> : null}
       {onQuickAdd ? null : (
         <QuickAddButton kinds={kindsHere} label={labels.add} variant="floating" />
       )}

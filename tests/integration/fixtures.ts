@@ -232,7 +232,8 @@ export class Fixtures {
     const category = add("finance.categories", {
       name: `Isolation ${randomUUID().slice(0, 8)}`,
       emoji: "🧪",
-      color: 1,
+      // A colour none of the default categories has (decision #91).
+      color: 24,
       sort_order: 99,
     });
     const store = add("finance.stores", { name: `Store ${randomUUID().slice(0, 8)}` });

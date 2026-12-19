@@ -8,7 +8,7 @@ export type ShareBarPart = {
   label: string;
   /** In agorot. */
   amount: number;
-  /** Its colour; the first part is the accent and the second blue unless told. */
+  /** Its colour; the first part is green and the second red unless told. */
   color?: ChartColor;
 };
 
@@ -20,7 +20,8 @@ export type ShareBarProps = {
   labels: { part: string; amount: string; share: string; estimated: string };
 };
 
-const DEFAULT_COLORS: readonly [ChartColor, ChartColor] = ["accent", "info"];
+// Must in green, nice-to-have in red (the product owner, 2026-12-19).
+const DEFAULT_COLORS: readonly [ChartColor, ChartColor] = ["success", "danger"];
 
 /**
  * One bar split in two (spec 009, research R6; AC-3.4): must and

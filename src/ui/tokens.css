@@ -73,6 +73,23 @@
   --member-11: #a21caf; /* magenta */
   --member-12: #be185d; /* pink */
 
+  /* Category colours 13–24 (finance.categories.color, decision #91): lighter
+     than the member colours, behind an emoji or in a chart, never behind
+     text, so the same colours work in light and dark. 1–12 are the member
+     colours above. */
+  --category-13: #f87171; /* light red */
+  --category-14: #fb923c; /* light orange */
+  --category-15: #facc15; /* yellow */
+  --category-16: #a3e635; /* lime */
+  --category-17: #34d399; /* mint */
+  --category-18: #22d3ee; /* light cyan */
+  --category-19: #60a5fa; /* sky */
+  --category-20: #a5b4fc; /* periwinkle */
+  --category-21: #c084fc; /* lavender */
+  --category-22: #f0abfc; /* orchid */
+  --category-23: #f9a8d4; /* light pink */
+  --category-24: #78716c; /* stone */
+
   /* Type scale: size / line height. Line heights are a little generous for
      Hebrew. Body text is 16px, so phones don't zoom into form fields. */
   --text-display-size: 2rem;

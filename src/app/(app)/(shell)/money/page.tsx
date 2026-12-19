@@ -18,6 +18,7 @@ import {
   Button,
   Columns,
   EmptyState,
+  isCategoryColor,
   isMemberColor,
   MoneyRow,
   MonthSwitcher,
@@ -32,6 +33,7 @@ import { WaitingBills } from "./bills/WaitingBills";
 import { categoryNamer, moneyPage } from "./money-server";
 import { memberLabeler } from "./member-label";
 import { MoneyScreen } from "./MoneyScreen";
+import { monthViewHref, type MonthView } from "./month-view";
 
 /**
  * The money screen for one month (spec 003; contracts/routes.md
@@ -100,13 +102,19 @@ export default async function MoneyPage({
       : null;
   const shown = chosen ? items.filter((item) => item.categoryId === chosen) : items;
 
-  const monthHref = (other: string) => `/money?month=${other}`;
-  const here = chosen ? `/money?month=${month}&category=${chosen}` : monthHref(month);
+  // Moving between months keeps the filter and the comparison (owner, 2026-12-19).
+  const view: MonthView = {
+    month,
+    category: chosen,
+    compare: params.compare === "year" ? "year" : "month",
+  };
+  const monthHref = (other: string) => monthViewHref(view, { month: other });
+  const here = monthViewHref(view);
   const categoryOf = (id: string) => {
     const category = categoryById.get(id);
     return {
       name: category ? nameOf(category) : "",
-      color: category && isMemberColor(category.color) ? category.color : ("muted" as const),
+      color: category && isCategoryColor(category.color) ? category.color : ("muted" as const),
     };
   };
 
@@ -131,7 +139,7 @@ export default async function MoneyPage({
         asideFirstOnPhones
         main={
           <>
-            <Trend trend={dashboard.trend} locale={locale} />
+            <Trend trend={dashboard.trend} locale={locale} view={view} />
             <section className="flex flex-col gap-3" aria-labelledby="month-expenses">
               <Text variant="subtitle" as="h2" id="month-expenses">
                 {t("listTitle")}
@@ -141,7 +149,11 @@ export default async function MoneyPage({
                   <Text tone="muted">
                     {t("showingCategory", { name: nameOf(categoryById.get(chosen)!) })}
                   </Text>
-                  <Button href={`${monthHref(month)}#month-expenses`} size="sm" variant="secondary">
+                  <Button
+                    href={monthViewHref(view, { category: null }, "month-expenses")}
+                    size="sm"
+                    variant="secondary"
+                  >
                     {t("allCategories")}
                   </Button>
                   {withDashboard ? (
@@ -220,6 +232,7 @@ export default async function MoneyPage({
               categoryOf={categoryOf}
               locale={locale}
               withTrips={withShopping}
+              view={view}
             />
             <WaitingBills bills={waiting} back={here} />
             <NeedPayer bills={needPayer} />

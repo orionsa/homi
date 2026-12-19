@@ -11,10 +11,13 @@ Finance replaces the monthly Google Sheet: every expense and income takes second
 - 2026-12-18: Budget alerts count real spending only; the dashboard replaces the month summary at the top of the money screen; upcoming large expenses are yearly and every-2-months bills in the next 3 months (spec 009) (product owner).
 - 2026-12-18: Budget changes apply from the current month on; removing has Undo; hidden categories keep their budget; the trend ends at the picked month; budgets largest share first with a total; store averages from shopping trips; tags' all-time totals; upcoming only on the current month (spec 009, accepted with the spec; plan).
 - 2026-12-18: More charts: comparing a month with the previous month and the same month last year, a page per category over 12 months, charts on a tag's page, and a year view (spec 009) (product owner).
+- 2026-12-19: From the first test round of spec 009: the description and tags are always shown on an expense's form (still optional); must is green and nice-to-have red; each category has a colour of its own, so a house has at most 24 categories; moving to another month keeps the expense list's category filter and the comparison (product owner).
 
 ## Expenses
 
 **Quick add takes under 5 seconds:** amount, category, must or nice-to-have, save. Everything else has a default or is optional.
+
+**The description and tags are always on the form**, under must or nice-to-have, because almost every expense has a description; both stay optional. The rest (date, payer, payment method, store, for whom) is under "More details".
 
 **Amounts are always in shekels.** For a payment in another currency, enter the shekel amount that was charged; the original amount can go in the description.
 
@@ -81,6 +84,8 @@ Tags group expenses that belong together across categories and months, such as a
 
 One level in phase 1; sub-categories in phase 2. Each house starts with this list and can add, rename, hide and reorder categories. A category in use can't be deleted until its expenses are moved to another one.
 
+**Each category has a colour of its own**, so the charts tell them apart: there are 24 colours, and a colour another category has (a hidden one too) can't be chosen. So a house has at most 24 categories, hidden ones included; to add a 25th, delete one first. A new category starts with the first free colour, and a deleted one that's brought back gets a free colour if another took its own.
+
 | Category | Includes |
 | --- | --- |
 | Housing (דיור) | Mortgage or rent, city tax (ארנונה), building committee fee (ועד בית), home insurance |
@@ -114,11 +119,11 @@ An optional monthly budget per category. All adults get an alert at **80% and 10
 
 ## Dashboard
 
-At the top of the money screen, in place of the month summary, with the month's expenses listed under it. One month at a time, with a month picker:
+At the top of the money screen, in place of the month summary, with the month's expenses listed under it. One month at a time, with a month picker. Moving to another month (the picker, a trend column) keeps the expense list's category filter and what the month is compared with; "All" clears the filter.
 
 - **Income vs. expenses**, and what's left.
 - **Spending by category** (pie chart).
-- **Must vs. nice-to-have** share of spending.
+- **Must vs. nice-to-have** share of spending: must in green, nice-to-have in red (also on a tag's page and in the year view).
 - **Trend** over the 12 months ending with the picked month: income, expenses, what's left. Months before the house's first data are empty, not ₪0.
 - **Budgets:** progress bar per category, largest share first, warning from 80% and "Over budget" above 100%, and the month's total against the sum of the budgets.
 - **Stores:** spending per store and average spend per shopping trip (expenses not from a trip count in the spending, not the average).

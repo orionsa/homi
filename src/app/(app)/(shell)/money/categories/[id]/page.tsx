@@ -6,7 +6,7 @@ import { formatMoney, formatMonth } from "@/lib/format";
 import { isMonth, monthOf, todayIn } from "@/lib/months";
 import { requireReleased } from "@/lib/release";
 import { getCategoryHistory, isFinanceError, listCategories } from "@/modules/finance";
-import { Card, isMemberColor, Text, TrendChart } from "@/ui";
+import { Card, isCategoryColor, Text, TrendChart } from "@/ui";
 
 import { chartLabels, monthLabels } from "../../dashboard/chart-labels";
 import { MoneyScreen } from "../../MoneyScreen";
@@ -74,7 +74,7 @@ export default async function CategoryPage({
             {...labels.trend}
             mode="single"
             label={t("chartLabel", { name })}
-            color={isMemberColor(category.color) ? category.color : "accent"}
+            color={isCategoryColor(category.color) ? category.color : "accent"}
             months={history.months.map((each) => ({
               key: each.month,
               ...monthLabels(each.month, locale),

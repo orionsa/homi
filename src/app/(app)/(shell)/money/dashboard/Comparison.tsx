@@ -4,6 +4,7 @@ import { formatMonth, formatMoney } from "@/lib/format";
 import type { Compare, Dashboard } from "@/modules/finance";
 import { Card, ComparisonBars, SectionTabs, Text } from "@/ui";
 
+import { monthViewHref, type MonthView } from "../month-view";
 import { chartLabels, type CategoryInfo } from "./chart-labels";
 
 /**
@@ -19,8 +20,10 @@ export async function Comparison({
   dashboard,
   categoryOf,
   locale,
+  view,
 }: {
   dashboard: Dashboard;
+  view: MonthView;
   categoryOf: (id: string) => CategoryInfo;
   locale: string;
 }) {
@@ -44,7 +47,7 @@ export async function Comparison({
           label={t("switchLabel")}
           items={options.map((option) => ({
             label: option.label,
-            href: `/money?month=${month}${option.value === "year" ? "&compare=year" : ""}#comparison`,
+            href: monthViewHref(view, { compare: option.value }, "comparison"),
             current: option.value === compare,
           }))}
         />

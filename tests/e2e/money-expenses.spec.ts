@@ -26,6 +26,7 @@ const TEXT = {
     nice: "לא הכרחי",
     save: "שמירה",
     moreDetails: "פרטים נוספים",
+    tags: "תגיות",
     date: "תאריך",
     paidBy: "מי שילם/ה",
     paymentMethod: "אמצעי תשלום",
@@ -56,6 +57,7 @@ const TEXT = {
     nice: "Nice-to-have",
     save: "Save",
     moreDetails: "More details",
+    tags: "Tags",
     date: "Date",
     paidBy: "Paid by",
     paymentMethod: "Payment method",
@@ -167,6 +169,9 @@ test("003 AC-1.1 quick add opens with the amount focused and must selected", asy
   const details = page.getByRole("button", { name: text.moreDetails });
   await expect(details).toHaveAttribute("aria-expanded", "false");
   await expect(page.getByLabel(text.date)).toBeHidden();
+  // The description and tags are optional but always shown (owner, 2026-12-19).
+  await expect(page.getByLabel(text.description, { exact: true })).toBeVisible();
+  await expect(page.getByLabel(text.tags, { exact: true })).toBeVisible();
   await details.click();
   await expect(page.getByLabel(text.date)).toHaveValue(todayInIsrael());
   expect(violations).toEqual([]);

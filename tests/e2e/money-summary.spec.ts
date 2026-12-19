@@ -133,6 +133,13 @@ test("003 AC-2.4 tapping a category filters the list", async ({
   await expect(page).toHaveURL(/category=/);
   await expect(listItems(page)).toHaveCount(1);
   await expect(listItems(page).first()).toContainText("Weekly shop");
+  // Moving to another month keeps the filter (the product owner, 2026-12-19).
+  const filtered = new URL(page.url()).searchParams.get("category");
+  await page.getByRole("link", { name: /^(החודש הקודם|Previous month)$/ }).click();
+  await expect(page).toHaveURL(new RegExp(`category=${filtered}`));
+  await expect(page.getByText(text.supermarket).first()).toBeVisible();
+  await page.goBack();
+  await expect(listItems(page)).toHaveCount(1);
   await page.getByRole("link", { name: text.all, exact: true }).click();
   await expect(page).not.toHaveURL(/category=/);
   await expect(listItems(page)).not.toHaveCount(1);

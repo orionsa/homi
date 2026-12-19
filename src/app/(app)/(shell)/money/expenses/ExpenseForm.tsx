@@ -79,9 +79,11 @@ const PAYMENT_METHODS = ["", "credit_card", "cash", "bank_transfer", "other"] as
  * An expense's form (spec 003, AC-1.1–1.4, AC-1.6; research R13).
  *
  * Quick add first: the amount (focused, decimal keypad), the category grid,
- * must or nice-to-have, Save. "More details" opens the rest on the same
- * page: date, payer, payment method, description and for whom. The details
- * are only hidden while closed, never removed, so nothing typed is lost.
+ * must or nice-to-have, then the description and tags, both optional but
+ * always shown (the owner, 2026-12-19: almost every expense has a
+ * description), Save. "More details" opens the rest on the same page: date,
+ * payer, payment method, store and for whom. The details are only hidden
+ * while closed, never removed, so nothing typed is lost.
  */
 export function ExpenseForm({
   expenseId,
@@ -212,6 +214,26 @@ export function ExpenseForm({
         name="isMust"
       />
 
+      {/* Optional, but on almost every expense: always shown (owner, 2026-12-19). */}
+      <Input
+        label={t("expense.description")}
+        name="description"
+        defaultValue={values.description}
+        maxLength={200}
+        hint={t("expense.descriptionHint")}
+      />
+      <Combobox
+        label={t("tags")}
+        options={tagOptions}
+        value={tags}
+        onChange={setTags}
+        multiple
+        createLabel={(name) => t("create", { name: isolate(name) })}
+        removeLabel={(name) => t("remove", { name })}
+        maxLength={40}
+        name="tags"
+      />
+      <input type="hidden" name="tagsSent" value="yes" />
       <div>
         <Button
           variant="ghost"
@@ -242,18 +264,6 @@ export function ExpenseForm({
           }))}
         />
         <Combobox
-          label={t("tags")}
-          options={tagOptions}
-          value={tags}
-          onChange={setTags}
-          multiple
-          createLabel={(name) => t("create", { name: isolate(name) })}
-          removeLabel={(name) => t("remove", { name })}
-          maxLength={40}
-          name="tags"
-        />
-        <input type="hidden" name="tagsSent" value="yes" />
-        <Combobox
           label={t("store")}
           options={storeOptions}
           value={store}
@@ -264,13 +274,6 @@ export function ExpenseForm({
           name="store"
         />
         <input type="hidden" name="storeSent" value="yes" />
-        <Input
-          label={t("expense.description")}
-          name="description"
-          defaultValue={values.description}
-          maxLength={200}
-          hint={t("expense.descriptionHint")}
-        />
         <fieldset className="flex flex-col gap-1">
           <legend className="mb-1 text-start text-label font-medium text-foreground">
             {t("expense.forWhom")}

@@ -1,4 +1,4 @@
-import type { MemberColor } from "../member-colors";
+import { categoryColorValue, type CategoryColor } from "../category-colors";
 import { HATCH, hatchTint } from "../hatch";
 
 /**
@@ -7,11 +7,12 @@ import { HATCH, hatchTint } from "../hatch";
  */
 
 /** A chart colour: a category's colour (1–12, the member colours) or a token. */
-export type ChartColor = MemberColor | "accent" | "warning" | "danger" | "info" | "muted";
+export type ChartColor =
+  CategoryColor | "accent" | "warning" | "danger" | "info" | "success" | "muted";
 
 /** The CSS colour of a chart colour, from the design tokens (src/ui/tokens.css). */
 export function chartColor(color: ChartColor): string {
-  if (typeof color === "number") return `var(--member-${color})`;
+  if (typeof color === "number") return categoryColorValue(color);
   if (color === "muted") return "var(--muted-foreground)";
   return `var(--${color})`;
 }

@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 
 import { withUserTransaction } from "@/lib/db/transaction";
 import { listCategories } from "@/modules/finance";
-import { Button, Card, Chip, Text } from "@/ui";
+import { Button, Card, categoryColors, Chip, isCategoryColor, Text } from "@/ui";
 
 import { MoneyScreen } from "../../MoneyScreen";
 
@@ -23,6 +23,10 @@ export default async function CategoriesPage() {
   const categories = await withUserTransaction(user, (tx) =>
     listCategories(tx, { includeHidden: true }),
   );
+  // Each category has a colour of its own (decision #91): a new one starts
+  // with the first free colour; with all 24 taken, no more can be added.
+  const taken = categories.map((category) => category.color).filter(isCategoryColor);
+  const free = categoryColors.find((color) => !taken.includes(color));
   return (
     <MoneyScreen title={t("categoriesPage.title")} section="settings" back="/money/settings">
       <ol className="flex flex-col gap-2" aria-label={t("categoriesPage.title")}>
@@ -58,7 +62,12 @@ export default async function CategoriesPage() {
           <Text variant="subtitle" as="h2" id="add-category">
             {t("categoriesPage.addTitle")}
           </Text>
-          <CategoryForm />
+          {free === undefined ? (
+            <Text tone="muted">{t("categoriesPage.full", { count: categoryColors.length })}</Text>
+          ) : (
+            // Keyed by the free colour: after adding one, the form starts again with the next.
+            <CategoryForm key={free} color={free} taken={taken} />
+          )}
         </div>
       </Card>
     </MoneyScreen>

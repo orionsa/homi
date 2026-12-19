@@ -319,7 +319,8 @@
       "pie": "Six categories, Bills with an estimated part; rows are links",
       "trend": "12 months: two without data, this month with an estimated part, one with more out than in",
       "trendSingle": "One category, its budget stepping from ₪800 to ₪1,000, two months over it",
-      "comparison": "Up, down and new"
+      "comparison": "Up, down and new",
+      "categoryColours": "Category colours (some taken)"
     },
     "samples": {
       "text": "Hello, home",
@@ -455,7 +456,8 @@
       "bills": "Bills",
       "lastTwelveMonths": "The last 12 months",
       "byCategory": "Expenses by category",
-      "comparedWith": "Compared with last month"
+      "comparedWith": "Compared with last month",
+      "colourTaken": "Colour {n}, taken"
     }
   },
   "palettes": {
@@ -507,7 +509,9 @@
     "paid-again": "This bill payment was paid again in the meantime, so this expense can't be restored.",
     "already-recorded": "This shopping trip's expenses are already in money.",
     "no-budget": "This category has no budget this month.",
-    "invalid": "Something here isn't right. Check it and try again."
+    "invalid": "Something here isn't right. Check it and try again.",
+    "color-taken": "Another category already has this colour. Pick another.",
+    "too-many-categories": "A house can have up to 24 categories. To add one, delete another first."
   },
   "financeCategories": {
     "housing": "Housing",
@@ -1510,6 +1514,7 @@
       "oneEmoji": "Type one emoji.",
       "color": "Colour",
       "colorName": "Colour {number}",
+      "colorTaken": "Colour {number}, used by another category",
       "add": "Add category",
       "added": "Category added",
       "editTitle": "Edit the category",
@@ -1522,7 +1527,8 @@
       "delete": "Delete category",
       "deleted": "Category deleted",
       "restored": "Category restored",
-      "chooseEmoji": "Choose an emoji."
+      "chooseEmoji": "Choose an emoji.",
+      "full": "A house can have up to {count} categories, each with its own colour. To add one, delete another first."
     },
     "storesPage": {
       "title": "Stores",

@@ -26,6 +26,7 @@ The tables behind Homi, one Postgres schema per module. This is the design-level
 - 2026-12-17: the `tasks-unassigned-soon` schedule (spec 008, T011, migration 0025): hourly at minute 20.
 - 2026-12-17: the `finance-bills-waiting` schedule (spec 008, T010, migration 0024): hourly at minute 25.
 - 2026-12-17: one browser used by two accounts (spec 008, T006, migration 0023): `notifications.take_over_device` turns the other person's device off when the caller holds the same subscription (address and both keys), so a device follows whoever allowed notifications last.
+- 2026-12-19: `finance.categories.color` is 1–24 and unique per house among categories not deleted (migration 0033, decision #91); `notifications.queue` announces each row added, read, withdrawn or removed on its person's Realtime channel (migration 0034, decision #92).
 
 ## Conventions (every table)
 
@@ -84,7 +85,7 @@ How repeating tasks work:
 
 | Table | Key fields |
 | --- | --- |
-| `categories` | default key (nullable; its name is translated) or the house's own name, emoji, colour, sort order, hidden. Seeded per house from the default list by `finance.add_default_categories` |
+| `categories` | default key (nullable; its name is translated) or the house's own name, emoji, colour (1–24, one per category in the house, so at most 24 not deleted; decision #91), sort order, hidden. Seeded per house from the default list by `finance.add_default_categories` |
 | `stores` | name (unique in the house, ignoring case), hidden |
 | `expenses` | amount, category, is must, paid on (date), paid by, payment method, description, store (nullable), source (`manual` / `shopping` / `task` / `recurring`) + source id (a recurring period for `recurring`), covers from + covers months (nullable, for an expense spread over months) |
 | `expense_months` | expense, month (first day), amount, refunded (this month's share of the expense's refunds) |

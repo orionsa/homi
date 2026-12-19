@@ -5,7 +5,7 @@ import { getTranslations } from "next-intl/server";
 import type { Transaction } from "@/lib/db/transaction";
 import { listCategories, listStores, searchTags } from "@/modules/finance";
 import { getMemberLabels, listMembers } from "@/modules/identity";
-import { isMemberColor, type CategoryChoice } from "@/ui";
+import { isCategoryColor, type CategoryChoice } from "@/ui";
 
 import { categoryNamer } from "../money-server";
 
@@ -35,7 +35,7 @@ export async function expenseFormData(
       id: category.id,
       name: nameOf(category),
       emoji: category.emoji,
-      color: isMemberColor(category.color) ? category.color : 1,
+      color: isCategoryColor(category.color) ? category.color : 1,
     }));
 
   const active = await listMembers(tx);
