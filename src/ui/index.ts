@@ -115,6 +115,7 @@ export { SideNav, type SideNavProps } from "./components/SideNav";
 export { Steps, type StepsProps } from "./components/Steps";
 export { SummaryTiles, type SummaryTilesProps } from "./components/SummaryTiles";
 export { EventRow, type EventRowProps } from "./components/EventRow";
+export { FileRow, type FileRowProps } from "./components/FileRow";
 export {
   DocumentRow,
   type DocumentRowOwner,
@@ -170,6 +171,8 @@ export {
   CircleUser,
   Eye,
   EyeOff,
+  ExternalLink,
+  FileImage,
   FileText,
   House,
   ImagePlus,
@@ -181,6 +184,7 @@ export {
   navIcons,
   Pencil,
   Plus,
+  RefreshCw,
   Settings,
   Share2,
   Spinner,

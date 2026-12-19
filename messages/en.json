@@ -247,7 +247,8 @@
       "pieChart": "Pie chart",
       "trendChart": "Trend chart",
       "comparisonBars": "Comparison bars",
-      "documentRow": "Document row"
+      "documentRow": "Document row",
+      "fileRow": "File row"
     },
     "rows": {
       "weights": "Weights",
@@ -322,7 +323,8 @@
       "trendSingle": "One category, its budget stepping from ₪800 to ₪1,000, two months over it",
       "comparison": "Up, down and new",
       "categoryColours": "Category colours (some taken)",
-      "documentRows": "Taken, open pool, waiting for a new date, cancelled, on its way, later and expired"
+      "documentRows": "Taken, open pool, waiting for a new date, cancelled, on its way, later and expired",
+      "fileRows": "A PDF with Open, Replace and Remove, and a photo with Open"
     },
     "samples": {
       "text": "Hello, home",
@@ -467,7 +469,9 @@
       "documentLicence": "Driving licence",
       "documentOldWarranty": "Old laptop warranty",
       "documentIdCard": "ID card",
-      "documentCar": "Mazda 3"
+      "documentCar": "Mazda 3",
+      "filePdf": "car-policy-2027.pdf",
+      "filePhoto": "fridge-receipt.jpg"
     }
   },
   "palettes": {
@@ -2141,6 +2145,11 @@
       "empty": "No deleted documents.",
       "details": "{type} · expires {expiresOn} · deleted on {date}",
       "restore": "Restore"
+    },
+    "file": {
+      "open": "Open",
+      "replace": "Replace",
+      "remove": "Remove"
     }
   }
 }

@@ -247,7 +247,8 @@
       "pieChart": "תרשים עוגה",
       "trendChart": "תרשים מגמה",
       "comparisonBars": "פסי השוואה",
-      "documentRow": "שורת מסמך"
+      "documentRow": "שורת מסמך",
+      "fileRow": "שורת קובץ"
     },
     "rows": {
       "weights": "עובי",
@@ -322,7 +323,8 @@
       "trendSingle": "קטגוריה אחת, התקציב עולה מ־₪800 ל־₪1,000, שני חודשים מעליו",
       "comparison": "עלייה, ירידה וחדש",
       "categoryColours": "צבעי קטגוריות (חלקם תפוסים)",
-      "documentRows": "נלקחה, במשימות הפתוחות, מחכה לתאריך חדש, בוטלה, בדרך, מאוחר יותר ופג"
+      "documentRows": "נלקחה, במשימות הפתוחות, מחכה לתאריך חדש, בוטלה, בדרך, מאוחר יותר ופג",
+      "fileRows": "קובץ PDF עם פתיחה, החלפה והסרה, ותמונה עם פתיחה"
     },
     "samples": {
       "text": "שלום, בית",
@@ -467,7 +469,9 @@
       "documentLicence": "רישיון נהיגה",
       "documentOldWarranty": "אחריות למחשב הישן",
       "documentIdCard": "תעודת זהות",
-      "documentCar": "מאזדה 3"
+      "documentCar": "מאזדה 3",
+      "filePdf": "פוליסת-רכב-2027.pdf",
+      "filePhoto": "קבלה-מקרר.jpg"
     }
   },
   "palettes": {
@@ -2141,6 +2145,11 @@
       "empty": "אין מסמכים שנמחקו.",
       "details": "{type} · תוקף עד {expiresOn} · נמחק ב-{date}",
       "restore": "שחזור"
+    },
+    "file": {
+      "open": "פתיחה",
+      "replace": "החלפה",
+      "remove": "הסרה"
     }
   }
 }

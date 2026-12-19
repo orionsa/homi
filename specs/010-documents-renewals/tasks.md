@@ -316,10 +316,10 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
 
 **Independent test**: on a preview link, attach a PDF and a photo and open them; a passport has no file field; House B can't open House A's file by its address; automated tests prove the database and the bucket refuse a file for an ID document.
 
-- [ ] T012 [P] [US1] Add `FileRow` to `@/ui` and the gallery, in src/ui/components/FileRow.tsx
+- [x] T012 [P] [US1] Add `FileRow` to `@/ui` and the gallery, in src/ui/components/FileRow.tsx
   - **Blocked by**: none
   - **Covers**: AC-1.5 (component part), AC-6.4 (component part)
-  - **Files**: src/ui/components/FileRow.tsx and FileRow.test.tsx (new), src/ui/index.ts, src/app/dev/ui/page.tsx
+  - **Files**: src/ui/components/FileRow.tsx and FileRow.test.tsx (new), src/ui/index.ts, src/ui/icons.tsx (`ExternalLink`, `FileImage`, `RefreshCw`), src/app/dev/ui/page.tsx and sections/DocumentsSection.tsx, tests/e2e/gallery.spec.ts, messages (`documents.file`, the gallery's samples), docs/architecture/ui-components.md
   - **Acceptance criteria**: a file's icon (PDF or photo), its name and size, and "Open", "Replace", "Remove" buttons (each optional, texts passed in); "Open" opens its link in a new tab; logical start/end layout.
   - **Tests**: unit "010 AC-1.5 FileRow shows the file's name and size and opens it in a new tab", "010 AC-6.4 FileRow offers Replace and Remove", in rtl and ltr.
   - **How to test manually**: `npm run dev`, open `/dev/ui`: `FileRow` for a PDF and a photo, in Hebrew and English.

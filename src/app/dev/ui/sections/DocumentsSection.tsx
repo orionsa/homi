@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 
-import { DocumentRow } from "@/ui";
+import { DocumentRow, FileRow, toast } from "@/ui";
 
 import { GalleryRow, GallerySection } from "./GallerySection";
 import { sampleMembers } from "./sample-people";
@@ -113,6 +113,35 @@ export function DocumentRowSection() {
             />
           </li>
         </ul>
+      </GalleryRow>
+    </GallerySection>
+  );
+}
+
+/** FileRow: a PDF with Open, Replace and Remove, and a photo with Open only. Sample files only. */
+export function FileRowSection() {
+  const t = useTranslations("gallery");
+  const file = useTranslations("documents.file");
+  const tapped = (label: string) => () => toast({ message: label });
+  return (
+    <GallerySection code="FileRow" name={t("components.fileRow")}>
+      <GalleryRow label={t("rows.fileRows")}>
+        <div className="flex w-full flex-col gap-3">
+          <FileRow
+            kind="pdf"
+            name={t("samples.filePdf")}
+            size="1.2 MB"
+            open={{ label: file("open"), href: "#gallery-FileRow" }}
+            replace={{ label: file("replace"), onReplace: tapped(file("replace")) }}
+            remove={{ label: file("remove"), onRemove: tapped(file("remove")) }}
+          />
+          <FileRow
+            kind="photo"
+            name={t("samples.filePhoto")}
+            size="240 KB"
+            open={{ label: file("open"), href: "#gallery-FileRow" }}
+          />
+        </div>
       </GalleryRow>
     </GallerySection>
   );
