@@ -486,7 +486,7 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
 
 **Independent test**: on a preview link, mark a renewal task done and enter a new date; mark another done and skip, and see the document ask for it; change a document's date directly while its task is open and see the task done.
 
-- [ ] T019 [US5] Add `recordRenewal`, `recreateRenewal`, `getRenewalForTask`, and finish the open task on a direct date change
+- [x] T019 [US5] Add `recordRenewal`, `recreateRenewal`, `getRenewalForTask`, and finish the open task on a direct date change
   - **Blocked by**: T006
   - **Covers**: AC-5.1 (module part), AC-5.3 (module part), AC-5.4, AC-5.5, AC-5.6 (module part), AC-5.7 (module part)
   - **Files**: src/modules/documents/commands/renewals.ts (`recordRenewal`, `recreateRenewal`), commands/update.ts (`tasks.finishRenewalTask` when the new date's window hasn't started), src/modules/documents/queries/forTask.ts (new), src/modules/documents/index.ts, tests/integration/renewals.test.ts
@@ -501,7 +501,8 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
     - "010 AC-5.6 a cancelled or deleted renewal task leaves the document cancelled, and Create again makes a new task".
     - "010 AC-5.7 Done from a reminder notification leaves the document waiting for a new date".
     - Two adults finishing at once: the second is refused, and isn't asked (edge case).
-  - **How to test manually**: `npm run test:integration -- renewals`: passes. (The dialogs come with T020.)
+  - **How to test manually**: `npm run test:integration -- documents-renewed`: passes. (The dialogs come with T020.)
+  - **As built**: the tests are in tests/integration/documents-renewed.test.ts (`npm run test:integration -- documents-renewed`), with "010 AC-5.2 …" for `isLinkedToBill` too. Besides the contract: `recordRenewal` also refuses `changed` while the renewal task is still on (open, asked or taken), since the date is then changed on the document (AC-5.4); `recreateRenewal` refuses `changed` unless the task was cancelled or deleted, so it can't make a second task. The concurrency edge case is two adults entering a new date at once: one is saved, the other refused `date-not-later` (the second `markDone` is already refused by spec 007's row lock).
 
 - [ ] T020 [US5] Ask "Renewed until?" on the task page, skip the cost question for linked bills, and show "Enter the new expiry date" and "Create the renewal task again"
   - **Blocked by**: T008, T009, T019

@@ -1,14 +1,17 @@
 import { sql } from "kysely";
 
 import type { Transaction } from "@/lib/db/transaction";
-import { todayIn } from "@/lib/months";
+import { isDay, todayIn } from "@/lib/months";
 import { localDayAndTime } from "@/lib/zoned-time";
 import { getMemberNames, listAdults, listHousesForJobs } from "@/modules/identity";
 import { enqueue, type NotificationAction } from "@/modules/notifications";
-import { createRenewalTask } from "@/modules/tasks";
+import { createRenewalTask, getRenewalTasks } from "@/modules/tasks";
 
 import { isInsideWindow, snoozesThatFit } from "../rules/renewal-state";
 import { renewalKindFor, type DocumentType } from "../schemas";
+import { requireMember } from "../current";
+import { DocumentError } from "../errors";
+import { idSchema } from "../schemas";
 import { lockDocument } from "./document-store";
 
 /** The house, as renewals need it: which house, and its calendar. */
@@ -159,5 +162,72 @@ export async function sendComingUp(
       dedupeKey: notice.dedupeKey,
     },
     now,
+  );
+}
+
+/**
+ * "Renewed until?" (research R9; AC-5.1, AC-5.3): the document's new expiry
+ * date, after its renewal task was marked done, or later from the document
+ * ("Renewed? Enter the new expiry date"). Refuses `date-not-later` for a date
+ * on or before the current one, and `changed` while its renewal task is still
+ * on (the date is then changed on the document, AC-5.4). The next renewal
+ * task comes when the new window starts, or at once when the new date is
+ * already inside it.
+ */
+export async function recordRenewal(
+  tx: Transaction,
+  id: unknown,
+  newExpiresOn: unknown,
+): Promise<void> {
+  const { member, house } = await requireMember(tx);
+  const documentId = idSchema.safeParse(id);
+  if (!documentId.success || typeof newExpiresOn !== "string" || !isDay(newExpiresOn)) {
+    throw new DocumentError("invalid");
+  }
+  const document = await lockDocument(tx, house.id, documentId.data);
+  if (newExpiresOn <= document.expiresOn) throw new DocumentError("date-not-later");
+  // While its renewal task is still on, the date is changed on the document instead (AC-5.4).
+  if (await isStillOn(tx, house.id, document.renewalTaskId)) throw new DocumentError("changed");
+  await tx
+    .updateTable("documents.documents")
+    .set({ expires_on: newExpiresOn })
+    .where("id", "=", document.id)
+    .execute();
+  await ensureRenewal(tx, house, document.id, member.id);
+}
+
+/**
+ * "Create the renewal task again" (AC-5.6), after its renewal task was
+ * cancelled or deleted: forgets that a task was made for this expiry date,
+ * then makes one as a save would. Refuses `changed` while its renewal task
+ * is still on (open, asked or taken) or already done.
+ */
+export async function recreateRenewal(tx: Transaction, id: unknown): Promise<void> {
+  const { member, house } = await requireMember(tx);
+  const documentId = idSchema.safeParse(id);
+  if (!documentId.success) throw new DocumentError("invalid");
+  const document = await lockDocument(tx, house.id, documentId.data);
+  const task = document.renewalTaskId
+    ? (await getRenewalTasks(tx, house.id, [document.renewalTaskId])).get(document.renewalTaskId)
+    : undefined;
+  if (task && !task.deleted && task.status !== "cancelled") throw new DocumentError("changed");
+  await tx
+    .updateTable("documents.documents")
+    .set({ renewal_for: null })
+    .where("id", "=", document.id)
+    .execute();
+  await ensureRenewal(tx, house, document.id, member.id);
+}
+
+/** Whether a renewal task is still on: open, asked or taken, and not deleted. */
+async function isStillOn(
+  tx: Transaction,
+  houseId: string,
+  taskId: string | null,
+): Promise<boolean> {
+  if (!taskId) return false;
+  const task = (await getRenewalTasks(tx, houseId, [taskId])).get(taskId);
+  return (
+    task !== undefined && !task.deleted && task.status !== "done" && task.status !== "cancelled"
   );
 }

@@ -43,11 +43,11 @@ Refusals are `DocumentError` codes (`DOCUMENT_ERROR_CODES`), translated by the s
 ### `recordRenewal(tx, id, newExpiresOn): Promise<void>`
 
 - "Renewed until?" (AC-5.1, AC-5.3): sets the new expiry date. The next renewal task then comes when its window starts.
-- **Refuses:** `date-not-later` for a date on or before the current one.
+- **Refuses:** `date-not-later` for a date on or before the current one; `changed` while its renewal task is still on (the date is then changed on the document, AC-5.4).
 
 ### `recreateRenewal(tx, id): Promise<void>`
 
-- "Create the renewal task again" (AC-5.6): clears `renewal_for`, then `ensureRenewal`.
+- "Create the renewal task again" (AC-5.6): clears `renewal_for`, then `ensureRenewal`. Refuses `changed` unless its renewal task was cancelled or deleted.
 
 ### `snoozeRenewal(tx, taskId, days: 1 | 7): Promise<{ remindAt: Date }>`
 
