@@ -186,6 +186,21 @@ describe("Renewed until? (research R9)", () => {
     // "Did this cost anything?" is asked only by the task page, after its own Mark done.
   });
 
+  it("moving the date earlier, with a shorter lead time, is a correction: the open task stays open", async () => {
+    const { id, taskId, expiresOn } = await renewing("Corrected insurance");
+    const document = await as(dana, (tx) => getDocument(tx, id));
+    await as(dana, (tx) =>
+      updateDocument(tx, id, {
+        name: "Corrected insurance",
+        type: "insurance",
+        expiresOn: addDays(expiresOn, -1),
+        leadDays: 7,
+        seenUpdatedAt: document!.updatedAt.toISOString(),
+      }),
+    );
+    expect(await tasksOf(id)).toEqual([expect.objectContaining({ id: taskId, status: "open" })]);
+  });
+
   it("010 AC-5.5 Not done after all puts the task back, and the date entered stays", async () => {
     const { id, taskId, expiresOn } = await renewing("Undone insurance");
     await done(dana, taskId);

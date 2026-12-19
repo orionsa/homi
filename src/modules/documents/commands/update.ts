@@ -19,7 +19,7 @@ const seenSchema = z.object({ seenUpdatedAt: z.coerce.date() });
  *
  * - Refuses `changed` when someone saved the document since the form loaded it.
  * - A change to an ID type clears its file in the same update (AC-2.3).
- * - A new expiry date whose window hasn't started, while its renewal task is
+ * - A later expiry date whose window hasn't started, while its renewal task is
  *   open: the renewal was done without the task, so the task is marked done
  *   by this adult (AC-5.4, research R9), with no cost question. The next
  *   task comes when the new window starts.
@@ -69,8 +69,9 @@ export async function updateDocument(tx: Transaction, id: unknown, input: unknow
     change.type !== current.type ||
     change.expiresOn !== current.expiresOn ||
     change.memberId !== current.memberId;
+  // A later date only: moving it earlier is a correction, not a renewal.
   const renewedAhead =
-    change.expiresOn !== current.expiresOn &&
+    change.expiresOn > current.expiresOn &&
     !isInsideWindow(todayIn(house.timeZone), {
       expiresOn: change.expiresOn,
       leadDays: change.leadDays,
