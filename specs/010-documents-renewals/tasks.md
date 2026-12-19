@@ -48,7 +48,7 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
 
 **Independent test**: `npm run test:db && npm run test:integration && npm run test:unit` pass, including the new `010 AC-…` tests, and spec 007's task tests pass unchanged.
 
-- [ ] T001 Add the `documents` schema, both tables, their checks and policies, the bucket and the `documents` switch in supabase/migrations/0035_documents.sql
+- [x] T001 Add the `documents` schema, both tables, their checks and policies, the bucket and the `documents` switch in supabase/migrations/0035_documents.sql
   - **Blocked by**: none (the plan, PR #146, is merged)
   - **Covers**: AC-1.3 (database part), AC-2.2 (table part), AC-6.1 (database part), AC-8.1 (table part)
   - **Files**:

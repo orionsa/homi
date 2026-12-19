@@ -67,6 +67,12 @@ const NOTIFICATIONS_TABLES_REFERRING_FIRST = [
   "notifications.quiet_hours",
 ] as const;
 
+/** Every documents table (spec 010), the ones that refer to others first. Fixed names, never input. */
+const DOCUMENTS_TABLES_REFERRING_FIRST = [
+  "documents.renewal_snoozes",
+  "documents.documents",
+] as const;
+
 export type E2eMember = {
   email: string;
   password: string;
@@ -127,6 +133,8 @@ export async function removeMember(member: E2eMember): Promise<void> {
       for (const table of NOTIFICATIONS_TABLES_REFERRING_FIRST) {
         await tx.unsafe(`delete from ${table} where member_id = $1`, [member.memberId]);
       }
+      // Spec 010: their snoozes.
+      await tx`delete from documents.renewal_snoozes where member_id = ${member.memberId}`;
       await tx`delete from identity.setup_steps where member_id = ${member.memberId}`;
       await tx`delete from identity.members where id = ${member.memberId}`;
     });
@@ -192,6 +200,10 @@ export async function removeNewcomer(newcomer: E2eNewcomer): Promise<void> {
       await tx`set local session_replication_role = replica`;
       if (houses.length > 0) {
         await tx`delete from platform.audit_log where house_id = any(${houses})`;
+        // Spec 010: a house made in a test may have documents.
+        for (const table of DOCUMENTS_TABLES_REFERRING_FIRST) {
+          await tx.unsafe(`delete from ${table} where house_id = any($1)`, [houses]);
+        }
         // Spec 008: a house made in a test may have notifications.
         for (const table of NOTIFICATIONS_TABLES_REFERRING_FIRST) {
           await tx.unsafe(`delete from ${table} where house_id = any($1)`, [houses]);
