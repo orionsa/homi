@@ -205,10 +205,10 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
     - Every query reads only the caller's house.
   - **How to test manually**: `npm run test:integration -- documents-list`: passes.
 
-- [ ] T007 [P] [US3] Add `DocumentRow` to `@/ui` and the gallery, in src/ui/components/DocumentRow.tsx
+- [x] T007 [P] [US3] Add `DocumentRow` to `@/ui` and the gallery, in src/ui/components/DocumentRow.tsx
   - **Blocked by**: none
   - **Covers**: AC-3.2 (component part)
-  - **Files**: src/ui/components/DocumentRow.tsx and DocumentRow.test.tsx (new), src/ui/index.ts, src/app/dev/ui/page.tsx (the gallery), tests/e2e/gallery.spec.ts (if it lists components)
+  - **Files**: src/ui/components/DocumentRow.tsx and DocumentRow.test.tsx (new), src/ui/index.ts, src/app/dev/ui/page.tsx and src/app/dev/ui/sections/DocumentsSection.tsx (the gallery), tests/e2e/gallery.spec.ts, messages/{en,he}.json (`documents.types`, `documents.row`, the gallery's samples), docs/architecture/ui-components.md
   - **Acceptance criteria**:
     - A row with the document's name, its type, its owner (a member's `Avatar` and colour, or a car icon and label, or nothing), its expiry date and how far away, and a state line in words (for example "Dana has it", "Open pool", "Renewed? Enter the new expiry date"); the whole row is a link.
     - Texts are passed in (the component has no strings of its own); logical start/end layout; the state never shown by colour alone.
