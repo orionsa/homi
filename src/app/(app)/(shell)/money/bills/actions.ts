@@ -13,7 +13,7 @@ import {
 } from "@/modules/finance";
 
 import type { MoneyFormError } from "../expenses/actions";
-import { moneyAction, moneyErrorOf, revalidateMoney } from "../money-server";
+import { moneyAction, moneyErrorOf, afterMoneyChange } from "../money-server";
 
 /**
  * The bills screens' actions (spec 003, T012; contracts/routes.md
@@ -59,7 +59,7 @@ export async function createBillAction(
   } catch (error) {
     return { error: moneyErrorOf(error) };
   }
-  revalidateMoney();
+  await afterMoneyChange();
   return { done: true, to: `/money/bills/${id}` };
 }
 
@@ -89,7 +89,7 @@ export async function confirmPeriodAction(
         coversMonths: coversMonths === undefined ? undefined : Number(coversMonths),
       }),
     );
-    revalidateMoney();
+    await afterMoneyChange();
     return { done: result.alreadyPaid ? "alreadyPaid" : "confirmed", to: back };
   } catch (error) {
     return { error: moneyErrorOf(error) };
@@ -138,7 +138,7 @@ export async function changeBillAction(
   } catch (error) {
     return { error: moneyErrorOf(error) };
   }
-  revalidateMoney();
+  await afterMoneyChange();
   return { done: true };
 }
 
@@ -156,7 +156,7 @@ export async function stopBillAction(
   } catch (error) {
     return { error: moneyErrorOf(error) };
   }
-  revalidateMoney();
+  await afterMoneyChange();
   return { done: true };
 }
 
@@ -168,7 +168,7 @@ export async function deleteBillAction(billId: string): Promise<{ error: MoneyFo
   } catch (error) {
     return { error: moneyErrorOf(error) };
   }
-  revalidateMoney();
+  await afterMoneyChange();
   return null;
 }
 
@@ -180,7 +180,7 @@ export async function restoreBillAction(billId: string): Promise<{ error: MoneyF
   } catch (error) {
     return { error: moneyErrorOf(error) };
   }
-  revalidateMoney();
+  await afterMoneyChange();
   return null;
 }
 
@@ -195,6 +195,6 @@ export async function skipPeriodAction(
   } catch (error) {
     return { error: moneyErrorOf(error) };
   }
-  revalidateMoney();
+  await afterMoneyChange();
   return null;
 }

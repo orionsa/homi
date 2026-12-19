@@ -17,7 +17,7 @@ import {
 } from "@/modules/finance";
 
 import type { MoneyFormError } from "../../expenses/actions";
-import { moneyAction, moneyErrorOf, revalidateMoney } from "../../money-server";
+import { moneyAction, moneyErrorOf, afterMoneyChange } from "../../money-server";
 
 /** How each kind of deleted record is brought back (later tasks add theirs). */
 const RESTORE: Record<DeletedKind, (tx: Transaction, id: string) => Promise<void>> = {
@@ -49,6 +49,6 @@ export async function restoreDeletedAction(
   } catch (error) {
     return { error: moneyErrorOf(error) };
   }
-  revalidateMoney();
+  await afterMoneyChange();
   return null;
 }

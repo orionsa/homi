@@ -4,7 +4,7 @@ import { withUserTransaction } from "@/lib/db/transaction";
 import { archiveTag, deleteTag, renameTag, restoreTag, unarchiveTag } from "@/modules/finance";
 
 import type { MoneyFormError } from "../expenses/actions";
-import { moneyAction, moneyErrorOf, revalidateMoney } from "../money-server";
+import { moneyAction, moneyErrorOf, afterMoneyChange } from "../money-server";
 
 /** The tag screens' actions (spec 003, T021; contracts/routes.md `/money/tags…`). */
 
@@ -26,7 +26,7 @@ export async function renameTagAction(
   } catch (error) {
     return { error: moneyErrorOf(error) };
   }
-  revalidateMoney();
+  await afterMoneyChange();
   return { done: true };
 }
 
@@ -40,7 +40,7 @@ export async function setTagArchivedAction(tagId: string, archived: boolean): Pr
   } catch (error) {
     return { error: moneyErrorOf(error) };
   }
-  revalidateMoney();
+  await afterMoneyChange();
   return null;
 }
 
@@ -52,7 +52,7 @@ export async function deleteTagAction(tagId: string): Promise<Result> {
   } catch (error) {
     return { error: moneyErrorOf(error) };
   }
-  revalidateMoney();
+  await afterMoneyChange();
   return null;
 }
 
@@ -63,6 +63,6 @@ export async function restoreTagAction(tagId: string): Promise<Result> {
   } catch (error) {
     return { error: moneyErrorOf(error) };
   }
-  revalidateMoney();
+  await afterMoneyChange();
   return null;
 }

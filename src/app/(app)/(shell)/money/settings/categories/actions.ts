@@ -13,7 +13,7 @@ import {
 import { moveListsToCategory } from "@/modules/shopping";
 
 import type { MoneyFormError } from "../../expenses/actions";
-import { moneyAction, moneyErrorOf, revalidateMoney } from "../../money-server";
+import { moneyAction, moneyErrorOf, afterMoneyChange } from "../../money-server";
 
 /** The category settings' actions (spec 003, T022; contracts/routes.md `/money/settings/categories`). */
 
@@ -39,7 +39,7 @@ export async function addCategoryAction(
   } catch (error) {
     return { error: moneyErrorOf(error) };
   }
-  revalidateMoney();
+  await afterMoneyChange();
   return { done: true, to: "/money/settings/categories" };
 }
 
@@ -65,7 +65,7 @@ export async function saveCategoryAction(
   } catch (error) {
     return { error: moneyErrorOf(error) };
   }
-  revalidateMoney();
+  await afterMoneyChange();
   return { done: true, to: "/money/settings/categories" };
 }
 
@@ -86,7 +86,7 @@ export async function moveCategoryAction(categoryId: string, by: -1 | 1): Promis
   } catch (error) {
     return { error: moneyErrorOf(error) };
   }
-  revalidateMoney();
+  await afterMoneyChange();
   return null;
 }
 
@@ -101,7 +101,7 @@ export async function setCategoryHiddenAction(
   } catch (error) {
     return { error: moneyErrorOf(error) };
   }
-  revalidateMoney();
+  await afterMoneyChange();
   return null;
 }
 
@@ -122,7 +122,7 @@ export async function deleteCategoryAction(categoryId: string, moveTo: string): 
   } catch (error) {
     return { error: moneyErrorOf(error) };
   }
-  revalidateMoney();
+  await afterMoneyChange();
   return null;
 }
 
@@ -133,6 +133,6 @@ export async function restoreCategoryAction(categoryId: string): Promise<Result>
   } catch (error) {
     return { error: moneyErrorOf(error) };
   }
-  revalidateMoney();
+  await afterMoneyChange();
   return null;
 }

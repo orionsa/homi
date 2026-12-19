@@ -14,7 +14,7 @@ import {
 } from "@/modules/finance";
 
 import type { MoneyFormError } from "../expenses/actions";
-import { moneyAction, moneyErrorOf, revalidateMoney } from "../money-server";
+import { moneyAction, moneyErrorOf, afterMoneyChange } from "../money-server";
 
 /**
  * The income screens' actions (spec 003, T016; contracts/routes.md
@@ -59,7 +59,7 @@ export async function addIncomeAction(
   } catch (error) {
     return { error: moneyErrorOf(error) };
   }
-  revalidateMoney();
+  await afterMoneyChange();
   return { done: "added", to: "/money/income" };
 }
 
@@ -109,7 +109,7 @@ export async function saveIncomeEntryAction(
   } catch (error) {
     return { error: moneyErrorOf(error) };
   }
-  revalidateMoney();
+  await afterMoneyChange();
   return { done: "saved", to };
 }
 
@@ -132,7 +132,7 @@ export async function saveRecurringIncomeAction(
   } catch (error) {
     return { error: moneyErrorOf(error) };
   }
-  revalidateMoney();
+  await afterMoneyChange();
   return { done: "saved", to: "/money/income" };
 }
 
@@ -147,7 +147,7 @@ async function run(
   } catch (error) {
     return { error: moneyErrorOf(error) };
   }
-  revalidateMoney();
+  await afterMoneyChange();
   return null;
 }
 
