@@ -102,3 +102,35 @@ test("010 AC-4.5 a renewal task shows its kind's words in the list, on Today and
     `/documents/${insuranceDocument}`,
   );
 });
+
+// T016: "Renewal coming up" reaches the other adult (AC-9.1).
+test("010 AC-9.1 the other adult sees Renewal coming up in their list, and tapping it opens the task", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const he = languageOf(testInfo) === "he";
+  await houseOfTwo("Renewal notice house", newcomer, outsider, languageOf(testInfo));
+  // The newcomer adds a document inside its renewal window: its task comes at once.
+  await signInTo(page, newcomer, "/documents/new");
+  await hydrated(page);
+  await page.getByLabel(he ? "שם" : "Name", { exact: true }).fill("Car insurance");
+  const expiresOn = new Date(Date.now() + 20 * 86_400_000).toISOString().slice(0, 10);
+  await page.getByLabel(he ? "תאריך תפוגה" : "Expiry date").fill(expiresOn);
+  await page.getByRole("button", { name: he ? "שמירה" : "Save", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Car insurance" })).toBeVisible();
+  await page.context().clearCookies();
+
+  // The other adult has it in their list; the one who saved doesn't.
+  await signInTo(page, outsider, "/notifications");
+  await hydrated(page);
+  const row = page.getByTestId("notification-row").filter({ hasText: "Car insurance" });
+  await expect(row).toHaveCount(1);
+  await expect(row).toContainText(he ? "חידוש מתקרב" : "Renewal coming up");
+  await expect(row).toContainText(
+    he ? /חידוש: .*Car insurance.*, בתוקף עד/ : /Renew: .*Car insurance.*, expires/,
+  );
+  await row.click();
+  await page.waitForURL(/\/tasks\/[0-9a-f-]{36}/);
+  await expect(main(page)).toContainText("Car insurance");
+});

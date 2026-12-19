@@ -1,0 +1,11 @@
+-- Spec 010, T016: the `documents-renewals` job (research R4).
+--
+-- Every hour at minute 35, Supabase Cron asks the app to make the renewal
+-- tasks whose window has started, from 09:00 house time, and to tell every
+-- adult (src/lib/jobs/documentsRenewals.ts). Each document gets one task per
+-- expiry date, so running it again adds nothing. In production the job does
+-- nothing while the `documents`, `tasks` or `notifications` switch is off.
+--
+-- Scheduling by name replaces an existing schedule of the same name, so this
+-- is safe to apply again.
+select cron.schedule('documents-renewals', '35 * * * *', $$select platform.call_job('documents-renewals')$$);

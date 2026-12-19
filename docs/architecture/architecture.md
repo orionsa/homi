@@ -119,6 +119,7 @@ Homi is one Next.js app on Vercel, backed by Supabase, organised as a modular mo
 - 2026-12-19: Documents and renewals planned (spec 010, plan): the `documents` module and schema, renewal tasks as ordinary tasks with `renewal_document_id` and `renewal_kind`, a document reading its task's state rather than being told (decision #93), the hourly `documents-renewals` job from 09:00 house time (decision #94), snoozes as rows the job turns into notifications (decision #95), and files in their own private `documents` bucket, readable only while they're a live document's current file (decision #96).
 - 2026-12-19: Document files built (spec 010, T013): `/document-files/<path>` and the proxy leaving its `Cache-Control` and content security policy to the route.
 - 2026-12-19: Document files in the screens (spec 010, T014): a file is sent with the form or from the document's page to a server action, which uploads it then attaches it; server actions accept up to 4 MB (`next.config.ts`, was Next.js's 1 MB) so a 3 MB PDF fits.
+- 2026-12-19: Renewals made on time (spec 010, T016): the `documents-renewals` job (hourly at minute 35, migration 0038) runs `createDueRenewals`; `ensureRenewal` sends "Renewal coming up" to every adult but the one whose save made the task, through `notifications.enqueue`, and the documents actions send the house's due notifications right after the response.
 
 ## At a glance
 

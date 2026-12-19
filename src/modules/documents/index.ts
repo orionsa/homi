@@ -2,6 +2,7 @@
 // and their files (spec 010, contracts/documents-module.md). Other code
 // imports only from here ("@/modules/documents").
 export { createDocument } from "./commands/create";
+export { createDueRenewals, RENEWALS_FROM } from "./commands/renewals";
 export { deleteDocument, restoreDocument } from "./commands/delete";
 export {
   attachFile,

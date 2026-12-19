@@ -233,3 +233,14 @@ describe("tasks-reminders (spec 008)", () => {
     ]);
   });
 });
+
+describe("documents-renewals (spec 010)", () => {
+  it("is registered and scheduled every hour at minute 35", async () => {
+    expect(typeof JOBS["documents-renewals"]).toBe("function");
+    const { rows } = await sql<{ schedule: string; command: string }>`
+      select schedule, command from cron.job where jobname = 'documents-renewals'`.execute(db);
+    expect(rows).toEqual([
+      { schedule: "35 * * * *", command: "select platform.call_job('documents-renewals')" },
+    ]);
+  });
+});

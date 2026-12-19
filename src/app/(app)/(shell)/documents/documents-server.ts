@@ -4,8 +4,9 @@ import { revalidatePath } from "next/cache";
 import { notFound, redirect } from "next/navigation";
 import { ZodError } from "zod";
 
-import { getSession, requireMember } from "@/lib/auth";
+import { getMembership, getSession, requireMember } from "@/lib/auth";
 import type { SignedInUser } from "@/lib/db/transaction";
+import { sendHouseAfterResponse } from "@/lib/notifications/send-after";
 import { isReleased, requireReleased } from "@/lib/release";
 import { signInUrl } from "@/lib/safe-next";
 import { isDocumentError, type DocumentErrorCode } from "@/modules/documents";
@@ -40,13 +41,18 @@ export async function documentsAction(path: string): Promise<SignedInUser> {
 /**
  * After any documents change: the documents pages, Tasks (a renewal task
  * may have been made, moved or cancelled), Today and the bills, which list
- * their documents (contracts/routes.md, "Rules for the new routes").
+ * their documents (contracts/routes.md, "Rules for the new routes"). And a
+ * "Renewal coming up" the change made goes out right after the response, as
+ * after a change in tasks or money (spec 008, research R4), not at the next
+ * minute's `notifications-send` job, which also never runs locally.
  */
-export function revalidateDocuments(): void {
+export async function afterDocumentsChange(): Promise<void> {
   revalidatePath("/documents", "layout");
   revalidatePath("/tasks", "layout");
   revalidatePath("/money/bills", "layout");
   revalidatePath("/", "layout");
+  const current = await getMembership();
+  if (current) sendHouseAfterResponse(current.house.id);
 }
 
 /**

@@ -406,7 +406,7 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
     - E2E "010 AC-9.6 Renewals is in personal settings and can be turned off"; production e2e "010 AC-8.6 with documents off Renewals isn't in personal settings".
   - **How to test manually** (preview link): Profile → Notifications lists "Renewals"; turn it off and on again. `npm run test:integration -- notifications`: passes.
 
-- [ ] T016 [US4] Add the hourly `documents-renewals` job, `createDueRenewals`, and send "Renewal coming up" when a renewal task is created
+- [x] T016 [US4] Add the hourly `documents-renewals` job, `createDueRenewals`, and send "Renewal coming up" when a renewal task is created
   - **Blocked by**: T005, T015
   - **Covers**: AC-4.1, AC-4.3, AC-4.4, AC-9.1, AC-9.8, AC-8.6 (job part)
   - **Files**:
@@ -415,6 +415,7 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
     - src/lib/jobs/documentsRenewals.ts (new) and registry.ts, scripts/run-job.ts (if it lists jobs) and their tests;
     - src/lib/privileged-key check list (the job uses the service role), docs/architecture/architecture.md (change-log line if anything differs);
     - tests/integration/renewals.test.ts, tests/e2e/renewals.spec.ts.
+    - As built: the job's tests are in tests/integration/documents-renewals.test.ts (new; tests/integration/renewals.test.ts stays the tasks side) and jobs.test.ts (its schedule); the privileged-key list needed no change (jobs are already allowed); scripts/run-job.ts takes any registered name; the documents actions' `revalidateDocuments` became `afterDocumentsChange`, which also sends the house's due notifications right after the response. AC-9.8: `ensureRenewal` always makes an open-pool task, so the case is a task assigned right after it's made: that withdraws "Renewal coming up" and leaves only "asked".
   - **Acceptance criteria**:
     - Research R4: in each house where it's 09:00 or later, house time, `createDueRenewals` runs `ensureRenewal` (no actor) for every live document inside its window with no task for its expiry date; it catches up after missed runs and creates nothing on a second run.
     - Research R5: `ensureRenewal` enqueues `renewal_coming_up` to every adult (`identity.listAdults`) but the actor, with the snooze buttons that fit (T004), dedupe key `renewal:<task id>:coming-up`. A task created already assigned gets only spec 007's assignment notification.

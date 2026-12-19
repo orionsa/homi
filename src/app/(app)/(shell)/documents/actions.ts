@@ -19,7 +19,7 @@ import {
   type DocumentType,
 } from "@/modules/documents";
 
-import { documentErrorOf, documentsAction, revalidateDocuments } from "./documents-server";
+import { afterDocumentsChange, documentErrorOf, documentsAction } from "./documents-server";
 
 /**
  * The documents screens' actions (spec 010, contracts/routes.md, "Rules for
@@ -130,7 +130,7 @@ export async function saveDocumentAction(
         await storeFile(user, id!, file, valid);
       } catch (error) {
         // The document is saved: open its form again, so the file can be tried again.
-        revalidateDocuments();
+        await afterDocumentsChange();
         return {
           done: documentId ? "saved" : "added",
           to: `/documents/${id}/edit`,
@@ -141,7 +141,7 @@ export async function saveDocumentAction(
   } catch (error) {
     return { error: documentErrorOf(error) };
   }
-  revalidateDocuments();
+  await afterDocumentsChange();
   const to = documentId
     ? safeNext(formData.get("back"), `/documents/${documentId}`)
     : `/documents/${id}`;
@@ -161,7 +161,7 @@ export async function attachFileAction(
   } catch (error) {
     return { error: documentErrorOf(error) };
   }
-  revalidateDocuments();
+  await afterDocumentsChange();
   return null;
 }
 
@@ -181,7 +181,7 @@ async function change(
   } catch (error) {
     return { error: documentErrorOf(error) };
   }
-  revalidateDocuments();
+  await afterDocumentsChange();
   return null;
 }
 
