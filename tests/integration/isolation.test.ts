@@ -5,6 +5,7 @@ import { restore, softDelete } from "@/lib/db/soft-delete";
 import { withUserTransaction } from "@/lib/db/transaction";
 
 import {
+  DOCUMENTS_TABLES,
   FINANCE_TABLES,
   Fixtures,
   NOTIFICATIONS_TABLES,
@@ -12,6 +13,7 @@ import {
   SHOPPING_TABLES,
   signIn,
   TASKS_TABLES,
+  type DocumentsTable,
   type FinanceRow,
   type FinanceTable,
   type NotificationsTable,
@@ -722,6 +724,72 @@ describe("house isolation: notifications (spec 008)", () => {
         apikey: inject("anonKey"),
         Authorization: `Bearer ${token}`,
         "Accept-Profile": "notifications",
+      },
+    });
+    expect(read.status).toBe(406);
+    expect(((await read.json()) as { code: string }).code).toBe("PGRST106");
+  });
+});
+
+// Spec 010, T001 (AC-8.1): both documents tables are isolated. A member of
+// house A finds none of house B's documents or snoozes, changes none, soft
+// deletes none, and can't add any. (Spec 010's database tests check the
+// per-person rule for snoozes inside one house, and the composite keys.)
+describe("house isolation: documents (spec 010)", () => {
+  let rowsOfB: Record<DocumentsTable, FinanceRow>;
+
+  beforeAll(async () => {
+    rowsOfB = await fixtures.documentsRowsIn(memberB.houseId, memberB.memberId);
+  });
+
+  it("010 AC-8.1 a member of House A can't read or change House B's documents or snoozes", async () => {
+    await withUserTransaction(
+      memberA.user,
+      async (tx) => {
+        for (const table of DOCUMENTS_TABLES) {
+          const found = await sql`
+            select id from ${sql.table(table)}
+            where house_id = ${memberB.houseId} or id = ${rowsOfB[table].id}`.execute(tx);
+          expect(found.rows, table).toEqual([]);
+          const updated = await sql`
+            update ${sql.table(table)} set updated_at = now() where id = ${rowsOfB[table].id}`.execute(
+            tx,
+          );
+          expect(updated.numAffectedRows, table).toBe(0n);
+          expect(await softDelete(tx, table, rowsOfB[table].id), table).toBe(false);
+        }
+      },
+      fixtures.db,
+    );
+    for (const table of DOCUMENTS_TABLES) {
+      await expect(
+        withUserTransaction(
+          memberA.user,
+          (tx) =>
+            tx
+              .insertInto(table)
+              .values(rowsOfB[table].values as never)
+              .execute(),
+          fixtures.db,
+        ),
+        table,
+      ).rejects.toThrow(/row-level security/);
+      const [row] = (
+        await sql<{ deleted: boolean }>`
+          select deleted_at is not null as deleted from ${sql.table(table)}
+          where id = ${rowsOfB[table].id}`.execute(fixtures.db)
+      ).rows;
+      expect(row, table).toEqual({ deleted: false });
+    }
+  });
+
+  it("010 AC-8.1 the REST API exposes no documents", async () => {
+    const token = await signIn(memberB);
+    const read = await fetch(`${inject("supabaseUrl")}/rest/v1/documents`, {
+      headers: {
+        apikey: inject("anonKey"),
+        Authorization: `Bearer ${token}`,
+        "Accept-Profile": "documents",
       },
     });
     expect(read.status).toBe(406);

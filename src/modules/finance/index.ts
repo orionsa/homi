@@ -89,6 +89,7 @@ export {
 } from "./queries/income";
 export { getRefund, type RefundDetails } from "./queries/getRefund";
 export { listBills } from "./queries/listBills";
+export { getBillLinks, type BillLink } from "./queries/getBillLinks";
 export {
   getTagSummary,
   listTags,

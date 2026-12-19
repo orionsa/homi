@@ -46,6 +46,7 @@ import {
   PalettePickerSection,
   StepsSection,
 } from "./sections/PickersSection";
+import { DocumentRowSection } from "./sections/DocumentsSection";
 import { ShoppingItemRowSection } from "./sections/ShoppingSection";
 import { EventRowSection, PhotoGridSection, TaskRowSection } from "./sections/TasksSection";
 import {
@@ -142,6 +143,7 @@ export default async function ComponentGalleryPage() {
       <ShoppingItemRowSection />
       <TaskRowSection />
       <EventRowSection />
+      <DocumentRowSection />
       <PhotoGridSection />
       <CalendarWeekSection />
       <CalendarMonthSection />

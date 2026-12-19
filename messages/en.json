@@ -246,7 +246,8 @@
       "shareBar": "Share bar",
       "pieChart": "Pie chart",
       "trendChart": "Trend chart",
-      "comparisonBars": "Comparison bars"
+      "comparisonBars": "Comparison bars",
+      "documentRow": "Document row"
     },
     "rows": {
       "weights": "Weights",
@@ -320,7 +321,8 @@
       "trend": "12 months: two without data, this month with an estimated part, one with more out than in",
       "trendSingle": "One category, its budget stepping from ₪800 to ₪1,000, two months over it",
       "comparison": "Up, down and new",
-      "categoryColours": "Category colours (some taken)"
+      "categoryColours": "Category colours (some taken)",
+      "documentRows": "Taken, open pool, waiting for a new date, cancelled, on its way, later and expired"
     },
     "samples": {
       "text": "Hello, home",
@@ -457,7 +459,15 @@
       "lastTwelveMonths": "The last 12 months",
       "byCategory": "Expenses by category",
       "comparedWith": "Compared with last month",
-      "colourTaken": "Colour {n}, taken"
+      "colourTaken": "Colour {n}, taken",
+      "documentCarTest": "Car test",
+      "documentHomeInsurance": "Home insurance",
+      "documentPassport": "Noam's passport",
+      "documentFridge": "Fridge warranty",
+      "documentLicence": "Driving licence",
+      "documentOldWarranty": "Old laptop warranty",
+      "documentIdCard": "ID card",
+      "documentCar": "Mazda 3"
     }
   },
   "palettes": {
@@ -1138,6 +1148,12 @@
       "week_before": "1 week before",
       "hint": "Sent to whoever does it.",
       "eventHint": "Sent to the adults taking part."
+    },
+    "renewal": {
+      "renew": "Renew: {name}",
+      "car_test": "Car test: {name}",
+      "warranty": "Warranty ends: {name}",
+      "document": "Document"
     }
   },
   "events": {
@@ -2003,6 +2019,41 @@
       "percent": "Percent",
       "new": "new",
       "overBudget": "Over budget"
+    }
+  },
+  "documents": {
+    "errors": {
+      "not-allowed": "You can't do that.",
+      "not-found": "This wasn't found. It may have been deleted.",
+      "invalid": "Something here isn't right. Check it and try again.",
+      "id-document-file": "Passports, ID cards and driving licences don't keep a file: only the expiry date.",
+      "file-too-big": "The file is too big. A PDF can be up to 3 MB.",
+      "file-type": "Choose a PDF or a photo.",
+      "bill-not-found": "That bill has ended or was deleted. Choose another one.",
+      "date-not-later": "The new expiry date has to be after the current one.",
+      "snooze-too-late": "That would be after the expiry date.",
+      "changed": "Someone changed this document a moment ago. Here's how it is now."
+    },
+    "types": {
+      "insurance": "Insurance",
+      "warranty": "Warranty",
+      "car_test": "Car test",
+      "licence": "Driving licence",
+      "passport": "Passport",
+      "id_card": "ID card",
+      "other": "Other"
+    },
+    "row": {
+      "inDays": "{count, plural, one {tomorrow} other {in # days}}",
+      "today": "expires today",
+      "expiredAgo": "{count, plural, one {expired yesterday} other {expired # days ago}}",
+      "hasIt": "{name} has it",
+      "open": "Open pool",
+      "waitingForDate": "Renewed? Enter the new expiry date",
+      "cancelled": "Renewal cancelled",
+      "due": "Renewal task on its way",
+      "car": "Car",
+      "former": "{name} (former member)"
     }
   }
 }

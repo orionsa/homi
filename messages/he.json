@@ -246,7 +246,8 @@
       "shareBar": "פס חלוקה",
       "pieChart": "תרשים עוגה",
       "trendChart": "תרשים מגמה",
-      "comparisonBars": "פסי השוואה"
+      "comparisonBars": "פסי השוואה",
+      "documentRow": "שורת מסמך"
     },
     "rows": {
       "weights": "עובי",
@@ -320,7 +321,8 @@
       "trend": "12 חודשים: שניים בלי נתונים, החודש עם חלק משוער, אחד שבו יצא יותר משנכנס",
       "trendSingle": "קטגוריה אחת, התקציב עולה מ־₪800 ל־₪1,000, שני חודשים מעליו",
       "comparison": "עלייה, ירידה וחדש",
-      "categoryColours": "צבעי קטגוריות (חלקם תפוסים)"
+      "categoryColours": "צבעי קטגוריות (חלקם תפוסים)",
+      "documentRows": "נלקחה, במשימות הפתוחות, מחכה לתאריך חדש, בוטלה, בדרך, מאוחר יותר ופג"
     },
     "samples": {
       "text": "שלום, בית",
@@ -457,7 +459,15 @@
       "lastTwelveMonths": "12 החודשים האחרונים",
       "byCategory": "הוצאות לפי קטגוריה",
       "comparedWith": "בהשוואה לחודש שעבר",
-      "colourTaken": "צבע {n}, תפוס"
+      "colourTaken": "צבע {n}, תפוס",
+      "documentCarTest": "טסט לרכב",
+      "documentHomeInsurance": "ביטוח דירה",
+      "documentPassport": "הדרכון של נועם",
+      "documentFridge": "אחריות למקרר",
+      "documentLicence": "רישיון נהיגה",
+      "documentOldWarranty": "אחריות למחשב הישן",
+      "documentIdCard": "תעודת זהות",
+      "documentCar": "מאזדה 3"
     }
   },
   "palettes": {
@@ -1138,6 +1148,12 @@
       "week_before": "שבוע לפני",
       "hint": "נשלחת למי שעושה את המשימה.",
       "eventHint": "נשלחת למבוגרים שמשתתפים."
+    },
+    "renewal": {
+      "renew": "חידוש: {name}",
+      "car_test": "טסט: {name}",
+      "warranty": "סוף אחריות: {name}",
+      "document": "מסמך"
     }
   },
   "events": {
@@ -2003,6 +2019,41 @@
       "percent": "אחוז",
       "new": "חדש",
       "overBudget": "חריגה"
+    }
+  },
+  "documents": {
+    "errors": {
+      "not-allowed": "אין לך הרשאה לעשות את זה.",
+      "not-found": "המסמך הזה כבר לא כאן.",
+      "invalid": "משהו כאן לא תקין. בדקו ונסו שוב.",
+      "id-document-file": "בדרכונים, בתעודות זהות וברישיונות נהיגה לא שומרים קובץ: רק את תאריך התפוגה.",
+      "file-too-big": "הקובץ גדול מדי. קובץ PDF יכול להיות עד 3MB.",
+      "file-type": "בחרו קובץ PDF או תמונה.",
+      "bill-not-found": "החשבון הזה הסתיים או נמחק. בחרו חשבון אחר.",
+      "date-not-later": "תאריך התפוגה החדש צריך להיות אחרי הנוכחי.",
+      "snooze-too-late": "זה יהיה אחרי תאריך התפוגה.",
+      "changed": "מישהו שינה את המסמך הזה הרגע. כך הוא נראה עכשיו."
+    },
+    "types": {
+      "insurance": "ביטוח",
+      "warranty": "אחריות",
+      "car_test": "טסט",
+      "licence": "רישיון נהיגה",
+      "passport": "דרכון",
+      "id_card": "תעודת זהות",
+      "other": "אחר"
+    },
+    "row": {
+      "inDays": "{count, plural, one {מחר} two {בעוד יומיים} other {בעוד # ימים}}",
+      "today": "פג היום",
+      "expiredAgo": "{count, plural, one {פג אתמול} two {פג לפני יומיים} other {פג לפני # ימים}}",
+      "hasIt": "אצל {name}",
+      "open": "במשימות הפתוחות",
+      "waitingForDate": "חודש? הזינו את תאריך התפוגה החדש",
+      "cancelled": "החידוש בוטל",
+      "due": "משימת חידוש בדרך",
+      "car": "רכב",
+      "former": "{name} (לשעבר)"
     }
   }
 }

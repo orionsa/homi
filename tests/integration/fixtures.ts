@@ -82,6 +82,11 @@ export const NOTIFICATIONS_TABLES = [
 
 export type NotificationsTable = (typeof NOTIFICATIONS_TABLES)[number];
 
+/** Every documents table (spec 010, data-model.md), in an order that respects their references. */
+export const DOCUMENTS_TABLES = ["documents.documents", "documents.renewal_snoozes"] as const;
+
+export type DocumentsTable = (typeof DOCUMENTS_TABLES)[number];
+
 /** One row in a finance table: its id, and the columns that made it (house_id included). */
 export type FinanceRow = { id: string; values: Record<string, unknown> };
 
@@ -448,6 +453,44 @@ export class Fixtures {
     return rows;
   }
 
+  /**
+   * One row in every documents table of a house (spec 010), written
+   * directly, so tests can try to read and change them as someone else. The
+   * snooze belongs to `memberId`, an active member of that house.
+   */
+  async documentsRowsIn(
+    houseId: string,
+    memberId: string,
+  ): Promise<Record<DocumentsTable, FinanceRow>> {
+    const house = { house_id: houseId };
+    const rows = {} as Record<DocumentsTable, FinanceRow>;
+    const add = (table: DocumentsTable, values: Record<string, unknown>) => {
+      rows[table] = { id: randomUUID(), values: { ...house, ...values } };
+      return rows[table].id;
+    };
+    const document = add("documents.documents", {
+      name: "Isolation insurance",
+      type: "insurance",
+      expires_on: "2027-03-31",
+    });
+    add("documents.renewal_snoozes", {
+      member_id: memberId,
+      document_id: document,
+      task_id: randomUUID(),
+      remind_at: new Date("2027-03-02T07:00:00Z"),
+    });
+
+    await this.db.transaction().execute(async (tx) => {
+      for (const table of DOCUMENTS_TABLES) {
+        await tx
+          .insertInto(table)
+          .values({ id: rows[table].id, ...rows[table].values } as never)
+          .execute();
+      }
+    });
+    return rows;
+  }
+
   /** Puts an email on the allowlist of people who may create a house (spec 002). */
   async allowHouseCreation(email: string): Promise<void> {
     await sql`insert into platform.house_creators (email) values (${email.toLowerCase()})`.execute(
@@ -514,6 +557,11 @@ export class Fixtures {
           await sql`delete from integration_household.household_notes where house_id = any(${this.houses}::uuid[])`
             .execute(connection)
             .catch(() => undefined);
+          for (const table of [...DOCUMENTS_TABLES].reverse()) {
+            await sql`delete from ${sql.table(table)} where house_id = any(${this.houses}::uuid[])`.execute(
+              connection,
+            );
+          }
           for (const table of [...NOTIFICATIONS_TABLES].reverse()) {
             await sql`delete from ${sql.table(table)} where house_id = any(${this.houses}::uuid[])`.execute(
               connection,

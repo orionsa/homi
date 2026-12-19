@@ -26,6 +26,46 @@ export type JsonValue = JsonArray | JsonObject | JsonPrimitive;
 
 export type Timestamp = ColumnType<Date, Date | string, Date | string>;
 
+export interface DocumentsDocuments {
+  car_label: string | null;
+  created_at: Generated<Timestamp>;
+  created_by: string | null;
+  deleted_at: Timestamp | null;
+  deleted_by: string | null;
+  expires_on: Timestamp;
+  file_name: string | null;
+  file_path: string | null;
+  file_size: number | null;
+  house_id: string;
+  id: Generated<string>;
+  lead_days: Generated<number>;
+  member_id: string | null;
+  name: string;
+  notes: string | null;
+  recurring_expense_id: string | null;
+  renewal_for: Timestamp | null;
+  renewal_task_id: string | null;
+  type: string;
+  updated_at: Generated<Timestamp>;
+  updated_by: string | null;
+}
+
+export interface DocumentsRenewalSnoozes {
+  created_at: Generated<Timestamp>;
+  created_by: string | null;
+  deleted_at: Timestamp | null;
+  deleted_by: string | null;
+  document_id: string;
+  house_id: string;
+  id: Generated<string>;
+  member_id: string;
+  remind_at: Timestamp;
+  sent_at: Timestamp | null;
+  task_id: string;
+  updated_at: Generated<Timestamp>;
+  updated_by: string | null;
+}
+
 export interface FinanceBudgetAlertsSent {
   category_id: string;
   created_at: Generated<Timestamp>;
@@ -746,6 +786,8 @@ export interface TasksTasks {
   remind_at: Timestamp | null;
   reminded_for: Timestamp | null;
   reminder: Generated<string>;
+  renewal_document_id: string | null;
+  renewal_kind: string | null;
   series_id: string | null;
   starts_at: Timestamp | null;
   status: Generated<string>;
@@ -757,6 +799,8 @@ export interface TasksTasks {
 }
 
 export interface DB {
+  "documents.documents": DocumentsDocuments;
+  "documents.renewal_snoozes": DocumentsRenewalSnoozes;
   "finance.budget_alerts_sent": FinanceBudgetAlertsSent;
   "finance.budgets": FinanceBudgets;
   "finance.categories": FinanceCategories;

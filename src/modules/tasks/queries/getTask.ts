@@ -45,6 +45,8 @@ export type TaskDetail = TaskSummary & {
   comments: TaskComment[];
   /** Its photos, oldest first (AC-7.3). */
   photos: TaskPhoto[];
+  /** A renewal task's document (spec 010, research R3), or null. */
+  renewalDocumentId: string | null;
   /**
    * For an occurrence of a repeating task (AC-9.1, AC-9.4): its series' rule,
    * who takes turns in order (or its one assignee), and whether this
@@ -77,6 +79,7 @@ export async function getTask(tx: Transaction, id: string): Promise<TaskDetail> 
       "tasks.tasks.series_id",
       "tasks.tasks.detached",
       "tasks.tasks.occurrence_number",
+      "tasks.tasks.renewal_document_id",
     ])
     .select((eb) => eb.cast<string | null>("tasks.tasks.occurs_on", "text").as("occurs_on"))
     .where("tasks.tasks.id", "=", taskId)
@@ -107,6 +110,7 @@ export async function getTask(tx: Transaction, id: string): Promise<TaskDetail> 
   ]);
   return {
     ...summary!,
+    renewalDocumentId: row.renewal_document_id,
     description: row.description,
     location: row.location,
     reminder: row.reminder as Reminder,

@@ -7,7 +7,7 @@ import { requireMember } from "../current";
 import { addDays } from "../rules/calendar-layout";
 import { occurrenceDates, rotationAssignee } from "../rules/occurrences";
 import { readSeries, rotationOf, ruleOf } from "../series";
-import { calendarRangeSchema } from "../schemas";
+import { calendarRangeSchema, type RenewalKind } from "../schemas";
 import { localDayAndTime, zonedMoment, type Time } from "../times";
 import { asDate, peopleOf } from "./task-rows";
 
@@ -48,6 +48,8 @@ export type CalendarThing = {
    * repeating; it opens the series' next real occurrence, which shows the rule.
    */
   repeating: boolean;
+  /** A document's renewal task (spec 010): the words before its title. Left out otherwise. */
+  renewalKind?: RenewalKind;
 };
 
 /**
@@ -91,6 +93,7 @@ export async function getCalendar(
       "starts_at",
       "ends_at",
       "assignee_id",
+      "renewal_kind",
     ])
     .where("house_id", "=", house.id)
     .where("deleted_at", "is", null)
@@ -160,6 +163,7 @@ export async function getCalendar(
       done: row.status === "done",
       opensId: row.id,
       repeating: false,
+      ...(row.renewal_kind ? { renewalKind: row.renewal_kind as RenewalKind } : {}),
     };
     if (row.type === "todo") {
       return row.due_on === null ? [] : [{ ...common, kind: "todo", startDay: row.due_on }];

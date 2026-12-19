@@ -115,6 +115,11 @@ export { SideNav, type SideNavProps } from "./components/SideNav";
 export { Steps, type StepsProps } from "./components/Steps";
 export { SummaryTiles, type SummaryTilesProps } from "./components/SummaryTiles";
 export { EventRow, type EventRowProps } from "./components/EventRow";
+export {
+  DocumentRow,
+  type DocumentRowOwner,
+  type DocumentRowProps,
+} from "./components/DocumentRow";
 export { TaskRow, type TaskRowMark, type TaskRowProps } from "./components/TaskRow";
 export { TextArea, type TextAreaProps } from "./components/TextArea";
 export {
@@ -157,6 +162,7 @@ export {
   CheckCheck,
   CalendarClock,
   CalendarDays,
+  Car,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -164,6 +170,7 @@ export {
   CircleUser,
   Eye,
   EyeOff,
+  FileText,
   House,
   ImagePlus,
   Link2,

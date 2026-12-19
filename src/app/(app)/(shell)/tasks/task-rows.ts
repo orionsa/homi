@@ -7,6 +7,7 @@ import type { HouseMember } from "@/modules/identity";
 import type { TaskPerson, TaskSummary } from "@/modules/tasks";
 import { isMemberColor, memberLabels, type TaskRowMark, type TaskRowProps } from "@/ui";
 
+import { renewalTitle } from "./renewal-title";
 import { taskWhen } from "./task-when";
 
 /**
@@ -17,6 +18,7 @@ import { taskWhen } from "./task-when";
  */
 export async function taskRowMaker(members: readonly HouseMember[], timeZone: string) {
   const t = await getTranslations("tasks");
+  const renewalWords = await getTranslations("tasks.renewal");
   const labels = memberLabels(members);
   const nameOf = (person: TaskPerson) =>
     person.former ? t("page.formerMember", { name: person.name }) : person.name;
@@ -42,7 +44,8 @@ export async function taskRowMaker(members: readonly HouseMember[], timeZone: st
     }
     if (task.status === "cancelled") marks.push({ label: t("row.cancelled"), tone: "neutral" });
     return {
-      title: task.title,
+      // Spec 010 (AC-4.5): a renewal's words before its name.
+      title: renewalTitle(renewalWords, task),
       type: task.type,
       typeLabel: t(`type.${task.type}`),
       when: taskWhen(task, timeZone),

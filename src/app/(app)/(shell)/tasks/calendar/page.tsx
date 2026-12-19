@@ -24,6 +24,7 @@ import {
   type CalendarEntry,
 } from "@/ui";
 
+import { renewalTitle } from "../renewal-title";
 import { tasksPage } from "../tasks-server";
 import { TasksScreen } from "../TasksScreen";
 
@@ -76,6 +77,7 @@ export default async function CalendarPage({
   const today = todayIn(house.timeZone);
   const date = typeof params.date === "string" && isDay(params.date) ? params.date : today;
   const t = await getTranslations("tasks");
+  const renewalWords = await getTranslations("tasks.renewal");
   const locale = await getLocale();
 
   const weekStart = weekStartOf(date);
@@ -97,7 +99,8 @@ export default async function CalendarPage({
       startDay: thing.startDay,
       endDay: thing.endDay,
       startTime: thing.startTime,
-      title: thing.title,
+      // Spec 010 (AC-4.5): a renewal's words before its name.
+      title: renewalTitle(renewalWords, thing),
       // A later repeating date opens the series' next real occurrence (AC-9.2).
       href: `/${thing.source === "task" ? "tasks" : "events"}/${thing.opensId}`,
       color: isMemberColor(thing.color) ? thing.color : undefined,

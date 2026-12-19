@@ -48,7 +48,7 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
 
 **Independent test**: `npm run test:db && npm run test:integration && npm run test:unit` pass, including the new `010 AC-…` tests, and spec 007's task tests pass unchanged.
 
-- [ ] T001 Add the `documents` schema, both tables, their checks and policies, the bucket and the `documents` switch in supabase/migrations/0035_documents.sql
+- [x] T001 Add the `documents` schema, both tables, their checks and policies, the bucket and the `documents` switch in supabase/migrations/0035_documents.sql
   - **Blocked by**: none (the plan, PR #146, is merged)
   - **Covers**: AC-1.3 (database part), AC-2.2 (table part), AC-6.1 (database part), AC-8.1 (table part)
   - **Files**:
@@ -75,19 +75,19 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
     - The convention test passes for both tables; release.test.ts finds the `documents` row.
   - **How to test manually**: `npm run db:reset && npm run test:db`: passes. In local Supabase Studio, `documents` has `documents` and `renewal_snoozes`, Storage has a private `documents` bucket, and the switch `documents` is off.
 
-- [ ] T002 [P] Add the renewal columns to tasks and the renewal functions documents call, in src/modules/tasks/commands/renewals.ts and src/modules/tasks/queries/renewals.ts
+- [x] T002 [P] Add the renewal columns to tasks and the renewal functions documents call, in src/modules/tasks/commands/renewals.ts and src/modules/tasks/queries/renewals.ts
   - **Blocked by**: none
   - **Covers**: AC-4.4 (task part), AC-4.5 (for-whom part), AC-4.6 (task part)
   - **Files**:
-    - supabase/migrations/0036_tasks_renewals.sql, supabase/tests/tasks.test.sql (or a new tasks-renewals.test.sql);
+    - supabase/migrations/0036_tasks_renewals.sql, supabase/tests/tasks-renewals.test.sql (new);
     - src/lib/db/types.ts (regenerated);
     - src/modules/tasks/commands/renewals.ts, src/modules/tasks/queries/renewals.ts (new), src/modules/tasks/index.ts (exports);
     - tests/integration/renewals.test.ts (new).
   - **Acceptance criteria**:
     - `tasks.renewal_document_id` and `tasks.renewal_kind` as in [data-model.md](data-model.md) (tasks.tasks, two new columns), with the check that they're set together and the index.
-    - The six functions of [contracts/documents-module.md](contracts/documents-module.md#what-documents-call-in-tasks), each taking the caller's transaction and an explicit house id:
+    - The six functions of [contracts/documents-module.md](contracts/documents-module.md#what-documents-call-in-tasks), each taking the caller's transaction and an explicit house id (and the house's time zone for the two that write a due date, as built):
       - `createRenewalTask`: an Open to-do with no assignee, due `dueOn`, titled `name`, with both columns, for-whom, and the house's default reminder (`refreshTaskReminders`); `created_by` is the actor, or null from the job (shown as "Homi"). Answers its id.
-      - `syncRenewalTask`: title, due date (moving its reminder) and for-whom of an Open, Waiting or Accepted renewal task; nothing for a done or cancelled one.
+      - `syncRenewalTask`: kind, title, due date (moving its reminder) and for-whom of an Open, Waiting or Accepted renewal task, with the task locked, answering whether it did; nothing for a done or cancelled one.
       - `finishRenewalTask`: Done by the signed-in adult, as `markDone`, withdrawing its notifications.
       - `cancelRenewalTask`: as `cancelTask`, by the signed-in adult.
       - `getRenewalTasks`, `listRenewalHistory`.
@@ -101,7 +101,7 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
     - Spec 007's task tests pass unchanged.
   - **How to test manually**: `npm run db:reset && npm run test:integration -- renewals`: passes. `npm run dev`: Tasks looks and works as before.
 
-- [ ] T003 Show the words before a renewal's title wherever a task title shows, in each person's language
+- [x] T003 Show the words before a renewal's title wherever a task title shows, in each person's language
   - **Blocked by**: T002
   - **Covers**: AC-4.5 (title part)
   - **Files**:
@@ -120,7 +120,7 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
     1. `npm run test:e2e -- renewals`: passes.
     2. Open Tasks: every ordinary task looks as before.
 
-- [ ] T004 [P] Add the documents module's skeleton and the renewal rules, in src/modules/documents/ and src/modules/documents/rules/renewal-state.ts
+- [x] T004 [P] Add the documents module's skeleton and the renewal rules, in src/modules/documents/ and src/modules/documents/rules/renewal-state.ts
   - **Blocked by**: T001
   - **Covers**: AC-1.2 (schema part), AC-1.8 (schema part), AC-3.1 (rule part), AC-3.2 (rule part), AC-4.1 (rule part), AC-9.5 (rule part)
   - **Files**:
@@ -129,7 +129,7 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
     - the boundaries lint config, if it lists modules by name (it should already name `documents`, constitution II).
   - **Acceptance criteria**:
     - `documentInputSchema` per [data-model.md](data-model.md): `documents.name`, `documents.type`, `documents.expires_on`, `documents.member_id` or `documents.car_label` (not both), `documents.notes`, `documents.lead_days` (default 30), `documents.recurring_expense_id`. `documentFileSchema` per `documents.file_name` and `documents.file_size`, narrowed to a PDF starting with `%PDF-`, or WebP or JPEG (research R7).
-    - `DocumentError` with the codes of [contracts/documents-module.md](contracts/documents-module.md), and `documentErrors` translating them (`documents.errors.*` in he and en).
+    - `DocumentError` with the codes of [contracts/documents-module.md](contracts/documents-module.md) (`DOCUMENT_ERROR_CODES`, with `not-allowed` as every module has), each with its message in `documents.errors.*` in he and en (as built).
     - `ID_DOCUMENT_TYPES` = passport, ID card, driving licence; `renewalKindFor(type)` as in data-model.md.
     - `renewal-state.ts`, pure, with "today" passed in (research R2, R12):
       - `windowStart(expiresOn, leadDays)`, `isInsideWindow(today, …)`;
@@ -157,17 +157,17 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
 
 **Independent test**: on a preview link, add one document of each type, with and without a member, a car, notes and a linked bill, and see each in the list with its details; add one expiring in 10 days and see its renewal task in Tasks.
 
-- [ ] T005 [US1] Add `createDocument`, `updateDocument`, `deleteDocument`, `restoreDocument`, `ensureRenewal` and finance's `getBillLinks`
+- [x] T005 [US1] Add `createDocument`, `updateDocument`, `deleteDocument`, `restoreDocument`, `ensureRenewal` and finance's `getBillLinks`
   - **Blocked by**: T002, T004
   - **Covers**: AC-1.1 (module part), AC-1.3 (module part), AC-1.7 (module part), AC-1.8 (module part), AC-1.9 (module part), AC-4.2, AC-4.3 (module part), AC-4.6 (module part), AC-6.1 (module part), AC-6.2 (module part), AC-6.3 (module part)
   - **Files**:
-    - src/modules/documents/commands/{create,update,delete,renewals}.ts (new; `ensureRenewal` in renewals.ts, not exported), src/modules/documents/index.ts;
-    - src/modules/finance/queries/getBillLinks.ts (new) and src/modules/finance/index.ts;
-    - tests/integration/documents.test.ts (new), tests/integration/finance-bills.test.ts (or a new bill-links test).
+    - src/modules/documents/commands/{create,update,delete,renewals}.ts (new; `ensureRenewal` in renewals.ts, not exported), src/modules/documents/commands/document-store.ts (new: the row lock and the member and bill checks they share), src/modules/documents/index.ts;
+    - src/modules/finance/queries/getBillLinks.ts (new), src/modules/finance/queries/loadBills.ts (a `billIds` option) and src/modules/finance/index.ts;
+    - tests/integration/documents.test.ts (new; also tests `getBillLinks`, and `ensureRenewal` directly for two runs at once).
   - **Acceptance criteria**:
     - As in [contracts/documents-module.md](contracts/documents-module.md) for these commands, except the file (T013), the direct date change that finishes a task (T019) and the notification (T016):
       - `createDocument` checks the member is a member of the house (kids included) and the bill is live through `finance.getBillLinks`, refusing `not-found` and `bill-not-found`.
-      - `updateDocument` refuses `changed` when `seenUpdatedAt` is stale; with an open renewal task it calls `tasks.syncRenewalTask` with the new name, due date and for-whom (AC-4.6); then `ensureRenewal`.
+      - `updateDocument` refuses `changed` when `seenUpdatedAt` is stale; when the name, type, expiry date or member changed it calls `tasks.syncRenewalTask` with the new kind, name, due date and for-whom (AC-4.6), and only if that task was still open sets `documents.renewal_for` to the new expiry date, so no second task is made for it; a change to an ID type clears the file; then `ensureRenewal`.
       - `deleteDocument` soft-deletes and calls `tasks.cancelRenewalTask` for an open renewal task, in the same transaction. `restoreDocument` clears `deleted_at` and `documents.renewal_for`, then `ensureRenewal`.
     - `ensureRenewal` locks the row (`for update`); if the document is live, inside its window or expired, and `documents.renewal_for` isn't its `documents.expires_on`, it calls `tasks.createRenewalTask` (kind from the type, title the name, for-whom the member) and sets `documents.renewal_task_id` and `documents.renewal_for` (research R2).
     - `finance.getBillLinks(tx, ids)`: for each id of the caller's house, name, amount per payment ("about" for a variable bill), and whether it's live (not deleted, not ended). Read only.
@@ -185,10 +185,10 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
     - "010 AC-6.3 restoring a document inside its window creates a new renewal task".
   - **How to test manually**: `npm run test:integration -- documents`: passes. (Screens come with T008.)
 
-- [ ] T006 [US3] Add `listDocuments`, `getDocument`, `listDeletedDocuments`, `listCarLabels` and `listForBill` in src/modules/documents/queries/
+- [x] T006 [US3] Add `listDocuments`, `getDocument`, `listDeletedDocuments`, `listCarLabels` and `listForBill` in src/modules/documents/queries/
   - **Blocked by**: T005
   - **Covers**: AC-1.4 (module part), AC-3.1 (module part), AC-3.2 (module part), AC-3.3 (module part), AC-3.5 (module part), AC-6.5 (module part), AC-8.4 (documents part)
-  - **Files**: src/modules/documents/queries/{list,get,deleted,cars,forBill}.ts (new), src/modules/documents/index.ts, tests/integration/documents-list.test.ts (new)
+  - **Files**: src/modules/documents/queries/{list,get,deleted,cars,forBill}.ts (new; list.ts also holds the row reading and owners the others share), src/modules/documents/index.ts, tests/integration/documents-list.test.ts (new)
   - **Acceptance criteria**:
     - As in [contracts/documents-module.md](contracts/documents-module.md), Queries, for these five, by research R12: one query for the documents (filters `memberId`, `carLabel`, `type` in SQL), one `tasks.getRenewalTasks` call, then `rules/renewal-state.ts`.
     - Each row: group, renewal state, owner (member's name and colour; "former member" for a removed member; or the car), days to expiry, the open task's assignee or none.
@@ -205,10 +205,10 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
     - Every query reads only the caller's house.
   - **How to test manually**: `npm run test:integration -- documents-list`: passes.
 
-- [ ] T007 [P] [US3] Add `DocumentRow` to `@/ui` and the gallery, in src/ui/components/DocumentRow.tsx
+- [x] T007 [P] [US3] Add `DocumentRow` to `@/ui` and the gallery, in src/ui/components/DocumentRow.tsx
   - **Blocked by**: none
   - **Covers**: AC-3.2 (component part)
-  - **Files**: src/ui/components/DocumentRow.tsx and DocumentRow.test.tsx (new), src/ui/index.ts, src/app/dev/ui/page.tsx (the gallery), tests/e2e/gallery.spec.ts (if it lists components)
+  - **Files**: src/ui/components/DocumentRow.tsx and DocumentRow.test.tsx (new), src/ui/index.ts, src/app/dev/ui/page.tsx and src/app/dev/ui/sections/DocumentsSection.tsx (the gallery), tests/e2e/gallery.spec.ts, messages/{en,he}.json (`documents.types`, `documents.row`, the gallery's samples), docs/architecture/ui-components.md
   - **Acceptance criteria**:
     - A row with the document's name, its type, its owner (a member's `Avatar` and colour, or a car icon and label, or nothing), its expiry date and how far away, and a state line in words (for example "Dana has it", "Open pool", "Renewed? Enter the new expiry date"); the whole row is a link.
     - Texts are passed in (the component has no strings of its own); logical start/end layout; the state never shown by colour alone.

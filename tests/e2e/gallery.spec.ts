@@ -71,6 +71,8 @@ const COMPONENTS = [
   "PieChart",
   "TrendChart",
   "ComparisonBars",
+  // Spec 010, T007.
+  "DocumentRow",
 ] as const;
 
 const PALETTES = ["teal", "indigo", "rose", "amber", "emerald", "slate"] as const;
@@ -245,6 +247,18 @@ test.describe("gallery", () => {
 
     // EventRow (spec 007, AC-6.5): three rows, each one link, no owner or status.
     await expect(section(page, "EventRow").getByRole("link")).toHaveCount(3);
+
+    // DocumentRow (spec 010, AC-3.2): seven rows, each one link; the state
+    // in words, the car named for screen readers.
+    const documentRows = section(page, "DocumentRow");
+    await expect(documentRows.getByRole("link")).toHaveCount(7);
+    await expect(
+      documentRows.getByText(hebrew ? "במשימות הפתוחות" : "Open pool", { exact: true }),
+    ).toHaveCount(2);
+    await expect(
+      documentRows.getByText(hebrew ? "פג לפני 3 ימים" : "expired 3 days ago"),
+    ).toBeVisible();
+    await expect(documentRows.getByText(hebrew ? "רכב" : "Car", { exact: true })).toHaveCount(1);
 
     // PhotoGrid (spec 007): a photo opens full size; remove takes it away.
     const grid = section(page, "PhotoGrid");
