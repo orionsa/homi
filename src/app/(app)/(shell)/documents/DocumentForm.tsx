@@ -42,10 +42,15 @@ export type DocumentFormValues = {
   expiresOn: string;
   leadDays: string;
   notes: string;
+  /** The linked bill's id, or "". */
+  recurringExpenseId: string;
 };
 
 /** A member the document can be for, kids included (AC-1.3). */
 export type FormMember = { id: string; label: string };
+
+/** A bill the document can be linked to: one of the house's live bills (AC-1.7). */
+export type FormBill = { id: string; name: string };
 
 type Missing = "name" | "expiresOn" | "member" | "car" | "leadDays";
 
@@ -61,12 +66,18 @@ export function DocumentForm({
   values,
   members,
   cars,
+  bills,
   back,
 }: {
   values: DocumentFormValues;
   members: readonly FormMember[];
   /** The car names already used on the house's documents (AC-1.4). */
   cars: readonly string[];
+  /**
+   * The house's live bills to link (AC-1.7), or null while `finance` isn't
+   * released: then there's no choice, and a saved link is kept as it is.
+   */
+  bills: readonly FormBill[] | null;
   /** Where Back goes (a same-site path). */
   back: string;
 }) {
@@ -197,6 +208,25 @@ export function DocumentForm({
         error={missing === "leadDays" ? t("leadDaysWrong") : undefined}
       />
       <TextArea label={t("notes")} name="notes" defaultValue={values.notes} maxLength={1000} />
+      {bills ? (
+        <Select
+          label={t("bill")}
+          hint={t("billHint")}
+          name="recurringExpenseId"
+          defaultValue={values.recurringExpenseId}
+          options={[
+            { value: "", label: t("noBill") },
+            ...bills.map((bill) => ({ value: bill.id, label: bill.name })),
+            // A linked bill that has ended stays linked (AC-6.5) unless another is chosen.
+            ...(values.recurringExpenseId &&
+            !bills.some((bill) => bill.id === values.recurringExpenseId)
+              ? [{ value: values.recurringExpenseId, label: t("billEnded") }]
+              : []),
+          ]}
+        />
+      ) : (
+        <input type="hidden" name="recurringExpenseId" value={values.recurringExpenseId} />
+      )}
 
       {error ? (
         <div role="alert">

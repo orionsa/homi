@@ -2,9 +2,11 @@ import { notFound } from "next/navigation";
 
 import { withUserTransaction } from "@/lib/db/transaction";
 import { formatDay, formatMoney } from "@/lib/format";
+import { listForBill } from "@/modules/documents";
 import { getBill, isFinanceError, listCategories } from "@/modules/finance";
-import { Card, Chip, MoneyRow, Text } from "@/ui";
+import { Card, Chip, MoneyRow, Text, TextLink, UserText } from "@/ui";
 
+import { documentsReleased } from "../../../documents/documents-server";
 import { MoneyScreen } from "../../MoneyScreen";
 
 import { expenseFormData } from "../../expenses/form-data";
@@ -17,7 +19,8 @@ import { StopBill } from "./StopBill";
 /**
  * One recurring bill (spec 003; contracts/routes.md `/money/bills/[id]`):
  * its settings and its payments, the last year's and the next two, each
- * with its status. Another house's bill, a deleted one or an unknown id:
+ * with its status, and the documents linked to it (spec 010, AC-1.7).
+ * Another house's bill, a deleted one or an unknown id:
  * "page not found".
  */
 export default async function BillPage({ params }: { params: Promise<{ id: string }> }) {
@@ -25,11 +28,14 @@ export default async function BillPage({ params }: { params: Promise<{ id: strin
   const { id } = await params;
   const { t, monthsText, billStatuses, periodStatuses } = await billText();
   const nameOf = await categoryNamer();
+  // Spec 010 (AC-1.7, AC-8.6): its documents, only while documents are released.
+  const withDocuments = await documentsReleased();
   const loaded = await withUserTransaction(user, async (tx) => {
     try {
       const bill = await getBill(tx, id);
       return {
         bill,
+        documents: withDocuments ? await listForBill(tx, bill.id) : [],
         categories: await listCategories(tx, { includeHidden: true }),
         form: await expenseFormData(tx, { categoryId: bill.categoryId, paidBy: bill.payerId }),
       };
@@ -39,7 +45,7 @@ export default async function BillPage({ params }: { params: Promise<{ id: strin
     }
   });
   if (!loaded) notFound();
-  const { bill, categories, form } = loaded;
+  const { bill, documents, categories, form } = loaded;
   // The payments a change can start from: the ones not paid or skipped yet.
   const open = bill.periods.filter((period) => period.status === "open");
   const payments = open.map((period) => ({
@@ -94,6 +100,24 @@ export default async function BillPage({ params }: { params: Promise<{ id: strin
           ))}
         </div>
       </Card>
+      {documents.length > 0 ? (
+        <section className="flex flex-col gap-2" aria-labelledby="bill-documents">
+          <Text variant="subtitle" as="h2" id="bill-documents">
+            {t("bills.documents")}
+          </Text>
+          <ul className="flex flex-col gap-1" aria-label={t("bills.documents")}>
+            {documents.map((document) => (
+              <li key={document.id}>
+                <Text>
+                  <TextLink href={`/documents/${document.id}`}>
+                    <UserText>{document.name}</UserText>
+                  </TextLink>
+                </Text>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       <section className="flex flex-col gap-2" aria-labelledby="bill-payments">
         <Text variant="subtitle" as="h2" id="bill-payments">
           {t("bills.payments")}

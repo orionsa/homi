@@ -243,17 +243,17 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
     6. Try to save without a name: refused, what you typed stays.
     7. Do steps 2 and 5 once in English.
 
-- [ ] T009 [US1] Link a document to a recurring bill, shown both ways
+- [x] T009 [US1] Link a document to a recurring bill, shown both ways
   - **Blocked by**: T008
   - **Covers**: AC-1.7, AC-6.5, AC-8.6 (bill part)
-  - **Files**: src/app/(app)/(shell)/documents/DocumentForm.tsx (the bill picker, from `finance.listBills`, only while `finance` is released), documents/[id]/page.tsx (the bill's name and amount, opening `/money/bills/<id>`), src/app/(app)/(shell)/money/bills/[id]/page.tsx (its documents through `documents.listForBill`, only while `documents` and `tasks` are released), messages/he.json, messages/en.json, tests/e2e/documents.spec.ts, tests/e2e/production/documents.spec.ts
+  - **Files**: src/app/(app)/(shell)/documents/DocumentForm.tsx and form-data.ts (the bill picker, from `finance.listBills`, only while `finance` is released), documents/actions.ts, documents/[id]/page.tsx (the bill's name and amount, opening `/money/bills/<id>`), src/app/(app)/(shell)/money/bills/[id]/page.tsx (its documents through `documents.listForBill`, only while `documents` and `tasks` are released), messages/he.json, messages/en.json, tests/e2e/documents.spec.ts, tests/e2e/fixtures.ts (`setBillEnd`), documents/release-gate.test.ts
   - **Acceptance criteria**:
     - The form offers live bills only; the document shows its bill and opens it; the bill shows its documents and opens each (research R8).
     - An ended or deleted bill isn't shown on the document; restored, it is again.
     - With `finance` off there's no bill picker or bill on the document; with `documents` off the bill page is exactly spec 003's.
   - **Tests**:
     - E2E "010 AC-1.7 a document linked to a bill shows it, and the bill shows the document", "010 AC-6.5 ending the bill hides the link, restoring it brings it back".
-    - Production e2e "010 AC-8.6 with documents off a bill shows no documents".
+    - Release gate (unit, src/app/(app)/(shell)/documents/release-gate.test.ts) "010 AC-8.6 with documents off a bill shows no documents" and "… with finance off a document has no bill picker and shows no bill". *(As built: a production-mode browser test can't open a bill there while `finance` is off, so the page's gate is checked in its source, as spec 007's task page is.)*
   - **How to test manually** (preview link, House A):
     1. Edit "Car insurance" from T008 (or add a document) and link the yearly car insurance bill: the document shows the bill's name and amount; tap it: the bill's page lists the document; tap that: back on the document.
     2. End the bill (spec 003): the document no longer shows it. Undo the end: it's back.

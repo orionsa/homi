@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { withUserTransaction } from "@/lib/db/transaction";
-import { formatDate, formatDay, isolate } from "@/lib/format";
+import { formatDate, formatDay, formatMoney, isolate } from "@/lib/format";
+import { isReleased } from "@/lib/release";
 import { getDocument, isDocumentError, renewalKindFor } from "@/modules/documents";
 import { Card, Chip, firstWord, Text, TextLink, UserText } from "@/ui";
 
@@ -13,7 +14,7 @@ import { DocumentsScreen } from "../DocumentsScreen";
 
 /**
  * One document (spec 010, AC-3.5; contracts/routes.md `/documents/[id]`):
- * every field, its renewal in words with its current task (who has it, or
+ * every field, its linked bill opening it (AC-1.7), its renewal in words with its current task (who has it, or
  * the open pool) opening the task, and its past renewals. Another house's
  * document, a deleted one or an unknown id: "page not found".
  */
@@ -47,6 +48,20 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
     },
     { label: t("page.leadDays"), value: t("page.leadDaysValue", { count: document.leadDays }) },
   ];
+  // The linked bill, only while it's live (AC-6.5) and money is released (AC-8.6).
+  if (document.bill && (await isReleased("finance"))) {
+    const amount = formatMoney(document.bill.amount);
+    fields.push({
+      label: t("page.bill"),
+      value: (
+        <TextLink href={`/money/bills/${document.bill.id}`}>
+          <UserText>{document.bill.name}</UserText>
+          {" · "}
+          {document.bill.isFixed ? amount : t("page.aboutAmount", { amount })}
+        </TextLink>
+      ),
+    });
+  }
   if (document.notes) {
     fields.push({
       label: t("page.notes"),

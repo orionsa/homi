@@ -36,6 +36,7 @@ function documentFrom(formData: FormData) {
     carLabel: owner === "car" ? text(formData, "carLabel") : "",
     leadDays: text(formData, "leadDays"),
     notes: text(formData, "notes"),
+    recurringExpenseId: text(formData, "recurringExpenseId"),
   };
 }
 

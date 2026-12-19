@@ -921,6 +921,16 @@ export async function addTaskTo(
   return id;
 }
 
+/** Ends a bill on a day, or takes the end away (null), straight in the database (spec 010, AC-6.5). */
+export async function setBillEnd(billId: string, endsOn: string | null): Promise<void> {
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    await sql`update finance.recurring_expenses set ends_on = ${endsOn} where id = ${billId}`;
+  } finally {
+    await sql.end();
+  }
+}
+
 /**
  * A document (spec 010), written straight in the database: no renewal task
  * is made for it (the app makes one when it's saved inside its window).

@@ -1427,7 +1427,8 @@
       "allPaid": "{count, plural, one {# payment marked as paid} other {# payments marked as paid}}",
       "needPayerTitle": "Choose a new payer",
       "needPayerText": "The payer of these bills is no longer in the house. They keep counting; pick who pays from now on.",
-      "choosePayer": "Choose a payer"
+      "choosePayer": "Choose a payer",
+      "documents": "Documents"
     },
     "income": {
       "title": "Income",
@@ -2093,7 +2094,11 @@
       "notes": "Notes (optional)",
       "save": "Save",
       "added": "Document added",
-      "saved": "Changes saved"
+      "saved": "Changes saved",
+      "bill": "Linked bill (optional)",
+      "billHint": "For example the yearly car insurance payment.",
+      "noBill": "None",
+      "billEnded": "The bill it's linked to (ended or deleted)"
     },
     "page": {
       "type": "Type",
@@ -2108,7 +2113,9 @@
       "history": "Past renewals",
       "noHistory": "No renewals yet.",
       "historyEntry": "Renewed the expiry of {expiresOn}: {name}, on {date}",
-      "someone": "Someone"
+      "someone": "Someone",
+      "bill": "Bill",
+      "aboutAmount": "about {amount}"
     }
   }
 }

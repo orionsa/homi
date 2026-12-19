@@ -56,4 +56,23 @@ describe("the documents release switch", () => {
       }
     }
   });
+
+  it("010 AC-8.6 with documents off a bill shows no documents", () => {
+    // Production-mode browser tests can't open a bill while `finance` is off
+    // there, so this checks the page: it reads the documents switches once,
+    // and lists documents only when they're on.
+    const bill = source(join(process.cwd(), "src/app/(app)/(shell)/money/bills/[id]/page.tsx"));
+    expect(bill).toMatch(/const withDocuments = await documentsReleased\(\);/);
+    expect(bill).toMatch(/documents: withDocuments \? await listForBill\(tx, bill\.id\) : \[\]/);
+    expect(bill.match(/listForBill\(/g)).toHaveLength(1);
+  });
+
+  it("010 AC-8.6 with finance off a document has no bill picker and shows no bill", () => {
+    const formData = source(join(DOCUMENTS, "form-data.ts"));
+    expect(formData).toMatch(/if \(!\(await isReleased\("finance"\)\)\) return null;/);
+    const form = source(join(DOCUMENTS, "DocumentForm.tsx"));
+    expect(form).toMatch(/\{bills \? \(\s+<Select/);
+    const page = source(join(DOCUMENTS, "[id]/page.tsx"));
+    expect(page).toMatch(/if \(document\.bill && \(await isReleased\("finance"\)\)\)/);
+  });
 });

@@ -1,6 +1,8 @@
 import type { Page, TestInfo } from "@playwright/test";
 
 import {
+  addBillTo,
+  addDefaultCategories,
   addDocumentTo,
   addKidTo,
   addTaskTo,
@@ -8,6 +10,7 @@ import {
   houseOfTwo,
   linkRenewalTask,
   renewalTasksOf,
+  setBillEnd,
   test,
 } from "./fixtures";
 import { hydrated, isHebrew, openNavigation, signInTo } from "./helpers";
@@ -43,6 +46,8 @@ const TEXT = {
     renewPassport: /חידוש:\s*\W*Passport/,
     warrantyEnds: /סוף אחריות:\s*\W*Fridge warranty/,
     leadDaysValue: "90 ימים לפני",
+    bill: "חשבון מקושר (לא חובה)",
+    billDocuments: "מסמכים",
     history: "חידושים קודמים",
     noHistory: "עוד לא היו חידושים.",
   },
@@ -73,6 +78,8 @@ const TEXT = {
     renewPassport: /Renew:\s*\W*Passport/,
     warrantyEnds: /Warranty ends:\s*\W*Fridge warranty/,
     leadDaysValue: "90 days before",
+    bill: "Linked bill (optional)",
+    billDocuments: "Documents",
     history: "Past renewals",
     noHistory: "No renewals yet.",
   },
@@ -397,4 +404,90 @@ test("010 AC-3.5 a document's page shows its fields, its renewal task and past r
   // Its renewal task opens from the page.
   await main(page).getByRole("link", { name: text.renewPassport }).click();
   await expect(page).toHaveURL(/\/tasks\/[0-9a-f-]+$/);
+});
+
+/** A house with money set up and a yearly car insurance bill, paid 300 days ago, so next in about 65 days. */
+async function houseWithBill(
+  name: string,
+  admin: Parameters<typeof houseOfTwo>[1],
+  adult: Parameters<typeof houseOfTwo>[2],
+  language: "he" | "en",
+) {
+  const house = await houseOfTwo(name, admin, adult, language);
+  await addDefaultCategories(house.houseId);
+  const bill = await addBillTo(house.houseId, {
+    name: "Car insurance payment",
+    amount: 240000,
+    category: "car",
+    payerId: house.adminId,
+    frequency: "yearly",
+    firstDueOn: dayFromToday(-300),
+    isFixed: true,
+  });
+  return { house, bill };
+}
+
+test("010 AC-1.7 a document linked to a bill shows it, and the bill shows the document", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = TEXT[languageOf(testInfo)];
+  await houseWithBill("Document bill house", newcomer, outsider, languageOf(testInfo));
+  await signInTo(page, newcomer, "/documents/new");
+  await hydrated(page);
+  await fillDocument(page, text, {
+    type: text.insurance,
+    name: "Car insurance",
+    expiresOn: dayFromToday(150),
+  });
+  await page.getByLabel(text.bill).selectOption({ label: "Car insurance payment" });
+  await saveDocument(page, text, "Car insurance");
+
+  // The document shows the bill's name and amount, and opens it.
+  const billLink = main(page).getByRole("link", { name: /Car insurance payment/ });
+  await expect(billLink).toContainText("2,400.00");
+  await billLink.click();
+  await expect(page).toHaveURL(/\/money\/bills\/[0-9a-f-]+$/);
+
+  // The bill lists the document, and opens it.
+  const documents = main(page).getByRole("list", { name: text.billDocuments, exact: true });
+  await documents.getByRole("link", { name: "Car insurance", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Car insurance" })).toBeVisible();
+});
+
+test("010 AC-6.5 ending the bill hides the link, restoring it brings it back", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = TEXT[languageOf(testInfo)];
+  const { house, bill } = await houseWithBill(
+    "Document ended bill house",
+    newcomer,
+    outsider,
+    languageOf(testInfo),
+  );
+  const document = await addDocumentTo(house.houseId, {
+    name: "Car insurance",
+    type: "insurance",
+    expiresOn: dayFromToday(150),
+    billId: bill,
+  });
+  await signInTo(page, newcomer, `/documents/${document}`);
+  const billLink = main(page).getByRole("link", { name: /Car insurance payment/ });
+  await expect(billLink).toBeVisible();
+
+  // Ended: the document no longer shows it, and the form doesn't offer it.
+  await setBillEnd(bill, dayFromToday(-1));
+  await page.goto(`/documents/${document}`);
+  await expect(page.getByRole("heading", { level: 1, name: "Car insurance" })).toBeVisible();
+  await expect(billLink).toHaveCount(0);
+  await page.goto("/documents/new");
+  await expect(page.getByLabel(text.bill).locator("option")).toHaveCount(1);
+
+  // The end taken away: back.
+  await setBillEnd(bill, null);
+  await page.goto(`/documents/${document}`);
+  await expect(billLink).toBeVisible();
 });
