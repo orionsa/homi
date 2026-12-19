@@ -86,21 +86,16 @@ describe("the money release switch", () => {
     );
   });
 
-  // Spec 009 (T011, AC-8.5): the money month shows the dashboard only while
-  // `dashboard` is released, and spec 003's month summary otherwise. (The
-  // production-mode copy keeps `finance` off, so /money itself is "page not
-  // found" there: tests/e2e/production/money.spec.ts.)
-  it("009 AC-8.5 with dashboard off, Money shows the old month summary", () => {
+  // Spec 009 (T020; research R11): once `dashboard` was on in production,
+  // spec 003's old month summary was removed, so the money month always draws
+  // the dashboard. Its links to the dashboard's own pages still follow the
+  // switch (the year and "over time" checks below).
+  it("009 T020 the money month always draws the dashboard, never the old summary", () => {
     const page = source(join(MONEY, "page.tsx"));
-    expect(page).toMatch(/const withDashboard = await isReleased\("dashboard"\);/);
-    // The dashboard is read only when released; otherwise the month summary.
-    expect(page).toMatch(/withDashboard \? await getDashboard\(tx, month, compare\) : null/);
-    expect(page).toMatch(/dashboard \? dashboard\.summary : await getMonthSummary\(tx, month\)/);
-    // Drawn only when read: the dashboard's parts, else the summary's.
-    expect(page).toMatch(
-      /\{dashboard \? \(\s+<Dashboard\s[\s\S]*?\) : \(\s+monthSummaryParts\(\)\s+\)\}/,
-    );
-    expect(page).toMatch(/\{dashboard \? <Trend /);
+    expect(page).toMatch(/dashboard: await getDashboard\(tx, month, compare\)/);
+    expect(page).not.toMatch(/getMonthSummary|monthSummaryParts|SummaryTiles/);
+    expect(page).toMatch(/<Trend trend=\{dashboard\.trend\}/);
+    expect(page).toMatch(/<Dashboard\s/);
   });
 
   // Spec 009 (AC-8.5): the dashboard's own pages need the `dashboard` switch
@@ -108,9 +103,10 @@ describe("the money release switch", () => {
   it("009 AC-8.5 with dashboard off, a category's page is page not found", () => {
     const page = source(join(MONEY, "categories", "[id]", "page.tsx"));
     expect(page).toMatch(/await moneyPage\(\);\s+await requireReleased\("dashboard"\);/);
-    // "Over time" beside the list's filter only when the dashboard is read.
+    // "Over time" beside the list's filter only while the switch is on.
     const month = source(join(MONEY, "page.tsx"));
-    expect(month).toMatch(/\{dashboard \? \(\s+<Button\s+href=\{`\/money\/categories\//);
+    expect(month).toMatch(/const withDashboard = await isReleased\("dashboard"\);/);
+    expect(month).toMatch(/\{withDashboard \? \(\s+<Button\s+href=\{`\/money\/categories\//);
   });
 
   it("009 AC-8.5 with dashboard off, a tag's page has only its lists", () => {
@@ -124,9 +120,11 @@ describe("the money release switch", () => {
   it("009 AC-8.5 with dashboard off, the year view is page not found", () => {
     const page = source(join(MONEY, "year", "page.tsx"));
     expect(page).toMatch(/await moneyPage\(\);\s+await requireReleased\("dashboard"\);/);
-    // The Year link only when the dashboard is read.
+    // The Year link only while the switch is on.
     const month = source(join(MONEY, "page.tsx"));
-    expect(month).toMatch(/\{dashboard \? \(\s+<div[^>]*>\s+<Button href=\{`\/money\/year\?year=/);
+    expect(month).toMatch(
+      /\{withDashboard \? \(\s+<div[^>]*>\s+<Button href=\{`\/money\/year\?year=/,
+    );
   });
 
   it("009 AC-8.5 with dashboard off, Today has no budget section even with finance on", () => {

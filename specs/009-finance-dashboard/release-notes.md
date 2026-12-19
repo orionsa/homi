@@ -5,6 +5,7 @@ The last check before the dashboard and monthly budgets go live, and then the `d
 ## Change log
 
 - 2026-12-18: First version (task T019), without speed measurements at the product owner's request.
+- 2026-12-19: T020 built: the old month summary is removed in its own pull request, merged once `dashboard` is on in production.
 
 ## What's new
 

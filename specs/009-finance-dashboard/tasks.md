@@ -490,8 +490,10 @@ No setup task. The plan (PR #136) and this list are the setup. No new package (d
     2. Read the release notes.
     3. After merging: turn on `dashboard` in production (release-switches runbook) and open Money there (no checkbox; after merge).
 
-- [ ] T020 Remove spec 003's old month summary once `dashboard` is on in production
-  - **Blocked by**: T019 merged and `dashboard` turned on in production by the owner
+- [x] T020 Remove spec 003's old month summary once `dashboard` is on in production
+  - **Built before the switch** (product owner, 2026-12-19): built after T019 merged so the owner can test it in its pull request; it's merged only after `dashboard` is on in production, since merging it shows the dashboard on `/money` wherever `finance` is on.
+  - **As built**: `/money` reads `getDashboard` every time; the Year and "Over time" links still follow `dashboard`. tests/e2e/money-summary.spec.ts stays (it already ran on the dashboard and keeps spec 003's AC-2.x covered); only its comment changed. tests/e2e/production/money.spec.ts is unchanged: production-mode tests keep `finance` off, so `/money` is "page not found" there either way. The code check that Money shows the old summary while `dashboard` is off became "always the dashboard" in release-gate.test.ts.
+  - **Blocked by**: T019 merged and `dashboard` turned on in production by the owner (before merging)
   - **Covers**: none (research R11)
   - **Files**: src/app/(app)/(shell)/money/page.tsx and MoneyScreen.tsx (the switch's other branch), the old summary components no longer used, tests/e2e/money-summary.spec.ts (its checks already live in money-dashboard.spec.ts; remove or fold in), tests/e2e/production/money.spec.ts (the "dashboard off" checks become "dashboard on"), docs/architecture/architecture.md (change-log line)
   - **Acceptance criteria**:
