@@ -73,6 +73,8 @@ const COMPONENTS = [
   "ComparisonBars",
   // Spec 010, T007.
   "DocumentRow",
+  // Spec 010, T012.
+  "FileRow",
 ] as const;
 
 const PALETTES = ["teal", "indigo", "rose", "amber", "emerald", "slate"] as const;
@@ -259,6 +261,18 @@ test.describe("gallery", () => {
       documentRows.getByText(hebrew ? "פג לפני 3 ימים" : "expired 3 days ago"),
     ).toBeVisible();
     await expect(documentRows.getByText(hebrew ? "רכב" : "Car", { exact: true })).toHaveCount(1);
+
+    // FileRow (spec 010, AC-1.5, AC-6.4): a PDF with Open (a new tab), Replace
+    // and Remove; a photo with Open only.
+    const fileRows = section(page, "FileRow");
+    const open = fileRows.getByRole("link", { name: hebrew ? "פתיחה" : "Open" });
+    await expect(open).toHaveCount(2);
+    await expect(open.first()).toHaveAttribute("target", "_blank");
+    await expect(fileRows.getByRole("button", { name: hebrew ? "החלפה" : "Replace" })).toHaveCount(
+      1,
+    );
+    await expect(fileRows.getByRole("button", { name: hebrew ? "הסרה" : "Remove" })).toHaveCount(1);
+    await expect(fileRows.getByText("1.2 MB")).toBeVisible();
 
     // PhotoGrid (spec 007): a photo opens full size; remove takes it away.
     const grid = section(page, "PhotoGrid");

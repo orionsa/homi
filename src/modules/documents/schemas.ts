@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { DOCUMENT_FILE_MAX_BYTES } from "@/lib/document-files/paths";
 import { isDay } from "@/lib/months";
 import type { RenewalKind } from "@/modules/tasks";
 
@@ -138,7 +139,7 @@ export const documentInputSchema = z
 export type DocumentInput = z.infer<typeof documentInputSchema>;
 
 /** A file's largest size: 3 MB (AC-1.5; data-model.md `documents.file_size`). */
-export const MAX_FILE_BYTES = 3 * 1024 * 1024;
+export const MAX_FILE_BYTES = DOCUMENT_FILE_MAX_BYTES;
 
 /** The kinds of file a document holds, and the extension each is stored with (research R7). */
 export const FILE_TYPES = {

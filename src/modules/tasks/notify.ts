@@ -13,8 +13,11 @@ import { enqueue, withdraw, type NotificationType } from "@/modules/notification
 /** The task's page: where every task notification opens. */
 const taskLink = (taskId: string) => `/tasks/${taskId}`;
 
-/** Unsent notifications that stop applying once a task is answered, taken or reassigned (R5). */
-const ASKING: NotificationType[] = ["task_asked", "task_unassigned_soon"];
+/**
+ * Unsent notifications that stop applying once a task is answered, taken or
+ * reassigned (R5). Spec 010: a renewal's "Renewal coming up" too.
+ */
+const ASKING: NotificationType[] = ["task_asked", "task_unassigned_soon", "renewal_coming_up"];
 /** And once it's done, cancelled or deleted: its reminder too. */
 const ALL_ABOUT_IT: NotificationType[] = [...ASKING, "task_reminder"];
 

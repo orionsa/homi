@@ -215,17 +215,17 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
   - **Tests**: unit "010 AC-3.2 DocumentRow shows its name, type, owner, expiry and state in words", in rtl and ltr. The gallery shows it in each state.
   - **How to test manually**: `npm run dev`, open `/dev/ui`: `DocumentRow` in each state, in Hebrew and English, at phone size.
 
-- [ ] T008 [US1] Add Documents: navigation, the list, the form for a new document and a document's page, behind `documents`
+- [x] T008 [US1] Add Documents: navigation, the list, the form for a new document and a document's page, behind `documents`
   - **Blocked by**: T003, T006, T007
   - **Covers**: AC-1.1, AC-1.2, AC-1.3, AC-1.4, AC-1.6, AC-1.8, AC-1.9, AC-3.1, AC-3.2, AC-3.4, AC-3.5 (without the file and the renewal buttons), AC-8.6 (pages part)
   - **Files**:
     - src/app/(app)/(shell)/navigation.ts and navigation.test.ts (Documents after Events, while released);
-    - src/app/(app)/(shell)/documents/{page,DocumentsList}.tsx, documents/new/page.tsx, documents/DocumentForm.tsx, documents/[id]/page.tsx, documents/actions.ts (create) (new);
+    - src/app/(app)/(shell)/documents/{page,DocumentsList,DocumentsScreen}.tsx, documents/new/page.tsx, documents/DocumentForm.tsx, documents/[id]/page.tsx, documents/actions.ts (create), documents/{documents-server,document-shown,form-data}.ts and documents/release-gate.test.ts (new); src/ui/icons.tsx (the Documents icon);
     - messages/he.json, messages/en.json (`documents.*`);
-    - tests/e2e/documents.spec.ts (new), tests/e2e/production/documents.spec.ts (new) or an existing production spec.
+    - tests/e2e/documents.spec.ts (new), tests/e2e/production/documents.spec.ts (new), tests/e2e/fixtures.ts (`addDocumentTo`, `linkRenewalTask`, `renewalTasksOf`, `removeDocument`).
   - **Acceptance criteria**:
     - The pages of [contracts/routes.md](contracts/routes.md) for `/documents`, `/documents/new` and `/documents/[id]`, without the file (T014), the bill (T009) and the renewal buttons (T020). Filters and the side-by-side layout come with T010.
-    - The form: type (`Chip`s, in the member's language), name, whose (member chips with kids, "a car" with a `Combobox` of `listCarLabels`, or the house), expiry date, "Start the renewal 30 days before" (1–180), notes. Errors keep what was typed (`sendKeepingValues`). Save goes to the document.
+    - The form: type (a `Select`, in the member's language), name, whose (a `SegmentedControl`: a member, chosen with a `Select` that includes kids; "a car" with a `Combobox` of `listCarLabels`; or the house), expiry date, "Start the renewal this many days before" (1–180, 30 to start), notes. Errors keep what was typed (`sendKeepingValues`). Save goes to the document. *(As built: `Select`s rather than chips, as tasks' and money's forms choose from seven or more options; the owner kinds are a `SegmentedControl` so only one can be chosen, AC-1.3.)*
     - The list: the three groups with `DocumentRow`; empty: one line on what Documents is for, and "Add".
     - A document's page: every field, its renewal state and current task (assignee or "open pool", opening `/tasks/<id>`), past renewals.
     - Both pages and the action check `documents` and `tasks`; with either off, "page not found" and no Documents in navigation.
@@ -243,17 +243,17 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
     6. Try to save without a name: refused, what you typed stays.
     7. Do steps 2 and 5 once in English.
 
-- [ ] T009 [US1] Link a document to a recurring bill, shown both ways
+- [x] T009 [US1] Link a document to a recurring bill, shown both ways
   - **Blocked by**: T008
   - **Covers**: AC-1.7, AC-6.5, AC-8.6 (bill part)
-  - **Files**: src/app/(app)/(shell)/documents/DocumentForm.tsx (the bill picker, from `finance.listBills`, only while `finance` is released), documents/[id]/page.tsx (the bill's name and amount, opening `/money/bills/<id>`), src/app/(app)/(shell)/money/bills/[id]/page.tsx (its documents through `documents.listForBill`, only while `documents` and `tasks` are released), messages/he.json, messages/en.json, tests/e2e/documents.spec.ts, tests/e2e/production/documents.spec.ts
+  - **Files**: src/app/(app)/(shell)/documents/DocumentForm.tsx and form-data.ts (the bill picker, from `finance.listBills`, only while `finance` is released), documents/actions.ts, documents/[id]/page.tsx (the bill's name and amount, opening `/money/bills/<id>`), src/app/(app)/(shell)/money/bills/[id]/page.tsx (its documents through `documents.listForBill`, only while `documents` and `tasks` are released), messages/he.json, messages/en.json, tests/e2e/documents.spec.ts, tests/e2e/fixtures.ts (`setBillEnd`), documents/release-gate.test.ts
   - **Acceptance criteria**:
     - The form offers live bills only; the document shows its bill and opens it; the bill shows its documents and opens each (research R8).
     - An ended or deleted bill isn't shown on the document; restored, it is again.
     - With `finance` off there's no bill picker or bill on the document; with `documents` off the bill page is exactly spec 003's.
   - **Tests**:
     - E2E "010 AC-1.7 a document linked to a bill shows it, and the bill shows the document", "010 AC-6.5 ending the bill hides the link, restoring it brings it back".
-    - Production e2e "010 AC-8.6 with documents off a bill shows no documents".
+    - Release gate (unit, src/app/(app)/(shell)/documents/release-gate.test.ts) "010 AC-8.6 with documents off a bill shows no documents" and "… with finance off a document has no bill picker and shows no bill". *(As built: a production-mode browser test can't open a bill there while `finance` is off, so the page's gate is checked in its source, as spec 007's task page is.)*
   - **How to test manually** (preview link, House A):
     1. Edit "Car insurance" from T008 (or add a document) and link the yearly car insurance bill: the document shows the bill's name and amount; tap it: the bill's page lists the document; tap that: back on the document.
     2. End the bill (spec 003): the document no longer shows it. Undo the end: it's back.
@@ -266,16 +266,16 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
 
 **Independent test**: on a preview link, filter by member, car and type, combine and clear; on a laptop window, the list and the open document side by side.
 
-- [ ] T010 [US3] Add the list's filters and the side-by-side layout from 1024 px
+- [x] T010 [US3] Add the list's filters and the side-by-side layout from 1024 px
   - **Blocked by**: T008
   - **Covers**: AC-3.3, AC-3.6
-  - **Files**: src/app/(app)/(shell)/documents/{page,DocumentsList,DocumentFilters}.tsx, documents/[id]/page.tsx (inside `Columns` beside the list from 1024 px), messages/he.json, messages/en.json, tests/e2e/documents.spec.ts
+  - **Files**: src/app/(app)/(shell)/documents/{page,DocumentsList,DocumentFilters}.tsx, documents/[id]/page.tsx (inside `Columns` beside the list from 1024 px; on phones the list isn't shown there), messages/he.json, messages/en.json, tests/e2e/documents.spec.ts, tests/e2e/shell/documents.spec.ts
   - **Acceptance criteria**:
-    - Filter chips for member, car and type in the address (`?member=&car=&type=`), combining and clearable; only filters that have values are offered.
+    - Filters for member, car and type in the address (`?member=&car=&type=`), combining and clearable; only filters that have values are offered. *(As built: `Select`s that act at once, like Tasks' filters (spec 007), rather than chips.)*
     - One column on phones; from 1024 px the list and the open document sit side by side (`Columns`, as money's screens, spec 006).
   - **Tests**:
     - E2E "010 AC-3.3 filters by member, car and type combine and clear".
-    - E2E (desktop) "010 AC-3.6 on a computer the list and the open document sit side by side; on a phone one column".
+    - E2E (desktop and phones, tests/e2e/shell/documents.spec.ts, since only shell tests run on the desktop profiles) "010 AC-3.6 on a computer the list and the open document sit side by side; on a phone one column".
   - **How to test manually** (preview link, House A, with the documents from T008):
     1. Filter by Noam: only his. Add the type Passport: still his passport. Clear: everything.
     2. Filter by the car "Mazda 3": only its documents.
@@ -289,10 +289,10 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
 
 **Independent test**: on a preview link, edit every field of a document, delete one with an open renewal task and see the task cancelled, restore it and see a new task.
 
-- [ ] T011 [US6] Add editing, deleting with undo, and "Deleted documents" with restore
+- [x] T011 [US6] Add editing, deleting with undo, and "Deleted documents" with restore
   - **Blocked by**: T008
   - **Covers**: AC-4.6 (screen part), AC-6.1, AC-6.2, AC-6.3
-  - **Files**: src/app/(app)/(shell)/documents/[id]/edit/page.tsx, documents/deleted/page.tsx (new), documents/[id]/page.tsx (Edit, Delete with the undo toast), documents/DocumentForm.tsx (filled, with `seenUpdatedAt`), documents/actions.ts (update, delete, restore), messages/he.json, messages/en.json, tests/e2e/documents.spec.ts
+  - **Files**: src/app/(app)/(shell)/documents/[id]/edit/page.tsx, documents/deleted/{page,RestoreDocumentButton}.tsx, documents/DocumentButtons.tsx (new), documents/[id]/page.tsx (Edit, Delete with the undo toast), documents/page.tsx ("Deleted documents"), tests/e2e/fixtures.ts (`auditOf`), documents/DocumentForm.tsx (filled, with `seenUpdatedAt`), documents/actions.ts (update, delete, restore), messages/he.json, messages/en.json, tests/e2e/documents.spec.ts
   - **Acceptance criteria**:
     - `/documents/[id]/edit` and `/documents/deleted` as in [contracts/routes.md](contracts/routes.md), except the type-change warning (T014).
     - Delete shows the usual undo toast; "Deleted documents" at the bottom of the list lists them with "Restore".
@@ -303,7 +303,7 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
     - "010 AC-6.3 restoring a document inside its window creates a new renewal task".
     - "010 AC-4.6 moving the expiry date by a few days moves the open task's due date".
   - **How to test manually** (preview link, House A):
-    1. Edit Noam's passport: change its name, notes and lead time; save: the changes show. Open house settings → history: the change is there, with your name.
+    1. Edit Noam's passport: change its name, notes and lead time; save: the changes show. *(The house's history has no screen yet; the automated test checks the audit log has the change, by you.)*
     2. Move its expiry date 3 days later: its renewal task's due date moves too.
     3. Delete it: gone from the list, and its task is cancelled in Tasks. Tap Undo: it's back, with a new task in the open pool.
     4. Delete it again, wait for the toast to go, open "Deleted documents" and restore it: back in the list, with a renewal task.
@@ -316,23 +316,26 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
 
 **Independent test**: on a preview link, attach a PDF and a photo and open them; a passport has no file field; House B can't open House A's file by its address; automated tests prove the database and the bucket refuse a file for an ID document.
 
-- [ ] T012 [P] [US1] Add `FileRow` to `@/ui` and the gallery, in src/ui/components/FileRow.tsx
+- [x] T012 [P] [US1] Add `FileRow` to `@/ui` and the gallery, in src/ui/components/FileRow.tsx
   - **Blocked by**: none
   - **Covers**: AC-1.5 (component part), AC-6.4 (component part)
-  - **Files**: src/ui/components/FileRow.tsx and FileRow.test.tsx (new), src/ui/index.ts, src/app/dev/ui/page.tsx
+  - **Files**: src/ui/components/FileRow.tsx and FileRow.test.tsx (new), src/ui/index.ts, src/ui/icons.tsx (`ExternalLink`, `FileImage`, `RefreshCw`), src/app/dev/ui/page.tsx and sections/DocumentsSection.tsx, tests/e2e/gallery.spec.ts, messages (`documents.file`, the gallery's samples), docs/architecture/ui-components.md
   - **Acceptance criteria**: a file's icon (PDF or photo), its name and size, and "Open", "Replace", "Remove" buttons (each optional, texts passed in); "Open" opens its link in a new tab; logical start/end layout.
   - **Tests**: unit "010 AC-1.5 FileRow shows the file's name and size and opens it in a new tab", "010 AC-6.4 FileRow offers Replace and Remove", in rtl and ltr.
   - **How to test manually**: `npm run dev`, open `/dev/ui`: `FileRow` for a PDF and a photo, in Hebrew and English.
 
-- [ ] T013 [US2] Store, attach and serve document files, refusing them for ID documents everywhere
+- [x] T013 [US2] Store, attach and serve document files, refusing them for ID documents everywhere
   - **Blocked by**: T005
   - **Covers**: AC-1.5 (server part), AC-2.2, AC-2.3 (server part), AC-6.4 (server part), AC-8.1 (file part), AC-8.2
   - **Files**:
     - src/lib/document-files/paths.ts and storage.ts (+ tests) (new): the path, the checks (`documentFileSchema`), upload with the person's session, read;
     - src/modules/documents/commands/files.ts (`attachFile`, `removeFile`) (new), commands/update.ts (a change to an ID type clears the file), src/modules/documents/index.ts;
-    - src/app/document-files/[...path]/route.ts (new), modelled on src/app/photos/[...path];
+    - src/modules/documents/queries/fileName.ts (`fileNameOf`, the current file's name for `Content-Disposition`, under the house rules) (new);
+    - src/app/document-files/[...path]/route.ts (+ route.test.ts) (new), modelled on src/app/photos/[...path];
+    - src/proxy.ts (+ test): leaves `/document-files/`'s `Cache-Control` and content security policy to the route (a PDF's address passes through the proxy, unlike photos', which skip it by extension);
     - supabase/tests/documents.test.sql (storage rules);
-    - tests/integration/documents-files.test.ts (new), tests/e2e/headers.spec.ts (the file route's headers).
+    - tests/integration/documents-files.test.ts (new), tests/e2e/headers.spec.ts (the file route's headers), tests/e2e/fixtures.ts (`addDocumentFile`; removing a test's stored document files).
+    - As built, `updateDocument` already cleared the file on a change to an ID type (T005); T013 tests it.
   - **Acceptance criteria**:
     - Research R7: a new random path per upload under `<house>/documents/<document>/`; `attachFile` sets `documents.file_path`, `documents.file_name`, `documents.file_size`, refusing `id-document-file` and a path outside the document; `removeFile` clears them.
     - `updateDocument` to an ID type clears the three file columns in the same update (AC-2.3).
@@ -348,7 +351,7 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
     - E2E headers "010 AC-8.2 a document file is served by Homi with a private cache, nosniff and, for a PDF, a sandbox".
   - **How to test manually**: `npm run test:db && npm run test:integration -- documents-files && npm run test:e2e -- headers`: pass. (The file field comes with T014.)
 
-- [ ] T014 [US2] Add the file to the form and the document's page, the ID-document line and notes hint, and the type-change warning
+- [x] T014 [US2] Add the file to the form and the document's page, the ID-document line and notes hint, and the type-change warning
   - **Blocked by**: T011, T012, T013
   - **Covers**: AC-1.5, AC-2.1, AC-2.3, AC-2.4, AC-6.4
   - **Files**:
@@ -356,6 +359,7 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
     - messages/he.json, messages/en.json;
     - tests/e2e/documents.spec.ts (with small generated files, no personal data), tests/e2e/fixtures.ts if needed;
     - docs/pre-production-checks.md (choosing a photo from the camera roll for a document; opening a document's PDF from the installed app), with the spec, task, pull request and the `documents` switch.
+    - As built: the file field is `FileField.tsx` (used by the form and, through `[id]/DocumentFile.tsx`, by the page), with `prepare-file.ts` (+ test) getting a chosen file ready on the phone; `document-shown.ts` gains `shownFile`; the edit page passes the saved file; the module gains `newFilePath` (a fresh path, refusing an ID document before anything is uploaded); `src/lib/document-files/paths.ts` gains the shared 3 MB limit and `formatFileSize`; next.config.ts raises server actions' body limit to 4 MB so a 3 MB PDF fits. If the file can't be stored after the document is saved, the form says so and opens the document's form again.
   - **Acceptance criteria**:
     - The form's file field and the page's file per [contracts/routes.md](contracts/routes.md) (`/documents/new`, `/documents/[id]`, `/documents/[id]/edit`) and research R7: photos made smaller on the device (1600 px, under 300 KB) as task photos are; a PDF sent as it is; what's refused is said in words.
     - ID types: no file field, and the line "For your safety, Homi keeps only the expiry date of ID documents, never a scan."; the notes show the hint not to write the document's number.
@@ -379,7 +383,7 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
 
 **Independent test**: on a preview link, add a document expiring in 31 days and run the job (or wait for it): no task; move the date to 30 days: a task, and the other adult gets "Renewal coming up"; run the job again: still one task.
 
-- [ ] T015 [US9] Add the `renewal_coming_up` notification type, its texts and buttons, and "Renewals" in personal settings
+- [x] T015 [US9] Add the `renewal_coming_up` notification type, its texts and buttons, and "Renewals" in personal settings
   - **Blocked by**: T002
   - **Covers**: AC-8.3, AC-9.4 (withdraw part), AC-9.6 (settings part), AC-8.6 (settings part)
   - **Files**:
@@ -387,7 +391,8 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
     - src/lib/db/types.ts (regenerated);
     - src/modules/notifications/rules/catalog.ts and messages.ts (+ their tests), messages/he.json, messages/en.json (`notifications.renewal_coming_up`, the two snooze buttons, "Renewals");
     - src/modules/tasks/notify.ts (`renewal_coming_up` in `withdrawAsking` and `withdrawAll`) and its test;
-    - tests/integration/notifications-*.test.ts as needed, tests/e2e/production/notifications.spec.ts.
+    - tests/integration/renewal-notifications.test.ts (new), tests/e2e/notifications-settings.spec.ts, tests/e2e/production/documents.spec.ts (the production check sits with documents' other switch checks; with notifications also off there, it checks Profile and that a file address answers not found).
+    - As built, also: profile/notifications/TypesForm.tsx and notifications/NotificationButtons.tsx know the new type and buttons (the buttons act with T018).
   - **Acceptance criteria**:
     - The catalog row of [data-model.md](data-model.md), Notifications: type, recipients, subject (`task`), params (`name`, `kind`, `expiresOn`, `owner`), buttons (`take`, `snooze_day`, `snooze_week`), feature `documents`.
     - The text "Renew: <name> (<owner>), expires <date>", "Car test: …", "Warranty ends: …" by kind, in the recipient's language; nothing from notes or the file.
@@ -401,7 +406,7 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
     - E2E "010 AC-9.6 Renewals is in personal settings and can be turned off"; production e2e "010 AC-8.6 with documents off Renewals isn't in personal settings".
   - **How to test manually** (preview link): Profile → Notifications lists "Renewals"; turn it off and on again. `npm run test:integration -- notifications`: passes.
 
-- [ ] T016 [US4] Add the hourly `documents-renewals` job, `createDueRenewals`, and send "Renewal coming up" when a renewal task is created
+- [x] T016 [US4] Add the hourly `documents-renewals` job, `createDueRenewals`, and send "Renewal coming up" when a renewal task is created
   - **Blocked by**: T005, T015
   - **Covers**: AC-4.1, AC-4.3, AC-4.4, AC-9.1, AC-9.8, AC-8.6 (job part)
   - **Files**:
@@ -410,6 +415,7 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
     - src/lib/jobs/documentsRenewals.ts (new) and registry.ts, scripts/run-job.ts (if it lists jobs) and their tests;
     - src/lib/privileged-key check list (the job uses the service role), docs/architecture/architecture.md (change-log line if anything differs);
     - tests/integration/renewals.test.ts, tests/e2e/renewals.spec.ts.
+    - As built: the job's tests are in tests/integration/documents-renewals.test.ts (new; tests/integration/renewals.test.ts stays the tasks side) and jobs.test.ts (its schedule); the privileged-key list needed no change (jobs are already allowed); scripts/run-job.ts takes any registered name; the documents actions' `revalidateDocuments` became `afterDocumentsChange`, which also sends the house's due notifications right after the response. AC-9.8: `ensureRenewal` always makes an open-pool task, so the case is a task assigned right after it's made: that withdraws "Renewal coming up" and leaves only "asked".
   - **Acceptance criteria**:
     - Research R4: in each house where it's 09:00 or later, house time, `createDueRenewals` runs `ensureRenewal` (no actor) for every live document inside its window with no task for its expiry date; it catches up after missed runs and creates nothing on a second run.
     - Research R5: `ensureRenewal` enqueues `renewal_coming_up` to every adult (`identity.listAdults`) but the actor, with the snooze buttons that fit (T004), dedupe key `renewal:<task id>:coming-up`. A task created already assigned gets only spec 007's assignment notification.
@@ -436,10 +442,11 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
 
 **Independent test**: on a preview link, snooze "Renewal coming up" for tomorrow as one adult, run the job the next day (or move the clock locally): back for that adult only; take the task as the other, and see the snoozed one not come back.
 
-- [ ] T017 [US9] Add `snoozeRenewal` and send due snoozes from the `documents-renewals` job
+- [x] T017 [US9] Add `snoozeRenewal` and send due snoozes from the `documents-renewals` job
   - **Blocked by**: T016
   - **Covers**: AC-9.3 (module part), AC-9.4, AC-9.5 (module part), AC-9.6, AC-9.7 (module part)
   - **Files**: src/modules/documents/commands/snooze.ts (new), commands/job.ts (`sendDueSnoozes` after `createDueRenewals`), src/modules/documents/index.ts, tests/integration/snoozes.test.ts (new)
+    - As built: there is no commands/job.ts; `sendDueSnoozes` is in snooze.ts and the job (src/lib/jobs/documentsRenewals.ts) calls it after `createDueRenewals`. The notification is built once, `sendComingUp` in commands/renewals.ts, for the first one and each return.
   - **Acceptance criteria**:
     - `snoozeRenewal` and `sendDueSnoozes` as in [contracts/documents-module.md](contracts/documents-module.md) and research R6: `renewal_snoozes.remind_at` at 09:00 house time 1 or 7 days on; a new snooze replaces the person's waiting one; refused `changed` when the task was taken, done, cancelled or deleted, and `snooze-too-late` on or after the expiry date.
     - A due snooze that still applies is sent as a new `renewal_coming_up` to that person only (dedupe `renewal:<task id>:snooze:<snooze id>`, the buttons that still fit); every due snooze gets `renewal_snoozes.sent_at`, sent or not.
@@ -453,10 +460,11 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
     - A new snooze replaces the earlier one; both adults snoozing each get their own (edge cases); running the job twice sends each once.
   - **How to test manually**: `npm run test:integration -- snoozes`: passes. (The buttons come with T018.)
 
-- [ ] T018 [US9] Make "Remind me tomorrow" and "Remind me in a week" work from the phone and the notification list
+- [x] T018 [US9] Make "Remind me tomorrow" and "Remind me in a week" work from the phone and the notification list
   - **Blocked by**: T017
   - **Covers**: AC-9.2, AC-9.3, AC-9.5, AC-9.7
-  - **Files**: src/app/(app)/(shell)/notifications/act-core.ts (`snooze_day`, `snooze_week` call `documents.snoozeRenewal`; `actionsThatApply` shows them while the task is Open and before the expiry), its test, src/app/api/notifications/[id]/action/route.ts (if it lists actions), the service worker's action list (if it lists them), messages/he.json, messages/en.json ("We'll remind you tomorrow", "… on <date>"), tests/e2e/notifications-actions.spec.ts
+  - **Files**: src/app/(app)/(shell)/notifications/act-core.ts (`snooze_day`, `snooze_week` call `documents.snoozeRenewal`; `actionsThatApply` shows them while the task is Open and before the expiry), its test,
+    - As built: act-core has no unit test file (it reads the database), so its tests are integration tests in tests/integration/snoozes.test.ts ("010 AC-9.5 …", "010 AC-9.2 …", "010 AC-9.3 …"); act.ts writes the answers; documents gains `snoozesOffered` for the list; the route and the service worker needed no change (they pass any button on). On a renewal, "someone already took it" names who ("Dana has it"); other tasks' answers are unchanged. src/app/api/notifications/[id]/action/route.ts (if it lists actions), the service worker's action list (if it lists them), messages/he.json, messages/en.json ("We'll remind you tomorrow", "… on <date>"), tests/e2e/notifications-actions.spec.ts
   - **Acceptance criteria**:
     - The buttons act from the phone and from the list like spec 008's "Paid" and "I'll take it": they answer when it'll come back, or what happened ("Dana has it").
     - "I'll take it" on a renewal notification takes the task as in the app; if someone else took it first, nothing changes and Homi says who has it.
@@ -478,7 +486,7 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
 
 **Independent test**: on a preview link, mark a renewal task done and enter a new date; mark another done and skip, and see the document ask for it; change a document's date directly while its task is open and see the task done.
 
-- [ ] T019 [US5] Add `recordRenewal`, `recreateRenewal`, `getRenewalForTask`, and finish the open task on a direct date change
+- [x] T019 [US5] Add `recordRenewal`, `recreateRenewal`, `getRenewalForTask`, and finish the open task on a direct date change
   - **Blocked by**: T006
   - **Covers**: AC-5.1 (module part), AC-5.3 (module part), AC-5.4, AC-5.5, AC-5.6 (module part), AC-5.7 (module part)
   - **Files**: src/modules/documents/commands/renewals.ts (`recordRenewal`, `recreateRenewal`), commands/update.ts (`tasks.finishRenewalTask` when the new date's window hasn't started), src/modules/documents/queries/forTask.ts (new), src/modules/documents/index.ts, tests/integration/renewals.test.ts
@@ -493,7 +501,8 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
     - "010 AC-5.6 a cancelled or deleted renewal task leaves the document cancelled, and Create again makes a new task".
     - "010 AC-5.7 Done from a reminder notification leaves the document waiting for a new date".
     - Two adults finishing at once: the second is refused, and isn't asked (edge case).
-  - **How to test manually**: `npm run test:integration -- renewals`: passes. (The dialogs come with T020.)
+  - **How to test manually**: `npm run test:integration -- documents-renewed`: passes. (The dialogs come with T020.)
+  - **As built**: the tests are in tests/integration/documents-renewed.test.ts (`npm run test:integration -- documents-renewed`), with "010 AC-5.2 …" for `isLinkedToBill` too. Besides the contract: `recordRenewal` also refuses `changed` while the renewal task is still on (open, asked or taken), since the date is then changed on the document (AC-5.4); `recreateRenewal` refuses `changed` unless the task was cancelled or deleted, so it can't make a second task. The concurrency edge case is two adults entering a new date at once: one is saved, the other refused `date-not-later` (the second `markDone` is already refused by spec 007's row lock).
 
 - [ ] T020 [US5] Ask "Renewed until?" on the task page, skip the cost question for linked bills, and show "Enter the new expiry date" and "Create the renewal task again"
   - **Blocked by**: T008, T009, T019
@@ -552,6 +561,7 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
   - **Acceptance criteria**:
     - Research R10: removes for good the person's own documents and snoozes, with their audit entries; answers every file path those documents ever had (current and from the audit log), for the caller to delete from the bucket with the service role. Other members' documents and snoozes are untouched; done renewal tasks stay (tasks' own erasure rules).
     - Not callable with a member's session.
+    - Also lists the bucket's objects under `<house>/documents/<document id>/` for each of those documents: a file uploaded whose attaching then failed (the document deleted or made an ID document at that moment) is in neither `file_path` nor the audit log (found by T008–T019's review).
   - **Tests**:
     - Integration "010 AC-8.5 erasing a member removes their documents and snoozes for good and answers every file path they had", and leaves other members' documents, and done renewal tasks, in place.
     - A member's session calling it is refused.

@@ -2,11 +2,27 @@
 // and their files (spec 010, contracts/documents-module.md). Other code
 // imports only from here ("@/modules/documents").
 export { createDocument } from "./commands/create";
+export {
+  createDueRenewals,
+  recordRenewal,
+  recreateRenewal,
+  RENEWALS_FROM,
+} from "./commands/renewals";
+export { sendDueSnoozes, snoozeRenewal, snoozesOffered } from "./commands/snooze";
 export { deleteDocument, restoreDocument } from "./commands/delete";
+export {
+  attachFile,
+  checkFile,
+  newFilePath,
+  removeFile,
+  type AttachedFile,
+} from "./commands/files";
 export { updateDocument } from "./commands/update";
 export { listCarLabels } from "./queries/cars";
 export { listDeletedDocuments, type DeletedDocument } from "./queries/deleted";
+export { fileNameOf } from "./queries/fileName";
 export { listForBill, type BillDocument } from "./queries/forBill";
+export { getRenewalForTask, type RenewalForTask } from "./queries/forTask";
 export { getDocument, type DocumentDetail } from "./queries/get";
 export { listDocuments, type DocumentOwner, type DocumentSummary } from "./queries/list";
 export {

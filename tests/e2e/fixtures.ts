@@ -196,6 +196,7 @@ export async function removeNewcomer(newcomer: E2eNewcomer): Promise<void> {
         body: JSON.stringify({ prefixes: photos }),
       });
     }
+    for (const house of houses) await removeDocumentFiles(sql, `${house}/`);
     await sql.begin(async (tx) => {
       await tx`set local session_replication_role = replica`;
       if (houses.length > 0) {
@@ -919,6 +920,181 @@ export async function addTaskTo(
     await sql.end();
   }
   return id;
+}
+
+/** Ends a bill on a day, or takes the end away (null), straight in the database (spec 010, AC-6.5). */
+export async function setBillEnd(billId: string, endsOn: string | null): Promise<void> {
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    await sql`update finance.recurring_expenses set ends_on = ${endsOn} where id = ${billId}`;
+  } finally {
+    await sql.end();
+  }
+}
+
+/**
+ * A document (spec 010), written straight in the database: no renewal task
+ * is made for it (the app makes one when it's saved inside its window).
+ * Made-up names only, never a real document's number.
+ */
+export async function addDocumentTo(
+  houseId: string,
+  document: {
+    name: string;
+    type: "insurance" | "warranty" | "car_test" | "licence" | "passport" | "id_card" | "other";
+    expiresOn: string;
+    memberId?: string;
+    carLabel?: string;
+    leadDays?: number;
+    notes?: string;
+    billId?: string;
+  },
+): Promise<string> {
+  const id = randomUUID();
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    await sql`
+      insert into documents.documents (id, house_id, name, type, member_id, car_label, expires_on,
+                                       lead_days, notes, recurring_expense_id)
+      values (${id}, ${houseId}, ${document.name}, ${document.type}, ${document.memberId ?? null},
+              ${document.carLabel ?? null}, ${document.expiresOn}, ${document.leadDays ?? 30},
+              ${document.notes ?? null}, ${document.billId ?? null})`;
+  } finally {
+    await sql.end();
+  }
+  return id;
+}
+
+/** Points a document at its renewal task, made for its current expiry date (spec 010, research R2). */
+export async function linkRenewalTask(documentId: string, taskId: string): Promise<void> {
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    await sql`
+      update documents.documents set renewal_task_id = ${taskId}, renewal_for = expires_on
+      where id = ${documentId}`;
+  } finally {
+    await sql.end();
+  }
+}
+
+/** A row's history in the house's audit log (spec 001): each change's action, who made it, and the row after it. */
+export async function auditOf(
+  rowId: string,
+): Promise<
+  { action: string; actorMemberId: string | null; after: Record<string, unknown> | null }[]
+> {
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    const rows = await sql<
+      { action: string; actor_member_id: string | null; after: Record<string, unknown> | null }[]
+    >`select action, actor_member_id, after from platform.audit_log where row_id = ${rowId} order by id`;
+    return rows.map((row) => ({
+      action: row.action,
+      actorMemberId: row.actor_member_id,
+      after: row.after,
+    }));
+  } finally {
+    await sql.end();
+  }
+}
+
+/** Removes a document for good, with its renewal tasks: clean-up after a test in a seeded house. */
+/**
+ * Stores a small generated file for a document with full access and points
+ * the document at it (spec 010, T013): no personal data, just the first bytes
+ * its type needs. Returns its path in the `documents` bucket.
+ */
+export async function addDocumentFile(
+  houseId: string,
+  documentId: string,
+  file: { type: "application/pdf" | "image/webp"; name: string },
+): Promise<string> {
+  const bytes = new Uint8Array(2000);
+  const encoder = new TextEncoder();
+  if (file.type === "application/pdf") bytes.set(encoder.encode("%PDF-1.7\n"));
+  else {
+    bytes.set(encoder.encode("RIFF"));
+    bytes.set(encoder.encode("WEBP"), 8);
+  }
+  const extension = file.type === "application/pdf" ? "pdf" : "webp";
+  const path = `${houseId}/documents/${documentId}/${randomUUID()}.${extension}`;
+  const response = await fetch(
+    `${setting("NEXT_PUBLIC_SUPABASE_URL")}/storage/v1/object/documents/${path}`,
+    {
+      method: "POST",
+      headers: { ...adminHeaders(), "Content-Type": file.type },
+      body: bytes,
+    },
+  );
+  if (!response.ok) throw new Error(`Couldn't store the test file: ${response.status}`);
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    await sql`
+      update documents.documents
+      set file_path = ${path}, file_name = ${file.name}, file_size = ${bytes.length}
+      where id = ${documentId}`;
+  } finally {
+    await sql.end();
+  }
+  return path;
+}
+
+/** Removes a test's stored document files under a document (spec 010). */
+async function removeDocumentFiles(sql: postgres.Sql, prefix: string): Promise<void> {
+  const files = (
+    await sql<{ name: string }[]>`
+      select name from storage.objects
+      where bucket_id = 'documents' and name like ${`${prefix}%`}`
+  ).map((row) => row.name);
+  if (files.length > 0) {
+    await fetch(`${setting("NEXT_PUBLIC_SUPABASE_URL")}/storage/v1/object/documents`, {
+      method: "DELETE",
+      headers: adminHeaders(),
+      body: JSON.stringify({ prefixes: files }),
+    });
+  }
+}
+
+export async function removeDocument(documentId: string): Promise<void> {
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    const [house] = await sql<{ house_id: string }[]>`
+      select house_id from documents.documents where id = ${documentId}`;
+    if (house) await removeDocumentFiles(sql, `${house.house_id}/documents/${documentId}/`);
+    await sql.begin(async (tx) => {
+      await tx`set local session_replication_role = replica`;
+      await tx`delete from documents.renewal_snoozes where document_id = ${documentId}`;
+      await tx`delete from tasks.tasks where renewal_document_id = ${documentId}`;
+      await tx`delete from documents.documents where id = ${documentId}`;
+    });
+  } finally {
+    await sql.end();
+  }
+}
+
+/** A document's renewal task as the database has it now (spec 010): its id, status, due date and title. */
+export async function renewalTasksOf(
+  documentId: string,
+): Promise<
+  { id: string; status: string; dueOn: string | null; title: string; deleted: boolean }[]
+> {
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    const rows = await sql<
+      { id: string; status: string; due_on: string | null; title: string; deleted: boolean }[]
+    >`
+      select id, status, due_on::text as due_on, title, deleted_at is not null as deleted
+      from tasks.tasks where renewal_document_id = ${documentId} order by created_at`;
+    return rows.map((row) => ({
+      id: row.id,
+      status: row.status,
+      dueOn: row.due_on,
+      title: row.title,
+      deleted: row.deleted,
+    }));
+  } finally {
+    await sql.end();
+  }
 }
 
 /** Hides one of a house's default money categories, straight in the database (spec 007, T014). */

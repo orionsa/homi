@@ -9,7 +9,16 @@ import { Button, toast } from "@/ui";
 import { actFromListAction } from "./actions";
 
 /** A button's name in `notifications.actions`. */
-type Action = "accept" | "decline" | "take" | "done" | "paid" | "open_list" | "enter_amount";
+type Action =
+  | "accept"
+  | "decline"
+  | "take"
+  | "done"
+  | "paid"
+  | "open_list"
+  | "enter_amount"
+  | "snooze_day"
+  | "snooze_week";
 
 /** These open the notification's page instead of acting (research R7). */
 const OPENING: readonly Action[] = ["open_list", "enter_amount"];

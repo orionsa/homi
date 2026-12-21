@@ -116,6 +116,17 @@ describe("proxy: public homepage and privacy page (spec 004)", () => {
     expect(welcome.headers.get("location")).toBe("http://localhost:3000/");
   });
 
+  it("010 AC-8.2 signed-in pages aren't kept, but a document's file keeps its own cache and policy", async () => {
+    setEnvironment("production");
+    signedIn();
+    const page = await proxy(request("/documents"));
+    expect(page.headers.get("Cache-Control")).toBe("private, no-store");
+    const file = await proxy(request("/document-files/h/documents/d/f.pdf"));
+    expect(file.headers.get("Cache-Control")).toBeNull();
+    expect(file.headers.get("Content-Security-Policy")).toBeNull();
+    expect(page.headers.get("Content-Security-Policy")).toContain("default-src");
+  });
+
   it("004 AC-2.1 the privacy page opens signed out and signed in", async () => {
     setEnvironment("production");
     const signedOut = await proxy(request("/privacy"));

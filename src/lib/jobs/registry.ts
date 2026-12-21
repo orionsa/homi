@@ -6,6 +6,7 @@ import { getDb, type Database } from "@/lib/db/client";
 import { withSystemTransaction } from "@/lib/db/transaction";
 import { log } from "@/lib/log";
 
+import { documentsRenewals } from "./documentsRenewals";
 import { financeBillsWaiting } from "./financeBillsWaiting";
 import { financeIncome } from "./financeIncome";
 import { heartbeat } from "./heartbeat";
@@ -43,6 +44,8 @@ export const JOBS: Readonly<Record<string, Job>> = {
   "tasks-unassigned-soon": tasksUnassignedSoon,
   // Spec 008: due reminders, every 5 minutes (migration 0027).
   "tasks-reminders": tasksReminders,
+  // Spec 010: renewal tasks and due snoozes, every hour at minute 35 (migration 0038).
+  "documents-renewals": documentsRenewals,
 };
 
 /** The job with this name, or undefined. Only the registry's own names count. */

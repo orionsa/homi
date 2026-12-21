@@ -20,6 +20,7 @@ describe("the catalog (research R6)", () => {
       "going_shopping",
       "bill_waiting",
       "budget_alert",
+      "renewal_coming_up",
       "test",
       "summary",
     ]);
@@ -40,6 +41,7 @@ describe("the catalog (research R6)", () => {
         going_shopping: "shopping",
         bill_waiting: "finance",
         budget_alert: "dashboard",
+        renewal_coming_up: "documents",
         test: null,
         summary: null,
       },
@@ -58,6 +60,7 @@ describe("the catalog (research R6)", () => {
         going_shopping: ["open_list"],
         bill_waiting: ["paid", "enter_amount"],
         budget_alert: [],
+        renewal_coming_up: ["take", "snooze_day", "snooze_week"],
         test: [],
         summary: [],
       },
@@ -73,5 +76,13 @@ describe("budget alerts (spec 009, research R4)", () => {
     expect(SETTING_TYPES).toContain("budget_alert");
     expect(typeFeature("budget_alert")).toBe("dashboard");
     expect(typeActions("budget_alert")).toEqual([]);
+  });
+});
+
+describe("renewals (spec 010, data-model.md, Notifications)", () => {
+  it("010 AC-9.6 Renewals is a setting type that follows the documents switch, with I'll take it and both snoozes", () => {
+    expect(SETTING_TYPES).toContain("renewal_coming_up");
+    expect(typeFeature("renewal_coming_up")).toBe("documents");
+    expect(typeActions("renewal_coming_up")).toEqual(["take", "snooze_day", "snooze_week"]);
   });
 });

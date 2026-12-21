@@ -156,7 +156,8 @@
         "event_reminder": "Event reminders",
         "going_shopping": "Someone is going shopping",
         "bill_waiting": "Bills waiting to be paid",
-        "budget_alert": "Budget alerts"
+        "budget_alert": "Budget alerts",
+        "renewal_coming_up": "Renewals"
       },
       "quiet": {
         "title": "Quiet hours",
@@ -247,7 +248,8 @@
       "pieChart": "Pie chart",
       "trendChart": "Trend chart",
       "comparisonBars": "Comparison bars",
-      "documentRow": "Document row"
+      "documentRow": "Document row",
+      "fileRow": "File row"
     },
     "rows": {
       "weights": "Weights",
@@ -322,7 +324,8 @@
       "trendSingle": "One category, its budget stepping from ₪800 to ₪1,000, two months over it",
       "comparison": "Up, down and new",
       "categoryColours": "Category colours (some taken)",
-      "documentRows": "Taken, open pool, waiting for a new date, cancelled, on its way, later and expired"
+      "documentRows": "Taken, open pool, waiting for a new date, cancelled, on its way, later and expired",
+      "fileRows": "A PDF with Open, Replace and Remove, and a photo with Open"
     },
     "samples": {
       "text": "Hello, home",
@@ -467,7 +470,9 @@
       "documentLicence": "Driving licence",
       "documentOldWarranty": "Old laptop warranty",
       "documentIdCard": "ID card",
-      "documentCar": "Mazda 3"
+      "documentCar": "Mazda 3",
+      "filePdf": "car-policy-2027.pdf",
+      "filePhoto": "fridge-receipt.jpg"
     }
   },
   "palettes": {
@@ -614,6 +619,12 @@
       "summary": {
         "title": "{count} new notifications in Homi",
         "body": "Open the list to see them."
+      },
+      "renewal_coming_up": {
+        "title": "Renewal coming up",
+        "renew": "Renew: {document}, expires {date}",
+        "car_test": "Car test: {document}, expires {date}",
+        "warranty": "Warranty ends: {document}, on {date}"
       }
     },
     "people": {
@@ -630,7 +641,9 @@
       "done": "Done",
       "paid": "Paid",
       "open_list": "Open the list",
-      "enter_amount": "Enter amount"
+      "enter_amount": "Enter amount",
+      "snooze_day": "Remind me tomorrow",
+      "snooze_week": "Remind me in a week"
     },
     "list": {
       "title": "Notifications",
@@ -647,7 +660,9 @@
         "decline": "Declined: {title}",
         "take": "It's yours: {title}",
         "done": "Done: {title}",
-        "paid": "Paid: {bill}"
+        "paid": "Paid: {bill}",
+        "snooze_day": "We'll remind you tomorrow: {title}",
+        "snooze_week": "We'll remind you on {date}: {title}"
       },
       "refused": {
         "deleted": "This task was deleted. Nothing changed.",
@@ -658,7 +673,9 @@
         "notAsked": "This task isn't waiting for your answer any more. Nothing changed.",
         "changed": "This task changed a moment ago. Open it to see how it is now.",
         "paid": "This bill is already paid. Nothing changed.",
-        "billGone": "This bill doesn't wait for payment any more. Nothing changed."
+        "billGone": "This bill doesn't wait for payment any more. Nothing changed.",
+        "hasIt": "{name} has it. Nothing changed.",
+        "tooLate": "That would be after the expiry date. Nothing changed."
       }
     }
   },
@@ -1427,7 +1444,8 @@
       "allPaid": "{count, plural, one {# payment marked as paid} other {# payments marked as paid}}",
       "needPayerTitle": "Choose a new payer",
       "needPayerText": "The payer of these bills is no longer in the house. They keep counting; pick who pays from now on.",
-      "choosePayer": "Choose a payer"
+      "choosePayer": "Choose a payer",
+      "documents": "Documents"
     },
     "income": {
       "title": "Income",
@@ -1967,7 +1985,8 @@
     "shoppingItem": "Shopping item",
     "addShoppingItem": "Add shopping item",
     "waitingCount": "{count, plural, one {# task waiting for your answer} other {# tasks waiting for your answer}}",
-    "bell": "{count, plural, =0 {Notifications} one {# unread notification} other {# unread notifications}}"
+    "bell": "{count, plural, =0 {Notifications} one {# unread notification} other {# unread notifications}}",
+    "documents": "Documents"
   },
   "pushDevice": {
     "allow": "Allow notifications",
@@ -2054,6 +2073,113 @@
       "due": "Renewal task on its way",
       "car": "Car",
       "former": "{name} (former member)"
+    },
+    "title": "Documents",
+    "back": "Back",
+    "add": "Add a document",
+    "empty": "Keep everything in the house that expires here: insurance, car tests, passports, warranties. Homi starts each renewal in time.",
+    "groups": {
+      "renew_soon": "Renew soon",
+      "later": "Later",
+      "expired": "Expired"
+    },
+    "form": {
+      "newTitle": "New document",
+      "editTitle": "Edit document",
+      "type": "Type",
+      "name": "Name",
+      "nameMissing": "Give the document a name.",
+      "whose": "Whose is it?",
+      "owner": {
+        "member": "A member",
+        "car": "A car",
+        "house": "The house"
+      },
+      "member": "Who",
+      "chooseMember": "Choose…",
+      "memberMissing": "Choose whose it is.",
+      "car": "Car",
+      "carHint": "For example Mazda 3. Names you used before are suggested.",
+      "useCar": "Use \"{name}\"",
+      "removeCar": "Remove {name}",
+      "carMissing": "Write the car's name.",
+      "expiresOn": "Expiry date",
+      "expiresOnMissing": "Choose the expiry date.",
+      "leadDays": "Start the renewal this many days before",
+      "leadDaysHint": "30 unless you change it, up to 180. A passport may need 90.",
+      "leadDaysWrong": "A number of days from 1 to 180.",
+      "notes": "Notes (optional)",
+      "save": "Save",
+      "added": "Document added",
+      "saved": "Changes saved",
+      "bill": "Linked bill (optional)",
+      "billHint": "For example the yearly car insurance payment.",
+      "noBill": "None",
+      "billEnded": "The bill it's linked to (ended or deleted)",
+      "notesIdHint": "Don't write the document's number here.",
+      "fileNotSaved": "The document was saved, but its file wasn't. Try attaching it again here.",
+      "typeChange": {
+        "title": "The file will be removed",
+        "description": "Passports, ID cards and driving licences don't keep a file, only the expiry date. Saving removes this document's file.",
+        "confirm": "Save and remove the file",
+        "cancel": "Cancel"
+      }
+    },
+    "page": {
+      "type": "Type",
+      "whose": "Whose",
+      "house": "The house",
+      "expiresOn": "Expires",
+      "leadDays": "The renewal starts",
+      "leadDaysValue": "{count, plural, one {# day before} other {# days before}}",
+      "notes": "Notes",
+      "renewal": "Renewal",
+      "renewalLater": "Its renewal task comes when the renewal starts.",
+      "history": "Past renewals",
+      "noHistory": "No renewals yet.",
+      "historyEntry": "Renewed the expiry of {expiresOn}: {name}, on {date}",
+      "someone": "Someone",
+      "bill": "Bill",
+      "aboutAmount": "about {amount}"
+    },
+    "filters": {
+      "label": "Filters",
+      "hint": "Choosing a filter shows the list straight away.",
+      "member": "Whose",
+      "car": "Car",
+      "type": "Type",
+      "any": "All",
+      "clear": "Clear filters",
+      "none": "No documents match these filters."
+    },
+    "deletedLink": "Deleted documents",
+    "actions": {
+      "edit": "Edit",
+      "delete": "Delete document",
+      "deleted": "Document deleted",
+      "undo": "Undo",
+      "undoFailed": "Couldn't undo. Check your connection and restore it from Deleted documents.",
+      "restored": "Document restored"
+    },
+    "deletedPage": {
+      "title": "Deleted documents",
+      "empty": "No deleted documents.",
+      "details": "{type} · expires {expiresOn} · deleted on {date}",
+      "restore": "Restore"
+    },
+    "file": {
+      "open": "Open",
+      "replace": "Replace",
+      "remove": "Remove",
+      "title": "File",
+      "attach": "Attach a file",
+      "hint": "A PDF up to 3 MB, or a photo.",
+      "working": "Getting the file ready…",
+      "attached": "File attached",
+      "removed": "File removed",
+      "idOnly": "For your safety, Homi keeps only the expiry date of ID documents, never a scan.",
+      "none": "No file.",
+      "willRemove": "The file will be removed when you save."
     }
   }
 }

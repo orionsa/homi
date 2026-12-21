@@ -31,6 +31,7 @@ const TEXT = {
   he: {
     going: "מישהו יוצא לקניות",
     budgetAlerts: "התראות תקציב",
+    renewals: "חידושים",
     goingShopping: "אני יוצא/ת לקניות",
     isGoing: "יוצא/ת לקניות",
     everyDay: "כל יום",
@@ -45,6 +46,7 @@ const TEXT = {
   en: {
     going: "Someone is going shopping",
     budgetAlerts: "Budget alerts",
+    renewals: "Renewals",
     goingShopping: "I'm going shopping",
     isGoing: "is going shopping",
     everyDay: "Every day",
@@ -181,6 +183,30 @@ test("009 AC-2.9 Budget alerts appears in personal settings and can be turned of
   await page.reload();
   await hydrated(page);
   await expect(budgetAlerts).not.toBeChecked();
+});
+
+test("010 AC-9.6 Renewals is in personal settings and can be turned off", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = TEXT[languageOf(testInfo)];
+  await houseOfTwo("Renewals setting house", newcomer, outsider, languageOf(testInfo));
+  // Locally documents are released, so "Renewals" is listed, on to start with.
+  await signInTo(page, outsider, "/profile/notifications");
+  await hydrated(page);
+  const renewals = page.getByRole("checkbox", { name: text.renewals, exact: true });
+  await expect(renewals).toBeChecked();
+  await renewals.click();
+  await expect(renewals).not.toBeChecked();
+  await expect(
+    page.getByRole("region", { name: /התראות|Notifications/ }).getByText(text.saved),
+  ).toBeVisible();
+  await page.reload();
+  await hydrated(page);
+  await expect(renewals).not.toBeChecked();
+  await renewals.click();
+  await expect(renewals).toBeChecked();
 });
 
 test("008 AC-5.3 a quiet period is added and removed", async ({

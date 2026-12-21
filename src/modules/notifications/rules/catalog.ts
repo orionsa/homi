@@ -16,6 +16,7 @@ export const NOTIFICATION_TYPES = [
   "going_shopping",
   "bill_waiting",
   "budget_alert",
+  "renewal_coming_up",
   "test",
   "summary",
 ] as const;
@@ -33,13 +34,16 @@ export const SETTING_TYPES = [
   "going_shopping",
   "bill_waiting",
   "budget_alert",
+  "renewal_coming_up",
 ] as const satisfies readonly NotificationType[];
 
 export type SettingType = (typeof SETTING_TYPES)[number];
 
 /**
  * The buttons a notification can carry (research R7): Accept, Decline, I'll
- * take it, Done and Paid act; Open list and Enter amount open a page.
+ * take it, Done and Paid act; Open list and Enter amount open a page. Spec
+ * 010 (research R6): Remind me tomorrow and Remind me in a week snooze a
+ * "Renewal coming up".
  */
 export const NOTIFICATION_ACTIONS = [
   "accept",
@@ -49,6 +53,8 @@ export const NOTIFICATION_ACTIONS = [
   "paid",
   "open_list",
   "enter_amount",
+  "snooze_day",
+  "snooze_week",
 ] as const;
 
 export type NotificationAction = (typeof NOTIFICATION_ACTIONS)[number];
@@ -66,6 +72,8 @@ const FEATURE_OF: Record<NotificationType, Feature | null> = {
   // Spec 009 (research R4): "Budget alerts" shows in personal settings only
   // while the dashboard is released; the dashboard itself needs `finance`.
   budget_alert: "dashboard",
+  // Spec 010 (data-model.md, Notifications): "Renewals" while documents are released.
+  renewal_coming_up: "documents",
   test: null,
   summary: null,
 };
@@ -85,6 +93,7 @@ const ACTIONS_OF: Record<NotificationType, readonly NotificationAction[]> = {
   going_shopping: ["open_list"],
   bill_waiting: ["paid", "enter_amount"],
   budget_alert: [],
+  renewal_coming_up: ["take", "snooze_day", "snooze_week"],
   test: [],
   summary: [],
 };

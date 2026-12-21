@@ -5,6 +5,7 @@ import { withUserTransaction } from "@/lib/db/transaction";
 import { listMine, type NotificationAction } from "@/modules/notifications";
 import { Bell, Button, EmptyState, FormWidth, PageBody, TopBar } from "@/ui";
 
+import { documentsReleased } from "../documents/documents-server";
 import { actionsThatApply } from "./act";
 import { MarkAllRead } from "./MarkAllRead";
 import { notificationsPage } from "./notifications-server";
@@ -29,13 +30,18 @@ export default async function NotificationsPage({
   const { user, house, member } = await notificationsPage();
   const { before } = paramsSchema.parse(await searchParams);
   const t = await getTranslations("notifications.list");
+  // A renewal's buttons only while documents are released (spec 010, AC-8.6).
+  const renewalsOn = await documentsReleased();
   const { page, actions } = await withUserTransaction(user, async (tx) => {
     const page = await listMine(tx, { before });
     // Each row's buttons that still apply (AC-2.7), each subject read once.
     const states = new Map<string, unknown>();
     const actions = new Map<string, NotificationAction[]>();
     for (const notification of page.notifications) {
-      actions.set(notification.id, await actionsThatApply(tx, notification, member.id, states));
+      actions.set(
+        notification.id,
+        await actionsThatApply(tx, notification, member.id, states, renewalsOn),
+      );
     }
     return { page, actions };
   });

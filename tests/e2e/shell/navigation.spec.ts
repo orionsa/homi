@@ -23,6 +23,7 @@ function wordsFor(hebrew: boolean) {
         money: "כסף",
         shopping: "קניות",
         events: "אירועים",
+        documents: "מסמכים",
         add: "הוספה",
         houseSettings: "הגדרות הבית",
         members: "בני הבית",
@@ -41,6 +42,7 @@ function wordsFor(hebrew: boolean) {
         money: "Money",
         shopping: "Shopping",
         events: "Events",
+        documents: "Documents",
         add: "Add",
         houseSettings: "House settings",
         members: "Members",
@@ -124,7 +126,7 @@ test.describe("006 the frame", () => {
     await expect(landmark.getByRole("img", { name: "Homi" })).toBeVisible();
     await expect(landmark.getByTestId("nav-house")).toContainText("Test House A");
     // Today, tasks (spec 007), money and shopping (spec 005); then the house's items, events (spec 007)
-    // first; then sign-out, last. On a
+    // and documents (spec 010) first; then sign-out, last. On a
     // computer the "+" is at the top: with two kinds (an expense and a shopping
     // item, spec 005 T010) it's a button that opens their menu, not a link.
     if (isWide(page)) {
@@ -136,6 +138,7 @@ test.describe("006 the frame", () => {
       words.money,
       words.shopping,
       words.events,
+      words.documents,
       words.houseSettings,
       words.members,
       words.profile,
@@ -313,6 +316,7 @@ test.describe("006 the frame", () => {
       words.money,
       words.shopping,
       words.events,
+      words.documents,
       words.houseSettings,
       words.members,
       words.profile,
@@ -324,6 +328,7 @@ test.describe("006 the frame", () => {
       words.money,
       words.shopping,
       words.events,
+      words.documents,
       words.houseSettings,
       words.members,
       words.profile,

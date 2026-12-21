@@ -22,13 +22,14 @@ const only =
     on.includes(feature);
 
 describe("006 AC-1.2 the navigation's list", () => {
-  it("lists today, tasks, money and shopping, then events, house settings, members and profile, in that order", () => {
+  it("lists today, tasks, money and shopping, then events, documents, house settings, members and profile, in that order", () => {
     expect(NAV_ENTRIES.map((entry) => [entry.id, entry.group, entry.href])).toEqual([
       ["today", "parts", "/"],
       ["tasks", "parts", "/tasks"],
       ["money", "parts", "/money"],
       ["shopping", "parts", "/shopping"],
       ["events", "house", "/events"],
+      ["documents", "house", "/documents"],
       ["houseSettings", "house", "/settings/house"],
       ["members", "house", "/members"],
       ["profile", "house", "/profile"],
@@ -51,6 +52,7 @@ describe("006 AC-1.3 items follow the release switches", () => {
       "money",
       "shopping",
       "events",
+      "documents",
       "houseSettings",
       "members",
       "profile",
@@ -190,6 +192,7 @@ describe("007 tasks in the menu and in quick add", () => {
   it("007 AC-6.5 Events is the first of the house's items, and 'Event' comes after 'Task' in '+'", () => {
     expect(navIds(allOn).slice(navIds(allOn).indexOf("shopping") + 1)).toEqual([
       "events",
+      "documents",
       "houseSettings",
       "members",
       "profile",
@@ -197,5 +200,22 @@ describe("007 tasks in the menu and in quick add", () => {
     expect(NAV_ENTRIES.find((entry) => entry.id === "events")?.group).toBe("house");
     expect(currentEntryId(NAV_ENTRIES, "/events/abc")).toBe("events");
     expect(QUICK_ADD_ENTRIES.find((kind) => kind.id === "event")?.href).toBe("/events/new");
+  });
+});
+
+describe("spec 010 Documents in the navigation", () => {
+  const navIds = (released: Released) => visibleEntries(NAV_ENTRIES, released).map((e) => e.id);
+
+  it("010 AC-8.6 Documents comes after Events, only while both documents and tasks are on", () => {
+    const all = navIds(allOn);
+    expect(all.indexOf("documents")).toBe(all.indexOf("events") + 1);
+    expect(navIds(only("foundation", "houses", "tasks"))).not.toContain("documents");
+    expect(navIds(only("foundation", "houses", "documents"))).not.toContain("documents");
+    expect(navIds(only("foundation", "houses", "tasks", "documents"))).toContain("documents");
+    expect(currentEntryId(NAV_ENTRIES, "/documents/abc/edit")).toBe("documents");
+  });
+
+  it("isn't something '+' can add (spec 010, Out of Scope)", () => {
+    expect(QUICK_ADD_ENTRIES.map((kind) => kind.href)).not.toContain("/documents/new");
   });
 });

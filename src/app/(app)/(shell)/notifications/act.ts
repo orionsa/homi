@@ -4,8 +4,9 @@ import { getTranslations } from "next-intl/server";
 
 import { getMembership } from "@/lib/auth";
 import type { SignedInUser } from "@/lib/db/transaction";
-import { isolate } from "@/lib/format";
+import { formatDate, isolate } from "@/lib/format";
 
+import { documentsReleased } from "../documents/documents-server";
 import { runAction } from "./act-core";
 
 export { ACTING_ACTIONS, actionsThatApply, isActing, type ActingAction } from "./act-core";
@@ -28,15 +29,26 @@ export async function actOnNotification(
 ): Promise<ActOutcome> {
   const current = await getMembership();
   if (!current) return { status: "not-found" };
-  const result = await runAction(user, current.member.id, notificationId, action);
+  const result = await runAction(
+    user,
+    current.member.id,
+    notificationId,
+    action,
+    undefined,
+    await documentsReleased(),
+  );
   if (result.status === "not-found") return result;
   const t = await getTranslations("notifications.act");
   if (result.status === "refused") {
-    return { status: "refused", message: t(`refused.${result.refusal}`) };
+    const name = isolate(result.values?.name ?? "");
+    return { status: "refused", message: t(`refused.${result.refusal}`, { name }) };
   }
+  const { remindAt } = result.values;
   const values = {
     title: isolate(result.values.title ?? ""),
     bill: isolate(result.values.bill ?? ""),
+    // When a snooze comes back, on the house's calendar (spec 010).
+    date: isolate(remindAt ? formatDate(remindAt, current.house.timeZone) : ""),
   };
   return { status: "done", message: t(`done.${result.action}`, values) };
 }

@@ -38,6 +38,8 @@ Claude adds a check here, in the same pull request, whenever a task has a manual
 
 - [ ] **Profile and house photos.** In Profile and in house settings, choose a large photo from the camera roll, then take one with the camera. Each shows quickly, and is sharp but small once saved. *(spec 002, T006 and T008; switch: none)*
 - [ ] **Photos on a task and an event.** Add a photo to a task with the camera, and another from the camera roll; add one to an event. Each thumbnail shows, and tapping it opens it full size. *(spec 007, T016, PR #124; switch: `tasks`)*
+- [ ] **A document's photo from the camera roll.** Open a document that isn't an ID document (for example car insurance), Edit, attach a file and choose a photo from the camera roll; save. Its page shows the photo's name and a small size, and "Open" shows it sharp. *(spec 010, T014, PR #149; switch: `documents` and `tasks`)*
+- [ ] **Opening a document's PDF from the installed app.** In the installed app, open a document with a PDF and tap "Open": the PDF shows in the phone's viewer, and you can come back to Homi. *(spec 010, T014, AC-8.2, PR #149; switch: `documents` and `tasks`)*
 
 ## Keyboard and sharing
 

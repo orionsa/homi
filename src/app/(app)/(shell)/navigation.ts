@@ -5,7 +5,7 @@
  * One list says what's shown, in what order and under which release switch.
  * The frame (layout.tsx) filters it by the switches; the browser part
  * (ShellClient.tsx) marks the current item from the address. Documents
- * joins the list when its spec adds its screens; Tasks, Events and the Task
+ * follow both `documents` and `tasks` (spec 010, T008); Tasks, Events and the Task
  * and Event kinds follow the `tasks` switch (spec 007, T006, T012).
  * Money and the expense kind follow the `finance` switch (task T007);
  * Shopping follows both `shopping` and `finance` (spec 005, T008).
@@ -15,7 +15,15 @@ import type { NavIcon } from "@/ui";
 import type { Feature } from "@/lib/release";
 
 export type NavId =
-  "today" | "tasks" | "money" | "shopping" | "events" | "houseSettings" | "members" | "profile";
+  | "today"
+  | "tasks"
+  | "money"
+  | "shopping"
+  | "events"
+  | "documents"
+  | "houseSettings"
+  | "members"
+  | "profile";
 
 export type NavEntry = {
   id: NavId;
@@ -76,6 +84,16 @@ export const NAV_ENTRIES: readonly NavEntry[] = [
     group: "house",
     feature: "tasks",
     matches: ["/events"],
+  },
+  {
+    // Spec 010 (T008): after Events, while both `documents` and `tasks` are released.
+    id: "documents",
+    labelKey: "documents",
+    icon: "documents",
+    href: "/documents",
+    group: "house",
+    feature: ["documents", "tasks"],
+    matches: ["/documents"],
   },
   {
     id: "houseSettings",
