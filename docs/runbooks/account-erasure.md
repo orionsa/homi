@@ -4,6 +4,7 @@ Until erasing exists in the app, someone asks by email to the contact address on
 
 ## Change log
 
+- 2026-12-21: The documents part of erasing a member (spec 010, T022), for the in-app erasure to call.
 - 2026-12-17: The notifications part of erasing a member (spec 008, T016), for the in-app erasure to call.
 - 2026-12-09: First version (spec 004, AC-3.1): confirming the request, and erasing an account without a house.
 
@@ -44,3 +45,9 @@ Until then, start a Claude Code session in this repository the same day, and ask
 ### What notifications already does (spec 008)
 
 When erasing a member is built, its one path calls `notifications.eraseMember(tx, memberId)` in a system transaction (the database function `notifications.erase_member`, service role only). It removes for good the person's devices, their notification list, its deliveries, the types they turned off and their quiet hours, and clears the start of their comments in others' "commented on" notifications. Those notifications then name a "deleted member" once the person's member row is erased. Their audit entries for these tables are removed too, and the comment start is cleared from the audit entries of others' notifications (migration 0029). It's tested in `tests/integration/notifications-removal.test.ts`.
+
+### What documents already does (spec 010)
+
+When erasing a member is built, its one path also calls `documents.eraseMember(tx, memberId)` in the same system transaction (the database function `documents.erase_member`, service role only; migration 0039). It removes for good the documents that were the person's (their passport, their driving licence: only they need them), the snoozes on those documents, and the person's own snoozes on the house's other documents, with the audit entries of all of these. Renewal tasks stay, done ones included, under tasks' own erasure rules; they then show without a link to a document. Other members' documents and snoozes are untouched.
+
+It answers every file path those documents ever had: the current file, every file named in their audit entries (replaced, removed, or dropped when the type became an ID document), and every object stored under each document's folder, `<house>/documents/<document id>/` (a file uploaded whose attaching then failed is in neither of the first two). The erasure path then deletes those paths from the `documents` bucket with the service role, after the transaction commits. Files aren't in the nightly backup, so nothing else holds them. It's tested in `tests/integration/documents-removal.test.ts` (`npm run test:integration -- documents-removal`).

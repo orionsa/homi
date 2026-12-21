@@ -556,7 +556,7 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
 
 ## Phase 11: User Story 8 — Only the house's adults, erasure, and the switch (P1)
 
-- [ ] T022 [P] [US8] Add `documents.eraseMember` for the one erasure path, and the runbook step
+- [x] T022 [P] [US8] Add `documents.eraseMember` for the one erasure path, and the runbook step
   - **Blocked by**: T013
   - **Covers**: AC-8.5
   - **Files**: supabase/migrations/ (a `documents.erase_member` function, service role only, if built as notifications' is; next free number), src/modules/documents/commands/erase.ts (new), src/modules/documents/index.ts, tests/integration/documents-removal.test.ts (new), docs/runbooks/account-erasure.md ("What documents already does (spec 010)", beside notifications'), scripts/check-privileged-key.ts list if it names callers
@@ -568,6 +568,7 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
     - Integration "010 AC-8.5 erasing a member removes their documents and snoozes for good and answers every file path they had", and leaves other members' documents, and done renewal tasks, in place.
     - A member's session calling it is refused.
   - **How to test manually**: `npm run test:integration -- documents-removal`: passes. Read the runbook's new section: it says what documents does and where it's tested.
+  - **As built**: migration 0039_documents_erase_member.sql adds `documents.erase_member`, which refuses anyone but the service role (notifications' `called_by_job`, as `notifications.erase_member` does) and answers the paths as one sorted list; src/modules/documents/commands/erase.ts wraps it as `eraseMember(tx, memberId): { filePaths }`. Besides the person's own snoozes, it removes everyone's snoozes on the person's documents, which can't stay once the document is gone. scripts/check-privileged-key.ts names places, not callers, so it's unchanged. The erasure path that calls it, and deletes the files, comes with the privacy spec.
 
 - [ ] T023 [US8] Seed House A's documents, add Documents to the speed script, sweep access and the switch across spec 010, and update the docs
   - **Blocked by**: T009, T010, T011, T014, T016, T018, T020, T021, T022

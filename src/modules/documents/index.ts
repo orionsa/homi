@@ -10,6 +10,7 @@ export {
 } from "./commands/renewals";
 export { sendDueSnoozes, snoozeRenewal, snoozesOffered } from "./commands/snooze";
 export { deleteDocument, restoreDocument } from "./commands/delete";
+export { eraseMember } from "./commands/erase";
 export {
   attachFile,
   checkFile,
