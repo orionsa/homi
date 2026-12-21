@@ -504,7 +504,7 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
   - **How to test manually**: `npm run test:integration -- documents-renewed`: passes. (The dialogs come with T020.)
   - **As built**: the tests are in tests/integration/documents-renewed.test.ts (`npm run test:integration -- documents-renewed`), with "010 AC-5.2 …" for `isLinkedToBill` too. Besides the contract: `recordRenewal` also refuses `changed` while the renewal task is still on (open, asked or taken), since the date is then changed on the document (AC-5.4); `recreateRenewal` refuses `changed` unless the task was cancelled or deleted, so it can't make a second task. The concurrency edge case is two adults entering a new date at once: one is saved, the other refused `date-not-later` (the second `markDone` is already refused by spec 007's row lock).
 
-- [ ] T020 [US5] Ask "Renewed until?" on the task page, skip the cost question for linked bills, and show "Enter the new expiry date" and "Create the renewal task again"
+- [x] T020 [US5] Ask "Renewed until?" on the task page, skip the cost question for linked bills, and show "Enter the new expiry date" and "Create the renewal task again"
   - **Blocked by**: T008, T009, T019
   - **Covers**: AC-5.1, AC-5.2, AC-5.3, AC-5.6, AC-5.7
   - **Files**: src/app/(app)/(shell)/tasks/[id]/RenewedDialog.tsx (new), tasks/[id]/page.tsx and CostDialog.tsx (the order, and skipping cost when `isLinkedToBill`), tasks' done action (or a documents action) calling `documents.recordRenewal`, src/app/(app)/(shell)/documents/[id]/page.tsx and DocumentsList.tsx ("Renewed? Enter the new expiry date" with a date field; "Renewal cancelled by <name>" with "Create the renewal task again"), documents/actions.ts, messages/he.json, messages/en.json, tests/e2e/renewals.spec.ts
@@ -524,6 +524,7 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
     3. Mark another renewal done and tap Skip: its list row and page say "Renewed? Enter the new expiry date". Enter a date before the old one: refused. Enter a later one: saved.
     4. On a document with an open task, change the expiry date in its form to next year: the task is done, by you, with no questions.
     5. Cancel a renewal task: the document says it was cancelled and by whom. Tap "Create the renewal task again": a new task in the open pool.
+  - **As built**: "Renewed until?" is a sheet from the bottom (tasks/[id]/RenewedDialog.tsx), like Decline's, since a dialog in the middle has no fields; it calls documents' `recordRenewalAction`. Skip, Escape and the close button all leave the date for the document to ask. Whether to ask about the cost is decided when "Mark done" is pressed, since saving a date can start the next task and change the page. The document's "Enter the new expiry date" and "Create the renewal task again" are in documents/[id]/RenewalActions.tsx; who cancelled comes from a new `cancelledBy` on tasks' `getRenewalTasks` (the one who deleted it, for a deleted task) and on `getDocument`. The list row keeps its words ("Renewed? Enter the new expiry date", "Renewal cancelled") and opens the document, where the date is entered. Tests: tests/e2e/renewals.spec.ts, with `expiryOf` and `cancelTaskIn` in tests/e2e/fixtures.ts.
 
 ---
 
@@ -533,7 +534,7 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
 
 **Independent test**: on a preview link with documents inside and outside their windows, compare Today's Renewals with Documents' "Renew soon" and "Expired"; finish them all and see the section hidden.
 
-- [ ] T021 [US7] Add `listUpcomingRenewals` and Today's Renewals section
+- [x] T021 [US7] Add `listUpcomingRenewals` and Today's Renewals section
   - **Blocked by**: T006, T008
   - **Covers**: AC-7.1, AC-7.2, AC-7.3, AC-7.4, AC-8.6 (Today part)
   - **Files**: src/modules/documents/queries/upcoming.ts (new), src/modules/documents/index.ts, src/app/(app)/(shell)/page.tsx and TodayRenewals.tsx (new), messages/he.json, messages/en.json, tests/integration/documents-list.test.ts, tests/e2e/today.spec.ts, tests/e2e/production/today.spec.ts
@@ -549,12 +550,13 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
     1. Open Today: "Renewals" right after "Coming up", expired first, each with who has it or "open pool". Tap one: its document opens.
     2. On a full laptop window: Renewals in the second column.
     3. Finish (or delete) every document in the section: it's gone.
+  - **As built**: `listUpcomingRenewals` is in src/modules/documents/queries/upcoming.ts; a document done without a new date ("Renewed? Enter the new expiry date") is left out, since its renewal is done and the document asks for the date. Each row is a `DocumentRow`, as in Documents, so "who has it" is the same chip ("<name> has it", "Open pool", "Renewal task on its way", "Renewal cancelled"). The e2e tests are in tests/e2e/shell/today.spec.ts, beside spec 008's, so they run on phones and computers; the production check is in tests/e2e/production/documents.spec.ts, and the page's switches are checked in documents/release-gate.test.ts (production has `tasks` off too, so Today shows no sections there at all).
 
 ---
 
 ## Phase 11: User Story 8 — Only the house's adults, erasure, and the switch (P1)
 
-- [ ] T022 [P] [US8] Add `documents.eraseMember` for the one erasure path, and the runbook step
+- [x] T022 [P] [US8] Add `documents.eraseMember` for the one erasure path, and the runbook step
   - **Blocked by**: T013
   - **Covers**: AC-8.5
   - **Files**: supabase/migrations/ (a `documents.erase_member` function, service role only, if built as notifications' is; next free number), src/modules/documents/commands/erase.ts (new), src/modules/documents/index.ts, tests/integration/documents-removal.test.ts (new), docs/runbooks/account-erasure.md ("What documents already does (spec 010)", beside notifications'), scripts/check-privileged-key.ts list if it names callers
@@ -566,8 +568,9 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
     - Integration "010 AC-8.5 erasing a member removes their documents and snoozes for good and answers every file path they had", and leaves other members' documents, and done renewal tasks, in place.
     - A member's session calling it is refused.
   - **How to test manually**: `npm run test:integration -- documents-removal`: passes. Read the runbook's new section: it says what documents does and where it's tested.
+  - **As built**: migration 0039_documents_erase_member.sql adds `documents.erase_member`, which refuses anyone but the service role (notifications' `called_by_job`, as `notifications.erase_member` does) and answers the paths as one sorted list; src/modules/documents/commands/erase.ts wraps it as `eraseMember(tx, memberId): { filePaths }`. Besides the person's own snoozes, it removes everyone's snoozes on the person's documents, which can't stay once the document is gone. scripts/check-privileged-key.ts names places, not callers, so it's unchanged. The erasure path that calls it, and deletes the files, comes with the privacy spec.
 
-- [ ] T023 [US8] Seed House A's documents, add Documents to the speed script, sweep access and the switch across spec 010, and update the docs
+- [x] T023 [US8] Seed House A's documents, add Documents to the speed script, sweep access and the switch across spec 010, and update the docs
   - **Blocked by**: T009, T010, T011, T014, T016, T018, T020, T021, T022
   - **Covers**: AC-8.1, AC-8.4, AC-8.6
   - **Files**: scripts/seed-documents.ts (new) and scripts/seed.ts, scripts/seed.test.ts, tests/integration/seed.test.ts, tests/integration/documents-access.test.ts (new), tests/e2e/production/documents.spec.ts, scripts/measure-speed.ts and its test, src/app/(public)/privacy/page.tsx and messages (documents and their files in what Homi stores, if the page lists it), README.md (the seed's new data, the job), docs/architecture/architecture.md (change-log line if anything differs from the plan)
@@ -586,6 +589,7 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
     1. `npm run db:reset && npm run seed`, then `npm run dev`: as House A, Documents shows the seeded documents in all three groups, each state in words; the PDF and the photo open.
     2. Copy the PDF's address. Sign in as House B: Documents has its one document; the copied address and a House A document id answer "not found".
     3. `npm run test:e2e -- production`: passes.
+  - **As built**: scripts/seed-documents.ts seeds House A's seven documents (Passport, Home insurance with Adult A's snooze, Car insurance with the PDF and the bill, Car test, Fridge warranty with the photo, Driving licence, Kid A's passport) and House B's Home insurance; the PDF is generated, the photo is a made-up picture committed as scripts/seed-files/example-photo.jpg (a script can't easily draw a JPEG), and both are stored after the seed's transaction commits. The seed's checks are in tests/integration/seed.test.ts (twice, no duplicates, every state, the bill and the stored PDF) and scripts/seed.test.ts (the PDF is whole). The sweep is tests/integration/documents-access.test.ts: a member of another house, a removed member and a login without a house, through every documents function, straight SQL and the bucket. The e2e tests for AC-8.1 and AC-8.4 are at the end of tests/e2e/documents.spec.ts; AC-8.4 makes its own house of two and has the adult leave, since the seed has no former member. The production gate is one test in tests/e2e/production/documents.spec.ts (the seeded bill's page included: money is off there too). The privacy page now lists documents and their erasure, as privacy.md already did. `npm run measure:speed` opens Documents and the seeded Car insurance.
 
 ---
 

@@ -20,12 +20,15 @@ import { DocumentButtons } from "../DocumentButtons";
 import { DocumentsList } from "../DocumentsList";
 import { DocumentsScreen } from "../DocumentsScreen";
 import { DocumentFile } from "./DocumentFile";
+import { EnterNewDate, RecreateRenewal } from "./RenewalActions";
 
 /**
  * One document (spec 010, AC-3.5; contracts/routes.md `/documents/[id]`):
  * every field, its file (AC-1.5; none for an ID document, which says why,
  * AC-2.1), its linked bill opening it (AC-1.7), its renewal in words with its current task (who has it, or
- * the open pool) opening the task, and its past renewals. From 1024 px the
+ * the open pool) opening the task, "Renewed? Enter the new expiry date" after
+ * a task done without one (AC-5.3), who cancelled it with "Create the renewal
+ * task again" (AC-5.6), and its past renewals. From 1024 px the
  * list sits beside it (AC-3.6). Another house's
  * document, a deleted one or an unknown id: "page not found".
  */
@@ -135,6 +138,25 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
                     {renewal(renewalKindFor(document.type), { name: isolate(document.name) })}
                   </TextLink>
                 </Text>
+              ) : null}
+              {document.state === "waiting_for_date" ? (
+                <EnterNewDate documentId={document.id} />
+              ) : null}
+              {document.state === "cancelled" ? (
+                <>
+                  {document.cancelledBy ? (
+                    <Text>
+                      <UserText>
+                        {t("page.cancelledBy", {
+                          name: document.cancelledBy.former
+                            ? t("row.former", { name: firstWord(document.cancelledBy.name) })
+                            : firstWord(document.cancelledBy.name),
+                        })}
+                      </UserText>
+                    </Text>
+                  ) : null}
+                  <RecreateRenewal documentId={document.id} />
+                </>
               ) : null}
             </section>
 

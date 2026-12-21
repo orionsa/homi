@@ -15,6 +15,7 @@ import {
   type Category,
   type WaitingBill,
 } from "@/modules/finance";
+import { listUpcomingRenewals, type DocumentSummary } from "@/modules/documents";
 import { getSetupChecklist, listMembers, type SetupStep } from "@/modules/identity";
 import {
   goingShopping,
@@ -44,6 +45,7 @@ import {
   TopBar,
 } from "@/ui";
 
+import { documentWords } from "./documents/document-shown";
 import { eventWhen, participantNamer } from "./events/event-shown";
 import { NeedPayer } from "./money/bills/NeedPayer";
 import { WaitingBills } from "./money/bills/WaitingBills";
@@ -58,6 +60,7 @@ import { TodayBudget } from "./TodayBudget";
 import { TodayComingUp } from "./TodayComingUp";
 import { TodayItems, type TodayRow } from "./TodayItems";
 import { TodayOpenPool } from "./TodayOpenPool";
+import { TodayRenewals } from "./TodayRenewals";
 import { TodayShopping } from "./TodayShopping";
 import { TodayWaiting } from "./TodayWaiting";
 
@@ -95,6 +98,10 @@ const COMING_UP_DAYS = 3;
  * Spec 009 (User Story 7; research R10), while `finance` and `dashboard` are
  * released: this month's spending against budget, right after the bills,
  * hidden without budgets this month (AC-7.1–7.3).
+ *
+ * Spec 010 (User Story 7), while `documents` and `tasks` are released:
+ * "Renewals", right after "Coming up", in the second column from 1024 px,
+ * hidden when empty (AC-7.1–7.3, AC-8.6).
  */
 export default async function HomePage() {
   const { user, member, house } = await requireMember();
@@ -107,6 +114,8 @@ export default async function HomePage() {
   const financeOn = await isReleased("finance");
   const tasksOn = await isReleased("tasks");
   const shoppingOn = await shoppingReleased();
+  // Spec 010 (AC-8.6): documents need both switches.
+  const documentsOn = tasksOn && (await isReleased("documents"));
   // Spec 003 (AC-8.4) and spec 005 (AC-8.4): "Money basics" and "Shopping" are on
   // the checklist only while released.
   // Spec 008 (AC-1.5, AC-7.4): "Install and notifications" too, while released.
@@ -145,7 +154,9 @@ export default async function HomePage() {
     comingUp: tasksOn ? await listEventsComingUp(tx, COMING_UP_DAYS) : ([] as EventSummary[]),
     lists: shoppingOn ? await listCurrentListCounts(tx) : ([] as ListCount[]),
     members: tasksOn ? await listMembers(tx) : [],
+    renewals: documentsOn ? await listUpcomingRenewals(tx) : ([] as DocumentSummary[]),
   }));
+  const documentRow = documentsOn ? (await documentWords()).row : null;
   const rowOf = await taskRowMaker(read.members, house.timeZone);
   const people = peopleNames(read.members);
   const participantName = await participantNamer(read.members);
@@ -181,6 +192,7 @@ export default async function HomePage() {
     todayRows.length === 0 &&
     read.openSoon.length === 0 &&
     read.comingUp.length === 0 &&
+    read.renewals.length === 0 &&
     listRows.length === 0 &&
     going.length === 0 &&
     waiting.length === 0 &&
@@ -253,6 +265,15 @@ export default async function HomePage() {
                 <TodayComingUp
                   title={today("comingUp")}
                   rows={read.comingUp.map((event) => ({ id: event.id, row: eventRow(event) }))}
+                />
+              ) : null}
+              {documentRow && read.renewals.length > 0 ? (
+                <TodayRenewals
+                  title={today("renewals")}
+                  rows={read.renewals.map((document) => ({
+                    id: document.id,
+                    row: documentRow(document),
+                  }))}
                 />
               ) : null}
               {shoppingOn ? <LiveRefresh houseId={house.id} catchUpOnFirstJoin={false} /> : null}

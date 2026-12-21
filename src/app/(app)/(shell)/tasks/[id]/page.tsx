@@ -6,6 +6,7 @@ import { withUserTransaction } from "@/lib/db/transaction";
 import { formatDate, formatMoney, isolate } from "@/lib/format";
 import { photoUrl } from "@/lib/photos/paths";
 import { isReleased } from "@/lib/release";
+import { getRenewalForTask } from "@/modules/documents";
 import { listExpensesBySource } from "@/modules/finance";
 import { listMembers } from "@/modules/identity";
 import {
@@ -64,6 +65,10 @@ const STATUS_TONE: Record<string, ChipTone> = {
  * "Mark done" (AC-8.1), and the expenses that came from the task, read from
  * money each time, so they show their current amount or "deleted in money"
  * (AC-8.3, AC-8.4; research R9).
+ *
+ * A renewal task (spec 010), while documents are released: "Renewed until?"
+ * after "Mark done" (AC-5.1), and no cost question when its document has a
+ * live bill (AC-5.2).
  */
 export default async function TaskPage({
   params,
@@ -90,6 +95,8 @@ export default async function TaskPage({
         task,
         members: await listMembers(tx),
         expenses: finance ? await listExpensesBySource(tx, "task", [task.id]) : [],
+        // Spec 010 (AC-5.1, AC-5.2): a renewal task's document, only while documents are released.
+        renewal: documents && task.renewalDocumentId ? await getRenewalForTask(tx, task.id) : null,
       };
     } catch (error) {
       if (isTaskError(error) && error.code === "not-found") {
@@ -117,7 +124,7 @@ export default async function TaskPage({
       </TasksScreen>
     );
   }
-  const { task, members, expenses } = loaded;
+  const { task, members, expenses, renewal } = loaded;
 
   const nameOf = (person: TaskPerson) =>
     person.former ? t("page.formerMember", { name: person.name }) : person.name;
@@ -275,8 +282,10 @@ export default async function TaskPage({
       buttons={task.buttons}
       editHref={`/tasks/${task.id}/edit`}
       people={peopleNames(members)}
-      askCost={finance}
+      // Spec 010 (AC-5.2): a document with a live bill isn't asked about the cost.
+      askCost={finance && !renewal?.isLinkedToBill}
       repeating={task.repeat !== null}
+      renewalDocumentId={renewal?.documentId}
     />
   );
 

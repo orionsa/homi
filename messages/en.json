@@ -1170,7 +1170,15 @@
       "renew": "Renew: {name}",
       "car_test": "Car test: {name}",
       "warranty": "Warranty ends: {name}",
-      "document": "Document"
+      "document": "Document",
+      "renewedTitle": "Renewed until?",
+      "renewedHint": "The new expiry date. The next renewal task comes in time for it.",
+      "newDate": "New expiry date",
+      "newDateMissing": "Enter the new expiry date, or tap Skip.",
+      "save": "Save",
+      "skip": "Skip",
+      "close": "Close",
+      "saved": "New expiry date saved"
     }
   },
   "events": {
@@ -1850,14 +1858,14 @@
   },
   "privacy": {
     "title": "Privacy policy",
-    "updated": "Last updated: 17 December 2026",
+    "updated": "Last updated: 21 December 2026",
     "intro": "Homi is a household app. This page explains what it keeps about you, who can see it, and how to see, correct or erase it.",
     "home": "Back to Homi",
     "sections": {
       "collect": {
         "title": "What Homi collects",
         "google": "From Google, when you sign in: your name, email address and profile picture.",
-        "household": "What your household enters: tasks, events, shopping lists and money (expenses, income, budgets), and later documents.",
+        "household": "What your household enters: tasks, events, shopping lists, money (expenses, income, budgets) and documents (names, expiry dates, notes and an optional file such as a policy PDF; for passports, ID cards and driving licences only the expiry date, never a scan).",
         "cookies": "Cookies: only the ones that keep you signed in."
       },
       "see": {
@@ -1885,7 +1893,7 @@
         "title": "Your rights",
         "purpose": "Your data is used only to run Homi for your household, and it's stored in the EU.",
         "law": "Under Israel's Privacy Protection Law and the EU's GDPR, you can ask to see, correct or erase your data.",
-        "erase": "Erasing your account is permanent. Your account and profile are removed. Records in a house others still use stay, showing \"Deleted member\" instead of your name. Your data leaves the backups within 30 days.",
+        "erase": "Erasing your account is permanent. Your account and profile are removed. Records in a house others still use stay, showing \"Deleted member\" instead of your name. Documents that were yours (your passport, your driving licence) are removed with their files. Your data leaves the backups within 30 days.",
         "howTo": "Until this can be done in the app, email the address below. Requests are handled within 30 days."
       }
     },
@@ -2011,6 +2019,7 @@
     "today": "Today",
     "openPool": "Nobody has taken yet",
     "comingUp": "Coming up",
+    "renewals": "Renewals",
     "shopping": "Shopping lists",
     "nothing": "Nothing needs you today.",
     "budget": {
@@ -2140,7 +2149,15 @@
       "historyEntry": "Renewed the expiry of {expiresOn}: {name}, on {date}",
       "someone": "Someone",
       "bill": "Bill",
-      "aboutAmount": "about {amount}"
+      "aboutAmount": "about {amount}",
+      "enterDate": "Renewed? Enter the new expiry date",
+      "newDate": "New expiry date",
+      "newDateMissing": "Enter the new expiry date.",
+      "saveDate": "Save the new date",
+      "dateSaved": "New expiry date saved",
+      "cancelledBy": "Renewal cancelled by {name}",
+      "recreate": "Create the renewal task again",
+      "recreated": "Renewal task created"
     },
     "filters": {
       "label": "Filters",

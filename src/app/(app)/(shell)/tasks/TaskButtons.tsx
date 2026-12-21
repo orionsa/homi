@@ -16,6 +16,7 @@ import {
   type TaskActionResult,
 } from "./actions";
 import { CostDialog } from "./[id]/CostDialog";
+import { RenewedDialog } from "./[id]/RenewedDialog";
 import { TakeButton } from "./TakeButton";
 import { AnswerButtons } from "./AnswerButtons";
 import { ScopeDialog } from "./ScopeDialog";
@@ -33,6 +34,10 @@ import { useTaskUndoToast } from "./useTaskUndoToast";
  * succeeds, "Did this cost anything?" when `askCost` (spec 007, AC-8.1).
  * Deleting an occurrence of a repeating task asks "Just this one" or "From
  * now on" first (AC-9.7).
+ *
+ * A renewal task (spec 010, AC-5.1, AC-5.2): after "Mark done", "Renewed
+ * until?" comes first, then "Did this cost anything?" when `askCost` (the
+ * page leaves it out for a document with a live bill).
  */
 export function TaskButtons({
   taskId,
@@ -42,6 +47,7 @@ export function TaskButtons({
   people,
   askCost = false,
   repeating = false,
+  renewalDocumentId,
 }: {
   taskId: string;
   status: TaskStatus;
@@ -53,6 +59,8 @@ export function TaskButtons({
   askCost?: boolean;
   /** An occurrence of a repeating task. */
   repeating?: boolean;
+  /** A renewal task's document, while documents are released: asks "Renewed until?" (spec 010, AC-5.1). */
+  renewalDocumentId?: string;
 }) {
   const t = useTranslations("tasks.actions");
   const router = useRouter();
@@ -61,6 +69,10 @@ export function TaskButtons({
   const [running, setRunning] = useState<string | null>(null);
   const [error, setError] = useState<TaskFormError | null>(null);
   const [costOpen, setCostOpen] = useState(false);
+  const [renewedOpen, setRenewedOpen] = useState(false);
+  // Whether to ask about the cost once "Renewed until?" closes, decided when
+  // "Mark done" was pressed: saving a date can change what the page passes.
+  const [costAfterRenewal, setCostAfterRenewal] = useState(false);
   const [askScope, setAskScope] = useState(false);
 
   function run(
@@ -99,6 +111,16 @@ export function TaskButtons({
     <div className="flex flex-col gap-3">
       <TaskErrorText error={error} people={people} />
       {askCost ? <CostDialog taskId={taskId} open={costOpen} onOpenChange={setCostOpen} /> : null}
+      {renewalDocumentId ? (
+        <RenewedDialog
+          documentId={renewalDocumentId}
+          open={renewedOpen}
+          onOpenChange={setRenewedOpen}
+          onDone={() => {
+            if (costAfterRenewal) setCostOpen(true);
+          }}
+        />
+      ) : null}
       {buttons.includes("accept") ? <AnswerButtons taskId={taskId} people={people} /> : null}
       <div className="flex flex-wrap gap-2">
         {buttons.includes("take") ? <TakeButton taskId={taskId} people={people} /> : null}
@@ -110,7 +132,14 @@ export function TaskButtons({
                 "markDone",
                 () => markDoneAction(taskId, status),
                 t("markedDone"),
-                askCost ? () => setCostOpen(true) : undefined,
+                renewalDocumentId
+                  ? () => {
+                      setCostAfterRenewal(askCost);
+                      setRenewedOpen(true);
+                    }
+                  : askCost
+                    ? () => setCostOpen(true)
+                    : undefined,
               )
             }
           >

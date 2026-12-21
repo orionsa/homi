@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
 
+import { seedDocumentsId } from "./seed-documents.ts";
+import { SEED_HOUSES } from "./seed.ts";
+
 import {
   formatTable,
   measureSettings,
@@ -126,5 +129,14 @@ describe("009 SC-002 measuring the money dashboard", () => {
     expect(dashboard?.path).toBe(`/money?month=${yearBack(new Date())}`);
     expect(yearBack(new Date("2027-03-15T10:00:00Z"))).toBe("2026-03");
     expect(yearBack(new Date("2027-12-31T10:00:00Z"))).toBe("2026-12");
+  });
+});
+
+describe("010 SC-004 measuring documents", () => {
+  it("lists Documents and a seeded document among the measured screens", () => {
+    expect(SCREENS.map((screen) => screen.path)).toContain("/documents");
+    expect(SCREENS.find((screen) => screen.step === "Open a document")?.path).toBe(
+      `/documents/${seedDocumentsId(SEED_HOUSES[0].id, "car-insurance")}`,
+    );
   });
 });

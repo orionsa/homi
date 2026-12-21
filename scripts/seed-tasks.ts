@@ -331,7 +331,7 @@ export async function seedTasks(
  * the dates the seed just set, in Israel time, 09:00 for dates without a
  * time. One whose time has passed is handled, so nothing old is sent.
  */
-async function seedReminders(
+export async function seedReminders(
   tx: postgres.TransactionSql,
   written: { tasks: string[]; events: string[] },
 ): Promise<void> {

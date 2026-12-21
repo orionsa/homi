@@ -27,6 +27,9 @@
  */
 import { fileURLToPath } from "node:url";
 
+import { seedDocumentsId } from "./seed-documents.ts";
+import { SEED_HOUSES } from "./seed.ts";
+
 /** How many times each step is timed. */
 export const RUNS = 10;
 /** The targets of spec 006 AC-3.3, in milliseconds. */
@@ -43,7 +46,10 @@ export function yearBack(now: Date): string {
   return `${year}-${String(now.getUTCMonth() + 1).padStart(2, "0")}`;
 }
 
-/** The screens opened, in order. Money is added when its screen exists. */
+/**
+ * The screens opened, in order. A screen behind a release switch is
+ * `optional`: skipped where it answers "page not found".
+ */
 export const SCREENS = [
   { step: "Open Today", path: "/" },
   { step: "Open Members", path: "/members" },
@@ -54,6 +60,13 @@ export const SCREENS = [
   {
     step: "Open Money's dashboard a year back",
     path: `/money?month=${yearBack(new Date())}`,
+    optional: true,
+  },
+  // Spec 010 (SC-004): Documents, and the seeded car insurance with its PDF and bill.
+  { step: "Open Documents", path: "/documents", optional: true },
+  {
+    step: "Open a document",
+    path: `/documents/${seedDocumentsId(SEED_HOUSES[0].id, "car-insurance")}`,
     optional: true,
   },
 ] as const;

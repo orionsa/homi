@@ -6,10 +6,12 @@ import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { createDb } from "@/lib/db/client";
 import { withUserTransaction, type SignedInUser } from "@/lib/db/transaction";
 import { addMonths, monthOf, todayIn } from "@/lib/months";
+import { getDocument, listDocuments } from "@/modules/documents";
 import { getBudgetProgress, getDashboard } from "@/modules/finance";
 import { listTasks, listWaitingForMe } from "@/modules/tasks";
 
 import { latestFebruary, seedBudgetsId } from "../../scripts/seed-budgets.ts";
+import { seedDocumentsId } from "../../scripts/seed-documents.ts";
 import { SEEDED_TYPES, seedNotificationsId } from "../../scripts/seed-notifications.ts";
 import { seedShoppingId } from "../../scripts/seed-shopping.ts";
 import { seedTasksId } from "../../scripts/seed-tasks.ts";
@@ -527,6 +529,76 @@ describe("seed", () => {
         ["Electricity", addMonths(T, 3)],
         ["Water", addMonths(T, 3)],
       ]);
+    } finally {
+      await db.destroy();
+    }
+  });
+
+  it("010 the seed gives Test House A documents in every state, once, with their files, and Test House B one", async () => {
+    const [houseA, houseB] = SEED_HOUSES.map((house) => house.id);
+    // Run twice (beforeAll): each seeded document, task and snooze once.
+    const [counts] = await sql<{ a: number; b: number; snoozes: number }[]>`
+      select
+        (select count(*)::int from documents.documents where house_id = ${houseA!}
+           and id = any(${[
+             "passport",
+             "home-insurance",
+             "car-insurance",
+             "car-test",
+             "fridge-warranty",
+             "driving-licence",
+             "kid-passport",
+           ].map((key) => seedDocumentsId(houseA!, key))}::uuid[])) as a,
+        (select count(*)::int from documents.documents where house_id = ${houseB!}
+           and deleted_at is null) as b,
+        (select count(*)::int from documents.renewal_snoozes where house_id = ${houseA!}
+           and id = ${seedDocumentsId(houseA!, "home-insurance-snooze")}) as snoozes`;
+    expect(counts).toMatchObject({ a: 7, b: 1, snoozes: 1 });
+
+    // As Admin A: every state, in the list's groups, with whose each is.
+    const db = createDb({ connectionString: inject("databaseUrl") });
+    try {
+      const [admin] = await sql<{ user_id: string; email: string }[]>`
+        select u.id as user_id, u.email from auth.users u where u.email = 'admin.a@example.com'`;
+      const user: SignedInUser = { id: admin!.user_id, email: admin!.email };
+      const list = await withUserTransaction(user, (tx) => listDocuments(tx), db);
+      const seeded = Object.fromEntries(list.map((document) => [document.name, document]));
+      expect(seeded["Passport"]).toMatchObject({ group: "renew_soon", state: "open" });
+      expect(seeded["Passport"]!.assignee?.name).toBe("Adult A");
+      expect(seeded["Home insurance"]).toMatchObject({
+        group: "renew_soon",
+        state: "open",
+        assignee: null,
+      });
+      expect(seeded["Car insurance"]).toMatchObject({
+        group: "later",
+        state: "later",
+        hasFile: true,
+      });
+      expect(seeded["Car test"]).toMatchObject({ group: "expired", state: "open" });
+      expect(seeded["Fridge warranty"]).toMatchObject({
+        group: "renew_soon",
+        state: "waiting_for_date",
+        hasFile: true,
+      });
+      expect(seeded["Driving licence"]).toMatchObject({ state: "cancelled" });
+      expect(seeded["Kid A's passport"]).toMatchObject({ group: "later", state: "later" });
+      expect(seeded["Kid A's passport"]!.owner).toMatchObject({ kind: "member", name: "Kid A" });
+
+      // The car insurance is linked to the seeded yearly bill, and its PDF is stored.
+      const car = await withUserTransaction(
+        user,
+        (tx) => getDocument(tx, seedDocumentsId(houseA!, "car-insurance")),
+        db,
+      );
+      expect(car.bill).toMatchObject({
+        id: seedBudgetsId(houseA!, "bill-car-insurance"),
+        live: true,
+      });
+      const stored = await sql<{ name: string }[]>`
+        select name from storage.objects where bucket_id = 'documents'
+          and name = any(${[car.file!.path]})`;
+      expect(stored).toHaveLength(1);
     } finally {
       await db.destroy();
     }

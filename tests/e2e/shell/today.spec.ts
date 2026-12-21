@@ -4,12 +4,14 @@ import {
   addBillTo,
   addBudgetTo,
   addDefaultCategories,
+  addDocumentTo,
   addExpenseTo,
   addEventTo,
   addShoppingTo,
   addTaskTo,
   expect,
   houseOfTwo,
+  linkRenewalTask,
   test,
   type E2eHouse,
   type E2eNewcomer,
@@ -407,4 +409,111 @@ test("009 AC-7.3 the section comes right after the bills", async ({
   if (isWide(page)) {
     await expect(page.getByTestId("columns-aside").getByTestId("today-budget")).toBeVisible();
   }
+});
+
+// Spec 010, T021 (User Story 7): Today's Renewals.
+
+const RENEWALS = {
+  he: { title: "חידושים", open: "במשימות הפתוחות", hasIt: "אצל" },
+  en: { title: "Renewals", open: "Open pool", hasIt: "has it" },
+};
+
+/** A document expiring in `days` days, with its renewal task as the app makes it (open, or someone's). */
+async function renewalOf(
+  home: E2eHouse,
+  name: string,
+  days: number,
+  assigneeId?: string,
+): Promise<string> {
+  const expiresOn = dayIn(days);
+  const documentId = await addDocumentTo(home.houseId, { name, type: "insurance", expiresOn });
+  const taskId = await addTaskTo(home.houseId, {
+    title: name,
+    dueOn: expiresOn,
+    status: assigneeId ? "accepted" : "open",
+    assigneeId,
+    renewal: { documentId, kind: "renew" },
+  });
+  await linkRenewalTask(documentId, taskId);
+  return documentId;
+}
+
+test("010 AC-7.1 Today lists renewals with who has each, opening the document", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = RENEWALS[languageOf(testInfo)];
+  const home = await house("Renewals today house", newcomer, outsider, testInfo);
+  await renewalOf(home, "Car insurance", 12, home.adminId);
+  const expired = await renewalOf(home, "Home insurance", -3);
+  await addDocumentTo(home.houseId, { name: "Passport", type: "passport", expiresOn: dayIn(300) });
+  await openToday(page, outsider);
+
+  const renewals = section(page, "renewals");
+  await expect(renewals.getByRole("heading", { name: text.title })).toBeVisible();
+  const rows = renewals.getByRole("listitem");
+  // Expired first, then soonest; nothing outside its window.
+  await expect(rows).toHaveCount(2);
+  await expect(rows.nth(0)).toContainText("Home insurance");
+  await expect(rows.nth(0)).toContainText(text.open);
+  await expect(rows.nth(1)).toContainText("Car insurance");
+  await expect(rows.nth(1)).toContainText(home.adminName.split(" ")[0]!);
+  await expect(rows.nth(1)).toContainText(text.hasIt);
+  await expect(renewals).not.toContainText("Passport");
+
+  await rows.nth(0).getByRole("link").click();
+  await page.waitForURL(`**/documents/${expired}`);
+});
+
+test("010 AC-7.2 the section is hidden with no renewals", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const home = await house("No renewals today house", newcomer, outsider, testInfo);
+  await addDocumentTo(home.houseId, { name: "Passport", type: "passport", expiresOn: dayIn(300) });
+  await openToday(page, outsider);
+  await expect(page.getByTestId("today-nothing")).toBeVisible();
+  await expect(section(page, "renewals")).toHaveCount(0);
+});
+
+test("010 AC-7.3 Renewals comes right after Coming up, in the second column on a computer", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = TEXT[languageOf(testInfo)];
+  const home = await house("Renewals order house", newcomer, outsider, testInfo);
+  await addEventTo(home.houseId, { title: "Grandparents visit", startOn: dayIn(2) });
+  await renewalOf(home, "Car insurance", 20);
+  await openToday(page, outsider);
+  const coming = await section(page, "coming-up").boundingBox();
+  const renewals = await section(page, "renewals").boundingBox();
+  expect(coming).not.toBeNull();
+  expect(renewals).not.toBeNull();
+  // Right after Coming up, in the same column.
+  expect(renewals!.y).toBeGreaterThanOrEqual(coming!.y + coming!.height - 1);
+  expect(Math.abs(renewals!.x - coming!.x)).toBeLessThan(2);
+  await expect(
+    section(page, "coming-up").getByRole("heading", { name: text.comingUp }),
+  ).toBeVisible();
+  if (isWide(page)) {
+    await expect(page.getByTestId("columns-aside").getByTestId("today-renewals")).toBeVisible();
+  }
+});
+
+test("010 AC-7.4 a renewal due in 2 days with no one on it is in the open-pool section with I'll take it", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = TEXT[languageOf(testInfo)];
+  const home = await house("Renewal pool house", newcomer, outsider, testInfo);
+  await renewalOf(home, "Car insurance", 2);
+  await openToday(page, outsider);
+  const pool = section(page, "open-pool");
+  await expect(pool).toContainText("Car insurance");
+  await expect(pool.getByRole("button", { name: text.take })).toBeVisible();
+  await expect(section(page, "renewals")).toContainText("Car insurance");
 });

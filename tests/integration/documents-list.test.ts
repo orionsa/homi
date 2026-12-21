@@ -13,6 +13,7 @@ import {
   listDeletedDocuments,
   listDocuments,
   listForBill,
+  listUpcomingRenewals,
   updateDocument,
 } from "@/modules/documents";
 import { createBill, deleteBill, restoreBill } from "@/modules/finance";
@@ -191,6 +192,46 @@ describe("listDocuments", () => {
     expect(await ids({})).toHaveLength(5);
     await expect(as(house, (tx) => listDocuments(tx, { type: "boat" }))).rejects.toMatchObject({
       code: "invalid",
+    });
+  });
+});
+
+describe("listUpcomingRenewals", () => {
+  it("010 AC-7.1 upcoming renewals are expired first, then soonest, and leave out done ones", async () => {
+    const house = await newHouse();
+    const names = {
+      soon: inDays(20),
+      today: inDays(0),
+      expiredLongAgo: inDays(-100),
+      expiredYesterday: inDays(-1),
+      later: inDays(40),
+      done: inDays(10),
+      deleted: inDays(12),
+    };
+    const ids: Record<string, string> = {};
+    for (const [name, expiresOn] of Object.entries(names)) {
+      ids[name] = await newDocument(house, { name, expiresOn });
+    }
+    await newDocument(other, { name: "Other house's", expiresOn: inDays(5) });
+    // Done without a new date: the document asks for it, Today doesn't.
+    const { taskId } = await as(house, (tx) => getDocument(tx, ids.done));
+    await as(house, (tx) => markDone(tx, taskId!, { seenStatus: "open" }));
+    await as(house, (tx) => deleteDocument(tx, ids.deleted));
+    // Someone has one: it stays, with who has it.
+    const soon = await as(house, (tx) => getDocument(tx, ids.soon));
+    await as(house, (tx) => takeTask(tx, soon.taskId!));
+
+    const upcoming = await as(house, (tx) => listUpcomingRenewals(tx));
+    expect(upcoming.map((row) => [row.name, row.group])).toEqual([
+      ["expiredLongAgo", "expired"],
+      ["expiredYesterday", "expired"],
+      ["today", "renew_soon"],
+      ["soon", "renew_soon"],
+    ]);
+    expect(upcoming.find((row) => row.name === "soon")?.assignee?.id).toBe(house.memberId);
+    expect(upcoming.find((row) => row.name === "today")).toMatchObject({
+      state: "open",
+      assignee: null,
     });
   });
 });

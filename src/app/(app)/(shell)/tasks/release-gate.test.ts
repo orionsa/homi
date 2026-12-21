@@ -61,11 +61,23 @@ describe("the tasks release switch", () => {
     // The task page reads the finance switch once, and everything money-related follows it.
     expect(page).toMatch(/const finance = await isReleased\("finance"\);/);
     expect(page).toMatch(/expenses: finance \? await listExpensesBySource\(/);
-    expect(page).toMatch(/askCost=\{finance\}/);
+    // Spec 010 (AC-5.2): and never for a renewal whose document has a live bill.
+    expect(page).toMatch(/askCost=\{finance && !renewal\?\.isLinkedToBill\}/);
     // The question is only ever rendered when asked for.
     const buttons = source(join(TASKS, "TaskButtons.tsx"));
     expect(buttons).toMatch(/askCost = false/);
     expect(buttons).toMatch(/\{askCost \? <CostDialog /);
-    expect(buttons).toMatch(/askCost \? \(\) => setCostOpen\(true\) : undefined/);
+    expect(buttons).toMatch(/askCost\s*\?\s*\(\) => setCostOpen\(true\)\s*:\s*undefined/);
+    expect(buttons).toMatch(/setCostAfterRenewal\(askCost\)/);
+  });
+
+  it("010 AC-8.6 with documents off, a renewal task's page doesn't ask Renewed until?", () => {
+    const page = source(join(TASKS, "[id]/page.tsx"));
+    expect(page).toMatch(/const documents = await isReleased\("documents"\);/);
+    expect(page).toMatch(
+      /renewal: documents && task\.renewalDocumentId \? await getRenewalForTask\(/,
+    );
+    const buttons = source(join(TASKS, "TaskButtons.tsx"));
+    expect(buttons).toMatch(/\{renewalDocumentId \? \(\s*<RenewedDialog/);
   });
 });
