@@ -100,3 +100,27 @@ test("010 AC-8.6 with documents off Renewals isn't in personal settings and a do
   );
   expect(file.status()).toBe(404);
 });
+
+test("010 AC-8.6 with documents off Today has no Renewals", async ({
+  page,
+  context,
+  member,
+  baseURL,
+}) => {
+  test.setTimeout(90_000);
+  // Expired, so it would be in Renewals if documents were on.
+  const document = await addDocumentTo(houseA, {
+    name: `Today gate ${randomUUID().slice(0, 8)}`,
+    type: "insurance",
+    expiresOn: "2020-01-01",
+  });
+  try {
+    await signIn(context, member, baseURL!);
+    await page.goto("/");
+    await expect(page.getByText(member.displayName)).toBeVisible();
+    await expect(page.getByTestId("today-renewals")).toHaveCount(0);
+    await expect(page.getByText(/Today gate/)).toHaveCount(0);
+  } finally {
+    await removeDocument(document);
+  }
+});

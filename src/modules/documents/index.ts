@@ -25,6 +25,7 @@ export { listForBill, type BillDocument } from "./queries/forBill";
 export { getRenewalForTask, type RenewalForTask } from "./queries/forTask";
 export { getDocument, type DocumentDetail } from "./queries/get";
 export { listDocuments, type DocumentOwner, type DocumentSummary } from "./queries/list";
+export { listUpcomingRenewals } from "./queries/upcoming";
 export {
   DOCUMENT_ERROR_CODES,
   DocumentError,

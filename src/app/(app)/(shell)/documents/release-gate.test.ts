@@ -75,4 +75,15 @@ describe("the documents release switch", () => {
     const page = source(join(DOCUMENTS, "[id]/page.tsx"));
     expect(page).toMatch(/if \(document\.bill && \(await isReleased\("finance"\)\)\)/);
   });
+
+  it("010 AC-8.6 with documents off Today has no Renewals", () => {
+    // Production-mode browser tests also have `tasks` off, so Today shows no
+    // sections at all there: this checks the page reads both switches and asks
+    // for renewals only when both are on.
+    const today = source(join(process.cwd(), "src/app/(app)/(shell)/page.tsx"));
+    expect(today).toMatch(/const documentsOn = tasksOn && \(await isReleased\("documents"\)\);/);
+    expect(today).toMatch(/renewals: documentsOn \? await listUpcomingRenewals\(tx\)/);
+    expect(today.match(/listUpcomingRenewals\(/g)).toHaveLength(1);
+    expect(today).toMatch(/\{documentRow && read\.renewals\.length > 0 \? \(\s+<TodayRenewals/);
+  });
 });

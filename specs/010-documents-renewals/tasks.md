@@ -534,7 +534,7 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
 
 **Independent test**: on a preview link with documents inside and outside their windows, compare Today's Renewals with Documents' "Renew soon" and "Expired"; finish them all and see the section hidden.
 
-- [ ] T021 [US7] Add `listUpcomingRenewals` and Today's Renewals section
+- [x] T021 [US7] Add `listUpcomingRenewals` and Today's Renewals section
   - **Blocked by**: T006, T008
   - **Covers**: AC-7.1, AC-7.2, AC-7.3, AC-7.4, AC-8.6 (Today part)
   - **Files**: src/modules/documents/queries/upcoming.ts (new), src/modules/documents/index.ts, src/app/(app)/(shell)/page.tsx and TodayRenewals.tsx (new), messages/he.json, messages/en.json, tests/integration/documents-list.test.ts, tests/e2e/today.spec.ts, tests/e2e/production/today.spec.ts
@@ -550,6 +550,7 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
     1. Open Today: "Renewals" right after "Coming up", expired first, each with who has it or "open pool". Tap one: its document opens.
     2. On a full laptop window: Renewals in the second column.
     3. Finish (or delete) every document in the section: it's gone.
+  - **As built**: `listUpcomingRenewals` is in src/modules/documents/queries/upcoming.ts; a document done without a new date ("Renewed? Enter the new expiry date") is left out, since its renewal is done and the document asks for the date. Each row is a `DocumentRow`, as in Documents, so "who has it" is the same chip ("<name> has it", "Open pool", "Renewal task on its way", "Renewal cancelled"). The e2e tests are in tests/e2e/shell/today.spec.ts, beside spec 008's, so they run on phones and computers; the production check is in tests/e2e/production/documents.spec.ts, and the page's switches are checked in documents/release-gate.test.ts (production has `tasks` off too, so Today shows no sections there at all).
 
 ---
 
