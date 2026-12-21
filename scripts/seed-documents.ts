@@ -278,6 +278,13 @@ export async function seedDocuments(
   });
 
   // Adult A's "Remind me tomorrow" on Home insurance: 09:00 tomorrow, Israel time.
+  // A snooze a tester added since replaced it: that one goes, so the seeded
+  // one can wait again (one waiting snooze per person and task).
+  await tx`
+    update documents.renewal_snoozes set deleted_at = now()
+    where member_id = ${adultId} and task_id = ${home.taskId!}
+      and id <> ${seedDocumentsId(a, "home-insurance-snooze")}
+      and sent_at is null and deleted_at is null`;
   await put("documents.renewal_snoozes", {
     id: seedDocumentsId(a, "home-insurance-snooze"),
     house_id: a,
