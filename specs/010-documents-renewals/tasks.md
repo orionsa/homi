@@ -504,7 +504,7 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
   - **How to test manually**: `npm run test:integration -- documents-renewed`: passes. (The dialogs come with T020.)
   - **As built**: the tests are in tests/integration/documents-renewed.test.ts (`npm run test:integration -- documents-renewed`), with "010 AC-5.2 …" for `isLinkedToBill` too. Besides the contract: `recordRenewal` also refuses `changed` while the renewal task is still on (open, asked or taken), since the date is then changed on the document (AC-5.4); `recreateRenewal` refuses `changed` unless the task was cancelled or deleted, so it can't make a second task. The concurrency edge case is two adults entering a new date at once: one is saved, the other refused `date-not-later` (the second `markDone` is already refused by spec 007's row lock).
 
-- [ ] T020 [US5] Ask "Renewed until?" on the task page, skip the cost question for linked bills, and show "Enter the new expiry date" and "Create the renewal task again"
+- [x] T020 [US5] Ask "Renewed until?" on the task page, skip the cost question for linked bills, and show "Enter the new expiry date" and "Create the renewal task again"
   - **Blocked by**: T008, T009, T019
   - **Covers**: AC-5.1, AC-5.2, AC-5.3, AC-5.6, AC-5.7
   - **Files**: src/app/(app)/(shell)/tasks/[id]/RenewedDialog.tsx (new), tasks/[id]/page.tsx and CostDialog.tsx (the order, and skipping cost when `isLinkedToBill`), tasks' done action (or a documents action) calling `documents.recordRenewal`, src/app/(app)/(shell)/documents/[id]/page.tsx and DocumentsList.tsx ("Renewed? Enter the new expiry date" with a date field; "Renewal cancelled by <name>" with "Create the renewal task again"), documents/actions.ts, messages/he.json, messages/en.json, tests/e2e/renewals.spec.ts
@@ -524,6 +524,7 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
     3. Mark another renewal done and tap Skip: its list row and page say "Renewed? Enter the new expiry date". Enter a date before the old one: refused. Enter a later one: saved.
     4. On a document with an open task, change the expiry date in its form to next year: the task is done, by you, with no questions.
     5. Cancel a renewal task: the document says it was cancelled and by whom. Tap "Create the renewal task again": a new task in the open pool.
+  - **As built**: "Renewed until?" is a sheet from the bottom (tasks/[id]/RenewedDialog.tsx), like Decline's, since a dialog in the middle has no fields; it calls documents' `recordRenewalAction`. Skip, Escape and the close button all leave the date for the document to ask. Whether to ask about the cost is decided when "Mark done" is pressed, since saving a date can start the next task and change the page. The document's "Enter the new expiry date" and "Create the renewal task again" are in documents/[id]/RenewalActions.tsx; who cancelled comes from a new `cancelledBy` on tasks' `getRenewalTasks` (the one who deleted it, for a deleted task) and on `getDocument`. The list row keeps its words ("Renewed? Enter the new expiry date", "Renewal cancelled") and opens the document, where the date is entered. Tests: tests/e2e/renewals.spec.ts, with `expiryOf` and `cancelTaskIn` in tests/e2e/fixtures.ts.
 
 ---
 

@@ -1170,7 +1170,15 @@
       "renew": "Renew: {name}",
       "car_test": "Car test: {name}",
       "warranty": "Warranty ends: {name}",
-      "document": "Document"
+      "document": "Document",
+      "renewedTitle": "Renewed until?",
+      "renewedHint": "The new expiry date. The next renewal task comes in time for it.",
+      "newDate": "New expiry date",
+      "newDateMissing": "Enter the new expiry date, or tap Skip.",
+      "save": "Save",
+      "skip": "Skip",
+      "close": "Close",
+      "saved": "New expiry date saved"
     }
   },
   "events": {
@@ -2140,7 +2148,15 @@
       "historyEntry": "Renewed the expiry of {expiresOn}: {name}, on {date}",
       "someone": "Someone",
       "bill": "Bill",
-      "aboutAmount": "about {amount}"
+      "aboutAmount": "about {amount}",
+      "enterDate": "Renewed? Enter the new expiry date",
+      "newDate": "New expiry date",
+      "newDateMissing": "Enter the new expiry date.",
+      "saveDate": "Save the new date",
+      "dateSaved": "New expiry date saved",
+      "cancelledBy": "Renewal cancelled by {name}",
+      "recreate": "Create the renewal task again",
+      "recreated": "Renewal task created"
     },
     "filters": {
       "label": "Filters",

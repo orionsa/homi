@@ -5,6 +5,7 @@ import {
   listRenewalHistory,
   type RenewalHistoryEntry,
   type RenewalTaskState,
+  type TaskPerson,
 } from "@/modules/tasks";
 
 import { requireMember } from "../current";
@@ -27,6 +28,11 @@ export type DocumentDetail = DocumentSummary & {
   renewalFor: Day | null;
   /** Its latest renewal task, unless deleted. */
   task: RenewalTaskState | null;
+  /**
+   * Who cancelled (or deleted) its latest renewal task, while the document
+   * is `cancelled` (AC-5.6); null otherwise, or when not known.
+   */
+  cancelledBy: TaskPerson | null;
   /** Its renewals that were done, latest first. */
   history: RenewalHistoryEntry[];
   /** When it was last saved: the edit form sends it back (`seenUpdatedAt`). */
@@ -71,6 +77,7 @@ export async function getDocument(
         : null,
     renewalFor: row.renewal_for,
     task: task && !task.deleted ? task : null,
+    cancelledBy: summary!.state === "cancelled" ? (task?.cancelledBy ?? null) : null,
     history: await listRenewalHistory(tx, house.id, row.id),
     updatedAt: new Date(row.updated_at),
   };

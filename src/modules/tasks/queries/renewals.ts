@@ -24,6 +24,8 @@ export type RenewalTaskState = {
   doneBy: TaskPerson | null;
   doneAt: Date | null;
   deleted: boolean;
+  /** Who cancelled it, or deleted it (a deleted task counts as cancelled, research R2). */
+  cancelledBy: TaskPerson | null;
 };
 
 /** A document's renewal that was done. */
@@ -54,14 +56,23 @@ export async function getRenewalTasks(
   if (ids.length === 0) return states;
   const rows = await tx
     .selectFrom("tasks.tasks")
-    .select(["id", "status", "assignee_id", "done_by", "done_at", "deleted_at"])
+    .select([
+      "id",
+      "status",
+      "assignee_id",
+      "done_by",
+      "done_at",
+      "cancelled_by",
+      "deleted_at",
+      "deleted_by",
+    ])
     .where("house_id", "=", house)
     .where("id", "in", ids)
     .where("renewal_document_id", "is not", null)
     .execute();
   const person = await peopleOf(
     tx,
-    rows.flatMap((row) => [row.assignee_id, row.done_by]),
+    rows.flatMap((row) => [row.assignee_id, row.done_by, row.cancelled_by, row.deleted_by]),
   );
   for (const row of rows) {
     states.set(row.id, {
@@ -71,6 +82,7 @@ export async function getRenewalTasks(
       doneBy: person(row.done_by),
       doneAt: asDate(row.done_at),
       deleted: row.deleted_at !== null,
+      cancelledBy: person(row.deleted_at !== null ? row.deleted_by : row.cancelled_by),
     });
   }
   return states;

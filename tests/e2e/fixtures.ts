@@ -977,6 +977,31 @@ export async function linkRenewalTask(documentId: string, taskId: string): Promi
   }
 }
 
+/** A document's expiry date as the database has it now (spec 010), as YYYY-MM-DD. */
+export async function expiryOf(documentId: string): Promise<string> {
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    const [row] = await sql<{ expires_on: string }[]>`
+      select expires_on::text as expires_on from documents.documents where id = ${documentId}`;
+    return row!.expires_on;
+  } finally {
+    await sql.end();
+  }
+}
+
+/** Cancels a task by a member, straight in the database (spec 007's Cancel, as if pressed). */
+export async function cancelTaskIn(taskId: string, by: string): Promise<void> {
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    await sql`
+      update tasks.tasks
+      set status = 'cancelled', cancelled_at = now(), cancelled_by = ${by}, assignee_id = null
+      where id = ${taskId}`;
+  } finally {
+    await sql.end();
+  }
+}
+
 /** A row's history in the house's audit log (spec 001): each change's action, who made it, and the row after it. */
 export async function auditOf(
   rowId: string,

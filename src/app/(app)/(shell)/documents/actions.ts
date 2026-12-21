@@ -11,6 +11,8 @@ import {
   DocumentError,
   isIdDocument,
   newFilePath,
+  recordRenewal,
+  recreateRenewal,
   removeFile,
   restoreDocument,
   updateDocument,
@@ -193,4 +195,22 @@ export async function deleteDocumentAction(documentId: string): Promise<Document
 /** Brings a deleted document back (AC-6.3): "Undo", or "Deleted documents". */
 export async function restoreDocumentAction(documentId: string): Promise<DocumentActionResult> {
   return change("/documents/deleted", (tx) => restoreDocument(tx, documentId));
+}
+
+/**
+ * "Renewed until?" (AC-5.1, AC-5.3): the document's new expiry date, after
+ * its renewal task was marked done (the task page's dialog), or later on the
+ * document ("Renewed? Enter the new expiry date"). A date on or before the
+ * current one is refused `date-not-later`; the task stays done.
+ */
+export async function recordRenewalAction(
+  documentId: string,
+  newExpiresOn: string,
+): Promise<DocumentActionResult> {
+  return change(`/documents/${documentId}`, (tx) => recordRenewal(tx, documentId, newExpiresOn));
+}
+
+/** "Create the renewal task again" (AC-5.6), after its renewal task was cancelled or deleted. */
+export async function recreateRenewalAction(documentId: string): Promise<DocumentActionResult> {
+  return change(`/documents/${documentId}`, (tx) => recreateRenewal(tx, documentId));
 }
