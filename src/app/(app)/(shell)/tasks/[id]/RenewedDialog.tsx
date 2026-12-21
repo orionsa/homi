@@ -59,7 +59,8 @@ export function RenewedDialog({
   return (
     <BottomSheet
       open={open}
-      onOpenChange={(next) => (next ? onOpenChange(true) : close())}
+      // While a date is being saved it stays open, so a refusal is seen.
+      onOpenChange={(next) => (next ? onOpenChange(true) : pending ? undefined : close())}
       title={t("renewedTitle")}
       closeLabel={t("close")}
     >
