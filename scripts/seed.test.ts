@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { latestFebruary } from "./seed-budgets.ts";
+import { examplePdf, seedDocumentsId } from "./seed-documents.ts";
 
 import {
   SEED_HOUSE_CREATORS,
@@ -68,5 +69,20 @@ describe("seed", () => {
     expect(latestFebruary("2026-04")).toBe("2026-02");
     expect(latestFebruary("2026-03")).toBe("2025-02");
     expect(latestFebruary("2026-02")).toBe("2025-02");
+  });
+
+  it("010 the seeded PDF is a whole PDF, made here, and the seed's ids stay the same", () => {
+    const text = new TextDecoder().decode(examplePdf("Car insurance"));
+    expect(text.startsWith("%PDF-")).toBe(true);
+    expect(text.trimEnd().endsWith("%%EOF")).toBe(true);
+    // Where the cross-reference table starts is written at the end, and is right.
+    const start = Number(/startxref\n(\d+)\n/.exec(text)![1]);
+    expect(text.slice(start, start + 4)).toBe("xref");
+    expect(text).toContain("(Car insurance)");
+    const house = SEED_HOUSES[0].id;
+    expect(seedDocumentsId(house, "car-insurance")).toBe(seedDocumentsId(house, "car-insurance"));
+    expect(seedDocumentsId(house, "car-insurance")).toMatch(
+      /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-8[0-9a-f]{3}-[0-9a-f]{12}$/,
+    );
   });
 });

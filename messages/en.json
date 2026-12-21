@@ -1858,14 +1858,14 @@
   },
   "privacy": {
     "title": "Privacy policy",
-    "updated": "Last updated: 17 December 2026",
+    "updated": "Last updated: 21 December 2026",
     "intro": "Homi is a household app. This page explains what it keeps about you, who can see it, and how to see, correct or erase it.",
     "home": "Back to Homi",
     "sections": {
       "collect": {
         "title": "What Homi collects",
         "google": "From Google, when you sign in: your name, email address and profile picture.",
-        "household": "What your household enters: tasks, events, shopping lists and money (expenses, income, budgets), and later documents.",
+        "household": "What your household enters: tasks, events, shopping lists, money (expenses, income, budgets) and documents (names, expiry dates, notes and an optional file such as a policy PDF; for passports, ID cards and driving licences only the expiry date, never a scan).",
         "cookies": "Cookies: only the ones that keep you signed in."
       },
       "see": {
@@ -1893,7 +1893,7 @@
         "title": "Your rights",
         "purpose": "Your data is used only to run Homi for your household, and it's stored in the EU.",
         "law": "Under Israel's Privacy Protection Law and the EU's GDPR, you can ask to see, correct or erase your data.",
-        "erase": "Erasing your account is permanent. Your account and profile are removed. Records in a house others still use stay, showing \"Deleted member\" instead of your name. Your data leaves the backups within 30 days.",
+        "erase": "Erasing your account is permanent. Your account and profile are removed. Records in a house others still use stay, showing \"Deleted member\" instead of your name. Documents that were yours (your passport, your driving licence) are removed with their files. Your data leaves the backups within 30 days.",
         "howTo": "Until this can be done in the app, email the address below. Requests are handled within 30 days."
       }
     },

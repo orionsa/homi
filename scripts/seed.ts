@@ -15,6 +15,7 @@ import { fileURLToPath } from "node:url";
 import postgres from "postgres";
 
 import { seedBudgets } from "./seed-budgets.ts";
+import { seedDocuments, storeSeedFiles, type SeedFile } from "./seed-documents.ts";
 import { seedMoney } from "./seed-money.ts";
 import { seedNotifications } from "./seed-notifications.ts";
 import { seedShopping } from "./seed-shopping.ts";
@@ -204,6 +205,7 @@ export async function seed(settings: SeedSettings): Promise<void> {
   const userIds = await ensureLogins(settings, emails);
 
   const sql = postgres(settings.databaseUrl, { max: 1, prepare: false, onnotice: () => {} });
+  let documentFiles: SeedFile[] = [];
   try {
     await sql.begin(async (tx) => {
       await putLoginsBack(tx, [...userIds.values()]);
@@ -268,10 +270,19 @@ export async function seed(settings: SeedSettings): Promise<void> {
         adminId: memberId("Admin A"),
         adultId: memberId("Adult A"),
       });
+      // Spec 010: documents in every state for House A and one for House B
+      // (research R13), after the bills, whose car insurance one links to.
+      documentFiles = await seedDocuments(
+        tx,
+        { a: SEED_HOUSES[0].id, b: SEED_HOUSES[1].id },
+        { adminId: memberId("Admin A"), adultId: memberId("Adult A"), kidId: memberId("Kid A") },
+      );
     });
   } finally {
     await sql.end();
   }
+  // Spec 010: the documents' two files, once their rows are saved.
+  await storeSeedFiles(settings, documentFiles);
 }
 
 async function main(): Promise<void> {

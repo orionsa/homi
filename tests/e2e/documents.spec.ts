@@ -10,12 +10,13 @@ import {
   addTaskTo,
   expect,
   houseOfTwo,
+  leaveHouse,
   linkRenewalTask,
   renewalTasksOf,
   setBillEnd,
   test,
 } from "./fixtures";
-import { hydrated, isHebrew, openNavigation, signInTo } from "./helpers";
+import { hydrated, isHebrew, openAsMember, openNavigation, signInTo } from "./helpers";
 
 // Spec 010: Documents — the list, the form, a document's page — on both
 // phone profiles, in Hebrew and English. Made-up names and dates only.
@@ -965,4 +966,65 @@ test("010 AC-2.3 changing to an ID type warns that the file will be removed and 
   await expect(main(page).getByText(files.idOnly)).toBeVisible();
   await expect(main(page).getByText("policy.pdf")).toHaveCount(0);
   expect((await page.request.get(`/document-files/${path}`)).status()).toBe(404);
+});
+
+// T023 (AC-8.1, AC-8.4): another house's documents, and a member who left.
+
+test("010 AC-8.1 House B gets not found for House A's document and its file address", async ({
+  page,
+  newcomer,
+  outsider,
+  member,
+}, testInfo) => {
+  const language = isHebrew(testInfo.project.use.locale) ? "he" : "en";
+  // House A: the newcomer's house of two, with a document and its PDF.
+  const house = await houseOfTwo("Access house", newcomer, outsider, language);
+  const documentId = await addDocumentTo(house.houseId, {
+    name: "Home insurance",
+    type: "insurance",
+    expiresOn: "2030-01-01",
+  });
+  const path = await addDocumentFile(house.houseId, documentId, {
+    type: "application/pdf",
+    name: "policy.pdf",
+  });
+
+  // Its own adult opens the file.
+  await signInTo(page, newcomer, `/documents/${documentId}`);
+  expect((await page.request.get(`/document-files/${path}`)).status()).toBe(200);
+  await page.context().clearCookies();
+
+  // A member of another house: "page not found" for both addresses.
+  await openAsMember(page, member, `/documents/${documentId}`);
+  await expect(page.getByRole("heading", { name: /הדף לא נמצא|Page not found/ })).toBeVisible();
+  await expect(page.getByText("Home insurance")).toHaveCount(0);
+  expect((await page.request.get(`/document-files/${path}`)).status()).toBe(404);
+  await page.goto(`/documents/${documentId}/edit`);
+  await expect(page.getByRole("heading", { name: /הדף לא נמצא|Page not found/ })).toBeVisible();
+});
+
+test("010 AC-8.4 a removed member's documents show as former member", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const language = isHebrew(testInfo.project.use.locale) ? "he" : "en";
+  const house = await houseOfTwo("Former member house", newcomer, outsider, language);
+  const documentId = await addDocumentTo(house.houseId, {
+    name: "Driving licence",
+    type: "licence",
+    expiresOn: "2030-01-01",
+    memberId: house.adultId,
+  });
+  await leaveHouse(house.adultId);
+
+  await signInTo(page, newcomer, "/documents");
+  await hydrated(page);
+  const first = house.adultName.split(" ")[0]!;
+  const former = language === "he" ? `${first} (לשעבר)` : `${first} (former member)`;
+  const row = page.getByRole("main").getByRole("link", { name: /Driving licence/ });
+  await expect(row).toContainText(former);
+  await row.click();
+  await page.waitForURL(`**/documents/${documentId}`);
+  await expect(page.getByRole("main")).toContainText(former);
 });
