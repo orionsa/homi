@@ -215,6 +215,13 @@ test("010 AC-9.2 I'll take it on a renewal notification takes the task, or says 
     .poll(() => taskStatusOf(tasks[0]!))
     .toEqual({ status: "accepted", assignee_id: house.adminId });
 
+  // The list has refreshed: the taken renewal has no buttons any more. (Wait
+  // for it, or the refresh replaces the next button while it's being pressed.)
+  await expect(buttonsAfter(page, "Car insurance")).toHaveCount(0);
+  await expect(
+    buttonsAfter(page, "Home insurance").getByRole("button", { name: take }),
+  ).toBeVisible();
+
   // Someone else took the other one first: nothing changes, and Homi says who.
   await giveTaskTo(tasks[1]!, house.adultId);
   await buttonsAfter(page, "Home insurance").getByRole("button", { name: take }).click();
