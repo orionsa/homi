@@ -10,6 +10,7 @@ This is the main product document. It holds the vision, the rules shared by ever
 - 2026-12-03: Erasing an account is the one exception to soft delete; new [privacy.md](privacy.md) (product owner).
 - 2026-12-04: Tags on expenses and refunds linked to an expense, both in phase 1, milestone 2 ([finance.md](finance.md#tags)) (product owner).
 - 2026-12-07: Money moved ahead of the everyday features: milestone 1 is now houses and money, milestone 2 daily use (spec 003) (product owner).
+- 2026-12-22: Phase 1 ends with the dashboard and documents. The weekly digest and small celebrations move to a new phase 3, after some real use (themes and dark mode were built in phase 1). Phase 2 starts with export to Google Sheets, then Google Calendar sync, then import from Google Sheets (product owner).
 
 ## The problem
 
@@ -98,7 +99,7 @@ These rules apply everywhere; domain documents do not repeat them.
 
 ## Phases
 
-Phase 1 covers everything needed to stop using Sheets, WhatsApp and the calendar, built in three milestones. Money comes first after houses, because the monthly Sheet is the biggest manual chore; the everyday features follow.
+Phase 1 covers everything needed to stop using Sheets, WhatsApp and the calendar, built in three milestones (all built by 2026-12-22). Money comes first after houses, because the monthly Sheet is the biggest manual chore; the everyday features follow.
 
 **Phase 1, milestone 1: houses and money**
 
@@ -114,17 +115,22 @@ Phase 1 covers everything needed to stop using Sheets, WhatsApp and the calendar
 - Notifications and the Today home screen
 - Shopping trip creates expenses; a finished task can create an expense
 
-**Phase 1, milestone 3: overview and polish**
+**Phase 1, milestone 3: overview**
 
 - Finance dashboard and monthly budgets
 - Documents and renewals
-- Weekly digest
-- House themes, celebrations, dark mode
+- House themes and dark mode (built with the foundation and houses)
 
 **Phase 2**
 
-- Google Calendar sync
-- Export to Google Sheets, and import of past months from Google Sheets
+In this order first:
+
+1. Export to Google Sheets
+2. Google Calendar sync
+3. Import of past months from Google Sheets
+
+Then, in an order still to choose:
+
 - Kids log in with their own limited view
 - "For whom" on expenses shown in the app (the data is saved from phase 1)
 - A "what actually left the account" view of each month
@@ -136,13 +142,20 @@ Phase 1 covers everything needed to stop using Sheets, WhatsApp and the calendar
 - Receipt photos on expenses
 - Events: linked expenses with a total cost per event, and packing lists
 
+**Phase 3: changes after real use**
+
+What the house asks for once it has lived with Homi for a while, plus two things held back for it:
+
+- Weekly digest ([notifications.md](notifications.md#weekly-digest))
+- Small celebrations ([ui-ux.md](ui-ux.md#personalization))
+
 **Later, if needed:** more than one currency, confirming attendance at events, yearly events (birthdays, anniversaries), events shared with another house, quick add by typing a sentence ("Dentist for Noam Tuesday 16:00").
 
 **Not planned:** points or allowance for kids' chores.
 
 ## Data portability
 
-Not in phase 1, but the goal is fixed: you can always leave with your data, and bring old data in.
+Phase 2 builds this, export first, then import (after Google Calendar sync). The goal is fixed: you can always leave with your data, and bring old data in.
 
 - **Export to Google Sheets (phase 2).** One sheet per month, laid out like the current sheets: expenses by category, income and totals. One-time, or an ongoing copy kept up to date as a working backup.
 - **Import from Google Sheets (phase 2).** A step-by-step matcher: pick the sheet, say which column is the amount, the category and the date, map old category names to the app's categories, preview before saving.
