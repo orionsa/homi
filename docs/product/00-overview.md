@@ -157,5 +157,5 @@ What the house asks for once it has lived with Homi for a while, plus two things
 
 Phase 2 builds this, export first, then import (after Google Calendar sync). The goal is fixed: you can always leave with your data, and bring old data in.
 
-- **Export to Google Sheets (phase 2).** One sheet per month, laid out like the current sheets: expenses by category, income and totals. One-time, or an ongoing copy kept up to date as a working backup.
+- **Export to Google Sheets (phase 2).** One sheet per month, laid out like the current sheets: expenses by category, income and totals. One-time, or an ongoing copy kept up to date as a working backup. Details: [finance.md](finance.md#export-to-google-sheets) (spec 011).
 - **Import from Google Sheets (phase 2).** A step-by-step matcher: pick the sheet, say which column is the amount, the category and the date, map old category names to the app's categories, preview before saving.

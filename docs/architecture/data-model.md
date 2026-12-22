@@ -28,6 +28,7 @@ The tables behind Homi, one Postgres schema per module. This is the design-level
 - 2026-12-17: one browser used by two accounts (spec 008, T006, migration 0023): `notifications.take_over_device` turns the other person's device off when the caller holds the same subscription (address and both keys), so a device follows whoever allowed notifications last.
 - 2026-12-19: `finance.categories.color` is 1–24 and unique per house among categories not deleted (migration 0033, decision #91); `notifications.queue` announces each row added, read, withdrawn or removed on its person's Realtime channel (migration 0034, decision #92).
 - 2026-12-19: documents planned (spec 010, plan): `documents.documents` and `documents.renewal_snoozes`, two renewal columns on `tasks.tasks`, the `documents` bucket (migrations 0035–0038, not yet built).
+- 2026-12-22: google, new for spec 011: `drive_connections`, `drive_tokens`, `spreadsheets`, `export_runs` (plan; decisions #97–#101).
 
 ## Conventions (every table)
 
@@ -150,6 +151,17 @@ Where a renewal stands (later, open, waiting for a new date, cancelled) is worke
 | `deliveries` | member, queue row, device, sent at, attempts, next attempt at, last error |
 
 `queue` is both the outgoing queue and the in-app notification list. Every notifications table is readable and changeable only by its own member, and so are its rows in the audit log. Exact rules: [spec 008 data-model.md](../../specs/008-notifications-today/data-model.md).
+
+## google
+
+| Table | Key fields |
+| --- | --- |
+| `drive_connections` | member, Google account's email, connected at, ended at and why (`disconnected` / `left` / `removed` / `access_lost`) |
+| `drive_tokens` | connection, the encrypted refresh token (null once ended), cleared at. No grants to the signed-in role; audited as `[secret]` (decision #98) |
+| `spreadsheets` | member, connection, Google file id, language, keep up to date, last refreshed at, last result, failed nights, stopped at |
+| `export_runs` | member, spreadsheet, export or refresh, started and finished at, result, months written, a short error code |
+
+Every google table is readable only by its own member. Exact rules: [spec 011 data-model.md](../../specs/011-sheets-export/data-model.md).
 
 ## platform
 

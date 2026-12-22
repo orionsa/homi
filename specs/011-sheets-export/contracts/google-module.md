@@ -1,0 +1,64 @@
+# Contract: the `google` module and finance's new read
+
+What `src/modules/google/index.ts` exports, and the one function finance adds. Every function takes the request's transaction `tx`, unless it says it runs its own. Inputs are checked with the module's Zod schemas. Errors are `GoogleError` with a code.
+
+## google: reads
+
+| Function | Returns |
+| --- | --- |
+| `getExportScreen(tx)` | Everything the export screen shows for the signed-in adult: `{ connected: { email } \| null, latest: { url, keepUpToDate, lastRefreshedAt, lastResult, stoppedAt } \| null, running: boolean, nothingToExport: boolean }`. It never includes a token. |
+
+## google: commands (the signed-in adult)
+
+| Function | What |
+| --- | --- |
+| `connectDrive(tx, { email, secret })` | Ends any active connection of the caller, makes a new one, and stores `secret` (already encrypted) through `google.save_drive_token`. |
+| `startExport(tx)` | Checks there's money to export and no run going. Saves a `running` run and returns its id. Errors: `nothing_to_export`, `not_connected`, `already_running`. |
+| `runExport(db, runId, user, client)` | **Runs its own transactions.** As the adult, it reads the months (`finance.getMonthsForExport`), creates the spreadsheet through `client`, saves the spreadsheet row and finishes the run. On failure it trashes a half-made spreadsheet (research R8). Called after the response. |
+| `setKeepUpToDate(tx, on)` | For the latest spreadsheet. Turning it on resets `failed_nights` and `stopped_at`, and withdraws a waiting `sheets_export_failed`. |
+| `disconnectDrive(tx)` | Ends the caller's connection (`disconnected`), empties its token, turns off "Keep it up to date". Returns the old token (still encrypted), so the caller can ask Google to revoke it after the commit. |
+
+## google: for other modules and the app layer
+
+| Function | Who calls it | What |
+| --- | --- | --- |
+| `releaseMember(tx, memberId)` | The leave and remove-member actions, next to `notifications.releaseMember` (research R11) | Ends the member's connection (`left` or `removed`), empties its token, turns off "Keep it up to date". Returns the old token for revoking after the commit. |
+| `eraseMember(tx, memberId)` | The one erasure path (account-erasure runbook) | Calls `google.erase_member`. |
+
+## google: the job
+
+| Function | What |
+| --- | --- |
+| `refreshDue(db, client, now)` | **Runs its own transactions.** It picks up to 20 spreadsheets due tonight (research R9) and refreshes each as its adult. It records each result, ends connections whose access is lost, and enqueues `sheets_export_failed` as the table in R9 says. The job `google-sheets-refresh` in `src/lib/jobs/` calls it, with the switch check. |
+
+## google: Google itself (`src/modules/google/client/`)
+
+`GoogleClient` is an interface with two implementations: `httpGoogleClient(settings)` (real) and the fake used by tests (research R13).
+
+| Method | Google endpoint |
+| --- | --- |
+| `exchangeCode(code, verifier, redirectUri)` | `POST oauth2/token` (authorization code) → `{ refreshToken, email }` |
+| `accessToken(refreshToken)` | `POST oauth2/token` (refresh) → `{ accessToken }` or `access_lost` |
+| `revoke(token)` | `POST oauth2/revoke` |
+| `createSpreadsheet(accessToken, workbook)` | `POST sheets/v4/spreadsheets` → `{ fileId }` |
+| `replaceHomiTabs(accessToken, fileId, workbook)` | `GET sheets/v4/spreadsheets/{id}?fields=sheets.properties,sheets.developerMetadata`, then one `POST …:batchUpdate` |
+| `fileState(accessToken, fileId)` | `GET drive/v3/files/{id}?fields=trashed` → `present`, `trashed` or `gone` |
+| `trash(accessToken, fileId)` | `PATCH drive/v3/files/{id}` with `{ trashed: true }` |
+
+Every answer is checked with Zod. Errors are sorted into `access_lost`, `gone` and `temporary` (with a short code). Google's message text is never logged or stored.
+
+## google: rules (pure, `src/modules/google/rules/`, each with unit tests)
+
+| Rule | What |
+| --- | --- |
+| `workbook.ts` | `buildWorkbook(months, language, labels)`: the tabs and cells of [sheet-layout.md](sheet-layout.md), with the `homi-tab` markers. |
+| `token-crypto.ts` | `seal(token, key, binding)` and `open(secret, key, binding)`: AES-256-GCM with a key version and associated data (research R4). |
+| `state.ts` | Signing and checking `state`; the preview-address pattern (research R3). |
+| `due.ts` | Whether a spreadsheet is due tonight, from the house time zone and `last_refreshed_at` (research R9). |
+| `failure.ts` | What a failure does: stop, count or notify (research R9's table). |
+
+## finance: one new read
+
+| Function | Returns |
+| --- | --- |
+| `getMonthsForExport(tx, { from?, to })` | For the signed-in adult's house: `{ firstMonth, categories (house order, names, colours), months: [{ month, expenses: [{ date, description, isMust, paid, refunded, final, payer, method, store, tags, status, categoryId }], income: [{ date, description, member, amount }], totals (monthTotals), budgets: { categoryId: amount } }] }`. `from` defaults to `firstMonth`. Amounts are in agorot. The totals are exactly `monthTotals`' (decision #89). Adults only. |

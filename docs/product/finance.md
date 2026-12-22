@@ -12,6 +12,7 @@ Finance replaces the monthly Google Sheet: every expense and income takes second
 - 2026-12-18: Budget changes apply from the current month on; removing has Undo; hidden categories keep their budget; the trend ends at the picked month; budgets largest share first with a total; store averages from shopping trips; tags' all-time totals; upcoming only on the current month (spec 009, accepted with the spec; plan).
 - 2026-12-18: More charts: comparing a month with the previous month and the same month last year, a page per category over 12 months, charts on a tag's page, and a year view (spec 009) (product owner).
 - 2026-12-19: From the first test round of spec 009: the description and tags are always shown on an expense's form (still optional); must is green and nice-to-have red; each category has a colour of its own, so a house has at most 24 categories; moving to another month keeps the expense list's category filter and the comparison (product owner).
+- 2026-12-22: Export to Google Sheets: Export now and Keep it up to date, per adult, money only, every month (spec 011) (product owner); its layout and the accepted defaults (spec 011, accepted with the spec; plan).
 
 ## Expenses
 
@@ -137,6 +138,18 @@ Estimated amounts are drawn differently from real ones (for example hatched), so
 **A category over time:** each category has a page with its last 12 months as columns, the budget that applied each month as a line, and its total and monthly average. It opens from the category's budget bar and from the expense list's category filter.
 
 **The year:** a calendar year at a glance, from the dashboard's "Year" link: income, expenses and what's left (saved) for the year, the twelve months side by side, must vs. nice-to-have, and each category's year total and monthly average.
+
+## Export to Google Sheets
+
+Any adult can copy the house's money into a spreadsheet in their own Google Drive (spec 011): to read it in a familiar sheet, share it, or keep a second copy.
+
+- **Connect once:** Money → Settings → Export to Google Sheets → "Connect Google Drive". Google asks only to let Homi use the files it creates, never the adult's other files. The adult may connect a different Google account than the one they sign in with.
+- **Export now** makes a new spreadsheet, "Homi – <house> – money", with an About tab, an Overview tab (one row per month) and one tab per month from the house's first month with money to the current month. Each "Export now" makes a new one; earlier ones stay in the Drive.
+- **A month's tab:** each expense in a row, grouped by category in the house's order, with date, description, must or nice-to-have, paid, refunded, final cost, paid by, payment method, store, tags and status (real, expected or estimate); a total under each category with its budget, if any; then the income rows; then the month's totals. Numbers equal Homi's to the agora, refunds count in the expense's month, and amounts are real numbers, so formulas work. In the adult's language; right to left in Hebrew.
+- **Keep it up to date:** the latest spreadsheet is refreshed every night after 03:00 house time. Homi replaces its own tabs each time (edits inside them are lost); tabs the adult adds are kept. Each adult has their own copy; the others don't see it.
+- **When it can't be updated:** a deleted spreadsheet or removed access stops the refresh and tells the adult once; when Google is only unavailable, Homi keeps trying and tells them after 3 nights in a row ([notifications.md](notifications.md#catalog)).
+- **Stopping:** turning it off, disconnecting, leaving or being removed from the house stops the refresh and Homi forgets its access; the spreadsheets stay in the adult's Drive.
+- Money only: tasks, events, shopping and documents aren't exported. Importing from Google Sheets is a later spec.
 
 ## Phase 2
 

@@ -11,6 +11,7 @@ Notifications arrive on the phone after the app is installed to the home screen.
 - 2026-12-18: Budget alerts: once per category, threshold and month; only 100% when a change jumps past both; also to the adult who caused it; only for the current month (spec 009, accepted with the spec; plan).
 - 2026-12-19: The bell and the list update live while Homi is open, without reloading (product owner, from the first test round of spec 009).
 - 2026-12-22: The weekly digest moves to phase 3, after some real use ([overview](00-overview.md#phases)) (product owner).
+- 2026-12-22: "Your Homi spreadsheet couldn't be updated", to the adult whose Google Sheets copy failed; its setting is "Google Sheets export" (spec 011, accepted with the spec; plan).
 - 2026-12-19: "Renewal coming up" to every adult when a renewal task appears, with "Remind me tomorrow" and "Remind me in a week" (spec 010) (product owner); the details accepted with the spec and plan.
 
 ## Catalog
@@ -27,6 +28,7 @@ Notifications arrive on the phone after the app is installed to the home screen.
 | Budget at 80% or 100% | All adults | Open dashboard | [Finance](finance.md#budgets) |
 | Recurring bill waiting: "Paid" for a fixed bill, the real amount for a variable one | All adults, from 09:00 on the payment date | Paid, or enter amount | [Finance](finance.md#recurring-expenses) |
 | Renewal coming up (a document's renewal task appears) | All adults | I'll take it, Remind me tomorrow, Remind me in a week | [Documents](documents.md#turning-into-a-task) |
+| Your Google Sheets copy couldn't be updated (deleted, access removed, or 3 nights in a row) | The adult whose copy it is | Open the export screen | [Finance](finance.md#export-to-google-sheets) |
 | Weekly digest (Sunday morning; phase 3) | Everyone | Open Today | This document |
 
 People never get a notification about their own action (assigning yourself, your own comment). A budget alert is the exception: it's about the house's budget, so the adult whose expense crossed the line gets it too. Each budget alert goes once per category, threshold and month, even if spending drops back and crosses again; a change that jumps past both 80% and 100% sends only the 100% one; and changes to past months never alert. For a repeating task, each person is asked once, the first time. The open-pool alert goes once per task, from 09:00 on the day it's first due within 2 days.

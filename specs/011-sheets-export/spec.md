@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-22
 
-**Status**: Draft, waiting for the product owner's approval (all questions answered)
+**Status**: Approved and merged 2026-12-22 (PR #153), every default accepted; planned in [plan.md](plan.md)
 
 **Input**: User description: "011 Google Sheets export (phase 2, item 1). Product owner's decisions on 2026-12-22: export money only: one tab per month, laid out like the house's current monthly sheets (expenses by category, income and totals). Both a one-time "Export now" that creates a spreadsheet, and "Keep it up to date", which refreshes the same spreadsheet every night as a readable second backup. Any adult may export (the same people who see money), into their own Google Drive. Every month with data, from the house's first expense to the current month. The exact layout of the current sheets is still to confirm with the owner."
 
