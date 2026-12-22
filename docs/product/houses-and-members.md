@@ -13,6 +13,7 @@ The house is the container for everything: members, tasks, events, money, shoppi
 - 2026-12-07: Joining: the invite shows only the house's name and emoji and who sent it; the link can also be pasted on the "Join a house" screen; a joiner starts with a colour no one in the house uses yet (spec 002, T012–T013).
 - 2026-12-07: Managing members: a members screen for everyone, with the admin controls only for admins; nobody changes their own role, so the only admin hands over the role by making someone else admin (spec 002, T014–T015).
 - 2026-12-16: The house's notification defaults are the default reminder times for new tasks and events (spec 008) (product owner).
+- 2026-12-22: Deleting a house offers exporting the money to Google Sheets first (spec 011, accepted with the spec).
 
 ## Roles
 
@@ -78,4 +79,4 @@ Admins only:
 
 **Personal settings (everyone):** name, photo, colour, language (Hebrew or English), dark mode, which notifications to receive, quiet hours, and **Delete my account** ([privacy.md](privacy.md#erasing-your-account)).
 
-**Deleting a house:** admins only, with a strong confirmation (typing the house name). It's a soft delete, so the house can be restored: for 30 days by any of its admins at the time, from the screen they see without a house; after that by the product owner, on request. Members who joined or created another house in the meantime come back as "former member". Once export exists (phase 2), the app offers an export first. The exception: when a house's only member erases their account, the house is erased with it, for good.
+**Deleting a house:** admins only, with a strong confirmation (typing the house name). It's a soft delete, so the house can be restored: for 30 days by any of its admins at the time, from the screen they see without a house; after that by the product owner, on request. Members who joined or created another house in the meantime come back as "former member". Before the typed confirmation, the app offers "Export the money to Google Sheets first" ([finance.md](finance.md#export-to-google-sheets)); it doesn't block deleting. The exception: when a house's only member erases their account, the house is erased with it, for good.

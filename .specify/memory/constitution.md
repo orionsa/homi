@@ -12,7 +12,7 @@ Homi (הומי) is a mobile-first web app where a household manages its tasks, e
 
 ### II. Module boundaries (NON-NEGOTIABLE)
 
-- Business code lives in modules under `src/modules/<module>/`: `identity`, `tasks`, `finance`, `shopping`, `documents`, `notifications`.
+- Business code lives in modules under `src/modules/<module>/`: `identity`, `tasks`, `finance`, `shopping`, `documents`, `notifications`, `google`.
 - Each module owns one Postgres schema. No module reads or writes another module's tables.
 - A module is used by other code only through its public entry file (`src/modules/<module>/index.ts`). Importing another module's internal files is forbidden and enforced by lint.
 - Cross-module effects are direct calls to public functions, inside one database transaction when they must succeed or fail together. No event bus, message broker or "events for their own sake": a queue is added only where there is a concrete technical need (today, only outgoing notifications).
@@ -86,7 +86,7 @@ Homi (הומי) is a mobile-first web app where a household manages its tasks, e
 - Amendments are made by pull request, with a version bump (major: a principle removed or redefined; minor: a principle or section added; patch: clarification) and a dated entry below.
 - Every plan includes a constitution check; any deviation must be justified in the plan and approved by the product owner.
 
-**Version**: 3.0.0 | **Ratified**: 2026-11-30 | **Last Amended**: 2026-12-14
+**Version**: 3.1.0 | **Ratified**: 2026-11-30 | **Last Amended**: 2026-12-22
 
 ### Amendment log
 
@@ -97,3 +97,4 @@ Homi (הומי) is a mobile-first web app where a household manages its tasks, e
 - 2.1.0 (2026-12-11): Principle VI: screens are scaled up to a real layout on computers (mobile-first, not phone-only); end-to-end tests run at phone and desktop size. Product owner's decision after the first money test; see spec 006.
 - 2.2.0 (2026-12-12): Added the phase-branch trial for spec 005: Claude merges task pull requests into a phase branch after CI, an independent review and its own browser check; the product owner approves the spec, the plan and the phase pull request into `main`. Principles IV and VII point to it. Product owner's decision; see decision #67.
 - 3.0.0 (2026-12-14): The phase-branch trial ended with spec 005 (#112) and is removed: pull requests go into `main` again and the product owner tests and merges each one. Principle VII redefined: a pull request may hold a batch of consecutive tasks, built with `/batch-tasks` when the owner calls it. Product owner's decision; see decision #72.
+- 3.1.0 (2026-12-22): Principle II: the `google` module added to the list, for each adult's connection to Google (Sheets export in spec 011, Calendar sync later). Product owner's approval with spec 011's plan; see decision #97.
