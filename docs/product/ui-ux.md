@@ -19,6 +19,7 @@ The app is designed for a phone held in one hand first, with a real layout on co
 - 2026-12-17: Which of Today's sections sit in which column from 1024 px, as built (spec 008, T019).
 - 2026-12-18: The speed script also times the money dashboard on a month a year back (spec 009, T004).
 - 2026-12-19: Today's Renewals section, right after Coming up (spec 010, accepted with the spec; plan).
+- 2026-12-22: Small celebrations move to phase 3, after some real use ([overview](00-overview.md#phases)) (product owner).
 
 ## Navigation
 
@@ -66,7 +67,7 @@ Agreed in spec 006 (2026-12-11), after the first money test showed requests of 3
 - **Members:** profile photo and a member colour, used everywhere: task chips, calendar items, avatars and charts.
 - **House:** name, emoji or icon, cover photo at the top of Today, and an accent colour from a set of ready-made palettes that look good in both light and dark mode.
 - **Dark mode:** follows the phone by default, or set manually.
-- **Small celebrations:** a short animation when a task is done or the shopping is finished.
+- **Small celebrations (phase 3):** a short animation when a task is done or the shopping is finished.
 
 ## Brand
 
