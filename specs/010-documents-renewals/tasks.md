@@ -595,7 +595,7 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
 
 ## Phase 12: Release
 
-- [ ] T024 Release documents and renewals: run the quickstart and write specs/010-documents-renewals/release-notes.md
+- [x] T024 Release documents and renewals: run the quickstart and write specs/010-documents-renewals/release-notes.md
   - **Blocked by**: T023
   - **Covers**: none. This task checks SC-001–SC-008 on a preview and, after the owner turns the switch on, on production.
   - **Files**: specs/010-documents-renewals/release-notes.md (new), specs/010-documents-renewals/tasks.md
@@ -607,6 +607,7 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
     1. Run [quickstart.md](quickstart.md), scenarios 1–5, on the preview link, in Hebrew and English, at phone size and laptop width.
     2. Read the release notes.
     3. After merging: turn on `documents` in production (release-switches runbook) and open Documents there (no checkbox; after merge). Do the new phone checks in your next pre-production round.
+  - **As built (2026-12-22):** the notes are written, and `check:ac` covers 55 of 55. `measure:speed` wasn't run: `.env.local` has no `MEASURE_*` settings, so the notes say so and leave speed to the owner (as in spec 009). Storage at release is nil, since production has no documents yet. The quickstart now uses the seed's names (Kid A, "Car insurance", "Fridge warranty") instead of made-up ones.
 
 ---
 
