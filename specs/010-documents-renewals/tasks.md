@@ -544,7 +544,7 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
     - A renewal task due within 2 days with no assignee is also in Today's open-pool section with "I'll take it", as any task (spec 008, with T003's words).
   - **Tests**:
     - Integration "010 AC-7.1 upcoming renewals are expired first, then soonest, and leave out done ones".
-    - E2E "010 AC-7.1 Today lists renewals with who has each, opening the document", "010 AC-7.2 the section is hidden with no renewals", "010 AC-7.3 Renewals comes right after Coming up, in the second column on a computer", "010 AC-7.4 a renewal due in 2 days with no one on it is in the open-pool section with I'll take it".
+    - E2E "010 AC-7.1 Today lists renewals with who has each, opening the document", "010 AC-7.2 the section is hidden with no renewals", "010 AC-7.3 Renewals comes right after Coming up, in the second column on a computer", "010 AC-7.4 a renewal due tomorrow with no one on it is in the open-pool section with I'll take it".
     - Production e2e "010 AC-8.6 with documents off Today has no Renewals".
   - **How to test manually** (preview link, House A):
     1. Open Today: "Renewals" right after "Coming up", expired first, each with who has it or "open pool". Tap one: its document opens.

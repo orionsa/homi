@@ -42,7 +42,7 @@ The last check before documents and renewals go live, and then the `documents` r
 | Snoozes | SC-008 | `tests/integration/snoozes.test.ts` and `renewal-notifications.test.ts` (CI on #150) | **Pass.** |
 | Isolation and roles | SC-006 | `tests/integration/isolation.test.ts`, `documents-access.test.ts` (every documents function as an outsider, a removed member and a login with no house), and the file tests | **Pass** (CI on #150). |
 | Production with the switch off | US8, AC-8.6 | `tests/e2e/production/documents.spec.ts` | **Pass** (CI on #150). |
-| CI on `main` | Every automated test | GitHub Actions on 76efb5e | Every job passed but one e2e part, which ran into its time limit with no failed test; it was re-run on 2026-12-22 (result in the pull request). |
+| CI on `main` | Every automated test | GitHub Actions on 76efb5e | Every job passed but one test, "010 AC-7.4", which failed before 09:00 Israel time: it used a renewal due in 2 days, which the open pool only counts from 09:00 (48 hours to 09:00 on its date). Fixed in this pull request by using tomorrow; the app was right. |
 
 SC-002, SC-003 (how fast a person adds a document or finds who handles it) and SC-005 (no document lapses in the first year) are judged by using the app; there's nothing to automate.
 
