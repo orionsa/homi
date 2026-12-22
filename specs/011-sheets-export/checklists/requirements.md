@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -31,6 +31,6 @@
 
 ## Notes
 
-- One marker remains: AC-2.1, the layout of the house's current monthly sheet. A proposed layout is written next to it.
+- AC-2.1's layout was answered by the product owner on 2026-12-22 (the proposed layout, option A).
 - Google is named because the product owner chose Google Sheets and Google Drive as the destination; it's the feature, not a technical choice.
 - Defaults marked *(default assumed; confirm or change)* are for the owner to confirm with the spec: AC-1.6, AC-1.8, AC-2.6, AC-2.9, AC-3.6, AC-3.8, AC-4.1, AC-4.3, AC-5.2, and two edge cases.

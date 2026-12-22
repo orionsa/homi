@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-22
 
-**Status**: Draft, waiting for the product owner's approval
+**Status**: Draft, waiting for the product owner's approval (all questions answered)
 
 **Input**: User description: "011 Google Sheets export (phase 2, item 1). Product owner's decisions on 2026-12-22: export money only: one tab per month, laid out like the house's current monthly sheets (expenses by category, income and totals). Both a one-time "Export now" that creates a spreadsheet, and "Keep it up to date", which refreshes the same spreadsheet every night as a readable second backup. Any adult may export (the same people who see money), into their own Google Drive. Every month with data, from the house's first expense to the current month. The exact layout of the current sheets is still to confirm with the owner."
 
@@ -34,6 +34,7 @@ It exports money only. Tasks, events, shopping and documents are out of scope (o
 - Q: One-time, ongoing, or both? → A: Both: "Export now", and "Keep it up to date", refreshed every night.
 - Q: Who may export? → A: Any adult, into their own Google Drive.
 - Q: Which months? → A: Every month with data, from the house's first to the current month.
+- Q: How is a month's tab laid out? → A: Each expense in a row grouped by category with all its details and a total per category, then the income rows, then the month's totals (AC-2.1).
 
 Everything marked *(default assumed; confirm or change)* is a proposed answer the product docs don't give.
 
@@ -70,7 +71,7 @@ Dana opens the March tab. It reads like the old monthly sheet: each expense of M
 
 **Acceptance Scenarios**:
 
-1. **AC-2.1** — **Given** a month in Homi, **When** it is exported, **Then** its tab holds the layout of the house's current monthly sheets: [NEEDS CLARIFICATION: the exact layout of the current monthly sheet: which columns, in what order, and where the totals sit] *(until confirmed, the proposed layout is: each expense in a row grouped by category in the house's category order, with date, description, must or nice-to-have, amount paid, refunded, final cost, paid by, payment method, store, tags and status; each category's total under its rows; then income rows with date, description, member and amount; then the month's totals)*
+1. **AC-2.1** — **Given** a month in Homi, **When** it is exported, **Then** its tab shows, from the top: each expense in a row, grouped by category in the house's category order, with date, description, must or nice-to-have, amount paid, refunded, final cost, paid by, payment method, store, tags and status (real, expected or estimate); each category's total under its rows; then the month's income, one row each, with date, description, member and amount; then the month's totals.
 2. **AC-2.2** — **Given** an exported month, **When** its totals are compared with Homi's month (spec 003, and the dashboard of spec 009), **Then** income, expenses, what's left, each category's total and must vs. nice-to-have are equal to the agora.
 3. **AC-2.3** — **Given** an expense with refunds, **When** its month is exported, **Then** its row shows the amount paid, the amount refunded and what it finally cost, the totals use what it finally cost, and the refunds are in the expense's month, not the month they arrived (finance.md, Refunds).
 4. **AC-2.4** — **Given** a month with an expected fixed bill or an estimated variable bill, **When** it is exported, **Then** the row says "Expected" or "Estimate", it counts in the totals as Homi counts it, and the tab's totals say how much of the month is still expected or estimated.
