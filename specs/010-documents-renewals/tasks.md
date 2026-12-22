@@ -544,7 +544,7 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
     - A renewal task due within 2 days with no assignee is also in Today's open-pool section with "I'll take it", as any task (spec 008, with T003's words).
   - **Tests**:
     - Integration "010 AC-7.1 upcoming renewals are expired first, then soonest, and leave out done ones".
-    - E2E "010 AC-7.1 Today lists renewals with who has each, opening the document", "010 AC-7.2 the section is hidden with no renewals", "010 AC-7.3 Renewals comes right after Coming up, in the second column on a computer", "010 AC-7.4 a renewal due in 2 days with no one on it is in the open-pool section with I'll take it".
+    - E2E "010 AC-7.1 Today lists renewals with who has each, opening the document", "010 AC-7.2 the section is hidden with no renewals", "010 AC-7.3 Renewals comes right after Coming up, in the second column on a computer", "010 AC-7.4 a renewal due tomorrow with no one on it is in the open-pool section with I'll take it".
     - Production e2e "010 AC-8.6 with documents off Today has no Renewals".
   - **How to test manually** (preview link, House A):
     1. Open Today: "Renewals" right after "Coming up", expired first, each with who has it or "open pool". Tap one: its document opens.
@@ -595,7 +595,7 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
 
 ## Phase 12: Release
 
-- [ ] T024 Release documents and renewals: run the quickstart and write specs/010-documents-renewals/release-notes.md
+- [x] T024 Release documents and renewals: run the quickstart and write specs/010-documents-renewals/release-notes.md
   - **Blocked by**: T023
   - **Covers**: none. This task checks SC-001–SC-008 on a preview and, after the owner turns the switch on, on production.
   - **Files**: specs/010-documents-renewals/release-notes.md (new), specs/010-documents-renewals/tasks.md
@@ -607,6 +607,7 @@ No setup task. The plan (PR #146) and this list are the setup. No new package (p
     1. Run [quickstart.md](quickstart.md), scenarios 1–5, on the preview link, in Hebrew and English, at phone size and laptop width.
     2. Read the release notes.
     3. After merging: turn on `documents` in production (release-switches runbook) and open Documents there (no checkbox; after merge). Do the new phone checks in your next pre-production round.
+  - **As built (2026-12-22):** the notes are written, and `check:ac` covers 55 of 55. `measure:speed` wasn't run: `.env.local` has no `MEASURE_*` settings, so the notes say so and leave speed to the owner (as in spec 009). Storage at release is nil, since production has no documents yet. The quickstart now uses the seed's names (Kid A, "Car insurance", "Fridge warranty") instead of made-up ones.
 
 ---
 

@@ -503,14 +503,16 @@ test("010 AC-7.3 Renewals comes right after Coming up, in the second column on a
   }
 });
 
-test("010 AC-7.4 a renewal due in 2 days with no one on it is in the open-pool section with I'll take it", async ({
+test("010 AC-7.4 a renewal due tomorrow with no one on it is in the open-pool section with I'll take it", async ({
   page,
   newcomer,
   outsider,
 }, testInfo) => {
   const text = TEXT[languageOf(testInfo)];
   const home = await house("Renewal pool house", newcomer, outsider, testInfo);
-  await renewalOf(home, "Car insurance", 2);
+  // Tomorrow, not in 2 days: the open pool takes a to-do once 09:00 on its
+  // date is at most 48 hours away, so "in 2 days" only counts after 09:00.
+  await renewalOf(home, "Car insurance", 1);
   await openToday(page, outsider);
   const pool = section(page, "open-pool");
   await expect(pool).toContainText("Car insurance");

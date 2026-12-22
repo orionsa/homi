@@ -7,7 +7,7 @@ The whole tour, for the release. Each task's pull request has its own "How to te
 - **Where:**
   - a preview link;
   - or locally: run `npm run dev` after `npm run db:reset && npm run seed` (every switch is on locally).
-- **Seed:** House A has documents of every type in every state, one with a PDF, one with a photo, one linked to the yearly car insurance bill, and a kid's passport (research R13). House B has one document.
+- **Seed:** House A has a document in every state (research R13; README, "Documents"): Admin A's "Passport" (renew soon, Adult A has it), "Home insurance" (renew soon, open pool, Adult A snoozed it), the "Family car"'s "Car insurance" (later, linked to the yearly car insurance bill, with a PDF) and "Car test" (expired), "Fridge warranty" (done, waiting for its new date, with a photo), Adult A's "Driving licence" (cancelled) and "Kid A's passport". House B has one document, "Home insurance". Dates count from the day of the seed.
 - **Two browsers:** House A's first and second adult, using the test logins from your own `.env.local`. For the isolation check, a House B login.
 - **Notifications:** on in both browsers (spec 008's step), so "Renewal coming up" arrives.
 - **Jobs by hand:** locally, `npm run job -- documents-renewals`. On a preview the job runs hourly at minute 35; the steps that need it say so.
@@ -21,7 +21,7 @@ The whole tour, for the release. Each task's pull request has its own "How to te
 3. Open it: "Open" shows the PDF in a new tab. Open the bill from the document; the bill's page lists the document.
 4. Add another document for a car: the field suggests "Mazda 3".
 5. Try the over-3 MB PDF and the `.docx`: both refused, saying what's allowed. Then attach a photo from the camera roll: it's saved, and opens.
-6. Add Noam's passport (type Passport, member Noam): there's no file field, a line says why, and the notes show the hint about numbers.
+6. Add Kid A's ID card (type ID card, member Kid A): there's no file field, a line says why, and the notes show the hint about numbers.
 7. Edit the car insurance and change its type to ID card: Homi says the file will be removed. Cancel.
 8. Add a warranty expiring yesterday: it's under "Expired", and its renewal task "Warranty ends: …" is created at once (US4).
 
@@ -38,17 +38,17 @@ The whole tour, for the release. Each task's pull request has its own "How to te
 ## Scenario 3: renewed (US5)
 
 1. Mark a renewal task done in the app: "Renewed until?" Enter a date a year later and save. Since its document has no bill, "Did this cost anything?" follows: tap No. The document now shows the new date, the done task under past renewals, and no open task.
-2. Mark the car insurance's renewal done (it's linked to a bill): after the date, no "Did this cost anything?".
+2. Mark the seeded "Car insurance"'s renewal done (it's linked to a bill; first edit its expiry date to 20 days from today, so its renewal task is made): after the date, no "Did this cost anything?".
 3. Mark another done and tap "Skip": the document and its list row say "Renewed? Enter the new expiry date". Enter it from there.
 4. Enter a date before the old one: refused.
 5. On a document with an open task, change the expiry date straight in its form to next year: the task is done, by you, with no questions.
 6. On a document with an open task, change the date by a few days: the task's due date moves.
 7. Cancel a renewal task: the document says it was cancelled and by whom, with "Create the renewal task again". Tap it: a new task in the open pool.
-8. Tap "Done" on a renewal's reminder notification (a seeded accepted task due tomorrow): it's done, and the document asks for the new date.
+8. "Done" on a renewal's reminder notification (it comes to whoever has the task, the day before its due date at 09:00, so it's easiest to check over two days, or trust its automated test, AC-5.7): it's done with no questions, and the document asks for the new date. The seeded "Fridge warranty" shows how that looks.
 
 ## Scenario 4: the list, changes and Today (US3, US6, US7)
 
-1. Filter Documents by Noam, then by type Passport, then clear: the right rows each time.
+1. Filter Documents by Kid A, then by type Passport, then clear: the right rows each time.
 2. Each row shows its state in words. Turn the screen to grey (dev tools rendering, "achromatopsia"): still readable.
 3. Delete a document with an open task: it leaves the list, its task is cancelled. Undo: it's back, and so is a renewal task, since it's inside its window.
 4. Open Today: "Renewals" comes after "Coming up", expired first, each with who has it or "open pool". Tap one: its document opens. Finish all of them: the section is gone.
