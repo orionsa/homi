@@ -28,7 +28,7 @@ Each validates its input with Zod, runs as the signed-in adult, and calls the `g
 | --- | --- | --- |
 | `exportNowAction` | none | Starts a run (`google.startExport`) and answers at once. The work continues after the response (research R8). If a run is already going it answers "already running". |
 | `setKeepUpToDateAction` | `{ on: boolean }` | Turns "Keep it up to date" on or off for the latest spreadsheet (AC-3.1, AC-3.5). Turning it on clears a stopped state and withdraws a waiting failure notification. |
-| `disconnectDriveAction` | none | Ends the connection and empties its token. Google is asked to revoke the token after the commit (AC-6.5). |
+| `disconnectDriveAction` | none | Ends the connection and empties its token (AC-6.5). Google isn't asked to revoke it (research R4). |
 
 ## Job
 
@@ -43,4 +43,4 @@ Each validates its input with Zod, runs as the signed-in adult, and calls the `g
 | `GOOGLE_DRIVE_CLIENT_ID` | Vercel Production and Preview; optional locally | The "Homi Drive" client's id. Without the three settings, the export screen says export isn't set up here and offers nothing else; the app still starts, so a merge never breaks production. The release notes check they're set before `export` is turned on. |
 | `GOOGLE_DRIVE_CLIENT_SECRET` | Same | Secret. |
 | `GOOGLE_TOKEN_KEY` | Same; a different value per environment | Secret. 32 random bytes, base64. Encrypts refresh tokens and signs `state`. |
-| `GOOGLE_ACCOUNTS_URL`, `GOOGLE_API_URL` | Local and tests only | Point at the fake Google (research R13). The app refuses to start with them set in production. |
+| `GOOGLE_ACCOUNTS_URL`, `GOOGLE_API_URL` | Local and tests only | Point at the fake Google (research R13). The app refuses to start with them set in production or on previews. |
