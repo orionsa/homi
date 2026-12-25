@@ -15,7 +15,7 @@ Decisions for [plan.md](plan.md), each with its reason and what else was conside
 
 - **Decision:** Homi runs its own Google authorization, separate from Supabase sign-in, the first time an adult taps "Connect Google Drive".
   - **The permission:** `drive.file` ("see, edit, create and delete only the specific Google Drive files you use with this app"), plus `openid` and `email`, to show which account is connected (AC-1.2, AC-6.2). Nothing else.
-  - **The flow:** authorization code with PKCE and the client secret, `access_type=offline` (so Homi gets a refresh token for the nightly refresh) and `prompt=consent` (so Google always returns one, even on a second connect).
+  - **The flow:** authorization code with PKCE and the client secret, `access_type=offline` (so Homi gets a refresh token for the nightly refresh) and `prompt=consent select_account` (so Google always returns one, even on a second connect, and offers a choice of account).
   - **A new OAuth client in the same Google project, "Homi Drive"** (web application). Its ID and secret live in Vercel (R12). The sign-in client stays untouched in Supabase's settings.
 - **No Google review needed.** `drive.file`, `openid` and `email` are non-sensitive scopes, which need only the basic verification the app already passed when it was published (2026-12-09). The project already lists `drive.file` for the backup client (accounts-setup runbook, 3.4).
 - **Why not through Supabase sign-in** (asking for `drive.file` while signing in again): it would sign the person in again as whichever Google account they pick, so connecting a different account than the one they use for Homi (spec, Assumptions) would switch who's signed in. And Supabase hands over Google's refresh token only once, in the browser's session exchange.
@@ -30,6 +30,7 @@ Google accepts only exact return addresses, no wildcards, and every pull request
 - **Decision:**
   - **Production and local:** Google returns to `/google/callback` on the same address.
   - **Previews:** Google returns to `/google/callback` on the **fixed test address** (`homi-git-test-…vercel.app`, architecture "Environments"). That page doesn't finish the connection itself: it passes Google's one-time code on to `/google/callback` of the preview the person started from, which finishes it.
+  - A preview knows the fixed test address from its `VAPID_SUBJECT` setting (T006), and that page works out the project's preview pattern from its own `VERCEL_BRANCH_URL`.
   - Three return addresses are registered with Google, never more (R12).
 - **Why it's safe:**
   - The preview address travels inside `state`, signed with HMAC by the server (key derived from `GOOGLE_TOKEN_KEY`, R4). The passing on happens only on the test environment (`HOMI_ENV=test`), and only to an address on the project's own Vercel preview pattern.
@@ -62,7 +63,7 @@ Google accepts only exact return addresses, no wildcards, and every pull request
   - Sheets `spreadsheets.create` and `spreadsheets.batchUpdate`;
   - Sheets `spreadsheets.get` (only the tab list and Homi's markers);
   - Drive `files.get` (`trashed`) and `files.update` (trash a failed export).
-  - Each call has a 20-second limit. A 429 or 5xx answer is retried twice with growing waits, as Google advises.
+  - Each call has a 20-second limit. A 429 or 5xx answer is retried twice with growing waits, as Google advises. A 5xx can hide work that was done, so making a spreadsheet and trading the code are retried only on 429 and 503, and a refresh reads the tab list again before each new try. One case stays: if Google makes a spreadsheet but its answer never arrives, Homi doesn't know its id, so it can't move it to the trash.
 - **The browser's security policy doesn't change:** only Homi's server talks to Google. The browser just follows Homi's own "Connect" link, which redirects to Google's page.
 - **One small interface, `GoogleClient`, with two implementations:** the real one, and a fake for tests (R13).
 - **Alternatives:**
@@ -73,8 +74,8 @@ Google accepts only exact return addresses, no wildcards, and every pull request
 
 - **Decision:**
   - **Export now** is one `spreadsheets.create`: the title, the language's direction (`rightToLeft` for Hebrew), and every tab with its cells, in one call. The layout is in [contracts/sheet-layout.md](contracts/sheet-layout.md).
-  - **A refresh** reads the tab list, then makes one `batchUpdate`: it adds the new versions of Homi's tabs and deletes the old ones. Google applies a `batchUpdate` all at once or not at all, so a failure leaves the spreadsheet as it was.
-  - **Homi's tabs are found by a marker** (developer metadata `homi-tab`), not by name, so a renamed tab is still found (AC-3.4) and the adult's own tabs are never touched.
+  - **A refresh** reads the tab list, then makes one `batchUpdate`: it rewrites each of Homi's tabs in place, adds the months that are new and deletes those no longer exported. (Changed in T005's review: deleting a tab and making it again would turn the adult's own formulas that point at it into errors for good.) Google applies a `batchUpdate` all at once or not at all, so a failure leaves the spreadsheet as it was.
+  - **Homi's tabs are found by a marker** (developer metadata `homi-tab`), not by name, so a renamed tab is still found (AC-3.4) and the adult's own tabs are never touched. If two tabs have the same marker, the first is Homi's; the other is a copy the adult made.
   - **Cell values:** amounts are numbers in shekels, with a `₪#,##0.00` format; agorot ÷ 100 is exact in a two-place decimal. Dates are date values with a date format. Text is never a formula: values are sent as typed values, not entered as text.
 - **Within Google's limits:** an export is 1 write; a refresh is 2 reads and 1 write. The limit is 60 a minute per user and 300 per project, with no daily cap. A few houses' nights are far below it, with no billing account (R14).
 - **Alternatives:**
@@ -115,9 +116,9 @@ Google accepts only exact return addresses, no wildcards, and every pull request
 
     | Google's answer | Meaning | What Homi does |
     | --- | --- | --- |
-    | `invalid_grant` when refreshing, or 401/403 after a fresh token | Access is gone | Stop, empty the token, turn off "Keep it up to date", notify once |
-    | `files.get` gives 404 or `trashed: true` | The spreadsheet is gone | Stop, turn off, notify once |
-    | 429, 5xx, a network error or the time limit | Temporary | Count the night; notify on the 3rd in a row, and keep trying |
+    | `invalid_grant` when refreshing, a 401 after a fresh token, or a 403 that says the permission itself is missing | Access is gone | Stop, empty the token, turn off "Keep it up to date", notify once |
+    | `files.get` gives 404 or `trashed: true`, or a 403 about that one file | The spreadsheet is gone | Stop, turn off, notify once |
+    | 429, 5xx, a network error, the time limit, any other 403 (a full Drive, a limit, no reason given), or an answer Homi doesn't expect | Temporary | Count the night; notify on the 3rd in a row, and keep trying |
 
   - **Recorded:** each refresh is a run row (R10 in data-model.md), and the spreadsheet's last result, which the export screen shows (AC-3.7).
   - **In production while `export` is off, it does nothing**, as other jobs do.

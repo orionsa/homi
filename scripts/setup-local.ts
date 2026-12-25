@@ -7,7 +7,8 @@
  * 1. Starts local Supabase in Docker (Docker Desktop must be open).
  * 2. Writes .env.local with the local addresses and keys, and a generated
  *    TEST_USER_PASSWORD and JOB_SECRET. Running it again keeps the password
- *    and job secret already there, and any other lines you added.
+ *    and job secret already there, and any other lines you added. Points the
+ *    export at the fake Google (npm run fake:google), unless you set real ones.
  * 3. Applies any new migrations and seeds the test houses and logins.
  *
  * Nothing secret is printed. .env.local is never committed (.gitignore).
@@ -47,6 +48,33 @@ export function mergeLocalSettings(
   };
 }
 
+/** Where `npm run fake:google` listens. */
+export const FAKE_GOOGLE_PORT = 3010;
+
+/**
+ * The settings for the fake Google (spec 011, research R13), with a token key
+ * made on this computer. Google settings already there are left as they are:
+ * they may be real ones, to try the real Google.
+ */
+export function withFakeGoogle(
+  settings: Record<string, string>,
+  newSecret: () => string,
+  newKey: () => string,
+): Record<string, string> {
+  if (Object.entries(settings).some(([name, value]) => name.startsWith("GOOGLE_") && value)) {
+    return settings;
+  }
+  const address = `http://127.0.0.1:${FAKE_GOOGLE_PORT}`;
+  return {
+    ...settings,
+    GOOGLE_DRIVE_CLIENT_ID: "fake-google",
+    GOOGLE_DRIVE_CLIENT_SECRET: newSecret(),
+    GOOGLE_TOKEN_KEY: newKey(),
+    GOOGLE_ACCOUNTS_URL: address,
+    GOOGLE_API_URL: address,
+  };
+}
+
 export function envFileContent(settings: Record<string, string>): string {
   const lines = Object.entries(settings).map(([name, value]) => `${name}=${value}`);
   return [
@@ -75,10 +103,14 @@ async function main(): Promise<void> {
 
   console.log(`2/3 Writing ${ENV_FILE}…`);
   const existing = existsSync(ENV_FILE) ? parseEnv(readFileSync(ENV_FILE, "utf8")) : {};
-  const settings = mergeLocalSettings(
-    existing as Record<string, string>,
-    localAppSettings(localStatus(), generateSecret()),
+  const settings = withFakeGoogle(
+    mergeLocalSettings(
+      existing as Record<string, string>,
+      localAppSettings(localStatus(), generateSecret()),
+      generateSecret,
+    ),
     generateSecret,
+    () => randomBytes(32).toString("base64"),
   );
   writeFileSync(ENV_FILE, envFileContent(settings), { mode: 0o600 });
 

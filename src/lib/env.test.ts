@@ -202,3 +202,53 @@ describe("push keys (spec 008)", () => {
     expect(problems.join("\n")).not.toContain("secret-looking-value");
   });
 });
+
+describe("Google settings (spec 011)", () => {
+  // Made here, so nothing in the source looks like a real key.
+  const key = Buffer.alloc(32, 7).toString("base64");
+  const google = {
+    GOOGLE_DRIVE_CLIENT_ID: "fake-client-id",
+    GOOGLE_DRIVE_CLIENT_SECRET: "fake-client-secret",
+    GOOGLE_TOKEN_KEY: key,
+  };
+  const fake = {
+    GOOGLE_ACCOUNTS_URL: "http://127.0.0.1:3010",
+    GOOGLE_API_URL: "http://127.0.0.1:3010",
+  };
+  const live = (HOMI_ENV: string) => ({ ...valid, ...push, HOMI_ENV });
+  const namesOf = (problems: string[]) => problems.map((problem) => problem.split(":")[0]);
+
+  it.each(["local", "test", "production"])("%s starts without them, or with all three", (name) => {
+    expect(problemsFor(live(name))).toEqual([]);
+    expect(problemsFor({ ...live(name), ...google })).toEqual([]);
+    // Cleared rather than removed.
+    const empty = Object.fromEntries(Object.keys({ ...google, ...fake }).map((each) => [each, ""]));
+    expect(problemsFor({ ...live(name), ...empty })).toEqual([]);
+  });
+
+  it("refuses some of them without the others, naming what's missing", () => {
+    expect(namesOf(problemsFor({ ...valid, GOOGLE_DRIVE_CLIENT_ID: "fake-client-id" }))).toEqual([
+      "GOOGLE_DRIVE_CLIENT_SECRET",
+      "GOOGLE_TOKEN_KEY",
+    ]);
+  });
+
+  it("refuses a token key that isn't 32 bytes, without printing it", () => {
+    const short = Buffer.alloc(16, 7).toString("base64");
+    const problems = problemsFor({ ...valid, ...google, GOOGLE_TOKEN_KEY: short });
+    expect(namesOf(problems)).toEqual(["GOOGLE_TOKEN_KEY"]);
+    expect(problems.join()).not.toContain(short);
+  });
+
+  it("the fake Google is for local runs only, with both its addresses", () => {
+    expect(problemsFor({ ...valid, ...google, ...fake })).toEqual([]);
+    for (const name of ["test", "production"]) {
+      const problems = problemsFor({ ...live(name), ...google, ...fake });
+      expect(namesOf(problems)).toEqual(["GOOGLE_ACCOUNTS_URL", "GOOGLE_API_URL"]);
+      expect(problems.join()).not.toContain("3010");
+    }
+    expect(namesOf(problemsFor({ ...valid, GOOGLE_API_URL: "http://127.0.0.1:3010" }))).toEqual([
+      "GOOGLE_ACCOUNTS_URL",
+    ]);
+  });
+});

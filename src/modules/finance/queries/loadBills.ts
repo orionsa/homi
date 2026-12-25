@@ -182,6 +182,7 @@ export type MonthBillPart = {
   categoryId: string;
   isMust: boolean;
   payerId: string;
+  paymentMethod: PaymentMethod | null;
   kind: "expected" | "estimate";
 };
 
@@ -209,6 +210,7 @@ export function billPartsIn(
           categoryId: period.categoryId,
           isMust: period.isMust,
           payerId: period.payerId,
+          paymentMethod: period.paymentMethod,
           kind: period.kind,
         })),
     ),

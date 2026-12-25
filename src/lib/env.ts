@@ -10,6 +10,10 @@ import { z } from "zod";
 
 const nonEmpty = z.string({ error: "required" }).trim().min(1, "required");
 
+/** An empty value counts as not set, as when a setting is cleared rather than removed. */
+const optional = <Schema extends z.ZodType>(schema: Schema) =>
+  z.preprocess((value) => (value === "" ? undefined : value), schema.optional());
+
 const envSchema = z.object({
   HOMI_ENV: z.enum(["local", "test", "production"], {
     error: "required, one of: local, test, production",
@@ -55,7 +59,32 @@ const envSchema = z.object({
    * R16), so the browser tests never call Apple or Google. Local runs only.
    */
   HOMI_FAKE_PUSH: z.literal("1", { error: "must be 1, or not set" }).optional(),
+  /**
+   * The "Homi Drive" client and the key that encrypts each adult's access to
+   * their Drive (spec 011; docs/runbooks/accounts-setup.md, part 9). Optional
+   * everywhere, all three together: without them there's no export to Google
+   * Sheets. The secret and the key are secret.
+   */
+  GOOGLE_DRIVE_CLIENT_ID: optional(z.string().trim().min(1)),
+  GOOGLE_DRIVE_CLIENT_SECRET: optional(z.string().trim().min(1)),
+  GOOGLE_TOKEN_KEY: optional(
+    // 32 bytes in base64 are always 43 characters and one "=".
+    z.string().regex(/^[A-Za-z0-9+/]{43}=$/, "must be what openssl rand -base64 32 printed"),
+  ),
+  /** The fake Google's addresses (npm run fake:google). Local runs only. */
+  GOOGLE_ACCOUNTS_URL: optional(z.url({ error: "must be a full URL" })),
+  GOOGLE_API_URL: optional(z.url({ error: "must be a full URL" })),
 });
+
+/** The export's settings, all three set together. */
+export const GOOGLE_SETTINGS = [
+  "GOOGLE_DRIVE_CLIENT_ID",
+  "GOOGLE_DRIVE_CLIENT_SECRET",
+  "GOOGLE_TOKEN_KEY",
+] as const;
+
+/** Where the fake Google is: both, or neither. */
+const FAKE_GOOGLE_SETTINGS = ["GOOGLE_ACCOUNTS_URL", "GOOGLE_API_URL"] as const;
 
 /** The push key settings, all three set together. */
 export const PUSH_KEY_SETTINGS = [
@@ -94,6 +123,22 @@ function crossSettingProblems(source: Record<string, string | undefined>): strin
           ? `${name}: required in production and on previews (docs/runbooks/push-keys.md)`
           : `${name}: required with the other push keys (set all three, or none locally)`,
       );
+    }
+  }
+  if (GOOGLE_SETTINGS.some((name) => source[name])) {
+    for (const name of GOOGLE_SETTINGS) {
+      if (!source[name]) {
+        problems.push(`${name}: required with the other Google settings (set all three, or none)`);
+      }
+    }
+  }
+  if (FAKE_GOOGLE_SETTINGS.some((name) => source[name])) {
+    for (const name of FAKE_GOOGLE_SETTINGS) {
+      if (source.HOMI_ENV !== "local" && source[name]) {
+        problems.push(`${name}: only for local runs (the fake Google)`);
+      } else if (source.HOMI_ENV === "local" && !source[name]) {
+        problems.push(`${name}: required with the fake Google's other address (both, or none)`);
+      }
     }
   }
   return problems;

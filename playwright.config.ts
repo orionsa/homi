@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { existsSync } from "node:fs";
 
 import { defineConfig, devices } from "@playwright/test";
@@ -36,6 +37,11 @@ const productionPushKeys = generateVAPIDKeys();
 // (spec 008, research R16). The tests' browsers stand in for their push
 // subscription too (tests/e2e/notifications-browser.ts).
 const localPushKeys = generateVAPIDKeys();
+
+// A stand-in for Google (spec 011, research R13), on its own port: connecting
+// and exporting never reach the real one.
+const FAKE_GOOGLE_PORT = 3102;
+const FAKE_GOOGLE_URL = `http://127.0.0.1:${FAKE_GOOGLE_PORT}`;
 
 const phones = [
   { name: "phone-ios", device: devices["iPhone 15"] },
@@ -89,6 +95,11 @@ export default defineConfig({
   ],
   webServer: [
     {
+      command: `npm run fake:google -- --port ${FAKE_GOOGLE_PORT}`,
+      url: FAKE_GOOGLE_URL,
+      reuseExistingServer: false,
+    },
+    {
       command: `npm run build && npm run start -- --port ${PORT}`,
       url: `${APP_URL}/api/health`,
       // Always build and start this code fresh. If something already answers on
@@ -103,6 +114,12 @@ export default defineConfig({
         VAPID_PRIVATE_KEY: localPushKeys.privateKey,
         VAPID_SUBJECT: "https://localhost",
         HOMI_FAKE_PUSH: "1",
+        // The fake takes any client; the secret and the key are made for this run.
+        GOOGLE_DRIVE_CLIENT_ID: "fake-google",
+        GOOGLE_DRIVE_CLIENT_SECRET: randomBytes(16).toString("hex"),
+        GOOGLE_TOKEN_KEY: randomBytes(32).toString("base64"),
+        GOOGLE_ACCOUNTS_URL: FAKE_GOOGLE_URL,
+        GOOGLE_API_URL: FAKE_GOOGLE_URL,
       },
       timeout: 240_000,
     },
@@ -116,6 +133,12 @@ export default defineConfig({
         NEXT_PUBLIC_APP_URL: PRODUCTION_URL,
         // Production must never have a test password (src/lib/env.ts).
         TEST_USER_PASSWORD: "",
+        // Nor the fake Google that .env.local may point at.
+        GOOGLE_DRIVE_CLIENT_ID: "",
+        GOOGLE_DRIVE_CLIENT_SECRET: "",
+        GOOGLE_TOKEN_KEY: "",
+        GOOGLE_ACCOUNTS_URL: "",
+        GOOGLE_API_URL: "",
         NEXT_PUBLIC_VAPID_PUBLIC_KEY: productionPushKeys.publicKey,
         VAPID_PRIVATE_KEY: productionPushKeys.privateKey,
         VAPID_SUBJECT: "https://localhost",

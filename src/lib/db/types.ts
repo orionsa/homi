@@ -321,6 +321,75 @@ export interface FinanceTags {
   updated_by: string | null;
 }
 
+export interface GoogleDriveConnections {
+  connected_at: Generated<Timestamp>;
+  created_at: Generated<Timestamp>;
+  created_by: string | null;
+  deleted_at: Timestamp | null;
+  deleted_by: string | null;
+  ended_at: Timestamp | null;
+  ended_reason: string | null;
+  google_email: string;
+  house_id: string;
+  id: Generated<string>;
+  member_id: string;
+  updated_at: Generated<Timestamp>;
+  updated_by: string | null;
+}
+
+export interface GoogleDriveTokens {
+  cleared_at: Timestamp | null;
+  connection_id: string;
+  created_at: Generated<Timestamp>;
+  created_by: string | null;
+  deleted_at: Timestamp | null;
+  deleted_by: string | null;
+  house_id: string;
+  id: Generated<string>;
+  secret: Buffer | null;
+  updated_at: Generated<Timestamp>;
+  updated_by: string | null;
+}
+
+export interface GoogleExportRuns {
+  created_at: Generated<Timestamp>;
+  created_by: string | null;
+  deleted_at: Timestamp | null;
+  deleted_by: string | null;
+  error_code: string | null;
+  finished_at: Timestamp | null;
+  house_id: string;
+  id: Generated<string>;
+  kind: string;
+  member_id: string;
+  months: number | null;
+  result: Generated<string>;
+  spreadsheet_id: string | null;
+  started_at: Generated<Timestamp>;
+  updated_at: Generated<Timestamp>;
+  updated_by: string | null;
+}
+
+export interface GoogleSpreadsheets {
+  connection_id: string;
+  created_at: Generated<Timestamp>;
+  created_by: string | null;
+  deleted_at: Timestamp | null;
+  deleted_by: string | null;
+  failed_nights: Generated<number>;
+  google_file_id: string;
+  house_id: string;
+  id: Generated<string>;
+  keep_up_to_date: Generated<boolean>;
+  language: string;
+  last_refreshed_at: Timestamp | null;
+  last_result: Generated<string>;
+  member_id: string;
+  stopped_at: Timestamp | null;
+  updated_at: Generated<Timestamp>;
+  updated_by: string | null;
+}
+
 export interface IdentityHouses {
   accent_palette: Generated<string>;
   cover_photo_path: string | null;
@@ -817,6 +886,10 @@ export interface DB {
   "finance.refunds": FinanceRefunds;
   "finance.stores": FinanceStores;
   "finance.tags": FinanceTags;
+  "google.drive_connections": GoogleDriveConnections;
+  "google.drive_tokens": GoogleDriveTokens;
+  "google.export_runs": GoogleExportRuns;
+  "google.spreadsheets": GoogleSpreadsheets;
   "identity.houses": IdentityHouses;
   "identity.invites": IdentityInvites;
   "identity.members": IdentityMembers;

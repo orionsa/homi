@@ -20,6 +20,7 @@ export const FEATURES = [
   "notifications",
   "dashboard",
   "documents",
+  "export",
 ] as const;
 
 export type Feature = (typeof FEATURES)[number];

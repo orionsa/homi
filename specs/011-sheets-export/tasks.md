@@ -44,13 +44,14 @@ No setup task. The plan (PR #154) and this list are the setup. No new package (p
 
 **Independent test**: `npm run test:db && npm run test:unit && npm run test:integration` pass, including the new `011 AC-…` tests.
 
-- [ ] T001 Add the `google` schema, its four tables, policies, functions and token audit, and the `export` switch, in supabase/migrations/0040_google.sql
+- [x] T001 Add the `google` schema, its four tables, policies, functions and token audit, and the `export` switch, in supabase/migrations/0040_google.sql
   - **Blocked by**: none
   - **Covers**: AC-3.6 (table part), AC-6.1 (database part), AC-6.3 (database part), AC-6.6 (database part)
   - **Files**:
     - supabase/migrations/0040_google.sql, supabase/tests/google.test.sql (new);
     - src/lib/db/types.ts (regenerated with `npm run db:types`);
     - src/lib/release-switches.ts (`FEATURES` gains `"export"`), tests/integration/release.test.ts;
+    - scripts/db-types.ts, supabase/tests/conventions.test.sql (the `google` schema; the token table's own audit trigger is the check's one named exception), src/modules/README.md;
     - tests/integration/isolation.test.ts, tests/integration/fixtures.ts, tests/e2e/fixtures.ts (the four tables, and their clean-up).
   - **Acceptance criteria**:
     - The four tables, each through `platform.enable_household_table`, with the field rules in [data-model.md](data-model.md):
@@ -62,6 +63,7 @@ No setup task. The plan (PR #154) and this list are the setup. No new package (p
     - Own-member policies on three tables; no grants on `drive_tokens` to `authenticated` or `anon`.
     - `google.my_drive_token()`, `google.save_drive_token(connection, secret)` and `google.release_member(member)`, each `security definer` with its own caller check (data-model.md).
     - `google.write_token_audit()` writes `"[secret]"` in place of the value, before and after.
+    - The audit log shows these tables' history only to the person it belongs to, and the token table's to nobody.
     - `platform.release_switches` row `export`, off.
   - **Tests**:
     - pgTAP: each check, composite key and unique index refuses a bad row; an ended connection, a turned-off spreadsheet and a finished run free their index.
@@ -73,7 +75,7 @@ No setup task. The plan (PR #154) and this list are the setup. No new package (p
     - The convention test passes for all four tables.
   - **How to test manually**: `npm run db:reset && npm run test:db`: passes. In local Supabase Studio, `google` has four tables and the switch `export` is off.
 
-- [ ] T002 [P] Add the google module's skeleton and its pure rules for the token, `state`, "due tonight" and failures, in src/modules/google/rules/
+- [x] T002 [P] Add the google module's skeleton and its pure rules for the token, `state`, "due tonight" and failures, in src/modules/google/rules/
   - **Blocked by**: none
   - **Covers**: AC-3.8 (rule part), AC-4.1 (rule part), AC-4.2 (rule part), AC-4.3 (rule part), AC-6.6 (encryption part)
   - **Files**:
@@ -93,10 +95,10 @@ No setup task. The plan (PR #154) and this list are the setup. No new package (p
     - Unit: a changed, expired or foreign `state` is refused; look-alike addresses (another Vercel project, http, a longer host name) are refused.
   - **How to test manually**: `npm run test:unit -- src/modules/google`: passes. Nothing visible changes.
 
-- [ ] T003 [P] [US2] Add finance's read of every month for the export, in src/modules/finance/queries/getMonthsForExport.ts
+- [x] T003 [P] [US2] Add finance's read of every month for the export, in src/modules/finance/queries/getMonthsForExport.ts
   - **Blocked by**: none
   - **Covers**: AC-2.2 (money part), AC-2.3 (money part), AC-2.4 (money part), AC-2.5 (money part), AC-2.6 (money part), AC-2.7 (money part), AC-2.10
-  - **Files**: src/modules/finance/queries/getMonthsForExport.ts (new), src/modules/finance/index.ts, tests/integration/finance-export.test.ts (new), tests/integration/finance-access.test.ts
+  - **Files**: src/modules/finance/queries/getMonthsForExport.ts (new), src/modules/finance/index.ts, current.ts (+ current.test.ts: adults only), queries/monthTotals.ts (the first month, now its own function) and queries/loadBills.ts (an unpaid bill's payment method), tests/integration/finance-export.test.ts (new), tests/integration/finance-access.test.ts
   - **Acceptance criteria**:
     - Returns what [contracts/google-module.md](contracts/google-module.md) says, in agorot, for `from` (default: the first month) to `to`, without gaps.
     - Totals come from `src/modules/finance/queries/monthTotals.ts`, never a second calculation (decision #89).
@@ -113,12 +115,12 @@ No setup task. The plan (PR #154) and this list are the setup. No new package (p
     - A kid's, outsider's or removed member's read is refused (finance-access.test.ts).
   - **How to test manually**: `npm run db:reset && npm run test:integration -- finance-export`: passes. Money's screens look as before.
 
-- [ ] T004 [US2] Build the spreadsheet's tabs and cells from the months, in src/modules/google/rules/workbook.ts
+- [x] T004 [US2] Build the spreadsheet's tabs and cells from the months, in src/modules/google/rules/workbook.ts
   - **Blocked by**: T002, T003
   - **Covers**: AC-2.1, AC-2.3, AC-2.4, AC-2.5, AC-2.6, AC-2.7, AC-2.8, AC-2.9
-  - **Files**: src/modules/google/rules/workbook.ts (new, + workbook.test.ts), messages/he.json and messages/en.json (`sheets.*`: the spreadsheet's own words)
+  - **Files**: src/modules/google/rules/workbook.ts (new, + workbook.test.ts), src/modules/google/sheet-labels.ts (new: its words in one language, together with Homi's own for categories, payment methods and statuses), messages/he.json and messages/en.json (`sheets.*`: the spreadsheet's own words), src/modules/finance/queries/getMonthsForExport.ts (+ tests/integration/finance-export.test.ts: the sums the sheet needs, so it adds nothing up itself), contracts/sheet-layout.md and contracts/google-module.md
   - **Acceptance criteria**:
-    - `buildWorkbook(months, language, labels)` gives exactly [contracts/sheet-layout.md](contracts/sheet-layout.md): name, direction, tab order and names, `homi-tab` markers, columns, headings, totals and formats.
+    - `buildWorkbook(source, language, labels)` gives exactly [contracts/sheet-layout.md](contracts/sheet-layout.md): name, direction, tab order and names, `homi-tab` markers, columns, headings, totals and formats.
     - Totals are the numbers passed in; the workbook adds nothing up itself.
     - Agorot become shekels without rounding errors; text is always a text value, never a formula.
     - A hidden category with spending is listed; a category with nothing in the month isn't; people show as "Former member" or "Deleted member" as in Homi.
@@ -130,20 +132,21 @@ No setup task. The plan (PR #154) and this list are the setup. No new package (p
     - A description starting with `=` stays text; 0.10 + 0.20 shekels are written exactly.
   - **How to test manually**: `npm run test:unit -- workbook`: passes. The real spreadsheet can be looked at from T009.
 
-- [ ] T005 [P] Add the Google settings, the Google client, the fake Google and the setup guide, in src/modules/google/client/ and tests/fakes/google-server.ts
+- [x] T005 [P] Add the Google settings, the Google client, the fake Google and the setup guide, in src/modules/google/client/ and tests/fakes/google-server.ts
   - **Blocked by**: T002
   - **Covers**: AC-6.6 (log part)
   - **Files**:
-    - src/modules/google/client/google-client.ts, http.ts (new, + tests);
+    - src/modules/google/client/google-client.ts, http.ts, sheets-json.ts (the workbook in Google's form), settings.ts (new, + tests);
     - tests/fakes/google-server.ts, scripts/fake-google.ts (new); package.json (`fake:google`), playwright.config.ts (starts the fake, points the local copy at it, with a token key made for each run);
     - src/lib/env.ts (+ env.test.ts), .env.example (names only), scripts/setup-local.ts (a generated local token key and the fake's addresses);
     - scripts/check-vercel-env.ts (+ test): the client secret and token key must be Sensitive when set, and missing ones don't fail the check;
     - src/lib/log.ts (+ test), if a Google token gets past it today;
     - docs/runbooks/accounts-setup.md (the new part, research R12), specs/001-foundation/contracts/environment.md, README.md.
   - **Acceptance criteria**:
-    - `GoogleClient` and `httpGoogleClient` as in [contracts/google-module.md](contracts/google-module.md): plain `fetch`, Zod on every answer, a 20-second limit, two retries on 429 and 5xx, errors sorted into `access_lost`, `gone` and `temporary` with a short code. There's no revoke call (research R4).
+    - `GoogleClient` and `httpGoogleClient` as in [contracts/google-module.md](contracts/google-module.md): plain `fetch`, Zod on every answer, a 20-second limit, two retries on 429 and 5xx (only 429 and 503 for what isn't safe to do twice), errors sorted into `access_lost`, `gone` and `temporary` with a short code. There's no revoke call (research R4).
     - The three Google settings are optional everywhere, so the app starts without them; a part-set group is reported by name.
     - `GOOGLE_ACCOUNTS_URL` and `GOOGLE_API_URL` are refused in production and on previews.
+    - A 403 is `access_lost` only when it says the permission is missing; a full Drive, a rate limit, a switched-off API or no reason at all is `temporary`, so nobody is disconnected by mistake.
     - The fake answers the token, Sheets and Drive calls, applies a `batchUpdate` all at once or not at all, and can be told to refuse access, trash a file, be busy, fail or be slow. It has the "Allow / Cancel" page and a plain page showing a spreadsheet's tabs.
     - Neither Google's message text nor any token is ever logged.
     - The runbook part lists every click of research R12, for someone who isn't a developer. It says never to commit the values and to use a Google account other than the backup's for testing. It has a "changing the token key" note (plan, flagged point 8).
@@ -166,10 +169,10 @@ No setup task. The plan (PR #154) and this list are the setup. No new package (p
 
 **Independent test**: quickstart, scenario 1.
 
-- [ ] T006 [US1] Connect Google Drive on the server: `connectDrive` and Google's round trip, in src/app/google/connect/route.ts and src/app/google/callback/route.ts
+- [x] T006 [US1] Connect Google Drive on the server: `connectDrive` and Google's round trip, in src/app/google/connect/route.ts and src/app/google/callback/route.ts
   - **Blocked by**: T001, T005
   - **Covers**: AC-1.2 (server part), AC-1.3 (server part), AC-6.2
-  - **Files**: src/app/google/connect/route.ts, src/app/google/callback/route.ts (new, + tests), src/modules/google/commands/connect.ts (new), src/modules/google/index.ts, tests/integration/google-connect.test.ts (new), the middleware's list of signed-in addresses if it needs them
+  - **Files**: src/app/google/connect/route.ts, src/app/google/callback/route.ts, src/app/google/round-trip.ts (what both share; all new, tested in google-connect.test.ts), src/modules/google/commands/connect.ts, src/modules/google/client/consent.ts (new), src/modules/google/index.ts, tests/integration/google-connect.test.ts (new), src/proxy.ts (+ test: `/google/callback` is public), next.config.ts (`no-referrer` for both addresses, and the callback left out of the development server's log; tests/e2e/google-callback.spec.ts)
   - **Acceptance criteria**:
     - Both addresses behave as [contracts/routes.md](contracts/routes.md) says: the two short-lived cookies, PKCE, the signed `state`, and exactly `drive.file openid email` asked for.
     - On the test environment only, a code for another of the project's previews is passed on to it with `code` and `state` unchanged; this works without a signed-in Homi user there. Anything else is refused.
@@ -217,6 +220,8 @@ No setup task. The plan (PR #154) and this list are the setup. No new package (p
   - **Acceptance criteria**:
     - `startExport` and `runExport` as in [contracts/google-module.md](contracts/google-module.md) and research R8: money read as the adult, one Google write, and no database transaction open while Google answers.
     - The spreadsheet's language is the adult's; a run older than 10 minutes counts as failed.
+    - The money is read in one `repeatable read` transaction, so a month's rows and its totals are from the same moment (T001–T006's review).
+    - A house whose first month is absurdly old (an expense typed with the year 0026) gets a plain failure, not thousands of tabs. The limit, and what the screen says, are asked of the product owner first.
     - If anything fails after Google made the file, the file is moved to the trash and the run is `failed`. If access is lost, the connection ends and its token is emptied.
     - A second export leaves the first spreadsheet untouched, turns off "Keep it up to date" on it, and becomes the latest.
   - **Tests** (integration, reading the cells the fake received):
@@ -269,7 +274,7 @@ No setup task. The plan (PR #154) and this list are the setup. No new package (p
   - **Blocked by**: T008, T010
   - **Covers**: AC-3.1 (module part), AC-3.2, AC-3.3, AC-3.4, AC-3.5 (module part), AC-3.6, AC-3.8, AC-6.7 (job part)
   - **Files**:
-    - src/modules/google/commands/keep.ts, refresh.ts (new), src/modules/google/client/http.ts (`replaceHomiTabs`), src/modules/google/index.ts;
+    - src/modules/google/commands/keep.ts, refresh.ts (new), (`replaceHomiTabs` is already in client/http.ts, since T005), src/modules/google/index.ts;
     - src/lib/jobs/googleSheetsRefresh.ts (new), src/lib/jobs/registry.ts, src/app/api/jobs/[job]/route.ts (time limit 60 → 300 seconds);
     - supabase/migrations/0042_sheets_refresh_job.sql (new);
     - scripts/google-next-night.ts (new, + test), package.json (`google:next-night`), README.md;
@@ -280,6 +285,7 @@ No setup task. The plan (PR #154) and this list are the setup. No new package (p
     - Homi's tabs are replaced in one all-or-nothing update, found by their marker; the adult's own tabs, the link, the file's name and its folder stay.
     - A refresh and an export of the same adult never run at once.
     - A failure is recorded on the run and the spreadsheet; what happens next is T012's.
+    - Checked with real Google: a tab the adult duplicated from one of Homi's stays, and a formula in the adult's own tab that points at a month still works after a refresh.
     - `npm run google:next-night` works only on the local database and refuses any other.
   - **Tests** (integration, fixed clock):
     - "011 AC-3.1 turning it on keeps the latest spreadsheet".

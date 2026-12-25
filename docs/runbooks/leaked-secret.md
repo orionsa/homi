@@ -4,6 +4,7 @@ Use this when a password, key, token or connection string has ended up somewhere
 
 ## Change log
 
+- 2026-12-25: The export's Google client secret and token key (spec 011).
 - 2026-12-17: The push private key (spec 008).
 - 2026-12-01: First version (task T004).
 
@@ -32,6 +33,7 @@ Use this when a password, key, token or connection string has ended up somewhere
 | `JOB_SECRET`, `TEST_USER_PASSWORD` | Generate a new value as in [accounts-setup.md, part 5](accounts-setup.md#5-generated-secrets). For the test password, also reset the test users (`npm run seed` on the test project, once T016 exists). |
 | `VAPID_PRIVATE_KEY` (push) | Make a new pair for that environment and replace both keys: [push-keys.md](push-keys.md#if-a-private-key-leaks). Devices there turn notifications on again. |
 | Google OAuth client secret | Google Cloud → APIs & Services → Credentials → the client → Reset secret. Then update it in Supabase → Authentication → Sign In / Providers → Google. |
+| `GOOGLE_DRIVE_CLIENT_SECRET`, `GOOGLE_TOKEN_KEY` (export to Google Sheets) | [accounts-setup.md, 9.8](accounts-setup.md#98-changing-the-token-key). A new token key means everyone in that environment connects Google Drive again. |
 | Supabase access token (CI) | Supabase → Account → Access Tokens: revoke it, create a new one, update the GitHub Actions secret. |
 | Vercel token | Vercel → Account Settings → Tokens: delete it, create a new one, update the GitHub Actions secret. |
 | Backup Google Drive credentials | Google Account → Security → Third-party apps: remove access for the backup app, then repeat [accounts-setup.md, 6.2](accounts-setup.md#62-google-drive-access-for-the-backup-job). |

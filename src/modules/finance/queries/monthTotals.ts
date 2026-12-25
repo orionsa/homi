@@ -75,14 +75,7 @@ export async function monthSummaries(
           .groupBy("month")
           .execute();
 
-  const first = await sql<{ month: string | null }>`
-    select to_char(least(
-      (select min(em.month) from finance.expense_months em
-         join finance.expenses e on e.id = em.expense_id
-       where em.house_id = ${houseId} and em.deleted_at is null and e.deleted_at is null),
-      (select min(i.month) from finance.income_entries i
-       where i.house_id = ${houseId} and i.deleted_at is null)
-    ), 'YYYY-MM') as month`.execute(tx);
+  const firstMonth = await firstMonthOf(tx, houseId);
 
   const categories = await tx
     .selectFrom("finance.categories")
@@ -116,7 +109,20 @@ export async function monthSummaries(
       }),
     );
   }
-  return { summaries, firstMonth: first.rows[0]?.month ?? null, categoryOrder };
+  return { summaries, firstMonth, categoryOrder };
+}
+
+/** The house's first month with any expense row or income entry; null when it has none yet. */
+export async function firstMonthOf(tx: Transaction, houseId: string): Promise<Month | null> {
+  const first = await sql<{ month: string | null }>`
+    select to_char(least(
+      (select min(em.month) from finance.expense_months em
+         join finance.expenses e on e.id = em.expense_id
+       where em.house_id = ${houseId} and em.deleted_at is null and e.deleted_at is null),
+      (select min(i.month) from finance.income_entries i
+       where i.house_id = ${houseId} and i.deleted_at is null)
+    ), 'YYYY-MM') as month`.execute(tx);
+  return first.rows[0]?.month ?? null;
 }
 
 /**

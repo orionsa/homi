@@ -53,6 +53,9 @@ export const SECRETS = new Set([
   "JOB_SECRET",
   "TEST_USER_PASSWORD",
   "VAPID_PRIVATE_KEY",
+  // Spec 011: optional, so not in PREVIEW_REQUIRED, but secret once set.
+  "GOOGLE_DRIVE_CLIENT_SECRET",
+  "GOOGLE_TOKEN_KEY",
 ]);
 
 /** The only values this check reads. Neither is secret. */

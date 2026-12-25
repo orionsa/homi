@@ -14,6 +14,8 @@ Every new table is set up with `platform.enable_household_table` (spec 001). Tha
 - `drive_connections`, `spreadsheets` and `export_runs` are readable only by their own member (an own-member policy, as notifications' tables). The house's other adults don't see each other's Google accounts or spreadsheets.
 - `drive_tokens` isn't readable by the signed-in role at all (research R4).
 
+**The audit log follows the same rule:** a restrictive policy on `platform.audit_log` (`google.is_own_row`, as notifications have) shows the first three tables' history only to their own member, and the token table's to nobody. Otherwise another adult could read a Google address there.
+
 References to other rows of the house use composite keys on `(house_id, id)` (decision #61).
 
 Migrations, each landing with the task that first needs it:
@@ -51,8 +53,8 @@ The encrypted refresh token of a connection (research R4). One row per connectio
 - `revoke all on google.drive_tokens from authenticated, anon`. Read only by:
   - `google.my_drive_token()` (security definer): the caller's own active connection's `secret`, in their current house, or nothing;
   - the service role (the nightly job).
-- Written only through `google.save_drive_token(connection uuid, secret bytea)` (security definer; the caller's own connection only), by `google.release_member(member uuid)` (security definer; an admin of the house, or the member themself), which empties it when someone leaves or is removed, and by the job when access is lost.
-- **Its own audit trigger,** `google.write_token_audit()`. It's `platform.write_audit_log`'s entry with `secret` replaced by `"[secret]"` in both before and after. So every change is logged, and no value ever is.
+- Written only through `google.save_drive_token(connection uuid, secret bytea)` (security definer; the caller's own connection only; a null `secret` empties it, and an ended connection accepts nothing else), by `google.release_member(member uuid)` (security definer; an admin of the house, or the member themself), which empties it when someone leaves or is removed, and by the job when access is lost.
+- **Its own audit trigger,** `google.write_token_audit()`. It's `platform.write_audit_log`'s entry with `secret` replaced by `"[secret]"` in both before and after. So every change is logged, and no value ever is. An emptied secret is logged as null.
 
 ## google.spreadsheets
 
@@ -61,7 +63,7 @@ A spreadsheet Homi made for an adult (AC-1.4).
 | Column | Type | Rule |
 | --- | --- | --- |
 | `member_id` | uuid | → `identity.members` (composite key) |
-| `connection_id` | uuid | → `google.drive_connections` (composite key): the account it lives in |
+| `connection_id` | uuid | → `google.drive_connections` (composite key with `house_id` and `member_id`, so it's always the same adult's): the account it lives in |
 | `google_file_id` | text | Google's id; 20–100 characters `[A-Za-z0-9_-]` |
 | `language` | text | `he`, `en`: the adult's language when it was made; refreshes keep it |
 | `keep_up_to_date` | boolean | default false |
@@ -88,7 +90,7 @@ One export or refresh (AC-1.7, AC-3.7).
 | `finished_at` | timestamptz, null | |
 | `result` | text | `running`, `ok`, `temporary_failure`, `gone`, `access_lost`, `failed` |
 | `months` | smallint, null | how many month tabs were written |
-| `error_code` | text, null | a short code (`google_429`, `google_timeout`, `drive_full`, …), never Google's message text or any value |
+| `error_code` | text, null | a short code (`http_503`, `timeout`, `storage_quota_exceeded`, …), never Google's message text or any value |
 
 - **One running run per member:** a unique index on `member_id` where `result = 'running'`. A run that has been running for more than 10 minutes is marked `failed` by the next start or by the job (research R8).
 - Own-member policy, as above.

@@ -54,6 +54,15 @@ describe("isDeveloperPath", () => {
 });
 
 describe("proxy", () => {
+  it("011 AC-6.6 Google's answer reaches its own page signed out, so its code isn't put in a sign-in address", async () => {
+    setEnvironment("test");
+    const back = await proxy(request("/google/callback?code=c&state=s"));
+    expect(back.headers.get("location")).toBeNull();
+    // Starting to connect needs a signed-in person, like any other page.
+    const start = await proxy(request("/google/connect"));
+    expect(start.headers.get("location")).toContain("/sign-in?next=");
+  });
+
   it("AC-7.5 production answers page-not-found for every developer address", async () => {
     setEnvironment("production");
     for (const path of ["/dev/ui", "/dev/error", "/dev/session-expiry", "/dev/new-page?x=1"]) {

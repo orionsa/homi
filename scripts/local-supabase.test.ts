@@ -29,7 +29,9 @@ describe("local Supabase helpers", () => {
   it("generates types for Homi's schemas only", () => {
     const args = codegenArgs();
     const pattern = args[args.indexOf("--include-pattern") + 1];
-    expect(pattern).toBe("{platform,identity,tasks,finance,shopping,documents,notifications}.*");
+    expect(pattern).toBe(
+      "{platform,identity,tasks,finance,shopping,documents,notifications,google}.*",
+    );
     expect(args).toContain("src/lib/db/types.ts");
   });
 

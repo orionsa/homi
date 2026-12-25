@@ -70,8 +70,15 @@ begin
       join pg_proc p on p.oid = tr.tgfoid
       join pg_namespace n on n.oid = p.pronamespace
       where tr.tgrelid = t and not tr.tgisinternal and tr.tgenabled <> 'D'
-        and n.nspname = 'platform' and p.proname = case trigger_name
-          when 'block_truncate' then 'block_hard_delete' else trigger_name end
+        -- One exception by name (spec 011, research R4): the token table's audit
+        -- trigger is its own, which logs "[secret]" instead of the value.
+        and case
+          when t = to_regclass('google.drive_tokens') and trigger_name = 'write_audit_log' then
+            n.nspname = 'google' and p.proname = 'write_token_audit'
+          else
+            n.nspname = 'platform' and p.proname = case trigger_name
+              when 'block_truncate' then 'block_hard_delete' else trigger_name end
+        end
         and tr.tgname = trigger_name
     ) then
       return next format('missing trigger %s', trigger_name);
@@ -95,7 +102,7 @@ create view pg_temp.household_tables as
   select c.oid::regclass as t
   from pg_class c
   join pg_namespace n on n.oid = c.relnamespace
-  where n.nspname in ('identity', 'tasks', 'finance', 'shopping', 'documents', 'notifications')
+  where n.nspname in ('identity', 'tasks', 'finance', 'shopping', 'documents', 'notifications', 'google')
     and c.relkind in ('r', 'p');
 
 select ok((select count(*) from pg_temp.household_tables) >= 2,

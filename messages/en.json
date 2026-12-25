@@ -2198,5 +2198,50 @@
       "none": "No file.",
       "willRemove": "The file will be removed when you save."
     }
+  },
+  "sheets": {
+    "name": "Homi – {house} – money",
+    "about": {
+      "title": "About",
+      "madeByHomi": "Made by Homi",
+      "house": "House",
+      "madeBy": "Made by",
+      "lastUpdated": "Last updated",
+      "note": "Homi replaces its own tabs each time it updates this spreadsheet. Changes you make in them are replaced; tabs you add yourself are kept.",
+      "keepUpToDate": "Keep it up to date",
+      "on": "On",
+      "off": "Off"
+    },
+    "overview": {
+      "title": "Overview",
+      "month": "Month",
+      "total": "Total"
+    },
+    "columns": {
+      "date": "Date",
+      "description": "Description",
+      "mustOrNice": "Must or nice-to-have",
+      "paid": "Paid",
+      "refunded": "Refunded",
+      "finalCost": "Final cost",
+      "paidBy": "Paid by",
+      "paymentMethod": "Payment method",
+      "store": "Store",
+      "tags": "Tags",
+      "status": "Status",
+      "member": "Member",
+      "amount": "Amount"
+    },
+    "categoryTotal": "Total {category}",
+    "budget": "Budget",
+    "income": "Income",
+    "totalIncome": "Total income",
+    "expenses": "Expenses",
+    "left": "Left",
+    "notYetReal": "Of which expected or estimated",
+    "budgetAll": "Budget, all categories",
+    "real": "Real",
+    "formerMember": "{name} (former member)",
+    "deletedMember": "Deleted member"
   }
 }

@@ -8,6 +8,7 @@ import {
   DOCUMENTS_TABLES,
   FINANCE_TABLES,
   Fixtures,
+  GOOGLE_TABLES,
   NOTIFICATIONS_TABLES,
   requireSupabaseApi,
   SHOPPING_TABLES,
@@ -16,6 +17,7 @@ import {
   type DocumentsTable,
   type FinanceRow,
   type FinanceTable,
+  type GoogleTable,
   type NotificationsTable,
   type ShoppingTable,
   type TasksTable,
@@ -790,6 +792,115 @@ describe("house isolation: documents (spec 010)", () => {
         apikey: inject("anonKey"),
         Authorization: `Bearer ${token}`,
         "Accept-Profile": "documents",
+      },
+    });
+    expect(read.status).toBe(406);
+    expect(((await read.json()) as { code: string }).code).toBe("PGRST106");
+  });
+});
+
+// Spec 011, T001 (AC-6.1): every google table is isolated. A member of house A
+// finds none of house B's connections, spreadsheets or runs, changes none,
+// soft deletes none, and can't add any. The token table refuses everyone,
+// whatever the row. (Spec 011's database tests check the per-person rule
+// inside one house, and the composite keys.)
+describe("house isolation: google (spec 011)", () => {
+  let rowsOfB: Record<GoogleTable, FinanceRow>;
+  let removedFromB: TestMember;
+  const readable = GOOGLE_TABLES.filter((table) => table !== "google.drive_tokens");
+
+  beforeAll(async () => {
+    rowsOfB = await fixtures.googleRowsIn(memberB.houseId, memberB.memberId);
+    removedFromB = await fixtures.removedMemberWithLogin(memberB.houseId, "Google B removed");
+  });
+
+  it("011 AC-6.1 a member of House A can't read or change House B's connections, spreadsheets or runs", async () => {
+    await withUserTransaction(
+      memberA.user,
+      async (tx) => {
+        for (const table of readable) {
+          const found = await sql`
+            select id from ${sql.table(table)}
+            where house_id = ${memberB.houseId} or id = ${rowsOfB[table].id}`.execute(tx);
+          expect(found.rows, table).toEqual([]);
+          const updated = await sql`
+            update ${sql.table(table)} set updated_at = now() where id = ${rowsOfB[table].id}`.execute(
+            tx,
+          );
+          expect(updated.numAffectedRows, table).toBe(0n);
+          expect(await softDelete(tx, table, rowsOfB[table].id), table).toBe(false);
+        }
+      },
+      fixtures.db,
+    );
+    for (const table of readable) {
+      await expect(
+        withUserTransaction(
+          memberA.user,
+          (tx) =>
+            tx
+              .insertInto(table)
+              .values(rowsOfB[table].values as never)
+              .execute(),
+          fixtures.db,
+        ),
+        table,
+      ).rejects.toThrow(/row-level security/);
+      const [row] = (
+        await sql<{ deleted: boolean }>`
+          select deleted_at is not null as deleted from ${sql.table(table)}
+          where id = ${rowsOfB[table].id}`.execute(fixtures.db)
+      ).rows;
+      expect(row, table).toEqual({ deleted: false });
+    }
+  });
+
+  it("011 AC-6.1 a newcomer and a removed member see no google rows", async () => {
+    const newcomer = await fixtures.loginWithoutHouse();
+    for (const user of [newcomer, removedFromB.user]) {
+      await withUserTransaction(
+        user,
+        async (tx) => {
+          for (const table of readable) {
+            const found = await sql`select id from ${sql.table(table)}`.execute(tx);
+            expect(found.rows, table).toEqual([]);
+          }
+        },
+        fixtures.db,
+      );
+    }
+  });
+
+  it("011 AC-6.6 no signed-in person can read or write the token table, its own member included", async () => {
+    for (const user of [memberA.user, memberB.user]) {
+      await expect(
+        withUserTransaction(
+          user,
+          (tx) => tx.selectFrom("google.drive_tokens").select("id").execute(),
+          fixtures.db,
+        ),
+      ).rejects.toThrow(/permission denied/);
+      await expect(
+        withUserTransaction(
+          user,
+          (tx) =>
+            tx
+              .updateTable("google.drive_tokens")
+              .set({ secret: null, cleared_at: new Date() })
+              .execute(),
+          fixtures.db,
+        ),
+      ).rejects.toThrow(/permission denied/);
+    }
+  });
+
+  it("011 AC-6.1 the REST API exposes no google rows", async () => {
+    const token = await signIn(memberB);
+    const read = await fetch(`${inject("supabaseUrl")}/rest/v1/spreadsheets`, {
+      headers: {
+        apikey: inject("anonKey"),
+        Authorization: `Bearer ${token}`,
+        "Accept-Profile": "google",
       },
     });
     expect(read.status).toBe(406);

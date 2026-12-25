@@ -21,6 +21,7 @@ The list of every setting and where it lives is the source of truth: [specs/001-
 - 2026-12-06: Part 6.1: the public key is a long `age1pq1...` line with today's age (post-quantum), and the key is made outside the repository folder.
 - 2026-12-06: Part 6: the backup's Drive access can be set up now, while the Google app is still in Testing; until it's published, reconnect it every 7 days (6.3). Part 1.6 also covers the nightly backup's failure emails (task T036, decision #49).
 - 2026-12-13: Part 2.7: Realtime's "Allow public access to channels" is off on both projects, for shopping's live updates (spec 005, T003).
+- 2026-12-25: New part 9: the "Homi Drive" client, the two Google APIs and the token key for the export to Google Sheets (spec 011, T005).
 
 ## Ground rules
 
@@ -39,6 +40,7 @@ The list of every setting and where it lives is the source of truth: [specs/001-
 | [5. Generated secrets](#5-generated-secrets) | Test-user password, job secrets | T023 |
 | [6. Backups](#6-backups) | Encryption keys and the Drive folder | T036 |
 | [7. Going public](#7-going-public) | The final checklist before changing visibility | When you decide |
+| [9. Google Sheets export](#9-google-sheets-export) | Homi may create spreadsheets in a person's own Drive, once they agree | Preview: before testing spec 011's T007. Production: before the export is released |
 
 ---
 
@@ -276,7 +278,7 @@ Project → **Settings → Deployment Protection**:
 
 Project → **Settings → Environment Variables** (on the Homi project, never as a shared or account-wide variable). Add each name twice: once with only **Preview** ticked, once with only **Production** ticked. Leave **Development** unticked; local development uses `.env.local`.
 
-- Turn on **Sensitive** for the secret values (`DATABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `JOB_SECRET`, `TEST_USER_PASSWORD`, `VAPID_PRIVATE_KEY`). Leave the others readable: the preview check (T023) reads `NEXT_PUBLIC_SUPABASE_URL`.
+- Turn on **Sensitive** for the secret values (`DATABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `JOB_SECRET`, `TEST_USER_PASSWORD`, `VAPID_PRIVATE_KEY`, `GOOGLE_DRIVE_CLIENT_SECRET`, `GOOGLE_TOKEN_KEY`). Leave the others readable: the preview check (T023) reads `NEXT_PUBLIC_SUPABASE_URL`.
 - The production URL is under **Settings → Domains**. Enter it without a trailing slash.
 - After adding or changing variables, **Deployments → ⋯ → Redeploy**. `NEXT_PUBLIC_` values are built into the app, so they only take effect in a new build.
 
@@ -292,6 +294,7 @@ Project → **Settings → Environment Variables** (on the Homi project, never a
 | `TEST_USER_PASSWORD` | test-user password ([5](#5-generated-secrets)) | **never set** (the app refuses to start if it is) |
 | `HOMI_CONTACT_EMAIL` | optional: the same contact address | the Homi contact address (3.4); not secret, but personal data, so never in the repository |
 | `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | the Preview push pair, and the fixed test address ([push-keys.md](push-keys.md)) | the Production push pair, and your production URL |
+| `GOOGLE_DRIVE_CLIENT_ID`, `GOOGLE_DRIVE_CLIENT_SECRET`, `GOOGLE_TOKEN_KEY` | optional: all three or none ([9](#9-google-sheets-export)) | the same client, and **a different** token key ([9](#9-google-sheets-export)) |
 
 Never put a production value in the Preview environment.
 
@@ -511,3 +514,83 @@ Tick as you go (in your own notes, not in this file).
 | Backup private key | Password manager only | T036 |
 | Realtime public access off (2.7) | `homi-test` and `homi-prod` | Spec 005, T003 |
 | Security features and `main` ruleset | GitHub | When going public |
+| "Homi Drive" client and `GOOGLE_TOKEN_KEY` (9) | Vercel Preview, later Production | Spec 011, before testing T007 |
+
+---
+
+## 9. Google Sheets export
+
+Lets an adult connect their own Google Drive, so Homi can make a spreadsheet of the house's money there (spec 011). About 15 minutes, free, no billing or credit card, and no Google review. Until it's done, everything else in Homi works and the export screen says it isn't set up.
+
+**Never commit any of these values**, and never paste them in a pull request or a chat. They go only in your password manager and in Vercel.
+
+### 9.1 Turn on the two Google services
+
+1. Go to console.cloud.google.com and check the project picker at the top says **Homi**.
+2. Menu → **APIs & Services → Library**.
+3. Search for **Google Sheets API**, open it and click **Enable**.
+4. Go back to the Library, search for **Google Drive API** and open it. If it says **Manage**, it's already on (the backup uses it); otherwise click **Enable**.
+
+### 9.2 Check the permissions
+
+1. Menu → **Google Auth Platform → Data access → Add or remove scopes**.
+2. Tick these three. Use the filter box to find each:
+    - `openid`
+    - `.../auth/userinfo.email`
+    - `.../auth/drive.file` (already ticked, for the backup)
+3. **Update**, then **Save**. All three are under "non-sensitive scopes", so Google asks for no review. If one shows under "sensitive" or "restricted", stop: it's the wrong one.
+
+### 9.3 Create the "Homi Drive" client
+
+1. **Google Auth Platform → Clients → Create client**.
+2. **Application type:** Web application. **Name:** `Homi Drive`.
+3. Leave **Authorized JavaScript origins** empty.
+4. Under **Authorized redirect URIs**, click **Add URI** three times and enter, with your own addresses:
+    - `https://<your production address>/google/callback`
+    - `https://homi-git-test-<your-vercel-scope>.vercel.app/google/callback` (the fixed test address, [4.5](#45-fixed-test-address))
+    - `http://localhost:3000/google/callback`
+5. **Create**. Copy the **Client ID** and the **Client secret** to your password manager's "Homi" folder now: Google may not show the secret again.
+
+Don't change the other two clients, "Homi web" (sign-in) and "Homi backup".
+
+### 9.4 Make the token keys
+
+The key encrypts each person's access to their Drive before Homi stores it. Make one for Preview and **a different one** for Production: run this twice in a terminal, and save each result in your password manager with its name.
+
+```bash
+openssl rand -base64 32
+```
+
+Each is 44 characters and ends with `=`. Copy all of it.
+
+### 9.5 Add them to Vercel
+
+Homi project → **Settings → Environment Variables**, as in [4.3](#43-environment-variables): each name separately for **Preview** and for **Production**.
+
+| Name | Preview | Production | Sensitive |
+| --- | --- | --- | --- |
+| `GOOGLE_DRIVE_CLIENT_ID` | the Client ID | the same Client ID | off |
+| `GOOGLE_DRIVE_CLIENT_SECRET` | the Client secret | the same Client secret | **on** |
+| `GOOGLE_TOKEN_KEY` | the Preview key | the Production key | **on** |
+
+- **Add all three of an environment in one go**, before anything is deployed or merged: with only some of them, the app refuses to start and names what's missing.
+- Production's three can wait until just before the export is released.
+- Never add `GOOGLE_ACCOUNTS_URL` or `GOOGLE_API_URL` to Vercel: they point at a fake Google, and the app refuses to start with them there.
+- Check that Preview's `VAPID_SUBJECT` is the fixed test address, as in [push-keys.md](push-keys.md): previews use it to find where Google sends people back.
+- Then **Deployments → ⋯ → Redeploy** the preview you want to test, and the latest deployment of the `test` branch. After adding Production's three, redeploy production too: without that, the export stays "page not found" there even once it's switched on.
+
+### 9.6 Testing it with your own account
+
+Connect **a Google account other than the one that holds the backups**. One of the tests removes Homi's access in the Google account, and Google then removes it for everything in the Homi project, the nightly backup included.
+
+If the backup does stop, reconnect it with [6.2](#62-google-drive-access-for-the-backup-job).
+
+### 9.7 Trying real Google on your own computer (optional)
+
+`npm run setup:local` points local runs at a fake Google (`npm run fake:google`), which is enough for everything except Google's own screens. To try the real one, in `.env.local`: put the Client ID and secret in the first two settings, keep the `GOOGLE_TOKEN_KEY` already there, and delete the lines `GOOGLE_ACCOUNTS_URL` and `GOOGLE_API_URL`. Restart `npm run dev`. To go back, delete all the `GOOGLE_` lines and run `npm run setup:local` again.
+
+### 9.8 Changing the token key
+
+Only if you think a key leaked. Make a new one (9.4), replace `GOOGLE_TOKEN_KEY` in that environment and redeploy. Homi can't open what the old key encrypted, so **everyone in that environment has to connect Google Drive again**, and nightly copies wait until they do. The spreadsheets already in people's Drives aren't affected. See also [leaked-secret.md](leaked-secret.md).
+
+If the **client secret** leaked: **Clients → Homi Drive → Add secret**, put the new one in Vercel for both environments, redeploy, then disable and delete the old one. Nobody has to connect again.

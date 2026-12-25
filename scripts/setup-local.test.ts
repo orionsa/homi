@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { envFileContent, generateSecret, mergeLocalSettings } from "./setup-local.ts";
+import {
+  envFileContent,
+  generateSecret,
+  mergeLocalSettings,
+  withFakeGoogle,
+} from "./setup-local.ts";
 
 describe("setup-local", () => {
   const fromSupabase = { HOMI_ENV: "local", DATABASE_URL: "postgresql://local" };
@@ -29,6 +34,27 @@ describe("setup-local", () => {
       MY_EXTRA: "x",
       HOMI_ENV: "local",
     });
+  });
+
+  it("points the export at the fake Google, and keeps Google settings already there (spec 011)", () => {
+    const added = withFakeGoogle(
+      { HOMI_ENV: "local", GOOGLE_TOKEN_KEY: "" },
+      () => "made-secret",
+      () => "made-key",
+    );
+    expect(added).toEqual({
+      HOMI_ENV: "local",
+      GOOGLE_DRIVE_CLIENT_ID: "fake-google",
+      GOOGLE_DRIVE_CLIENT_SECRET: "made-secret",
+      GOOGLE_TOKEN_KEY: "made-key",
+      GOOGLE_ACCOUNTS_URL: "http://127.0.0.1:3010",
+      GOOGLE_API_URL: "http://127.0.0.1:3010",
+    });
+    // A second run, or real ones: nothing changes.
+    const never = () => expect.unreachable("nothing should be made");
+    expect(withFakeGoogle(added, never, never)).toBe(added);
+    const real = { GOOGLE_DRIVE_CLIENT_ID: "mine" };
+    expect(withFakeGoogle(real, never, never)).toBe(real);
   });
 
   it("writes NAME=value lines under a do-not-commit note", () => {

@@ -12,7 +12,7 @@ What `src/modules/google/index.ts` exports, and the one function finance adds. E
 
 | Function | What |
 | --- | --- |
-| `connectDrive(tx, { email, secret })` | Ends any active connection of the caller, makes a new one, and stores `secret` (already encrypted) through `google.save_drive_token`. |
+| `connectDrive(tx, { email, refreshToken }, tokenKey)` | Ends any active connection of the caller (its token emptied, its kept spreadsheet turned off), makes a new one, and stores the token through `google.save_drive_token`, encrypted here because the encryption is bound to the new connection's id. |
 | `startExport(tx)` | Checks there's money to export and no run going. Saves a `running` run and returns its id. Errors: `nothing_to_export`, `not_connected`, `already_running`. |
 | `runExport(db, runId, user, client)` | **Runs its own transactions.** As the adult, it reads the months (`finance.getMonthsForExport`), creates the spreadsheet through `client`, saves the spreadsheet row and finishes the run. On failure it trashes a half-made spreadsheet (research R8). Called after the response. |
 | `setKeepUpToDate(tx, on)` | For the latest spreadsheet. Turning it on resets `failed_nights` and `stopped_at`, and withdraws a waiting `sheets_export_failed`. |
@@ -37,10 +37,10 @@ What `src/modules/google/index.ts` exports, and the one function finance adds. E
 
 | Method | Google endpoint |
 | --- | --- |
-| `exchangeCode(code, verifier, redirectUri)` | `POST oauth2/token` (authorization code) → `{ refreshToken, email }` |
+| `exchangeCode(code, verifier, redirectUri)` | `POST oauth2/token` (authorization code) → `{ refreshToken, email, filesAllowed }`; the last is false when the Drive permission was unticked |
 | `accessToken(refreshToken)` | `POST oauth2/token` (refresh) → `{ accessToken }` or `access_lost` |
 | `createSpreadsheet(accessToken, workbook)` | `POST sheets/v4/spreadsheets` → `{ fileId }` |
-| `replaceHomiTabs(accessToken, fileId, workbook)` | `GET sheets/v4/spreadsheets/{id}?fields=sheets.properties,sheets.developerMetadata`, then one `POST …:batchUpdate` |
+| `replaceHomiTabs(accessToken, fileId, workbook)` | `GET sheets/v4/spreadsheets/{id}?fields=sheets.properties,sheets.developerMetadata`, then one `POST …:batchUpdate` that rewrites Homi's tabs in place |
 | `fileState(accessToken, fileId)` | `GET drive/v3/files/{id}?fields=trashed` → `present`, `trashed` or `gone` |
 | `trash(accessToken, fileId)` | `PATCH drive/v3/files/{id}` with `{ trashed: true }` |
 
@@ -50,7 +50,7 @@ Every answer is checked with Zod. Errors are sorted into `access_lost`, `gone` a
 
 | Rule | What |
 | --- | --- |
-| `workbook.ts` | `buildWorkbook(months, language, labels)`: the tabs and cells of [sheet-layout.md](sheet-layout.md), with the `homi-tab` markers. |
+| `workbook.ts` | `buildWorkbook({ house, madeBy, updatedAt, keepUpToDate, money }, language, labels)`: the tabs and cells of [sheet-layout.md](sheet-layout.md), with the `homi-tab` markers. |
 | `token-crypto.ts` | `seal(token, key, binding)` and `open(secret, key, binding)`: AES-256-GCM with a key version and associated data (research R4). |
 | `state.ts` | Signing and checking `state`; the preview-address pattern (research R3). |
 | `due.ts` | Whether a spreadsheet is due tonight, from the house time zone, `last_refreshed_at` and the last try (research R9). |
@@ -60,4 +60,4 @@ Every answer is checked with Zod. Errors are sorted into `access_lost`, `gone` a
 
 | Function | Returns |
 | --- | --- |
-| `getMonthsForExport(tx, { from?, to })` | For the signed-in adult's house: `{ firstMonth, categories (house order, names, colours), months: [{ month, expenses: [{ date, description, isMust, paid, refunded, final, payer, method, store, tags, status, categoryId }], income: [{ date, description, member, amount }], totals (monthTotals), budgets: { categoryId: amount } }] }`. `from` defaults to `firstMonth`. Amounts are in agorot. The totals are exactly `monthTotals`' (decision #89). Adults only. |
+| `getMonthsForExport(tx, { from?, to })` | For the signed-in adult's house: `{ firstMonth, categories (house order, names, colours), months: [{ month, expenses: [{ date, description, isMust, paid, refunded, final, payer, method, store, tags, status, categoryId }], income: [{ date, description, member, amount }], totals (monthTotals), notYetReal, budgets: { categoryId: amount }, budgetTotal }], overall: { income, expenses, left, notYetReal } }`. `notYetReal` is expected and estimated together, `budgetTotal` the month's budgets together (null when none), and `overall` all the months together, so the spreadsheet adds nothing up. `from` defaults to `firstMonth`, and is never earlier than it; with no `firstMonth`, or one after `to`, there are no months. `payer` is `{ name, former }`, or null for an erased person; an income's `member` is that or `"household"`. Amounts are in agorot. The totals are exactly `monthTotals`' (decision #89). Adults only. |
