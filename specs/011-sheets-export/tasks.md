@@ -320,7 +320,7 @@ No setup task. The plan (PR #154) and this list are the setup. No new package (p
 
 - [x] T013 [US3] [US4] Put "Keep it up to date", the last update and what went wrong on the screen, in src/app/(app)/(shell)/money/export/KeepUpToDate.tsx
   - **Blocked by**: T009, T012
-  - **Covers**: AC-3.1, AC-3.5, AC-3.7, AC-4.1, AC-4.2
+  - **Covers**: AC-3.1, AC-3.5, AC-3.7, AC-3.9, AC-4.1, AC-4.2
   - **Files**: src/app/(app)/(shell)/money/export/KeepUpToDate.tsx (new), ExportNow.tsx, page.tsx, actions.ts, messages/he.json, messages/en.json, tests/e2e/export.spec.ts, tests/e2e/notifications-browser.ts
   - **Acceptance criteria**:
     - The switch shows once there's a spreadsheet, and says it's refreshed every night.
@@ -329,6 +329,7 @@ No setup task. The plan (PR #154) and this list are the setup. No new package (p
   - **Tests** (e2e):
     - "011 AC-3.1 turning on Keep it up to date says it is refreshed every night", "011 AC-3.5 turning it off keeps the link".
     - "011 AC-3.7 the screen shows the link, the last update and whether it worked".
+    - Integration and e2e "011 AC-3.9 a new export takes Keep it up to date over" (decided by the product owner in this task's pull request; in src/modules/google/commands/export.ts).
     - "011 AC-4.1 the notification opens the screen, which explains and offers Export now".
     - "011 AC-4.2 after access is withdrawn the screen offers Connect Google Drive".
   - **How to test manually** (locally, with `npm run fake:google` and `npm run dev`; the nightly job can't use a pull request's code on a preview):

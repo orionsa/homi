@@ -87,7 +87,15 @@ async function readForExport(tx: Transaction, runId: string): Promise<ExportSour
   if (!run) throw new GoogleError("not_allowed");
   await requireExportable(tx, house.timeZone);
   const { language } = member;
-  const source = await readMoney(tx, current, { now: new Date(), language, keepUpToDate: false });
+  // For the About tab: the new spreadsheet takes the setting over (AC-3.9).
+  const kept = await tx
+    .selectFrom("google.spreadsheets")
+    .select("id")
+    .where("member_id", "=", member.id)
+    .where("keep_up_to_date", "=", true)
+    .executeTakeFirst();
+  const keepUpToDate = kept !== undefined;
+  const source = await readMoney(tx, current, { now: new Date(), language, keepUpToDate });
   return { ...source, language };
 }
 
@@ -109,12 +117,14 @@ async function recordSpreadsheet(
 ): Promise<void> {
   const { member, house } = await requireAdult(tx);
   await lockSpreadsheets(tx, member.id);
-  // Only the latest spreadsheet can be kept up to date.
-  await tx
+  // Only the latest spreadsheet can be kept up to date, so "Keep it up to date"
+  // moves over to the new one, as it stands now (AC-3.9).
+  const kept = await tx
     .updateTable("google.spreadsheets")
     .set({ keep_up_to_date: false })
     .where("member_id", "=", member.id)
     .where("keep_up_to_date", "=", true)
+    .returning("id")
     .execute();
 
   const connection = await tx
@@ -137,6 +147,7 @@ async function recordSpreadsheet(
       connection_id: made.connectionId,
       google_file_id: made.fileId,
       language: made.language,
+      keep_up_to_date: kept.length > 0,
       last_refreshed_at: made.updatedAt,
       last_result: "ok",
     })

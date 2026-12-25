@@ -102,6 +102,7 @@ After her first export Dana turns on "Keep it up to date". Every night Homi refr
 6. **AC-3.6** — **Given** two adults in a house, **When** each turns on "Keep it up to date", **Then** each has their own spreadsheet in their own Drive, each refreshed every night. *(one kept copy per adult, not per house: default assumed; confirm or change)*
 7. **AC-3.7** — **Given** "Keep it up to date" is on, **When** the adult opens the export screen, **Then** it shows the spreadsheet's link, when it was last updated, and whether the last update worked.
 8. **AC-3.8** — **Given** the refresh time, **When** the nightly refresh runs, **Then** it runs once a night, after midnight on the house's clocks, so the day's changes are in it. *(around 03:00 house time: default assumed; confirm or change)*
+9. **AC-3.9** — **Given** "Keep it up to date" is on, **When** the adult taps "Export now" again, **Then** the new spreadsheet is the one kept up to date from then on, the earlier one stays in their Drive as it last was, and the screen says so before they tap. *(product owner, 2026-12-25)*
 
 ---
 
@@ -180,7 +181,7 @@ Only adults can export, only their own house's money, and only into their own Go
 - **FR-003**: Each month's tab MUST follow the house's current monthly sheet layout (AC-2.1) and MUST equal Homi's month to the agora: every expense and income, each category's total, income, expenses, what's left, and must vs. nice-to-have (AC-2.2).
 - **FR-004**: The export MUST treat refunds, expected and estimated bills, spread bills, budgets and deleted entries exactly as Homi's month does, and say which amounts are expected or estimated (AC-2.3–2.6, AC-2.10).
 - **FR-005**: The spreadsheet MUST be in the exporting adult's language, right to left in Hebrew, with amounts as numbers in shekels and dates as dates (AC-2.8), and MUST start with an About tab and an Overview tab (AC-2.9).
-- **FR-006**: An adult MUST be able to turn "Keep it up to date" on and off for their latest spreadsheet; while on, Homi MUST refresh that same spreadsheet once a night, rewriting only Homi's own tabs (AC-3.1–3.5, AC-3.8).
+- **FR-006**: An adult MUST be able to turn "Keep it up to date" on and off for their latest spreadsheet; while on, Homi MUST refresh that same spreadsheet once a night, rewriting only Homi's own tabs (AC-3.1–3.5, AC-3.8, AC-3.9).
 - **FR-007**: Homi MUST show, on the export screen, the connected Google account, the latest spreadsheet's link, when it was last updated and whether that worked (AC-1.2, AC-3.7).
 - **FR-008**: When a refresh can't work because the spreadsheet or access is gone, Homi MUST stop, turn "Keep it up to date" off and notify the adult once; when Google is only unavailable, it MUST retry nightly and notify after 3 failed nights (AC-4.1–4.3).
 - **FR-009**: The new notification type MUST follow spec 008's rules: listed in personal notification settings, kept in the notification list (AC-4.4).

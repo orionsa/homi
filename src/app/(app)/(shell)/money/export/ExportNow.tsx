@@ -31,7 +31,7 @@ export function ExportNow({
   running: boolean;
   /** What's running is the nightly refresh. */
   updating: boolean;
-  /** The newest spreadsheet is kept up to date, which a new export ends. */
+  /** The newest spreadsheet is kept up to date, which moves to the next one (AC-3.9). */
   kept: boolean;
   lastExport: "ok" | "failed" | null;
   /** The newest spreadsheet, which a failed export after it leaves alone. */

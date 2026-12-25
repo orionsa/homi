@@ -72,7 +72,7 @@ A spreadsheet Homi made for an adult (AC-1.4).
 | `failed_nights` | smallint | 0–3; back to 0 after a success |
 | `stopped_at` | timestamptz, null | when Homi turned "Keep it up to date" off itself (AC-4.1, AC-4.2) |
 
-- **The latest spreadsheet** is the newest row of the member's active connection that isn't deleted. "Keep it up to date" can be on only for it.
+- **The latest spreadsheet** is the newest row of the member's active connection that isn't deleted. "Keep it up to date" can be on only for it, and moves over to a new export in the transaction that saves it (AC-3.9).
 - **At most one kept up to date per member:** a unique index on `member_id` where `keep_up_to_date and deleted_at is null` (AC-3.6: one per adult, not per house).
 - Its address is built from `google_file_id`; it isn't stored.
 - Own-member policy, as above.

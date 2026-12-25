@@ -2277,7 +2277,7 @@
     "open": "Open in Google Sheets",
     "openEarlier": "Open the earlier spreadsheet",
     "again": "Exporting again makes a new spreadsheet. This one stays in your Drive.",
-    "againKept": "Exporting again makes a new spreadsheet. This one stays in your Drive, but Homi stops updating it. To keep the new one up to date, turn that on again below.",
+    "againKept": "Exporting again makes a new spreadsheet, and Homi keeps that one up to date instead. This one stays in your Drive as it is.",
     "failed": "The export didn't work. Google may not have answered, or your Drive may be full.",
     "tryAgain": "Try again",
     "keep": {

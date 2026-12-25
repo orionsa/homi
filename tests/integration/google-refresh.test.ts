@@ -93,6 +93,42 @@ describe("Keep it up to date (spec 011, User Story 3)", () => {
     }
   });
 
+  it("011 AC-3.9 a new export takes Keep it up to date over, and only the new spreadsheet is refreshed", async () => {
+    const member = await keptHouse("Taken over house");
+    await world.exportNow(member.user);
+    const [first, second] = world.filesOf(member);
+    const aboutOf = (file: FakeSpreadsheet) => valuesOf(file.tabs[0]!).at(-1);
+    expect(aboutOf(second!)).toEqual(["Keep it up to date", "On"]);
+    const keptOf = async () =>
+      (
+        await sql<{ google_file_id: string }>`
+          select google_file_id from google.spreadsheets
+          where member_id = ${member.memberId} and keep_up_to_date`.execute(fixtures.db)
+      ).rows.map((row) => row.google_file_id);
+    expect(await keptOf()).toEqual([second!.id]);
+    const before = structuredClone([first, second]);
+    await runJob(night(1), [member]);
+    expect(first).toEqual(before[0]);
+    expect(second).not.toEqual(before[1]);
+
+    // An export that fails leaves the setting where it was.
+    fake.setMode("failing");
+    await world.exportNow(member.user);
+    expect(await keptOf()).toEqual([second!.id]);
+    fake.setMode("ok");
+
+    // Turned off while an export is going, it stays off.
+    await world.finish(await world.start(member.user), member.user, {
+      ...world.client,
+      createSpreadsheet: async (...args) => {
+        await keep(member, false);
+        return world.client.createSpreadsheet(...args);
+      },
+    });
+    expect(world.filesOf(member)).toHaveLength(3);
+    expect(await keptOf()).toEqual([]);
+  });
+
   it("011 AC-3.2 a refresh rewrites every month in the same spreadsheet, adds the new month and updates About", async () => {
     const member = await keptHouse("Refreshed house", addMonths(T, -1));
     const file = fileOf(member);
