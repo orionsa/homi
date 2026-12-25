@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-25
 
-**Status**: Draft, for the product owner's approval
+**Status**: Approved by the product owner, 2026-12-25 (PR #156)
 
 **Input**: The product owner finds that the app looks like a generic application, and asked for new designs that change "just the UI without touching the functionality". After seven rounds of mockups (2026-12-21 to 2026-12-25) the owner chose the design and its colours: "I like the ocean and night blue with apricot", then "Yes, two looks".
 
@@ -30,7 +30,7 @@ Every screen, action, rule and permission stays as it is.
 **Words used here**
 
 - **Look**: the set of colours a house chooses, Ocean or Night blue.
-- **Mode**: light or dark. It follows the device unless the member sets it on their profile, as today. (The profile calls this setting "Look", מראה, so the house's setting has another name: "House colours".)
+- **Mode**: light or dark. It follows the device unless the member sets it on their profile, as today. (The profile calls this setting "Appearance" (מראה), so the house's setting has another name: "House colours".)
 - **Summary card**: the coloured card at the top of a main screen.
 
 ## Clarifications
@@ -241,7 +241,7 @@ Nothing else is stored. Everything on a summary card is worked out when the scre
 - **What the mockups left out but the app keeps:** the cover photo and house emoji, several of Today's sections, category emoji, filters, Money's section bar, the pie, the trend and the comparison with last month.
 - **The typeface** is Google Sans. It's free under an open licence, covers Hebrew and Latin, and replaces Noto Sans in the app. The exact colours are proposed in the plan, starting from the approved mockups, and approved in the gallery.
 - **The logo and app icon stay as they are**, white on teal, because the icon is fixed when the app is installed ([ui-ux.md](../../docs/product/ui-ux.md#brand)). Inside the app the mark takes the look's colour, as it takes the accent colour today. *(default assumed; confirm or change)*
-- **Names in the app:** "Ocean" (אוקיינוס) and "Night blue" (כחול לילה); the setting is called "House colours" (צבעי הבית), because "Look" (מראה) is already the personal light or dark setting. *(default assumed; confirm or change)*
+- **Names in the app:** "Ocean" (אוקיינוס) and "Night blue" (כחול לילה); the setting is called "House colours" (צבעי הבית), because מראה ("Appearance") is already the personal light or dark setting. *(default assumed; confirm or change)*
 - **Product documents** change in the pull requests that build this: ui-ux.md (personalization, Today, brand) and houses-and-members.md (accent colour becomes look).
 - **Order:** nothing here depends on spec 011 (export to Google Sheets), which is being built now. Whichever is released second makes sure the export screen has the new look.
 - **No new paid service** is needed.
