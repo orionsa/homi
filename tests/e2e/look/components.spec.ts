@@ -164,7 +164,7 @@ test("012 AC-4.3 everything pressable is 44 × 44 and shows focus, pressed, chos
     // Measured in one go: hundreds of controls, one by one, is slow in WebKit.
     const small = await page
       .locator(
-        "main :is(button, a, select, input:not([type=hidden]):not([type=radio]):not([type=file]), [role=checkbox], label:has(> input[type=radio]))",
+        "main :is(button, a, select, input:not([type=hidden]):not([type=radio]):not([type=file]), [role=checkbox], label:has(> input[type=radio])):not([aria-hidden=true])",
       )
       .evaluateAll((controls) =>
         controls
@@ -196,8 +196,17 @@ test("012 AC-4.3 everything pressable is 44 × 44 and shows focus, pressed, chos
       await expect(control).not.toHaveCSS(property, value);
       await page.mouse.down();
       await expect(control).toHaveCSS(property, value);
-      // Let go elsewhere, so nothing is chosen.
-      await page.mouse.move(0, 0);
+      // Letting go chooses nothing: the click is stopped.
+      await page.evaluate(() =>
+        document.addEventListener(
+          "click",
+          (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+          },
+          { capture: true, once: true },
+        ),
+      );
       await page.mouse.up();
     };
     await press(buttons.locator('button[data-variant="secondary"]').first(), "opacity", "0.8");

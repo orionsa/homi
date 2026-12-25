@@ -85,10 +85,10 @@ test.describe("006 frame pieces in the gallery", () => {
 
     // A short drag towards its edge springs back; a long one closes it.
     const towardsEdge = hebrew ? 1 : -1;
-    const drag = async (distance: number) => {
-      const start = await box(drawer);
+    const drag = async (distance: number, from: Locator) => {
+      const start = await box(from);
       const x = start.x + start.width / 2;
-      const y = start.y + start.height - 40;
+      const y = start.y + start.height / 2;
       await page.mouse.move(x, y);
       await page.mouse.down();
       for (let step = 1; step <= 10; step += 1) {
@@ -96,12 +96,17 @@ test.describe("006 frame pieces in the gallery", () => {
       }
       await page.mouse.up();
     };
-    await open();
-    await drag(40);
-    await expect(drawer).toBeVisible();
-    await expect.poll(async () => Math.round((await box(drawer)).x)).toBe(Math.round(panel.x));
-    await drag(panel.width / 2);
-    await expect(drawer).toBeHidden();
+    // Also when it starts on a link, which the browser would drag by itself.
+    const address = page.url();
+    for (const from of [drawer.getByTestId("nav-house"), drawer.getByRole("link").last()]) {
+      await open();
+      await drag(40, from);
+      await expect(drawer).toBeVisible();
+      await expect.poll(async () => Math.round((await box(drawer)).x)).toBe(Math.round(panel.x));
+      await drag(panel.width / 2, from);
+      await expect(drawer).toBeHidden();
+      expect(page.url()).toBe(address);
+    }
 
     // The browser's back (the phone's back gesture) closes it and stays on the page.
     await open();
