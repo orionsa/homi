@@ -27,13 +27,16 @@ The whole tour, for the release. Each task's pull request has its own "How to te
 ## Scenario 2: Keep it up to date (US3)
 
 1. Turn on "Keep it up to date". The screen says it's refreshed every night.
-2. Add a tab of your own in the spreadsheet, and type something into Homi's About tab.
+2. Add a tab of your own in the spreadsheet, with a formula that points at a month's total. Duplicate one of Homi's month tabs. Type something into Homi's About tab.
 3. In Homi, add a refund to an expense from two months ago, and a new expense today.
-4. Locally run `npm run google:next-night`, then the job (on a preview, wait until after 03:45 house time). Reload the spreadsheet. The same link now shows the refund in that month, today's expense, and the time in About. Your own tab is still there, and what you typed in About is replaced.
+4. Locally run `npm run google:next-night`, then the job (with real Google, use the fixed test address and look the next morning, after 03:45 house time). Reload the spreadsheet. The same link now shows the refund in that month, today's expense, and the time in About. Your own tab and the duplicate are still there, the formula still works, and what you typed in About is replaced.
 5. As adult 2, connect another Google account and turn on "Keep it up to date": adult 2 has a separate spreadsheet. Adult 1's export screen doesn't show adult 2's.
-6. Turn "Keep it up to date" off as adult 1. Run the job again: adult 1's spreadsheet doesn't change.
+6. As adult 1, tap "Export now" again: the new spreadsheet is the one kept up to date, and the first one stays as it was.
+7. Turn "Keep it up to date" off as adult 1. Run the job again: adult 1's spreadsheet doesn't change.
 
 ## Scenario 3: When it can't be updated (US4)
+
+Quickest locally: the fake Google's page (http://127.0.0.1:3010) can trash a spreadsheet, withdraw Homi's access and answer "busy". With real Google, each "run the job" is a night on the fixed test address.
 
 1. Turn "Keep it up to date" back on, then move the spreadsheet to the trash in Google Drive. Run the job.
 2. You get "Your Homi spreadsheet couldn't be updated" in the bell (and on the phone, if notifications are on). It opens the export screen, which explains and offers "Export now". "Keep it up to date" is off.

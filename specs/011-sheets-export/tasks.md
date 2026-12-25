@@ -420,12 +420,12 @@ No setup task. The plan (PR #154) and this list are the setup. No new package (p
 
 ## Phase 7: Release
 
-- [ ] T018 Release the export: run the quickstart and write specs/011-sheets-export/release-notes.md
+- [x] T018 Release the export: run the quickstart and write specs/011-sheets-export/release-notes.md
   - **Blocked by**: T017, and the owner's production settings in Vercel (T005's runbook part)
   - **Covers**: none. This task checks SC-001–SC-006 with real Google.
-  - **Files**: specs/011-sheets-export/release-notes.md (new), specs/011-sheets-export/tasks.md
+  - **Files**: specs/011-sheets-export/release-notes.md (new), quickstart.md, tasks.md
   - **Acceptance criteria**:
-    - `npm run check:ac` reports all 40 criteria covered.
+    - `npm run check:ac` reports all 41 criteria covered (AC-3.9 was added in T013).
     - The notes say what's new, what to turn on (`export`), the three production settings to check first, and which Google account not to test with. They also say that removing Homi in a Google account can stop the backup if that account holds it.
   - **Tests**: none new; the full suite passes.
   - **How to test manually**:
