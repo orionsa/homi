@@ -5,6 +5,7 @@ import { cn } from "../lib/utils";
 import type { MemberColor } from "../member-colors";
 import { Avatar } from "./Avatar";
 import { Chip, type ChipTone } from "./Chip";
+import { rowIconLook, rowLook } from "./row-styles";
 import { UserText } from "./UserText";
 
 export type TaskRowMark = {
@@ -66,13 +67,14 @@ export function TaskRow({
     <Link
       href={href}
       className={cn(
-        "flex min-h-11 items-start gap-3 rounded-md px-1 py-2 hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+        "flex min-h-11 items-start gap-3 rounded-md px-1 py-2 hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring look:items-center",
+        rowLook,
         // Faded, but everything stays readable: the title turns muted and struck
         // through, and only the type icon dims (dimmed initials fail the contrast check).
         faded && "[&_[data-dim]]:opacity-50",
       )}
     >
-      <span data-dim className="mt-0.5 shrink-0 text-muted-foreground">
+      <span data-dim className={cn("mt-0.5 shrink-0 text-muted-foreground", rowIconLook)}>
         <IconGlyph icon={type === "appointment" ? CalendarClock : ListChecks} />
         <span className="sr-only">{typeLabel}</span>
       </span>
@@ -104,7 +106,7 @@ export function TaskRow({
           ))}
         </span>
       </span>
-      <span className="flex max-w-[40%] shrink-0 items-center gap-1 pt-0.5">
+      <span className="flex max-w-[40%] shrink-0 items-center gap-1 pt-0.5 look:pt-0">
         {assignee ? (
           <>
             {/* Screen readers hear the label, not the avatar's name again. */}

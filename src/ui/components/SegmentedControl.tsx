@@ -44,7 +44,7 @@ export function SegmentedControl<T extends string>({
       className={cn("flex w-full flex-col gap-2", disabled && "opacity-50")}
     >
       <legend className="mb-2 text-start text-label font-medium text-foreground">{legend}</legend>
-      <div className="flex w-full gap-1 rounded-lg bg-muted p-1">
+      <div className="flex w-full gap-1 rounded-lg bg-muted p-1 look:rounded-xl">
         {options.map((option) => {
           const chosen = option.value === value;
           return (
@@ -59,7 +59,7 @@ export function SegmentedControl<T extends string>({
               />
               <span
                 className={cn(
-                  "flex flex-1 items-center justify-center rounded-md px-3 text-center text-label font-medium peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring",
+                  "flex flex-1 items-center justify-center rounded-md px-3 look:rounded-xl text-center text-label font-medium peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring",
                   chosen ? "bg-accent text-accent-foreground" : "text-foreground",
                 )}
               >

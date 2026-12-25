@@ -28,3 +28,22 @@ export const memberColorBackground: Record<MemberColor, string> = {
   11: "bg-member-11",
   12: "bg-member-12",
 };
+
+/**
+ * The same colours, lighter, for bars on the summary card (spec 012, research
+ * R5): the exact ones are too close to the card. New look only.
+ */
+export const memberBarBackground: Record<MemberColor, string> = {
+  1: "bg-member-bar-1",
+  2: "bg-member-bar-2",
+  3: "bg-member-bar-3",
+  4: "bg-member-bar-4",
+  5: "bg-member-bar-5",
+  6: "bg-member-bar-6",
+  7: "bg-member-bar-7",
+  8: "bg-member-bar-8",
+  9: "bg-member-bar-9",
+  10: "bg-member-bar-10",
+  11: "bg-member-bar-11",
+  12: "bg-member-bar-12",
+};

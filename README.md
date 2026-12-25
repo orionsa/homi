@@ -127,7 +127,9 @@ After each merge, the **Migrate production** workflow applies new migrations to 
 
 ### Component gallery
 
-`/dev/ui` shows every shared UI component in each state, locally (http://localhost:3000/dev/ui) and on preview links, never in production. Its switches change the language, theme and accent palette for the whole page; they're in the address (for example `/dev/ui?lang=en&theme=dark&palette=rose`), so a link to any combination can be shared. It works without signing in.
+`/dev/ui` shows every shared UI component in each state, locally (http://localhost:3000/dev/ui) and on preview links, never in production. Its switches change the language, theme and look for the whole page; they're in the address (for example `/dev/ui?lang=en&theme=dark&look=night`), so a link to any combination can be shared. `look=current` is today's design, with its accent palettes (`&palette=rose`). It works without signing in.
+
+While the new look is being built (spec 012), local runs and previews show it everywhere. The gallery's **Show today's design on this preview** switches the whole site back to today's design in your browser, and **Show the new look** undoes it. Production shows today's design until the `look` switch is on. The browser tests run half in each design (`playwright.config.ts`).
 
 ### Release switches
 

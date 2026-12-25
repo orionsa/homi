@@ -21,7 +21,7 @@ function Card({
     <Comp
       data-slot="card"
       className={cn(
-        "flex flex-col rounded-xl border border-border bg-card text-card-foreground",
+        "flex flex-col rounded-xl border border-border bg-card text-card-foreground look:border-transparent",
         className,
       )}
       {...props}

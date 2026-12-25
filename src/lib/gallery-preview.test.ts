@@ -11,6 +11,16 @@ describe("galleryPreview", () => {
     });
   });
 
+  it("012 AC-4.4 reads the look, or today's design, from the address", () => {
+    expect(galleryPreview("/dev/ui?look=night", false)).toEqual({ look: "night" });
+    expect(galleryPreview("/dev/ui?look=current&palette=rose", false)).toEqual({
+      look: "current",
+      palette: "rose",
+    });
+    expect(galleryPreview("/dev/ui?look=sunset", false)).toEqual({});
+    expect(galleryPreview("/dev/ui?look=night", true)).toEqual({});
+  });
+
   it("leaves out what the address doesn't ask for, or asks for wrongly", () => {
     expect(galleryPreview("/dev/ui", false)).toEqual({});
     expect(galleryPreview("/dev/ui?lang=fr&theme=pink&palette=teal", false)).toEqual({

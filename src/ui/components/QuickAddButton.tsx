@@ -23,16 +23,17 @@ export type QuickAddButtonProps = {
   /** The button's name when it offers a choice, for example "Add" ("הוספה"). */
   label: string;
   /**
-   * "floating" (phones): a round 56 px button fixed at the bottom end corner,
+   * "floating" (phones): a round button (56 px; 64 px in
+   * the new look, in its bright colour) fixed at the bottom end corner,
    * shown under 1024 px. "labelled" (the sidebar): a full-width button with text.
    */
   variant: "floating" | "labelled";
 };
 
 const floatingClass =
-  "fixed end-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 flex size-14 items-center justify-center rounded-full bg-accent text-accent-foreground shadow-lg lg:hidden [&_svg]:size-6";
+  "fixed end-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 flex size-14 items-center justify-center rounded-full bg-accent text-accent-foreground shadow-lg lg:hidden look:size-16 look:bg-bright look:text-bright-foreground [&_svg]:size-6 look:[&_svg]:size-7";
 const labelledClass =
-  "flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-accent px-4 text-body font-bold text-accent-foreground hover:bg-accent/90 [&_svg]:size-5";
+  "flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-accent px-4 text-body font-bold text-accent-foreground hover:bg-accent/90 look:rounded-full look:bg-bright look:text-bright-foreground look:hover:bg-bright/90 [&_svg]:size-5";
 const focusClass =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
@@ -83,7 +84,7 @@ export function QuickAddButton({ kinds, label, variant }: QuickAddButtonProps) {
           side={floating ? "top" : "bottom"}
           align={floating ? "end" : "start"}
           sideOffset={8}
-          className="z-50 flex min-w-48 flex-col rounded-lg border border-border bg-card p-1 text-card-foreground shadow-lg"
+          className="z-50 flex min-w-48 flex-col rounded-lg border border-border bg-card p-1 text-card-foreground shadow-lg look:rounded-xl look:border-transparent look:p-2"
         >
           {kinds.map((kind) => (
             <DropdownMenu.Item key={kind.id} asChild>

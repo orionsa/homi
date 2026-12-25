@@ -67,7 +67,9 @@ export function CategoryPicker({
               <span
                 className={cn(
                   "flex min-w-0 flex-1 flex-col items-center gap-1 rounded-lg border-2 bg-card px-1 py-2 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring",
-                  chosen ? "border-accent" : "border-transparent",
+                  chosen
+                    ? "border-accent look:bg-accent look:text-accent-foreground"
+                    : "border-transparent look:bg-muted",
                 )}
               >
                 <span
@@ -79,7 +81,12 @@ export function CategoryPicker({
                 >
                   {category.emoji}
                 </span>
-                <span className="line-clamp-2 w-full text-center text-caption text-foreground [overflow-wrap:anywhere]">
+                <span
+                  className={cn(
+                    "line-clamp-2 w-full text-center text-caption text-foreground [overflow-wrap:anywhere]",
+                    chosen && "look:text-accent-foreground",
+                  )}
+                >
                   <UserText>{category.name}</UserText>
                 </span>
               </span>

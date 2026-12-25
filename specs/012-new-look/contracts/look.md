@@ -12,9 +12,9 @@
 | 4 | Signed in, with a house | The house's look; Ocean until T013, or when the value is unknown |
 | 5 | Everyone else | Ocean |
 
-If the switch can't be read, today's design shows.
+If the switch can't be read, the design is today's, in the default colour. (The house can't be read then either, so most pages show their error page.)
 
-On `<html>`: the mode's class (`system`, `light`, `dark`) as before; `data-look` only for a look; `data-palette` only for today's design. Browser components ask `useDesign()`.
+On `<html>`: the mode's class (`system`, `light`, `dark`) as before; `data-look` only for a look; `data-palette` for today's design (the house forms still set it while a colour is being chosen; a look's own colours win). Browser components ask `useDesign()`.
 
 ## The gallery
 
@@ -39,12 +39,15 @@ Light / dark. The plan's values; the owner approves them in the gallery (T001).
 | `hero-foreground` | `#ffffff` | `#ffffff` |
 | `hero-muted` | `#cbe4ee` | `#d0d1ee` |
 | `hero-bar` | `#3c7690` / `#3f84a2` | `#5b5e9c` / `#5a5ea6` |
+| `hero-soft` | `#195a76` / `#1c6786` | `#34366e` / `#3a3e84` |
 | `bright` | `#7cf2dc` | `#ffb08a` |
 | `bright-foreground` | `#0a2230` / `#06131a` | `#15162b` / `#0b0c1a` |
 | `success` | `#166534` / `#4ade80` | the same |
 | `warning` | `#92400e` / `#fbbf24` | the same |
 | `danger` | `#b91c1c` / `#f87171` | `#b91c1c` / `#ff7f93` |
 | `info` | `#1d4ed8` / `#60a5fa` | the same |
+
+On `hero`, everything takes its colours from one rule, `.on-hero` in `tokens.css`: text is `hero-foreground` or `hero-muted`, a quiet fill is `hero-soft`, and what's `accent` elsewhere is `bright`. Red isn't readable on it, so a warning sits on a light chip: `#b91c1c` on `hero-foreground`, in both modes.
 
 Text on a status colour is white in light mode and the look's `background` in dark mode. Member and category colours don't change.
 
@@ -58,11 +61,11 @@ Text on a status colour is white in light mode and the look's `background` in da
 | Cards | Outlined | No outline, on a tinted page |
 | Rows in a list | Lines between | 12 px between |
 | Typeface | Noto Sans, Noto Sans Hebrew | Google Sans |
-| Big number (`text-hero`) | none | 64 px, down to 36 px as it gets longer |
+| Big number (`text-summary`) | none | 64 px, down to 36 px as it gets longer |
 | Other sizes | | unchanged |
 
 ## Checked automatically
 
-- Text 4.5:1 on every surface it's used on: `background`, `card`, `muted`, `hero` (its own two), and on `accent`, `bright` and each status colour.
+- Text 4.5:1 on every surface it's used on: `background`, `card`, `muted`, `hero` and `hero-soft` (`hero-foreground`, `hero-muted` and `bright`), and on `accent`, `bright` and each status colour.
 - 3:1: `input` on the page and on cards; `bright` on `hero` and on `hero-bar`; every member's bar colour on `hero`.
 - In both looks and both modes, from `tokens.css` itself (`src/ui/contrast.test.ts`).

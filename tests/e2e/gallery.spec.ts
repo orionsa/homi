@@ -1,81 +1,13 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
 
 import { hatchTint } from "../../src/ui/hatch.ts";
-import { watchCspViolations } from "./helpers";
+import { axeViolations, COMPONENTS } from "./gallery-checks";
+import { pageBackgrounds, rgb, watchCspViolations } from "./helpers";
 
 // Spec 001, T034: the component gallery at /dev/ui (AC-3.1 to AC-3.6).
 // Its switches are in the address (/dev/ui?lang=en&theme=dark&palette=rose,
 // decision #47), so these tests need no sign-in. Each project opens the
 // gallery in its own language (he-IL → Hebrew, en-US → English).
-
-/** The first set of components (contracts/ui-components.md), by their names in code. */
-const COMPONENTS = [
-  "Text",
-  "Button",
-  "IconButton",
-  "Chip",
-  "Avatar",
-  "Card",
-  "Input",
-  "Checkbox",
-  "BottomSheet",
-  "Dialog",
-  "Toast",
-  "EmptyState",
-  // Spec 002, T007 and T008.
-  "ColorPicker",
-  "PalettePicker",
-  "EmojiPicker",
-  "PhotoPicker",
-  "Steps",
-  "ChecklistCard",
-  "MemberRow",
-  "CoverPhoto",
-  // Spec 003, T006 and T007.
-  "AmountInput",
-  "CategoryPicker",
-  "SegmentedControl",
-  "MonthSwitcher",
-  "Combobox",
-  "MoneyRow",
-  "SummaryTiles",
-  // Spec 003, T009.
-  "Select",
-  // Spec 006, T002.
-  "NavDrawer",
-  "SideNav",
-  "TopBar",
-  "QuickAddButton",
-  "SectionTabs",
-  "PageBody",
-  "CenteredCard",
-  // Spec 005, T007.
-  "ShoppingItemRow",
-  // Spec 007, T003 and T004.
-  "TaskRow",
-  "PhotoGrid",
-  "CalendarWeek",
-  "CalendarMonth",
-  // Spec 007, T012.
-  "EventRow",
-  // Spec 007, T013.
-  "PeriodSwitcher",
-  // Spec 008, T007.
-  "NotificationBell",
-  "NotificationRow",
-  // Spec 009, T009.
-  "ProgressBar",
-  "ShareBar",
-  // Spec 009, T010.
-  "PieChart",
-  "TrendChart",
-  "ComparisonBars",
-  // Spec 010, T007.
-  "DocumentRow",
-  // Spec 010, T012.
-  "FileRow",
-] as const;
 
 const PALETTES = ["teal", "indigo", "rose", "amber", "emerald", "slate"] as const;
 
@@ -84,9 +16,6 @@ const PALETTES = ["teal", "indigo", "rose", "amber", "emerald", "slate"] as cons
  * sample, and the cover photo (spec 002); three in the photo grid (spec 007).
  */
 const PHOTOS_IN_GALLERY = 8;
-
-const LIGHT_BACKGROUND = "rgb(255, 255, 255)";
-const DARK_BACKGROUND = "rgb(15, 17, 21)";
 
 function languageOf(testInfo: TestInfo): "he" | "en" {
   return testInfo.project.use.locale === "en-US" ? "en" : "he";
@@ -102,29 +31,6 @@ async function openGallery(page: Page, switches: Record<string, string>) {
 
 const section = (page: Page, component: string) =>
   page.locator(`section[aria-labelledby="gallery-${component}"]`);
-
-/** Runs the axe accessibility checks on the page; returns what failed, readably. */
-async function axeViolations(page: Page, rules?: string[], include?: string[]) {
-  // Wait for overlays to finish fading in: mid-animation colours are blends.
-  await page.waitForFunction(() =>
-    document
-      .getAnimations()
-      .every(
-        (animation) =>
-          animation.playState !== "running" ||
-          animation.effect?.getTiming().iterations === Infinity,
-      ),
-  );
-  let builder = new AxeBuilder({ page });
-  if (rules) builder = builder.withRules(rules);
-  // Only these parts of the page: the whole gallery is slow to check in WebKit.
-  for (const selector of include ?? []) builder = builder.include(selector);
-  const { violations } = await builder.analyze();
-  return violations.map(
-    (violation) =>
-      `${violation.id}: ${violation.help} (${violation.nodes.map((node) => node.target.join(" ")).join(", ")})`,
-  );
-}
 
 test.describe("gallery", () => {
   test("AC-3.1 gallery lists every component", async ({ page }, testInfo) => {
@@ -408,7 +314,7 @@ test.describe("gallery", () => {
 
     await openGallery(page, { lang, theme: "light" });
     await expect(page.locator("html")).toHaveClass(/\blight\b/);
-    expect(await background()).toBe(LIGHT_BACKGROUND);
+    expect(await background()).toBe(rgb(pageBackgrounds(testInfo).light));
     expect(await axeViolations(page, ["color-contrast"])).toEqual([]);
     const lightCard = await section(page, "Card")
       .locator("div")
@@ -419,7 +325,7 @@ test.describe("gallery", () => {
     await expect(page).toHaveURL(/theme=dark/);
     await expect(page.locator("main img")).toHaveCount(PHOTOS_IN_GALLERY);
     await expect(page.locator("html")).toHaveClass(/\bdark\b/);
-    expect(await background()).toBe(DARK_BACKGROUND);
+    expect(await background()).toBe(rgb(pageBackgrounds(testInfo).dark));
     // Every text is readable on its background (WCAG AA), in dark too.
     expect(await axeViolations(page, ["color-contrast"])).toEqual([]);
     const darkCard = await section(page, "Card")
@@ -500,11 +406,11 @@ test.describe("gallery", () => {
     });
 
     await page.emulateMedia({ colorScheme: "light" });
-    await openGallery(page, { lang, theme: "light", palette: "teal" });
+    await openGallery(page, { lang, theme: "light", look: "current", palette: "teal" });
     const teal = { accent: await accentColours(), all: await allColours() };
 
     for (const palette of PALETTES.slice(1)) {
-      await openGallery(page, { lang, theme: "light", palette });
+      await openGallery(page, { lang, theme: "light", look: "current", palette });
       await expect(page.locator("html")).toHaveAttribute("data-palette", palette);
       const accent = await accentColours();
       expect(accent.accent, palette).not.toBe(teal.accent.accent);
@@ -548,6 +454,7 @@ test.describe("gallery", () => {
     // The other switches are kept.
     await expect(page.locator("html")).toHaveAttribute("lang", lang);
     await expect(page.locator("html")).toHaveClass(/\blight\b/);
+    await expect(page.locator("html")).not.toHaveAttribute("data-look", /.*/);
   });
 
   test("007 AC-5.1 AC-5.4 AC-5.6 the calendar at phone and desktop size", async ({

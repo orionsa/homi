@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { addDocumentFile, addDocumentTo, houseOfTwo, test as withPeople } from "./fixtures";
-import { signInTo, signInWithForm, watchCspViolations } from "./helpers";
+import { clearCookiesKeepingDesign, signInTo, signInWithForm, watchCspViolations } from "./helpers";
 
 // Spec 001, T027: security headers and the Content Security Policy (AC-7.4),
 // on the production build these tests run against (playwright.config.ts).
@@ -111,7 +111,7 @@ withPeople(
     expect((await page.request.get(`/document-files/${pdf}`)).status()).toBe(404);
 
     // Signed out, nothing.
-    await page.context().clearCookies();
+    await clearCookiesKeepingDesign(page.context());
     expect((await page.request.get(`/document-files/${photo}`)).status()).toBe(404);
   },
 );

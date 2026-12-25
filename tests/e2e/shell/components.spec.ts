@@ -1,5 +1,7 @@
 import { expect, test, type Locator, type Page, type TestInfo } from "@playwright/test";
 
+import { designOf } from "../helpers";
+
 // Spec 006, T002: the frame's pieces in the component gallery (/dev/ui),
 // at phone and computer size (research R11). No sign-in needed: the gallery's
 // language switch is in its address.
@@ -83,10 +85,10 @@ test.describe("006 frame pieces in the gallery", () => {
 
     // A short drag towards its edge springs back; a long one closes it.
     const towardsEdge = hebrew ? 1 : -1;
-    const drag = async (distance: number) => {
-      const start = await box(drawer);
+    const drag = async (distance: number, from: Locator) => {
+      const start = await box(from);
       const x = start.x + start.width / 2;
-      const y = start.y + start.height - 40;
+      const y = start.y + start.height / 2;
       await page.mouse.move(x, y);
       await page.mouse.down();
       for (let step = 1; step <= 10; step += 1) {
@@ -94,12 +96,17 @@ test.describe("006 frame pieces in the gallery", () => {
       }
       await page.mouse.up();
     };
-    await open();
-    await drag(40);
-    await expect(drawer).toBeVisible();
-    await expect.poll(async () => Math.round((await box(drawer)).x)).toBe(Math.round(panel.x));
-    await drag(panel.width / 2);
-    await expect(drawer).toBeHidden();
+    // Also when it starts on a link, which the browser would drag by itself.
+    const address = page.url();
+    for (const from of [drawer.getByTestId("nav-house"), drawer.getByRole("link").last()]) {
+      await open();
+      await drag(40, from);
+      await expect(drawer).toBeVisible();
+      await expect.poll(async () => Math.round((await box(drawer)).x)).toBe(Math.round(panel.x));
+      await drag(panel.width / 2, from);
+      await expect(drawer).toBeHidden();
+      expect(page.url()).toBe(address);
+    }
 
     // The browser's back (the phone's back gesture) closes it and stays on the page.
     await open();
@@ -189,8 +196,10 @@ test.describe("006 frame pieces in the gallery", () => {
     await expect(floating).toBeVisible();
     const screen = page.viewportSize()!;
     const round = await box(floating);
-    expect(round.width).toBe(56);
-    expect(round.height).toBe(56);
+    // 56 px, and 64 px in the new look (spec 012).
+    const size = designOf(testInfo) === "look" ? 64 : 56;
+    expect(round.width).toBe(size);
+    expect(round.height).toBe(size);
     expect(screen.height - (round.y + round.height)).toBeLessThan(40);
     if (hebrew) expect(round.x).toBeLessThan(40);
     else expect(screen.width - (round.x + round.width)).toBeLessThan(40);

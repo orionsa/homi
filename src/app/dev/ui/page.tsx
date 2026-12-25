@@ -5,7 +5,8 @@ import type { Locale } from "@/i18n/locale";
 import { getMembership } from "@/lib/auth";
 import { isProduction } from "@/lib/env";
 import { currentGalleryPreview } from "@/lib/gallery-preview";
-import { parsePalette, parseTheme, Text } from "@/ui";
+import { getDesign } from "@/lib/look";
+import { parseTheme, Text } from "@/ui";
 
 import { GallerySwitches } from "./GallerySwitches";
 import { AvatarSection } from "./sections/AvatarSection";
@@ -54,6 +55,7 @@ import {
   CalendarWeekSection,
   PeriodSwitcherSection,
 } from "./sections/CalendarSection";
+import { RowListSection } from "./sections/RowListSection";
 import { SelectSection } from "./sections/SelectSection";
 import {
   CenteredCardSection,
@@ -64,6 +66,11 @@ import {
   SideNavSection,
   TopBarSection,
 } from "./sections/ShellSection";
+import {
+  HeroPanelSection,
+  SummaryBarsSection,
+  SummaryCardSection,
+} from "./sections/SummarySection";
 import { TextSection } from "./sections/TextSection";
 import { ToastSection } from "./sections/ToastSection";
 
@@ -71,8 +78,8 @@ import { ToastSection } from "./sections/ToastSection";
  * The component gallery (spec 001, US3, T034; contracts/routes.md `/dev/ui`).
  *
  * Every component in the first set (contracts/ui-components.md) in every
- * variant, size and state, with switches for language, theme and the six
- * accent palettes, so the look of the app can be reviewed in one place.
+ * variant, size and state, with switches for language, theme and look (spec
+ * 012; today's design and its six accent palettes too), so the look of the app can be reviewed in one place.
  * Local and test only: "page not found" in production (AC-3.5), here and in
  * the request proxy. Each component has its own file in ./sections.
  */
@@ -88,7 +95,7 @@ export default async function ComponentGalleryPage() {
   const current = {
     locale: (await getLocale()) as Locale,
     theme: parseTheme(preview.theme ?? membership?.member.theme),
-    palette: parsePalette(preview.palette ?? membership?.house.accentPalette),
+    design: await getDesign(),
   };
 
   return (
@@ -140,6 +147,10 @@ export default async function ComponentGalleryPage() {
       <TrendChartSection />
       <ComparisonBarsSection />
       <SelectSection />
+      <SummaryCardSection />
+      <SummaryBarsSection />
+      <HeroPanelSection />
+      <RowListSection />
       <ShoppingItemRowSection />
       <TaskRowSection />
       <EventRowSection />

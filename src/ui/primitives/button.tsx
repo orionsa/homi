@@ -15,12 +15,14 @@ import { Slot } from "radix-ui";
 import { cn } from "@/ui/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-transparent font-medium whitespace-nowrap transition-colors select-none disabled:pointer-events-none disabled:opacity-50 aria-busy:cursor-progress [&_svg]:pointer-events-none [&_svg]:shrink-0",
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-transparent font-medium whitespace-nowrap transition-colors select-none disabled:pointer-events-none disabled:opacity-50 aria-busy:cursor-progress look:rounded-full look:active:opacity-80 [&_svg]:pointer-events-none [&_svg]:shrink-0",
   {
     variants: {
       variant: {
         default: "bg-accent text-accent-foreground hover:opacity-90",
-        secondary: "border-input bg-card text-foreground hover:bg-muted",
+        // The new look (spec 012): a quiet fill, so the main button is the only solid one.
+        secondary:
+          "border-input bg-card text-foreground hover:bg-muted look:border-transparent look:bg-muted look:hover:bg-border",
         ghost: "bg-transparent text-foreground hover:bg-muted",
         destructive: "bg-danger text-danger-foreground hover:opacity-90",
       },

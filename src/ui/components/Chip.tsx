@@ -41,19 +41,22 @@ export type ChipProps = Colour &
      * Long text that may wrap onto a second line rather than stick out of a
      * narrow column, for example "of which ₪120.00 is estimated or expected"
      * beside the month's list on a computer (spec 006, AC-2.7).
+     * "look" wraps only in the new look (spec 012), and leaves today's design as it is.
      */
-    wrap?: boolean;
+    wrap?: boolean | "look";
     /** The chip's text. */
     children: string;
   };
 
+// In the new look every chip is filled, without an outline; an estimate keeps
+// its dashes, which mean something. The words say what a colour means.
 const toneClass: Record<ChipTone, string> = {
   neutral: "bg-muted text-foreground",
-  accent: "border-accent bg-card text-accent",
-  success: "border-success bg-card text-success",
-  warning: "border-warning bg-card text-warning",
-  danger: "border-danger bg-card text-danger",
-  info: "border-info bg-card text-info",
+  accent: "border-accent bg-card text-accent look:border-transparent look:bg-muted",
+  success: "border-success bg-card text-success look:border-transparent look:bg-muted",
+  warning: "border-warning bg-card text-warning look:border-transparent look:bg-muted",
+  danger: "border-danger bg-card text-danger look:border-transparent look:bg-muted",
+  info: "border-info bg-card text-info look:border-transparent look:bg-muted",
   // Dashed, like estimates drawn on charts: not a real amount yet.
   estimate: "border-dashed border-muted-foreground bg-card text-muted-foreground",
 };
@@ -80,8 +83,9 @@ export function Chip({
       className={cn(
         colour,
         onRemove && "pe-0",
-        (userText || wrap) && "max-w-full",
-        wrap && "shrink py-1 whitespace-normal",
+        (userText || wrap === true) && "max-w-full",
+        wrap === true && "shrink py-1 whitespace-normal",
+        wrap === "look" && "look:max-w-full look:shrink look:py-1 look:whitespace-normal",
       )}
       data-selected={selected || undefined}
     >
@@ -99,7 +103,9 @@ export function Chip({
           type="button"
           onClick={onRemove}
           aria-label={removeLabel}
-          className="-my-1.5 flex size-11 items-center justify-center rounded-full"
+          // New look: its focus ring is inside the chip, in the text's colour, which
+          // is readable on every chip; the accent isn't, on a member's colour.
+          className="-my-1.5 flex size-11 items-center justify-center rounded-full look:focus-visible:-outline-offset-8 look:focus-visible:outline-current"
         >
           <X aria-hidden="true" focusable="false" className="size-4" />
         </button>

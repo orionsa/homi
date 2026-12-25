@@ -1,22 +1,25 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { designOf, pageBackgrounds, rgb } from "./helpers";
+
 // Spec 001, T010: the theme on <html> (src/ui/theme.ts, src/ui/tokens.css).
 // "system" follows the device's light or dark mode without a reload; "light"
 // and "dark" ignore the device.
-
-const LIGHT_BACKGROUND = "rgb(255, 255, 255)";
-const DARK_BACKGROUND = "rgb(15, 17, 21)";
 
 const background = (page: Page) =>
   page.evaluate(() => getComputedStyle(document.body).backgroundColor);
 
 test("FR-012 theme system follows the device without reload; light and dark force it", async ({
   page,
-}) => {
+}, testInfo) => {
+  const LIGHT_BACKGROUND = rgb(pageBackgrounds(testInfo).light);
+  const DARK_BACKGROUND = rgb(pageBackgrounds(testInfo).dark);
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/dev/ui");
   await expect(page.locator("html")).toHaveClass(/\bsystem\b/);
-  await expect(page.locator("html")).toHaveAttribute("data-palette", "teal");
+  const [design, value] =
+    designOf(testInfo) === "look" ? ["data-look", "ocean"] : ["data-palette", "teal"];
+  await expect(page.locator("html")).toHaveAttribute(design!, value!);
   expect(await background(page)).toBe(LIGHT_BACKGROUND);
 
   // The device switches to dark: the page follows, with no reload.
@@ -35,7 +38,7 @@ test("FR-012 theme system follows the device without reload; light and dark forc
 
 test("FR-015 the accent palette on <html> changes the accent colour", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" });
-  await page.goto("/dev/ui");
+  await page.goto("/dev/ui?look=current");
   const heading = page.getByRole("heading", { name: "Homi", exact: true });
   await expect(heading).toHaveCSS("color", "rgb(15, 118, 110)"); // teal
   await page.evaluate(() => document.documentElement.setAttribute("data-palette", "rose"));

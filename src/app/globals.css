@@ -22,6 +22,16 @@
 }
 
 /*
+ * `look:` classes apply only in the new look (spec 012, research R1): <html>
+ * then has data-look (src/lib/look.ts). A component keeps its classes for
+ * today's design and adds new ones: `border-border look:border-transparent`.
+ * They come after plain, `hover:`, `lg:` and `dark:` classes, so `look:p-3`
+ * also beats `lg:p-4` (restate it as `look:lg:…`), but an old `hover:` class
+ * still beats a plain `look:` one (restate it as `look:hover:…`).
+ */
+@custom-variant look (&:where([data-look], [data-look] *));
+
+/*
  * Only our own colours exist as classes (bg-background, text-accent,
  * bg-member-3 …). Tailwind's built-in colours (bg-red-500 …) are switched off,
  * so screens can't use a colour that isn't a token.
@@ -166,6 +176,14 @@
   --color-overlay: var(--overlay);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  /* The new look only (spec 012): the summary card, and the bright colour. */
+  --color-hero: var(--hero);
+  --color-hero-foreground: var(--hero-foreground);
+  --color-hero-muted: var(--hero-muted);
+  --color-hero-bar: var(--hero-bar);
+  --color-hero-soft: var(--hero-soft);
+  --color-bright: var(--bright);
+  --color-bright-foreground: var(--bright-foreground);
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
   --color-warning: var(--warning);
@@ -175,6 +193,19 @@
   --color-info: var(--info);
   --color-info-foreground: var(--info-foreground);
   --color-member-foreground: var(--member-foreground);
+  /* Bars on the summary card (spec 012). */
+  --color-member-bar-1: var(--member-bar-1);
+  --color-member-bar-2: var(--member-bar-2);
+  --color-member-bar-3: var(--member-bar-3);
+  --color-member-bar-4: var(--member-bar-4);
+  --color-member-bar-5: var(--member-bar-5);
+  --color-member-bar-6: var(--member-bar-6);
+  --color-member-bar-7: var(--member-bar-7);
+  --color-member-bar-8: var(--member-bar-8);
+  --color-member-bar-9: var(--member-bar-9);
+  --color-member-bar-10: var(--member-bar-10);
+  --color-member-bar-11: var(--member-bar-11);
+  --color-member-bar-12: var(--member-bar-12);
   --color-member-1: var(--member-1);
   --color-member-2: var(--member-2);
   --color-member-3: var(--member-3);
@@ -202,6 +233,13 @@
   --color-transparent: transparent;
   --color-current: currentColor;
 
+  /* The summary card's number, in the new look only: smaller as it gets longer. */
+  --text-summary: var(--text-summary-size);
+  --text-summary--line-height: 1;
+  --text-summary-md: var(--text-summary-md-size);
+  --text-summary-md--line-height: 1;
+  --text-summary-sm: var(--text-summary-sm-size);
+  --text-summary-sm--line-height: 1;
   --text-display: var(--text-display-size);
   --text-display--line-height: var(--text-display-line-height);
   --text-title: var(--text-title-size);
@@ -234,6 +272,9 @@
     font-family: var(--font-sans);
     font-size: var(--text-body-size);
     line-height: var(--text-body-line-height);
+  }
+  [data-look] body {
+    font-family: var(--font-look), system-ui, sans-serif;
   }
   :focus-visible {
     outline: 2px solid var(--ring);

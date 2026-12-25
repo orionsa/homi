@@ -2,7 +2,9 @@ import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 
 import type { MemberColor } from "../member-colors";
+import { cn } from "../lib/utils";
 import { Avatar } from "./Avatar";
+import { rowLook } from "./row-styles";
 import { UserText } from "./UserText";
 
 export type MemberRowProps = {
@@ -50,7 +52,10 @@ export function MemberRow({ name, label, color, photoUrl, detail, href }: Member
   return (
     <Link
       href={href}
-      className="flex min-h-11 items-center gap-3 rounded-md py-1 hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      className={cn(
+        "flex min-h-11 items-center gap-3 rounded-md py-1 hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+        rowLook,
+      )}
     >
       {content}
       <ChevronRight

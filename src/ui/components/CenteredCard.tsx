@@ -29,14 +29,14 @@ export function CenteredCard({
     <Element
       id={Element === "main" ? "main" : undefined}
       className={cn(
-        "flex w-full flex-col items-center justify-center p-4 lg:bg-muted lg:py-12",
+        "flex w-full flex-col items-center justify-center p-4 lg:bg-muted lg:py-12 look:lg:bg-background",
         Element === "main" && "min-h-dvh",
       )}
     >
       <div
         data-testid="centered-card"
         className={cn(
-          "flex w-full min-w-0 flex-col gap-6 lg:rounded-xl lg:border lg:border-border lg:bg-card lg:p-8 lg:shadow-sm",
+          "flex w-full min-w-0 flex-col gap-6 lg:rounded-xl lg:border lg:border-border lg:bg-card lg:p-8 lg:shadow-sm look:lg:border-transparent look:lg:shadow-none",
           width === "form" ? "max-w-[30rem]" : "max-w-[42rem]",
         )}
       >

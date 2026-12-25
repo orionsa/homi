@@ -1,14 +1,24 @@
-import type { Browser, Page } from "@playwright/test";
+import type { Browser, Page, TestInfo } from "@playwright/test";
 
 import { createMember, expect, removeMember, test } from "./fixtures";
-import { isHebrew, openNavigation, signInWithForm, signOutFromNavigation } from "./helpers";
+import {
+  isHebrew,
+  openNavigation,
+  pageBackgrounds,
+  rgb,
+  signInWithForm,
+  signOutFromNavigation,
+} from "./helpers";
 
 // Spec 001, T022: the member's language and theme (AC-1.3, AC-1.4, AC-1.9).
 // Each test has its own throwaway member, so changing settings here never
 // affects another test.
 
-const DARK = "rgb(15, 17, 21)";
-const LIGHT = "rgb(255, 255, 255)";
+/** The page background the browser reports, in the project's design (spec 012). */
+const backgrounds = (testInfo: TestInfo) => {
+  const { light, dark } = pageBackgrounds(testInfo);
+  return { LIGHT: rgb(light), DARK: rgb(dark) };
+};
 const background = (page: Page) =>
   page.evaluate(() => getComputedStyle(document.body).backgroundColor);
 
@@ -87,6 +97,7 @@ test("AC-1.4 language persists across sessions", async ({ page, member, browser 
 
 test("AC-1.9 theme persists and follows device", async ({ page, member, browser }, testInfo) => {
   const hebrew = isHebrew(testInfo.project.use.locale);
+  const { LIGHT, DARK } = backgrounds(testInfo);
   const names = hebrew
     ? { light: "בהיר", system: "לפי המכשיר" }
     : { light: "Light", system: "Follow device" };
@@ -173,5 +184,5 @@ test("002 AC-4.3 language and look still work", async ({ page, member }, testInf
   await expect(page.locator("html")).toHaveAttribute("lang", hebrew ? "en" : "he");
   await expect(page.getByLabel(hebrew ? "Your name" : "השם שלך")).toHaveValue(member.displayName);
   await page.getByRole("button", { name: hebrew ? "Dark" : "כהה" }).click();
-  await expect.poll(() => background(page)).toBe(DARK);
+  await expect.poll(() => background(page)).toBe(backgrounds(testInfo).DARK);
 });

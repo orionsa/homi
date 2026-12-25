@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
-import { EventRow, PhotoGrid, TaskRow, toast, type GridPhoto } from "@/ui";
+import { EventRow, PhotoGrid, RowList, TaskRow, toast, type GridPhoto } from "@/ui";
 
 import { GalleryRow, GallerySection } from "./GallerySection";
 import { samplePhoto, sampleMembers } from "./sample-people";
@@ -24,7 +24,7 @@ export function TaskRowSection() {
   return (
     <GallerySection code="TaskRow" name={t("components.taskRow")}>
       <GalleryRow label={t("rows.taskRows")}>
-        <ul className="flex w-full flex-col">
+        <RowList lines={false}>
           <li>
             <TaskRow
               {...common}
@@ -91,7 +91,7 @@ export function TaskRowSection() {
               faded
             />
           </li>
-        </ul>
+        </RowList>
       </GalleryRow>
     </GallerySection>
   );
@@ -137,7 +137,7 @@ export function EventRowSection() {
   return (
     <GallerySection code="EventRow" name={t("components.eventRow")}>
       <GalleryRow label={t("rows.eventRows")}>
-        <ul className="flex w-full flex-col">
+        <RowList lines={false}>
           <li>
             <EventRow
               title={t("samples.vacation")}
@@ -162,7 +162,7 @@ export function EventRowSection() {
               href="#gallery-EventRow"
             />
           </li>
-        </ul>
+        </RowList>
       </GalleryRow>
     </GallerySection>
   );

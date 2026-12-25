@@ -46,6 +46,15 @@ export type InputProps = {
   onKeyDown?: KeyboardEventHandler<HTMLInputElement>;
 };
 
+/**
+ * On the look's own colour (HeroPanel, spec 012) red isn't readable: the field
+ * gets a thicker outline and the message sits on a light chip.
+ */
+const errorOnHero = {
+  field: "look:in-[.on-hero]:border-2 look:in-[.on-hero]:border-hero-foreground",
+  text: "look:in-[.on-hero]:w-fit look:in-[.on-hero]:rounded-md look:in-[.on-hero]:bg-hero-foreground look:in-[.on-hero]:px-2 look:in-[.on-hero]:py-1",
+};
+
 /** A labelled text field with optional hint and error (contracts/ui-components.md). */
 export function Input({
   label,
@@ -72,7 +81,7 @@ export function Input({
       <div
         className={cn(
           "flex min-h-12 items-center gap-2 rounded-lg border bg-card px-3 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring",
-          error ? "border-danger" : "border-input",
+          error ? cn("border-danger", errorOnHero.field) : "border-input",
           disabled && "opacity-50",
         )}
       >
@@ -100,7 +109,7 @@ export function Input({
         </p>
       ) : null}
       {error ? (
-        <p id={errorId} className="text-start text-caption text-danger">
+        <p id={errorId} className={cn("text-start text-caption text-danger", errorOnHero.text)}>
           {error}
         </p>
       ) : null}

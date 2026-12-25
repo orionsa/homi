@@ -3,11 +3,12 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 import { memberColorBackground, memberColors } from "./member-colors";
+import { looks, type LookId } from "./looks";
 import { palettes } from "./palettes";
 
 /*
  * Readability check for every colour in src/ui/tokens.css (spec 001, FR-014–
- * FR-016). Reads the stylesheet itself, so the colours are checked exactly as
+ * FR-016), in today's design and in both looks (spec 012, AC-1.2). Reads the stylesheet itself, so the colours are checked exactly as
  * the app uses them, in light and in dark.
  *
  * WCAG AA: text needs a contrast ratio of at least 4.5:1 with its background;
@@ -46,26 +47,40 @@ const rootVars = new Map(
   allBlocks.filter((b) => b.selectors.includes(":root")).flatMap((b) => [...b.vars]),
 );
 const paletteVars = new Map<string, Map<string, string>>();
+/** What every look shares: `[data-look]` without a value. */
+const sharedLookVars = new Map(
+  allBlocks.filter((b) => b.selectors.includes("[data-look]")).flatMap((b) => [...b.vars]),
+);
+const lookVars = new Map<string, Map<string, string>>();
 for (const block of allBlocks) {
   for (const selector of block.selectors) {
     const id = /^\[data-palette="([\w-]+)"\]$/.exec(selector)?.[1];
     if (id) paletteVars.set(id, block.vars);
+    const look = /^\[data-look="([\w-]+)"\]$/.exec(selector)?.[1];
+    if (look) lookVars.set(look, block.vars);
   }
 }
 
-/** A token's colour in one mode, following light-dark() and var() to a hex value. */
-function colour(name: string, mode: Mode, palette = "teal"): string {
-  const value = paletteVars.get(palette)?.get(name) ?? rootVars.get(name);
+/**
+ * A token's colour in one mode, following light-dark() and var() to a hex
+ * value. `design` is a palette of today's design, or a look.
+ */
+function colour(name: string, mode: Mode, design = "teal"): string {
+  const inLook = lookVars.get(design);
+  const value =
+    (inLook
+      ? (inLook.get(name) ?? sharedLookVars.get(name))
+      : paletteVars.get(design)?.get(name)) ?? rootVars.get(name);
   if (value === undefined) throw new Error(`${name} is not defined in tokens.css`);
-  return resolve(value, mode, palette);
+  return resolve(value, mode, design);
 }
 
-function resolve(value: string, mode: Mode, palette: string): string {
+function resolve(value: string, mode: Mode, design: string): string {
   const lightDark = /^light-dark\(\s*([^,]+?)\s*,\s*([^)]+?)\s*\)$/.exec(value);
   if (lightDark)
-    return resolve((mode === "light" ? lightDark[1] : lightDark[2]) ?? "", mode, palette);
+    return resolve((mode === "light" ? lightDark[1] : lightDark[2]) ?? "", mode, design);
   const reference = /^var\(\s*(--[\w-]+)\s*\)$/.exec(value);
-  if (reference) return colour(reference[1] ?? "", mode, palette);
+  if (reference) return colour(reference[1] ?? "", mode, design);
   if (/^#[0-9a-f]{6}$/i.test(value)) return value.toLowerCase();
   throw new Error(`Can't read the colour "${value}" (use #rrggbb, light-dark() or var())`);
 }
@@ -87,15 +102,16 @@ function contrast(a: string, b: string): number {
 
 /** Every failing pair, described, so a failure message says what to fix. */
 function failures(
-  pairs: { text: string; on: string; palette?: string }[],
+  pairs: { text: string; on: string; palette?: string; look?: LookId }[],
   minimum: number,
 ): string[] {
   const problems: string[] = [];
   for (const mode of MODES) {
-    for (const { text, on, palette } of pairs) {
-      const ratio = contrast(colour(text, mode, palette), colour(on, mode, palette));
+    for (const { text, on, palette, look } of pairs) {
+      const design = look ?? palette;
+      const ratio = contrast(colour(text, mode, design), colour(on, mode, design));
       if (ratio < minimum) {
-        const where = palette ? ` (palette ${palette})` : "";
+        const where = design ? ` (${look ? "look" : "palette"} ${design})` : "";
         problems.push(
           `${mode}${where}: ${text} on ${on} is ${ratio.toFixed(2)}:1, needs ${minimum}:1`,
         );
@@ -161,7 +177,79 @@ describe("palettes and member colours meet AA contrast in light and dark", () =>
   });
 });
 
+describe("both looks meet AA contrast in light and dark (spec 012, contracts/look.md)", () => {
+  const surfaces = ["--background", "--card", "--muted"];
+  const statuses = ["--success", "--warning", "--danger", "--info"];
+  const inEveryLook = (pairs: { text: string; on: string }[]) =>
+    looks.flatMap((look) => pairs.map((pair) => ({ ...pair, look })));
+
+  it("012 AC-1.2 every text and outline passes the contrast in both looks and both modes", () => {
+    const text = [
+      ...["--foreground", "--muted-foreground", "--accent", ...statuses].flatMap((colourOf) =>
+        surfaces.map((on) => ({ text: colourOf, on })),
+      ),
+      { text: "--card-foreground", on: "--card" },
+      { text: "--hero-foreground", on: "--hero" },
+      { text: "--hero-muted", on: "--hero" },
+      // The menu, the sidebar and what sits in them (tokens.css, `.on-hero`).
+      { text: "--bright", on: "--hero" },
+      ...["--hero-foreground", "--hero-muted", "--bright"].map((one) => ({
+        text: one,
+        on: "--hero-soft",
+      })),
+      { text: "--hero", on: "--hero-foreground" },
+      ...["--accent", "--bright", ...statuses].map((on) => ({ text: `${on}-foreground`, on })),
+      ...memberColors.map((n) => ({ text: "--member-foreground", on: `--member-${n}` })),
+    ];
+    expect(failures(inEveryLook(text), TEXT)).toEqual([]);
+    const shapes = [
+      { text: "--input", on: "--background" },
+      { text: "--input", on: "--card" },
+      { text: "--hero-muted", on: "--hero" },
+      { text: "--bright", on: "--hero-bar" },
+      { text: "--hero-foreground", on: "--hero-bar" },
+      ...memberColors.map((n) => ({ text: `--member-bar-${n}`, on: "--hero" })),
+    ];
+    expect(failures(inEveryLook(shapes), NON_TEXT)).toEqual([]);
+  });
+
+  it("012 AC-3.7 red words on the look's own colour are readable: a light chip in both modes", () => {
+    const onHero = allBlocks.find((block) =>
+      block.selectors.includes("[data-look] .on-hero"),
+    )!.vars;
+    const red = onHero.get("--danger")!;
+    expect(contrast(onHero.get("--danger-foreground")!, red)).toBeGreaterThanOrEqual(TEXT);
+    for (const look of looks) {
+      for (const mode of MODES) {
+        expect(contrast(red, colour("--hero-foreground", mode, look))).toBeGreaterThanOrEqual(TEXT);
+      }
+    }
+  });
+
+  it("012 AC-1.2 a member's bar is their own colour, mixed with 55% white", () => {
+    for (const n of memberColors) {
+      const own = colour(`--member-${n}`, "light");
+      const mixed = [1, 3, 5]
+        .map((i) => Math.round(parseInt(own.slice(i, i + 2), 16) * 0.45 + 255 * 0.55))
+        .map((channel) => channel.toString(16).padStart(2, "0"));
+      expect(colour(`--member-bar-${n}`, "light", "ocean"), String(n)).toBe(`#${mixed.join("")}`);
+    }
+  });
+});
+
 describe("tokens match the code", () => {
+  it("012 AC-1.2 tokens.css has exactly the looks in looks.ts, each with the same colours", () => {
+    expect([...lookVars.keys()].sort()).toEqual([...looks].sort());
+    const [first, ...others] = [...lookVars.values()].map((vars) => [...vars.keys()].sort());
+    for (const other of others) expect(other).toEqual(first);
+    // Every colour of today's design has its own value in a look, except the
+    // members' and the shade behind an open sheet.
+    const ofToday = [...rootVars].filter(
+      ([name, value]) => value.startsWith("light-dark(") && name !== "--overlay",
+    );
+    expect(ofToday.map(([name]) => name).filter((name) => !first!.includes(name))).toEqual([]);
+  });
+
   it("FR-015 tokens.css has exactly the palettes in palettes.ts", () => {
     expect([...paletteVars.keys()].sort()).toEqual([...palettes].sort());
     for (const [id, vars] of paletteVars) {
@@ -182,6 +270,10 @@ describe("tokens match the code", () => {
     const definedElsewhere = new Set([
       "--font-latin",
       "--font-hebrew",
+      "--font-look",
+      // Only in the new look (spec 012): used by its own classes alone.
+      ...sharedLookVars.keys(),
+      ...[...lookVars.values()].flatMap((vars) => [...vars.keys()]),
       ...[...globalsCss.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1] ?? ""),
     ]);
     const referenced = [...globalsCss.matchAll(/var\((--[\w-]+)\)/g)].map((m) => m[1] ?? "");

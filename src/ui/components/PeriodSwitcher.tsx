@@ -16,7 +16,7 @@ export type PeriodSwitcherProps = {
 };
 
 const arrowLink =
-  "flex size-11 shrink-0 items-center [&>svg]:size-5 justify-center rounded-full text-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+  "flex size-11 shrink-0 items-center [&>svg]:size-5 justify-center rounded-full text-foreground hover:bg-muted look:bg-card look:hover:bg-border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
 /**
  * Previous, the period's name, next: a month in money, a week or a month on

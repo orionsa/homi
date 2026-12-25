@@ -16,7 +16,7 @@ import {
   test,
   type E2eHouse,
 } from "./fixtures";
-import { hydrated, isHebrew, signInTo } from "./helpers";
+import { clearCookiesKeepingDesign, hydrated, isHebrew, signInTo } from "./helpers";
 import { addNotificationTo, taskStatusOf } from "./notifications-browser";
 
 // Spec 010, T003: a renewal task's words before its title, in the list, on
@@ -133,7 +133,7 @@ test("010 AC-9.1 the other adult sees Renewal coming up in their list, and tappi
   await page.getByLabel(he ? "תאריך תפוגה" : "Expiry date").fill(expiresOn);
   await page.getByRole("button", { name: he ? "שמירה" : "Save", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Car insurance" })).toBeVisible();
-  await page.context().clearCookies();
+  await clearCookiesKeepingDesign(page.context());
 
   // The other adult has it in their list; the one who saved doesn't.
   await signInTo(page, outsider, "/notifications");

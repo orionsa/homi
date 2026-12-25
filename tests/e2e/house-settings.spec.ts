@@ -1,7 +1,7 @@
 import type { Browser, Page, TestInfo } from "@playwright/test";
 
 import { addKidTo, expect, houseOfTwo, storedPhotoBytes, test, type E2eNewcomer } from "./fixtures";
-import { bigPicture, goTo, isHebrew, signInTo, watchCspViolations } from "./helpers";
+import { bigPicture, designOf, goTo, isHebrew, signInTo, watchCspViolations } from "./helpers";
 
 // Spec 002, T016: house settings, the full profile, and who may change whose
 // profile (US4). Each test has a house of its own: `newcomer` is its admin
@@ -96,9 +96,14 @@ test("002 AC-4.1 house changes show for the other member", async ({
   await page.getByRole("button", { name: text.save, exact: true }).click();
   await expect(page.getByText(text.saved, { exact: true })).toBeVisible();
 
-  // The adult's home shows it, in the new colour.
+  // The adult's home shows it, in the new colour. In the new look the colour is
+  // saved but the look's own colours show (spec 012, until T013).
+  const showsTheHousesColour = async (target: Page) =>
+    designOf(testInfo) === "current"
+      ? expect(target.locator("html")).toHaveAttribute("data-palette", "rose")
+      : expect(target.locator("html")).toHaveAttribute("data-look", "ocean");
   await page.goto("/");
-  await expect(page.locator("html")).toHaveAttribute("data-palette", "rose");
+  await showsTheHousesColour(page);
   await expect(page.getByTestId("page-body").getByText("בית אחרי", { exact: true })).toBeVisible();
   await expect(page.getByTestId("house-emoji")).toHaveText("🌊");
   const coverImage = page.locator('main img[src^="/photos/"]');
@@ -109,7 +114,7 @@ test("002 AC-4.1 house changes show for the other member", async ({
 
   // The admin sees it on their next screen.
   const admin = await otherPhone(browser, baseURL, testInfo, newcomer, "/");
-  await expect(admin.locator("html")).toHaveAttribute("data-palette", "rose");
+  await showsTheHousesColour(admin);
   await expect(admin.getByTestId("page-body").getByText("בית אחרי", { exact: true })).toBeVisible();
   await expect(admin.getByTestId("house-emoji")).toHaveText("🌊");
   await expect(admin.locator('main img[src^="/photos/"]')).toHaveCount(1);

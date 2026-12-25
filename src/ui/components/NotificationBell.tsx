@@ -35,7 +35,7 @@ export function NotificationBell({ href, count, label }: NotificationBellProps) 
       href={href}
       data-testid="notification-bell"
       className={cn(
-        "relative inline-flex size-11 shrink-0 items-center justify-center rounded-full text-foreground",
+        "relative inline-flex size-11 shrink-0 items-center justify-center rounded-full text-foreground look:size-12 look:bg-card",
         "hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
       )}
     >

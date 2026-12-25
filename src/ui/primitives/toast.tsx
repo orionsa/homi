@@ -39,7 +39,7 @@ function Toast({ className, ...props }: React.ComponentProps<typeof ToastPrimiti
     <ToastPrimitive.Root
       data-slot="toast"
       className={cn(
-        "flex items-center gap-3 rounded-lg border border-border bg-card py-2 ps-4 pe-2 text-card-foreground shadow-lg",
+        "flex items-center gap-3 rounded-lg border border-border bg-card py-2 ps-4 pe-2 text-card-foreground shadow-lg look:rounded-xl look:border-transparent look:ps-5 look:dark:bg-muted",
         "motion-safe:data-[state=closed]:animate-toast-out motion-safe:data-[state=open]:animate-toast-in",
         // Follows the finger while it's swiped, springs back if let go early,
         // and leaves from where the swipe ended.

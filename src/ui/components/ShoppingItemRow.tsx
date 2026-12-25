@@ -9,6 +9,7 @@ import { Avatar } from "./Avatar";
 import { Checkbox } from "./Checkbox";
 import { Chip } from "./Chip";
 import { IconButton } from "./IconButton";
+import { rowLook } from "./row-styles";
 import { UserText } from "./UserText";
 
 export type ShoppingItemPerson = {
@@ -119,6 +120,7 @@ export function ShoppingItemRow(props: ShoppingItemRowProps) {
         disabled={disabled}
         className={cn(
           "flex min-h-11 w-full flex-col items-start gap-1 rounded-md px-1 py-2 text-start hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+          rowLook,
           disabled && "cursor-not-allowed opacity-50",
         )}
       >

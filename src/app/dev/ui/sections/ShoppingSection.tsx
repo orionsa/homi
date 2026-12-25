@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
-import { ShoppingItemRow, toast } from "@/ui";
+import { RowList, ShoppingItemRow, toast } from "@/ui";
 
 import { GalleryRow, GallerySection } from "./GallerySection";
 import { sampleMembers } from "./sample-people";
@@ -29,7 +29,7 @@ export function ShoppingItemRowSection() {
   return (
     <GallerySection code="ShoppingItemRow" name={t("components.shoppingItemRow")}>
       <GalleryRow label={t("rows.shoppingList")}>
-        <ul className="flex w-full flex-col">
+        <RowList lines={false}>
           <li>
             <ShoppingItemRow
               mode="list"
@@ -68,10 +68,10 @@ export function ShoppingItemRowSection() {
               disabled
             />
           </li>
-        </ul>
+        </RowList>
       </GalleryRow>
       <GalleryRow label={t("rows.shoppingMode")}>
-        <ul className="flex w-full flex-col">
+        <RowList lines={false}>
           <li>
             <ShoppingItemRow
               mode="shop"
@@ -108,7 +108,7 @@ export function ShoppingItemRowSection() {
               disabled
             />
           </li>
-        </ul>
+        </RowList>
       </GalleryRow>
     </GallerySection>
   );

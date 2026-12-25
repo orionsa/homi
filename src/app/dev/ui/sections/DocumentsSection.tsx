@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 
-import { DocumentRow, FileRow, toast } from "@/ui";
+import { DocumentRow, FileRow, RowList, toast } from "@/ui";
 
 import { GalleryRow, GallerySection } from "./GallerySection";
 import { sampleMembers } from "./sample-people";
@@ -33,7 +33,7 @@ export function DocumentRowSection() {
   return (
     <GallerySection code="DocumentRow" name={t("components.documentRow")}>
       <GalleryRow label={t("rows.documentRows")}>
-        <ul className="flex w-full flex-col">
+        <RowList lines={false}>
           <li>
             <DocumentRow
               href={href}
@@ -112,7 +112,7 @@ export function DocumentRowSection() {
               state={{ label: documents("row.open"), tone: "accent" }}
             />
           </li>
-        </ul>
+        </RowList>
       </GalleryRow>
     </GallerySection>
   );

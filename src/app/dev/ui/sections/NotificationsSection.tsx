@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 
-import { NotificationBell, NotificationRow } from "@/ui";
+import { NotificationBell, NotificationRow, RowList } from "@/ui";
 
 import { GalleryRow, GallerySection } from "./GallerySection";
 
@@ -33,28 +33,30 @@ export function NotificationRowSection() {
   const t = useTranslations("gallery");
   return (
     <GallerySection code="NotificationRow" name={t("components.notificationRow")}>
-      <ul className="flex max-w-md flex-col">
-        <li>
-          <NotificationRow
-            href="#gallery-NotificationRow"
-            title={t("samples.notificationTitle")}
-            body={t("samples.notificationBody")}
-            when="17/12/2026 · 09:30"
-            unread
-            unreadLabel={t("samples.unreadMark")}
-          />
-        </li>
-        <li>
-          <NotificationRow
-            href="#gallery-NotificationRow"
-            title={t("samples.notificationTitle")}
-            body={t("samples.notificationBody")}
-            when="16/12/2026 · 18:05"
-            unread={false}
-            unreadLabel={t("samples.unreadMark")}
-          />
-        </li>
-      </ul>
+      <div className="max-w-md">
+        <RowList lines={false}>
+          <li>
+            <NotificationRow
+              href="#gallery-NotificationRow"
+              title={t("samples.notificationTitle")}
+              body={t("samples.notificationBody")}
+              when="17/12/2026 · 09:30"
+              unread
+              unreadLabel={t("samples.unreadMark")}
+            />
+          </li>
+          <li>
+            <NotificationRow
+              href="#gallery-NotificationRow"
+              title={t("samples.notificationTitle")}
+              body={t("samples.notificationBody")}
+              when="16/12/2026 · 18:05"
+              unread={false}
+              unreadLabel={t("samples.unreadMark")}
+            />
+          </li>
+        </RowList>
+      </div>
     </GallerySection>
   );
 }

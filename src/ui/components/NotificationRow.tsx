@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { cn } from "../lib/utils";
+import { rowLook } from "./row-styles";
 
 export type NotificationRowProps = {
   /** The notification's title, already written in the member's language. */
@@ -36,7 +37,10 @@ export function NotificationRow({
       href={href}
       data-testid="notification-row"
       data-unread={unread ? "true" : "false"}
-      className="flex min-h-11 items-start gap-3 rounded-md px-1 py-2 hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      className={cn(
+        "flex min-h-11 items-start gap-3 rounded-md px-1 py-2 hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+        rowLook,
+      )}
     >
       <span className="mt-2 flex size-2.5 shrink-0 items-center justify-center">
         {unread ? <span aria-hidden="true" className="size-2.5 rounded-full bg-info" /> : null}

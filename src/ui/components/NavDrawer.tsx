@@ -157,7 +157,7 @@ export function NavDrawer({ open, onOpenChange, title, closeLabel, children }: N
         dir={dir}
         aria-describedby={undefined}
         data-testid="nav-drawer"
-        className="touch-pan-y"
+        className="touch-pan-y look:bg-hero on-hero"
         onOpenAutoFocus={(event) => {
           opener.current =
             document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -179,6 +179,9 @@ export function NavDrawer({ open, onOpenChange, title, closeLabel, children }: N
         onPointerMove={onPointerMove}
         onPointerUp={onPointerEnd}
         onPointerCancel={onPointerEnd}
+        // A swipe that starts on a link moves the drawer. Otherwise the browser
+        // would drag the link itself, and the drawer would lose the swipe.
+        onDragStart={(event) => event.preventDefault()}
         onClickCapture={(event) => {
           // The click that ends a swipe doesn't also press a link.
           if (justSwiped.current) {

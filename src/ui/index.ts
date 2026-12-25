@@ -98,6 +98,16 @@ export {
   type QuickAddButtonProps,
   type QuickAddKind,
 } from "./components/QuickAddButton";
+export { RowList, type RowListProps } from "./components/RowList";
+export { HeroPanel } from "./components/HeroPanel";
+export { SummaryCard, type SummaryCardProps, type SummaryPerson } from "./components/SummaryCard";
+export {
+  shareBars,
+  SummaryBars,
+  type SummaryBarsProps,
+  type SummaryColumn,
+  type TimelineSlot,
+} from "./components/SummaryBars";
 export { SectionTabs, type SectionTab, type SectionTabsProps } from "./components/SectionTabs";
 export {
   SegmentedControl,
@@ -152,6 +162,7 @@ export {
 export { NavMenuProvider, TopBar, type TopBarProps } from "./components/TopBar";
 export { TextLink, type TextLinkProps } from "./components/TextLink";
 export { UserText, type UserTextProps } from "./components/UserText";
+export { DesignProvider, useDesign } from "./DesignProvider";
 export { DirectionProvider } from "./direction";
 export { fontVariables } from "./fonts";
 export { hatchBackground } from "./hatch";
@@ -202,6 +213,7 @@ export {
   isCategoryColor,
   type CategoryColor,
 } from "./category-colors";
+export { defaultLook, isLook, looks, parseLook, type Design, type LookId } from "./looks";
 export { firstWord, memberLabels, type LabelledMember } from "./member-labels";
 export {
   isMemberColor,
@@ -212,8 +224,10 @@ export {
 export { defaultPalette, isPalette, palettes, parsePalette, type PaletteId } from "./palettes";
 export {
   defaultTheme,
+  htmlDesignAttributes,
   htmlThemeAttributes,
   isTheme,
+  lookBackgrounds,
   parseTheme,
   themeBackgrounds,
   themeColors,

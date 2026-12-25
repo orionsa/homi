@@ -1,6 +1,8 @@
 import Link from "next/link";
 
 import { CalendarDays, IconGlyph } from "../icons";
+import { cn } from "../lib/utils";
+import { rowIconLook, rowLook } from "./row-styles";
 import { UserText } from "./UserText";
 
 export type EventRowProps = {
@@ -27,9 +29,12 @@ export function EventRow({ title, when, location, participants, href }: EventRow
   return (
     <Link
       href={href}
-      className="flex min-h-11 items-start gap-3 rounded-md px-1 py-2 hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      className={cn(
+        "flex min-h-11 items-start gap-3 rounded-md px-1 py-2 hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring look:items-center",
+        rowLook,
+      )}
     >
-      <span className="mt-0.5 shrink-0 text-muted-foreground">
+      <span className={cn("mt-0.5 shrink-0 text-muted-foreground", rowIconLook)}>
         <IconGlyph icon={CalendarDays} />
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-1">

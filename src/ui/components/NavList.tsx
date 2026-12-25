@@ -19,6 +19,8 @@ export type NavListItem = {
   group: "parts" | "house";
   /** The screen being shown is in this part. */
   current: boolean;
+  /** "large" for the parts used most, in the new look only (spec 012, AC-5.1). */
+  size?: "large" | "small";
   /**
    * A number shown at the end, such as tasks waiting for the person's answer
    * (spec 007, AC-2.2), with what it counts for screen readers ("2 waiting
@@ -49,13 +51,18 @@ export type NavChoiceHandler = (choice: { stay: boolean }) => void;
 export const NavChoiceContext = createContext<NavChoiceHandler | null>(null);
 
 const itemClass =
-  "flex min-h-11 w-full items-center gap-3 rounded-md px-3 text-body text-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [&_svg]:size-5 [&_svg]:shrink-0";
-const currentClass = "bg-accent font-bold text-accent-foreground hover:bg-accent";
+  "flex min-h-11 w-full items-center gap-3 rounded-md px-3 text-body text-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring look:rounded-full look:px-4 [&_svg]:size-5 [&_svg]:shrink-0";
+const largeClass = "look:min-h-14 look:text-subtitle look:[&_svg]:size-6";
+const currentClass =
+  "bg-accent font-bold text-accent-foreground hover:bg-accent look:bg-hero-foreground look:text-hero look:hover:bg-hero-foreground";
 
 /**
  * The app's navigation (spec 006, AC-1.2, AC-2.1; contracts/navigation.md):
  * the logo and the house, the parts of the app, the house's items, then
  * sign-out. Used inside the drawer on phones and the sidebar on computers.
+ *
+ * In the new look it sits on the look's own colour (`on-hero`), with Today,
+ * Tasks, Money and Shopping large and space in place of the dividers.
  *
  * The current item is marked with the accent colour and `aria-current`. A
  * tapped item is marked at once, before its screen arrives, and shows a
@@ -115,7 +122,11 @@ export function NavList({
               replace={onChoice !== null}
               aria-current={current ? "page" : undefined}
               data-nav-item={item.id}
-              className={cn(itemClass, current && currentClass)}
+              className={cn(
+                itemClass,
+                item.size === "large" && largeClass,
+                current && currentClass,
+              )}
               onClick={(event) => choose(event, item)}
             >
               <Icon aria-hidden="true" focusable="false" />
@@ -123,7 +134,7 @@ export function NavList({
               {item.count && item.count.value > 0 ? (
                 <span
                   data-testid="nav-count"
-                  className="min-w-6 shrink-0 rounded-full bg-info px-1.5 text-center text-caption font-bold text-info-foreground"
+                  className="min-w-6 shrink-0 rounded-full bg-info px-1.5 text-center text-caption font-bold text-info-foreground look:bg-bright look:text-bright-foreground"
                 >
                   <span aria-hidden="true">{item.count.value}</span>
                   <span className="sr-only">{item.count.label}</span>
@@ -157,9 +168,9 @@ export function NavList({
       </div>
       {quickAdd ? <div className="px-1">{quickAdd}</div> : null}
       {list(group("parts"))}
-      <hr className="border-border" />
+      <hr className="border-border look:border-transparent" />
       {list(group("house"))}
-      <hr className="border-border" />
+      <hr className="border-border look:border-transparent" />
       <form method="post" action={signOut.action}>
         <button type="submit" className={itemClass}>
           <LogOut aria-hidden="true" focusable="false" className="rtl:-scale-x-100" />

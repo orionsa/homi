@@ -42,6 +42,7 @@ export default async function ShellLayout({ children }: { children: ReactNode })
     icon: entry.icon,
     href: entry.href,
     group: entry.group,
+    size: entry.size,
     matches: entry.matches,
     ...(entry.id === "tasks" && waiting > 0
       ? { count: { value: waiting, label: navigation("waitingCount", { count: waiting }) } }

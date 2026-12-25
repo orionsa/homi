@@ -5,6 +5,7 @@ import { cn } from "../lib/utils";
 import type { MemberColor } from "../member-colors";
 import { Avatar } from "./Avatar";
 import { Chip, type ChipTone } from "./Chip";
+import { rowIconLook, rowLook } from "./row-styles";
 import { UserText } from "./UserText";
 
 /** Whose a document is: a member (kids included) or a car. Without one, it's the house's. */
@@ -68,9 +69,12 @@ export function DocumentRow({
   return (
     <Link
       href={href}
-      className="flex min-h-11 items-start gap-3 rounded-md px-1 py-2 hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      className={cn(
+        "flex min-h-11 items-start gap-3 rounded-md px-1 py-2 hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring look:items-center",
+        rowLook,
+      )}
     >
-      <span aria-hidden="true" className="mt-0.5 shrink-0 text-muted-foreground">
+      <span aria-hidden="true" className={cn("mt-0.5 shrink-0 text-muted-foreground", rowIconLook)}>
         <IconGlyph icon={FileText} />
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-1">
@@ -85,7 +89,9 @@ export function DocumentRow({
         </span>
         {state ? (
           <span className="flex">
-            <Chip tone={state.tone}>{state.label}</Chip>
+            <Chip tone={state.tone} wrap="look">
+              {state.label}
+            </Chip>
           </span>
         ) : null}
       </span>

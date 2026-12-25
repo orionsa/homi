@@ -16,6 +16,7 @@ import {
   MonthSwitcher,
   PieChart,
   ProgressBar,
+  RowList,
   SegmentedControl,
   ShareBar,
   SummaryTiles,
@@ -91,6 +92,26 @@ export function AmountInputSection() {
         </div>
       </GalleryRow>
     </GallerySection>
+  );
+}
+
+/** AmountInput on the look's own colour (HeroPanel, spec 012): filled, and with an error. */
+export function HeroAmountSample() {
+  const money = useTranslations("money");
+  const amountErrors = useTranslations("amountErrors");
+  return (
+    <div className="flex flex-col gap-4">
+      <AmountInput
+        label={money("amount")}
+        defaultValue={41280}
+        errorMessage={(error) => amountErrors(error)}
+      />
+      <AmountInput
+        label={money("amount")}
+        error={amountErrors("too-many-decimals")}
+        errorMessage={(error) => amountErrors(error)}
+      />
+    </div>
   );
 }
 
@@ -278,7 +299,7 @@ export function MoneyRowSection() {
   return (
     <GallerySection code="MoneyRow" name={t("components.moneyRow")}>
       <GalleryRow label={t("rows.moneyRows")}>
-        <ul className="flex w-full flex-col">
+        <RowList lines={false}>
           <li>
             <MoneyRow
               amount={48230}
@@ -333,7 +354,7 @@ export function MoneyRowSection() {
               href="#gallery-MoneyRow"
             />
           </li>
-        </ul>
+        </RowList>
       </GalleryRow>
     </GallerySection>
   );

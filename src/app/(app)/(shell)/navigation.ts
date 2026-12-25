@@ -34,6 +34,8 @@ export type NavEntry = {
   href: string;
   /** "parts" of the app first, then the house's items, after a divider. */
   group: "parts" | "house";
+  /** How big it is in the new look (spec 012, AC-5.1): the parts of the app are large. */
+  size: "large" | "small";
   /** The release switch it needs (or every one of several); none means always shown. */
   feature?: Feature | readonly Feature[];
   /**
@@ -45,7 +47,15 @@ export type NavEntry = {
 
 /** The list, in the order it's shown (contracts/navigation.md, "The list"). */
 export const NAV_ENTRIES: readonly NavEntry[] = [
-  { id: "today", labelKey: "today", icon: "today", href: "/", group: "parts", matches: ["/"] },
+  {
+    id: "today",
+    labelKey: "today",
+    icon: "today",
+    href: "/",
+    group: "parts",
+    size: "large",
+    matches: ["/"],
+  },
   {
     // Spec 007 (AC-4.5): after Today and before Money; the calendar is inside it.
     id: "tasks",
@@ -53,6 +63,7 @@ export const NAV_ENTRIES: readonly NavEntry[] = [
     icon: "tasks",
     href: "/tasks",
     group: "parts",
+    size: "large",
     feature: "tasks",
     matches: ["/tasks"],
   },
@@ -62,6 +73,7 @@ export const NAV_ENTRIES: readonly NavEntry[] = [
     icon: "money",
     href: "/money",
     group: "parts",
+    size: "large",
     feature: "finance",
     matches: ["/money"],
   },
@@ -71,6 +83,7 @@ export const NAV_ENTRIES: readonly NavEntry[] = [
     icon: "shopping",
     href: "/shopping",
     group: "parts",
+    size: "large",
     // Shopping is released only after money (spec 005, Assumptions).
     feature: ["shopping", "finance"],
     matches: ["/shopping"],
@@ -82,6 +95,7 @@ export const NAV_ENTRIES: readonly NavEntry[] = [
     icon: "events",
     href: "/events",
     group: "house",
+    size: "small",
     feature: "tasks",
     matches: ["/events"],
   },
@@ -92,6 +106,7 @@ export const NAV_ENTRIES: readonly NavEntry[] = [
     icon: "documents",
     href: "/documents",
     group: "house",
+    size: "small",
     feature: ["documents", "tasks"],
     matches: ["/documents"],
   },
@@ -101,6 +116,7 @@ export const NAV_ENTRIES: readonly NavEntry[] = [
     icon: "houseSettings",
     href: "/settings/house",
     group: "house",
+    size: "small",
     feature: "houses",
     matches: ["/settings"],
   },
@@ -110,6 +126,7 @@ export const NAV_ENTRIES: readonly NavEntry[] = [
     icon: "members",
     href: "/members",
     group: "house",
+    size: "small",
     feature: "houses",
     matches: ["/members"],
   },
@@ -119,6 +136,7 @@ export const NAV_ENTRIES: readonly NavEntry[] = [
     icon: "profile",
     href: "/profile",
     group: "house",
+    size: "small",
     matches: ["/profile"],
   },
 ];
