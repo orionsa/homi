@@ -20,7 +20,7 @@ export function PageBody({
     <Element
       id={Element === "main" ? "main" : undefined}
       data-testid="page-body"
-      className="mx-auto flex w-full max-w-[75rem] min-w-0 flex-col gap-6 px-4 pt-4 pb-28 lg:px-8 lg:pt-6 lg:pb-10"
+      className="mx-auto flex w-full max-w-[75rem] min-w-0 flex-col gap-6 px-4 pt-4 pb-28 lg:px-8 lg:pt-6 lg:pb-10 look:pt-2 look:lg:pt-2"
     >
       {children}
     </Element>

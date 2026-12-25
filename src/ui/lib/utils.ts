@@ -10,9 +10,9 @@ const twMerge = extendTailwindMerge({
   extend: {
     theme: {
       text: [
-        "hero",
-        "hero-md",
-        "hero-sm",
+        "summary",
+        "summary-md",
+        "summary-sm",
         "display",
         "title",
         "subtitle",

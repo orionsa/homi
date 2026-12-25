@@ -11,7 +11,8 @@ import { CURRENT_DESIGN, DESIGN_COOKIE } from "./src/lib/design-cookie";
  *
  * Every test runs four times: on an iPhone-size screen (Safari's engine) and
  * an Android-size screen (Chrome's engine), each in Hebrew and in English.
- * The frame's layout and navigation tests (tests/e2e/shell/) also run on a
+ * The frame's layout and navigation tests (tests/e2e/shell/, and
+ * tests/e2e/look/frame.spec.ts) also run on a
  * computer screen, 1440 × 900, in both languages (spec 006, research R11);
  * feature tests stay on phones, since behaviour doesn't change with width.
  *
@@ -113,7 +114,7 @@ export default defineConfig({
     ),
     ...languages.map((language) => ({
       name: `desktop-${language.name}`,
-      testMatch: /[\\/]e2e[\\/]shell[\\/].*\.spec\.ts$/,
+      testMatch: /[\\/]e2e[\\/](shell[\\/].*|look[\\/]frame)\.spec\.ts$/,
       use: {
         ...devices["Desktop Chrome"],
         viewport: { width: 1440, height: 900 },

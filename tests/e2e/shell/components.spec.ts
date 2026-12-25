@@ -1,5 +1,7 @@
 import { expect, test, type Locator, type Page, type TestInfo } from "@playwright/test";
 
+import { designOf } from "../helpers";
+
 // Spec 006, T002: the frame's pieces in the component gallery (/dev/ui),
 // at phone and computer size (research R11). No sign-in needed: the gallery's
 // language switch is in its address.
@@ -189,8 +191,10 @@ test.describe("006 frame pieces in the gallery", () => {
     await expect(floating).toBeVisible();
     const screen = page.viewportSize()!;
     const round = await box(floating);
-    expect(round.width).toBe(56);
-    expect(round.height).toBe(56);
+    // 56 px, and 64 px in the new look (spec 012).
+    const size = designOf(testInfo) === "look" ? 64 : 56;
+    expect(round.width).toBe(size);
+    expect(round.height).toBe(size);
     expect(screen.height - (round.y + round.height)).toBeLessThan(40);
     if (hebrew) expect(round.x).toBeLessThan(40);
     else expect(screen.width - (round.x + round.width)).toBeLessThan(40);

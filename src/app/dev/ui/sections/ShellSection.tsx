@@ -13,6 +13,7 @@ import {
   NavDrawer,
   NavList,
   NavMenuProvider,
+  NotificationBell,
   PageBody,
   QuickAddButton,
   SectionTabs,
@@ -23,66 +24,42 @@ import {
   type QuickAddKind,
 } from "@/ui";
 
+import { NAV_ENTRIES, type NavId } from "../../../(app)/(shell)/navigation";
 import { GalleryRow, GallerySection } from "./GallerySection";
 
 // Spec 006: the app's frame, shown with made-up content. Links stay on this
 // page (#…), and only sign-out leaves it.
 
+/** Where each item of the sample menu leads: another heading on this page. */
+const targets: Record<NavId, string> = {
+  today: "NavDrawer",
+  tasks: "TaskRow",
+  money: "SideNav",
+  shopping: "ShoppingItemRow",
+  events: "EventRow",
+  documents: "DocumentRow",
+  houseSettings: "TopBar",
+  members: "QuickAddButton",
+  profile: "SectionTabs",
+};
+
+/** The app's own list (navigation.ts), with Today current and two tasks waiting. */
 function useSampleNavigation() {
   const nav = useTranslations("navigation");
   const common = useTranslations("common");
   const t = useTranslations("gallery");
-  const items: NavListItem[] = [
-    {
-      id: "today",
-      label: nav("today"),
-      icon: "today",
-      href: "#gallery-NavDrawer",
-      group: "parts",
-      current: true,
-    },
-    {
-      id: "tasks",
-      label: nav("tasks"),
-      icon: "tasks",
-      href: "#gallery-TaskRow",
-      group: "parts",
-      current: false,
-      count: { value: 2, label: t("samples.waitingCount", { count: 2 }) },
-    },
-    {
-      id: "money",
-      label: nav("money"),
-      icon: "money",
-      href: "#gallery-SideNav",
-      group: "parts",
-      current: false,
-    },
-    {
-      id: "houseSettings",
-      label: nav("houseSettings"),
-      icon: "houseSettings",
-      href: "#gallery-TopBar",
-      group: "house",
-      current: false,
-    },
-    {
-      id: "members",
-      label: nav("members"),
-      icon: "members",
-      href: "#gallery-QuickAddButton",
-      group: "house",
-      current: false,
-    },
-    {
-      id: "profile",
-      label: nav("profile"),
-      icon: "profile",
-      href: "#gallery-SectionTabs",
-      group: "house",
-      current: false,
-    },
-  ];
+  const items: NavListItem[] = NAV_ENTRIES.map((entry) => ({
+    id: entry.id,
+    label: nav(entry.labelKey),
+    icon: entry.icon,
+    href: `#gallery-${targets[entry.id]}`,
+    group: entry.group,
+    size: entry.size,
+    current: entry.id === "today",
+    ...(entry.id === "tasks"
+      ? { count: { value: 2, label: t("samples.waitingCount", { count: 2 }) } }
+      : {}),
+  }));
   return {
     label: nav("label"),
     items,
@@ -148,12 +125,14 @@ export function SideNavSection() {
   const nav = useTranslations("navigation");
   const navigation = useSampleNavigation();
   const kinds = useSampleKinds();
+  const bell = (count: number) => nav("bell", { count });
   return (
     <GallerySection code="SideNav" name={t("components.sideNav")}>
       <GalleryRow label={t("rows.sidebar")}>
         <SideNav
           {...navigation}
           placement="inline"
+          bell={<NotificationBell href="#gallery-NotificationBell" count={2} label={bell(2)} />}
           quickAdd={
             <QuickAddButton kinds={kinds.slice(0, 1)} label={nav("add")} variant="labelled" />
           }
@@ -172,7 +151,17 @@ export function TopBarSection() {
     <GallerySection code="TopBar" name={t("components.topBar")}>
       <GalleryRow label={t("rows.topBars")}>
         <div className="flex w-full flex-col gap-2" data-testid="top-bar-samples">
-          <NavMenuProvider label={nav("menu")} onOpen={() => setOpened(opened + 1)}>
+          <NavMenuProvider
+            label={nav("menu")}
+            onOpen={() => setOpened(opened + 1)}
+            end={
+              <NotificationBell
+                href="#gallery-NotificationBell"
+                count={2}
+                label={nav("bell", { count: 2 })}
+              />
+            }
+          >
             <TopBar title={nav("today")} sticky={false} />
             <TopBar
               title={t("samples.billsTitle")}

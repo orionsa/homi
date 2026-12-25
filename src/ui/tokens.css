@@ -162,9 +162,9 @@
   --corner-xl: 1.75rem;
 
   /* The summary card's big number: 64 px, down to 36 px as it gets longer. */
-  --text-hero-size: 4rem;
-  --text-hero-md-size: 3rem;
-  --text-hero-sm-size: 2.25rem;
+  --text-summary-size: 4rem;
+  --text-summary-md-size: 3rem;
+  --text-summary-sm-size: 2.25rem;
 
   /* Member colours 1–12 as bars on the summary card: each mixed with 55%
      white, because the exact ones are too close to the card. */
@@ -198,6 +198,7 @@
   --hero-foreground: #ffffff;
   --hero-muted: #cbe4ee;
   --hero-bar: light-dark(#3c7690, #3f84a2);
+  --hero-soft: light-dark(#195a76, #1c6786);
   --bright: #7cf2dc;
   --bright-foreground: light-dark(#0a2230, #06131a);
   --success: light-dark(#166534, #4ade80);
@@ -226,6 +227,7 @@
   --hero-foreground: #ffffff;
   --hero-muted: #d0d1ee;
   --hero-bar: light-dark(#5b5e9c, #5a5ea6);
+  --hero-soft: light-dark(#34366e, #3a3e84);
   --bright: #ffb08a;
   --bright-foreground: light-dark(#15162b, #0b0c1a);
   --success: light-dark(#166534, #4ade80);
@@ -236,4 +238,24 @@
   --danger-foreground: light-dark(#ffffff, #0b0c1a);
   --info: light-dark(#1d4ed8, #60a5fa);
   --info-foreground: light-dark(#ffffff, #0b0c1a);
+}
+
+/*
+ * On the look's own colour (spec 012): the menu, the sidebar and the summary
+ * card's panel are `look:bg-hero on-hero`. Everything inside takes its colours
+ * from here, so an ordinary icon button, field or logo is readable on it
+ * without knowing where it is. Nothing changes in today's design.
+ */
+[data-look] .on-hero {
+  color: var(--hero-foreground);
+  --foreground: var(--hero-foreground);
+  --muted-foreground: var(--hero-muted);
+  --card: var(--hero-soft);
+  --card-foreground: var(--hero-foreground);
+  --muted: var(--hero-soft);
+  --border: var(--hero-bar);
+  --input: var(--hero-muted);
+  --accent: var(--bright);
+  --accent-foreground: var(--bright-foreground);
+  --ring: var(--bright);
 }

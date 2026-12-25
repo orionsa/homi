@@ -181,6 +181,7 @@
   --color-hero-foreground: var(--hero-foreground);
   --color-hero-muted: var(--hero-muted);
   --color-hero-bar: var(--hero-bar);
+  --color-hero-soft: var(--hero-soft);
   --color-bright: var(--bright);
   --color-bright-foreground: var(--bright-foreground);
   --color-success: var(--success);
@@ -220,12 +221,12 @@
   --color-current: currentColor;
 
   /* The summary card's number, in the new look only: smaller as it gets longer. */
-  --text-hero: var(--text-hero-size);
-  --text-hero--line-height: 1;
-  --text-hero-md: var(--text-hero-md-size);
-  --text-hero-md--line-height: 1;
-  --text-hero-sm: var(--text-hero-sm-size);
-  --text-hero-sm--line-height: 1;
+  --text-summary: var(--text-summary-size);
+  --text-summary--line-height: 1;
+  --text-summary-md: var(--text-summary-md-size);
+  --text-summary-md--line-height: 1;
+  --text-summary-sm: var(--text-summary-sm-size);
+  --text-summary-sm--line-height: 1;
   --text-display: var(--text-display-size);
   --text-display--line-height: var(--text-display-line-height);
   --text-title: var(--text-title-size);

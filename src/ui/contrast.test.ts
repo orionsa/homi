@@ -191,6 +191,13 @@ describe("both looks meet AA contrast in light and dark (spec 012, contracts/loo
       { text: "--card-foreground", on: "--card" },
       { text: "--hero-foreground", on: "--hero" },
       { text: "--hero-muted", on: "--hero" },
+      // The menu, the sidebar and what sits in them (tokens.css, `.on-hero`).
+      { text: "--bright", on: "--hero" },
+      ...["--hero-foreground", "--hero-muted", "--bright"].map((one) => ({
+        text: one,
+        on: "--hero-soft",
+      })),
+      { text: "--hero", on: "--hero-foreground" },
       ...["--accent", "--bright", ...statuses].map((on) => ({ text: `${on}-foreground`, on })),
       ...memberColors.map((n) => ({ text: "--member-foreground", on: `--member-${n}` })),
     ];
@@ -198,7 +205,7 @@ describe("both looks meet AA contrast in light and dark (spec 012, contracts/loo
     const shapes = [
       { text: "--input", on: "--background" },
       { text: "--input", on: "--card" },
-      { text: "--bright", on: "--hero" },
+      { text: "--hero-muted", on: "--hero" },
       { text: "--bright", on: "--hero-bar" },
       ...memberColors.map((n) => ({ text: `--member-bar-${n}`, on: "--hero" })),
     ];

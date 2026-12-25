@@ -117,14 +117,15 @@ No setup task. The plan (PR #157) and this list are the setup. No new package (p
     4. At 320 px, in Hebrew and in English, nothing is cut or overlaps.
     5. Choose "current": every piece looks as it does today.
 
-- [ ] T003 [US5] Restyle the menu, sidebar, top bar, "+" and section bars, and style the error and "not found" pages, in src/ui/components/NavList.tsx
+- [x] T003 [US5] Restyle the menu, sidebar, top bar, "+" and section bars, and style the error and "not found" pages, in src/ui/components/NavList.tsx
   - **Blocked by**: T002
   - **Covers**: AC-5.1, AC-5.2, AC-5.3, AC-5.4
   - **Files**:
     - src/ui/components/ NavDrawer, NavList, SideNav, TopBar, NotificationBell, QuickAddButton, SectionTabs, PageBody;
     - (shell)/navigation.ts (`NavEntry` gains `size`) and navigation.test.ts, (shell)/ShellClient.tsx, (shell)/layout.tsx;
     - src/app/error.tsx, src/app/not-found.tsx;
-    - src/app/dev/ui/sections/ShellSection.tsx, tests/e2e/look/frame.spec.ts (new), tests/e2e/shell/navigation.spec.ts, tests/e2e/errors.spec.ts;
+    - src/ui/tokens.css, src/app/globals.css, src/ui/contrast.test.ts (`on-hero`, `hero-soft`; the big number's sizes renamed `text-summary…`), contracts/look.md;
+    - src/app/dev/ui/sections/ShellSection.tsx (its sample menu is `NAV_ENTRIES`), tests/e2e/look/frame.spec.ts (new; runs on computers too, playwright.config.ts), tests/e2e/shell/components.spec.ts, tests/e2e/errors.spec.ts;
     - docs/architecture/ui-components.md.
   - **Acceptance criteria**:
     - The panel and the sidebar are as contracts/ui-components.md says; the order is `NAV_ENTRIES`', unchanged. Today, Tasks, Money and Shopping are large.

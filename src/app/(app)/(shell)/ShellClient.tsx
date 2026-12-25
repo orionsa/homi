@@ -137,6 +137,7 @@ export function ShellClient({
     icon: item.icon,
     href: item.href,
     group: item.group,
+    size: item.size,
     current: item.id === currentId,
     count: item.count,
   }));

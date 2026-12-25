@@ -157,7 +157,7 @@ export function NavDrawer({ open, onOpenChange, title, closeLabel, children }: N
         dir={dir}
         aria-describedby={undefined}
         data-testid="nav-drawer"
-        className="touch-pan-y"
+        className="touch-pan-y look:bg-hero on-hero"
         onOpenAutoFocus={(event) => {
           opener.current =
             document.activeElement instanceof HTMLElement ? document.activeElement : null;

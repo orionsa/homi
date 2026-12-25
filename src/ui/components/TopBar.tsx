@@ -3,6 +3,7 @@
 import { createContext, useContext, type ReactNode } from "react";
 
 import { ArrowLeft, Menu } from "../icons";
+import { cn } from "../lib/utils";
 import { Button } from "./Button";
 import { IconButton } from "./IconButton";
 import { Text } from "./Text";
@@ -39,6 +40,9 @@ export type TopBarProps = {
   userText?: boolean;
 };
 
+/** The new look: the menu button and "Back" are filled, like the bell. */
+const roundLook = "look:*:bg-card look:*:hover:bg-muted";
+
 /**
  * The bar at the top of every framed screen (spec 006, AC-1.1, AC-1.8,
  * AC-2.1): the menu button (under 1024 px, inside a NavMenuProvider) or
@@ -52,15 +56,17 @@ export function TopBar({ title, back, sticky = true, userText = false }: TopBarP
     <header
       className={
         (sticky ? "sticky top-0 z-20 " : "") +
-        "flex min-h-14 min-w-0 items-center gap-1 border-b border-border bg-background px-2 lg:px-6"
+        "flex min-h-14 min-w-0 items-center gap-1 border-b border-border bg-background px-2 lg:px-6 look:min-h-16 look:border-transparent look:px-3 look:lg:px-6"
       }
     >
       {back ? (
-        <Button href={back.href} variant="ghost" size="sm" icon={ArrowLeft}>
-          {back.label}
-        </Button>
+        <span className={cn("shrink-0", roundLook)}>
+          <Button href={back.href} variant="ghost" size="sm" icon={ArrowLeft}>
+            {back.label}
+          </Button>
+        </span>
       ) : menu ? (
-        <span className="shrink-0 lg:hidden">
+        <span className={cn("shrink-0 lg:hidden", roundLook)}>
           <IconButton icon={Menu} label={menu.label} onClick={menu.onOpen} />
         </span>
       ) : null}

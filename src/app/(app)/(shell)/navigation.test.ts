@@ -36,6 +36,13 @@ describe("006 AC-1.2 the navigation's list", () => {
     ]);
   });
 
+  it("012 AC-5.1 today, tasks, money and shopping are large, the others small", () => {
+    const sized = (size: string) =>
+      NAV_ENTRIES.filter((entry) => entry.size === size).map((entry) => entry.id);
+    expect(sized("large")).toEqual(["today", "tasks", "money", "shopping"]);
+    expect(sized("small")).toEqual(["events", "documents", "houseSettings", "members", "profile"]);
+  });
+
   it("gives each item its own message key and icon", () => {
     for (const entry of NAV_ENTRIES) {
       expect(entry.labelKey).toBe(entry.id);
