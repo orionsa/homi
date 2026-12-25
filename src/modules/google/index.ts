@@ -7,6 +7,8 @@ export { GoogleCallError, type GoogleClient, type GoogleGrant } from "./client/g
 export { httpGoogleClient } from "./client/http";
 export { googleSettings, type GoogleSettings } from "./client/settings";
 export { connectDrive } from "./commands/connect";
+export { getExportScreen, type ExportScreen } from "./queries/export-screen";
+export { MAX_MONTHS } from "./rules/export-range";
 export { GOOGLE_ERROR_CODES, GoogleError, isGoogleError, type GoogleErrorCode } from "./errors";
 export {
   isFixedTestHost,

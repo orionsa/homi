@@ -63,6 +63,9 @@ export function ButtonSection() {
         <Button variant="secondary" href="#gallery-top">
           {t("samples.toTop")}
         </Button>
+        <Button variant="secondary" href="/dev/ui" external="new-tab">
+          {t("samples.newTab")}
+        </Button>
       </GalleryRow>
       <GalleryRow label={t("rows.fullWidth")}>
         <Button variant="primary" fullWidth>

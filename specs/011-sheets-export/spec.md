@@ -167,6 +167,7 @@ Only adults can export, only their own house's money, and only into their own Go
 - **Google's limits on how often a spreadsheet can be written:** a large refresh may take longer, but must finish within the night's run or be retried the next night (AC-4.3).
 - **Time zone:** months are the house's months, as in Homi; an expense at 23:30 on 31 March is in March.
 - **A spreadsheet the adult renamed or moved to another folder** is still the one refreshed.
+- **The house's money starts more than 10 years ago** (over 120 months, usually a mistyped year): nothing is exported. The screen says which month it starts in and to check for a wrong date (product owner, 2026-12-25).
 - **The adult's Drive is full:** the export fails with a plain message (AC-1.8); a refresh counts it as a failed night (AC-4.3).
 
 ## Requirements *(mandatory)*

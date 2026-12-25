@@ -79,6 +79,23 @@ describe("Button", () => {
     expect(html).not.toContain("type=");
   });
 
+  it("a link out of Homi opens in a new tab without telling it where it came from", () => {
+    const html = renderToStaticMarkup(
+      <Button href="https://example.com/" external="new-tab">
+        Open
+      </Button>,
+    );
+    expect(html).toContain('target="_blank"');
+    expect(html).toContain('rel="noopener noreferrer"');
+    expect(
+      renderToStaticMarkup(
+        <Button href="/google/connect" external="same-tab">
+          Connect
+        </Button>,
+      ),
+    ).not.toContain("target=");
+  });
+
   it("a show-and-hide button says whether its part is shown", () => {
     const html = renderToStaticMarkup(
       <Button variant="ghost" expanded={false} controls="details">

@@ -116,6 +116,7 @@ export {
   type DeletedKind,
   type DeletedRecord,
 } from "./queries/listDeleted";
+export { getFirstMonth } from "./queries/getFirstMonth";
 export { getMonthSummary } from "./queries/getMonthSummary";
 export { getBudgetProgress, type BudgetProgress } from "./queries/getBudgetProgress";
 export { listBudgets, type BudgetSetting } from "./queries/listBudgets";

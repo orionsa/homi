@@ -16,6 +16,8 @@ export type GoogleSettings = {
   tokenUrl: string;
   sheetsUrl: string;
   filesUrl: string;
+  /** Where a person opens a spreadsheet: this address, then its id. */
+  documentsUrl: string;
 };
 
 /**
@@ -49,5 +51,6 @@ export function googleSettings(
     tokenUrl: `${fakeApi ?? "https://oauth2.googleapis.com"}/token`,
     sheetsUrl: `${fakeApi ?? "https://sheets.googleapis.com"}/v4/spreadsheets`,
     filesUrl: `${fakeApi ?? "https://www.googleapis.com"}/drive/v3/files`,
+    documentsUrl: fakeApi ? `${fakeApi}/spreadsheets` : "https://docs.google.com/spreadsheets/d",
   };
 }

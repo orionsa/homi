@@ -1,6 +1,5 @@
-import { createServerClient } from "@supabase/ssr";
-
 import { expect, test } from "../fixtures";
+import { signInMember } from "./sign-in-member";
 
 // Spec 003, T025 (AC-9.5): on a production-mode build (HOMI_ENV=production,
 // playwright.config.ts "production-mode") with the `finance` switch off, as
@@ -37,33 +36,6 @@ const MONEY_ADDRESSES = [
   "/money/settings/budgets",
   "/setup/money",
 ];
-
-/** Signs the member in on the production-mode copy, as the app would (see above). */
-async function signInMember(
-  context: import("@playwright/test").BrowserContext,
-  member: { email: string; password: string },
-  baseURL: string,
-) {
-  const cookies: { name: string; value: string }[] = [];
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        getAll: () => [],
-        setAll: (set: { name: string; value: string }[]) => {
-          cookies.push(...set);
-        },
-      },
-    },
-  );
-  const { error } = await supabase.auth.signInWithPassword({
-    email: member.email,
-    password: member.password,
-  });
-  expect(error).toBeNull();
-  await context.addCookies(cookies.map(({ name, value }) => ({ name, value, url: baseURL })));
-}
 
 test("003 AC-9.5 money addresses are not found while finance is off", async ({
   page,

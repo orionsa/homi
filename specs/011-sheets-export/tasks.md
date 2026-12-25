@@ -187,18 +187,19 @@ No setup task. The plan (PR #154) and this list are the setup. No new package (p
     - Passing on: only on the test environment, only to the project's previews; production and local never do.
   - **How to test manually**: `npm run test:integration -- google-connect`: passes. The screen that uses this comes in T007. **Merge this before testing T007 on a preview** (see "Owner first").
 
-- [ ] T007 [US1] Add the export screen with connecting, and its row in Money settings, in src/app/(app)/(shell)/money/export/page.tsx
+- [x] T007 [US1] Add the export screen with connecting, and its row in Money settings, in src/app/(app)/(shell)/money/export/page.tsx
   - **Blocked by**: T006. **Real Google on a preview** also needs the owner's setup (T005's runbook part).
   - **Covers**: AC-1.1, AC-1.2, AC-1.3, AC-1.5, AC-6.7 (pages part)
   - **Files**:
     - src/app/(app)/(shell)/money/export/page.tsx, ExportPanel.tsx (new), src/app/(app)/(shell)/money/settings/page.tsx (the row);
-    - src/modules/google/queries/export-screen.ts (new), src/modules/google/index.ts;
+    - src/modules/google/queries/export-screen.ts, src/modules/google/rules/export-range.ts, run.ts (new, + test), src/modules/google/index.ts, src/modules/finance/queries/getFirstMonth.ts (new), src/ui/components/Button.tsx (`external`);
     - messages/he.json, messages/en.json (`export.*`);
     - tests/e2e/export.spec.ts, tests/e2e/production/export.spec.ts, tests/integration/google-screen.test.ts (new).
   - **Acceptance criteria**:
     - `getExportScreen` as in [contracts/google-module.md](contracts/google-module.md); it never returns a token.
     - The screen shows what's exported, where, and that Homi sees only the files it creates; then "Connect Google Drive", or "Connected as <address>".
     - With no money yet it says there's nothing to export. Without the Google settings it says export isn't set up here, and offers nothing else.
+    - Money that starts more than 10 years back (over 120 months) is explained, with its first month, and can't be exported (product owner, 2026-12-25).
     - Only `@/ui` components, logical start/end layout, he and en, from 360 px wide.
   - **Tests**:
     - E2E "011 AC-1.1 the export screen says what is exported, where, and what Homi can see".
@@ -221,7 +222,7 @@ No setup task. The plan (PR #154) and this list are the setup. No new package (p
     - `startExport` and `runExport` as in [contracts/google-module.md](contracts/google-module.md) and research R8: money read as the adult, one Google write, and no database transaction open while Google answers.
     - The spreadsheet's language is the adult's; a run older than 10 minutes counts as failed.
     - The money is read in one `repeatable read` transaction, so a month's rows and its totals are from the same moment (T001–T006's review).
-    - A house whose first month is absurdly old (an expense typed with the year 0026) gets a plain failure, not thousands of tabs. The limit, and what the screen says, are asked of the product owner first.
+    - More than 120 months from the house's first month to this one is refused as `too_many_months`, and nothing is exported (product owner, 2026-12-25; the usual cause is a mistyped year such as 0026). T007's screen explains it.
     - If anything fails after Google made the file, the file is moved to the trash and the run is `failed`. If access is lost, the connection ends and its token is emptied.
     - A second export leaves the first spreadsheet untouched, turns off "Keep it up to date" on it, and becomes the latest.
   - **Tests** (integration, reading the cells the fake received):

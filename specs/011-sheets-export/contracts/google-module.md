@@ -1,12 +1,12 @@
 # Contract: the `google` module and finance's new read
 
-What `src/modules/google/index.ts` exports, and the one function finance adds. Every function takes the request's transaction `tx`, unless it says it runs its own. Inputs are checked with the module's Zod schemas. Errors are `GoogleError` with a code.
+What `src/modules/google/index.ts` exports, and the two functions finance adds. Every function takes the request's transaction `tx`, unless it says it runs its own. Inputs are checked with the module's Zod schemas. Errors are `GoogleError` with a code.
 
 ## google: reads
 
 | Function | Returns |
 | --- | --- |
-| `getExportScreen(tx)` | Everything the export screen shows for the signed-in adult: `{ connected: { email } \| null, latest: { url, keepUpToDate, lastRefreshedAt, lastResult, stoppedAt } \| null, running: boolean, nothingToExport: boolean }`. It never includes a token. |
+| `getExportScreen(tx, settings)` | Everything the export screen shows for the signed-in adult: `{ connected: { email } \| null, accessLost, latest: { url, keepUpToDate, lastRefreshedAt, lastResult, stoppedAt } \| null, running, lastExport: "ok" \| "failed" \| null, money }`. `accessLost` says the last connection ended because Google no longer lets Homi in; `lastExport` is how the last export since connecting ended. `money` is `ok`, `nothing`, or `too_long` with the first month (`rules/export-range.ts`: up to 120 months). `settings` gives the address spreadsheets open at. It never includes a token. |
 
 ## google: commands (the signed-in adult)
 
@@ -56,8 +56,9 @@ Every answer is checked with Zod. Errors are sorted into `access_lost`, `gone` a
 | `due.ts` | Whether a spreadsheet is due tonight, from the house time zone, `last_refreshed_at` and the last try (research R9). |
 | `failure.ts` | What a failure does: stop, count or notify (research R9's table). |
 
-## finance: one new read
+## finance: two new reads
 
 | Function | Returns |
 | --- | --- |
+| `getFirstMonth(tx)` | The house's first month with an expense or income, or null: the same as `firstMonth` below, without reading the money. Adults only. |
 | `getMonthsForExport(tx, { from?, to })` | For the signed-in adult's house: `{ firstMonth, categories (house order, names, colours), months: [{ month, expenses: [{ date, description, isMust, paid, refunded, final, payer, method, store, tags, status, categoryId }], income: [{ date, description, member, amount }], totals (monthTotals), notYetReal, budgets: { categoryId: amount }, budgetTotal }], overall: { income, expenses, left, notYetReal } }`. `notYetReal` is expected and estimated together, `budgetTotal` the month's budgets together (null when none), and `overall` all the months together, so the spreadsheet adds nothing up. `from` defaults to `firstMonth`, and is never earlier than it; with no `firstMonth`, or one after `to`, there are no months. `payer` is `{ name, former }`, or null for an erased person; an income's `member` is that or `"household"`. Amounts are in agorot. The totals are exactly `monthTotals`' (decision #89). Adults only. |

@@ -133,4 +133,13 @@ describe("the money release switch", () => {
     expect(today).toMatch(/budgetOn\s+\? await withUserTransaction/);
     expect(today).toMatch(/\{budget \? \(?\s*<TodayBudget/);
   });
+
+  // Spec 011 (AC-6.7): the export needs the `export` switch as well.
+  it("011 AC-6.7 with export off there is no settings row, and the export page is page not found", () => {
+    const page = source(join(MONEY, "export", "page.tsx"));
+    expect(page).toMatch(/await moneyPage\(\);\s+await requireReleased\("export"\);/);
+    const settings = source(join(MONEY, "settings", "page.tsx"));
+    expect(settings).toMatch(/const exporting = await isReleased\("export"\);/);
+    expect(settings).toMatch(/\{exporting \? \(\s+<Card as="section">[\s\S]*?\/money\/export/);
+  });
 });
