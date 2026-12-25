@@ -29,7 +29,7 @@ export function ChecklistCard({ title, steps }: ChecklistCardProps) {
       <section aria-labelledby={headingId} className="flex flex-col gap-2">
         <h2
           id={headingId}
-          className="flex items-center gap-2 text-start text-subtitle font-medium text-foreground"
+          className="flex items-center gap-2 text-start text-subtitle font-medium text-foreground look:text-body look:text-muted-foreground"
         >
           <ListChecks aria-hidden="true" focusable="false" className="size-5 text-accent" />
           {title}

@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 
 import { requireMember } from "@/lib/auth";
+import { getDesign } from "@/lib/look";
 import { photoUrl } from "@/lib/photos/paths";
 import { withUserTransaction } from "@/lib/db/transaction";
 import { monthOf, todayIn } from "@/lib/months";
@@ -56,6 +57,9 @@ import { isTyped, listName } from "./shopping/list-name";
 import { LiveRefresh } from "./shopping/LiveRefresh";
 import { shoppingReleased } from "./shopping/shopping-server";
 import { peopleNames, taskRowMaker } from "./tasks/task-rows";
+import { eventPeople } from "./summary/people";
+import type { TodayThing } from "./summary/today";
+import { TodaySummary } from "./summary/TodaySummary";
 import { TodayBudget } from "./TodayBudget";
 import { TodayComingUp } from "./TodayComingUp";
 import { TodayItems, type TodayRow } from "./TodayItems";
@@ -102,6 +106,10 @@ const COMING_UP_DAYS = 3;
  * Spec 010 (User Story 7), while `documents` and `tasks` are released:
  * "Renewals", right after "Coming up", in the second column from 1024 px,
  * hidden when empty (AC-7.1–7.3, AC-8.6).
+ *
+ * Spec 012, in the new look and while `tasks` is released: the summary card,
+ * with the next thing today, after the house's card and before "Waiting for my
+ * answer" (AC-3.1, AC-6.5).
  */
 export default async function HomePage() {
   const { user, member, house } = await requireMember();
@@ -147,9 +155,10 @@ export default async function HomePage() {
   const going: GoingShopping[] = shoppingOn ? await withUserTransaction(user, goingShopping) : [];
   // Spec 008 (AC-8.1–8.5): the tasks sections and the shopping lists with items.
   const today = await getTranslations("today");
+  const now = new Date();
   const read = await withUserTransaction(user, async (tx) => ({
     waitingTasks: tasksOn ? await listWaitingForMe(tx) : ([] as TaskSummary[]),
-    todayItems: tasksOn ? await listToday(tx) : ([] as TodayItem[]),
+    todayItems: tasksOn ? await listToday(tx, now) : ([] as TodayItem[]),
     openSoon: tasksOn ? await listOpenDueSoon(tx) : ([] as TaskSummary[]),
     comingUp: tasksOn ? await listEventsComingUp(tx, COMING_UP_DAYS) : ([] as EventSummary[]),
     lists: shoppingOn ? await listCurrentListCounts(tx) : ([] as ListCount[]),
@@ -175,6 +184,32 @@ export default async function HomePage() {
       ? { kind: "task", id: item.task.id, row: rowOf(item.task) }
       : { kind: "event", id: item.event.id, row: eventRow(item.event) },
   );
+  // Spec 012 (AC-3.3): the same items, as the summary card needs them.
+  const withSummary = tasksOn && (await getDesign()).kind === "look";
+  const things = read.todayItems.map((item): TodayThing => {
+    if (item.kind === "task") {
+      const row = rowOf(item.task);
+      return {
+        href: row.href,
+        title: row.title,
+        startsAt: item.task.startsAt?.getTime() ?? null,
+        endsAt: item.task.endsAt?.getTime() ?? null,
+        color: row.assignee?.color ?? null,
+        people: row.assignee ? [row.assignee] : [],
+        guests: [],
+        names: row.assignee ? [row.assignee.label] : [],
+      };
+    }
+    const { event } = item;
+    return {
+      href: `/events/${event.id}`,
+      title: event.title,
+      startsAt: event.startsAt?.getTime() ?? null,
+      endsAt: event.endsAt?.getTime() ?? null,
+      color: null,
+      ...eventPeople(event.participants, participantName),
+    };
+  });
   const shopping = await getTranslations("shopping");
   const names = {
     supermarket: shopping("supermarketList"),
@@ -235,6 +270,14 @@ export default async function HomePage() {
                   </div>
                 </div>
               </Card>
+              {withSummary ? (
+                <TodaySummary
+                  things={things}
+                  timeZone={house.timeZone}
+                  day={todayIn(house.timeZone, now)}
+                  minute={Math.floor(now.getTime() / 60_000)}
+                />
+              ) : null}
               {nothing ? (
                 <div data-testid="today-nothing">
                   <Card>

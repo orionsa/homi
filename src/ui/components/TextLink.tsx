@@ -16,7 +16,7 @@ const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visi
 
 const classes = {
   inline: `min-h-11 content-center font-medium text-foreground underline-offset-4 hover:underline ${focus}`,
-  row: `flex min-h-11 items-center rounded-lg border border-border bg-card px-3 py-2 text-body text-foreground hover:bg-muted ${focus}`,
+  row: `flex min-h-11 items-center rounded-lg border border-border bg-card px-3 py-2 text-body text-foreground hover:bg-muted look:border-transparent look:bg-muted look:hover:bg-border ${focus}`,
 };
 
 /** A link made of text, at least 44 px tall (spec 009). */

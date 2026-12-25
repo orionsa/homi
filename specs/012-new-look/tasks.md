@@ -180,11 +180,13 @@ No setup task. The plan (PR #157) and this list are the setup. No new package (p
 
 **For each summary function**: it's pure, takes what the page already read and "now", returns `null` when there's no card, and has unit tests for the week's edges, midnight and the house's time zone where it uses dates. Its words are in `messages/*.json` under `summary`. The card shows only in the new look.
 
-- [ ] T005 [US3] Restyle Today with its summary card and live countdown, in src/app/(app)/(shell)/summary/today.ts
+- [x] T005 [US3] Restyle Today with its summary card and live countdown, in src/app/(app)/(shell)/summary/today.ts
   - **Blocked by**: T002, T003, T004
   - **Covers**: AC-3.1 (Today), AC-3.2 (Today), AC-3.3, AC-3.4, AC-3.6 (Today), AC-3.8 (Today), AC-6.5
   - **Files**:
-    - (shell)/summary/today.ts, TodaySummary.tsx (new, + today.test.ts);
+    - (shell)/summary/today.ts, people.ts, TodaySummary.tsx (new, + today.test.ts);
+    - src/ui/components/ListSection.tsx (new: a list with its heading, on a card in the new look), RowList.tsx, SummaryCard.tsx, TextLink.tsx, ChecklistCard.tsx, PageBody.tsx, src/app/dev/ui/sections/RowListSection.tsx;
+    - (shell)/tasks/AnswerButtons.tsx, money/bills/PaidButton.tsx; tests/e2e/fixtures.ts, tests/e2e/house-clock.ts;
     - (shell)/page.tsx, TodaySection.tsx, TodayItems.tsx, TodayWaiting.tsx, TodayOpenPool.tsx, TodayComingUp.tsx, TodayRenewals.tsx, TodayShopping.tsx, TodayBudget.tsx, shopping/GoingSign.tsx, money/bills/WaitingBills.tsx, money/bills/NeedPayer.tsx;
     - messages/he.json, messages/en.json, tests/e2e/look/today.spec.ts (new);
     - docs/product/ui-ux.md (Today), docs/pre-production-checks.md.

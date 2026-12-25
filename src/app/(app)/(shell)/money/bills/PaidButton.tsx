@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent } from "react";
 
-import { Button, Text, toast } from "@/ui";
+import { Button, Text, toast, useDesign } from "@/ui";
 
 import type { MoneyFormError } from "../expenses/actions";
 import { confirmPeriodAction } from "./actions";
@@ -19,12 +19,16 @@ export function PaidButton({
   dueMonth,
   name,
   back,
+  oneOfMany = false,
 }: {
   billId: string;
   dueMonth: string;
   name: string;
   back: string;
+  /** Several bills are waiting: in the new look no card has more than one solid button (spec 012, AC-4.1). */
+  oneOfMany?: boolean;
 }) {
+  const inNewLook = useDesign().kind === "look";
   const t = useTranslations("money");
   const errors = useTranslations("financeErrors");
   const router = useRouter();
@@ -56,7 +60,13 @@ export function PaidButton({
       <input type="hidden" name="billId" value={billId} />
       <input type="hidden" name="dueMonth" value={dueMonth} />
       <input type="hidden" name="back" value={back} />
-      <Button type="submit" size="sm" loading={pending} aria-label={`${t("bills.paid")}: ${name}`}>
+      <Button
+        type="submit"
+        size="sm"
+        variant={oneOfMany && inNewLook ? "secondary" : "primary"}
+        loading={pending}
+        aria-label={`${t("bills.paid")}: ${name}`}
+      >
         {t("bills.paid")}
       </Button>
       {error ? (

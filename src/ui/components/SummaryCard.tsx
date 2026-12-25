@@ -30,6 +30,8 @@ export type SummaryCardProps = {
   sentence: string;
   /** The name of the one thing the card is about, as typed: at most two lines, then "…". */
   title?: string;
+  /** How many others there are at the same moment, beside the title: "+1". */
+  more?: number;
   /** Short facts under the title: a time, a date, a place. Typed text is fine. */
   details?: readonly string[];
   /** A warning in words, such as "₪240.00 over budget". */
@@ -81,6 +83,7 @@ function Drawing({
   unit,
   label,
   title,
+  more = 0,
   details = [],
   chip,
   bars,
@@ -107,12 +110,19 @@ function Drawing({
           {title ? (
             // As wide as its text, so a short title in the other language still
             // starts where the card's lines start (see UserText).
-            <span
-              dir="auto"
-              data-testid="summary-title"
-              className="line-clamp-2 w-fit max-w-full text-subtitle font-bold wrap-anywhere"
-            >
-              {title}
+            <span className="flex min-w-0 items-baseline gap-2">
+              <span
+                dir="auto"
+                data-testid="summary-title"
+                className="line-clamp-2 w-fit max-w-full min-w-0 text-subtitle font-bold wrap-anywhere"
+              >
+                {title}
+              </span>
+              {more > 0 ? (
+                <span dir="ltr" data-testid="summary-more" className="shrink-0 text-hero-muted">
+                  {`+${more}`}
+                </span>
+              ) : null}
             </span>
           ) : null}
           {people.length > 0 || details.length > 0 ? (

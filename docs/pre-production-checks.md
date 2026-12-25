@@ -54,6 +54,7 @@ Claude adds a check here, in the same pull request, whenever a task has a manual
 ## Coming back to the app
 
 - [ ] **Shopping list after a break.** Open a shopping list on the phone, then lock the screen (or switch to another app). Add an item from another device. Come back: the item is there within a few seconds, without pulling to refresh. Repeat with flight mode on, then off. *(spec 005, T009, AC-1.6; switch: `shopping`)*
+- [ ] **Today's minutes after a break.** With an appointment later today within the hour, open Today in the installed app: the coloured card counts the minutes. Lock the phone for a few minutes and come back: the minutes are right straight away, or the card has moved on to the next thing if it started. *(spec 012, T005, AC-3.3; switches: `tasks` and `look`)*
 
 ## Notifications
 

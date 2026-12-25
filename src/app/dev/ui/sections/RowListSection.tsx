@@ -1,6 +1,6 @@
 import { useTranslations } from "next-intl";
 
-import { Card, MemberRow, RowList } from "@/ui";
+import { Card, MemberRow, RowList, ListSection } from "@/ui";
 
 import { GalleryRow, GallerySection } from "./GallerySection";
 import { sampleMembers } from "./sample-people";
@@ -32,6 +32,24 @@ export function RowListSection() {
               {rows}
             </RowList>
           </Card>
+        </div>
+      </GalleryRow>
+      <GalleryRow label={t("rows.listSection")}>
+        <div className="w-full" data-testid="list-section">
+          <ListSection title={t("samples.sectionTitle")} id="gallery-list-section">
+            <RowList label={t("samples.sectionTitle")} lines="gap">
+              {rows}
+            </RowList>
+          </ListSection>
+        </div>
+      </GalleryRow>
+      <GalleryRow label={t("rows.listSectionCards")}>
+        <div className="w-full" data-testid="list-section-cards">
+          <ListSection title={t("samples.sectionTitleCards")} id="gallery-list-section-cards" loose>
+            <RowList label={t("samples.sectionTitleCards")} lines="under" cards>
+              {rows}
+            </RowList>
+          </ListSection>
         </div>
       </GalleryRow>
     </GallerySection>

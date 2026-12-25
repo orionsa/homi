@@ -6,10 +6,13 @@ export type RowListProps = {
   /** The rows: one `<li>` each. */
   children: ReactNode;
   /**
-   * Draws a line between the rows in today's design (default). Off for a list
-   * whose rows have no lines there. The new look never draws lines.
+   * What today's design has between the rows: a line (default), nothing
+   * (`false`), 8 px of space (`"gap"`), or a line under every row with 8 px
+   * around it (`"under"`). The new look never draws lines.
    */
-  lines?: boolean;
+  lines?: boolean | "gap" | "under";
+  /** In the new look each row is a card of its own, for rows with buttons (AC-4.1). */
+  cards?: boolean;
   /** `ol` when the order means something. */
   as?: "ul" | "ol";
   /** The list's name for screen readers, when no heading names it. */
@@ -26,6 +29,7 @@ export type RowListProps = {
 export function RowList({
   children,
   lines = true,
+  cards = false,
   as: Element = "ul",
   label,
   labelledBy,
@@ -36,7 +40,11 @@ export function RowList({
       aria-labelledby={labelledBy}
       className={cn(
         "flex w-full flex-col look:gap-3",
-        lines && "divide-y divide-border look:divide-y-0",
+        lines === true && "divide-y divide-border look:divide-y-0",
+        lines === "gap" && "gap-2",
+        lines === "under" &&
+          "gap-2 *:border-b *:border-border *:pb-2 look:*:border-b-0 look:*:pb-0",
+        cards && "look:*:rounded-xl look:*:bg-card look:*:p-4",
       )}
     >
       {children}

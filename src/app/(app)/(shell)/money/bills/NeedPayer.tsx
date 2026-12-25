@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 
 import { formatMoney } from "@/lib/format";
 import type { BillSummary } from "@/modules/finance";
-import { Button, Card, Chip, Text } from "@/ui";
+import { Button, Card, Chip, SectionTitle, Text } from "@/ui";
 
 /**
  * "Choose a new payer" (spec 003, AC-4.8), on the home screen and the money
@@ -15,9 +15,7 @@ export async function NeedPayer({ bills }: { bills: BillSummary[] }) {
   return (
     <Card as="section" labelledBy="need-payer">
       <div className="flex flex-col gap-3">
-        <Text variant="subtitle" as="h2" id="need-payer">
-          {t("bills.needPayerTitle")}
-        </Text>
+        <SectionTitle id="need-payer">{t("bills.needPayerTitle")}</SectionTitle>
         <Text tone="muted">{t("bills.needPayerText")}</Text>
         <ul className="flex flex-col gap-3">
           {bills.map((bill) => (

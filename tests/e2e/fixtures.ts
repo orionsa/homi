@@ -314,6 +314,18 @@ export async function houseOfTwo(
   return house;
 }
 
+/** Gives a house an emoji and a cover photo's address, straight in the database (spec 012, AC-6.5). */
+export async function decorateHouse(houseId: string, emoji: string): Promise<void> {
+  const cover = `${houseId}/house/${randomUUID()}.webp`;
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    await sql`
+      update identity.houses set emoji = ${emoji}, cover_photo_path = ${cover} where id = ${houseId}`;
+  } finally {
+    await sql.end();
+  }
+}
+
 /** A kid in a house, added straight in the database (spec 002, T016). */
 export async function addKidTo(houseId: string, name: string): Promise<string> {
   const id = randomUUID();
@@ -1193,15 +1205,42 @@ export async function taskExpensesOf(taskId: string): Promise<
 /** An all-day event, or one over several days, added straight in the database (spec 007). */
 export async function addEventTo(
   houseId: string,
-  event: { title: string; startOn: string; endOn?: string },
+  event: {
+    title: string;
+    location?: string;
+    /** Member ids, and guests by name. */
+    participants?: string[];
+    guests?: string[];
+  } & (
+    | { startOn: string; endOn?: string; startsAt?: undefined; endsAt?: undefined }
+    | {
+        /** A time slot, as UTC times (ISO). */
+        startsAt: string;
+        endsAt?: string;
+        startOn?: undefined;
+        endOn?: undefined;
+      }
+  ),
 ): Promise<string> {
   const id = randomUUID();
+  const kind = event.startsAt ? "slot" : event.endOn ? "days" : "all_day";
   const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
   try {
     await sql`
-      insert into tasks.events (id, house_id, title, kind, start_on, end_on)
-      values (${id}, ${houseId}, ${event.title}, ${event.endOn ? "days" : "all_day"},
-              ${event.startOn}, ${event.endOn ?? null})`;
+      insert into tasks.events (id, house_id, title, kind, start_on, end_on, starts_at, ends_at, location)
+      values (${id}, ${houseId}, ${event.title}, ${kind},
+              ${event.startOn ?? null}, ${event.endOn ?? null},
+              ${event.startsAt ?? null}, ${event.endsAt ?? null}, ${event.location ?? null})`;
+    for (const memberId of event.participants ?? []) {
+      await sql`
+        insert into tasks.event_participants (house_id, event_id, member_id)
+        values (${houseId}, ${id}, ${memberId})`;
+    }
+    for (const guest of event.guests ?? []) {
+      await sql`
+        insert into tasks.event_participants (house_id, event_id, guest_name)
+        values (${houseId}, ${id}, ${guest})`;
+    }
   } finally {
     await sql.end();
   }

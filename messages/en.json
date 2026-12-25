@@ -348,7 +348,9 @@
       "summaryLong": "A very long title, and five people",
       "summaryShares": "A share at 0%, 1%, 50% (part estimated) and 100%",
       "heroPeriod": "Around a week switcher",
-      "heroAmount": "Around an amount, and one with an error"
+      "heroAmount": "Around an amount, and one with an error",
+      "listSection": "A list with its heading, on one card",
+      "listSectionCards": "A list with a card per row"
     },
     "samples": {
       "text": "Hello, home",
@@ -497,7 +499,9 @@
       "filePdf": "car-policy-2027.pdf",
       "filePhoto": "fridge-receipt.jpg",
       "newTab": "Open in a new tab",
-      "newLookOnly": "Only in the new look."
+      "newLookOnly": "Only in the new look.",
+      "sectionTitle": "People at home",
+      "sectionTitleCards": "Everyone, a card each"
     },
     "summary": {
       "nextIn": "Next in",
@@ -2077,6 +2081,17 @@
       "total": "This month: {spent} of {budget} budgeted ({percent}%)",
       "warning": "{name}: {spent} of {budget} ({percent}%), close to budget",
       "over": "{name}: {spent} of {budget}, over budget"
+    }
+  },
+  "summary": {
+    "today": {
+      "nextIn": "Next in",
+      "nextAt": "Next at",
+      "minutes": "min",
+      "rest": "More for today",
+      "soonSentence": "Next: {title} in {minutes, plural, one {# minute} other {# minutes}}, at {time} on {date}{who}{more, plural, =0 {} one {, and # more at the same time} other {, and # more at the same time}}.",
+      "laterSentence": "Next: {title} at {time} on {date}{who}{more, plural, =0 {} one {, and # more at the same time} other {, and # more at the same time}}.",
+      "restSentence": "{count, plural, one {# more thing} other {# more things}} for today, {date}."
     }
   },
   "ui": {
