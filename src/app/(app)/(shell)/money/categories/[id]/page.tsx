@@ -6,7 +6,7 @@ import { formatMoney, formatMonth } from "@/lib/format";
 import { isMonth, monthOf, todayIn } from "@/lib/months";
 import { requireReleased } from "@/lib/release";
 import { getCategoryHistory, isFinanceError, listCategories } from "@/modules/finance";
-import { Card, isCategoryColor, Text, TrendChart } from "@/ui";
+import { Card, isCategoryColor, SectionTitle, Text, TrendChart } from "@/ui";
 
 import { chartLabels, monthLabels } from "../../dashboard/chart-labels";
 import { MoneyScreen } from "../../MoneyScreen";
@@ -67,9 +67,7 @@ export default async function CategoryPage({
       {history.hidden ? <Text tone="muted">{t("hidden")}</Text> : null}
       <Card as="section" labelledBy="category-months">
         <div className="flex flex-col gap-3">
-          <Text variant="subtitle" as="h2" id="category-months">
-            {t("months")}
-          </Text>
+          <SectionTitle id="category-months">{t("months")}</SectionTitle>
           <TrendChart
             {...labels.trend}
             mode="single"
@@ -100,9 +98,7 @@ export default async function CategoryPage({
       </Card>
       <Card as="section" labelledBy="category-figures">
         <div className="flex flex-col gap-2">
-          <Text variant="subtitle" as="h2" id="category-figures">
-            {t("figures")}
-          </Text>
+          <SectionTitle id="category-figures">{t("figures")}</SectionTitle>
           <dl className="flex flex-col gap-2">
             {(
               [

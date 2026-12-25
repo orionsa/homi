@@ -28,6 +28,7 @@ export async function Dashboard({
   locale,
   withTrips,
   view,
+  withSummary,
 }: {
   dashboard: DashboardData;
   /** The month's address as shown, so links keep its filter and comparison. */
@@ -36,6 +37,8 @@ export async function Dashboard({
   locale: string;
   /** Stores' trips and averages only while shopping is released (AC-5.2). */
   withTrips: boolean;
+  /** The summary card above has the expenses (spec 012), so the tiles leave them out. */
+  withSummary: boolean;
 }) {
   const labels = await chartLabels();
   const { summary, month } = dashboard;
@@ -47,7 +50,7 @@ export async function Dashboard({
         <EmptyMonth />
       ) : (
         <>
-          <MonthTiles summary={summary} />
+          <MonthTiles summary={summary} withExpenses={!withSummary} />
           <CategoryPie
             summary={summary}
             categoryOf={categoryOf}

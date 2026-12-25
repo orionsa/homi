@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 
 import type { MonthSummary } from "@/modules/finance";
-import { Card, PieChart, Text } from "@/ui";
+import { Card, PieChart, SectionTitle } from "@/ui";
 
 import type { CategoryInfo, ChartLabels } from "./chart-labels";
 
@@ -27,9 +27,7 @@ export async function CategoryPie({
   return (
     <Card as="section" labelledBy="by-category">
       <div className="flex flex-col gap-2">
-        <Text variant="subtitle" as="h2" id="by-category">
-          {t("byCategory")}
-        </Text>
+        <SectionTitle id="by-category">{t("byCategory")}</SectionTitle>
         <PieChart
           label={t("dashboard.pieLabel")}
           slices={summary.categories.map((total) => {

@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 
 import type { MonthSummary } from "@/modules/finance";
-import { Card, ShareBar, Text } from "@/ui";
+import { Card, SectionTitle, ShareBar } from "@/ui";
 
 import type { ChartLabels } from "./chart-labels";
 
@@ -17,9 +17,7 @@ export async function MustShare({
   return (
     <Card as="section" labelledBy="must-or-nice">
       <div className="flex flex-col gap-2">
-        <Text variant="subtitle" as="h2" id="must-or-nice">
-          {t("mustOrNice")}
-        </Text>
+        <SectionTitle id="must-or-nice">{t("mustOrNice")}</SectionTitle>
         <ShareBar
           label={t("mustOrNice")}
           parts={[

@@ -20,6 +20,8 @@ export function SectionTitle({ id, children }: { id?: string; children: ReactNod
 export type ListSectionProps = {
   /** The section's heading, already translated. Without one it's a plain block. */
   title?: string;
+  /** The section's name for screen readers, when it has no heading. */
+  label?: string;
   /** The heading's id; the section is named by it. */
   id?: string;
   /** Space under the heading: 8 px (default) or 12. */
@@ -40,15 +42,17 @@ export type ListSectionProps = {
  */
 export function ListSection({
   title,
+  label,
   id,
   gap = "sm",
   loose = false,
   testId,
   children,
 }: ListSectionProps) {
-  const Element = title ? "section" : "div";
+  const Element = title || label ? "section" : "div";
   return (
     <Element
+      aria-label={title ? undefined : label}
       aria-labelledby={title ? id : undefined}
       data-testid={testId}
       data-slot={loose ? undefined : "card"}

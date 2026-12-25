@@ -4,7 +4,17 @@ import { withUserTransaction } from "@/lib/db/transaction";
 import { formatDay, formatMoney } from "@/lib/format";
 import { listForBill } from "@/modules/documents";
 import { getBill, isFinanceError, listCategories } from "@/modules/finance";
-import { Card, Chip, MoneyRow, Text, TextLink, UserText } from "@/ui";
+import {
+  Card,
+  Chip,
+  ListSection,
+  MoneyRow,
+  RowList,
+  SectionTitle,
+  Text,
+  TextLink,
+  UserText,
+} from "@/ui";
 
 import { documentsReleased } from "../../../documents/documents-server";
 import { MoneyScreen } from "../../MoneyScreen";
@@ -101,10 +111,7 @@ export default async function BillPage({ params }: { params: Promise<{ id: strin
         </div>
       </Card>
       {documents.length > 0 ? (
-        <section className="flex flex-col gap-2" aria-labelledby="bill-documents">
-          <Text variant="subtitle" as="h2" id="bill-documents">
-            {t("bills.documents")}
-          </Text>
+        <ListSection title={t("bills.documents")} id="bill-documents">
           <ul className="flex flex-col gap-1" aria-label={t("bills.documents")}>
             {documents.map((document) => (
               <li key={document.id}>
@@ -116,13 +123,10 @@ export default async function BillPage({ params }: { params: Promise<{ id: strin
               </li>
             ))}
           </ul>
-        </section>
+        </ListSection>
       ) : null}
-      <section className="flex flex-col gap-2" aria-labelledby="bill-payments">
-        <Text variant="subtitle" as="h2" id="bill-payments">
-          {t("bills.payments")}
-        </Text>
-        <ul className="flex flex-col">
+      <ListSection title={t("bills.payments")} id="bill-payments">
+        <RowList lines={false}>
           {[...bill.periods].reverse().map((period) => (
             <li key={period.dueMonth}>
               <MoneyRow
@@ -134,14 +138,12 @@ export default async function BillPage({ params }: { params: Promise<{ id: strin
               />
             </li>
           ))}
-        </ul>
-      </section>
+        </RowList>
+      </ListSection>
       {defaultPayment ? (
         <Card as="section" labelledBy="change-bill">
           <div className="flex flex-col gap-4">
-            <Text variant="subtitle" as="h2" id="change-bill">
-              {t("bills.changeTitle")}
-            </Text>
+            <SectionTitle id="change-bill">{t("bills.changeTitle")}</SectionTitle>
             <Text tone="muted">{t("bills.changeText")}</Text>
             <ChangeBillForm
               billId={bill.id}
@@ -162,9 +164,7 @@ export default async function BillPage({ params }: { params: Promise<{ id: strin
       ) : null}
       <Card as="section" labelledBy="stop-bill">
         <div className="flex flex-col gap-3">
-          <Text variant="subtitle" as="h2" id="stop-bill">
-            {t("bills.stopTitle")}
-          </Text>
+          <SectionTitle id="stop-bill">{t("bills.stopTitle")}</SectionTitle>
           <StopBill billId={bill.id} endsOn={bill.endsOn} />
         </div>
       </Card>

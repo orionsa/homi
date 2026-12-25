@@ -1,7 +1,7 @@
 import { withUserTransaction } from "@/lib/db/transaction";
 import { formatDay } from "@/lib/format";
 import { listBills, listCategories } from "@/modules/finance";
-import { Banknote, Button, EmptyState, MoneyRow, Plus } from "@/ui";
+import { Banknote, Button, EmptyState, ListSection, MoneyRow, Plus, RowList } from "@/ui";
 
 import { MoneyScreen } from "../MoneyScreen";
 
@@ -29,24 +29,26 @@ export default async function BillsPage() {
       {bills.length === 0 ? (
         <EmptyState icon={Banknote} title={t("bills.empty")} description={t("bills.emptyText")} />
       ) : (
-        <ul className="flex flex-col">
-          {bills.map((bill) => (
-            <li key={bill.id}>
-              <MoneyRow
-                amount={bill.amount}
-                label={bill.name}
-                emoji={emojiOf.get(bill.categoryId)}
-                detail={`${t(`bills.frequencies.${bill.frequency}`)} · ${
-                  bill.nextDueOn
-                    ? t("bills.next", { date: formatDay(bill.nextDueOn) })
-                    : t("bills.ended")
-                }`}
-                statuses={billStatuses(bill)}
-                href={`/money/bills/${bill.id}`}
-              />
-            </li>
-          ))}
-        </ul>
+        <ListSection>
+          <RowList lines={false}>
+            {bills.map((bill) => (
+              <li key={bill.id}>
+                <MoneyRow
+                  amount={bill.amount}
+                  label={bill.name}
+                  emoji={emojiOf.get(bill.categoryId)}
+                  detail={`${t(`bills.frequencies.${bill.frequency}`)} · ${
+                    bill.nextDueOn
+                      ? t("bills.next", { date: formatDay(bill.nextDueOn) })
+                      : t("bills.ended")
+                  }`}
+                  statuses={billStatuses(bill)}
+                  href={`/money/bills/${bill.id}`}
+                />
+              </li>
+            ))}
+          </RowList>
+        </ListSection>
       )}
     </MoneyScreen>
   );

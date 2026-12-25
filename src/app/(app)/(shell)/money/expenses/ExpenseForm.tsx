@@ -9,16 +9,17 @@ import { amountForTyping, parseShekels } from "@/lib/money";
 import {
   AmountInput,
   Button,
+  type CategoryChoice,
   CategoryPicker,
   Checkbox,
   Combobox,
+  type ComboboxChoice,
+  HeroPanel,
   Input,
   SegmentedControl,
   Select,
   Text,
   toast,
-  type CategoryChoice,
-  type ComboboxChoice,
 } from "@/ui";
 import { isolate } from "@/lib/format";
 
@@ -171,19 +172,22 @@ export function ExpenseForm({
       ) : null}
       <input type="hidden" name="back" value={back} />
       {taskId && !expenseId ? <input type="hidden" name="taskId" value={taskId} /> : null}
-      <AmountInput
-        label={t("amount")}
-        name="amount"
-        defaultValue={values.amount}
-        errorMessage={(reason) => amountErrors(reason)}
-        error={amountError}
-        onValueChange={(value) => {
-          setAmount(value);
-          setAmountError(undefined);
-        }}
-        required
-        autoFocus={!expenseId}
-      />
+      {/* Spec 012 (AC-3.9): on the look's own colour; only the colours change. */}
+      <HeroPanel>
+        <AmountInput
+          label={t("amount")}
+          name="amount"
+          defaultValue={values.amount}
+          errorMessage={(reason) => amountErrors(reason)}
+          error={amountError}
+          onValueChange={(value) => {
+            setAmount(value);
+            setAmountError(undefined);
+          }}
+          required
+          autoFocus={!expenseId}
+        />
+      </HeroPanel>
       <div className="flex flex-col gap-1">
         <CategoryPicker
           legend={t("category")}

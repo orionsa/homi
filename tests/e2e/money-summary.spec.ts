@@ -8,7 +8,7 @@ import {
   test,
   type E2eNewcomer,
 } from "./fixtures";
-import { hydrated, isHebrew, signInTo, watchCspViolations } from "./helpers";
+import { designOf, hydrated, isHebrew, signInTo, watchCspViolations } from "./helpers";
 
 // Spec 003, T010: the month summary on the money screen (User Story 2), on
 // the seeded month of example money (scripts/seed-money.ts) in a house of
@@ -60,6 +60,9 @@ async function seededHouse(newcomer: E2eNewcomer, outsider: E2eNewcomer, testInf
 /** A summary tile's amount: the term's definition. */
 const tile = (page: Page, name: string) =>
   page.locator("dl div").filter({ has: page.getByRole("term").getByText(name, { exact: true }) });
+/** The month's expenses: a tile, or in the new look the summary card above the tiles (spec 012, AC-3.5). */
+const expenses = (page: Page, name: string, testInfo: TestInfo) =>
+  designOf(testInfo) === "look" ? page.getByTestId("summary-card") : tile(page, name);
 
 const listItems = (page: Page) =>
   page.locator("section[aria-labelledby=month-expenses]").getByRole("listitem");
@@ -81,10 +84,10 @@ test("003 AC-2.1 this month's income, expenses and what's left", async ({
   console.log(`[timing] money screen with the seeded month: ${took} ms`);
 
   await expect(tile(page, text.income)).toContainText("₪21,673.00");
-  await expect(tile(page, text.expenses)).toContainText("₪7,486.90");
+  await expect(expenses(page, text.expenses, testInfo)).toContainText("₪7,486.90");
   await expect(tile(page, text.left)).toContainText("₪14,186.10");
   // AC-2.3: how much is estimated or expected, and the mark.
-  await expect(page.getByText(text.notYetReal)).toBeVisible();
+  await expect(page.getByText(text.notYetReal, { exact: true })).toBeVisible();
   // Exact: spec 009's "Compared with" note starts with the same words.
   await expect(page.getByText(text.includesEstimates, { exact: true })).toBeVisible();
   // AC-2.5: must and nice-to-have (spec 009's dashboard draws them as a

@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 
 import { formatMoney } from "@/lib/format";
 import type { BudgetProgress } from "@/modules/finance";
-import { Button, Card, ProgressBar, Text, TextLink } from "@/ui";
+import { Button, Card, ProgressBar, SectionTitle, Text, TextLink } from "@/ui";
 
 import type { CategoryInfo, ChartLabels } from "./chart-labels";
 
@@ -31,9 +31,7 @@ export async function BudgetBars({
   return (
     <Card as="section" labelledBy="budgets">
       <div className="flex flex-col gap-3">
-        <Text variant="subtitle" as="h2" id="budgets">
-          {t("budgets")}
-        </Text>
+        <SectionTitle id="budgets">{t("budgets")}</SectionTitle>
         {budgets.total === null ? (
           <div className="flex flex-col items-start gap-2">
             <Text tone="muted">{t("noBudgets")}</Text>

@@ -11,7 +11,7 @@ import {
   isFinanceError,
   type ExpenseDetails,
 } from "@/modules/finance";
-import { Button, Card, MoneyRow, Text } from "@/ui";
+import { Button, Card, MoneyRow, RowList, SectionTitle, Text } from "@/ui";
 
 import { MoneyScreen } from "../../MoneyScreen";
 
@@ -84,9 +84,7 @@ export default async function ExpensePage({ params }: { params: Promise<{ id: st
       </div>
       <Card as="section" labelledBy="expense-cost">
         <div className="flex flex-col gap-3">
-          <Text variant="subtitle" as="h2" id="expense-cost">
-            {t("refunds.listTitle")}
-          </Text>
+          <SectionTitle id="expense-cost">{t("refunds.listTitle")}</SectionTitle>
           <dl className="flex flex-col gap-1">
             {(
               [
@@ -108,7 +106,7 @@ export default async function ExpensePage({ params }: { params: Promise<{ id: st
             ))}
           </dl>
           {expense.refunds.length > 0 ? (
-            <ul className="flex flex-col">
+            <RowList lines={false}>
               {expense.refunds.map((refund) => (
                 <li key={refund.id}>
                   <MoneyRow
@@ -122,7 +120,7 @@ export default async function ExpensePage({ params }: { params: Promise<{ id: st
                   />
                 </li>
               ))}
-            </ul>
+            </RowList>
           ) : null}
           {expense.finalCost > 0 ? (
             <div>

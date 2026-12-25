@@ -2092,6 +2092,10 @@
       "soonSentence": "Next: {title} in {minutes, plural, one {# minute} other {# minutes}}, at {time} on {date}{who}{more, plural, =0 {} one {, and # more at the same time} other {, and # more at the same time}}.",
       "laterSentence": "Next: {title} at {time} on {date}{who}{more, plural, =0 {} one {, and # more at the same time} other {, and # more at the same time}}.",
       "restSentence": "{count, plural, one {# more thing} other {# more things}} for today, {date}."
+    },
+    "money": {
+      "left": "{amount} left in budgets",
+      "over": "{amount} over budget"
     }
   },
   "ui": {

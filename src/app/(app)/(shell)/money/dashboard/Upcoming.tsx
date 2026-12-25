@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 
 import { formatMonth } from "@/lib/format";
 import type { UpcomingPayment } from "@/modules/finance";
-import { Card, MoneyRow, Text } from "@/ui";
+import { Card, MoneyRow, RowList, SectionTitle } from "@/ui";
 
 /**
  * Part 6, Upcoming large expenses (AC-6.1–6.4; research R9): each payment of
@@ -22,10 +22,8 @@ export async function Upcoming({
   return (
     <Card as="section" labelledBy="upcoming">
       <div className="flex flex-col gap-2">
-        <Text variant="subtitle" as="h2" id="upcoming">
-          {t("upcoming")}
-        </Text>
-        <ul className="flex flex-col">
+        <SectionTitle id="upcoming">{t("upcoming")}</SectionTitle>
+        <RowList lines={false}>
           {upcoming.map((payment) => (
             <li key={`${payment.billId}-${payment.dueMonth}`} data-upcoming={payment.billId}>
               <MoneyRow
@@ -37,7 +35,7 @@ export async function Upcoming({
               />
             </li>
           ))}
-        </ul>
+        </RowList>
       </div>
     </Card>
   );

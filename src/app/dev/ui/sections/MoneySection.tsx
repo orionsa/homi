@@ -374,6 +374,7 @@ export function SummaryTilesSection() {
       <GalleryRow label={t("rows.summary")}>
         <div className="flex w-full flex-col gap-4">
           <SummaryTiles income={1845000} expenses={1203050} left={641950} labels={labels} />
+          <SummaryTiles income={1845000} left={641950} labels={labels} />
           <SummaryTiles
             income={1200000}
             expenses={1323450}

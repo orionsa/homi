@@ -2092,6 +2092,10 @@
       "soonSentence": "הבא: {title} בעוד {minutes, plural, one {דקה אחת} other {# דקות}}, בשעה {time} בתאריך {date}{who}{more, plural, =0 {} one {, ועוד דבר אחד באותה שעה} other {, ועוד # דברים באותה שעה}}.",
       "laterSentence": "הבא: {title} בשעה {time} בתאריך {date}{who}{more, plural, =0 {} one {, ועוד דבר אחד באותה שעה} other {, ועוד # דברים באותה שעה}}.",
       "restSentence": "{count, plural, one {עוד דבר אחד} other {עוד # דברים}} להיום, {date}."
+    },
+    "money": {
+      "left": "נשארו {amount} בתקציבים",
+      "over": "חריגה של {amount} מהתקציב"
     }
   },
   "ui": {

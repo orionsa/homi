@@ -2,7 +2,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 
 import { addMonths, type Month } from "@/lib/months";
 import type { TagSummary } from "@/modules/finance";
-import { Card, PieChart, ShareBar, Text, TrendChart } from "@/ui";
+import { Card, PieChart, SectionTitle, ShareBar, TrendChart } from "@/ui";
 
 import { chartLabels, monthLabels, type CategoryInfo } from "../../dashboard/chart-labels";
 
@@ -36,9 +36,7 @@ export async function TagCharts({
   return (
     <Card as="section" labelledBy="tag-charts">
       <div className="flex flex-col gap-4">
-        <Text variant="subtitle" as="h2" id="tag-charts">
-          {t("tagsPage.charts")}
-        </Text>
+        <SectionTitle id="tag-charts">{t("tagsPage.charts")}</SectionTitle>
         <PieChart
           label={t("tagsPage.byCategory")}
           slices={tag.byCategory.map((each) => {

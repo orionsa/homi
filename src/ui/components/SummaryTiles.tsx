@@ -6,8 +6,12 @@ import { Chip } from "./Chip";
 export type SummaryTilesProps = {
   /** The month's income, in agorot. */
   income: number;
-  /** The month's expenses, in agorot, including what's estimated or expected. */
-  expenses: number;
+  /**
+   * The month's expenses, in agorot, including what's estimated or expected.
+   * Without them (a `SummaryCard` above has them, spec 012), the other two
+   * tiles sit side by side.
+   */
+  expenses?: number;
   /** Income minus expenses, in agorot; below zero when more went out than came in. */
   left: number;
   /** The three tiles' names, already translated. */
@@ -36,8 +40,10 @@ export function SummaryTiles({
     <div className="flex w-full flex-col gap-2">
       <dl className="grid grid-cols-2 gap-2">
         <Tile label={labels.income} amount={income} />
-        <Tile label={labels.expenses} amount={expenses} note={expensesNote} />
-        <Tile label={labels.left} amount={left} large />
+        {expenses === undefined ? null : (
+          <Tile label={labels.expenses} amount={expenses} note={expensesNote} />
+        )}
+        <Tile label={labels.left} amount={left} large={expenses !== undefined} />
       </dl>
       {estimatesMark ? (
         <span className="flex">
@@ -62,7 +68,7 @@ function Tile({
   return (
     <div
       className={cn(
-        "flex min-w-0 flex-col gap-1 rounded-lg border border-border bg-card p-3 text-start",
+        "flex min-w-0 flex-col gap-1 rounded-lg border border-border bg-card p-3 text-start look:rounded-xl look:border-0 look:p-4",
         large && "col-span-2",
       )}
     >

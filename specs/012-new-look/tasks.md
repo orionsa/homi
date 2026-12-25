@@ -212,14 +212,14 @@ No setup task. The plan (PR #157) and this list are the setup. No new package (p
     6. As House B, with nothing today: no card.
     7. (No checkbox.) Added to pre-production checks: the minutes are right after the phone was locked for a while.
 
-- [ ] T006 [US3] Restyle Money with its summary card, two tiles, charts and lists, in src/app/(app)/(shell)/summary/money.ts
+- [x] T006 [US3] Restyle Money with its summary card, two tiles, charts and lists, in src/app/(app)/(shell)/summary/money.ts
   - **Blocked by**: T002, T003, T004
   - **Covers**: AC-1.7, AC-3.1 (Money), AC-3.2 (Money), AC-3.5, AC-3.6 (Money), AC-3.9 (amount part), AC-4.5
   - **Files**:
     - (shell)/summary/money.ts, MoneySummary.tsx (new, + money.test.ts);
     - (shell)/money/page.tsx, (shell)/money/dashboard/ (SummaryTiles, Stores, BudgetBars, CategoryPie, Comparison, MustShare, Tags, Trend, Upcoming, EmptyMonth), money/bills/, money/income/, money/tags/, money/year/page.tsx, money/categories/[id]/page.tsx, money/settings/budgets/BudgetsList.tsx, money/expenses/ExpenseForm.tsx;
-    - src/ui/components/ SummaryTiles (`expenses` optional), MonthSwitcher, PieChart, TrendChart, ComparisonBars, ShareBar, ProgressBar, ChartTable (and their tests);
-    - messages/he.json, messages/en.json, tests/e2e/look/money.spec.ts (new);
+    - src/ui/components/ RowEmoji.tsx (new), ListSection.tsx, MoneyRow.tsx, SummaryTiles (`expenses` optional), PieChart, TrendChart, ComparisonBars, ShareBar, ProgressBar, ChartTable (and their tests);
+    - messages/he.json, messages/en.json, tests/e2e/look/money.spec.ts (new), tests/e2e/money-dashboard.spec.ts and money-summary.spec.ts (the expenses are read from the card in the new look);
     - docs/architecture/ui-components.md.
   - **Acceptance criteria**:
     - The card follows contracts/summary-cards.md, "Money, the month": under the month switcher, above everything else, on phones and on computers.

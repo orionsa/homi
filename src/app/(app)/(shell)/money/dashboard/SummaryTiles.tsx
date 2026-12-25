@@ -9,13 +9,20 @@ import { SummaryTiles } from "@/ui";
  * tiles with the same numbers, and how much of the expenses is estimated or
  * expected.
  */
-export async function MonthTiles({ summary }: { summary: MonthSummary }) {
+export async function MonthTiles({
+  summary,
+  withExpenses,
+}: {
+  summary: MonthSummary;
+  /** Off when the summary card has them (spec 012, AC-3.5). */
+  withExpenses: boolean;
+}) {
   const t = await getTranslations("money");
   const notYetReal = summary.expected + summary.estimated;
   return (
     <SummaryTiles
       income={summary.income}
-      expenses={summary.expenses}
+      expenses={withExpenses ? summary.expenses : undefined}
       left={summary.left}
       labels={{
         income: t("summary.income"),

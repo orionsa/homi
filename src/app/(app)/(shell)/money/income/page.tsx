@@ -11,11 +11,13 @@ import {
   Button,
   EmptyState,
   isMemberColor,
+  ListSection,
   MoneyRow,
+  type MoneyRowStatus,
   MonthSwitcher,
   Plus,
+  RowList,
   Text,
-  type MoneyRowStatus,
 } from "@/ui";
 
 import { memberLabeler } from "../member-label";
@@ -70,14 +72,11 @@ export default async function IncomePage({
       <Button href="/money/income/new" icon={Plus} fullWidth>
         {t("income.add")}
       </Button>
-      <section className="flex flex-col gap-2" aria-labelledby="month-income">
-        <Text variant="subtitle" as="h2" id="month-income">
-          {t("income.monthTitle")}
-        </Text>
+      <ListSection title={t("income.monthTitle")} id="month-income">
         {entries.length === 0 ? (
           <EmptyState icon={Banknote} title={t("income.empty")} />
         ) : (
-          <ul className="flex flex-col">
+          <RowList lines={false}>
             {entries.map((entry) => {
               const statuses: MoneyRowStatus[] = [
                 {
@@ -106,17 +105,14 @@ export default async function IncomePage({
                 </li>
               );
             })}
-          </ul>
+          </RowList>
         )}
-      </section>
-      <section className="flex flex-col gap-2" aria-labelledby="recurring-income">
-        <Text variant="subtitle" as="h2" id="recurring-income">
-          {t("income.recurringTitle")}
-        </Text>
+      </ListSection>
+      <ListSection title={t("income.recurringTitle")} id="recurring-income">
         {recurring.length === 0 ? (
           <Text tone="muted">{t("income.recurringEmpty")}</Text>
         ) : (
-          <ul className="flex flex-col">
+          <RowList lines={false}>
             {recurring.map((income) => (
               <li key={income.id}>
                 <MoneyRow
@@ -133,9 +129,9 @@ export default async function IncomePage({
                 />
               </li>
             ))}
-          </ul>
+          </RowList>
         )}
-      </section>
+      </ListSection>
     </MoneyScreen>
   );
 }

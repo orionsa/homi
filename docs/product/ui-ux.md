@@ -20,6 +20,7 @@ The app is designed for a phone held in one hand first, with a real layout on co
 - 2026-12-18: The speed script also times the money dashboard on a month a year back (spec 009, T004).
 - 2026-12-19: Today's Renewals section, right after Coming up (spec 010, accepted with the spec; plan).
 - 2026-12-25: Today opens with its summary card in the new look, above "Waiting for my answer" (spec 012, T005).
+- 2026-12-25: In the new look, Money opens with a card with the month's expenses and what's left in the budgets (spec 012, T006).
 - 2026-12-22: Small celebrations move to phase 3, after some real use ([overview](00-overview.md#phases)) (product owner).
 
 ## Navigation
