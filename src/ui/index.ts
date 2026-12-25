@@ -82,6 +82,7 @@ export {
   type NotificationBellProps,
 } from "./components/NotificationBell";
 export { Columns, FormWidth, PageBody, type ColumnsProps } from "./components/PageBody";
+export { LookPicker, type LookPickerProps } from "./components/LookPicker";
 export { PalettePicker, type PalettePickerProps } from "./components/PalettePicker";
 export { PeriodSwitcher, type PeriodSwitcherProps } from "./components/PeriodSwitcher";
 export { PhotoGrid, type GridPhoto, type PhotoGridProps } from "./components/PhotoGrid";

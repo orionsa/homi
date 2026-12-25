@@ -222,6 +222,7 @@
       "loader": "Loader",
       "colorPicker": "Colour picker",
       "palettePicker": "Palette picker",
+      "lookPicker": "Look picker",
       "emojiPicker": "Emoji picker",
       "steps": "Steps",
       "photoPicker": "Photo picker",
@@ -388,6 +389,7 @@
       "yourColour": "Your colour",
       "colourN": "Colour {n}",
       "houseColour": "House colour",
+      "houseColours": "House colours",
       "houseEmoji": "House emoji",
       "noEmoji": "No emoji",
       "otherEmoji": "Or type any emoji",
@@ -524,6 +526,10 @@
       "place": "School hall",
       "longSentence": "Next: Parents' meeting with the class teacher, the school counsellor and the new head of year, about the spring trip and the school play, at 16:30 on 21/12/2026, School hall, with Sam, דנה, נועה, Yossi and Avi."
     }
+  },
+  "looks": {
+    "ocean": "Ocean",
+    "night": "Night blue"
   },
   "palettes": {
     "teal": "Teal",
@@ -1717,6 +1723,7 @@
     "otherEmoji": "Or type any emoji",
     "oneEmoji": "Type one emoji",
     "palette": "The house's colour",
+    "look": "House colours",
     "cover": "Cover photo",
     "submit": "Continue"
   },

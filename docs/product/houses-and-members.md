@@ -13,6 +13,7 @@ The house is the container for everything: members, tasks, events, money, shoppi
 - 2026-12-07: Joining: the invite shows only the house's name and emoji and who sent it; the link can also be pasted on the "Join a house" screen; a joiner starts with a colour no one in the house uses yet (spec 002, T012–T013).
 - 2026-12-07: Managing members: a members screen for everyone, with the admin controls only for admins; nobody changes their own role, so the only admin hands over the role by making someone else admin (spec 002, T014–T015).
 - 2026-12-16: The house's notification defaults are the default reminder times for new tasks and events (spec 008) (product owner).
+- 2026-12-25: In the new look, the house chooses its colours, Ocean or Night blue, in place of an accent colour (spec 012, T013).
 - 2026-12-22: Deleting a house offers exporting the money to Google Sheets first (spec 011, accepted with the spec).
 
 ## Roles
@@ -44,7 +45,7 @@ A new house is usable within about two minutes. Every setup step can be skipped 
 
 **Creating a house: guided steps**
 
-1. **The house.** Name, emoji or icon, cover photo, accent colour.
+1. **The house.** Name, emoji or icon, cover photo, accent colour (in the new look, the house's colours: [ui-ux.md](ui-ux.md#personalization)).
 2. **You.** Display name, profile photo, member colour.
 3. **Members.**
     - Invite adults with a link, shared over WhatsApp.
@@ -75,7 +76,7 @@ Admins only:
 
 ## Settings
 
-**House settings (admins and adults):** name, emoji, cover photo, accent colour, categories, stores, shopping lists and their regular items, budgets, tags, notification defaults (the default reminder for new tasks and events, [notifications.md](notifications.md#preferences-and-quiet-hours)).
+**House settings (admins and adults):** name, emoji, cover photo, accent colour (in the new look, the house's colours), categories, stores, shopping lists and their regular items, budgets, tags, notification defaults (the default reminder for new tasks and events, [notifications.md](notifications.md#preferences-and-quiet-hours)).
 
 **Personal settings (everyone):** name, photo, colour, language (Hebrew or English), dark mode, which notifications to receive, quiet hours, and **Delete my account** ([privacy.md](privacy.md#erasing-your-account)).
 

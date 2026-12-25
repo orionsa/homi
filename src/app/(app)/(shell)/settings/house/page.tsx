@@ -5,15 +5,15 @@ import { withUserTransaction, type SignedInUser } from "@/lib/db/transaction";
 import { photoUrl } from "@/lib/photos/paths";
 import { isReleased, requireReleased } from "@/lib/release";
 import { getFirstMonth } from "@/modules/finance";
-import { Button, Card, FormWidth, PageBody, parsePalette, Text, TopBar } from "@/ui";
+import { Button, Card, FormWidth, PageBody, parseLook, parsePalette, Text, TopBar } from "@/ui";
 
 import { DeleteHouse } from "./DeleteHouse";
 import { HouseSettingsForm } from "./HouseSettingsForm";
 
 /**
  * House settings (spec 002, AC-4.1; contracts/routes.md `/settings/house`):
- * name, emoji, cover photo and accent palette, for every member who signs in
- * (admins and adults). Admins also see "Delete house" (AC-5.1, AC-5.6).
+ * name, emoji, cover photo and the house's colours, for every member who
+ * signs in (admins and adults). Admins also see "Delete house" (AC-5.1, AC-5.6).
  * Once notifications are released, a link to the house's notification
  * defaults (spec 008, AC-4.5). Deleting a house that has money offers an
  * export first, without needing one (spec 011, AC-5.1).
@@ -31,6 +31,7 @@ export default async function HouseSettingsPage() {
             name={house.name}
             emoji={house.emoji}
             palette={parsePalette(house.accentPalette)}
+            look={parseLook(house.look)}
             coverUrl={photoUrl(house.coverPhotoPath)}
           />
           {(await isReleased("notifications")) ? (
@@ -55,7 +56,7 @@ export default async function HouseSettingsPage() {
                 <Text tone="muted">{t("deleteText")}</Text>
                 {(await offersExport(user)) ? (
                   <div className="flex flex-col items-start gap-2">
-                    <Button href="/money/export" variant="secondary">
+                    <Button href="/money/export" variant="secondary" wrap>
                       {t("deleteExport")}
                     </Button>
                     <Text tone="muted">{t("deleteExportText")}</Text>

@@ -8,10 +8,13 @@ import {
   Button,
   EmojiPicker,
   Input,
+  LookPicker,
   PalettePicker,
   PhotoPicker,
   Text,
   toast,
+  useDesign,
+  type LookId,
   type PaletteId,
 } from "@/ui";
 
@@ -21,19 +24,28 @@ export type HouseSettingsFormProps = {
   name: string;
   emoji: string | null;
   palette: PaletteId;
+  look: LookId;
   coverUrl?: string;
 };
 
 /**
- * The house's name, emoji, colour and cover photo (spec 002, AC-4.1). The
- * colour shows on the whole page as you pick it; leaving without saving puts
- * the saved one back.
+ * The house's name, emoji, colours and cover photo (spec 002, AC-4.1). The
+ * colours are its look, or its accent palette in today's design (spec 012,
+ * AC-2.1). They show on the whole page as you pick them; leaving without
+ * saving puts the saved ones back.
  */
-export function HouseSettingsForm({ name, emoji, palette, coverUrl }: HouseSettingsFormProps) {
+export function HouseSettingsForm({
+  name,
+  emoji,
+  palette,
+  look,
+  coverUrl,
+}: HouseSettingsFormProps) {
   const t = useTranslations("newHouse");
   const own = useTranslations("houseSettings");
   const photo = useTranslations("photoPicker");
   const palettes = useTranslations("palettes");
+  const looks = useTranslations("looks");
   const errors = useTranslations("identityErrors");
   const [state, action, pending] = useActionState<HouseSettingsState, FormData>(
     saveHouseAction,
@@ -41,21 +53,31 @@ export function HouseSettingsForm({ name, emoji, palette, coverUrl }: HouseSetti
   );
   const [chosenEmoji, setChosenEmoji] = useState<string | null>(emoji);
   const [chosenPalette, setChosenPalette] = useState<PaletteId>(palette);
-  // The palette the page goes back to on leaving: the saved one.
-  const savedPalette = useRef<string>(palette);
+  const [chosenLook, setChosenLook] = useState<LookId>(look);
+  // <html> has data-look in the new look and data-palette in today's design.
+  const inLook = useDesign().kind === "look";
+  const attribute = inLook ? "look" : "palette";
+  const chosen = inLook ? chosenLook : chosenPalette;
+  // The colours the page goes back to on leaving: the saved ones.
+  const saved = useRef<{ look: string; palette: string }>({ look, palette });
 
   useEffect(() => {
-    document.documentElement.dataset.palette = chosenPalette;
-  }, [chosenPalette]);
+    document.documentElement.dataset[attribute] = chosen;
+  }, [attribute, chosen]);
   useEffect(
     () => () => {
-      document.documentElement.dataset.palette = savedPalette.current;
+      // Gone if the page has moved to the other design meanwhile (the release switch).
+      const { dataset } = document.documentElement;
+      if (dataset[attribute]) dataset[attribute] = saved.current[attribute];
     },
-    [],
+    [attribute],
   );
   useEffect(() => {
     if (state && "saved" in state) {
-      savedPalette.current = state.palette;
+      saved.current = {
+        look: state.look ?? saved.current.look,
+        palette: state.palette ?? saved.current.palette,
+      };
       toast({ message: own("saved"), tone: "success" });
     }
   }, [state, own]);
@@ -84,13 +106,23 @@ export function HouseSettingsForm({ name, emoji, palette, coverUrl }: HouseSetti
         otherLabel={t("otherEmoji")}
         invalidMessage={t("oneEmoji")}
       />
-      <PalettePicker
-        legend={t("palette")}
-        value={chosenPalette}
-        onChange={setChosenPalette}
-        name="accentPalette"
-        paletteName={(id) => palettes(id)}
-      />
+      {inLook ? (
+        <LookPicker
+          legend={t("look")}
+          value={chosenLook}
+          onChange={setChosenLook}
+          name="look"
+          lookName={(id) => looks(id)}
+        />
+      ) : (
+        <PalettePicker
+          legend={t("palette")}
+          value={chosenPalette}
+          onChange={setChosenPalette}
+          name="accentPalette"
+          paletteName={(id) => palettes(id)}
+        />
+      )}
       <PhotoPicker
         label={t("cover")}
         kind="cover"

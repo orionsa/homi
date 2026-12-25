@@ -9,12 +9,14 @@
 | 1 | The gallery's address asks for one (not in production) | That one |
 | 2 | The cookie `homi-design=current` (not in production) | Today's |
 | 3 | The `look` switch is off | Today's, with the house's accent colour |
-| 4 | Signed in, with a house | The house's look; Ocean until T013, or when the value is unknown |
+| 4 | Signed in, with a house | The house's look; Ocean when the value is unknown |
 | 5 | Everyone else | Ocean |
+
+Signed out, in production, the switch is read on its own, once per request, in a visitor transaction (T013).
 
 If the switch can't be read, the design is today's, in the default colour. (The house can't be read then either, so most pages show their error page.)
 
-On `<html>`: the mode's class (`system`, `light`, `dark`) as before; `data-look` only for a look; `data-palette` for today's design (the house forms still set it while a colour is being chosen; a look's own colours win). Browser components ask `useDesign()`.
+On `<html>`: the mode's class (`system`, `light`, `dark`) as before; `data-look` only for a look; `data-palette` for today's design (the house forms set whichever of the two the page has, while a colour or a look is being chosen). Browser components ask `useDesign()`.
 
 ## The gallery
 

@@ -5,6 +5,7 @@ Every screen is built from one shared library in `src/ui/`. Screens never restyl
 ## Change log
 
 - 2026-11-30: First version.
+- 2026-12-25: `LookPicker` (spec 012, T013): the house's two looks as one choice, native radio buttons like `PalettePicker`, each a small page in its own colours with a check on the chosen one. The house forms show it in the new look, and `PalettePicker` in today's design.
 - 2026-12-25: Events, Documents and Notifications in the new look (spec 012, T009): each notification is a card, for its buttons. A fact on `SummaryCard` with no letters in it, such as "18:00–19:30", runs in the page's direction, as it does on a row.
 - 2026-12-25: `TotalRow`, the total under a list of amounts; `ListSection` can have a small heading for a group of rows (`titleSize`), a line above it in today's design (`lineAbove`), and a heading of its own among its children (spec 012, T008).
 - 2026-12-25: The calendar in the new look (spec 012, T007): each day of `CalendarWeek` is a card on a phone and the week one card on a computer; `CalendarMonth` is one card with no lines. The week or month switcher sits in a `HeroPanel`.
@@ -139,6 +140,7 @@ While the new look is built, every component can be drawn in two designs: today'
 | `Checkbox` | `checked`, `label`, `size` (md / lg for shopping mode), `userText`, `describedBy` | Shopping mode, settings |
 | `ColorPicker` | `legend`, `value`, `onChange`, `colorName`, `name`; `colors` (default the 12 member colours, or `categoryColors`), `taken`, `takenName` | A member's colour (1–12), or a category's (1–24), with colours other categories have crossed out |
 | `PalettePicker` | `legend`, `value`, `onChange` (called at once, for a live preview), `paletteName`, `name` | The house accent palette; each swatch shows its own palette through `data-palette` |
+| `LookPicker` | `legend`, `value`, `onChange` (called at once, for a live preview), `lookName`, `name` | The house's look (spec 012): both looks side by side, each a small page drawn in its own colours through `data-look` |
 | `EmojiPicker` | `legend`, `value` (or null), `onChange`, `noneLabel`, `otherLabel`, `invalidMessage`, `name` | The house emoji: none, 24 suggestions, or any single emoji typed (`src/lib/emoji.ts`) |
 | `PhotoPicker` | `label`, `kind` (member / cover), `photoUrl`, `member` (for initials), `name` (the form gets the shrunk file, and `<name>_remove` = "1" when removed), labels | Member photos and the house cover |
 | `Steps` | `current`, `total`, `label` ("Step 2 of 3") | Guided steps such as creating a house |

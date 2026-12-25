@@ -1,7 +1,7 @@
-import type { Page } from "@playwright/test";
+import type { Page, TestInfo } from "@playwright/test";
 
 import { expect, test, type E2eNewcomer } from "./fixtures";
-import { signInTo, watchCspViolations } from "./helpers";
+import { designOf, signInTo, watchCspViolations } from "./helpers";
 
 // Spec 002, T010: the create-or-join screen, the house step and the "you"
 // step (US1). Each test signs in a throwaway login without a house; the house
@@ -16,6 +16,12 @@ async function createHouse(page: Page, newcomer: E2eNewcomer, name: string) {
   await page.getByRole("button", { name: "המשך", exact: true }).click();
   await page.waitForURL("**/setup/you");
 }
+
+/** The colours the house step offers first, and another choice: looks, or accent colours in today's design (spec 012). */
+const coloursOf = (testInfo: TestInfo) =>
+  designOf(testInfo) === "look"
+    ? { attribute: "data-look", first: "ocean", other: { name: "כחול לילה", value: "night" } }
+    : { attribute: "data-palette", first: "teal", other: { name: "ורד", value: "rose" } };
 
 test("002 AC-1.1 a newcomer sees create or join and nothing else", async ({ page, newcomer }) => {
   const violations = watchCspViolations(page);
@@ -40,15 +46,16 @@ test("002 AC-1.10 someone not on the allowlist sees only join", async ({ page, o
   await expect(page.getByRole("heading", { name: "הדף לא נמצא" })).toBeVisible();
 });
 
-test("002 AC-1.3 the house step previews the palette", async ({ page, newcomer }) => {
+test("002 AC-1.3 the house step previews the colours", async ({ page, newcomer }, testInfo) => {
+  const { attribute, first, other } = coloursOf(testInfo);
   await signInTo(page, newcomer, "/new-house");
   await expect(page.getByText("שלב 1 מתוך 6")).toBeVisible();
   await expect(page.getByLabel("שם הבית")).toBeVisible();
-  // The suggested emoji is chosen; the palette starts teal.
+  // The suggested emoji is chosen; the colours start as the first ones.
   await expect(page.getByRole("radio", { name: "🏠" })).toBeChecked();
-  await expect(page.locator("html")).toHaveAttribute("data-palette", "teal");
-  await page.locator("label", { has: page.getByRole("radio", { name: "ורד" }) }).click();
-  await expect(page.locator("html")).toHaveAttribute("data-palette", "rose");
+  await expect(page.locator("html")).toHaveAttribute(attribute, first);
+  await page.locator("label", { has: page.getByRole("radio", { name: other.name }) }).click();
+  await expect(page.locator("html")).toHaveAttribute(attribute, other.value);
   // The name is required.
   await page.getByRole("button", { name: "המשך", exact: true }).click();
   await expect(page).toHaveURL(/\/new-house$/);
@@ -57,16 +64,17 @@ test("002 AC-1.3 the house step previews the palette", async ({ page, newcomer }
 test("002 AC-1.3 the chosen colour stays on after creating the house, without a reload", async ({
   page,
   newcomer,
-}) => {
+}, testInfo) => {
+  const { attribute, other } = coloursOf(testInfo);
   await signInTo(page, newcomer, "/new-house");
   await page.getByLabel("שם הבית").fill("בית הצבע");
-  await page.locator("label", { has: page.getByRole("radio", { name: "ורד" }) }).click();
+  await page.locator("label", { has: page.getByRole("radio", { name: other.name }) }).click();
   // A marker on the window: gone if the page were reloaded.
   await page.evaluate(() => Object.assign(window, { stayedOnPage: true }));
   await page.getByRole("button", { name: "המשך", exact: true }).click();
   await page.waitForURL("**/setup/you");
   await expect(page.getByText("שלב 2 מתוך 6")).toBeVisible();
-  await expect(page.locator("html")).toHaveAttribute("data-palette", "rose");
+  await expect(page.locator("html")).toHaveAttribute(attribute, other.value);
   expect(await page.evaluate(() => "stayedOnPage" in window)).toBe(true);
 });
 

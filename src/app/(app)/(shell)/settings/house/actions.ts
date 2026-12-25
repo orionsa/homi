@@ -17,13 +17,14 @@ import { signInUrl } from "@/lib/safe-next";
 import { deleteHouse, getCurrentMember, setHouseCover, updateHouse } from "@/modules/identity";
 
 export type HouseSettingsState =
-  { saved: true; palette: string } | { error: FormError | "nameRequired" } | null;
+  { saved: true; palette?: string; look?: string } | { error: FormError | "nameRequired" } | null;
 
 /**
- * Saves the house's name, emoji, accent palette and cover photo (spec 002,
- * AC-4.1; contracts/routes.md `/settings/house`). Admins and adults. Every
- * member sees the change on their next screen; the whole app redraws for the
- * person who saved it.
+ * Saves the house's name, emoji, colours and cover photo (spec 002, AC-4.1;
+ * contracts/routes.md `/settings/house`). The form sends either the look or, in
+ * today's design, the accent palette; the other one stays as it was (spec 012).
+ * Admins and adults. Every member sees the change on their next screen; the
+ * whole app redraws for the person who saved it.
  */
 export async function saveHouseAction(
   _previous: HouseSettingsState,
@@ -36,7 +37,8 @@ export async function saveHouseAction(
   const name = String(formData.get("name") ?? "");
   if (name.trim() === "") return { error: "nameRequired" };
   const emoji = String(formData.get("emoji") ?? "");
-  const palette = String(formData.get("accentPalette") ?? "");
+  const palette = textOf(formData, "accentPalette");
+  const look = textOf(formData, "look");
   let cover: PhotoChoice;
   try {
     cover = photoChoice(formData, "cover");
@@ -47,7 +49,12 @@ export async function saveHouseAction(
   let houseId: string;
   try {
     houseId = await withUserTransaction(user, async (tx) => {
-      await updateHouse(tx, { name, emoji: emoji === "" ? null : emoji, accentPalette: palette });
+      await updateHouse(tx, {
+        name,
+        emoji: emoji === "" ? null : emoji,
+        accentPalette: palette,
+        look,
+      });
       if (cover.kind === "remove") await setHouseCover(tx, null);
       return (await getCurrentMember(tx))!.house.id;
     });
@@ -67,7 +74,13 @@ export async function saveHouseAction(
     }
   }
   revalidatePath("/", "layout");
-  return { saved: true, palette };
+  return { saved: true, palette, look };
+}
+
+/** A field's text, or nothing if the form didn't send it. */
+function textOf(formData: FormData, field: string): string | undefined {
+  const value = formData.get(field);
+  return typeof value === "string" ? value : undefined;
 }
 
 export type DeleteHouseState = { error: FormError } | null;

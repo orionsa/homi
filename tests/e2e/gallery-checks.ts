@@ -20,6 +20,8 @@ export const COMPONENTS = [
   // Spec 002, T007 and T008.
   "ColorPicker",
   "PalettePicker",
+  // Spec 012, T013.
+  "LookPicker",
   "EmojiPicker",
   "PhotoPicker",
   "Steps",
