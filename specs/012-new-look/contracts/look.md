@@ -47,7 +47,7 @@ Light / dark. The plan's values; the owner approves them in the gallery (T001).
 | `danger` | `#b91c1c` / `#f87171` | `#b91c1c` / `#ff7f93` |
 | `info` | `#1d4ed8` / `#60a5fa` | the same |
 
-On `hero`, everything takes its colours from one rule, `.on-hero` in `tokens.css`: text is `hero-foreground` or `hero-muted`, a quiet fill is `hero-soft`, and what's `accent` elsewhere is `bright`.
+On `hero`, everything takes its colours from one rule, `.on-hero` in `tokens.css`: text is `hero-foreground` or `hero-muted`, a quiet fill is `hero-soft`, and what's `accent` elsewhere is `bright`. Red isn't readable on it, so a warning sits on a light chip: `#b91c1c` on `hero-foreground`, in both modes.
 
 Text on a status colour is white in light mode and the look's `background` in dark mode. Member and category colours don't change.
 

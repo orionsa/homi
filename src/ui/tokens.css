@@ -244,7 +244,9 @@
  * On the look's own colour (spec 012): the menu, the sidebar and the summary
  * card's panel are `look:bg-hero on-hero`. Everything inside takes its colours
  * from here, so an ordinary icon button, field or logo is readable on it
- * without knowing where it is. Nothing changes in today's design.
+ * without knowing where it is. Red isn't readable on it in either mode, so
+ * words in it sit on a light chip (`hero-foreground`) and it's the same red in
+ * both. Nothing changes in today's design.
  */
 [data-look] .on-hero {
   color: var(--hero-foreground);
@@ -258,4 +260,6 @@
   --accent: var(--bright);
   --accent-foreground: var(--bright-foreground);
   --ring: var(--bright);
+  --danger: #b91c1c;
+  --danger-foreground: #ffffff;
 }

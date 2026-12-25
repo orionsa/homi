@@ -33,3 +33,13 @@ export function hatchBackground(color: string): {
     backgroundImage: `repeating-linear-gradient(${HATCH.angle}deg, ${hatchTint(color)} 0 ${HATCH.stripe}px, transparent ${HATCH.stripe}px ${end}px)`,
   };
 }
+
+/**
+ * The same stripes on the summary card (spec 012, research R8): white lines
+ * over the colour of an empty bar, so an estimated bar stands apart from a
+ * solid one and from an empty one.
+ */
+export const hatchOnHero = {
+  backgroundColor: "var(--hero-bar)",
+  backgroundImage: `repeating-linear-gradient(${HATCH.angle}deg, var(--hero-foreground) 0 ${HATCH.stripe}px, transparent ${HATCH.stripe}px ${HATCH.stripe + HATCH.gap}px)`,
+} as const;

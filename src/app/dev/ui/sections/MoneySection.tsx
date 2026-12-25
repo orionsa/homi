@@ -95,6 +95,26 @@ export function AmountInputSection() {
   );
 }
 
+/** AmountInput on the look's own colour (HeroPanel, spec 012): filled, and with an error. */
+export function HeroAmountSample() {
+  const money = useTranslations("money");
+  const amountErrors = useTranslations("amountErrors");
+  return (
+    <div className="flex flex-col gap-4">
+      <AmountInput
+        label={money("amount")}
+        defaultValue={41280}
+        errorMessage={(error) => amountErrors(error)}
+      />
+      <AmountInput
+        label={money("amount")}
+        error={amountErrors("too-many-decimals")}
+        errorMessage={(error) => amountErrors(error)}
+      />
+    </div>
+  );
+}
+
 /** CategoryPicker: the 14 default categories in the person's language, one chosen. */
 export function CategoryPickerSection() {
   const t = useTranslations("gallery");

@@ -207,9 +207,23 @@ describe("both looks meet AA contrast in light and dark (spec 012, contracts/loo
       { text: "--input", on: "--card" },
       { text: "--hero-muted", on: "--hero" },
       { text: "--bright", on: "--hero-bar" },
+      { text: "--hero-foreground", on: "--hero-bar" },
       ...memberColors.map((n) => ({ text: `--member-bar-${n}`, on: "--hero" })),
     ];
     expect(failures(inEveryLook(shapes), NON_TEXT)).toEqual([]);
+  });
+
+  it("012 AC-3.7 red words on the look's own colour are readable: a light chip in both modes", () => {
+    const onHero = allBlocks.find((block) =>
+      block.selectors.includes("[data-look] .on-hero"),
+    )!.vars;
+    const red = onHero.get("--danger")!;
+    expect(contrast(onHero.get("--danger-foreground")!, red)).toBeGreaterThanOrEqual(TEXT);
+    for (const look of looks) {
+      for (const mode of MODES) {
+        expect(contrast(red, colour("--hero-foreground", mode, look))).toBeGreaterThanOrEqual(TEXT);
+      }
+    }
   });
 
   it("012 AC-1.2 a member's bar is their own colour, mixed with 55% white", () => {

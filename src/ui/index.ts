@@ -99,6 +99,15 @@ export {
   type QuickAddKind,
 } from "./components/QuickAddButton";
 export { RowList, type RowListProps } from "./components/RowList";
+export { HeroPanel } from "./components/HeroPanel";
+export { SummaryCard, type SummaryCardProps, type SummaryPerson } from "./components/SummaryCard";
+export {
+  shareBars,
+  SummaryBars,
+  type SummaryBarsProps,
+  type SummaryColumn,
+  type TimelineSlot,
+} from "./components/SummaryBars";
 export { SectionTabs, type SectionTab, type SectionTabsProps } from "./components/SectionTabs";
 export {
   SegmentedControl,

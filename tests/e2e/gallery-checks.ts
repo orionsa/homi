@@ -71,6 +71,10 @@ export const COMPONENTS = [
   "FileRow",
   // Spec 012, T002.
   "RowList",
+  // Spec 012, T004.
+  "SummaryCard",
+  "SummaryBars",
+  "HeroPanel",
 ] as const;
 
 /** Runs the axe accessibility checks on the page; returns what failed, readably. */

@@ -66,6 +66,11 @@ import {
   SideNavSection,
   TopBarSection,
 } from "./sections/ShellSection";
+import {
+  HeroPanelSection,
+  SummaryBarsSection,
+  SummaryCardSection,
+} from "./sections/SummarySection";
 import { TextSection } from "./sections/TextSection";
 import { ToastSection } from "./sections/ToastSection";
 
@@ -142,6 +147,9 @@ export default async function ComponentGalleryPage() {
       <TrendChartSection />
       <ComparisonBarsSection />
       <SelectSection />
+      <SummaryCardSection />
+      <SummaryBarsSection />
+      <HeroPanelSection />
       <RowListSection />
       <ShoppingItemRowSection />
       <TaskRowSection />

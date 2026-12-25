@@ -18,6 +18,8 @@ export type AvatarProps = {
   /** Their member colour (1–12), the background behind the initials. */
   color: MemberColor;
   size?: AvatarSize;
+  /** A white ring, on a summary card: the member's colour can be close to the card's (spec 012). */
+  ring?: boolean;
 };
 
 const sizeClass: Record<AvatarSize, string> = {
@@ -36,7 +38,7 @@ export const LONG_PRESS_MS = 500;
  * and while it's pressed for half a second on a phone, until the finger lifts.
  * Screen readers hear the full name either way.
  */
-export function Avatar({ name, photoUrl, color, size = "md" }: AvatarProps) {
+export function Avatar({ name, photoUrl, color, size = "md", ring = false }: AvatarProps) {
   const [nameAt, setNameAt] = useState<{ x: number; y: number } | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const longPressed = useRef(false);
@@ -71,7 +73,11 @@ export function Avatar({ name, photoUrl, color, size = "md" }: AvatarProps) {
         role="img"
         aria-label={name}
         title={name}
-        className={cn(sizeClass[size], "[-webkit-touch-callout:none]")}
+        className={cn(
+          sizeClass[size],
+          ring && "ring-2 ring-hero-foreground",
+          "[-webkit-touch-callout:none]",
+        )}
         onPointerDown={onPointerDown}
         onPointerUp={onPointerEnd}
         onPointerLeave={onPointerEnd}

@@ -193,6 +193,19 @@
   --color-info: var(--info);
   --color-info-foreground: var(--info-foreground);
   --color-member-foreground: var(--member-foreground);
+  /* Bars on the summary card (spec 012). */
+  --color-member-bar-1: var(--member-bar-1);
+  --color-member-bar-2: var(--member-bar-2);
+  --color-member-bar-3: var(--member-bar-3);
+  --color-member-bar-4: var(--member-bar-4);
+  --color-member-bar-5: var(--member-bar-5);
+  --color-member-bar-6: var(--member-bar-6);
+  --color-member-bar-7: var(--member-bar-7);
+  --color-member-bar-8: var(--member-bar-8);
+  --color-member-bar-9: var(--member-bar-9);
+  --color-member-bar-10: var(--member-bar-10);
+  --color-member-bar-11: var(--member-bar-11);
+  --color-member-bar-12: var(--member-bar-12);
   --color-member-1: var(--member-1);
   --color-member-2: var(--member-2);
   --color-member-3: var(--member-3);

@@ -145,13 +145,13 @@ No setup task. The plan (PR #157) and this list are the setup. No new package (p
     4. In Money at 320 px, scroll the section bar and open every section.
     5. Open an address that doesn't exist: "Page not found", in the new design.
 
-- [ ] T004 [US3] Add `SummaryCard`, `SummaryBars` and `HeroPanel` in src/ui/components/
+- [x] T004 [US3] Add `SummaryCard`, `SummaryBars` and `HeroPanel` in src/ui/components/
   - **Blocked by**: T001
   - **Covers**: AC-3.7, AC-4.4 (their part)
   - **Files**:
     - src/ui/components/SummaryCard.tsx, SummaryBars.tsx, HeroPanel.tsx (new, + tests);
-    - src/ui/components/PeriodSwitcher.tsx, AmountInput.tsx (their colours inside `HeroPanel`), Avatar.tsx (`ring`), src/ui/hatch.ts, src/ui/member-colors.ts (the lighter bar colours, research R5);
-    - src/ui/index.ts, src/app/dev/ui/sections/SummarySection.tsx (new), src/app/dev/ui/page.tsx, tests/e2e/gallery.spec.ts;
+    - src/ui/components/PeriodSwitcher.tsx, AmountInput.tsx (their colours inside `HeroPanel`), Avatar.tsx (`ring`), Input.tsx (its error on the panel), src/ui/hatch.ts, src/ui/member-colors.ts and src/app/globals.css (the lighter bar colours, research R5), src/ui/tokens.css, src/ui/contrast.test.ts;
+    - src/ui/index.ts, src/app/dev/ui/sections/SummarySection.tsx (new), src/app/dev/ui/page.tsx, messages/*.json, tests/e2e/look/summary.spec.ts (new), tests/e2e/gallery-checks.ts;
     - docs/architecture/ui-components.md.
   - **Acceptance criteria**:
     - Props and behaviour as contracts/ui-components.md, "New". With `href` the whole card is one link named by its sentence; without it, the sentence is text for screen readers.
