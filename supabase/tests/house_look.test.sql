@@ -51,7 +51,7 @@ select set_config('request.jwt.claims',
 set local role authenticated;
 select lives_ok($$ update identity.houses set look = 'night'
                    where id = '11111111-0000-4000-8000-0000000000a0' $$,
-  '012 AC-2.5 an adult of the house can change its look; another house''s adult and a visitor can''t');
+  '012 AC-2.5 an adult of the house can change its look, without being an admin');
 select is((select look from identity.houses where id = '11111111-0000-4000-8000-0000000000a0'), 'night',
   'the new look is saved');
 
@@ -134,6 +134,7 @@ select is(has_function_privilege('anon', 'identity.create_house(text,text,text,t
 
 -- ---- The release switch and visitors ------------------------------------------------
 
+select set_config('homi_test.switches', (select count(*)::text from platform.release_switches), true);
 select is((select enabled_in_production from platform.release_switches where feature = 'look'), false,
   'the look switch starts off');
 select set_config('request.jwt.claims', '{"role": "anon"}', true);
@@ -154,7 +155,7 @@ reset role;
 select set_config('request.jwt.claims',
   '{"sub": "a0000000-0000-4000-8000-0000000000a2", "email": "hl-adult-a@example.com", "role": "authenticated"}', true);
 set local role authenticated;
-select cmp_ok((select count(*)::int from platform.release_switches), '>', 1,
+select is((select count(*)::text from platform.release_switches), current_setting('homi_test.switches'),
   'signed-in people still read every switch');
 
 select * from finish();

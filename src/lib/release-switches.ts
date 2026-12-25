@@ -29,7 +29,7 @@ export type Feature = (typeof FEATURES)[number];
 /** Which features are switched on in production. A feature without a row counts as off. */
 export type ReleaseSwitches = ReadonlyMap<Feature, boolean>;
 
-/** Every switch off: what a signed-out visitor gets, since the table is members-only. */
+/** Every switch off: what a signed-out visitor gets. The database lets them read `look`, which spec 012's T013 starts using. */
 export const NO_SWITCHES: ReleaseSwitches = new Map();
 
 /** Whether the feature's switch is on in production. A missing row counts as off. */
