@@ -41,6 +41,10 @@ const TEXT = {
     updateFailed: /העדכון האחרון לא הצליח/,
     missing: /הומי לא מוצאת את הגיליון/,
     accessLost: /Google כבר לא נותן להומי גישה/,
+    disconnect: "ניתוק Google Drive",
+    disconnectText: /הגיליונות שלכם יישארו/,
+    confirm: "ניתוק",
+    cancel: "ביטול",
     copyFailed: "לא הצלחנו לעדכן את הגיליון שלך מהומי",
   },
   en: {
@@ -67,6 +71,10 @@ const TEXT = {
     updateFailed: /The last update didn't work/,
     missing: /Homi can't find your last spreadsheet/,
     accessLost: /Google no longer lets Homi/,
+    disconnect: "Disconnect Google Drive",
+    disconnectText: /Your spreadsheets stay in your Drive/,
+    confirm: "Disconnect",
+    cancel: "Cancel",
     copyFailed: "Your Homi spreadsheet couldn't be updated",
   },
 };
@@ -399,4 +407,28 @@ test("011 AC-4.2 after access is withdrawn the screen offers Connect Google Driv
   await expect(page.getByRole("link", { name: text.connect })).toBeVisible();
   await page.goto("/notifications");
   await expect(page.getByText(text.copyFailed)).toBeVisible();
+});
+
+test("011 AC-6.5 disconnecting asks first, forgets the access and leaves the spreadsheets", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const { text, account, keep } = await kept(page, testInfo, newcomer, outsider);
+  const address = (await page.getByRole("link", { name: text.open }).getAttribute("href"))!;
+  await hydrated(page);
+  const button = page.getByRole("button", { name: text.disconnect });
+  const dialog = page.getByRole("alertdialog");
+  await button.click();
+  await expect(dialog.getByText(text.disconnectText)).toBeVisible();
+  await dialog.getByRole("button", { name: text.cancel, exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByText(`${text.connectedAs} ${account}`)).toBeVisible();
+
+  await button.click();
+  await dialog.getByRole("button", { name: text.confirm, exact: true }).click();
+  await expect(page.getByText(text.notConnected, { exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: text.connect })).toBeVisible();
+  await expect(keep).toHaveCount(0);
+  expect((await page.request.get(address)).ok()).toBe(true);
 });

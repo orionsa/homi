@@ -125,9 +125,10 @@ async function refreshOne(
     if (state !== "present") {
       throw new GoogleCallError("gone", state === "trashed" ? "trashed" : "not_found");
     }
-    // Google may have taken a while. What was stopped meanwhile isn't written.
-    if (!(await as((tx) => keptSpreadsheet(tx, spreadsheetId)))) throw new StoppedError();
-    await client.replaceHomiTabs(accessToken, fileId, source.workbook);
+    await client.replaceHomiTabs(accessToken, fileId, source.workbook, async () => {
+      // Google may have taken a while. What was stopped meanwhile isn't written.
+      if (!(await as((tx) => keptSpreadsheet(tx, spreadsheetId)))) throw new StoppedError();
+    });
     await as((tx) => recordRefresh(tx, runId, spreadsheetId, source));
   } catch (error) {
     await as((tx) => recordFailure(tx, runId, spreadsheetId, error, now));

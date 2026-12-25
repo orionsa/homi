@@ -17,9 +17,15 @@ export type GoogleClient = {
   createSpreadsheet(accessToken: string, workbook: Workbook): Promise<{ fileId: string }>;
   /**
    * Rewrites Homi's own tabs in place, all at once or not at all. Other tabs,
-   * and their formulas that point at Homi's, stay (AC-3.4).
+   * and their formulas that point at Homi's, stay (AC-3.4). `beforeWrite` runs
+   * right before each try; when it throws, nothing is written.
    */
-  replaceHomiTabs(accessToken: string, fileId: string, workbook: Workbook): Promise<void>;
+  replaceHomiTabs(
+    accessToken: string,
+    fileId: string,
+    workbook: Workbook,
+    beforeWrite?: () => Promise<void>,
+  ): Promise<void>;
   fileState(accessToken: string, fileId: string): Promise<"present" | "trashed" | "gone">;
   /** Moves a file Homi made to the Drive's trash. */
   trash(accessToken: string, fileId: string): Promise<void>;

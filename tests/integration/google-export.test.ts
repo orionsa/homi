@@ -275,8 +275,8 @@ describe("how an export runs (spec 011, User Story 1)", () => {
     const member = await houseWithMoney("One moment house");
     const { db, levels } = losingAnswers([]);
     await runExport(db, await start(member.user), member.user, client, KEY);
-    // The reading, then the saving.
-    expect(levels).toEqual(["repeatable read", "read committed"]);
+    // The reading, the last look before Google is asked for a spreadsheet, and the saving.
+    expect(levels).toEqual(["repeatable read", "read committed", "read committed"]);
 
     // And in such a transaction, what others save meanwhile isn't seen.
     await withUserSnapshot(
@@ -293,7 +293,7 @@ describe("how an export runs (spec 011, User Story 1)", () => {
   it("an export that was saved is never trashed, even when the database's answers get lost", async () => {
     const member = await houseWithMoney("Lost answer house");
     // The answer to the saving, and to the first look at what became of it.
-    const { db } = losingAnswers([2, 3]);
+    const { db } = losingAnswers([3, 4]);
     await runExport(db, await start(member.user), member.user, client, KEY);
     expect(filesOf(member).map((file) => file.trashed)).toEqual([false]);
     expect(await runsOf(member)).toMatchObject([{ result: "ok" }]);

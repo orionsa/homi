@@ -166,7 +166,12 @@ export function httpGoogleClient(
   const fileUrl = (fileId: string) => `${settings.filesUrl}/${encodeURIComponent(fileId)}`;
 
   /** Looks at the tabs as they are now, then rewrites Homi's in one write. */
-  async function replaceOnce(accessToken: string, fileId: string, workbook: Workbook) {
+  async function replaceOnce(
+    accessToken: string,
+    fileId: string,
+    workbook: Workbook,
+    beforeWrite?: () => Promise<void>,
+  ) {
     const fields =
       "sheets(properties(sheetId,title,gridProperties(rowCount,columnCount)),developerMetadata(metadataKey,metadataValue))";
     const { sheets } = check(
@@ -182,6 +187,7 @@ export function httpGoogleClient(
       marker:
         developerMetadata.find((each) => each.metadataKey === TAB_MARKER)?.metadataValue ?? null,
     }));
+    await beforeWrite?.();
     await callApi(
       accessToken,
       "POST",
@@ -234,10 +240,10 @@ export function httpGoogleClient(
       return { fileId: check(createdSchema, answer).spreadsheetId };
     },
 
-    async replaceHomiTabs(accessToken: string, fileId: string, workbook: Workbook) {
+    async replaceHomiTabs(accessToken, fileId, workbook, beforeWrite) {
       for (let attempt = 0; ; attempt++) {
         try {
-          return await replaceOnce(accessToken, fileId, workbook);
+          return await replaceOnce(accessToken, fileId, workbook, beforeWrite);
         } catch (error) {
           const wait = waitsMs[attempt];
           const busy = error instanceof GoogleCallError && isBusy(error.status ?? 0);

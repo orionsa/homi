@@ -347,14 +347,14 @@ No setup task. The plan (PR #154) and this list are the setup. No new package (p
 
 **Independent test**: quickstart, scenario 4.
 
-- [ ] T014 [US6] Forget Drive access on disconnecting, leaving and removal, in src/modules/google/commands/release.ts
+- [x] T014 [US6] Forget Drive access on disconnecting, leaving and removal, in src/modules/google/commands/release.ts
   - **Blocked by**: T013
   - **Covers**: AC-6.3, AC-6.5
-  - **Files**: src/modules/google/commands/disconnect.ts, release.ts (new), src/modules/google/index.ts, src/app/(app)/(shell)/money/export/actions.ts, ExportPanel.tsx, src/app/(app)/(shell)/members/actions.ts, src/app/(app)/(shell)/profile/actions.ts, src/app/removal-callers.test.ts, messages/he.json, messages/en.json, tests/integration/google-release.test.ts (new), tests/e2e/export.spec.ts
+  - **Files**: src/modules/google/commands/disconnect.ts, release.ts (new), export.ts, refresh.ts and client/ (look again right before writing), src/modules/google/index.ts, src/app/(app)/(shell)/money/export/actions.ts, ExportPanel.tsx, DisconnectDrive.tsx (new), src/app/(app)/(shell)/members/actions.ts, src/app/(app)/(shell)/profile/actions.ts, src/app/removal-callers.test.ts, messages/he.json, messages/en.json, tests/integration/google-release.test.ts (new), tests/e2e/export.spec.ts
   - **Acceptance criteria**:
     - `disconnectDrive` and `releaseMember` as in [contracts/google-module.md](contracts/google-module.md). `releaseMember` runs in the same transaction as the leave or removal: both happen or neither.
     - Releasing happens whether or not `export` is on, so nothing is left behind.
-    - A refresh or export already going writes nothing more to Google that starts after the release.
+    - A refresh or export already going writes nothing more to Google that starts after the release, but for moving a spreadsheet it had just made to the trash.
     - **Google isn't asked to revoke anything** (research R4).
     - "Disconnect Google Drive" asks first, and says the spreadsheets stay.
   - **Tests**:

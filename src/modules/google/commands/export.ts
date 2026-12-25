@@ -58,6 +58,8 @@ export async function runExport(
     accessToken = await client.accessToken(
       open(source.secret, tokenKey, { connectionId, memberId: source.memberId }),
     );
+    // Disconnected, left or removed while Google was answering: no new spreadsheet (AC-6.3).
+    await withUserTransaction(user, (tx) => requireStillConnected(tx, source.connectionId), db);
     ({ fileId } = await client.createSpreadsheet(accessToken, source.workbook));
     const made = { ...source, fileId };
     await withUserTransaction(user, (tx) => recordSpreadsheet(tx, runId, made), db);
@@ -86,6 +88,12 @@ async function readForExport(tx: Transaction, runId: string): Promise<ExportSour
   const { language } = member;
   const source = await readMoney(tx, current, { now: new Date(), language, keepUpToDate: false });
   return { ...source, language };
+}
+
+async function requireStillConnected(tx: Transaction, connectionId: string): Promise<void> {
+  const { member } = await requireAdult(tx);
+  const active = await activeConnection(tx, member.id);
+  if (active?.id !== connectionId) throw new GoogleError("not_connected");
 }
 
 /**

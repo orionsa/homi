@@ -40,7 +40,7 @@ What `src/modules/google/index.ts` exports, and the two functions finance adds. 
 | `exchangeCode(code, verifier, redirectUri)` | `POST oauth2/token` (authorization code) → `{ refreshToken, email, filesAllowed }`; the last is false when the Drive permission was unticked |
 | `accessToken(refreshToken)` | `POST oauth2/token` (refresh) → `{ accessToken }` or `access_lost` |
 | `createSpreadsheet(accessToken, workbook)` | `POST sheets/v4/spreadsheets` → `{ fileId }` |
-| `replaceHomiTabs(accessToken, fileId, workbook)` | `GET sheets/v4/spreadsheets/{id}?fields=sheets.properties,sheets.developerMetadata`, then one `POST …:batchUpdate` that rewrites Homi's tabs in place |
+| `replaceHomiTabs(accessToken, fileId, workbook, beforeWrite?)` | `GET sheets/v4/spreadsheets/{id}?fields=sheets.properties,sheets.developerMetadata`, then one `POST …:batchUpdate` that rewrites Homi's tabs in place; `beforeWrite` runs right before that `POST`, so a copy stopped meanwhile isn't written |
 | `fileState(accessToken, fileId)` | `GET drive/v3/files/{id}?fields=trashed` → `present`, `trashed` or `gone` |
 | `trash(accessToken, fileId)` | `PATCH drive/v3/files/{id}` with `{ trashed: true }` |
 

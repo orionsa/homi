@@ -2284,6 +2284,13 @@
       "failed": "The last update didn't work. Homi will try again tonight.",
       "lastWorked": "The spreadsheet was last updated on {date} at {time}."
     },
-    "missing": "Homi can't find your last spreadsheet: it was deleted or moved to the trash. It's no longer kept up to date. You can export to a new one."
+    "missing": "Homi can't find your last spreadsheet: it was deleted or moved to the trash. It's no longer kept up to date. You can export to a new one.",
+    "disconnect": {
+      "button": "Disconnect Google Drive",
+      "title": "Disconnect Google Drive?",
+      "text": "Homi forgets its access and stops updating your spreadsheet. Your spreadsheets stay in your Drive.",
+      "confirm": "Disconnect",
+      "cancel": "Cancel"
+    }
   }
 }
