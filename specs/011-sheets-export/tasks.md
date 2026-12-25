@@ -380,7 +380,7 @@ No setup task. The plan (PR #154) and this list are the setup. No new package (p
     - A house without money gets no offer; production e2e "011 AC-6.7 with export off the delete screen has no offer".
   - **How to test manually** (preview link): as an admin, House settings → Delete house: the offer is above the confirmation and opens the export screen. Go back **without deleting**: the house is still there.
 
-- [ ] T016 [US6] Erase a person's Google records, and describe the export on the privacy page, in supabase/migrations/0043_google_erase_member.sql
+- [x] T016 [US6] Erase a person's Google records, and describe the export on the privacy page, in supabase/migrations/0043_google_erase_member.sql
   - **Blocked by**: T012
   - **Covers**: AC-6.4, AC-6.8
   - **Files**: supabase/migrations/0043_google_erase_member.sql (new), supabase/tests/google.test.sql, src/modules/google/commands/erase.ts (new), src/modules/google/index.ts, src/app/(public)/privacy/page.tsx, messages/he.json, messages/en.json, docs/runbooks/account-erasure.md, tests/integration/google-erase.test.ts (new), tests/e2e/public-pages.spec.ts

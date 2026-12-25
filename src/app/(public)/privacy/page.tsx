@@ -21,6 +21,7 @@ const SECTIONS = [
       "sections.processors.supabase",
       "sections.processors.vercel",
       "sections.processors.google",
+      "sections.processors.export",
       "sections.processors.github",
       "sections.processors.push",
     ],

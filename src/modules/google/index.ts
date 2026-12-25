@@ -8,6 +8,7 @@ export { httpGoogleClient } from "./client/http";
 export { googleSettings, type GoogleSettings } from "./client/settings";
 export { connectDrive } from "./commands/connect";
 export { disconnectDrive } from "./commands/disconnect";
+export { eraseMember } from "./commands/erase";
 export { runExport, startExport } from "./commands/export";
 export { setKeepUpToDate } from "./commands/keep";
 export {
