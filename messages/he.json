@@ -348,7 +348,11 @@
       "summaryLong": "כותרת ארוכה מאוד וחמישה אנשים",
       "summaryShares": "חלק של 0%, 1%, 50% (חלקו משוער) ו־100%",
       "heroPeriod": "סביב בחירת שבוע",
-      "heroAmount": "סביב סכום, וסכום עם שגיאה"
+      "heroAmount": "סביב סכום, וסכום עם שגיאה",
+      "listSection": "רשימה עם כותרת, על כרטיס אחד",
+      "listSectionCards": "רשימה עם כרטיס לכל שורה",
+      "rowEmoji": "אימוג׳י בתחילת שורה",
+      "totalRow": "סך הכול מתחת לרשימה"
     },
     "samples": {
       "text": "שלום, בית",
@@ -497,7 +501,10 @@
       "filePdf": "פוליסת-רכב-2027.pdf",
       "filePhoto": "קבלה-מקרר.jpg",
       "newTab": "פתיחה בלשונית חדשה",
-      "newLookOnly": "רק בעיצוב החדש."
+      "newLookOnly": "רק בעיצוב החדש.",
+      "sectionTitle": "מי בבית",
+      "sectionTitleCards": "כולם, כרטיס לכל אחד",
+      "total": "סך הכול"
     },
     "summary": {
       "nextIn": "הבא בעוד",
@@ -2077,6 +2084,40 @@
       "total": "החודש: {spent} מתוך {budget} בתקציב ({percent}%)",
       "warning": "{name}: {spent} מתוך {budget} ({percent}%), קרוב לתקציב",
       "over": "{name}: {spent} מתוך {budget}, חריגה מהתקציב"
+    }
+  },
+  "summary": {
+    "today": {
+      "nextIn": "הבא בעוד",
+      "nextAt": "הבא בשעה",
+      "minutes": "דק׳",
+      "rest": "עוד להיום",
+      "soonSentence": "הבא: {title} בעוד {minutes, plural, one {דקה אחת} other {# דקות}}, בשעה {time} בתאריך {date}{who}{more, plural, =0 {} one {, ועוד דבר אחד באותה שעה} other {, ועוד # דברים באותה שעה}}.",
+      "laterSentence": "הבא: {title} בשעה {time} בתאריך {date}{who}{more, plural, =0 {} one {, ועוד דבר אחד באותה שעה} other {, ועוד # דברים באותה שעה}}.",
+      "restSentence": "{count, plural, one {עוד דבר אחד} other {עוד # דברים}} להיום, {date}."
+    },
+    "money": {
+      "left": "נשארו {amount} בתקציבים",
+      "over": "חריגה של {amount} מהתקציב"
+    },
+    "tasks": {
+      "dueThisWeek": "לביצוע השבוע",
+      "sentence": "{count, plural, one {משימה אחת לביצוע השבוע, {today, plural, =0 {לא היום} other {היום}}} other {# משימות לביצוע השבוע, {today, plural, =0 {ואף אחת מהן לא היום} one {אחת מהן היום} other {# מהן היום}}}}.",
+      "weekLetters": "אבגדהוש"
+    },
+    "shopping": {
+      "onList": "ברשימה",
+      "inCart": "בעגלה",
+      "of": "מתוך {count}",
+      "listSentence": "{count, plural, one {פריט אחד} other {# פריטים}} ברשימה.",
+      "cartSentence": "{inCart} מתוך {count, plural, one {פריט אחד} other {# פריטים}} בעגלה."
+    },
+    "events": {
+      "next": "האירוע הבא: {title}, {weekday},"
+    },
+    "documents": {
+      "today": "היום",
+      "days": "{count, plural, one {יום} other {ימים}}"
     }
   },
   "ui": {

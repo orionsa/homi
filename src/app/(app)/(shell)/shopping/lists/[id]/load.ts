@@ -13,6 +13,7 @@ import {
   listEnded,
   type CurrentTrip,
 } from "@/modules/shopping";
+import { isolate } from "@/lib/format";
 import { firstWord, memberLabels, type MemberColor, type SelectOption } from "@/ui";
 
 import { isTyped, listName } from "../../list-name";
@@ -25,11 +26,15 @@ export type LoadedList = {
   title: string;
   /** The name was typed by someone (keeps its own direction). */
   userText: boolean;
+  /** How many items are on it, and in words. */
+  itemCount: number;
   count: string;
   groups: ShownGroup[];
   groupOptions: SelectOption[];
   /** Who is going shopping (AC-6.1); null when nobody is. */
   shopper: CurrentTrip["shopper"];
+  /** The same in words, for the summary card (spec 012): "Dana is going shopping". */
+  going?: string;
 };
 
 /** A list of the house that was finished (a quick list) or deleted while a screen showed it. */
@@ -45,7 +50,7 @@ export type EndedList = { ended: "finished" | "deleted" };
  */
 export async function loadList(
   user: SignedInUser,
-  timeZone: string,
+  { memberId, timeZone }: { memberId: string; timeZone: string },
   listId: string,
 ): Promise<LoadedList | EndedList> {
   const t = await getTranslations("shopping");
@@ -102,10 +107,16 @@ export async function loadList(
       timeZone,
     ),
     userText: isTyped(trip.list),
+    itemCount: trip.itemCount,
     count: t("itemCount", { count: trip.itemCount }),
     groups,
     groupOptions: GROUP_KEYS.map((key) => ({ value: key, label: groupName(key) })),
     shopper: trip.shopper,
+    going: trip.shopper
+      ? trip.shopper.id === memberId
+        ? t("going.me")
+        : t("going.other", { name: isolate(firstWord(trip.shopper.name)) })
+      : undefined,
   };
 }
 

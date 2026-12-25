@@ -16,9 +16,9 @@ export function TodayWaiting({
   people: PeopleNames;
 }) {
   return (
-    <TodaySection id="today-waiting" title={title}>
+    <TodaySection id="today-waiting" title={title} rows="cards">
       {rows.map(({ id, row }) => (
-        <li key={id} className="flex flex-col gap-1 border-b border-border pb-2">
+        <li key={id} className="flex flex-col gap-1 look:gap-3">
           <TaskRow {...row} />
           <AnswerButtons taskId={id} people={people} />
         </li>

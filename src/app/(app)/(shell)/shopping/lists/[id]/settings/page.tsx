@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { withUserTransaction } from "@/lib/db/transaction";
 import { listCategories } from "@/modules/finance";
 import { GROUP_KEYS, getListSettings, isShoppingError } from "@/modules/shopping";
-import { Card, FormWidth, PageBody, Text, TopBar } from "@/ui";
+import { Card, FormWidth, PageBody, SectionTitle, Text, TopBar } from "@/ui";
 
 import { categoryNamer } from "../../../../money/money-server";
 import { isTyped, listName } from "../../../list-name";
@@ -60,9 +60,7 @@ export default async function ListSettingsPage({ params }: { params: Promise<{ i
       <PageBody>
         <Card as="section" labelledBy="list-details">
           <div className="flex flex-col gap-4">
-            <Text variant="subtitle" as="h2" id="list-details">
-              {t("listSettings.detailsTitle")}
-            </Text>
+            <SectionTitle id="list-details">{t("listSettings.detailsTitle")}</SectionTitle>
             <FormWidth>
               <ListDetailsForm
                 listId={settings.id}
@@ -77,9 +75,7 @@ export default async function ListSettingsPage({ params }: { params: Promise<{ i
 
         <Card as="section" labelledBy="list-regulars">
           <div className="flex flex-col gap-4">
-            <Text variant="subtitle" as="h2" id="list-regulars">
-              {t("listSettings.regularTitle")}
-            </Text>
+            <SectionTitle id="list-regulars">{t("listSettings.regularTitle")}</SectionTitle>
             <Text tone="muted" variant="caption">
               {t("listSettings.regularText")}
             </Text>

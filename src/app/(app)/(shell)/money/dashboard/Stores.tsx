@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 
 import { formatMoney } from "@/lib/format";
 import type { StoreTotal } from "@/modules/finance";
-import { Card, Text } from "@/ui";
+import { Card, RowList, SectionTitle, Text } from "@/ui";
 
 /**
  * Part 6, Stores (AC-5.1, AC-5.2, AC-5.4; research R7): each store's
@@ -23,15 +23,13 @@ export async function Stores({
   return (
     <Card as="section" labelledBy="stores">
       <div className="flex flex-col gap-2">
-        <Text variant="subtitle" as="h2" id="stores">
-          {t("stores")}
-        </Text>
-        <ul className="flex flex-col divide-y divide-border">
+        <SectionTitle id="stores">{t("stores")}</SectionTitle>
+        <RowList>
           {stores.map((store) => (
             <li
               key={store.storeId}
               data-store={store.storeId}
-              className="flex min-h-11 items-center justify-between gap-3 py-2"
+              className="flex min-h-11 items-center justify-between gap-3 py-2 look:py-0"
             >
               <div className="flex min-w-0 flex-col">
                 <Text userText>{store.name}</Text>
@@ -49,7 +47,7 @@ export async function Stores({
               </Text>
             </li>
           ))}
-        </ul>
+        </RowList>
       </div>
     </Card>
   );

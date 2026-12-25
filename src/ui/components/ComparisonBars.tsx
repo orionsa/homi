@@ -50,7 +50,7 @@ export function ComparisonBars({ label, rows, labels }: ComparisonBarsProps) {
   const scale = Math.max(1, ...rows.map((row) => Math.abs(row.change)));
   return (
     <div className="flex w-full flex-col gap-2">
-      <ul className="flex flex-col divide-y divide-border">
+      <ul className="flex flex-col divide-y divide-border look:divide-y-0">
         {rows.map((row) => {
           const up = row.change > 0;
           const width = `${((Math.abs(row.change) / scale) * 50).toFixed(2)}%`;

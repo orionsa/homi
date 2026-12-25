@@ -62,7 +62,8 @@ export type CalendarMonthProps = {
  * weeks from Sunday, each day with its number, bars across days (broken at
  * the week's edge), up to two things and "+N more". A day is one button: it
  * opens the day's full list in a sheet, where each thing is a link to its
- * page. The cells are too small for a 44 px target per thing.
+ * page. The cells are too small for a 44 px target per thing. In the new look
+ * the month is one card with no lines (spec 012).
  */
 export function CalendarMonth({
   label,
@@ -77,8 +78,11 @@ export function CalendarMonth({
   const [openDay, setOpenDay] = useState<string | null>(null);
   const open = weeks.flatMap((week) => week.days).find((day) => day.day === openDay) ?? null;
   return (
-    <section aria-label={label} className="flex flex-col">
-      <div aria-hidden="true" className="grid grid-cols-7 border-b border-border">
+    <section
+      aria-label={label}
+      className="flex flex-col look:rounded-xl look:bg-card look:px-1 look:py-2"
+    >
+      <div aria-hidden="true" className="grid grid-cols-7 border-b border-border look:border-b-0">
         {weekdays.map((weekday) => (
           <span
             key={weekday}
@@ -89,7 +93,7 @@ export function CalendarMonth({
         ))}
       </div>
       {weeks.map((week) => (
-        <div key={week.start} className="grid grid-cols-7 border-b border-border">
+        <div key={week.start} className="grid grid-cols-7 border-b border-border look:border-b-0">
           {week.days.map((day, index) => {
             const isToday = day.day === today;
             return (
@@ -100,7 +104,8 @@ export function CalendarMonth({
                 aria-current={isToday ? "date" : undefined}
                 className={cn(
                   "flex min-h-24 min-w-0 flex-col gap-0.5 pb-1 text-start hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
-                  !day.inMonth && "bg-muted/50",
+                  !day.inMonth && "bg-muted/50 look:bg-transparent",
+                  "look:rounded-md",
                 )}
               >
                 {/* Its name in words; the number and what's drawn are for the eye. */}

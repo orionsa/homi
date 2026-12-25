@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 
 import { formatMonth, formatMoney } from "@/lib/format";
 import type { Compare, Dashboard } from "@/modules/finance";
-import { Card, ComparisonBars, SectionTabs, Text } from "@/ui";
+import { Card, ComparisonBars, SectionTabs, SectionTitle, Text } from "@/ui";
 
 import { monthViewHref, type MonthView } from "../month-view";
 import { chartLabels, type CategoryInfo } from "./chart-labels";
@@ -40,9 +40,7 @@ export async function Comparison({
   return (
     <Card as="section" labelledBy="comparison">
       <div className="flex flex-col gap-3">
-        <Text variant="subtitle" as="h2" id="comparison">
-          {title}
-        </Text>
+        <SectionTitle id="comparison">{title}</SectionTitle>
         <SectionTabs
           label={t("switchLabel")}
           items={options.map((option) => ({

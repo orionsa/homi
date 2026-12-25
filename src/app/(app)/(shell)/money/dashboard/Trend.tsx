@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 
 import type { Dashboard } from "@/modules/finance";
-import { Card, Text, TrendChart } from "@/ui";
+import { Card, SectionTitle, TrendChart } from "@/ui";
 
 import { monthViewHref, type MonthView } from "../month-view";
 import { chartLabels, monthLabels } from "./chart-labels";
@@ -27,9 +27,7 @@ export async function Trend({
   return (
     <Card as="section" labelledBy="trend">
       <div className="flex flex-col gap-2">
-        <Text variant="subtitle" as="h2" id="trend">
-          {t("dashboard.trend")}
-        </Text>
+        <SectionTitle id="trend">{t("dashboard.trend")}</SectionTitle>
         <TrendChart
           {...labels.trend}
           label={t("dashboard.trend")}

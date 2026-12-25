@@ -2,6 +2,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 
 import { withUserTransaction } from "@/lib/db/transaction";
 import { formatDay } from "@/lib/format";
+import { getDesign } from "@/lib/look";
 import { isMonth, monthOf, todayIn } from "@/lib/months";
 import { photoUrl } from "@/lib/photos/paths";
 import { isReleased } from "@/lib/release";
@@ -20,12 +21,15 @@ import {
   EmptyState,
   isCategoryColor,
   isMemberColor,
+  ListSection,
   MoneyRow,
-  MonthSwitcher,
-  Text,
   type MoneyRowStatus,
+  MonthSwitcher,
+  RowList,
+  Text,
 } from "@/ui";
 
+import { MoneySummary } from "../summary/MoneySummary";
 import { NeedPayer } from "./bills/NeedPayer";
 import { Dashboard } from "./dashboard/Dashboard";
 import { Trend } from "./dashboard/Trend";
@@ -57,6 +61,9 @@ import { monthViewHref, type MonthView } from "./month-view";
  * Since T020 it's drawn whenever money is released; spec 003's old summary
  * is gone (research R11). The links to the dashboard's own pages (the year,
  * a category over time) still follow the `dashboard` switch.
+ *
+ * Spec 012 (AC-3.5): in the new look the summary card opens the screen, under
+ * the month switcher, and the tiles are the other two figures.
  */
 export default async function MoneyPage({
   searchParams,
@@ -76,6 +83,7 @@ export default async function MoneyPage({
   const locale = await getLocale();
   const nameOf = await categoryNamer();
   const withDashboard = await isReleased("dashboard");
+  const inNewLook = (await getDesign()).kind === "look";
   const withShopping = await isReleased("shopping");
 
   const { items, categories, dashboard, waiting, needPayer, members } = await withUserTransaction(
@@ -128,6 +136,7 @@ export default async function MoneyPage({
         previousLabel={t("previousMonth")}
         nextLabel={t("nextMonth")}
       />
+      {inNewLook ? <MoneySummary dashboard={dashboard} /> : null}
       {withDashboard ? (
         <div className="flex justify-end">
           <Button href={`/money/year?year=${month.slice(0, 4)}`} size="sm" variant="secondary">
@@ -140,10 +149,7 @@ export default async function MoneyPage({
         main={
           <>
             <Trend trend={dashboard.trend} locale={locale} view={view} />
-            <section className="flex flex-col gap-3" aria-labelledby="month-expenses">
-              <Text variant="subtitle" as="h2" id="month-expenses">
-                {t("listTitle")}
-              </Text>
+            <ListSection title={t("listTitle")} id="month-expenses" gap="md">
               {chosen ? (
                 <div className="flex flex-wrap items-center gap-2">
                   <Text tone="muted">
@@ -173,7 +179,7 @@ export default async function MoneyPage({
                   title={chosen ? t("listEmptyFiltered") : t("listEmpty")}
                 />
               ) : (
-                <ul className="flex flex-col">
+                <RowList lines={false}>
                   {shown.map((item) => {
                     const category = categoryById.get(item.categoryId);
                     const categoryName = category ? nameOf(category) : "";
@@ -220,9 +226,9 @@ export default async function MoneyPage({
                       </li>
                     );
                   })}
-                </ul>
+                </RowList>
               )}
-            </section>
+            </ListSection>
           </>
         }
         aside={
@@ -233,6 +239,7 @@ export default async function MoneyPage({
               locale={locale}
               withTrips={withShopping}
               view={view}
+              withSummary={inNewLook}
             />
             <WaitingBills bills={waiting} back={here} />
             <NeedPayer bills={needPayer} />

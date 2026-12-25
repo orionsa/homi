@@ -90,7 +90,7 @@ export function EntryLink({ entry, className }: { entry: CalendarEntry; classNam
     <Link
       href={entry.href}
       className={cn(
-        "flex min-h-11 flex-wrap items-center gap-x-1.5 rounded-md px-2 py-1 text-caption focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+        "flex min-h-11 flex-wrap items-center gap-x-1.5 rounded-md px-2 py-1 look:rounded-lg text-caption focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         entryColours(entry),
         className,
       )}

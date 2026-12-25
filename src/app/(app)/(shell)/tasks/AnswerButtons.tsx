@@ -39,7 +39,7 @@ export function AnswerButtons({ taskId, people }: { taskId: string; people: Peop
 
   return (
     <div className="flex flex-col gap-1">
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2 look:*:flex-1">
         <Button
           size="sm"
           loading={pending && running === "accept"}

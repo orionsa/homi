@@ -3,7 +3,15 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
-import { EmptyState, ListChecks, ShoppingItemRow, Text, type SelectOption } from "@/ui";
+import {
+  EmptyState,
+  ListChecks,
+  ListSection,
+  RowList,
+  type SelectOption,
+  ShoppingItemRow,
+  Text,
+} from "@/ui";
 
 import { refreshScreen } from "../../../screen-refresh";
 import { AddItemField, type Added } from "./AddItemField";
@@ -25,7 +33,8 @@ export function ListView({
 }: {
   listId: string;
   tripId: string;
-  count: string;
+  /** How many items, in words; in the new look the summary card has them. */
+  count?: string;
   groups: ShownGroup[];
   groupOptions: SelectOption[];
   /** An item already on the list that quick add tried to add again: shown open (AC-1.8). */
@@ -51,22 +60,23 @@ export function ListView({
   return (
     <div className="flex flex-col gap-4">
       <AddItemField listId={listId} tripId={tripId} onAdded={added} />
-      <div aria-live="polite">
-        <Text tone="muted">{count}</Text>
-      </div>
+      {count === undefined ? null : (
+        <div aria-live="polite">
+          <Text tone="muted">{count}</Text>
+        </div>
+      )}
       {items.length === 0 ? (
         <EmptyState icon={ListChecks} title={t("empty.title")} description={t("empty.text")} />
       ) : (
         groups.map((group) => (
-          <section
+          <ListSection
             key={group.group}
-            aria-labelledby={`group-${group.group}`}
-            className="flex flex-col gap-1"
+            title={group.name}
+            titleSize="label"
+            id={`group-${group.group}`}
+            gap="xs"
           >
-            <Text as="h2" variant="label" tone="muted" id={`group-${group.group}`}>
-              {group.name}
-            </Text>
-            <ul className="flex flex-col">
+            <RowList lines={false}>
               {group.items.map((item) => (
                 <li key={item.id}>
                   <ShoppingItemRow
@@ -85,8 +95,8 @@ export function ListView({
                   />
                 </li>
               ))}
-            </ul>
-          </section>
+            </RowList>
+          </ListSection>
         ))
       )}
       {open ? (

@@ -115,7 +115,7 @@ export function PieChart({ label, slices, labels }: PieChartProps) {
           ))
         )}
       </svg>
-      <ul className="flex flex-col divide-y divide-border">
+      <ul className="flex flex-col divide-y divide-border look:divide-y-0">
         {slices.map((slice, index) => {
           const row = (
             <>
@@ -133,7 +133,8 @@ export function PieChart({ label, slices, labels }: PieChartProps) {
               <span className="w-10 shrink-0 text-end text-muted-foreground">{shares[index]}%</span>
             </>
           );
-          const rowClass = "flex min-h-11 items-center gap-2 rounded-md px-1 py-2 text-caption";
+          const rowClass =
+            "flex min-h-11 items-center gap-2 rounded-md px-1 py-2 text-caption look:rounded-lg";
           return (
             <li key={slice.key} data-slice={slice.key}>
               {slice.href ? (

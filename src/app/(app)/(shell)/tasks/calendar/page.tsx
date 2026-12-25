@@ -1,6 +1,6 @@
 import { getLocale, getTranslations } from "next-intl/server";
 
-import { formatDay, formatMonth } from "@/lib/format";
+import { formatDay, formatMonth, formatWeekday } from "@/lib/format";
 import { addMonths, isDay, monthOf, todayIn, type Day } from "@/lib/months";
 import { withUserTransaction } from "@/lib/db/transaction";
 import {
@@ -16,12 +16,13 @@ import {
 } from "@/modules/tasks";
 import {
   Button,
+  type CalendarEntry,
   CalendarMonth,
   CalendarWeek,
+  HeroPanel,
   isMemberColor,
   PeriodSwitcher,
   SectionTabs,
-  type CalendarEntry,
 } from "@/ui";
 
 import { renewalTitle } from "../renewal-title";
@@ -41,12 +42,6 @@ function calendarHref(view: View, date?: Day): string {
   return query ? `/tasks/calendar?${query}` : "/tasks/calendar";
 }
 
-/** A day's name in the page's language, from the day itself, in UTC so the day never shifts. */
-function weekdayName(locale: string, style: "long" | "short") {
-  const format = new Intl.DateTimeFormat(locale, { weekday: style, timeZone: "UTC" });
-  return (day: Day) => format.format(new Date(`${day}T00:00:00Z`));
-}
-
 /**
  * The calendar (spec 007, AC-5.1–5.6; contracts/routes.md
  * `/tasks/calendar?view=week|month&date=`):
@@ -62,6 +57,9 @@ function weekdayName(locale: string, style: "long" | "short") {
  *   shows "+N more" and opens its full list (AC-5.6);
  * - repeating tasks' later dates, beyond the occurrences made so far,
  *   faded and marked as repeating (AC-9.2; plan, flagged point 1).
+ *
+ * In the new look the week or month switcher is on the coloured panel (spec
+ * 012, AC-3.9).
  *
  * The tasks module lays things out; `CalendarWeek` and `CalendarMonth` only
  * draw.
@@ -112,8 +110,8 @@ export default async function CalendarPage({
   });
 
   const week = layoutWeek(items, weekStart);
-  const longDay = weekdayName(locale, "long");
-  const shortDay = weekdayName(locale, "short");
+  const longDay = (day: Day) => formatWeekday(day, locale);
+  const shortDay = (day: Day) => formatWeekday(day, locale, "short");
   const dayLabel = (day: Day) => `${longDay(day)} ${formatDay(day)}`;
 
   const previous = view === "week" ? addDays(weekStart, -7) : `${addMonths(month, -1)}-01`;
@@ -129,25 +127,29 @@ export default async function CalendarPage({
           current: each === view,
         }))}
       />
-      <div className="flex items-center gap-2">
-        <div className="min-w-0 flex-1">
-          <PeriodSwitcher
-            title={
-              view === "week"
-                ? `${formatDay(weekStart)} – ${formatDay(addDays(weekStart, 6))}`
-                : formatMonth(month, locale)
-            }
-            previousHref={calendarHref(view, previous)}
-            nextHref={calendarHref(view, next)}
-            label={t("calendar.period")}
-            previousLabel={t(view === "week" ? "calendar.previousWeek" : "calendar.previousMonth")}
-            nextLabel={t(view === "week" ? "calendar.nextWeek" : "calendar.nextMonth")}
-          />
+      <HeroPanel>
+        <div className="flex items-center gap-2">
+          <div className="min-w-0 flex-1">
+            <PeriodSwitcher
+              title={
+                view === "week"
+                  ? `${formatDay(weekStart)} – ${formatDay(addDays(weekStart, 6))}`
+                  : formatMonth(month, locale)
+              }
+              previousHref={calendarHref(view, previous)}
+              nextHref={calendarHref(view, next)}
+              label={t("calendar.period")}
+              previousLabel={t(
+                view === "week" ? "calendar.previousWeek" : "calendar.previousMonth",
+              )}
+              nextLabel={t(view === "week" ? "calendar.nextWeek" : "calendar.nextMonth")}
+            />
+          </div>
+          <Button href={calendarHref(view)} variant="secondary" size="sm">
+            {t("calendar.today")}
+          </Button>
         </div>
-        <Button href={calendarHref(view)} variant="secondary" size="sm">
-          {t("calendar.today")}
-        </Button>
-      </div>
+      </HeroPanel>
       {view === "week" ? (
         <CalendarWeek
           label={t("calendar.week", { day: dayLabel(weekStart) })}

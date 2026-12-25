@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 
 import { withUserTransaction } from "@/lib/db/transaction";
 import { listTags } from "@/modules/finance";
-import { Button, Chip, EmptyState, ListChecks, Text } from "@/ui";
+import { Button, Chip, EmptyState, ListChecks, ListSection, RowList } from "@/ui";
 
 import { MoneyScreen } from "../MoneyScreen";
 
@@ -26,17 +26,13 @@ export default async function TagsPage() {
       {tags.length === 0 ? <EmptyState icon={ListChecks} title={t("tagsPage.empty")} /> : null}
       {groups.map((group) =>
         group.tags.length === 0 ? null : (
-          <section
+          <ListSection
             key={group.key}
-            className="flex flex-col gap-2"
-            aria-label={group.key === "archived" ? t("tagsPage.archived") : t("tagsPage.title")}
+            label={t("tagsPage.title")}
+            title={group.key === "archived" ? t("tagsPage.archived") : undefined}
+            id={`tags-${group.key}`}
           >
-            {group.key === "archived" ? (
-              <Text variant="subtitle" as="h2">
-                {t("tagsPage.archived")}
-              </Text>
-            ) : null}
-            <ul className="flex flex-col gap-2">
+            <RowList lines="gap">
               {group.tags.map((tag) => (
                 <li key={tag.id} className="flex items-center justify-between gap-3">
                   <Button href={`/money/tags/${tag.id}`} variant="ghost">
@@ -45,8 +41,8 @@ export default async function TagsPage() {
                   <Chip tone="neutral">{t("tagsPage.expenses", { count: tag.expenses })}</Chip>
                 </li>
               ))}
-            </ul>
-          </section>
+            </RowList>
+          </ListSection>
         ),
       )}
     </MoneyScreen>

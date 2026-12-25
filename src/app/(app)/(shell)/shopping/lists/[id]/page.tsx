@@ -1,7 +1,9 @@
 import { getTranslations } from "next-intl/server";
 
+import { getDesign } from "@/lib/look";
 import { Button, firstWord, PageBody, Settings, TopBar } from "@/ui";
 
+import { ShoppingSummary } from "../../../summary/ShoppingSummary";
 import { GoingSign } from "../../GoingSign";
 import { LiveRefresh } from "../../LiveRefresh";
 import { shoppingPage } from "../../shopping-server";
@@ -30,9 +32,20 @@ export default async function ListPage({
   const { id } = await params;
   const { existing } = await searchParams;
   const t = await getTranslations("shopping");
-  const loaded = await loadList(user, house.timeZone, id);
+  const loaded = await loadList(user, { memberId: member.id, timeZone: house.timeZone }, id);
   if ("ended" in loaded) return <ListEnded ended={loaded.ended} />;
   const list = loaded;
+  const inNewLook = (await getDesign()).kind === "look";
+  // An empty list has no card, so the sign says who is going.
+  const wordsOnCard = inNewLook && list.itemCount > 0;
+  const sign = list.shopper ? (
+    <GoingSign
+      listId={list.list.id}
+      tripId={list.tripId}
+      shopper={{ firstName: firstWord(list.shopper.name), isMe: list.shopper.id === member.id }}
+      wordsOnCard={wordsOnCard}
+    />
+  ) : null;
 
   return (
     <>
@@ -43,21 +56,15 @@ export default async function ListPage({
       />
       <PageBody>
         <LiveRefresh houseId={house.id} listId={list.list.id} />
+        {/* Spec 012 (AC-3.1): in the new look, the count and who is going, in place of their lines. */}
+        {inNewLook ? <ShoppingSummary items={list.itemCount} going={list.going} /> : null}
         {/* "I'm going shopping" (AC-6.1): the sign, or the button when nobody is going. */}
-        {list.shopper ? (
-          <GoingSign
-            listId={list.list.id}
-            tripId={list.tripId}
-            shopper={{
-              firstName: firstWord(list.shopper.name),
-              isMe: list.shopper.id === member.id,
-            }}
-          />
-        ) : null}
+        {wordsOnCard ? null : sign}
         <div className="flex flex-wrap gap-2">
           <Button href={`/shopping/lists/${list.list.id}/shop`} variant="secondary">
             {t("shop.open")}
           </Button>
+          {wordsOnCard ? sign : null}
           <GoingSign
             listId={list.list.id}
             tripId={list.tripId}
@@ -91,7 +98,7 @@ export default async function ListPage({
         <ListView
           listId={list.list.id}
           tripId={list.tripId}
-          count={list.count}
+          count={inNewLook ? undefined : list.count}
           groups={list.groups}
           groupOptions={list.groupOptions}
           existingId={typeof existing === "string" ? existing : undefined}

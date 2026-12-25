@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 
 import { formatDay, formatMoney } from "@/lib/format";
 import type { WaitingBill } from "@/modules/finance";
-import { Button, Card, Chip, Text } from "@/ui";
+import { Button, Card, Chip, SectionTitle, Text } from "@/ui";
 
 import { PaidButton } from "./PaidButton";
 
@@ -18,9 +18,7 @@ export async function WaitingBills({ bills, back }: { bills: WaitingBill[]; back
   return (
     <Card as="section" labelledBy="waiting-bills">
       <div className="flex flex-col gap-3">
-        <Text variant="subtitle" as="h2" id="waiting-bills">
-          {t("bills.waitingTitle")}
-        </Text>
+        <SectionTitle id="waiting-bills">{t("bills.waitingTitle")}</SectionTitle>
         <ul className="flex flex-col gap-3">
           {bills.map((bill) => (
             <li
@@ -49,6 +47,7 @@ export async function WaitingBills({ bills, back }: { bills: WaitingBill[]; back
                   dueMonth={bill.dueMonth}
                   name={bill.name}
                   back={back}
+                  oneOfMany={bills.length > 1}
                 />
               ) : (
                 <Button

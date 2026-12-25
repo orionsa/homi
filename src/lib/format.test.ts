@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatDate, formatDay, formatMoney, formatMonth, isolate } from "./format";
+import { formatDate, formatDay, formatMoney, formatMonth, formatWeekday, isolate } from "./format";
 
 const JERUSALEM = "Asia/Jerusalem";
 
@@ -72,6 +72,23 @@ describe("mixed-direction text", () => {
 
   it("isolate also protects Hebrew inside English text", () => {
     expect(`Paid by ${isolate("אורית")}`).toBe("Paid by ⁨אורית⁩");
+  });
+});
+
+describe("formatWeekday", () => {
+  it("names the day in the person's language, long or short, whatever the machine's time zone", () => {
+    const before = process.env.TZ;
+    try {
+      for (const zone of ["America/New_York", "Pacific/Auckland"]) {
+        process.env.TZ = zone;
+        expect(formatWeekday("2026-12-25", "en")).toBe("Friday");
+        expect(formatWeekday("2026-12-25", "en", "short")).toBe("Fri");
+        expect(formatWeekday("2026-12-25", "he")).toBe("יום שישי");
+      }
+    } finally {
+      if (before === undefined) delete process.env.TZ;
+      else process.env.TZ = before;
+    }
   });
 });
 

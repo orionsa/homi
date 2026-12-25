@@ -18,7 +18,7 @@ import {
   type E2eHouse,
   type E2eNewcomer,
 } from "./fixtures";
-import { hydrated, isHebrew, signInTo } from "./helpers";
+import { designOf, hydrated, isHebrew, signInTo } from "./helpers";
 import { addMonths, thisMonth } from "./money-dates";
 
 // Spec 009: the dashboard at the top of the money screen (T011 and the tasks
@@ -111,6 +111,9 @@ async function seededHouse(
 /** A summary tile's amount: the term's definition. */
 const tile = (page: Page, name: string) =>
   page.locator("dl div").filter({ has: page.getByRole("term").getByText(name, { exact: true }) });
+/** The month's expenses: a tile, or in the new look the summary card above the tiles (spec 012, AC-3.5). */
+const expenses = (page: Page, name: string, testInfo: TestInfo) =>
+  designOf(testInfo) === "look" ? page.getByTestId("summary-card") : tile(page, name);
 
 const pie = (page: Page) => page.locator("section[aria-labelledby=by-category]");
 const budgets = (page: Page) => page.locator("section[aria-labelledby=budgets]");
@@ -130,7 +133,7 @@ test("009 AC-3.1 the dashboard opens on this month and follows the month picker 
   await signInTo(page, newcomer, "/money");
   await hydrated(page);
   // This month: the tiles, then the list under the same picker.
-  await expect(tile(page, text.expenses)).toContainText("₪7,486.90");
+  await expect(expenses(page, text.expenses, testInfo)).toContainText("₪7,486.90");
   await expect(listItems(page).filter({ hasText: "Falafel" })).toHaveCount(1);
   // The order on a phone: tiles, pie, must or nice, budgets, trend, list.
   const tops = [];
@@ -141,7 +144,7 @@ test("009 AC-3.1 the dashboard opens on this month and follows the month picker 
 
   await page.getByRole("link", { name: text.previousMonth }).click();
   await expect(page).toHaveURL(new RegExp(`month=${addMonths(thisMonth(), -1)}`));
-  await expect(tile(page, text.expenses)).toContainText("₪9,106.95");
+  await expect(expenses(page, text.expenses, testInfo)).toContainText("₪9,106.95");
   await expect(listItems(page).filter({ hasText: "Groceries" })).toHaveCount(1);
   await expect(listItems(page).filter({ hasText: "Falafel" })).toHaveCount(0);
 });
@@ -155,9 +158,9 @@ test("009 AC-3.2 the tiles show the month's income, expenses, what's left and th
   await seededHouse(newcomer, outsider, testInfo);
   await signInTo(page, newcomer, "/money");
   await expect(tile(page, text.income)).toContainText("₪21,673.00");
-  await expect(tile(page, text.expenses)).toContainText("₪7,486.90");
+  await expect(expenses(page, text.expenses, testInfo)).toContainText("₪7,486.90");
   await expect(tile(page, text.left)).toContainText("₪14,186.10");
-  await expect(page.getByText(text.notYetReal)).toBeVisible();
+  await expect(page.getByText(text.notYetReal, { exact: true })).toBeVisible();
 });
 
 test("009 AC-3.3 a pie row opens the list filtered to its category; 009 AC-3.4 must plus nice-to-have equals the expenses", async ({
@@ -213,7 +216,7 @@ test("009 AC-3.6 the electricity estimate is hatched and labelled", async ({
   const text = TEXT[languageOf(testInfo)];
   await seededHouse(newcomer, outsider, testInfo);
   await signInTo(page, newcomer, "/money");
-  await expect(page.getByText(text.notYetReal)).toBeVisible();
+  await expect(page.getByText(text.notYetReal, { exact: true })).toBeVisible();
   await expect(pie(page).locator('path[data-part="estimate"]').first()).toBeAttached();
   await expect(bar(page, text.bills).locator('[data-part="estimate"]')).toBeAttached();
   await expect(
@@ -253,7 +256,7 @@ test("009 AC-3.8 a later refund lowers its expense's month on the dashboard", as
   await expect(pie(page).locator("li[data-slice]").filter({ hasText: text.leisure })).toContainText(
     "₪1,800.00",
   );
-  await expect(tile(page, text.expenses)).toContainText("₪7,486.90");
+  await expect(expenses(page, text.expenses, testInfo)).toContainText("₪7,486.90");
 });
 
 test("009 AC-3.9 the pie's and trend's amounts are readable in their tables", async ({

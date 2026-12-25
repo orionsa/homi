@@ -5,7 +5,7 @@ import { useId, useRef, useState, useTransition } from "react";
 
 import { formatFileSize } from "@/lib/document-files/paths";
 import { isolate } from "@/lib/format";
-import { Button, FileRow, Text } from "@/ui";
+import { Button, FileRow, ListSection, Text } from "@/ui";
 
 import { prepareDocumentFile } from "./prepare-file";
 
@@ -64,17 +64,8 @@ export function FileField({
   };
   const openChooser = () => chooser.current?.click();
 
-  return (
-    <section aria-labelledby={titleId} className="flex flex-col gap-2">
-      {heading === "h2" ? (
-        <Text variant="subtitle" as="h2" id={titleId}>
-          {t("title")}
-        </Text>
-      ) : (
-        <Text variant="label" as="span" id={titleId}>
-          {t("title")}
-        </Text>
-      )}
+  const field = (
+    <>
       {file ? (
         <FileRow
           kind={file.kind}
@@ -112,6 +103,19 @@ export function FileField({
           {errors(refused)}
         </p>
       ) : null}
+    </>
+  );
+  // On a document's page it's a section like the others; in the form, a field.
+  return heading === "h2" ? (
+    <ListSection title={t("title")} id={titleId}>
+      {field}
+    </ListSection>
+  ) : (
+    <section aria-labelledby={titleId} className="flex flex-col gap-2">
+      <Text variant="label" as="span" id={titleId}>
+        {t("title")}
+      </Text>
+      {field}
     </section>
   );
 }

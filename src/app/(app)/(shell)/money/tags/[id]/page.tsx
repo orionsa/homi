@@ -5,7 +5,18 @@ import { withUserTransaction } from "@/lib/db/transaction";
 import { isReleased } from "@/lib/release";
 import { formatDay, formatMoney, formatMonth } from "@/lib/format";
 import { getTagSummary, isFinanceError, listCategories } from "@/modules/finance";
-import { Button, Card, Columns, isCategoryColor, MoneyRow, type MoneyRowStatus, Text } from "@/ui";
+import {
+  Button,
+  Card,
+  Columns,
+  isCategoryColor,
+  ListSection,
+  MoneyRow,
+  type MoneyRowStatus,
+  RowList,
+  SectionTitle,
+  Text,
+} from "@/ui";
 
 import { MoneyScreen } from "../../MoneyScreen";
 
@@ -92,10 +103,7 @@ export default async function TagPage({
         asideFirstOnPhones
         main={
           <>
-            <section className="flex flex-col gap-2" aria-labelledby="tag-expenses">
-              <Text variant="subtitle" as="h2" id="tag-expenses">
-                {t("tagsPage.expensesTitle")}
-              </Text>
+            <ListSection title={t("tagsPage.expensesTitle")} id="tag-expenses">
               {chosen ? (
                 <div className="flex flex-wrap items-center gap-2">
                   <Text tone="muted">
@@ -106,7 +114,7 @@ export default async function TagPage({
                   </Button>
                 </div>
               ) : null}
-              <ul className="flex flex-col">
+              <RowList lines={false}>
                 {shown.map((expense) => {
                   const category = categoryById.get(expense.categoryId);
                   const statuses: MoneyRowStatus[] =
@@ -133,13 +141,11 @@ export default async function TagPage({
                     </li>
                   );
                 })}
-              </ul>
-            </section>
+              </RowList>
+            </ListSection>
             <Card as="section" labelledBy="manage-tag">
               <div className="flex flex-col gap-4">
-                <Text variant="subtitle" as="h2" id="manage-tag">
-                  {t("tagsPage.manage")}
-                </Text>
+                <SectionTitle id="manage-tag">{t("tagsPage.manage")}</SectionTitle>
                 <ManageTag
                   tagId={tag.id}
                   name={tag.name}
@@ -154,9 +160,7 @@ export default async function TagPage({
           <>
             <Card as="section" labelledBy="tag-total">
               <div className="flex flex-col gap-3">
-                <Text variant="subtitle" as="h2" id="tag-total">
-                  {t("tagsPage.total")}
-                </Text>
+                <SectionTitle id="tag-total">{t("tagsPage.total")}</SectionTitle>
                 <Text variant="title" as="p">
                   <bdi dir="ltr">{formatMoney(tag.total)}</bdi>
                 </Text>
@@ -168,9 +172,7 @@ export default async function TagPage({
             </Card>
             <Card as="section" labelledBy="tag-by-category">
               <div className="flex flex-col gap-2">
-                <Text variant="subtitle" as="h2" id="tag-by-category">
-                  {t("tagsPage.byCategory")}
-                </Text>
+                <SectionTitle id="tag-by-category">{t("tagsPage.byCategory")}</SectionTitle>
                 <dl className="flex flex-col gap-1">
                   {tag.byCategory.map((each) => {
                     const category = categoryById.get(each.categoryId);
@@ -181,9 +183,7 @@ export default async function TagPage({
             </Card>
             <Card as="section" labelledBy="tag-by-month">
               <div className="flex flex-col gap-2">
-                <Text variant="subtitle" as="h2" id="tag-by-month">
-                  {t("tagsPage.byMonth")}
-                </Text>
+                <SectionTitle id="tag-by-month">{t("tagsPage.byMonth")}</SectionTitle>
                 <dl className="flex flex-col gap-1">
                   {tag.byMonth.map((each) => row(formatMonth(each.month, locale), each.total))}
                 </dl>

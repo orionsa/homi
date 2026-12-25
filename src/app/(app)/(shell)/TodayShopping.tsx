@@ -10,7 +10,7 @@ export type TodayList = { id: string; name: string; userName: boolean; count: st
  */
 export function TodayShopping({ title, lists }: { title: string; lists: TodayList[] }) {
   return (
-    <TodaySection id="today-shopping" title={title}>
+    <TodaySection id="today-shopping" title={title} rows="loose">
       {lists.map((list) => (
         <li key={list.id}>
           <ListCard

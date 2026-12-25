@@ -211,20 +211,20 @@ function PairColumns({ month, scale }: { month: TrendMonth; scale: number }) {
     <>
       <span
         data-part="income"
-        className="w-1/3 max-w-3 rounded-t-sm"
+        className="w-1/3 max-w-3 rounded-t-sm look:rounded-t-md"
         style={{ height: height(income, scale), backgroundColor: INCOME }}
       />
       <span className="flex h-full w-1/3 max-w-3 flex-col justify-end">
         {estimate > 0 ? (
           <span
             data-part="estimate"
-            className="w-full rounded-t-sm"
+            className="w-full rounded-t-sm look:rounded-t-md"
             style={{ height: height(estimate, scale), ...hatchBackground(EXPENSES) }}
           />
         ) : null}
         <span
           data-part="expenses"
-          className={cn("w-full", estimate > 0 ? "" : "rounded-t-sm")}
+          className={cn("w-full", estimate > 0 ? "" : "rounded-t-sm look:rounded-t-md")}
           style={{ height: height(expenses - estimate, scale), backgroundColor: EXPENSES }}
         />
       </span>
@@ -268,7 +268,7 @@ function SingleColumn({
           {estimate > 0 ? (
             <span
               data-part="estimate"
-              className="w-full rounded-t-sm"
+              className="w-full rounded-t-sm look:rounded-t-md"
               style={{
                 height: `${((estimate / month.value.amount) * 100).toFixed(2)}%`,
                 ...hatchBackground(color),
@@ -277,7 +277,7 @@ function SingleColumn({
           ) : null}
           <span
             data-part="value"
-            className={cn("w-full flex-1", estimate > 0 ? "" : "rounded-t-sm")}
+            className={cn("w-full flex-1", estimate > 0 ? "" : "rounded-t-sm look:rounded-t-md")}
             style={{ backgroundColor: color }}
           />
         </span>

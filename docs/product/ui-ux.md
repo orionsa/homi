@@ -19,6 +19,11 @@ The app is designed for a phone held in one hand first, with a real layout on co
 - 2026-12-17: Which of Today's sections sit in which column from 1024 px, as built (spec 008, T019).
 - 2026-12-18: The speed script also times the money dashboard on a month a year back (spec 009, T004).
 - 2026-12-19: Today's Renewals section, right after Coming up (spec 010, accepted with the spec; plan).
+- 2026-12-25: Today opens with its summary card in the new look, above "Waiting for my answer" (spec 012, T005).
+- 2026-12-25: In the new look, Money opens with a card with the month's expenses and what's left in the budgets (spec 012, T006).
+- 2026-12-25: In the new look, upcoming events open with a card with the next event that hasn't started, and documents with the soonest one in "Renew soon" and its days left; tapping the card opens it (spec 012, T009).
+- 2026-12-25: In the new look, a shopping list opens with a card with how many items it has and who is going shopping; in shopping mode, how many are in the cart, with a bar per item (spec 012, T008).
+- 2026-12-25: In the new look, "My tasks" opens with a card with how many of its tasks are due this week, by day (spec 012, T007).
 - 2026-12-22: Small celebrations move to phase 3, after some real use ([overview](00-overview.md#phases)) (product owner).
 
 ## Navigation
@@ -43,6 +48,8 @@ In this order (spec 008), each part hidden when it's empty, and shown only while
 7. Bills waiting and bills that need a new payer
 8. This month's spending against budget: spending in budgeted categories against the sum of their budgets, and each category at 80% or more (spec 009)
 9. The setup checklist, until setup is complete
+
+**The summary card** (spec 012, only in the new look and while Tasks is released): between the house's card and "Waiting for my answer", a coloured card with the next thing today that has a time. Starting within an hour, it counts the minutes down by itself; later than that, it shows the start time. It shows the title, who has it (or who takes part in the event) and "+1" when something else starts at the same moment, and a tap opens the thing. Under it, the day from 07:00 to 22:00 by the half hour, longer when something is outside those hours, each appointment in its assignee's colour, and an event or one nobody has in a neutral one. When the last timed thing has started, it shows how many other things are on today's list. With none of those, there is no card.
 
 **The bell:** in the top bar on phones and in the sidebar on computers, with the number of notifications not yet read; it opens the notification list ([notifications.md](notifications.md#the-notification-list)).
 

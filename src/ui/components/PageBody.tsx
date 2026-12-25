@@ -20,7 +20,7 @@ export function PageBody({
     <Element
       id={Element === "main" ? "main" : undefined}
       data-testid="page-body"
-      className="mx-auto flex w-full max-w-[75rem] min-w-0 flex-col gap-6 px-4 pt-4 pb-28 lg:px-8 lg:pt-6 lg:pb-10 look:pt-2 look:lg:pt-2"
+      className="mx-auto flex w-full max-w-[75rem] min-w-0 flex-col gap-6 px-4 pt-4 pb-28 lg:px-8 lg:pt-6 lg:pb-10 look:gap-4 look:pt-2 look:lg:gap-6 look:lg:pt-2"
     >
       {children}
     </Element>
@@ -43,15 +43,18 @@ export function Columns({ main, aside, asideFirstOnPhones = false }: ColumnsProp
   return (
     <div
       data-testid="columns"
-      className="flex flex-col gap-6 lg:grid lg:grid-cols-3 lg:items-start"
+      className="flex flex-col gap-6 lg:grid lg:grid-cols-3 lg:items-start look:gap-4 look:lg:gap-6"
     >
-      <div data-testid="columns-main" className="flex min-w-0 flex-col gap-6 lg:col-span-2">
+      <div
+        data-testid="columns-main"
+        className="flex min-w-0 flex-col gap-6 lg:col-span-2 look:gap-4 look:lg:gap-6"
+      >
         {main}
       </div>
       <div
         data-testid="columns-aside"
         className={cn(
-          "flex min-w-0 flex-col gap-6 lg:col-span-1",
+          "flex min-w-0 flex-col gap-6 lg:col-span-1 look:gap-4 look:lg:gap-6",
           asideFirstOnPhones && "order-first lg:order-none",
         )}
       >

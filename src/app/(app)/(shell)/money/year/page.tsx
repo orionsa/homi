@@ -5,7 +5,16 @@ import { formatMoney } from "@/lib/format";
 import { monthOf, todayIn } from "@/lib/months";
 import { requireReleased } from "@/lib/release";
 import { getYear, listCategories, yearSchema } from "@/modules/finance";
-import { Card, MoneyRow, PeriodSwitcher, ShareBar, SummaryTiles, Text, TrendChart } from "@/ui";
+import {
+  Card,
+  MoneyRow,
+  PeriodSwitcher,
+  RowList,
+  SectionTitle,
+  ShareBar,
+  SummaryTiles,
+  TrendChart,
+} from "@/ui";
 
 import { chartLabels, monthLabels } from "../dashboard/chart-labels";
 import { MoneyScreen } from "../MoneyScreen";
@@ -76,9 +85,7 @@ export default async function YearPage({
       />
       <Card as="section" labelledBy="year-months">
         <div className="flex flex-col gap-2">
-          <Text variant="subtitle" as="h2" id="year-months">
-            {t("year.months")}
-          </Text>
+          <SectionTitle id="year-months">{t("year.months")}</SectionTitle>
           <TrendChart
             {...labels.trend}
             label={t("year.monthsLabel", { year })}
@@ -99,9 +106,7 @@ export default async function YearPage({
       </Card>
       <Card as="section" labelledBy="must-or-nice">
         <div className="flex flex-col gap-2">
-          <Text variant="subtitle" as="h2" id="must-or-nice">
-            {t("mustOrNice")}
-          </Text>
+          <SectionTitle id="must-or-nice">{t("mustOrNice")}</SectionTitle>
           <ShareBar
             label={t("mustOrNice")}
             parts={[
@@ -115,10 +120,8 @@ export default async function YearPage({
       {view.categories.length > 0 ? (
         <Card as="section" labelledBy="year-categories">
           <div className="flex flex-col gap-2">
-            <Text variant="subtitle" as="h2" id="year-categories">
-              {t("byCategory")}
-            </Text>
-            <ul className="flex flex-col">
+            <SectionTitle id="year-categories">{t("byCategory")}</SectionTitle>
+            <RowList lines={false}>
               {view.categories.map((row) => {
                 const category = categoryById.get(row.categoryId);
                 return (
@@ -137,7 +140,7 @@ export default async function YearPage({
                   </li>
                 );
               })}
-            </ul>
+            </RowList>
           </div>
         </Card>
       ) : null}

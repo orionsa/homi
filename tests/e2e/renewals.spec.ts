@@ -317,11 +317,12 @@ test("010 AC-5.3 after Skip, the list and the document ask for the new date, and
   await renewedSheet(page, text).getByRole("button", { name: text.skip }).click();
   await expect(renewedSheet(page, text)).toHaveCount(0);
 
-  // The list row says so.
+  // The list row says so (in the new look the summary card links to it too, spec 012).
   await page.goto("/documents");
   await hydrated(page);
   await expect(
     main(page)
+      .getByRole("listitem")
       .getByRole("link", { name: /Boiler warranty/ })
       .filter({ hasText: text.enterDate }),
   ).toBeVisible();

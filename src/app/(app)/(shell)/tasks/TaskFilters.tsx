@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 
-import { Button, Select, type SelectOption, Text, X } from "@/ui";
+import { Button, ListSection, Select, type SelectOption, Text, X } from "@/ui";
 
 /** The filters as the address has them (`?assignee=&for=&status=&type=`). */
 export type TaskFilterValues = {
@@ -69,7 +69,7 @@ export function TaskFilters({
   );
 
   return (
-    <section aria-label={t("label")} className="flex flex-col gap-3">
+    <ListSection label={t("label")} gap="md">
       <Text tone="muted" variant="caption">
         {t("hint")}
       </Text>
@@ -89,6 +89,6 @@ export function TaskFilters({
           </Button>
         </div>
       ) : null}
-    </section>
+    </ListSection>
   );
 }

@@ -180,18 +180,21 @@ No setup task. The plan (PR #157) and this list are the setup. No new package (p
 
 **For each summary function**: it's pure, takes what the page already read and "now", returns `null` when there's no card, and has unit tests for the week's edges, midnight and the house's time zone where it uses dates. Its words are in `messages/*.json` under `summary`. The card shows only in the new look.
 
-- [ ] T005 [US3] Restyle Today with its summary card and live countdown, in src/app/(app)/(shell)/summary/today.ts
+- [x] T005 [US3] Restyle Today with its summary card and live countdown, in src/app/(app)/(shell)/summary/today.ts
   - **Blocked by**: T002, T003, T004
   - **Covers**: AC-3.1 (Today), AC-3.2 (Today), AC-3.3, AC-3.4, AC-3.6 (Today), AC-3.8 (Today), AC-6.5
   - **Files**:
-    - (shell)/summary/today.ts, TodaySummary.tsx (new, + today.test.ts);
-    - (shell)/page.tsx, TodaySection.tsx, TodayItems.tsx, TodayWaiting.tsx, TodayOpenPool.tsx, TodayComingUp.tsx, TodayRenewals.tsx, TodayShopping.tsx, TodayBudget.tsx, shopping/GoingSign.tsx, money/bills/WaitingBills.tsx, money/bills/NeedPayer.tsx;
+    - (shell)/summary/today.ts, people.ts, TodaySummary.tsx (new, + today.test.ts);
+    - src/ui/components/ListSection.tsx (new: a list with its heading, on a card in the new look), RowList.tsx, SummaryCard.tsx, TextLink.tsx, ChecklistCard.tsx, PageBody.tsx, src/app/dev/ui/sections/RowListSection.tsx;
+    - (shell)/tasks/AnswerButtons.tsx, money/bills/PaidButton.tsx; tests/e2e/fixtures.ts, tests/e2e/house-clock.ts;
+    - (shell)/page.tsx, TodaySection.tsx, TodayWaiting.tsx, TodayOpenPool.tsx, TodayShopping.tsx, shopping/GoingSign.tsx, money/bills/WaitingBills.tsx, money/bills/NeedPayer.tsx;
     - messages/he.json, messages/en.json, tests/e2e/look/today.spec.ts (new);
     - docs/product/ui-ux.md (Today), docs/pre-production-checks.md.
+    - Unchanged: TodayItems.tsx, TodayComingUp.tsx, TodayRenewals.tsx and TodayBudget.tsx (TodaySection and the rows restyle them).
   - **Acceptance criteria**:
     - The card follows [contracts/summary-cards.md](contracts/summary-cards.md), "Today", only while `tasks` is released.
     - It comes after the house's card and before "Waiting for my answer". The cover photo, emoji, name, all nine sections, their order and their columns stay.
-    - The first paint uses the server's "now". It redraws each minute and on returning to the tab, moves on to the next thing without a request, and asks the server again only if the house's day has changed.
+    - The first paint uses the server's "now". It redraws each minute and on returning to the tab, moves on to the next thing without a request, and asks the server again only if the house's day has changed: once online, then each minute until the new day is here, five times at most.
     - `TodayWaiting.tsx` uses `RowList` instead of its own line.
   - **Tests**:
     - Unit "012 AC-3.3 within 60 minutes it shows the minutes, later the start time, and after the last one how many other things".
@@ -210,15 +213,16 @@ No setup task. The plan (PR #157) and this list are the setup. No new package (p
     6. As House B, with nothing today: no card.
     7. (No checkbox.) Added to pre-production checks: the minutes are right after the phone was locked for a while.
 
-- [ ] T006 [US3] Restyle Money with its summary card, two tiles, charts and lists, in src/app/(app)/(shell)/summary/money.ts
+- [x] T006 [US3] Restyle Money with its summary card, two tiles, charts and lists, in src/app/(app)/(shell)/summary/money.ts
   - **Blocked by**: T002, T003, T004
   - **Covers**: AC-1.7, AC-3.1 (Money), AC-3.2 (Money), AC-3.5, AC-3.6 (Money), AC-3.9 (amount part), AC-4.5
   - **Files**:
     - (shell)/summary/money.ts, MoneySummary.tsx (new, + money.test.ts);
-    - (shell)/money/page.tsx, (shell)/money/dashboard/ (SummaryTiles, Stores, BudgetBars, CategoryPie, Comparison, MustShare, Tags, Trend, Upcoming, EmptyMonth), money/bills/, money/income/, money/tags/, money/year/page.tsx, money/categories/[id]/page.tsx, money/settings/budgets/BudgetsList.tsx, money/expenses/ExpenseForm.tsx;
-    - src/ui/components/ SummaryTiles (`expenses` optional), MonthSwitcher, PieChart, TrendChart, ComparisonBars, ShareBar, ProgressBar, ChartTable (and their tests);
-    - messages/he.json, messages/en.json, tests/e2e/look/money.spec.ts (new);
+    - (shell)/money/page.tsx, (shell)/money/dashboard/ (SummaryTiles, Stores, BudgetBars, CategoryPie, Comparison, MustShare, Tags, Trend, Upcoming), money/bills/, money/income/, money/tags/, money/year/page.tsx, money/categories/[id]/page.tsx, money/settings/budgets/BudgetsList.tsx, money/expenses/ExpenseForm.tsx;
+    - src/ui/components/ RowEmoji.tsx (new), ListSection.tsx, MoneyRow.tsx, SummaryTiles (`expenses` optional), PieChart, TrendChart, ComparisonBars (and their tests);
+    - messages/he.json, messages/en.json, tests/e2e/look/money.spec.ts (new), tests/e2e/money-dashboard.spec.ts and money-summary.spec.ts (the expenses are read from the card in the new look);
     - docs/architecture/ui-components.md.
+    - Unchanged: EmptyMonth.tsx, ShareBar, ProgressBar and ChartTable (the tokens and their card restyle them).
   - **Acceptance criteria**:
     - The card follows contracts/summary-cards.md, "Money, the month": under the month switcher, above everything else, on phones and on computers.
     - Two tiles under it, income and income minus expenses, with "Includes estimates" where it was. Today's design keeps its three tiles.
@@ -241,7 +245,7 @@ No setup task. The plan (PR #157) and this list are the setup. No new package (p
     5. Add an expense: the amount is on the coloured card. Save, then undo.
     6. Open bills, income, tags, the year and Budgets: new design, same content.
 
-- [ ] T007 [US3] Restyle Tasks and the calendar with "My tasks"' summary card, in src/app/(app)/(shell)/summary/tasks.ts
+- [x] T007 [US3] Restyle Tasks and the calendar with "My tasks"' summary card, in src/app/(app)/(shell)/summary/tasks.ts
   - **Blocked by**: T002, T003, T004
   - **Covers**: AC-3.1 (Tasks), AC-3.2 (Tasks), AC-3.6 (Tasks), AC-3.9 (calendar part)
   - **Files**:
@@ -266,17 +270,19 @@ No setup task. The plan (PR #157) and this list are the setup. No new package (p
     4. Open pool, All tasks and Done have no card; filters work.
     5. In the calendar, move between weeks and months and open an item.
 
-- [ ] T008 [US3] Restyle Shopping and shopping mode with the list's summary card, in src/app/(app)/(shell)/summary/shopping.ts
+- [x] T008 [US3] Restyle Shopping and shopping mode with the list's summary card, in src/app/(app)/(shell)/summary/shopping.ts
   - **Blocked by**: T002, T003, T004
   - **Covers**: AC-3.1 (Shopping), AC-3.2 (Shopping), AC-3.6 (Shopping)
   - **Files**:
     - (shell)/summary/shopping.ts, ShoppingSummary.tsx (new, + shopping.test.ts);
-    - (shell)/shopping/page.tsx, shopping/ListCard.tsx, shopping/lists/[id]/page.tsx, ListView.tsx, shop/page.tsx, shop/ShopView.tsx, finish/FinishForm.tsx, shopping/history/page.tsx, shopping/trips/[id]/page.tsx, shopping/settings/page.tsx, shopping/lists/[id]/settings/page.tsx;
+    - (shell)/shopping/GoingSign.tsx, shopping/lists/[id]/page.tsx, load.ts, ListView.tsx, shop/page.tsx, shop/ShopView.tsx, finish/page.tsx, shopping/history/page.tsx, shopping/trips/[id]/page.tsx, shopping/settings/page.tsx, shopping/lists/[id]/settings/page.tsx;
+    - src/ui/components/TotalRow.tsx (new), ListSection.tsx, RowList.tsx, src/app/dev/ui/sections/RowListSection.tsx;
     - messages/he.json, messages/en.json, tests/e2e/look/shopping.spec.ts (new).
+    - Unchanged: shopping/page.tsx and ListCard.tsx (their cards were already the new look's after T002). finish/FinishForm.tsx goes with the other forms, in T010.
   - **Acceptance criteria**:
     - The card follows contracts/summary-cards.md, "A shopping list". In the new look it takes the place of the line with the count, and a change is still announced to screen readers.
     - In shopping mode it follows ticks at once and goes back if one isn't saved, like the list.
-    - Who is going shopping is in the existing words. "I'm going shopping", "Not going after all", and who may finish don't change.
+    - Who is going shopping is in the existing words, on the card instead of on a line of its own; an empty list has no card, so the line stays there. "I'm going shopping", "Not going after all", and who may finish don't change.
     - `ShopView.tsx` and `trips/[id]/page.tsx` use shared pieces instead of their own lines.
   - **Tests**:
     - Unit "012 AC-3.2 the number is the list's item count; in shopping mode it's the cart out of all"; 1, 20, 21 and 60 items.
@@ -290,12 +296,14 @@ No setup task. The plan (PR #157) and this list are the setup. No new package (p
     4. Finish the trip and open it in the history: the total is there.
     5. Open an empty list: no card, and the usual empty message.
 
-- [ ] T009 [US3] Restyle Events, Documents and Notifications, with the first two's summary cards, in src/app/(app)/(shell)/summary/events.ts and documents.ts
+- [x] T009 [US3] Restyle Events, Documents and Notifications, with the first two's summary cards, in src/app/(app)/(shell)/summary/events.ts and documents.ts
   - **Blocked by**: T002, T003, T004
-  - **Covers**: AC-3.1 (Events and Documents), AC-3.2 (Events and Documents), AC-3.6 (Events and Documents), AC-3.8 (Events and Documents)
+  - **Covers**: AC-3.1 (Events and Documents), AC-3.2 (Events and Documents), AC-3.6 (Events and Documents), AC-3.8 (Events and Documents), AC-1.1 (Notifications)
   - **Files**:
     - (shell)/summary/events.ts, EventsSummary.tsx, documents.ts, DocumentsSummary.tsx (new, + tests);
-    - (shell)/events/page.tsx, events/[id]/page.tsx, events/deleted/page.tsx, documents/page.tsx, documents/DocumentsList.tsx, documents/DocumentFilters.tsx, documents/[id]/page.tsx, documents/deleted/page.tsx, notifications/page.tsx, notifications/NotificationRow.tsx;
+    - (shell)/events/page.tsx, events/[id]/page.tsx, documents/page.tsx, documents/DocumentsList.tsx, documents/DocumentFilters.tsx, documents/FileField.tsx, documents/[id]/page.tsx, notifications/page.tsx;
+    - src/lib/format.ts (`formatWeekday`, + test), tasks/calendar/page.tsx (uses it), src/ui/components/SummaryCard.tsx (a time or dates run in the page's direction), tests/e2e/documents.spec.ts;
+    - Unchanged: events/deleted/page.tsx, documents/deleted/page.tsx and NotificationRow.tsx (already the new look's after T002).
     - messages/he.json, messages/en.json, tests/e2e/look/events-documents.spec.ts (new).
   - **Acceptance criteria**:
     - The cards follow contracts/summary-cards.md, "Events, Upcoming" and "Documents". Documents' card is under the filters and follows them.
@@ -308,6 +316,7 @@ No setup task. The plan (PR #157) and this list are the setup. No new package (p
     - Unit "012 AC-3.6 without an upcoming event, or anything in Renew soon, there's no card".
     - E2E "012 AC-3.1 Events and Documents open with their card".
     - E2E "012 AC-3.8 tapping the card opens the event, and the document".
+    - E2E "012 AC-1.1 each notification is a card, and an unread one says so in words".
   - **How to test manually** (preview link):
     1. Events: the card is the next event that hasn't started. Tap it: it opens. "Past" has no card.
     2. Documents: the card is the first one in "Renew soon", with the same number of days. Tap it.
@@ -328,7 +337,7 @@ No setup task. The plan (PR #157) and this list are the setup. No new package (p
   - **Covers**: AC-1.1 (signed-in part), AC-4.1, AC-4.2
   - **Files**:
     - (shell)/settings/house/ and settings/house/notifications/, members/, profile/ (ChoiceButton.tsx included) and profile/notifications/, money/settings/, money/tags/;
-    - the forms: tasks/TaskForm.tsx, tasks/RepeatFields.tsx, tasks/ReminderField.tsx, events/EventForm.tsx, documents/DocumentForm.tsx, money/bills/BillForm.tsx, money/bills/[id]/, money/income/IncomeForm.tsx, money/refunds/RefundForm.tsx, shopping/lists/new/, shopping/quick/new/, shopping/add/;
+    - the forms: tasks/TaskForm.tsx, tasks/RepeatFields.tsx, tasks/ReminderField.tsx, events/EventForm.tsx, documents/DocumentForm.tsx, money/bills/BillForm.tsx, money/bills/[id]/, money/income/IncomeForm.tsx, money/refunds/RefundForm.tsx, shopping/lists/new/, shopping/quick/new/, shopping/add/, shopping/lists/[id]/finish/FinishForm.tsx;
     - src/app/(app)/setup/, src/app/(app)/(shell)/loading.tsx, src/app/(app)/setup/loading.tsx;
     - tests/e2e/look/screens.spec.ts (new).
   - **Acceptance criteria**:

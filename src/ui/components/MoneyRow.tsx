@@ -6,7 +6,8 @@ import type { MemberColor } from "../member-colors";
 import { cn } from "../lib/utils";
 import { Avatar } from "./Avatar";
 import { Chip, type ChipTone } from "./Chip";
-import { rowIconLook, rowLook } from "./row-styles";
+import { rowLook } from "./row-styles";
+import { RowEmoji } from "./RowEmoji";
 import { UserText } from "./UserText";
 
 export type MoneyRowStatus = {
@@ -60,14 +61,7 @@ export function MoneyRow({
         rowLook,
       )}
     >
-      {emoji ? (
-        <span
-          aria-hidden="true"
-          className={cn("w-8 shrink-0 text-center text-title", rowIconLook, "look:text-subtitle")}
-        >
-          {emoji}
-        </span>
-      ) : null}
+      {emoji ? <RowEmoji emoji={emoji} /> : null}
       <span className="flex min-w-0 flex-1 flex-col gap-1 text-start">
         <span className="truncate text-body text-foreground">
           <UserText truncate>{label}</UserText>
@@ -76,7 +70,9 @@ export function MoneyRow({
         {detail || statuses.length > 0 ? (
           <span className="flex min-w-0 flex-col gap-1 lg:flex-row lg:flex-wrap lg:items-center lg:gap-x-3">
             {detail ? (
-              <span className="truncate text-caption text-muted-foreground">{detail}</span>
+              <span className="truncate text-caption text-muted-foreground look:whitespace-normal">
+                {detail}
+              </span>
             ) : null}
             {statuses.length > 0 ? (
               <span className="flex min-w-0 flex-wrap gap-1">

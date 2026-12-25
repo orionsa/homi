@@ -17,6 +17,7 @@ import {
   type E2eNewcomer,
 } from "../fixtures";
 import { hydrated, isHebrew, isWide, signInTo } from "../helpers";
+import { dayIn, todayAt } from "../house-clock";
 import { addMonths, thisMonth } from "../money-dates";
 
 // Spec 008, T019 (AC-8.1 – AC-8.8): Today's sections on phones and
@@ -65,29 +66,6 @@ const TEXT = {
 };
 
 const languageOf = (testInfo: TestInfo) => (isHebrew(testInfo.project.use.locale) ? "he" : "en");
-
-/** A day on Israel's clocks, `days` from today: "YYYY-MM-DD". */
-function dayIn(days: number): string {
-  const at = new Date(Date.now() + days * 86_400_000);
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jerusalem" }).format(at);
-}
-
-/** An instant today on Israel's clocks at `time` ("HH:MM"), as UTC ISO text. */
-function todayAt(time: string): string {
-  const day = dayIn(0);
-  // Israel is UTC+2 or +3: try both and keep the one that reads back right.
-  for (const offset of ["+02:00", "+03:00"]) {
-    const at = new Date(`${day}T${time}:00${offset}`);
-    const back = new Intl.DateTimeFormat("en-GB", {
-      timeZone: "Asia/Jerusalem",
-      hour: "2-digit",
-      minute: "2-digit",
-      hourCycle: "h23",
-    }).format(at);
-    if (back === time) return at.toISOString();
-  }
-  throw new Error(`No ${time} today in Israel`);
-}
 
 async function openToday(page: Page, who: E2eNewcomer): Promise<void> {
   await signInTo(page, who, "/");

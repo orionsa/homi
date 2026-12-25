@@ -1,6 +1,7 @@
 import { useTranslations } from "next-intl";
 
-import { Card, MemberRow, RowList } from "@/ui";
+import { formatMoney } from "@/lib/format";
+import { Card, ListSection, MemberRow, RowEmoji, RowList, TotalRow } from "@/ui";
 
 import { GalleryRow, GallerySection } from "./GallerySection";
 import { sampleMembers } from "./sample-people";
@@ -31,6 +32,35 @@ export function RowListSection() {
             <RowList label={t("rows.rowListPlain")} lines={false}>
               {rows}
             </RowList>
+          </Card>
+        </div>
+      </GalleryRow>
+      <GalleryRow label={t("rows.listSection")}>
+        <div className="w-full" data-testid="list-section">
+          <ListSection title={t("samples.sectionTitle")} id="sample-list-section">
+            <RowList label={t("samples.sectionTitle")} lines="gap">
+              {rows}
+            </RowList>
+          </ListSection>
+        </div>
+      </GalleryRow>
+      <GalleryRow label={t("rows.listSectionCards")}>
+        <div className="w-full" data-testid="list-section-cards">
+          <ListSection title={t("samples.sectionTitleCards")} id="sample-list-section-cards" loose>
+            <RowList label={t("samples.sectionTitleCards")} lines="under" cards>
+              {rows}
+            </RowList>
+          </ListSection>
+        </div>
+      </GalleryRow>
+      <GalleryRow label={t("rows.rowEmoji")}>
+        <RowEmoji emoji="🏠" />
+        <RowEmoji emoji="🛒" />
+      </GalleryRow>
+      <GalleryRow label={t("rows.totalRow")}>
+        <div className="w-full" data-testid="total-row">
+          <Card>
+            <TotalRow label={t("samples.total")} amount={formatMoney(123450)} />
           </Card>
         </div>
       </GalleryRow>

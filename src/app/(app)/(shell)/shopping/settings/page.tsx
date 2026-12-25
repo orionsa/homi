@@ -4,7 +4,7 @@ import { withUserTransaction } from "@/lib/db/transaction";
 import { formatDay } from "@/lib/format";
 import { todayIn } from "@/lib/months";
 import { listDeleted, listLists } from "@/modules/shopping";
-import { Button, Card, PageBody, Plus, Text, TopBar, UserText } from "@/ui";
+import { Button, Card, PageBody, Plus, SectionTitle, Text, TopBar, UserText } from "@/ui";
 
 import { isTyped, listName } from "../list-name";
 import { shoppingPage } from "../shopping-server";
@@ -37,9 +37,7 @@ export default async function ShoppingSettingsPage() {
       <PageBody>
         <Card as="section" labelledBy="shopping-lists">
           <div className="flex flex-col gap-3">
-            <Text variant="subtitle" as="h2" id="shopping-lists">
-              {t("settings.listsTitle")}
-            </Text>
+            <SectionTitle id="shopping-lists">{t("settings.listsTitle")}</SectionTitle>
             <Text tone="muted" variant="caption">
               {t("settings.listsText")}
             </Text>
@@ -76,9 +74,7 @@ export default async function ShoppingSettingsPage() {
 
         <Card as="section" labelledBy="shopping-deleted">
           <div className="flex flex-col gap-3">
-            <Text variant="subtitle" as="h2" id="shopping-deleted">
-              {t("settings.deletedTitle")}
-            </Text>
+            <SectionTitle id="shopping-deleted">{t("settings.deletedTitle")}</SectionTitle>
             {deleted.length === 0 ? (
               <Text tone="muted">{t("settings.deletedEmpty")}</Text>
             ) : (

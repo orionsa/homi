@@ -698,7 +698,12 @@ test("010 AC-6.2 deleting a document removes it from the list and cancels its op
   // Undo: back, with a new renewal task in the open pool.
   await toasts(page).getByRole("button", { name: text.undo }).click();
   await expect(toasts(page).getByText(text.restored)).toBeVisible();
-  await expect(main(page).getByRole("link", { name: /Passport/ })).toBeVisible();
+  // Its row: in the new look the summary card links to it too (spec 012).
+  await expect(
+    main(page)
+      .getByRole("listitem")
+      .getByRole("link", { name: /Passport/ }),
+  ).toBeVisible();
   expect((await renewalTasksOf(document)).map((task) => task.status)).toEqual([
     "cancelled",
     "open",
