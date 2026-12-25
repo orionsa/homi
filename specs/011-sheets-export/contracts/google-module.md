@@ -12,7 +12,7 @@ What `src/modules/google/index.ts` exports, and the one function finance adds. E
 
 | Function | What |
 | --- | --- |
-| `connectDrive(tx, { email, secret })` | Ends any active connection of the caller, makes a new one, and stores `secret` (already encrypted) through `google.save_drive_token`. |
+| `connectDrive(tx, { email, refreshToken }, tokenKey)` | Ends any active connection of the caller (its token emptied, its kept spreadsheet turned off), makes a new one, and stores the token through `google.save_drive_token`, encrypted here because the encryption is bound to the new connection's id. |
 | `startExport(tx)` | Checks there's money to export and no run going. Saves a `running` run and returns its id. Errors: `nothing_to_export`, `not_connected`, `already_running`. |
 | `runExport(db, runId, user, client)` | **Runs its own transactions.** As the adult, it reads the months (`finance.getMonthsForExport`), creates the spreadsheet through `client`, saves the spreadsheet row and finishes the run. On failure it trashes a half-made spreadsheet (research R8). Called after the response. |
 | `setKeepUpToDate(tx, on)` | For the latest spreadsheet. Turning it on resets `failed_nights` and `stopped_at`, and withdraws a waiting `sheets_export_failed`. |

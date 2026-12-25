@@ -169,10 +169,10 @@ No setup task. The plan (PR #154) and this list are the setup. No new package (p
 
 **Independent test**: quickstart, scenario 1.
 
-- [ ] T006 [US1] Connect Google Drive on the server: `connectDrive` and Google's round trip, in src/app/google/connect/route.ts and src/app/google/callback/route.ts
+- [x] T006 [US1] Connect Google Drive on the server: `connectDrive` and Google's round trip, in src/app/google/connect/route.ts and src/app/google/callback/route.ts
   - **Blocked by**: T001, T005
   - **Covers**: AC-1.2 (server part), AC-1.3 (server part), AC-6.2
-  - **Files**: src/app/google/connect/route.ts, src/app/google/callback/route.ts (new, + tests), src/modules/google/commands/connect.ts (new), src/modules/google/index.ts, tests/integration/google-connect.test.ts (new), the middleware's list of signed-in addresses if it needs them
+  - **Files**: src/app/google/connect/route.ts, src/app/google/callback/route.ts, src/app/google/round-trip.ts (what both share; all new, tested in google-connect.test.ts), src/modules/google/commands/connect.ts, src/modules/google/client/consent.ts (new), src/modules/google/index.ts, tests/integration/google-connect.test.ts (new), src/proxy.ts (+ test: `/google/callback` is public), next.config.ts (`no-referrer` for both addresses, and the callback left out of the development server's log; tests/e2e/google-callback.spec.ts)
   - **Acceptance criteria**:
     - Both addresses behave as [contracts/routes.md](contracts/routes.md) says: the two short-lived cookies, PKCE, the signed `state`, and exactly `drive.file openid email` asked for.
     - On the test environment only, a code for another of the project's previews is passed on to it with `code` and `state` unchanged; this works without a signed-in Homi user there. Anything else is refused.

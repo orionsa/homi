@@ -30,6 +30,7 @@ Google accepts only exact return addresses, no wildcards, and every pull request
 - **Decision:**
   - **Production and local:** Google returns to `/google/callback` on the same address.
   - **Previews:** Google returns to `/google/callback` on the **fixed test address** (`homi-git-test-…vercel.app`, architecture "Environments"). That page doesn't finish the connection itself: it passes Google's one-time code on to `/google/callback` of the preview the person started from, which finishes it.
+  - A preview knows the fixed test address from its `VAPID_SUBJECT` setting (T006), and that page works out the project's preview pattern from its own `VERCEL_BRANCH_URL`.
   - Three return addresses are registered with Google, never more (R12).
 - **Why it's safe:**
   - The preview address travels inside `state`, signed with HMAC by the server (key derived from `GOOGLE_TOKEN_KEY`, R4). The passing on happens only on the test environment (`HOMI_ENV=test`), and only to an address on the project's own Vercel preview pattern.

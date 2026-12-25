@@ -29,11 +29,16 @@ const nextConfig: NextConfig = {
   // A document's file is sent to a server action: a PDF up to 3 MB, plus the
   // form around it (spec 010, research R7). The default limit is 1 MB.
   experimental: { serverActions: { bodySizeLimit: "4mb" } },
+  // The development server prints every address; this one has Google's code in it.
+  logging: { incomingRequests: { ignore: [/^\/google\/callback/] } },
   // Security headers that never change, on every response (AC-7.4). The
   // Content Security Policy changes per request, so src/proxy.ts sets it.
   async headers() {
     return [
       { source: "/:path*", headers: STATIC_SECURITY_HEADERS },
+      // Google's round trip (spec 011): its addresses, which hold a one-time
+      // code, are told to nobody. Here, because these headers win over a route's own.
+      { source: "/google/:path*", headers: [{ key: "Referrer-Policy", value: "no-referrer" }] },
       // The service worker (spec 008, R2): always checked for a new version,
       // and allowed to handle the whole app.
       {

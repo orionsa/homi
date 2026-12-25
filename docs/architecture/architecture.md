@@ -125,6 +125,7 @@ Homi is one Next.js app on Vercel, backed by Supabase, organised as a modular mo
 - 2026-12-22: Spec 011's plan: a seventh module, `google` (constitution 3.1.0), for each adult's connection to Google; Google Sheets and Drive APIs as a new external service called from the server only; an hourly `google-sheets-refresh` job; three new settings (decisions #97–#101).
 - 2026-12-25: Spec 011's task list: disconnecting Google Drive empties Homi's token but doesn't ask Google to revoke it, since that ends every client of the Google project, the nightly backup's included; a kept spreadsheet is tried once a night (spec 011, research R4, R9).
 - 2026-12-25: Google tables built (spec 011, T001): the `google` schema (migration 0040) with own-member rules, no access at all to the token table for the signed-in role, an audit trigger that logs `[secret]` instead of the token, and an audit-log rule that shows a person's Google history only to them. The `export` release switch exists, off.
+- 2026-12-25: The `google` module's server side (spec 011, T002–T006): Google is called with plain `fetch` through one small client, with a fake Google for tests and local runs (`npm run fake:google`); `/google/connect` and `/google/callback` connect an adult's Drive with signed state, PKCE and two short-lived cookies; the three Google settings are optional, and the app starts without them.
 
 ## At a glance
 

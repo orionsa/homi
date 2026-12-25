@@ -14,9 +14,14 @@ Money settings (`/money/settings`) gets a row "Export to Google Sheets" that ope
 
 | Address | Method | What |
 | --- | --- | --- |
-| `/google/connect` | GET | **Starts the connection.** For a signed-in adult only (otherwise not found). It sets two HTTP-only, `SameSite=Lax`, 10-minute cookies: the PKCE verifier and a random value. Then it redirects to Google with `drive.file openid email`, `access_type=offline`, `prompt=consent`, and a `state` signed with HMAC that holds that random value and the address to come back to (research R3). |
+| `/google/connect` | GET | **Starts the connection.** For a signed-in adult only (otherwise not found). It sets two HTTP-only, `SameSite=Lax`, 10-minute cookies: the PKCE verifier and a random value. Then it redirects to Google with `drive.file openid email`, `access_type=offline`, `prompt=consent`, and a `state` signed with HMAC that holds that random value and the address to come back to (research R3). Opened at another of the deployment's addresses, it first goes to the app's own address, so the cookies are where Google's answer ends. |
 | `/google/callback` | GET | **Finishes it.** It checks `state`'s signature and age, and that its random value matches the cookie. It exchanges the code with the verifier and the client secret, encrypts the refresh token, and saves the connection and token through `google.connectDrive`. Then it clears both cookies and redirects to `/money/export`, which says "Connected as <address>" (AC-1.2). When Google answers `error=access_denied`, or the check fails, it redirects to `/money/export?connect=cancelled` with nothing saved (AC-1.3). |
 | `/google/callback` on the fixed test address, for another preview | GET | **Passes the code on** (test environment only): if `state` is validly signed and names a preview on the project's own pattern (`https://homi-git-*-<scope>.vercel.app`), it redirects to that preview's `/google/callback` with the same `code` and `state`. Anything else is refused. Production and local never pass codes on. |
+
+- Both answer "not found" without the Google settings, and where `export` or `finance` is off.
+- `/google/callback` is a public address for the request proxy, because the passing on needs no Homi sign-in, and so that Google's code never lands in a `/sign-in?next=` address. It checks the signed-in adult itself before using the code.
+- A preview finds the fixed test address in its `VAPID_SUBJECT` (docs/runbooks/push-keys.md). Its own address can't tell it: with a long branch name Vercel shortens the address.
+- Neither is cached (`no-store`) or tells the next page its address (`no-referrer`). Only Google's short error code is logged.
 
 The browser's security policy is unchanged: "Connect Google Drive" is a plain link, and only Homi's server talks to Google.
 

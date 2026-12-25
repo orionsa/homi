@@ -576,6 +576,7 @@ Homi project → **Settings → Environment Variables**, as in [4.3](#43-environ
 - **Add all three of an environment in one go**, before anything is deployed or merged: with only some of them, the app refuses to start and names what's missing.
 - Production's three can wait until just before the export is released.
 - Never add `GOOGLE_ACCOUNTS_URL` or `GOOGLE_API_URL` to Vercel: they point at a fake Google, and the app refuses to start with them there.
+- Check that Preview's `VAPID_SUBJECT` is the fixed test address, as in [push-keys.md](push-keys.md): previews use it to find where Google sends people back.
 - Then **Deployments → ⋯ → Redeploy** the preview you want to test, and the latest deployment of the `test` branch.
 
 ### 9.6 Testing it with your own account

@@ -40,6 +40,9 @@ const PUBLIC_PATHS = [
   /^\/terms$/, // the terms of use (spec 004)
   /^\/language$/, // the language switch before sign-in (spec 004)
   /^\/auth\/callback$/,
+  // Google's answer about Drive (spec 011): checks who's signed in itself, so
+  // the one-time code is never put in a sign-in address.
+  /^\/google\/callback$/,
   /^\/api\/health$/,
   /^\/api\/jobs\//,
   /^\/dev\//, // developer pages; page-not-found in production (below)
