@@ -85,13 +85,24 @@ const batchSchema = z.strictObject({
             fields: z.literal("title"),
           }),
         }),
+        z.strictObject({
+          updateSheetProperties: z.strictObject({
+            properties: newTabSchema.omit({ index: true }),
+            fields: z.literal(
+              "title,rightToLeft,gridProperties.rowCount,gridProperties.columnCount",
+            ),
+          }),
+        }),
         z.strictObject({ addSheet: z.strictObject({ properties: newTabSchema }) }),
         z.strictObject({
           updateCells: z.strictObject({
-            start: z.strictObject({
+            // The whole tab: cells the rows don't cover are emptied.
+            range: z.strictObject({
               sheetId: z.number(),
-              rowIndex: z.literal(0),
-              columnIndex: z.literal(0),
+              startRowIndex: z.literal(0),
+              endRowIndex: z.number().int(),
+              startColumnIndex: z.literal(0),
+              endColumnIndex: z.number().int(),
             }),
             rows: rowsSchema,
             fields: z.literal("userEnteredValue,userEnteredFormat"),
@@ -134,7 +145,13 @@ type Code = Grant & { redirectUri: string; challenge: string };
 export type FakeMode = "ok" | "busy" | "failing" | "slow";
 const MODES: readonly FakeMode[] = ["ok", "busy", "failing", "slow"];
 /** One answer to give instead of the real one: a status, with Google's reason. */
-export type FakeFailure = { status: number; reason?: string };
+export type FakeFailure = {
+  status: number;
+  /** Google's own word for it; null for an answer that gives none. */
+  reason?: string | null;
+  /** Do the work first, then answer with the failure, as a dropped answer would look. */
+  afterDoing?: boolean;
+};
 
 export type FakeGoogle = {
   url: string;
@@ -144,6 +161,8 @@ export type FakeGoogle = {
   setMode(mode: FakeMode): void;
   /** Answers the next API calls with these, in order. */
   failNext(...failures: FakeFailure[]): void;
+  /** The same, for the next `batchUpdate` only. */
+  failNextWrite(failure: FakeFailure): void;
   /** A code as Google's screen would give it. */
   issueCode(input: {
     email: string;
@@ -185,6 +204,7 @@ export async function startFakeGoogle({
   const calls: string[] = [];
   const waiting = new Set<NodeJS.Timeout>();
   let failures: FakeFailure[] = [];
+  let writeFailure: FakeFailure | undefined;
   let mode: FakeMode = "ok";
 
   const issueCode: FakeGoogle["issueCode"] = ({ email, redirectUri, challenge, files = true }) => {
@@ -292,10 +312,12 @@ export async function startFakeGoogle({
       return {
         sheets: own(sheet[1]!).tabs.map((tab) => ({
           // Like Google, a zero id is left out, and so is an empty list.
-          properties: { ...(tab.sheetId ? { sheetId: tab.sheetId } : {}), title: tab.title },
-          ...(tab.metadata.length > 0
-            ? { developerMetadata: tab.metadata.map(({ metadataKey }) => ({ metadataKey })) }
-            : {}),
+          properties: {
+            ...(tab.sheetId ? { sheetId: tab.sheetId } : {}),
+            title: tab.title,
+            gridProperties: { rowCount: tab.rowCount, columnCount: tab.columnCount },
+          },
+          ...(tab.metadata.length > 0 ? { developerMetadata: tab.metadata } : {}),
         })),
       };
     }
@@ -408,8 +430,18 @@ export async function startFakeGoogle({
     calls.push(`${request.method} ${pathname}`);
     const isToken = request.method === "POST" && pathname === "/token";
     try {
-      const failure = failures.shift();
-      if (failure) throw new Refusal(failure.status, failure.reason ?? "backendError");
+      let failure = failures.shift();
+      if (!failure && pathname.endsWith(":batchUpdate")) {
+        failure = writeFailure;
+        writeFailure = undefined;
+      }
+      const refusal =
+        failure &&
+        new Refusal(
+          failure.status,
+          failure.reason === undefined ? "backendError" : (failure.reason ?? ""),
+        );
+      if (refusal && !failure?.afterDoing) throw refusal;
       if (mode === "busy") throw new Refusal(429, "rateLimitExceeded");
       if (mode === "failing") throw new Refusal(500, "backendError");
       if (mode === "slow") {
@@ -424,6 +456,7 @@ export async function startFakeGoogle({
       const answer = isToken
         ? answerToken(new URLSearchParams(body))
         : answerApi(request, url, body);
+      if (refusal) throw refusal;
       json(response, 200, answer);
     } catch (error) {
       if (!(error instanceof Refusal)) throw error;
@@ -433,7 +466,7 @@ export async function startFakeGoogle({
         status,
         isToken
           ? { error: reason, error_description: FAKE_MESSAGE }
-          : { error: { code: status, message: FAKE_MESSAGE, errors: [{ reason }] } },
+          : { error: { code: status, message: FAKE_MESSAGE, errors: reason ? [{ reason }] : [] } },
       );
     }
   }
@@ -460,6 +493,9 @@ export async function startFakeGoogle({
     failNext: (...next) => {
       failures.push(...next);
     },
+    failNextWrite: (failure) => {
+      writeFailure = failure;
+    },
     issueCode,
     withdraw,
     trash: (fileId) => {
@@ -472,6 +508,7 @@ export async function startFakeGoogle({
       for (const each of [spreadsheets, codes, refreshTokens, accessTokens]) each.clear();
       calls.length = 0;
       failures = [];
+      writeFailure = undefined;
       mode = "ok";
     },
     close: async () => {
@@ -493,13 +530,21 @@ function applyBatch(before: readonly FakeTab[], requests: readonly BatchRequest[
   };
   for (const request of requests) {
     if ("updateSheetProperties" in request) {
-      const { sheetId, title } = request.updateSheetProperties.properties;
-      find(sheetId).title = title;
+      const { properties } = request.updateSheetProperties;
+      const tab = find(properties.sheetId);
+      tab.title = properties.title;
+      if ("gridProperties" in properties) {
+        Object.assign(tab, properties.gridProperties, { rightToLeft: properties.rightToLeft });
+      }
     } else if ("addSheet" in request) {
       const { properties } = request.addSheet;
       tabs.splice(properties.index, 0, newTab(properties));
     } else if ("updateCells" in request) {
-      const tab = find(request.updateCells.start.sheetId);
+      const { sheetId, endRowIndex, endColumnIndex } = request.updateCells.range;
+      const tab = find(sheetId);
+      if (endRowIndex !== tab.rowCount || endColumnIndex !== tab.columnCount) {
+        throw new Refusal(400, "badRequest");
+      }
       tab.rows = request.updateCells.rows.map((row) => row.values);
     } else if ("createDeveloperMetadata" in request) {
       const { location, ...marker } = request.createDeveloperMetadata.developerMetadata;

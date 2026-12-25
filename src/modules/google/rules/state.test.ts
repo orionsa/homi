@@ -15,23 +15,24 @@ const key = randomBytes(32);
 const now = new Date("2027-03-10T10:00:00Z");
 const minutesLater = (minutes: number) => new Date(now.getTime() + minutes * 60_000);
 const nonce = randomBytes(24).toString("base64url");
+const memberId = "member-1";
 const origin = "https://homi-git-my-branch-scope.vercel.app";
 
 describe("the signed state", () => {
   it("comes back as it was signed, for ten minutes", () => {
-    const state = signState({ nonce, origin }, key, now);
-    expect(readState(state, key, now)).toEqual({ nonce, origin });
-    expect(readState(state, key, minutesLater(STATE_MINUTES))).toEqual({ nonce, origin });
+    const state = signState({ nonce, memberId, origin }, key, now);
+    expect(readState(state, key, now)).toEqual({ nonce, memberId, origin });
+    expect(readState(state, key, minutesLater(STATE_MINUTES))).toEqual({ nonce, memberId, origin });
     expect(readState(state, key, minutesLater(STATE_MINUTES + 0.1))).toBeNull();
     // Signed in the future: not by our servers.
     expect(readState(state, key, minutesLater(-2))).toBeNull();
   });
 
   it("is refused when it's changed, cut, or signed with another key", () => {
-    const state = signState({ nonce, origin }, key, now);
+    const state = signState({ nonce, memberId, origin }, key, now);
     const [payload, signature] = state.split(".") as [string, string];
     const other = Buffer.from(
-      JSON.stringify({ nonce, origin: "https://evil.example", at: now.getTime() }),
+      JSON.stringify({ nonce, memberId, origin: "https://evil.example", at: now.getTime() }),
     ).toString("base64url");
     for (const changed of [
       `${other}.${signature}`,
@@ -40,7 +41,7 @@ describe("the signed state", () => {
       payload,
       `${state}.more`,
       "",
-      signState({ nonce, origin }, randomBytes(32), now),
+      signState({ nonce, memberId, origin }, randomBytes(32), now),
     ]) {
       expect(readState(changed, key, now), changed).toBeNull();
     }
@@ -48,7 +49,7 @@ describe("the signed state", () => {
 
   it("isn't signed with the token key itself", async () => {
     const { createHmac } = await import("node:crypto");
-    const [payload, signature] = signState({ nonce, origin }, key, now).split(".") as [
+    const [payload, signature] = signState({ nonce, memberId, origin }, key, now).split(".") as [
       string,
       string,
     ];

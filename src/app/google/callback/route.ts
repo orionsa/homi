@@ -67,7 +67,7 @@ export async function GET(request: NextRequest) {
     state.origin === own &&
     cookieNonce !== undefined &&
     sameValue(state.nonce, cookieNonce);
-  const connected = isThisVisit && (await finish(request, env, settings));
+  const connected = isThisVisit && (await finish(request, env, settings, state.memberId));
   // The two values work once, whatever happened.
   return clearCookies(
     redirectTo(new URL(connected ? EXPORT_PAGE : NOT_CONNECTED_PAGE, env.appUrl)),
@@ -85,7 +85,12 @@ function mayPassOnTo(origin: string, env: Env): boolean {
 }
 
 /** Trades the code for access and saves it. False when anything is refused. */
-async function finish(request: NextRequest, env: Env, settings: GoogleSettings): Promise<boolean> {
+async function finish(
+  request: NextRequest,
+  env: Env,
+  settings: GoogleSettings,
+  startedBy: string,
+): Promise<boolean> {
   // Without a code, the person cancelled (`error=access_denied`).
   const code = request.nextUrl.searchParams.get("code");
   const verifier = request.cookies.get(VERIFIER_COOKIE)?.value;
@@ -96,6 +101,8 @@ async function finish(request: NextRequest, env: Env, settings: GoogleSettings):
   const user = await getSession();
   const membership = await getMembership();
   if (!user || !membership || membership.member.role === "kid") return false;
+  // On a shared computer, someone else may have signed in to Homi meanwhile.
+  if (membership.member.id !== startedBy) return false;
 
   try {
     const { email, refreshToken, filesAllowed } = await httpGoogleClient(settings).exchangeCode(

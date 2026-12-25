@@ -19,13 +19,15 @@ export const STATE_MINUTES = 10;
 const payloadSchema = z.object({
   /** The random value that must match the cookie. */
   nonce: z.string().min(20).max(100),
+  /** The Homi member who started: someone else who signs in meanwhile can't finish. */
+  memberId: z.string().min(1).max(100),
   /** The address the person started from: scheme and host only. */
   origin: z.url().max(300),
   /** When it was signed, in milliseconds. */
   at: z.number().int(),
 });
 
-export type ConnectState = { nonce: string; origin: string };
+export type ConnectState = { nonce: string; memberId: string; origin: string };
 
 /** The signing key: made from the token key, but never the same as it. */
 function signingKey(tokenKey: Buffer): Buffer {
@@ -36,10 +38,14 @@ function signatureOf(payload: string, tokenKey: Buffer): Buffer {
   return createHmac("sha256", signingKey(tokenKey)).update(payload).digest();
 }
 
-export function signState({ nonce, origin }: ConnectState, tokenKey: Buffer, now: Date): string {
-  const payload = Buffer.from(JSON.stringify({ nonce, origin, at: now.getTime() })).toString(
-    "base64url",
-  );
+export function signState(
+  { nonce, memberId, origin }: ConnectState,
+  tokenKey: Buffer,
+  now: Date,
+): string {
+  const payload = Buffer.from(
+    JSON.stringify({ nonce, memberId, origin, at: now.getTime() }),
+  ).toString("base64url");
   return `${payload}.${signatureOf(payload, tokenKey).toString("base64url")}`;
 }
 
@@ -61,7 +67,8 @@ export function readState(state: string, tokenKey: Buffer, now: Date): ConnectSt
   const age = now.getTime() - parsed.data.at;
   // A little early is another server's clock; more than that isn't ours.
   if (age > STATE_MINUTES * 60_000 || age < -60_000) return null;
-  return { nonce: parsed.data.nonce, origin: parsed.data.origin };
+  const { nonce, memberId, origin } = parsed.data;
+  return { nonce, memberId, origin };
 }
 
 /** Whether two random values are the same, without showing how much of them matches. */

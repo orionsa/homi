@@ -71,21 +71,60 @@ describe("the workbook in Google's form", () => {
     ]);
   });
 
-  it("a replacement uses free ids, and a free name when the adult's own tab has it", () => {
+  const existing = (sheetId: number, title: string, marker: string | null, rowCount = 101) => ({
+    sheetId,
+    title,
+    marker,
+    rowCount,
+    columnCount: 26,
+  });
+  const namesOf = (requests: ReturnType<typeof replaceTabsRequests>) =>
+    requests.map((each) => Object.keys(each)[0]);
+
+  it("011 AC-3.4 a replacement rewrites Homi's tabs in place, and never makes one smaller", () => {
+    const requests = replaceTabsRequests(
+      [existing(1, "About", "about", 5000), existing(2, "March 2026", "month:2026-03")],
+      workbook,
+    );
+    expect(namesOf(requests)).toEqual([
+      "updateSheetProperties",
+      "updateCells",
+      "updateSheetProperties",
+      "updateCells",
+    ]);
+    expect(requests[0]).toMatchObject({
+      updateSheetProperties: { properties: { sheetId: 1, gridProperties: { rowCount: 5000 } } },
+    });
+    // Every cell of the tab, so what isn't written is emptied.
+    expect(requests[1]).toMatchObject({
+      updateCells: { range: { sheetId: 1, startRowIndex: 0, endRowIndex: 5000 } },
+    });
+  });
+
+  it("a new tab gets a free id, a place after Homi's others, and a free name", () => {
+    const requests = replaceTabsRequests(
+      [existing(1, "About", "about"), existing(3, "march 2026", null)],
+      workbook,
+    );
+    expect(requests.find((each) => "addSheet" in each)).toMatchObject({
+      addSheet: { properties: { sheetId: 2, index: 1, title: "March 2026 (2)" } },
+    });
+  });
+
+  it("a month no longer exported loses its tab; a copy the adult made of a tab stays", () => {
     const requests = replaceTabsRequests(
       [
-        { sheetId: 1, title: "About", isHomis: true },
-        { sheetId: 3, title: "march 2026", isHomis: false },
+        existing(1, "About", "about"),
+        existing(2, "March 2026", "month:2026-03"),
+        // Google may copy the marker too.
+        existing(9, "Copy of March 2026", "month:2026-03"),
+        existing(4, "February 2026", "month:2026-02"),
       ],
       workbook,
     );
-    const added = requests.flatMap((each) =>
-      "addSheet" in each && each.addSheet ? [each.addSheet.properties] : [],
-    );
-    expect(added.map(({ sheetId, title }) => [sheetId, title])).toEqual([
-      [2, "About"],
-      [4, "March 2026 (2)"],
+    expect(requests.filter((each) => "deleteSheet" in each)).toEqual([
+      { deleteSheet: { sheetId: 4 } },
     ]);
-    expect(requests.at(-1)).toEqual({ deleteSheet: { sheetId: 1 } });
+    expect(JSON.stringify(requests)).not.toContain('"sheetId":9');
   });
 });

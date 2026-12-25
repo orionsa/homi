@@ -42,7 +42,11 @@ export async function GET(request: NextRequest) {
   const nonce = randomBytes(32).toString("base64url");
   const verifier = randomBytes(32).toString("base64url");
   const origin = new URL(env.appUrl).origin;
-  const state = signState({ nonce, origin }, settings.tokenKey, new Date());
+  const state = signState(
+    { nonce, memberId: membership.member.id, origin },
+    settings.tokenKey,
+    new Date(),
+  );
   const address = consentAddress(settings, { redirectUri, state, verifier });
   return setCookies(redirectTo(address), env, { nonce, verifier });
 }

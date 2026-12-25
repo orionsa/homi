@@ -133,7 +133,7 @@ describe("spreadsheets", () => {
     ]);
   });
 
-  it("replaces Homi's tabs in one write, found by their marker, and keeps the adult's own", async () => {
+  it("011 AC-3.4 replaces Homi's tabs in one write, found by their marker, and keeps the adult's own", async () => {
     const access = await accessOf();
     const { fileId } = await client().createSpreadsheet(access, workbook());
     const file = fake.spreadsheets.get(fileId)!;
@@ -153,6 +153,8 @@ describe("spreadsheets", () => {
         ["April 2026 (2)", text],
         ["April 2026", "first"],
       ]);
+      // The same tabs, not new ones: the adult's formulas still point at them.
+      expect(file.tabs.slice(0, 3).map((each) => each.sheetId)).toEqual([1, 2, 3]);
     }
     expect(file.tabs.at(-1)).toEqual(own);
     expect(file.tabs.filter((each) => each.metadata.length === 1)).toHaveLength(4);
@@ -191,9 +193,10 @@ describe("spreadsheets", () => {
 describe("when Google can't", () => {
   it.each([429, 500, 503])("a %i is tried twice more, then is temporary", async (status) => {
     const access = await accessOf();
+    const { fileId } = await client().createSpreadsheet(access, workbook());
     fake.calls.length = 0;
     fake.failNext({ status }, { status });
-    const { fileId } = await client().createSpreadsheet(access, workbook());
+    expect(await client().fileState(access, fileId)).toBe("present");
     expect(fake.calls).toHaveLength(3);
 
     fake.calls.length = 0;
@@ -205,13 +208,46 @@ describe("when Google can't", () => {
     expect(fake.calls).toHaveLength(3);
   });
 
+  it("never makes two spreadsheets: a new one is tried again only when nothing was made", async () => {
+    const access = await accessOf();
+    for (const status of [429, 503]) {
+      fake.failNext({ status });
+      await client().createSpreadsheet(access, workbook());
+    }
+    expect(fake.spreadsheets.size).toBe(2);
+    // Made, but the answer got lost.
+    fake.failNext({ status: 502, afterDoing: true });
+    expect((await failureOf(client().createSpreadsheet(access, workbook()))).kind).toBe(
+      "temporary",
+    );
+    expect(fake.spreadsheets.size).toBe(3);
+  });
+
+  it("a refresh that worked but answered with an error is tried again and counts as done", async () => {
+    const access = await accessOf();
+    const { fileId } = await client().createSpreadsheet(access, workbook());
+    const april = tab("month:2026-04", "April 2026", "second");
+    // The look at the tabs works; the write does its work and then fails.
+    fake.failNext({ status: 503 }, { status: 500 });
+    await client().replaceHomiTabs(access, fileId, workbook("second", [april]));
+    fake.setMode("ok");
+    fake.failNextWrite({ status: 500, afterDoing: true });
+    await client().replaceHomiTabs(access, fileId, workbook("third", [april]));
+    expect(tabsOf(fileId)).toEqual([
+      ["About", "third"],
+      ["Overview", "third"],
+      ["March 2026", "third"],
+      ["April 2026", "second"],
+    ]);
+  });
+
   it("a refusal isn't tried again", async () => {
     const access = await accessOf();
     fake.calls.length = 0;
-    fake.failNext({ status: 403, reason: "forbidden" });
+    fake.failNext({ status: 403, reason: "insufficientPermissions" });
     expect(await failureOf(client().fileState(access, "file"))).toEqual({
       kind: "access_lost",
-      code: "forbidden",
+      code: "insufficient_permissions",
     });
     expect(fake.calls).toHaveLength(1);
   });
@@ -220,6 +256,8 @@ describe("when Google can't", () => {
     ["storageQuotaExceeded", "storage_quota_exceeded"],
     ["userRateLimitExceeded", "user_rate_limit_exceeded"],
     ["SERVICE_DISABLED", "service_disabled"],
+    ["somethingNew", "something_new"],
+    [null, "http_403"],
   ])("a 403 for %s is temporary: the person's access is fine", async (reason, code) => {
     const access = await accessOf();
     fake.failNext({ status: 403, reason });
@@ -227,6 +265,13 @@ describe("when Google can't", () => {
       kind: "temporary",
       code,
     });
+  });
+
+  it("a 403 about one file means the file is gone, not the person's access", async () => {
+    const access = await accessOf();
+    const { fileId } = await client().createSpreadsheet(access, workbook());
+    fake.failNext({ status: 403, reason: "appNotAuthorizedToFile" });
+    expect((await failureOf(client().trash(access, fileId))).kind).toBe("gone");
   });
 
   it("a slow answer is given up on at the time limit, and not tried again", async () => {

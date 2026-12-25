@@ -143,10 +143,10 @@ No setup task. The plan (PR #154) and this list are the setup. No new package (p
     - src/lib/log.ts (+ test), if a Google token gets past it today;
     - docs/runbooks/accounts-setup.md (the new part, research R12), specs/001-foundation/contracts/environment.md, README.md.
   - **Acceptance criteria**:
-    - `GoogleClient` and `httpGoogleClient` as in [contracts/google-module.md](contracts/google-module.md): plain `fetch`, Zod on every answer, a 20-second limit, two retries on 429 and 5xx, errors sorted into `access_lost`, `gone` and `temporary` with a short code. There's no revoke call (research R4).
+    - `GoogleClient` and `httpGoogleClient` as in [contracts/google-module.md](contracts/google-module.md): plain `fetch`, Zod on every answer, a 20-second limit, two retries on 429 and 5xx (only 429 and 503 for what isn't safe to do twice), errors sorted into `access_lost`, `gone` and `temporary` with a short code. There's no revoke call (research R4).
     - The three Google settings are optional everywhere, so the app starts without them; a part-set group is reported by name.
     - `GOOGLE_ACCOUNTS_URL` and `GOOGLE_API_URL` are refused in production and on previews.
-    - A 403 for a full Drive, a rate limit or a switched-off API is `temporary`, not `access_lost`: the person's access is fine.
+    - A 403 is `access_lost` only when it says the permission is missing; a full Drive, a rate limit, a switched-off API or no reason at all is `temporary`, so nobody is disconnected by mistake.
     - The fake answers the token, Sheets and Drive calls, applies a `batchUpdate` all at once or not at all, and can be told to refuse access, trash a file, be busy, fail or be slow. It has the "Allow / Cancel" page and a plain page showing a spreadsheet's tabs.
     - Neither Google's message text nor any token is ever logged.
     - The runbook part lists every click of research R12, for someone who isn't a developer. It says never to commit the values and to use a Google account other than the backup's for testing. It has a "changing the token key" note (plan, flagged point 8).
@@ -220,6 +220,8 @@ No setup task. The plan (PR #154) and this list are the setup. No new package (p
   - **Acceptance criteria**:
     - `startExport` and `runExport` as in [contracts/google-module.md](contracts/google-module.md) and research R8: money read as the adult, one Google write, and no database transaction open while Google answers.
     - The spreadsheet's language is the adult's; a run older than 10 minutes counts as failed.
+    - The money is read in one `repeatable read` transaction, so a month's rows and its totals are from the same moment (T001–T006's review).
+    - A house whose first month is absurdly old (an expense typed with the year 0026) gets a plain failure, not thousands of tabs. The limit, and what the screen says, are asked of the product owner first.
     - If anything fails after Google made the file, the file is moved to the trash and the run is `failed`. If access is lost, the connection ends and its token is emptied.
     - A second export leaves the first spreadsheet untouched, turns off "Keep it up to date" on it, and becomes the latest.
   - **Tests** (integration, reading the cells the fake received):
@@ -283,7 +285,7 @@ No setup task. The plan (PR #154) and this list are the setup. No new package (p
     - Homi's tabs are replaced in one all-or-nothing update, found by their marker; the adult's own tabs, the link, the file's name and its folder stay.
     - A refresh and an export of the same adult never run at once.
     - A failure is recorded on the run and the spreadsheet; what happens next is T012's.
-    - Checked with real Google: whether a tab the adult duplicates from one of Homi's keeps the `homi-tab` marker (Google's documents don't say). If it does, the copy must not be deleted as if it were Homi's.
+    - Checked with real Google: a tab the adult duplicated from one of Homi's stays, and a formula in the adult's own tab that points at a month still works after a refresh.
     - `npm run google:next-night` works only on the local database and refuses any other.
   - **Tests** (integration, fixed clock):
     - "011 AC-3.1 turning it on keeps the latest spreadsheet".

@@ -197,7 +197,7 @@ describe("connecting", () => {
     expect(Object.fromEntries(searchParams)).toMatchObject({
       response_type: "code",
       access_type: "offline",
-      prompt: "consent",
+      prompt: "consent select_account",
       code_challenge_method: "S256",
       redirect_uri: `${APP}/google/callback`,
     });
@@ -295,9 +295,13 @@ describe("refusing", () => {
     const states = [
       `${address.searchParams.get("state")}x`,
       "",
-      signState({ nonce, origin: APP }, KEY, old),
-      signState({ nonce, origin: APP }, randomBytes(32), new Date()),
-      signState({ nonce, origin: "https://elsewhere.example" }, KEY, new Date()),
+      signState({ nonce, memberId: adult.memberId, origin: APP }, KEY, old),
+      signState({ nonce, memberId: adult.memberId, origin: APP }, randomBytes(32), new Date()),
+      signState(
+        { nonce, memberId: adult.memberId, origin: "https://elsewhere.example" },
+        KEY,
+        new Date(),
+      ),
     ];
     for (const state of states) {
       address.searchParams.set("state", state);
@@ -313,6 +317,13 @@ describe("refusing", () => {
     const again = await callback(requestTo(address.href, cookies));
     expect(locationOf(again).href).toBe(`${APP}${CANCELLED}`);
     expect(await activeConnections()).toEqual(before);
+  });
+
+  it("someone else who signs in to Homi meanwhile can't finish it", async () => {
+    const other = await fixtures.memberWithLogin(adult.houseId, "adult", "Other adult");
+    const { address, cookies } = await toGoogleAndBack();
+    signIn(other.user);
+    await expectRefused(await callback(requestTo(address.href, cookies)));
   });
 
   it("011 AC-6.1 a kid, someone without a house and a signed-out visitor can't start or finish", async () => {
@@ -373,7 +384,7 @@ describe("refusing", () => {
 describe("previews", () => {
   const onPreview = `https://${PREVIEW_HOST}`;
   const stateFor = (origin: string) =>
-    signState({ nonce: "n".repeat(43), origin }, KEY, new Date());
+    signState({ nonce: "n".repeat(43), memberId: "m", origin }, KEY, new Date());
   const answerFor = (host: string, origin: string) =>
     requestTo(`https://${host}/google/callback?code=some-code&state=${stateFor(origin)}&scope=a+b`);
 
@@ -419,7 +430,7 @@ describe("previews", () => {
       expect(locationOf(await callback(answerFor(TEST_HOST, origin))).href).toBe(refusedAt);
     }
     const forged = signState(
-      { nonce: "n".repeat(43), origin: onPreview },
+      { nonce: "n".repeat(43), memberId: "m", origin: onPreview },
       randomBytes(32),
       new Date(),
     );

@@ -15,7 +15,10 @@ export type GoogleClient = {
   accessToken(refreshToken: string): Promise<string>;
   /** Makes a new spreadsheet with every tab, in one call. */
   createSpreadsheet(accessToken: string, workbook: Workbook): Promise<{ fileId: string }>;
-  /** Replaces Homi's own tabs, all at once or not at all. Other tabs stay (AC-3.4). */
+  /**
+   * Rewrites Homi's own tabs in place, all at once or not at all. Other tabs,
+   * and their formulas that point at Homi's, stay (AC-3.4).
+   */
   replaceHomiTabs(accessToken: string, fileId: string, workbook: Workbook): Promise<void>;
   fileState(accessToken: string, fileId: string): Promise<"present" | "trashed" | "gone">;
   /** Moves a file Homi made to the Drive's trash. */
@@ -38,11 +41,14 @@ export type GoogleGrant = {
 export class GoogleCallError extends Error {
   readonly kind: GoogleFailure;
   readonly code: string;
+  /** Google's HTTP status, when it answered. */
+  readonly status: number | undefined;
 
-  constructor(kind: GoogleFailure, code: string) {
+  constructor(kind: GoogleFailure, code: string, status?: number) {
     super(`Google call failed: ${kind} (${code})`);
     this.name = "GoogleCallError";
     this.kind = kind;
     this.code = code;
+    this.status = status;
   }
 }

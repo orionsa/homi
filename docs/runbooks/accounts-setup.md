@@ -577,7 +577,7 @@ Homi project → **Settings → Environment Variables**, as in [4.3](#43-environ
 - Production's three can wait until just before the export is released.
 - Never add `GOOGLE_ACCOUNTS_URL` or `GOOGLE_API_URL` to Vercel: they point at a fake Google, and the app refuses to start with them there.
 - Check that Preview's `VAPID_SUBJECT` is the fixed test address, as in [push-keys.md](push-keys.md): previews use it to find where Google sends people back.
-- Then **Deployments → ⋯ → Redeploy** the preview you want to test, and the latest deployment of the `test` branch.
+- Then **Deployments → ⋯ → Redeploy** the preview you want to test, and the latest deployment of the `test` branch. After adding Production's three, redeploy production too: without that, the export stays "page not found" there even once it's switched on.
 
 ### 9.6 Testing it with your own account
 
