@@ -108,6 +108,8 @@ const lists: Record<string, (tx: Transaction) => Promise<unknown>> = {
   listStores: (tx) => finance.listStores(tx, { includeHidden: true }),
   searchTags: (tx) => finance.searchTags(tx),
   listTags: (tx) => finance.listTags(tx),
+  // Spec 011, T003: every month at once, for the Google Sheets export.
+  getMonthsForExport: (tx) => finance.getMonthsForExport(tx, { to: T }),
 };
 
 /**

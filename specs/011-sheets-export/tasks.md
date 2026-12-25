@@ -95,10 +95,10 @@ No setup task. The plan (PR #154) and this list are the setup. No new package (p
     - Unit: a changed, expired or foreign `state` is refused; look-alike addresses (another Vercel project, http, a longer host name) are refused.
   - **How to test manually**: `npm run test:unit -- src/modules/google`: passes. Nothing visible changes.
 
-- [ ] T003 [P] [US2] Add finance's read of every month for the export, in src/modules/finance/queries/getMonthsForExport.ts
+- [x] T003 [P] [US2] Add finance's read of every month for the export, in src/modules/finance/queries/getMonthsForExport.ts
   - **Blocked by**: none
   - **Covers**: AC-2.2 (money part), AC-2.3 (money part), AC-2.4 (money part), AC-2.5 (money part), AC-2.6 (money part), AC-2.7 (money part), AC-2.10
-  - **Files**: src/modules/finance/queries/getMonthsForExport.ts (new), src/modules/finance/index.ts, tests/integration/finance-export.test.ts (new), tests/integration/finance-access.test.ts
+  - **Files**: src/modules/finance/queries/getMonthsForExport.ts (new), src/modules/finance/index.ts, current.ts (+ current.test.ts: adults only), queries/monthTotals.ts (the first month, now its own function) and queries/loadBills.ts (an unpaid bill's payment method), tests/integration/finance-export.test.ts (new), tests/integration/finance-access.test.ts
   - **Acceptance criteria**:
     - Returns what [contracts/google-module.md](contracts/google-module.md) says, in agorot, for `from` (default: the first month) to `to`, without gaps.
     - Totals come from `src/modules/finance/queries/monthTotals.ts`, never a second calculation (decision #89).

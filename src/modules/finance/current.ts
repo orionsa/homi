@@ -13,3 +13,14 @@ export async function requireMember(tx: Transaction): Promise<CurrentMember> {
   if (!current) throw new FinanceError("not-allowed");
   return current;
 }
+
+/**
+ * As `requireMember`, for what only adults may read: the export of all the
+ * house's money (spec 011, AC-6.1). A kid has no login today; this keeps
+ * them out if that ever changes.
+ */
+export async function requireAdult(tx: Transaction): Promise<CurrentMember> {
+  const current = await requireMember(tx);
+  if (current.member.role === "kid") throw new FinanceError("not-allowed");
+  return current;
+}
