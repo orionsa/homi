@@ -47,13 +47,15 @@ export type ChipProps = Colour &
     children: string;
   };
 
+// In the new look every chip is filled, without an outline; an estimate keeps
+// its dashes, which mean something. The words say what a colour means.
 const toneClass: Record<ChipTone, string> = {
   neutral: "bg-muted text-foreground",
-  accent: "border-accent bg-card text-accent",
-  success: "border-success bg-card text-success",
-  warning: "border-warning bg-card text-warning",
-  danger: "border-danger bg-card text-danger",
-  info: "border-info bg-card text-info",
+  accent: "border-accent bg-card text-accent look:border-transparent look:bg-muted",
+  success: "border-success bg-card text-success look:border-transparent look:bg-muted",
+  warning: "border-warning bg-card text-warning look:border-transparent look:bg-muted",
+  danger: "border-danger bg-card text-danger look:border-transparent look:bg-muted",
+  info: "border-info bg-card text-info look:border-transparent look:bg-muted",
   // Dashed, like estimates drawn on charts: not a real amount yet.
   estimate: "border-dashed border-muted-foreground bg-card text-muted-foreground",
 };

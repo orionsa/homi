@@ -1,6 +1,8 @@
 import { ExternalLink, FileImage, FileText, IconGlyph, RefreshCw, Trash2 } from "../icons";
 import { buttonSizeToPrimitive, buttonVariantToPrimitive, Button } from "./Button";
 import { Button as ButtonPrimitive } from "../primitives/button";
+import { cn } from "../lib/utils";
+import { rowIconLook } from "./row-styles";
 import { UserText } from "./UserText";
 
 export type FileRowProps = {
@@ -27,9 +29,12 @@ export type FileRowProps = {
  */
 export function FileRow({ kind, name, size, open, replace, remove }: FileRowProps) {
   return (
-    <div className="flex flex-col gap-3 rounded-lg border border-border bg-card p-3">
-      <div className="flex min-w-0 items-start gap-3">
-        <span aria-hidden="true" className="mt-0.5 shrink-0 text-muted-foreground">
+    <div className="flex flex-col gap-3 rounded-lg border border-border bg-card p-3 look:rounded-xl look:border-transparent look:p-4">
+      <div className="flex min-w-0 items-start gap-3 look:items-center">
+        <span
+          aria-hidden="true"
+          className={cn("mt-0.5 shrink-0 text-muted-foreground", rowIconLook)}
+        >
           <IconGlyph icon={kind === "pdf" ? FileText : FileImage} />
         </span>
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">

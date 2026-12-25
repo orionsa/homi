@@ -131,7 +131,10 @@ export function AvatarStack({ members, max = 3, size = "sm" }: AvatarStackProps)
   return (
     <div role="group" className="flex items-center -space-x-2 rtl:space-x-reverse">
       {shown.map((member, index) => (
-        <span key={`${member.name}-${index}`} className="rounded-full ring-2 ring-background">
+        <span
+          key={`${member.name}-${index}`}
+          className="rounded-full ring-2 ring-background look:ring-card"
+        >
           <Avatar {...member} size={size} />
         </span>
       ))}
@@ -140,7 +143,7 @@ export function AvatarStack({ members, max = 3, size = "sm" }: AvatarStackProps)
           role="img"
           aria-label={hidden.map((member) => member.name).join(", ")}
           className={cn(
-            "flex shrink-0 items-center justify-center rounded-full bg-muted font-medium text-foreground ring-2 ring-background",
+            "flex shrink-0 items-center justify-center rounded-full bg-muted font-medium text-foreground ring-2 ring-background look:ring-card",
             sizeClass[size],
           )}
         >

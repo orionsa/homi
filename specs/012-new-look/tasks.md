@@ -85,19 +85,20 @@ No setup task. The plan (PR #157) and this list are the setup. No new package (p
     4. Use "Show today's design on this preview", then open Today: as it was. "Show the new look" brings it back.
     5. Open production: nothing changed.
 
-- [ ] T002 [US4] Restyle the basic pieces in src/ui/components/, with `RowList`
+- [x] T002 [US4] Restyle the basic pieces in src/ui/components/, with `RowList`
   - **Blocked by**: T001
   - **Covers**: AC-1.4, AC-1.5, AC-4.1 (component part), AC-4.2 (component part), AC-4.3, AC-4.4 (component part)
   - **Files**:
     - src/ui/components/RowList.tsx (new, + test);
     - src/ui/components/ Button, IconButton, Card, CenteredCard, ChecklistCard, Chip, SegmentedControl, Input, TextArea, Select, Combobox, AmountInput, Checkbox, ColorPicker, CategoryPicker, EmojiPicker, PalettePicker, PhotoPicker, PhotoGrid, CoverPhoto, Dialog, BottomSheet, Toast, EmptyState, Steps, Avatar, Loader, MemberRow, TaskRow, EventRow, DocumentRow, FileRow, MoneyRow, NotificationRow, ShoppingItemRow (and their tests);
     - src/ui/primitives/ where a style lives there; src/ui/index.ts;
-    - src/app/dev/ui/sections/, tests/e2e/gallery.spec.ts, tests/e2e/components.spec.ts;
+    - src/ui/components/row-styles.ts (new, what the rows share);
+    - src/app/dev/ui/sections/, tests/e2e/look/components.spec.ts (new), tests/e2e/gallery.spec.ts, tests/e2e/gallery-checks.ts (new, what the gallery's tests share);
     - docs/architecture/ui-components.md.
   - **Acceptance criteria**:
     - Each piece changes as [contracts/ui-components.md](contracts/ui-components.md), "Changed, in the new look only", says. Props stay as they are.
     - Every row still shows every fact it shows today.
-    - `RowList` draws a list's rows: a line between them today, 12 px in the new look.
+    - `RowList` draws a list's rows: a line between them today (or none, with `lines={false}`), 12 px in the new look.
     - Success, warning, danger and info keep their colour and their words. Must stays green, nice-to-have red.
     - Focus, pressed, chosen, busy and unavailable each look different, and everything that can be pressed is at least 44 × 44.
   - **Tests**:
@@ -108,6 +109,7 @@ No setup task. The plan (PR #157) and this list are the setup. No new package (p
     - E2E "012 AC-4.2 rows are separated by space, with every fact they had".
     - E2E "012 AC-4.3 everything pressable is 44 × 44 and shows focus, chosen, busy and unavailable".
     - E2E "012 AC-4.4 every component is in the gallery in both looks", with the accessibility checks in each look.
+    - E2E "012 FR-015 at 320 px no component sticks out sideways".
   - **How to test manually** (preview link):
     1. In `/dev/ui`, look through the buttons, cards, fields, chips and rows in both looks: rounded, no outlines on cards, outlined fields.
     2. Press Tab through a few: the focus ring always shows.

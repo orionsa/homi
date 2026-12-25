@@ -55,6 +55,7 @@ import {
   CalendarWeekSection,
   PeriodSwitcherSection,
 } from "./sections/CalendarSection";
+import { RowListSection } from "./sections/RowListSection";
 import { SelectSection } from "./sections/SelectSection";
 import {
   CenteredCardSection,
@@ -141,6 +142,7 @@ export default async function ComponentGalleryPage() {
       <TrendChartSection />
       <ComparisonBarsSection />
       <SelectSection />
+      <RowListSection />
       <ShoppingItemRowSection />
       <TaskRowSection />
       <EventRowSection />

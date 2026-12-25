@@ -64,7 +64,7 @@ export async function GallerySwitches({ current }: { current: Current }) {
       ) : null}
       {/* For the whole preview, not only this page: sets or clears a cookie. */}
       <form method="get" action={`${GALLERY_PATH}/design`} className="flex flex-wrap gap-2">
-        <Button type="submit" name="show" value={CURRENT_DESIGN} size="sm" variant="secondary">
+        <Button type="submit" name="show" value={CURRENT_DESIGN} size="sm" variant="secondary" wrap>
           {t("showCurrent")}
         </Button>
         <Button type="submit" name="show" value="look" size="sm" variant="secondary">

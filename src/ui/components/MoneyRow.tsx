@@ -3,8 +3,10 @@ import Link from "next/link";
 import { formatMoney } from "@/lib/format";
 
 import type { MemberColor } from "../member-colors";
+import { cn } from "../lib/utils";
 import { Avatar } from "./Avatar";
 import { Chip, type ChipTone } from "./Chip";
+import { rowIconLook, rowLook } from "./row-styles";
 import { UserText } from "./UserText";
 
 export type MoneyRowStatus = {
@@ -53,10 +55,16 @@ export function MoneyRow({
   return (
     <Link
       href={href}
-      className="flex min-h-11 items-center gap-3 rounded-md px-1 py-2 hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      className={cn(
+        "flex min-h-11 items-center gap-3 rounded-md px-1 py-2 hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+        rowLook,
+      )}
     >
       {emoji ? (
-        <span aria-hidden="true" className="w-8 shrink-0 text-center text-title">
+        <span
+          aria-hidden="true"
+          className={cn("w-8 shrink-0 text-center text-title", rowIconLook, "look:text-subtitle")}
+        >
           {emoji}
         </span>
       ) : null}

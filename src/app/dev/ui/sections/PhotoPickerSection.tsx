@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 
-import { ChecklistCard, CoverPhoto, MemberRow, memberLabels, PhotoPicker } from "@/ui";
+import { ChecklistCard, CoverPhoto, MemberRow, memberLabels, PhotoPicker, RowList } from "@/ui";
 
 import { GalleryRow, GallerySection } from "./GallerySection";
 import { photoPerson, sampleCover, sampleMembers, samplePhoto } from "./sample-people";
@@ -86,7 +86,7 @@ export function MemberRowSection() {
   return (
     <GallerySection code="MemberRow" name={t("components.memberRow")}>
       <GalleryRow label={t("rows.memberList")}>
-        <ul className="flex w-full flex-col">
+        <RowList lines={false}>
           <li>
             <MemberRow {...dana!} detail={t("samples.roleAdmin")} href="#gallery-top" />
           </li>
@@ -96,21 +96,23 @@ export function MemberRowSection() {
           <li>
             <MemberRow {...sam!} detail={t("samples.roleAdult")} />
           </li>
-        </ul>
+        </RowList>
       </GalleryRow>
       <GalleryRow label={t("rows.memberLabels")}>
-        <ul className="flex w-full flex-col" data-testid="member-labels-sample">
-          {labelPeople.map((person) => (
-            <li key={person.id}>
-              <MemberRow
-                name={person.displayName}
-                label={labels.get(person.id)}
-                color={person.color}
-                detail={t("samples.roleAdult")}
-              />
-            </li>
-          ))}
-        </ul>
+        <div className="w-full" data-testid="member-labels-sample">
+          <RowList lines={false}>
+            {labelPeople.map((person) => (
+              <li key={person.id}>
+                <MemberRow
+                  name={person.displayName}
+                  label={labels.get(person.id)}
+                  color={person.color}
+                  detail={t("samples.roleAdult")}
+                />
+              </li>
+            ))}
+          </RowList>
+        </div>
       </GalleryRow>
     </GallerySection>
   );

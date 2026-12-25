@@ -98,6 +98,7 @@ export {
   type QuickAddButtonProps,
   type QuickAddKind,
 } from "./components/QuickAddButton";
+export { RowList, type RowListProps } from "./components/RowList";
 export { SectionTabs, type SectionTab, type SectionTabsProps } from "./components/SectionTabs";
 export {
   SegmentedControl,

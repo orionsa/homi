@@ -16,6 +16,7 @@ import {
   MonthSwitcher,
   PieChart,
   ProgressBar,
+  RowList,
   SegmentedControl,
   ShareBar,
   SummaryTiles,
@@ -278,7 +279,7 @@ export function MoneyRowSection() {
   return (
     <GallerySection code="MoneyRow" name={t("components.moneyRow")}>
       <GalleryRow label={t("rows.moneyRows")}>
-        <ul className="flex w-full flex-col">
+        <RowList lines={false}>
           <li>
             <MoneyRow
               amount={48230}
@@ -333,7 +334,7 @@ export function MoneyRowSection() {
               href="#gallery-MoneyRow"
             />
           </li>
-        </ul>
+        </RowList>
       </GalleryRow>
     </GallerySection>
   );

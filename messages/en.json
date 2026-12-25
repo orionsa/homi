@@ -256,10 +256,13 @@
       "pieChart": "Pie chart",
       "trendChart": "Trend chart",
       "comparisonBars": "Comparison bars",
+      "rowList": "Row list",
       "documentRow": "Document row",
       "fileRow": "File row"
     },
     "rows": {
+      "rowListLines": "Rows with lines in today's design, space in the new look",
+      "rowListPlain": "Rows without lines",
       "weights": "Weights",
       "truncated": "Long text, cut to one line",
       "userText": "Typed text, in Hebrew and English, cut",

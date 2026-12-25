@@ -82,7 +82,8 @@ export function ColorPicker<Color extends CategoryColor = MemberColor>({
                 className={cn(
                   "flex size-9 items-center justify-center rounded-full text-member-foreground peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring",
                   categoryColorBackground[color],
-                  chosen && "ring-2 ring-foreground ring-offset-2 ring-offset-background",
+                  chosen &&
+                    "ring-2 ring-foreground ring-offset-2 ring-offset-background look:ring-offset-card",
                 )}
               >
                 {chosen ? <Check focusable="false" strokeWidth={3} className="size-4" /> : null}

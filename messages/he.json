@@ -256,10 +256,13 @@
       "pieChart": "תרשים עוגה",
       "trendChart": "תרשים מגמה",
       "comparisonBars": "פסי השוואה",
+      "rowList": "רשימת שורות",
       "documentRow": "שורת מסמך",
       "fileRow": "שורת קובץ"
     },
     "rows": {
+      "rowListLines": "שורות עם קווים בעיצוב הנוכחי, ורווח בעיצוב החדש",
+      "rowListPlain": "שורות בלי קווים",
       "weights": "עובי",
       "truncated": "טקסט ארוך, נחתך לשורה אחת",
       "userText": "טקסט שהוקלד, בעברית ובאנגלית, נחתך",
