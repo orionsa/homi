@@ -399,6 +399,7 @@ export interface IdentityHouses {
   deleted_by: string | null;
   emoji: string | null;
   id: Generated<string>;
+  look: Generated<string>;
   name: string;
   time_zone: Generated<string>;
   updated_at: Generated<Timestamp>;

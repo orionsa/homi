@@ -19,6 +19,8 @@ test("AC-4.2 Android install criteria met", async ({ page, request }) => {
     short_name: string;
     start_url: string;
     display: string;
+    background_color: string;
+    theme_color: string;
     prefer_related_applications?: boolean;
     icons: { src: string; sizes: string; purpose: string }[];
   };
@@ -27,6 +29,9 @@ test("AC-4.2 Android install criteria met", async ({ page, request }) => {
   expect(manifest.start_url).toBe("/");
   expect(manifest.display).toBe("standalone");
   expect(manifest.prefer_related_applications).toBeUndefined();
+  // Today's white while the `look` switch is off (spec 012, AC-6.1).
+  expect(manifest.background_color).toBe("#ffffff");
+  expect(manifest.theme_color).toBe("#ffffff");
 
   for (const purpose of ["any", "maskable"]) {
     for (const size of [192, 512]) {

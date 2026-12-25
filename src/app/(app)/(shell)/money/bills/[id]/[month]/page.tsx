@@ -5,7 +5,7 @@ import { withUserTransaction } from "@/lib/db/transaction";
 import { formatDay, formatMoney, formatMonth } from "@/lib/format";
 import { addMonths, todayIn } from "@/lib/months";
 import { getBillPeriod, isFinanceError } from "@/modules/finance";
-import { Button, Card, Chip, Text } from "@/ui";
+import { Button, Card, Chip, SectionTitle, Text } from "@/ui";
 
 import { MoneyScreen } from "../../../MoneyScreen";
 
@@ -97,9 +97,7 @@ export default async function BillPeriodPage({
           <SkipPeriod billId={bill.id} dueMonth={period.dueMonth} />
           <Card as="section" labelledBy="change-payment">
             <div className="flex flex-col gap-4">
-              <Text variant="subtitle" as="h2" id="change-payment">
-                {t("bills.justThisTitle")}
-              </Text>
+              <SectionTitle id="change-payment">{t("bills.justThisTitle")}</SectionTitle>
               <ChangeBillForm
                 billId={bill.id}
                 payments={[]}

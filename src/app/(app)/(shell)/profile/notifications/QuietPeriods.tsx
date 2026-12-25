@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 
-import { Button, Input, SegmentedControl, Select, Text, toast } from "@/ui";
+import { Button, Input, RowList, SegmentedControl, Select, Text, toast } from "@/ui";
 
 import { addQuietPeriodAction, removeQuietPeriodAction } from "./actions";
 
@@ -84,7 +84,7 @@ export function QuietPeriods({ periods }: { periods: readonly ShownQuietPeriod[]
       {periods.length === 0 ? (
         <Text tone="muted">{t("none")}</Text>
       ) : (
-        <ul className="flex flex-col" aria-label={t("list")}>
+        <RowList lines={false} label={t("list")}>
           {periods.map((period) => (
             <li
               key={period.id}
@@ -104,7 +104,7 @@ export function QuietPeriods({ periods }: { periods: readonly ShownQuietPeriod[]
               </Button>
             </li>
           ))}
-        </ul>
+        </RowList>
       )}
       {periods.length >= MAX_PERIODS ? (
         <Text tone="muted">{t("max")}</Text>

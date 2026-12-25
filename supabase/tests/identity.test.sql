@@ -31,7 +31,7 @@ reset role;
 -- ---- Columns and defaults ---------------------------------------------------
 
 select columns_are('identity', 'houses',
-  array['id', 'name', 'time_zone', 'accent_palette', 'emoji', 'cover_photo_path',
+  array['id', 'name', 'time_zone', 'accent_palette', 'look', 'emoji', 'cover_photo_path',
         'created_at', 'updated_at', 'created_by', 'updated_by', 'deleted_at', 'deleted_by'],
   'houses has exactly the documented columns');
 select columns_are('identity', 'members',

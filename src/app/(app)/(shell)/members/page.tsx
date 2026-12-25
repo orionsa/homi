@@ -14,6 +14,7 @@ import {
   MemberRow,
   PageBody,
   Plus,
+  RowList,
   Text,
   TopBar,
 } from "@/ui";
@@ -48,7 +49,7 @@ export default async function MembersPage() {
       <TopBar title={t("title")} />
       <PageBody>
         <Card as="section" padding="sm">
-          <ul className="flex flex-col" aria-label={t("listLabel")}>
+          <RowList lines={false} label={t("listLabel")}>
             {members.map((member) => {
               const isMe = member.id === me.id;
               const label = labels.get(member.id) ?? member.displayName;
@@ -65,7 +66,7 @@ export default async function MembersPage() {
                 </li>
               );
             })}
-          </ul>
+          </RowList>
         </Card>
 
         {isAdmin ? (

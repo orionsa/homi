@@ -84,9 +84,10 @@ export async function withUserSnapshot<T>(
 
 /**
  * Runs `fn` in one transaction as a signed-out visitor: database role `anon`,
- * Supabase's least-privileged role. It can't read or write any Homi table;
- * it can only call the few functions granted to it, such as the sign-in
- * limit's (src/lib/sign-in-limit.ts). `db` is only passed by tests.
+ * Supabase's least-privileged role. It can read
+ * one row of one Homi table, the `look` release switch (spec 012, migration
+ * 0044), and write none; otherwise it can only call the few functions granted
+ * to it, such as the sign-in limit's (src/lib/sign-in-limit.ts). `db` is only passed by tests.
  */
 export async function withVisitorTransaction<T>(
   fn: (tx: Transaction) => Promise<T>,

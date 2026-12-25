@@ -24,6 +24,7 @@ The app is designed for a phone held in one hand first, with a real layout on co
 - 2026-12-25: In the new look, upcoming events open with a card with the next event that hasn't started, and documents with the soonest one in "Renew soon" and its days left; tapping the card opens it (spec 012, T009).
 - 2026-12-25: In the new look, a shopping list opens with a card with how many items it has and who is going shopping; in shopping mode, how many are in the cart, with a bar per item (spec 012, T008).
 - 2026-12-25: In the new look, "My tasks" opens with a card with how many of its tasks are due this week, by day (spec 012, T007).
+- 2026-12-25: In the new look, visitors' screens are in Ocean, in the device's mode; the logo inside the app takes the look's colour, with "Homi" in Google Sans Bold; the app icon stays teal (spec 012, T011).
 - 2026-12-22: Small celebrations move to phase 3, after some real use ([overview](00-overview.md#phases)) (product owner).
 
 ## Navigation
@@ -83,6 +84,7 @@ The Homi logo is a check mark whose long stroke continues into a roof: a home wh
 - **App icon:** white mark on a teal tile (`#0f766e`, the default teal accent). The icon is always teal, whatever palette a house picks, because the home-screen icon is fixed when the app is installed.
 - **Inverted:** teal mark on white, for light surfaces inside the app (for example the sign-in screen).
 - **Wordmark:** the Latin word "Homi" in Noto Sans Bold, in teal, in both languages. There is no Hebrew wordmark.
+- **In the new look** (spec 012): inside the app the mark and the word take the look's main colour (deep blue, or aqua or apricot in dark mode), and the word is in Google Sans Bold. The drawing and the app icon don't change.
 - **Sizes:** drawn to read at 16 px (browser tab) and to fit Android's round crop.
 - **Files:** master drawings in [`docs/brand/`](../brand/): `homi-icon.svg` (app icon), `homi-icon-inverted.svg`, `homi-icon-maskable.svg` (full-bleed, for Android), `homi-mark.svg` (the mark alone, in the colour of the text around it). The browser-tab icon is a copy of `homi-icon.svg`; the home-screen icons are made from them by `npm run icons`: the rounded tile at 192 and 512 px and the full-bleed drawing at 192 and 512 px for Android (`public/icons/`), and the full-bleed drawing at 180 px for iPhone, which rounds the corners itself (`src/app/apple-icon.png`).
 
@@ -95,6 +97,7 @@ While a screen loads, the Homi loader sits in the middle of the screen: the logo
 - Hebrew by default, right-to-left. English left-to-right, chosen per user.
 - Dates as day/month/year with slashes, for example 02/03/2026. Amounts as ₪ before the number with thousands separators and agorot, for example ₪1,250.00. Both look the same in Hebrew and English.
 - Before signing in, the app is in Hebrew, right-to-left, whatever the browser's language, unless the visitor chooses English with the language switch on the homepage, privacy page or sign-in screen. The browser remembers that choice, and it also applies to the screens for people without a house, since there's no member language to use yet.
+- In the new look (spec 012), the screens before signing in, and the ones for people without a house, are in Ocean, following the device's light or dark mode.
 - After signing in, the member's own language and look (follow device, light or dark) apply, on every device; both are changed on the profile screen and take effect at once. New members start in Hebrew, following the device.
 
 ## Basics

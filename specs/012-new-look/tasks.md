@@ -332,7 +332,7 @@ No setup task. The plan (PR #157) and this list are the setup. No new package (p
 
 **Independent test**: walk through every setting, form and visitor's screen on a preview.
 
-- [ ] T010 [US4] Restyle the other signed-in screens: settings, members, profile, guided setup and every form, in src/app/(app)/
+- [x] T010 [US4] Restyle the other signed-in screens: settings, members, profile, guided setup and every form, in src/app/(app)/
   - **Blocked by**: T002, T003
   - **Covers**: AC-1.1 (signed-in part), AC-4.1, AC-4.2
   - **Files**:
@@ -340,6 +340,11 @@ No setup task. The plan (PR #157) and this list are the setup. No new package (p
     - the forms: tasks/TaskForm.tsx, tasks/RepeatFields.tsx, tasks/ReminderField.tsx, events/EventForm.tsx, documents/DocumentForm.tsx, money/bills/BillForm.tsx, money/bills/[id]/, money/income/IncomeForm.tsx, money/refunds/RefundForm.tsx, shopping/lists/new/, shopping/quick/new/, shopping/add/, shopping/lists/[id]/finish/FinishForm.tsx;
     - src/app/(app)/setup/, src/app/(app)/(shell)/loading.tsx, src/app/(app)/setup/loading.tsx;
     - tests/e2e/look/screens.spec.ts (new).
+  - **As built**: most of these screens already took the new look from the shared pieces (T002–T009), so only these files changed:
+    - members/page.tsx and profile/notifications/QuietPeriods.tsx: their rows are a `RowList`, 12 px apart;
+    - profile/page.tsx: language and light or dark mode each sit on a card, like the rest of the screen;
+    - money/settings/categories/page.tsx: a `RowList` on the page itself, not on a card, because beside its three buttons a name needs the whole width at 320 px;
+    - money/bills/[id]/page.tsx and its [month]/page.tsx: the bill's documents are a `RowList`, and a payment has a quiet heading, like the bill's own page. Cards that explain a setting in quiet text keep their strong heading, so the two can be told apart.
   - **Acceptance criteria**:
     - Each card and form has at most one solid button; the others are quiet, and deleting is red. No button is removed or renamed.
     - Every field, hint, error and unsaved-changes warning is where it was.
@@ -356,7 +361,7 @@ No setup task. The plan (PR #157) and this list are the setup. No new package (p
     4. Leave a required field empty: the error shows in red, under its field.
     5. As a newcomer, go through the guided setup.
 
-- [ ] T011 [US1] Restyle the visitors' screens, the phone's bar colour and the installed app's loading colour, in src/app/(public)/ and src/app/(auth)/
+- [x] T011 [US1] Restyle the visitors' screens, the phone's bar colour and the installed app's loading colour, in src/app/(public)/ and src/app/(auth)/
   - **Blocked by**: T002
   - **Covers**: AC-1.6 (screens part)
   - **Files**:
@@ -364,6 +369,7 @@ No setup task. The plan (PR #157) and this list are the setup. No new package (p
     - src/app/layout.tsx (`generateViewport`), src/app/manifest.ts, src/ui/theme.ts, src/ui/theme.test.ts;
     - tests/e2e/look/visitors.spec.ts (new), tests/e2e/manifest.spec.ts, tests/e2e/public-pages.spec.ts;
     - docs/product/ui-ux.md (Brand), docs/pre-production-checks.md.
+  - **As built**: the pages themselves needed no change, because everything on them is a shared piece that T001 and T002 already restyled; `generateViewport`, theme.ts and its test were done in T001. What's new is manifest.ts, now made for each request so that it follows the switch, and the tests. In production, signed-out people keep today's colours until T013 lets the app read the switch for them.
   - **Acceptance criteria**:
     - These screens are Ocean in the device's mode, for signed-out people and for signed-in people without a house.
     - The phone's bar has the page's background in each look and mode. The manifest's colours are Ocean's light background in the new look and white in today's.
@@ -388,11 +394,11 @@ No setup task. The plan (PR #157) and this list are the setup. No new package (p
 
 **Independent test**: with `look` off, a production build shows today's design; on, the new one everywhere; off again, today's design with the old accent colour.
 
-- [ ] T012 [US2] Add the house's look, the `look` switch, the visitors' read rule and the new create-house function, in supabase/migrations/00NN_house_look.sql
+- [x] T012 [US2] Add the house's look, the `look` switch, the visitors' read rule and the new create-house function, in supabase/migrations/0044_house_look.sql
   - **Blocked by**: every open pull request that has a migration (research R9). No code of T001–T011.
   - **Covers**: AC-2.4 (database part), AC-2.5 (database part), AC-6.2 (database part)
   - **Files**:
-    - supabase/migrations/00NN_house_look.sql (the next free number then), supabase/tests/house_look.test.sql (new);
+    - supabase/migrations/0044_house_look.sql, supabase/tests/house_look.test.sql (new), supabase/tests/identity.test.sql (the list of columns);
     - src/lib/db/types.ts (regenerated with `npm run db:types`);
     - tests/integration/release.test.ts (T001's exception goes; `look` is off);
     - docs/architecture/data-model.md; specs/011-sheets-export/tasks.md only if this takes a number it names.
@@ -403,7 +409,7 @@ No setup task. The plan (PR #157) and this list are the setup. No new package (p
     - Nothing in the app reads any of it yet (research R4).
   - **Tests**:
     - pgTAP "012 AC-2.4 a house from before is on ocean, whatever its accent colour".
-    - pgTAP "012 AC-2.5 an adult of the house can change its look; another house's adult and a visitor can't"; a kid has no login, so it's tried as in 002's tests.
+    - pgTAP "012 AC-2.5", one test each: an adult of the house can change its look, without being an admin; another house's adult, someone without a house and a visitor can't; a kid has no login, so it's tried as in 002's tests.
     - pgTAP "012 AC-6.2 a visitor reads the look switch and no other, and can't change it".
     - pgTAP: any other value is refused; both create_house versions refuse what they refused; the change is in the audit log.
   - **How to test manually**:

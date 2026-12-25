@@ -4,7 +4,9 @@ import { cn } from "../lib/utils";
 
 /**
  * A section's heading, inside a card or above a list (spec 012, AC-4.1): in
- * the new look a quiet one, so what's under it stands out.
+ * the new look a quiet one, so what's under it stands out. A card that explains
+ * a setting in quiet text (House settings, Profile, Members, guided setup) keeps
+ * a strong heading, `<Text variant="subtitle" as="h2">`, so the two differ.
  */
 export function SectionTitle({
   id,

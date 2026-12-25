@@ -18,9 +18,6 @@ let db: Database;
 let original: boolean;
 const user = { id: randomUUID(), email: "member@example.com" };
 
-/** Every feature with a switch row. `look` gets its row in spec 012's T012. */
-const SWITCHED = FEATURES.filter((feature) => feature !== "look");
-
 async function setFoundation(enabled: boolean): Promise<void> {
   await sql`update platform.release_switches set enabled_in_production = ${enabled}
     where feature = 'foundation'`.execute(db);
@@ -76,7 +73,7 @@ describe("readReleaseSwitches (spec 006, T006)", () => {
   it("006 T006 reads every switch in one query, as a signed-in person, and sees a flip at once", async () => {
     await setFoundation(false);
     const before = await withUserTransaction(user, readReleaseSwitches, db);
-    expect([...before.keys()].sort()).toEqual([...SWITCHED].sort());
+    expect([...before.keys()].sort()).toEqual([...FEATURES].sort());
     expect(before.get("foundation")).toBe(false);
 
     await setFoundation(true);
@@ -86,10 +83,10 @@ describe("readReleaseSwitches (spec 006, T006)", () => {
 });
 
 describe("the switches", () => {
-  it("every feature in FEATURES has its switch row (spec 005 adds shopping, spec 007 tasks, spec 008 notifications, spec 009 dashboard, spec 010 documents, spec 011 export, off), except look until spec 012's T012", async () => {
+  it("every feature in FEATURES has its switch row (spec 005 adds shopping, spec 007 tasks, spec 008 notifications, spec 009 dashboard, spec 010 documents, spec 011 export, spec 012 look, off)", async () => {
     const { rows } = await sql<{ feature: string; enabled: boolean }>`
       select feature, enabled_in_production as enabled from platform.release_switches`.execute(db);
-    for (const feature of SWITCHED) {
+    for (const feature of FEATURES) {
       expect(
         rows.map((row) => row.feature),
         feature,
@@ -102,5 +99,6 @@ describe("the switches", () => {
     expect(rows.find((row) => row.feature === "dashboard")?.enabled).toBe(false);
     expect(rows.find((row) => row.feature === "documents")?.enabled).toBe(false);
     expect(rows.find((row) => row.feature === "export")?.enabled).toBe(false);
+    expect(rows.find((row) => row.feature === "look")?.enabled).toBe(false);
   });
 });

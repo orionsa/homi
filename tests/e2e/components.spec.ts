@@ -237,7 +237,8 @@ test("AC-3.6 toasts show each tone, and Undo runs its action", async ({
   await expect(deleted).toBeVisible();
   const undo = deleted.getByRole("button", { name: hebrew ? "ביטול" : "Undo" });
   const size = await undo.boundingBox();
-  expect(size!.height).toBeGreaterThanOrEqual(44);
+  // Rounded: while the toast slides in, WebKit can measure 43.9995 px.
+  expect(Math.round(size!.height)).toBeGreaterThanOrEqual(44);
   await undo.click();
   await expect(deleted).toBeHidden();
   await expect(region.getByText(hebrew ? "המשימה הוחזרה" : "Task restored")).toBeVisible();
