@@ -1,6 +1,6 @@
 # Quickstart: checking the new look by hand
 
-The whole tour, for the release (T013). Each task's pull request has its own "How to test".
+The whole tour, for the release (T014). Each task's pull request has its own "How to test".
 
 ## Before you start
 
