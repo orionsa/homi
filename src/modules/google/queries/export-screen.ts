@@ -24,6 +24,8 @@ export type ExportScreen = {
   } | null;
   /** Homi is writing to Google for the caller right now. */
   running: boolean;
+  /** What's running is the nightly refresh, not an export. */
+  updating: boolean;
   /** How the last export since connecting ended; null while one is going. */
   lastExport: "ok" | "failed" | null;
   /** Whether there's money to export. */
@@ -71,7 +73,7 @@ export async function getExportScreen(
 
   const running = await tx
     .selectFrom("google.export_runs")
-    .select("id")
+    .select("kind")
     .where("member_id", "=", member.id)
     .where("result", "=", "running")
     .where("started_at", ">", sql<Date>`now() - ${STALE_RUN}::interval`)
@@ -104,6 +106,7 @@ export async function getExportScreen(
         }
       : null,
     running: running !== undefined,
+    updating: running?.kind === "refresh",
     // A run still marked "running" here is too old to be going.
     lastExport: lastExport ? (lastExport.result === "ok" ? "ok" : "failed") : null,
     money: exportRange(await getFirstMonth(tx), monthOf(todayIn(house.timeZone))),

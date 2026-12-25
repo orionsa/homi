@@ -2272,10 +2272,12 @@
     "spreadsheet": "Your spreadsheet",
     "exportNow": "Export now",
     "working": "Homi is making your spreadsheet. You can leave this screen; it will be here when you come back.",
+    "updating": "Homi is updating your spreadsheet. This takes a moment.",
     "ready": "Your spreadsheet is ready.",
     "open": "Open in Google Sheets",
     "openEarlier": "Open the earlier spreadsheet",
     "again": "Exporting again makes a new spreadsheet. This one stays in your Drive.",
+    "againKept": "Exporting again makes a new spreadsheet. This one stays in your Drive, but Homi stops updating it. To keep the new one up to date, turn that on again below.",
     "failed": "The export didn't work. Google may not have answered, or your Drive may be full.",
     "tryAgain": "Try again",
     "keep": {

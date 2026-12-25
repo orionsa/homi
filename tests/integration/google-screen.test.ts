@@ -48,6 +48,7 @@ describe("what the export screen is told (spec 011)", () => {
       accessLost: false,
       latest: null,
       running: false,
+      updating: false,
       lastExport: null,
       money: { kind: "nothing" },
     });

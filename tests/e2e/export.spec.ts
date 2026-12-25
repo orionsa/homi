@@ -35,6 +35,7 @@ const TEXT = {
     failed: /הייצוא לא הצליח/,
     tryAgain: "לנסות שוב",
     name: "הומי – Export house – כספים",
+    againKept: /הומי תפסיק לעדכן אותו/,
     keep: "לעדכן את הגיליון הזה תמיד",
     everyNight: /מתעדכן כל לילה/,
     worked: /העדכון האחרון היה ב־\d\d\/\d\d\/\d{4} בשעה \d\d:\d\d, והוא הצליח/,
@@ -65,6 +66,7 @@ const TEXT = {
     failed: /The export didn't work/,
     tryAgain: "Try again",
     name: "Homi – Export house – money",
+    againKept: /Homi stops updating it/,
     keep: "Keep this spreadsheet up to date",
     everyNight: /refreshed every night/,
     worked: /Last updated on \d\d\/\d\d\/\d{4} at \d\d:\d\d\. It worked/,
@@ -325,7 +327,15 @@ test("011 AC-3.1 turning on Keep it up to date says it is refreshed every night"
   newcomer,
   outsider,
 }, testInfo) => {
-  await kept(page, testInfo, newcomer, outsider);
+  const { text, keep } = await kept(page, testInfo, newcomer, outsider);
+  // A new export ends it, and the screen says so first.
+  await expect(page.getByText(text.againKept)).toBeVisible();
+  const link = page.getByRole("link", { name: text.open });
+  const first = (await link.getAttribute("href"))!;
+  await page.getByRole("button", { name: text.exportNow }).click();
+  await expect(link).not.toHaveAttribute("href", first, { timeout: 15_000 });
+  await expect(keep).not.toBeChecked();
+  await expect(page.getByText(text.againKept)).toHaveCount(0);
 });
 
 test("011 AC-3.5 turning it off keeps the link", async ({ page, newcomer, outsider }, testInfo) => {

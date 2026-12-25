@@ -66,6 +66,8 @@ export default async function ExportPage({
         <ExportNow
           canExport={screen.money.kind === "ok"}
           running={screen.running}
+          updating={screen.updating}
+          kept={latest?.keepUpToDate ?? false}
           lastExport={screen.lastExport}
           latestUrl={missing ? null : (latest?.url ?? null)}
           missing={missing}
