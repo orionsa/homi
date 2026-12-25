@@ -26,7 +26,7 @@ export async function connectDrive(
   const { member, house } = await requireAdult(tx);
 
   await refusalsAsGoogleErrors(async () => {
-    await endOwnConnection(tx, member.id);
+    await endOwnConnection(tx, member.id, "disconnected");
     const connectionId = randomUUID();
     await tx
       .insertInto("google.drive_connections")
@@ -48,16 +48,24 @@ export async function connectDrive(
 /**
  * Ends the caller's active connection, if there is one: its token is emptied
  * and "Keep it up to date" goes off. The spreadsheets stay in their Drive.
+ * With `only`, a connection made since then is left alone.
  */
-async function endOwnConnection(tx: Transaction, memberId: string): Promise<void> {
+export async function endOwnConnection(
+  tx: Transaction,
+  memberId: string,
+  reason: "disconnected" | "access_lost",
+  only?: string,
+): Promise<void> {
   const ended = await tx
     .updateTable("google.drive_connections")
-    .set({ ended_at: sql<Date>`now()`, ended_reason: "disconnected" })
+    .set({ ended_at: sql<Date>`now()`, ended_reason: reason })
     .where("member_id", "=", memberId)
     .where("ended_at", "is", null)
     .where("deleted_at", "is", null)
+    .$if(only !== undefined, (query) => query.where("id", "=", only!))
     .returning("id")
     .execute();
+  if (ended.length === 0) return;
   for (const { id } of ended) await saveToken(tx, id, null);
   await tx
     .updateTable("google.spreadsheets")

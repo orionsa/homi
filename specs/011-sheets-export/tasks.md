@@ -214,10 +214,10 @@ No setup task. The plan (PR #154) and this list are the setup. No new package (p
     4. As the house's other adult, open the same screen: "Not connected".
     5. Switch to English and back: every word follows.
 
-- [ ] T008 [US1] [US2] Export the money into a new spreadsheet, in src/modules/google/commands/export.ts
+- [x] T008 [US1] [US2] Export the money into a new spreadsheet, in src/modules/google/commands/export.ts
   - **Blocked by**: T004, T006
   - **Covers**: AC-1.4 (module part), AC-1.6 (module part), AC-1.7 (module part), AC-1.8 (module part), AC-2.1, AC-2.2, AC-2.8, AC-2.9
-  - **Files**: src/modules/google/commands/export.ts (new), src/modules/google/index.ts, tests/integration/google-export.test.ts (new)
+  - **Files**: src/modules/google/commands/export.ts (new), connect.ts, src/modules/google/errors.ts, index.ts, src/lib/db/transaction.ts (`withUserSnapshot`), tests/integration/google-export.test.ts (new)
   - **Acceptance criteria**:
     - `startExport` and `runExport` as in [contracts/google-module.md](contracts/google-module.md) and research R8: money read as the adult, one Google write, and no database transaction open while Google answers.
     - The spreadsheet's language is the adult's; a run older than 10 minutes counts as failed.
@@ -285,6 +285,7 @@ No setup task. The plan (PR #154) and this list are the setup. No new package (p
     - Money is read as the adult, never as the service role.
     - Homi's tabs are replaced in one all-or-nothing update, found by their marker; the adult's own tabs, the link, the file's name and its folder stay.
     - A refresh and an export of the same adult never run at once.
+    - A kept copy whose house later gets money from over 10 years back (a mistyped year): what the refresh does and tells the adult is asked of the product owner first. T008 only covers "Export now".
     - A failure is recorded on the run and the spreadsheet; what happens next is T012's.
     - Checked with real Google: a tab the adult duplicated from one of Homi's stays, and a formula in the adult's own tab that points at a month still works after a refresh.
     - `npm run google:next-night` works only on the local database and refuses any other.
