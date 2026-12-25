@@ -42,3 +42,17 @@ test("011 AC-6.7 with export off there is no Google Sheets export setting", asyn
   await page.goto("/profile");
   await expect(page.getByText(/ייצוא ל־Google Sheets|Google Sheets export/)).toHaveCount(0);
 });
+
+// House settings is off there too (`houses`); that the offer needs both
+// `finance` and `export` is checked on the code, in release-gate.test.ts.
+test("011 AC-6.7 with export off the delete screen has no offer", async ({
+  page,
+  context,
+  member,
+  baseURL,
+}) => {
+  await signInMember(context, member, baseURL!);
+  await page.goto("/settings/house");
+  await expect(page.getByRole("heading", { name: /הדף לא נמצא|Page not found/ })).toBeVisible();
+  await expect(page.locator('a[href="/money/export"]')).toHaveCount(0);
+});

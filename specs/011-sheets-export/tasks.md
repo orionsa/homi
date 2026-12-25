@@ -367,10 +367,10 @@ No setup task. The plan (PR #154) and this list are the setup. No new package (p
     2. Connect as adult 2, then remove adult 2 as an admin. Adult 2 has no house and no export screen; adult 1's Members screen works as before.
     3. Put adult 2 back with an invite.
 
-- [ ] T015 [P] [US5] Offer an export on the delete-house screen, and skip deleted houses, in src/app/(app)/(shell)/settings/house/DeleteHouse.tsx
+- [x] T015 [P] [US5] Offer an export on the delete-house screen, and skip deleted houses, in src/app/(app)/(shell)/settings/house/page.tsx
   - **Blocked by**: T011
   - **Covers**: AC-5.1, AC-5.2
-  - **Files**: src/app/(app)/(shell)/settings/house/DeleteHouse.tsx, page.tsx, src/modules/google/commands/refresh.ts (only if a deleted house isn't skipped yet), messages/he.json, messages/en.json, tests/e2e/delete-house.spec.ts, tests/e2e/production/export.spec.ts, tests/integration/google-refresh.test.ts
+  - **Files**: src/app/(app)/(shell)/settings/house/page.tsx, src/app/(app)/(shell)/money/release-gate.test.ts, messages/he.json, messages/en.json, tests/e2e/delete-house.spec.ts, tests/e2e/production/export.spec.ts, tests/integration/google-refresh.test.ts
   - **Acceptance criteria**:
     - "Export the money to Google Sheets first" shows before the typed confirmation, only when the house has money and `export` and `finance` are released. It doesn't block deleting.
     - The job skips a deleted house, and carries on if the house is restored (research R11).

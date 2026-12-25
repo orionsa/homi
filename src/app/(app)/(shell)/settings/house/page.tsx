@@ -1,8 +1,10 @@
 import { getTranslations } from "next-intl/server";
 
 import { requireMember } from "@/lib/auth";
+import { withUserTransaction, type SignedInUser } from "@/lib/db/transaction";
 import { photoUrl } from "@/lib/photos/paths";
 import { isReleased, requireReleased } from "@/lib/release";
+import { getFirstMonth } from "@/modules/finance";
 import { Button, Card, FormWidth, PageBody, parsePalette, Text, TopBar } from "@/ui";
 
 import { DeleteHouse } from "./DeleteHouse";
@@ -13,11 +15,12 @@ import { HouseSettingsForm } from "./HouseSettingsForm";
  * name, emoji, cover photo and accent palette, for every member who signs in
  * (admins and adults). Admins also see "Delete house" (AC-5.1, AC-5.6).
  * Once notifications are released, a link to the house's notification
- * defaults (spec 008, AC-4.5).
+ * defaults (spec 008, AC-4.5). Deleting a house that has money offers an
+ * export first, without needing one (spec 011, AC-5.1).
  */
 export default async function HouseSettingsPage() {
   await requireReleased("houses");
-  const { member, house } = await requireMember();
+  const { user, member, house } = await requireMember();
   const t = await getTranslations("houseSettings");
   return (
     <>
@@ -50,6 +53,14 @@ export default async function HouseSettingsPage() {
                   {t("deleteTitle")}
                 </Text>
                 <Text tone="muted">{t("deleteText")}</Text>
+                {(await offersExport(user)) ? (
+                  <div className="flex flex-col items-start gap-2">
+                    <Button href="/money/export" variant="secondary">
+                      {t("deleteExport")}
+                    </Button>
+                    <Text tone="muted">{t("deleteExportText")}</Text>
+                  </div>
+                ) : null}
                 <DeleteHouse houseName={house.name} />
               </div>
             </Card>
@@ -58,4 +69,10 @@ export default async function HouseSettingsPage() {
       </PageBody>
     </>
   );
+}
+
+/** Only with money to export, and while the export screen itself is released. */
+async function offersExport(user: SignedInUser): Promise<boolean> {
+  if (!(await isReleased("finance")) || !(await isReleased("export"))) return false;
+  return (await withUserTransaction(user, getFirstMonth)) !== null;
 }

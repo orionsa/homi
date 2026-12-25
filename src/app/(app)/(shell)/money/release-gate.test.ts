@@ -163,4 +163,14 @@ describe("the money release switch", () => {
     );
     expect(page).toMatch(/<TypesForm types=\{types\}/);
   });
+
+  // Spec 011 (AC-6.7): the offer before deleting a house needs both switches.
+  it("011 AC-6.7 with export or finance off, the delete-house screen offers no export", () => {
+    const page = source(join(process.cwd(), "src/app/(app)/(shell)/settings/house/page.tsx"));
+    expect(page).toMatch(/\{\(await offersExport\(user\)\) \? \([\s\S]*?\/money\/export/);
+    expect(page.match(/\/money\/export/g)).toHaveLength(1);
+    expect(page).toMatch(
+      /if \(!\(await isReleased\("finance"\)\) \|\| !\(await isReleased\("export"\)\)\) return false;/,
+    );
+  });
 });

@@ -1843,6 +1843,8 @@
     "saved": "Saved",
     "deleteTitle": "Delete house",
     "deleteText": "The house and everything in it will be hidden from everyone at once, and its invite links will stop working. Nothing is erased: for 30 days, any of its admins can restore it.",
+    "deleteExport": "Export the money to Google Sheets first",
+    "deleteExportText": "Your copy stays in your Google Drive after the house is deleted.",
     "deleteLabel": "Type the house's name",
     "deleteHint": "To confirm, type \"{name}\" exactly.",
     "deleteButton": "Delete house",

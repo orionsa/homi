@@ -17,6 +17,7 @@ import {
   getMonthSummary,
   updateExpense,
 } from "@/modules/finance";
+import { deleteHouse, restoreHouse } from "@/modules/identity";
 import { GoogleError, REFRESH_LIMIT, STOP_STARTING_MS, type GoogleClient } from "@/modules/google";
 
 import { letANightPass } from "../../scripts/google-next-night.ts";
@@ -412,6 +413,20 @@ describe("the google-sheets-refresh job", () => {
     expect(await started(env("production"), ["export"])).toBe(0);
     expect(await started(env("production"), ["finance", "export"])).toBe(1);
     expect(await started(env("test"), [])).toBe(1);
+  });
+
+  it("011 AC-5.2 a deleted house's spreadsheets aren't refreshed, and are again after a restore", async () => {
+    const member = await keptHouse("Deleted kept house");
+    const admin = await fixtures.memberWithLogin(member.houseId, "admin", "The admin");
+    const files = structuredClone(world.filesOf(member));
+    await world.as(admin.user, (tx) => deleteHouse(tx, "Deleted kept house"));
+    await runJob(night(1), [member]);
+    expect(await refreshesOf(member)).toEqual([]);
+    expect(world.filesOf(member)).toEqual(files);
+
+    await world.as(admin.user, (tx) => restoreHouse(tx, member.houseId));
+    await runJob(night(2), [member]);
+    expect(await refreshesOf(member)).toMatchObject([{ result: "ok" }]);
   });
 
   it("does nothing without the Google settings", async () => {

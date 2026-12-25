@@ -1,6 +1,15 @@
 import type { Browser, Page, TestInfo } from "@playwright/test";
 
-import { expect, houseOfTwo, membershipOf, test, type E2eNewcomer } from "./fixtures";
+import { todayIn } from "../../src/lib/months";
+import {
+  addDefaultCategories,
+  addExpenseTo,
+  expect,
+  houseOfTwo,
+  membershipOf,
+  test,
+  type E2eNewcomer,
+} from "./fixtures";
 import { isHebrew, signInTo } from "./helpers";
 import { isolate } from "../../src/lib/format.ts";
 
@@ -16,12 +25,16 @@ const TEXT = {
     typeName: "הקלדת שם הבית",
     deleteTitle: "מחיקת הבית",
     deleteButton: "מחיקת הבית",
+    exportFirst: "קודם לייצא את הכסף ל־Google Sheets",
+    exportTitle: "ייצוא ל־Google Sheets",
   },
   en: {
     houseName: "The house's name",
     typeName: "Type the house's name",
     deleteTitle: "Delete house",
     deleteButton: "Delete house",
+    exportFirst: "Export the money to Google Sheets first",
+    exportTitle: "Export to Google Sheets",
   },
 };
 
@@ -126,4 +139,41 @@ test("002 AC-5.6 adults don't see Delete house", async ({ page, newcomer, outsid
   await expect(page.getByLabel(text.houseName, { exact: true })).toHaveCount(1);
   await expect(page.getByRole("region", { name: text.deleteTitle })).toHaveCount(0);
   await expect(page.getByRole("button", { name: text.deleteButton })).toHaveCount(0);
+});
+
+test("011 AC-5.1 deleting a house with money offers an export first and doesn't require it", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = TEXT[languageOf(testInfo)];
+  const house = await houseOfTwo(HOUSE, newcomer, outsider, languageOf(testInfo));
+  await signInTo(page, newcomer, "/settings/house");
+  const section = page.getByRole("region", { name: text.deleteTitle });
+  const offer = section.getByRole("link", { name: text.exportFirst });
+  // Without money there's nothing to offer.
+  await expect(section.getByLabel(text.typeName)).toBeVisible();
+  await expect(offer).toHaveCount(0);
+
+  await addDefaultCategories(house.houseId);
+  await addExpenseTo(house.houseId, {
+    paidBy: house.adminId,
+    category: "supermarket",
+    amount: 12_345,
+    paidOn: todayIn("Asia/Jerusalem"),
+  });
+  await page.reload();
+  // Before the typed confirmation.
+  const [above, below] = [
+    await offer.boundingBox(),
+    await section.getByLabel(text.typeName).boundingBox(),
+  ];
+  expect(above!.y).toBeLessThan(below!.y);
+  await offer.click();
+  await page.waitForURL("**/money/export");
+  await expect(page.getByRole("heading", { name: text.exportTitle })).toBeVisible();
+
+  await page.goto("/settings/house");
+  await deleteTheHouse(page, text);
+  expect(await membershipOf(newcomer.userId)).toBeNull();
 });
