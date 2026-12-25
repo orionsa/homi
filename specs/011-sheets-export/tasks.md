@@ -115,12 +115,12 @@ No setup task. The plan (PR #154) and this list are the setup. No new package (p
     - A kid's, outsider's or removed member's read is refused (finance-access.test.ts).
   - **How to test manually**: `npm run db:reset && npm run test:integration -- finance-export`: passes. Money's screens look as before.
 
-- [ ] T004 [US2] Build the spreadsheet's tabs and cells from the months, in src/modules/google/rules/workbook.ts
+- [x] T004 [US2] Build the spreadsheet's tabs and cells from the months, in src/modules/google/rules/workbook.ts
   - **Blocked by**: T002, T003
   - **Covers**: AC-2.1, AC-2.3, AC-2.4, AC-2.5, AC-2.6, AC-2.7, AC-2.8, AC-2.9
-  - **Files**: src/modules/google/rules/workbook.ts (new, + workbook.test.ts), messages/he.json and messages/en.json (`sheets.*`: the spreadsheet's own words)
+  - **Files**: src/modules/google/rules/workbook.ts (new, + workbook.test.ts), src/modules/google/sheet-labels.ts (new: its words in one language, together with Homi's own for categories, payment methods and statuses), messages/he.json and messages/en.json (`sheets.*`: the spreadsheet's own words), src/modules/finance/queries/getMonthsForExport.ts (+ tests/integration/finance-export.test.ts: the sums the sheet needs, so it adds nothing up itself), contracts/sheet-layout.md and contracts/google-module.md
   - **Acceptance criteria**:
-    - `buildWorkbook(months, language, labels)` gives exactly [contracts/sheet-layout.md](contracts/sheet-layout.md): name, direction, tab order and names, `homi-tab` markers, columns, headings, totals and formats.
+    - `buildWorkbook(source, language, labels)` gives exactly [contracts/sheet-layout.md](contracts/sheet-layout.md): name, direction, tab order and names, `homi-tab` markers, columns, headings, totals and formats.
     - Totals are the numbers passed in; the workbook adds nothing up itself.
     - Agorot become shekels without rounding errors; text is always a text value, never a formula.
     - A hidden category with spending is listed; a category with nothing in the month isn't; people show as "Former member" or "Deleted member" as in Homi.

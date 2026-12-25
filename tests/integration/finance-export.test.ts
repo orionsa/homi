@@ -129,6 +129,7 @@ describe("every month of the house's money", () => {
     });
     expect(rowIn(all, T, "Electricity")).toMatchObject({ status: "estimate", final: 45000 });
     expect(monthIn(all, T).totals).toMatchObject({ expected: 420000, estimated: 45000 });
+    expect(monthIn(all, T).notYetReal).toBe(465000);
     // Last month's mortgage was paid: a real expense.
     expect(rowIn(all, L, "Mortgage")).toMatchObject({ status: "real", final: 420000 });
   });
@@ -151,6 +152,16 @@ describe("every month of the house's money", () => {
     expect(monthIn(all, addMonths(T, -3)).budgets[food_out!]).toBe(100000);
     expect(monthIn(all, T).budgets[supermarket!]).toBe(60000);
     expect(monthIn(all, T).budgets).not.toHaveProperty(clothes!);
+    // Supermarket ₪600, food out ₪1,000, bills ₪1,000, subscriptions ₪120.
+    expect(monthIn(all, T).budgetTotal).toBe(272000);
+  });
+
+  it("011 AC-2.9 the months overall are the months together", () => {
+    const { overall, months } = all;
+    expect(overall.income).toBe(sum(months.map((each) => each.totals.income)));
+    expect(overall.expenses).toBe(sum(months.map((each) => each.totals.expenses)));
+    expect(overall.left).toBe(overall.income - overall.expenses);
+    expect(overall.notYetReal).toBe(sum(months.map((each) => each.notYetReal)));
   });
 
   it("the categories come in the house's order, hidden ones included, and the days oldest first", async () => {
@@ -276,6 +287,8 @@ describe("a house of its own", () => {
     expect(monthIn(result, addMonths(first, 1))).toMatchObject({
       expenses: [],
       income: [],
+      notYetReal: 0,
+      budgetTotal: null,
       totals: { income: 0, expenses: 0, left: 0, must: 0, niceToHave: 0, categories: [] },
     });
   });

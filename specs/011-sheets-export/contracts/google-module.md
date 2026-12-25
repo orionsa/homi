@@ -50,7 +50,7 @@ Every answer is checked with Zod. Errors are sorted into `access_lost`, `gone` a
 
 | Rule | What |
 | --- | --- |
-| `workbook.ts` | `buildWorkbook(months, language, labels)`: the tabs and cells of [sheet-layout.md](sheet-layout.md), with the `homi-tab` markers. |
+| `workbook.ts` | `buildWorkbook({ house, madeBy, updatedAt, keepUpToDate, money }, language, labels)`: the tabs and cells of [sheet-layout.md](sheet-layout.md), with the `homi-tab` markers. |
 | `token-crypto.ts` | `seal(token, key, binding)` and `open(secret, key, binding)`: AES-256-GCM with a key version and associated data (research R4). |
 | `state.ts` | Signing and checking `state`; the preview-address pattern (research R3). |
 | `due.ts` | Whether a spreadsheet is due tonight, from the house time zone, `last_refreshed_at` and the last try (research R9). |
@@ -60,4 +60,4 @@ Every answer is checked with Zod. Errors are sorted into `access_lost`, `gone` a
 
 | Function | Returns |
 | --- | --- |
-| `getMonthsForExport(tx, { from?, to })` | For the signed-in adult's house: `{ firstMonth, categories (house order, names, colours), months: [{ month, expenses: [{ date, description, isMust, paid, refunded, final, payer, method, store, tags, status, categoryId }], income: [{ date, description, member, amount }], totals (monthTotals), budgets: { categoryId: amount } }] }`. `from` defaults to `firstMonth`, and is never earlier than it; with no `firstMonth`, or one after `to`, there are no months. `payer` is `{ name, former }`, or null for an erased person; an income's `member` is that or `"household"`. Amounts are in agorot. The totals are exactly `monthTotals`' (decision #89). Adults only. |
+| `getMonthsForExport(tx, { from?, to })` | For the signed-in adult's house: `{ firstMonth, categories (house order, names, colours), months: [{ month, expenses: [{ date, description, isMust, paid, refunded, final, payer, method, store, tags, status, categoryId }], income: [{ date, description, member, amount }], totals (monthTotals), notYetReal, budgets: { categoryId: amount }, budgetTotal }], overall: { income, expenses, left, notYetReal } }`. `notYetReal` is expected and estimated together, `budgetTotal` the month's budgets together (null when none), and `overall` all the months together, so the spreadsheet adds nothing up. `from` defaults to `firstMonth`, and is never earlier than it; with no `firstMonth`, or one after `to`, there are no months. `payer` is `{ name, former }`, or null for an erased person; an income's `member` is that or `"household"`. Amounts are in agorot. The totals are exactly `monthTotals`' (decision #89). Adults only. |

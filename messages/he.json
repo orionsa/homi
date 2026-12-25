@@ -2198,5 +2198,50 @@
       "none": "אין קובץ.",
       "willRemove": "הקובץ יוסר כשתשמרו."
     }
+  },
+  "sheets": {
+    "name": "הומי – {house} – כספים",
+    "about": {
+      "title": "אודות",
+      "madeByHomi": "נוצר בהומי",
+      "house": "בית",
+      "madeBy": "נוצר על ידי",
+      "lastUpdated": "עודכן לאחרונה",
+      "note": "הומי מחליף את הלשוניות שלו בכל פעם שהוא מעדכן את הגיליון. שינויים שתעשו בהן יוחלפו; לשוניות שתוסיפו בעצמכם יישארו.",
+      "keepUpToDate": "לשמור מעודכן",
+      "on": "פועל",
+      "off": "כבוי"
+    },
+    "overview": {
+      "title": "סקירה",
+      "month": "חודש",
+      "total": "סך הכול"
+    },
+    "columns": {
+      "date": "תאריך",
+      "description": "תיאור",
+      "mustOrNice": "הכרחי או לא הכרחי",
+      "paid": "שולם",
+      "refunded": "הוחזר",
+      "finalCost": "עלות סופית",
+      "paidBy": "מי שילם/ה",
+      "paymentMethod": "אמצעי תשלום",
+      "store": "חנות",
+      "tags": "תגיות",
+      "status": "מצב",
+      "member": "של מי",
+      "amount": "סכום"
+    },
+    "categoryTotal": "סך הכול {category}",
+    "budget": "תקציב",
+    "income": "הכנסות",
+    "totalIncome": "סך הכול הכנסות",
+    "expenses": "הוצאות",
+    "left": "נשאר",
+    "notYetReal": "מזה צפוי או משוער",
+    "budgetAll": "תקציב, כל הקטגוריות",
+    "real": "בפועל",
+    "formerMember": "{name} (כבר לא בבית)",
+    "deletedMember": "חבר/ה שנמחק/ה"
   }
 }

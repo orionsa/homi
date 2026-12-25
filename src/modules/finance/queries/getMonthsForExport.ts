@@ -65,8 +65,12 @@ export type ExportMonth = {
   income: ExportIncome[];
   /** The month's numbers, exactly as the dashboard shows them (decision #89). */
   totals: MonthSummary;
+  /** The part of the expenses that is still expected or estimated. */
+  notYetReal: number;
   /** Each category's budget that month, for those that have one. */
   budgets: Record<string, number>;
+  /** Those budgets together; null when there are none. */
+  budgetTotal: number | null;
 };
 
 export type MonthsForExport = {
@@ -76,6 +80,8 @@ export type MonthsForExport = {
   categories: ExportCategory[];
   /** Without gaps, oldest first; a month with no money has zero totals (AC-2.7). */
   months: ExportMonth[];
+  /** All the months above together, for the overview's last row. */
+  overall: { income: number; expenses: number; left: number; notYetReal: number };
 };
 
 const rangeSchema = z.object({ from: monthSchema.optional(), to: monthSchema });
@@ -86,7 +92,9 @@ const rangeSchema = z.object({ from: monthSchema.optional(), to: monthSchema });
  * month, which is also the default) to `to`, both included.
  *
  * - **The totals** come from `monthTotals`, the dashboard's own function, so
- *   they equal Homi's to the agora. Nothing is added up here.
+ *   they equal Homi's to the agora. What's added up here is only those
+ *   numbers together: expected with estimated, a month's budgets, and the
+ *   months overall. Whoever writes the export adds up nothing.
  * - **The rows** are what those totals count: each expense's part in the
  *   month with its share of refunds, and each unpaid bill's part. Deleted
  *   expenses and income are left out of both.
@@ -266,6 +274,9 @@ export async function getMonthsForExport(
       const amount = budgetFor(rows, month);
       if (amount !== null) monthBudgets[categoryId] = amount;
     }
+    // Never null: every month here is the house's first month or later.
+    const summary = totals.get(month)!;
+    const budgetAmounts = Object.values(monthBudgets);
     return {
       month,
       // The sort is stable: the database's order stays within a day, and real
@@ -274,9 +285,10 @@ export async function getMonthsForExport(
         a.date < b.date ? -1 : a.date > b.date ? 1 : 0,
       ),
       income: incomeOf.get(month) ?? [],
-      // Never null: every month here is the house's first month or later.
-      totals: totals.get(month)!,
+      totals: summary,
+      notYetReal: summary.expected + summary.estimated,
       budgets: monthBudgets,
+      budgetTotal: budgetAmounts.length === 0 ? null : sum(budgetAmounts),
     };
   });
 
@@ -295,7 +307,17 @@ export async function getMonthsForExport(
         hidden: row.hidden,
       })),
     months: result,
+    overall: {
+      income: sum(result.map((month) => month.totals.income)),
+      expenses: sum(result.map((month) => month.totals.expenses)),
+      left: sum(result.map((month) => month.totals.left)),
+      notYetReal: sum(result.map((month) => month.notYetReal)),
+    },
   };
+}
+
+function sum(amounts: readonly number[]): number {
+  return amounts.reduce((total, amount) => total + amount, 0);
 }
 
 function laterOf(a: Month, b: Month | undefined): Month {
