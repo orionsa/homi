@@ -361,7 +361,7 @@ No setup task. The plan (PR #157) and this list are the setup. No new package (p
     4. Leave a required field empty: the error shows in red, under its field.
     5. As a newcomer, go through the guided setup.
 
-- [ ] T011 [US1] Restyle the visitors' screens, the phone's bar colour and the installed app's loading colour, in src/app/(public)/ and src/app/(auth)/
+- [x] T011 [US1] Restyle the visitors' screens, the phone's bar colour and the installed app's loading colour, in src/app/(public)/ and src/app/(auth)/
   - **Blocked by**: T002
   - **Covers**: AC-1.6 (screens part)
   - **Files**:
@@ -369,6 +369,7 @@ No setup task. The plan (PR #157) and this list are the setup. No new package (p
     - src/app/layout.tsx (`generateViewport`), src/app/manifest.ts, src/ui/theme.ts, src/ui/theme.test.ts;
     - tests/e2e/look/visitors.spec.ts (new), tests/e2e/manifest.spec.ts, tests/e2e/public-pages.spec.ts;
     - docs/product/ui-ux.md (Brand), docs/pre-production-checks.md.
+  - **As built**: the pages themselves needed no change, because everything on them is a shared piece that T001 and T002 already restyled; `generateViewport`, theme.ts and its test were done in T001. What's new is manifest.ts, now made for each request so that it follows the switch, and the tests. In production, signed-out people keep today's colours until T013 lets the app read the switch for them.
   - **Acceptance criteria**:
     - These screens are Ocean in the device's mode, for signed-out people and for signed-in people without a house.
     - The phone's bar has the page's background in each look and mode. The manifest's colours are Ocean's light background in the new look and white in today's.

@@ -17,9 +17,6 @@ type Manifest = {
   icons: { src: string; sizes: string; type: string; purpose: string }[];
 };
 
-/** The manifest's own colours stay today's until spec 012's T011. */
-const MANIFEST_BACKGROUND = "#ffffff";
-
 /** The manifest the page links to. */
 async function linkedManifest(page: Page, request: APIRequestContext): Promise<Manifest> {
   const href = await page.locator('link[rel="manifest"]').getAttribute("href");
@@ -48,8 +45,9 @@ test("AC-4.3 manifest is valid and opens standalone", async ({ page, request }, 
     short_name: "Homi",
     start_url: "/",
     display: "standalone",
-    background_color: MANIFEST_BACKGROUND,
-    theme_color: MANIFEST_BACKGROUND,
+    // Each design's own light background (spec 012, T011).
+    background_color: LIGHT_BACKGROUND,
+    theme_color: LIGHT_BACKGROUND,
   });
   for (const icon of manifest.icons) {
     expect(icon.type).toBe("image/png");

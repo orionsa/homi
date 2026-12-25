@@ -31,6 +31,7 @@ Claude adds a check here, in the same pull request, whenever a task has a manual
 - [ ] **Install on iPhone.** Safari → Share → Add to Home Screen. The icon is Homi's and the name is "Homi". It opens full screen, with no Safari bar. *(spec 001, T035; switch: none)*
 - [ ] **Install on Android.** Chrome → Install app. Same result as on iPhone. *(spec 001, T035; switch: none)*
 - [ ] **Status bar colour.** In the installed app, change the theme in Profile (light, dark): the phone's status bar follows. *(spec 001, AC-4.3; switch: none)*
+- [ ] **Bar and loading screen in the new look.** In the installed app, the phone's status bar has the page's own tinted background, in light and in dark mode, and so does the screen that shows while the app opens (always the light one). A phone may keep the old white loading screen until Homi is installed again. *(spec 012, T011, AC-1.6; switch: `look`)*
 - [ ] **Clear of the home indicator.** In the installed app on an iPhone with no home button, the floating "+" and the bottom of every screen sit above the home indicator, not under it. *(spec 006; switch: none)*
 - [ ] **Sign in from the installed app.** Sign out, then "Sign in with Google" from the installed app. You come back into the app signed in, not into a browser tab. *(spec 001, T019; switch: none)*
 
