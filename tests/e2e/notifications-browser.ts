@@ -361,3 +361,17 @@ export async function letCopyNightPass(memberId: string): Promise<void> {
     await sql.end();
   }
 }
+
+/** What Homi stores of one member's access to Google (spec 011): encrypted, and never to be seen. */
+export async function sealedAccessOf(memberId: string): Promise<Buffer> {
+  const sql = postgres(databaseUrl(), { max: 1, onnotice: () => {} });
+  try {
+    const [row] = await sql<{ secret: Buffer }[]>`
+      select t.secret from google.drive_tokens t
+      join google.drive_connections c on c.id = t.connection_id
+      where c.member_id = ${memberId} and c.ended_at is null`;
+    return row!.secret;
+  } finally {
+    await sql.end();
+  }
+}

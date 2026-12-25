@@ -128,6 +128,7 @@ Homi is one Next.js app on Vercel, backed by Supabase, organised as a modular mo
 - 2026-12-25: The `google` module's server side (spec 011, T002–T006): Google is called with plain `fetch` through one small client, with a fake Google for tests and local runs (`npm run fake:google`); `/google/connect` and `/google/callback` connect an adult's Drive with signed state, PKCE and two short-lived cookies; the three Google settings are optional, and the app starts without them.
 - 2026-12-25: "Export now" built (spec 011, T007–T009): `/money/export` starts an export and the work continues after the response (Next.js `after`, up to 300 seconds), as the adult and with no transaction open while Google answers; `withUserSnapshot` in `src/lib/db/` reads many things from one moment (`repeatable read`).
 - 2026-12-25: The nightly copy built (spec 011, T010–T011): `google-sheets-refresh` (migration 0042) looks as the service role only for which spreadsheets are due and whose login each belongs to (`identity.listLoginsForJobs`), then refreshes each one as its adult; the job address's time limit goes from 60 to 300 seconds; `npm run google:next-night` lets a night pass on the local database.
+- 2026-12-25: The rest of the export (spec 011, T012–T017): a copy that can't be updated stops or is tried again, and its adult is told in the same transaction (`sheets_export_failed`); disconnecting, leaving and being removed forget the access, and work already going looks again right before it writes; `google.erase_member` (migration 0043) for account erasure; the delete-house screen offers an export. All behind the `export` switch, still off in production.
 
 ## At a glance
 
@@ -197,7 +198,7 @@ Modules with pure rules (no database) keep them in `rules/`, each with its unit 
     - The new-house action calls `finance.setUpHouseMoney()` and then `shopping.setUpHouseShopping()`, which reads money's Supermarket category through `finance.findDefaultCategory()`.
     - The hourly documents job, and saving a document inside its renewal window, call `tasks.createRenewalTask()`. Tasks never call documents: a document reads its task's state (`tasks.getRenewalTasks`) when it's shown (decision #93).
     - `identity.removeMember()` calls `tasks.returnOpenTasksToPool()`.
-    - The Sheets export reads the money through `finance.getMonthsForExport()`, as the adult; the leave and remove actions call `google.releaseMember()` next to `notifications.releaseMember()` (spec 011).
+    - The Sheets export reads the money through `finance.getMonthsForExport()`, as the adult; the leave and remove actions call `google.releaseMember()` next to `notifications.releaseMember()`, and a copy that can't be updated is told through `notifications.enqueue()` (spec 011).
 4. Screens that combine modules (Today, the weekly digest) compose public query functions, never tables.
 
 ## The app frame

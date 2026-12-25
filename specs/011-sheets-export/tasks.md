@@ -397,13 +397,13 @@ No setup task. The plan (PR #154) and this list are the setup. No new package (p
 
 ## Phase 6: Polish and cross-cutting
 
-- [ ] T017 [US6] Sweep access, secrecy and the switch across the whole export, and update the docs, in tests/integration/google-access.test.ts
+- [x] T017 [US6] Sweep access, secrecy and the switch across the whole export, and update the docs, in tests/integration/google-access.test.ts
   - **Blocked by**: T014, T015, T016
   - **Covers**: AC-6.1, AC-6.6, AC-6.7
-  - **Files**: tests/integration/google-access.test.ts (new), tests/e2e/export.spec.ts, tests/e2e/production/export.spec.ts, README.md, docs/architecture/architecture.md and docs/architecture/data-model.md (where what was built differs from the plan)
+  - **Files**: tests/integration/google-access.test.ts (new), tests/e2e/export.spec.ts, tests/e2e/notifications-browser.ts, tests/e2e/production/export.spec.ts, README.md, docs/architecture/architecture.md and docs/architecture/data-model.md (where what was built differs from the plan)
   - **Acceptance criteria**:
     - Every function the module exports, and every page, address and action, is tried as an outsider, a member of another house, a removed member and a login without a house. A kid has no login, so kid profiles are tried at the database.
-    - The decrypted token, its ciphertext, Google's code and the client secret are searched for in pages, action answers, the server log and the audit log after a full run (SC-005).
+    - The decrypted token, its ciphertext, Google's code and the client secret are searched for in pages, action answers, the server log, notifications and the audit log after a full run (SC-005).
     - One production-mode test covers every item of AC-6.7.
   - **Tests**:
     - Integration and e2e "011 AC-6.1 nobody outside the house's adults can open, start or refresh an export".

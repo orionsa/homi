@@ -10,7 +10,7 @@ import {
   type E2eNewcomer,
 } from "./fixtures";
 import { hydrated, isHebrew, signInTo } from "./helpers";
-import { letCopyNightPass, runJob } from "./notifications-browser";
+import { letCopyNightPass, runJob, sealedAccessOf } from "./notifications-browser";
 
 // Spec 011: the export screen, with the fake Google (scripts/fake-google.ts)
 // in place of the real one. Every test uses a Google account of its own,
@@ -431,4 +431,80 @@ test("011 AC-6.5 disconnecting asks first, forgets the access and leaves the spr
   await expect(page.getByRole("link", { name: text.connect })).toBeVisible();
   await expect(keep).toHaveCount(0);
   expect((await page.request.get(address)).ok()).toBe(true);
+});
+
+test("011 AC-6.1 another house's adult, a login without a house and a visitor see nothing of an export", async ({
+  page,
+  browser,
+  baseURL,
+  member,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = TEXT[languageOf(testInfo)];
+  await moneyHouse(testInfo, newcomer, outsider);
+  await signInTo(page, newcomer, "/money/export");
+  const account = newAccount();
+  await connect(page, text.connect, account);
+  await page.getByRole("button", { name: text.exportNow }).click();
+  const link = page.getByRole("link", { name: text.open });
+  await expect(link).toBeVisible({ timeout: 15_000 });
+  const address = (await link.getAttribute("href"))!;
+
+  // An adult of another house: their own screen, not connected.
+  const other = await browser.newContext({ baseURL, locale: testInfo.project.use.locale });
+  try {
+    const theirs = await other.newPage();
+    // Signed out, the way in is signing in.
+    await theirs.goto("/money/export");
+    await expect(theirs).toHaveURL(/\/sign-in\?next=/);
+    await signInTo(theirs, member, "/money/export");
+    await expect(theirs.getByText(text.notConnected, { exact: true })).toBeVisible();
+    const html = await theirs.content();
+    for (const secret of [account, address]) expect(html).not.toContain(secret);
+    await expect(theirs.getByRole("link", { name: text.open })).toHaveCount(0);
+  } finally {
+    await other.close();
+  }
+});
+
+test("011 AC-6.1 without a house there is no export screen", async ({ page, newcomer }) => {
+  await signInTo(page, newcomer, "/money/export", "/no-house");
+  await expect(page).toHaveURL(/\/no-house/);
+});
+
+test("011 AC-6.6 the stored access is in nothing the browser gets", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const answers: Promise<string>[] = [];
+  page.on("response", (response) => {
+    if (response.url().startsWith(FAKE_GOOGLE)) return;
+    const headers = JSON.stringify(response.headers());
+    // A redirect, or a page left meanwhile, has no body to read.
+    answers.push(
+      response.text().then(
+        (body) => headers + body,
+        () => headers,
+      ),
+    );
+  });
+  const { text, house } = await kept(page, testInfo, newcomer, outsider);
+  await page.goto("/money/settings");
+  await page.goto("/profile");
+  await page.goto("/money/export");
+  await expect(page.getByRole("link", { name: text.open })).toBeVisible();
+
+  const all = (await Promise.all(answers)).join("\n");
+  // The screen itself was among them.
+  expect(all).toContain(text.keep);
+  expect(all).not.toMatch(/fake-(refresh|access)-/);
+  const sealed = await sealedAccessOf(house.adminId);
+  for (const encoding of ["hex", "base64", "base64url"] as const) {
+    expect(all).not.toContain(sealed.toString(encoding));
+  }
+  // Nor in what the browser keeps.
+  const kepts = JSON.stringify(await page.context().storageState());
+  expect(kepts).not.toMatch(/fake-(refresh|access)-/);
 });
