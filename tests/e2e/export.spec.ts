@@ -9,7 +9,8 @@ import {
   test,
   type E2eNewcomer,
 } from "./fixtures";
-import { isHebrew, signInTo } from "./helpers";
+import { hydrated, isHebrew, signInTo } from "./helpers";
+import { letCopyNightPass, runJob } from "./notifications-browser";
 
 // Spec 011: the export screen, with the fake Google (scripts/fake-google.ts)
 // in place of the real one. Every test uses a Google account of its own,
@@ -34,6 +35,13 @@ const TEXT = {
     failed: /הייצוא לא הצליח/,
     tryAgain: "לנסות שוב",
     name: "הומי – Export house – כספים",
+    keep: "לעדכן את הגיליון הזה תמיד",
+    everyNight: /מתעדכן כל לילה/,
+    worked: /העדכון האחרון היה ב־\d\d\/\d\d\/\d{4} בשעה \d\d:\d\d, והוא הצליח/,
+    updateFailed: /העדכון האחרון לא הצליח/,
+    missing: /הומי לא מוצאת את הגיליון/,
+    accessLost: /Google כבר לא נותן להומי גישה/,
+    copyFailed: "לא הצלחנו לעדכן את הגיליון שלך מהומי",
   },
   en: {
     row: "Export to Google Sheets",
@@ -53,6 +61,13 @@ const TEXT = {
     failed: /The export didn't work/,
     tryAgain: "Try again",
     name: "Homi – Export house – money",
+    keep: "Keep this spreadsheet up to date",
+    everyNight: /refreshed every night/,
+    worked: /Last updated on \d\d\/\d\d\/\d{4} at \d\d:\d\d\. It worked/,
+    updateFailed: /The last update didn't work/,
+    missing: /Homi can't find your last spreadsheet/,
+    accessLost: /Google no longer lets Homi/,
+    copyFailed: "Your Homi spreadsheet couldn't be updated",
   },
 };
 const languageOf = (testInfo: TestInfo) => (isHebrew(testInfo.project.use.locale) ? "he" : "en");
@@ -173,11 +188,11 @@ async function setGoogle(page: Page, account: string, mode: "ok" | "failing" | "
 /** A connected adult of a house with money, on the export screen. */
 async function connected(page: Page, testInfo: TestInfo, admin: E2eNewcomer, adult: E2eNewcomer) {
   const text = TEXT[languageOf(testInfo)];
-  await moneyHouse(testInfo, admin, adult);
+  const house = await moneyHouse(testInfo, admin, adult);
   await signInTo(page, admin, "/money/export");
   const account = newAccount();
   await connect(page, text.connect, account);
-  return { text, account };
+  return { text, account, house };
 }
 
 test("011 AC-1.4 Export now ends with a link to the spreadsheet", async ({
@@ -267,4 +282,121 @@ test("011 AC-1.6 money from the year 0026 stops new exports, and the earlier spr
   await expect(page.getByText(text.tooLong)).toBeVisible();
   await expect(page.getByRole("link", { name: text.open })).toBeVisible();
   await expect(page.getByRole("button", { name: text.exportNow })).toHaveCount(0);
+});
+
+/** The same, with a spreadsheet that's kept up to date. */
+async function kept(page: Page, testInfo: TestInfo, admin: E2eNewcomer, adult: E2eNewcomer) {
+  const all = await connected(page, testInfo, admin, adult);
+  await page.getByRole("button", { name: all.text.exportNow }).click();
+  await expect(page.getByText(all.text.ready)).toBeVisible({ timeout: 15_000 });
+  const keep = page.getByRole("checkbox", { name: all.text.keep });
+  await expect(keep).not.toBeChecked();
+  await hydrated(page);
+  await keep.click();
+  await expect(page.getByText(all.text.everyNight)).toBeVisible();
+  // Saved, not only drawn.
+  await expect(async () => {
+    await page.reload();
+    await expect(keep).toBeChecked({ timeout: 1_000 });
+  }).toPass();
+  return { ...all, keep };
+}
+/** A night passes and the job runs, until the screen says `text`. */
+async function nightUntil(page: Page, baseURL: string, memberId: string, text: string | RegExp) {
+  await letCopyNightPass(memberId);
+  await runJob(baseURL, "google-sheets-refresh");
+  // Another project's run of the job may be the one refreshing it.
+  await expect(async () => {
+    await page.goto("/money/export");
+    await expect(page.getByText(text)).toBeVisible({ timeout: 1_000 });
+  }).toPass({ timeout: 30_000 });
+}
+
+test("011 AC-3.1 turning on Keep it up to date says it is refreshed every night", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  await kept(page, testInfo, newcomer, outsider);
+});
+
+test("011 AC-3.5 turning it off keeps the link", async ({ page, newcomer, outsider }, testInfo) => {
+  const { text, keep } = await kept(page, testInfo, newcomer, outsider);
+  await hydrated(page);
+  await keep.click();
+  await expect(page.getByText(text.everyNight)).toHaveCount(0);
+  await expect(async () => {
+    await page.reload();
+    await expect(keep).not.toBeChecked({ timeout: 1_000 });
+  }).toPass();
+  await expect(page.getByRole("link", { name: text.open })).toBeVisible();
+});
+
+test("011 AC-3.7 the screen shows the link, the last update and whether it worked", async ({
+  page,
+  newcomer,
+  outsider,
+  baseURL,
+}, testInfo) => {
+  const { text, account, house, keep } = await kept(page, testInfo, newcomer, outsider);
+  await expect(page.getByText(text.worked)).toBeVisible();
+  const link = page.getByRole("link", { name: text.open });
+  const address = (await link.getAttribute("href"))!;
+
+  await setGoogle(page, account, "failing");
+  await nightUntil(page, baseURL!, house.adminId, text.updateFailed);
+  await expect(keep).toBeChecked();
+  await expect(page.getByText(text.worked)).toHaveCount(0);
+
+  // The next night works, in the same spreadsheet.
+  await setGoogle(page, account, "ok");
+  await addExpenseTo(house.houseId, {
+    paidBy: house.adminId,
+    category: "supermarket",
+    amount: 98_765,
+    paidOn: today(),
+  });
+  await nightUntil(page, baseURL!, house.adminId, text.worked);
+  await expect(link).toHaveAttribute("href", address);
+  await page.goto(address);
+  await expect(page.getByText("987.65").first()).toBeVisible();
+});
+
+test("011 AC-4.1 the notification opens the screen, which explains and offers Export now", async ({
+  page,
+  newcomer,
+  outsider,
+  baseURL,
+}, testInfo) => {
+  const { text, house, keep } = await kept(page, testInfo, newcomer, outsider);
+  const address = await page.getByRole("link", { name: text.open }).getAttribute("href");
+  await page.request.post(`${FAKE_GOOGLE}/control`, {
+    form: { trash: address!.split("/").at(-1)! },
+  });
+  await nightUntil(page, baseURL!, house.adminId, text.missing);
+
+  await page.goto("/notifications");
+  await page.getByText(text.copyFailed).click();
+  await page.waitForURL("**/money/export?**");
+  await expect(page.getByText(text.missing)).toBeVisible();
+  await expect(keep).toHaveCount(0);
+  await expect(page.getByRole("link", { name: text.open })).toHaveCount(0);
+  await page.getByRole("button", { name: text.exportNow }).click();
+  await expect(page.getByText(text.ready)).toBeVisible({ timeout: 15_000 });
+  await expect(keep).not.toBeChecked();
+});
+
+test("011 AC-4.2 after access is withdrawn the screen offers Connect Google Drive", async ({
+  page,
+  newcomer,
+  outsider,
+  baseURL,
+}, testInfo) => {
+  const { text, account, house } = await kept(page, testInfo, newcomer, outsider);
+  await page.request.post(`${FAKE_GOOGLE}/control`, { form: { withdraw: account } });
+  await nightUntil(page, baseURL!, house.adminId, text.accessLost);
+  await expect(page.getByText(text.notConnected, { exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: text.connect })).toBeVisible();
+  await page.goto("/notifications");
+  await expect(page.getByText(text.copyFailed)).toBeVisible();
 });

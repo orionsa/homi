@@ -2262,7 +2262,7 @@
     "connectedAs": "Connected as {email}",
     "connect": "Connect Google Drive",
     "cancelled": "Google Drive wasn't connected, and nothing was saved. You can try again.",
-    "accessLost": "Google no longer lets Homi into your Drive. Connect it again to export.",
+    "accessLost": "Google no longer lets Homi into your Drive, so nothing there is updated. Connect it again to export.",
     "notSetUp": "Export to Google Sheets isn't set up here.",
     "nothing": "There's nothing to export yet. Once the house has an expense or income, you can export it.",
     "tooLong": "The house's money starts in {month}, and Homi exports up to {years} years. Check for an expense or income with a wrong date, correct it, and come back.",
@@ -2274,6 +2274,16 @@
     "openEarlier": "Open the earlier spreadsheet",
     "again": "Exporting again makes a new spreadsheet. This one stays in your Drive.",
     "failed": "The export didn't work. Google may not have answered, or your Drive may be full.",
-    "tryAgain": "Try again"
+    "tryAgain": "Try again",
+    "keep": {
+      "title": "Keep it up to date",
+      "label": "Keep this spreadsheet up to date",
+      "on": "It's refreshed every night, after 03:00. Homi rewrites its own tabs; tabs you add stay as they are.",
+      "off": "Turn it on, and Homi refreshes this spreadsheet every night.",
+      "worked": "Last updated on {date} at {time}. It worked.",
+      "failed": "The last update didn't work. Homi will try again tonight.",
+      "lastWorked": "The spreadsheet was last updated on {date} at {time}."
+    },
+    "missing": "Homi can't find your last spreadsheet: it was deleted or moved to the trash. It's no longer kept up to date. You can export to a new one."
   }
 }

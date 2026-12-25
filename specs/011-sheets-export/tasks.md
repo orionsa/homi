@@ -317,10 +317,10 @@ No setup task. The plan (PR #154) and this list are the setup. No new package (p
     - Nobody else in the house is told.
   - **How to test manually**: `npm run test:integration -- google-failures`: passes. T013 has the steps on screen.
 
-- [ ] T013 [US3] [US4] Put "Keep it up to date", the last update and what went wrong on the screen, in src/app/(app)/(shell)/money/export/ExportPanel.tsx
+- [x] T013 [US3] [US4] Put "Keep it up to date", the last update and what went wrong on the screen, in src/app/(app)/(shell)/money/export/KeepUpToDate.tsx
   - **Blocked by**: T009, T012
   - **Covers**: AC-3.1, AC-3.5, AC-3.7, AC-4.1, AC-4.2
-  - **Files**: src/app/(app)/(shell)/money/export/ExportPanel.tsx, page.tsx, actions.ts, messages/he.json, messages/en.json, tests/e2e/export.spec.ts
+  - **Files**: src/app/(app)/(shell)/money/export/KeepUpToDate.tsx (new), ExportNow.tsx, page.tsx, actions.ts, messages/he.json, messages/en.json, tests/e2e/export.spec.ts, tests/e2e/notifications-browser.ts
   - **Acceptance criteria**:
     - The switch shows once there's a spreadsheet, and says it's refreshed every night.
     - The screen shows when it was last updated (house time) and whether that worked, including a temporary failure that will be tried again.

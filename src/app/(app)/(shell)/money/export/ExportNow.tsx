@@ -22,6 +22,7 @@ export function ExportNow({
   running,
   lastExport,
   latestUrl,
+  missing,
 }: {
   /** False when there's nothing to export now; an earlier spreadsheet still shows. */
   canExport: boolean;
@@ -29,6 +30,8 @@ export function ExportNow({
   lastExport: "ok" | "failed" | null;
   /** The newest spreadsheet, which a failed export after it leaves alone. */
   latestUrl: string | null;
+  /** The spreadsheet that was kept up to date was deleted or trashed (AC-4.1). */
+  missing: boolean;
 }) {
   const t = useTranslations("export");
   const router = useRouter();
@@ -59,6 +62,8 @@ export function ExportNow({
             <Text tone="danger">{t("failed")}</Text>
           ) : ready ? (
             <Text>{t("ready")}</Text>
+          ) : missing ? (
+            <Text>{t("missing")}</Text>
           ) : null}
         </div>
         {latestUrl ? (

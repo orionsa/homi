@@ -336,3 +336,28 @@ export async function setHouseTimeZone(houseId: string, timeZone: string): Promi
     await sql.end();
   }
 }
+
+/**
+ * Lets a night pass for one member's kept Google spreadsheet (spec 011), so
+ * the next run of its job refreshes it, first of all. The job waits for 03:00
+ * on the house's clocks; between midnight and then, the house moves to where
+ * it's morning.
+ */
+export async function letCopyNightPass(memberId: string): Promise<void> {
+  const sql = postgres(databaseUrl(), { max: 1, onnotice: () => {} });
+  try {
+    await sql`
+      update google.spreadsheets set last_refreshed_at = '2001-01-01'
+      where member_id = ${memberId} and keep_up_to_date`;
+    await sql`
+      update google.export_runs set started_at = started_at - interval '2 days'
+      where member_id = ${memberId} and kind = 'refresh'`;
+    await sql`
+      update identity.houses h set time_zone = 'Asia/Tokyo'
+      from identity.members m
+      where m.id = ${memberId} and h.id = m.house_id
+        and extract(hour from now() at time zone h.time_zone) < 3`;
+  } finally {
+    await sql.end();
+  }
+}
