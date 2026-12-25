@@ -83,8 +83,6 @@ test("012 AC-3.7 a card is one sentence to a screen reader, and one link when it
   await expect(link).toMatchAriaSnapshot(`- 'link "${sentence}"'`);
   // The ring is around the whole card, in a colour that shows on the page.
   await link.focus();
-  await page.keyboard.press("Shift+Tab");
-  await page.keyboard.press("Tab");
   await expect(link).toBeFocused();
   await expect(link).toHaveCSS("outline-width", "2px");
   await expect(link).toHaveCSS("outline-color", "rgb(10, 78, 107)");

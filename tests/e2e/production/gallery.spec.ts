@@ -27,7 +27,7 @@ test("012 AC-6.1 the cookie and the gallery's address change nothing in producti
     await expect(html).toHaveAttribute("data-palette", "teal");
     await expect(html).not.toHaveAttribute("data-look", /.*/);
   };
-  // The look's switch is off in production: today's design.
+  // Signed out, production shows today's design (the switch itself: src/lib/look.test.ts).
   await page.goto("/sign-in");
   await todaysDesign();
 

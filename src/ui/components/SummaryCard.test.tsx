@@ -132,6 +132,7 @@ describe("SummaryBars", () => {
     expect(share(99)).toEqual({ filled: 19, hatched: 0 });
     expect(share(100)).toEqual({ filled: 20, hatched: 0 });
     expect(share(180)).toEqual({ filled: 20, hatched: 0 });
+    expect(shareBars({ of: 1, value: 5, max: 10, estimate: 2 })).toEqual({ filled: 1, hatched: 0 });
     expect(shareBars({ of: 20, value: 5, max: 0 })).toEqual({ filled: 0, hatched: 0 });
   });
 

@@ -48,13 +48,20 @@ export function designFor(request: DesignRequest): Design {
   return { kind: "look", look: defaultLook };
 }
 
-/** The switch's answer; off if it can't be read, so today's design shows. */
-async function lookReleased(): Promise<boolean> {
+/**
+ * The switch's answer and the house's palette. They come from one read
+ * (src/lib/auth.ts), so they fail together: then the design is today's, in the
+ * default colour, and asking for it never fails a page by itself.
+ */
+async function readHouse(): Promise<Pick<DesignRequest, "released" | "palette">> {
   try {
-    return await isReleased("look");
+    return {
+      released: await isReleased("look"),
+      palette: (await getMembership())?.house.accentPalette,
+    };
   } catch (error) {
-    log.error("The look switch couldn't be read; showing today's design.", { error });
-    return false;
+    log.error("The look switch and the house couldn't be read; using today's design.", { error });
+    return { released: false, palette: undefined };
   }
 }
 
@@ -65,7 +72,6 @@ export const getDesign = cache(async (): Promise<Design> => {
     production,
     preview: await currentGalleryPreview(),
     cookie: production ? undefined : (await cookies()).get(DESIGN_COOKIE)?.value,
-    released: await lookReleased(),
-    palette: (await getMembership())?.house.accentPalette,
+    ...(await readHouse()),
   });
 });

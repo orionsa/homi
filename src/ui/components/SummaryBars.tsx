@@ -157,7 +157,7 @@ export function shareBars({
   estimate?: number;
 }): { filled: number; hatched: number } {
   if (value <= 0 || max <= 0) return { filled: 0, hatched: 0 };
-  const total = value >= max ? of : Math.min(Math.max(Math.round((value / max) * of), 1), of - 1);
+  const total = value >= max ? of : Math.max(Math.min(Math.round((value / max) * of), of - 1), 1);
   const notYetReal = Math.min(Math.max(estimate, 0), value);
   if (notYetReal === 0) return { filled: total, hatched: 0 };
   if (notYetReal === value) return { filled: 0, hatched: total };

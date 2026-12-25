@@ -93,7 +93,7 @@ test("012 AC-6.4 with the design cookie, today's design shows, and clearing it b
 }, testInfo) => {
   const html = page.locator("html");
   const hebrew = hebrewOf(testInfo);
-  await page.goto(`/dev/ui?lang=${hebrew ? "he" : "en"}`);
+  await page.goto(`/dev/ui?lang=${hebrew ? "he" : "en"}&theme=dark`);
   await page
     .getByRole("button", {
       name: hebrew
@@ -102,6 +102,9 @@ test("012 AC-6.4 with the design cookie, today's design shows, and clearing it b
     })
     .click();
   await expect(html).toHaveAttribute("data-palette", "teal");
+  // Back in the gallery, in the same language and mode.
+  await expect(page).toHaveURL(new RegExp(`/dev/ui\\?lang=${hebrew ? "he" : "en"}&theme=dark$`));
+  await expect(html).toHaveClass(/dark/);
   // On every page, not only the gallery.
   await page.goto("/sign-in");
   await expect(html).toHaveAttribute("data-palette", "teal");

@@ -64,6 +64,8 @@ export async function GallerySwitches({ current }: { current: Current }) {
       ) : null}
       {/* For the whole preview, not only this page: sets or clears a cookie. */}
       <form method="get" action={`${GALLERY_PATH}/design`} className="flex flex-wrap gap-2">
+        <input type="hidden" name="lang" value={current.locale} />
+        <input type="hidden" name="theme" value={current.theme} />
         <Button type="submit" name="show" value={CURRENT_DESIGN} size="sm" variant="secondary" wrap>
           {t("showCurrent")}
         </Button>

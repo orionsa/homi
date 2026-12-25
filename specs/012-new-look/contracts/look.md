@@ -12,9 +12,9 @@
 | 4 | Signed in, with a house | The house's look; Ocean until T013, or when the value is unknown |
 | 5 | Everyone else | Ocean |
 
-If the switch can't be read, today's design shows.
+If the switch can't be read, the design is today's, in the default colour. (The house can't be read then either, so most pages show their error page.)
 
-On `<html>`: the mode's class (`system`, `light`, `dark`) as before; `data-look` only for a look; `data-palette` only for today's design. Browser components ask `useDesign()`.
+On `<html>`: the mode's class (`system`, `light`, `dark`) as before; `data-look` only for a look; `data-palette` for today's design (the house forms still set it while a colour is being chosen; a look's own colours win). Browser components ask `useDesign()`.
 
 ## The gallery
 

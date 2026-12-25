@@ -89,7 +89,7 @@ export function DocumentRow({
         </span>
         {state ? (
           <span className="flex">
-            <Chip tone={state.tone} wrap>
+            <Chip tone={state.tone} wrap="look">
               {state.label}
             </Chip>
           </span>

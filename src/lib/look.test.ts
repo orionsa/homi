@@ -80,11 +80,12 @@ describe("getDesign", () => {
     vi.unstubAllEnvs();
     error.mockClear();
     isReleased.mockReset().mockResolvedValue(true);
+    getMembership.mockReset().mockResolvedValue({ house: { accentPalette: "rose" } });
     cookie.mockReset().mockReturnValue(undefined);
     address.mockReset().mockReturnValue(null);
   });
 
-  it("012 AC-6.1 with the switch off or unreadable, production shows today's design with the house's accent colour", async () => {
+  it("012 AC-6.1 with the switch off, production shows today's design with the house's accent colour", async () => {
     vi.stubEnv("HOMI_ENV", "production");
     cookie.mockReturnValue({ value: "current" });
     address.mockReturnValue("/dev/ui?look=night");
@@ -95,12 +96,17 @@ describe("getDesign", () => {
     expect(isReleased).toHaveBeenCalledWith("look");
     expect(error).not.toHaveBeenCalled();
 
-    isReleased.mockRejectedValue(new Error("no database"));
-    expect(await getDesign()).toEqual(today);
-    expect(error).toHaveBeenCalledOnce();
-
     isReleased.mockResolvedValue(true);
     expect(await getDesign()).toEqual(ocean);
+  });
+
+  it("012 AC-6.1 when the database can't be read, it's today's design in the default colour, and no error", async () => {
+    vi.stubEnv("HOMI_ENV", "production");
+    // Both come from one read (src/lib/auth.ts), so both fail.
+    isReleased.mockRejectedValue(new Error("no database"));
+    getMembership.mockRejectedValue(new Error("no database"));
+    expect(await getDesign()).toEqual({ kind: "current", palette: "teal" });
+    expect(error).toHaveBeenCalledOnce();
   });
 
   it("outside production, reads the gallery's address first and then the cookie", async () => {

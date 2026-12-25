@@ -1,4 +1,4 @@
-import { expect, test, type Page, type TestInfo } from "@playwright/test";
+import { expect, test, type Locator, type Page, type TestInfo } from "@playwright/test";
 
 import { axeViolations, COMPONENTS } from "../gallery-checks";
 import { hydrated, isHebrew } from "../helpers";
@@ -155,7 +155,7 @@ test("012 AC-4.2 rows are separated by space, with every fact they had", async (
   }
 });
 
-test("012 AC-4.3 everything pressable is 44 × 44 and shows focus, chosen, busy and unavailable", async ({
+test("012 AC-4.3 everything pressable is 44 × 44 and shows focus, pressed, chosen, busy and unavailable", async ({
   page,
 }, testInfo) => {
   test.setTimeout(120_000);
@@ -176,13 +176,33 @@ test("012 AC-4.3 everything pressable is 44 × 44 and shows focus, chosen, busy 
 
     const accent = await token(page, "--accent");
     const buttons = section(page, "Button");
-    // Focus: the ring, in the look's accent.
+    // Focus: the ring, in the look's accent. Focused from code, before the mouse is
+    // used: Safari's Tab key skips some controls.
     await buttons.locator('button[data-variant="secondary"]').first().focus();
-    await page.keyboard.press("Shift+Tab");
-    await page.keyboard.press("Tab");
     const focused = page.locator("button:focus-visible");
     await expect(focused).toHaveCSS("outline-color", accent);
     await expect(focused).toHaveCSS("outline-width", "2px");
+    // The remove button inside a member's chip: its ring is in the chip's text colour.
+    const remove = section(page, "Chip")
+      .locator("button.text-member-foreground, .text-member-foreground button")
+      .first();
+    await remove.focus();
+    await expect(remove).toHaveCSS("outline-color", "rgb(255, 255, 255)");
+    // Pressed, while the finger or the mouse is down: a button fades, a row fills.
+    const press = async (control: Locator, property: string, value: string) => {
+      await control.scrollIntoViewIfNeeded();
+      const { x, y, width, height } = (await control.boundingBox())!;
+      await page.mouse.move(x + width / 2, y + height / 2);
+      await expect(control).not.toHaveCSS(property, value);
+      await page.mouse.down();
+      await expect(control).toHaveCSS(property, value);
+      // Let go elsewhere, so nothing is chosen.
+      await page.mouse.move(0, 0);
+      await page.mouse.up();
+    };
+    await press(buttons.locator('button[data-variant="secondary"]').first(), "opacity", "0.8");
+    const row = section(page, "TaskRow").getByRole("link").first();
+    await press(row, "background-color", await token(page, "--muted"));
     // Busy has a spinner; unavailable is faded, without one.
     const busy = buttons.locator('button[aria-busy="true"]').first();
     await expect(busy.locator("svg")).toHaveCount(1);
