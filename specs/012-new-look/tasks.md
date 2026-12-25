@@ -332,7 +332,7 @@ No setup task. The plan (PR #157) and this list are the setup. No new package (p
 
 **Independent test**: walk through every setting, form and visitor's screen on a preview.
 
-- [ ] T010 [US4] Restyle the other signed-in screens: settings, members, profile, guided setup and every form, in src/app/(app)/
+- [x] T010 [US4] Restyle the other signed-in screens: settings, members, profile, guided setup and every form, in src/app/(app)/
   - **Blocked by**: T002, T003
   - **Covers**: AC-1.1 (signed-in part), AC-4.1, AC-4.2
   - **Files**:
@@ -340,6 +340,11 @@ No setup task. The plan (PR #157) and this list are the setup. No new package (p
     - the forms: tasks/TaskForm.tsx, tasks/RepeatFields.tsx, tasks/ReminderField.tsx, events/EventForm.tsx, documents/DocumentForm.tsx, money/bills/BillForm.tsx, money/bills/[id]/, money/income/IncomeForm.tsx, money/refunds/RefundForm.tsx, shopping/lists/new/, shopping/quick/new/, shopping/add/, shopping/lists/[id]/finish/FinishForm.tsx;
     - src/app/(app)/setup/, src/app/(app)/(shell)/loading.tsx, src/app/(app)/setup/loading.tsx;
     - tests/e2e/look/screens.spec.ts (new).
+  - **As built**: most of these screens already took the new look from the shared pieces (T002–T009), so only these files changed:
+    - members/page.tsx and profile/notifications/QuietPeriods.tsx: their rows are a `RowList`, 12 px apart;
+    - profile/page.tsx: language and light or dark mode each sit on a card, like the rest of the screen;
+    - money/settings/categories/page.tsx: a `RowList` on the page itself, not on a card, because beside its three buttons a name needs the whole width at 320 px;
+    - money/bills/[id]/[month]/page.tsx: a quiet heading, like the bill's own page.
   - **Acceptance criteria**:
     - Each card and form has at most one solid button; the others are quiet, and deleting is red. No button is removed or renamed.
     - Every field, hint, error and unsaved-changes warning is where it was.

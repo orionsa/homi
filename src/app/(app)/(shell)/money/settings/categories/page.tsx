@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 
 import { withUserTransaction } from "@/lib/db/transaction";
 import { listCategories } from "@/modules/finance";
-import { Button, Card, categoryColors, Chip, isCategoryColor, Text } from "@/ui";
+import { Button, Card, categoryColors, Chip, isCategoryColor, RowList, Text } from "@/ui";
 
 import { MoneyScreen } from "../../MoneyScreen";
 
@@ -29,7 +29,8 @@ export default async function CategoriesPage() {
   const free = categoryColors.find((color) => !taken.includes(color));
   return (
     <MoneyScreen title={t("categoriesPage.title")} section="settings" back="/money/settings">
-      <ol className="flex flex-col gap-2" aria-label={t("categoriesPage.title")}>
+      {/* Not on a card in the new look: beside three buttons, a name needs the whole width. */}
+      <RowList as="ol" lines="gap" label={t("categoriesPage.title")}>
         {categories.map((category, index) => {
           const name = nameOf(category);
           return (
@@ -56,7 +57,7 @@ export default async function CategoriesPage() {
             </li>
           );
         })}
-      </ol>
+      </RowList>
       <Card as="section" labelledBy="add-category">
         <div className="flex flex-col gap-4">
           <Text variant="subtitle" as="h2" id="add-category">

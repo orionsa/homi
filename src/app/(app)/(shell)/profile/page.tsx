@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { requireMember } from "@/lib/auth";
 import { photoUrl } from "@/lib/photos/paths";
 import { isReleased } from "@/lib/release";
-import { Button, Card, FormWidth, isMemberColor, PageBody, Text, TopBar } from "@/ui";
+import { Button, Card, FormWidth, isMemberColor, ListSection, PageBody, Text, TopBar } from "@/ui";
 
 import { savePreference } from "./actions";
 import { ChoiceButton } from "./ChoiceButton";
@@ -107,23 +107,25 @@ function ChoiceRow({
   selected: string;
 }) {
   return (
-    <form action={savePreference}>
-      <fieldset className="flex flex-col gap-2">
-        <Text variant="label" as="legend">
-          {legend}
-        </Text>
-        <div className="flex flex-wrap gap-2">
-          {options.map((option) => (
-            <ChoiceButton
-              key={option.value}
-              name={name}
-              value={option.value}
-              label={option.label}
-              selected={option.value === selected}
-            />
-          ))}
-        </div>
-      </fieldset>
-    </form>
+    <ListSection>
+      <form action={savePreference}>
+        <fieldset className="flex flex-col gap-2">
+          <Text variant="label" as="legend">
+            {legend}
+          </Text>
+          <div className="flex flex-wrap gap-2">
+            {options.map((option) => (
+              <ChoiceButton
+                key={option.value}
+                name={name}
+                value={option.value}
+                label={option.label}
+                selected={option.value === selected}
+              />
+            ))}
+          </div>
+        </fieldset>
+      </form>
+    </ListSection>
   );
 }
