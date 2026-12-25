@@ -37,7 +37,7 @@ export function RowListSection() {
       </GalleryRow>
       <GalleryRow label={t("rows.listSection")}>
         <div className="w-full" data-testid="list-section">
-          <ListSection title={t("samples.sectionTitle")} id="gallery-list-section">
+          <ListSection title={t("samples.sectionTitle")} id="sample-list-section">
             <RowList label={t("samples.sectionTitle")} lines="gap">
               {rows}
             </RowList>
@@ -46,7 +46,7 @@ export function RowListSection() {
       </GalleryRow>
       <GalleryRow label={t("rows.listSectionCards")}>
         <div className="w-full" data-testid="list-section-cards">
-          <ListSection title={t("samples.sectionTitleCards")} id="gallery-list-section-cards" loose>
+          <ListSection title={t("samples.sectionTitleCards")} id="sample-list-section-cards" loose>
             <RowList label={t("samples.sectionTitleCards")} lines="under" cards>
               {rows}
             </RowList>
