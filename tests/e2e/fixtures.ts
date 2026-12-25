@@ -519,6 +519,27 @@ export async function seedMoneyIn(house: E2eHouse): Promise<void> {
   }
 }
 
+/** One refund, one income entry and one recurring income of a house: ids for their screens (spec 012). */
+export async function moneyRecordsOf(
+  houseId: string,
+): Promise<{ refund: string; entry: string; recurring: string; category: string }> {
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    const [row] = await sql<
+      { refund: string; entry: string; recurring: string; category: string }[]
+    >`
+      select
+        (select id from finance.refunds where house_id = ${houseId} limit 1) as refund,
+        (select id from finance.income_entries
+          where house_id = ${houseId} and source = 'one_off' limit 1) as entry,
+        (select id from finance.incomes where house_id = ${houseId} limit 1) as recurring,
+        (select id from finance.categories where house_id = ${houseId} limit 1) as category`;
+    return row!;
+  } finally {
+    await sql.end();
+  }
+}
+
 /** A house's Supermarket list and its current trip (spec 005), and the other lists made with it. */
 export type E2eShoppingList = {
   listId: string;

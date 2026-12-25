@@ -112,7 +112,7 @@ export default async function BillPage({ params }: { params: Promise<{ id: strin
       </Card>
       {documents.length > 0 ? (
         <ListSection title={t("bills.documents")} id="bill-documents">
-          <ul className="flex flex-col gap-1" aria-label={t("bills.documents")}>
+          <RowList lines="tight" label={t("bills.documents")}>
             {documents.map((document) => (
               <li key={document.id}>
                 <Text>
@@ -122,7 +122,7 @@ export default async function BillPage({ params }: { params: Promise<{ id: strin
                 </Text>
               </li>
             ))}
-          </ul>
+          </RowList>
         </ListSection>
       ) : null}
       <ListSection title={t("bills.payments")} id="bill-payments">

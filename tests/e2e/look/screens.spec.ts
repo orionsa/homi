@@ -15,15 +15,20 @@ import {
   addTaskTo,
   expect,
   houseOfTwo,
+  moneyRecordsOf,
+  seedMoneyIn,
   test,
   type E2eNewcomer,
 } from "../fixtures";
-import { designOf, isHebrew, rgb, signInTo } from "../helpers";
+import { designOf, hydrated, isHebrew, rgb, signInTo } from "../helpers";
 import { addMonths, thisMonth } from "../money-dates";
 
 // Spec 012, T010: settings, members, profile, guided setup and the forms in
 // the new look. What they do is their own specs' tests, which run in both
 // designs; these check how they're drawn.
+
+// Each opens some forty screens, which takes a phone longer than the usual 30 seconds.
+test.describe.configure({ timeout: 120_000 });
 
 const languageOf = (testInfo: TestInfo) => (isHebrew(testInfo.project.use.locale) ? "he" : "en");
 
@@ -35,6 +40,8 @@ async function houseWithScreens(newcomer: E2eNewcomer, outsider: E2eNewcomer, te
   const house = await houseOfTwo("Look screens house", newcomer, outsider, languageOf(testInfo));
   const { houseId, adminId, adultId } = house;
   await addDefaultCategories(houseId);
+  await seedMoneyIn(house);
+  const records = await moneyRecordsOf(houseId);
   const month = addMonths(thisMonth(), 1);
   const kid = await addKidTo(houseId, "Noa");
   const expense = await addExpenseTo(houseId, {
@@ -81,6 +88,7 @@ async function houseWithScreens(newcomer: E2eNewcomer, outsider: E2eNewcomer, te
     "/money/settings",
     "/money/settings/budgets",
     "/money/settings/categories",
+    `/money/settings/categories/${records.category}`,
     "/money/settings/stores",
     "/money/settings/deleted",
     "/money/tags",
@@ -89,6 +97,9 @@ async function houseWithScreens(newcomer: E2eNewcomer, outsider: E2eNewcomer, te
     `/money/bills/${bill}`,
     `/money/bills/${bill}/${month}`,
     "/money/income/new",
+    `/money/income/entries/${records.entry}`,
+    `/money/income/recurring/${records.recurring}`,
+    `/money/refunds/${records.refund}`,
     "/money/expenses/new",
     `/money/expenses/${expense}/refund`,
     "/tasks/new",
@@ -107,7 +118,7 @@ async function houseWithScreens(newcomer: E2eNewcomer, outsider: E2eNewcomer, te
     "/setup/shopping",
     "/setup/notifications",
   ];
-  return { ...house, kid, addresses };
+  return { ...house, kid, bill, addresses };
 }
 
 /** Opens an address and makes sure it's that screen, not an error or another one. */
@@ -217,7 +228,15 @@ test("012 AC-4.2 settings and members rows keep every fact", async ({
 }, testInfo) => {
   test.skip(designOf(testInfo) === "current", "It compares the new look with today's design.");
   const house = await houseWithScreens(newcomer, outsider, testInfo);
-  await signInTo(page, newcomer, "/");
+  await signInTo(page, newcomer, "/profile/notifications");
+  // A quiet period, so that list has a row too.
+  await hydrated(page);
+  await page
+    .getByRole("button", {
+      name: languageOf(testInfo) === "he" ? "הוספת שעות שקטות" : "Add quiet hours",
+    })
+    .click();
+  await expect(page.getByTestId("quiet-period")).toHaveCount(1);
   /** What each row says and offers, in order. */
   const rows = async (address: string) => {
     await open(page, address);
@@ -238,15 +257,20 @@ test("012 AC-4.2 settings and members rows keep every fact", async ({
     "/money/settings/categories",
     "/money/settings/budgets",
     "/money/tags",
-    ...house.addresses.filter((address) => address.startsWith("/money/bills/")),
+    `/money/bills/${house.bill}`,
+    "/profile/notifications",
   ];
   const inLook = [];
-  for (const address of lists) inLook.push(await rows(address));
+  for (const address of lists) {
+    const seen = await rows(address);
+    expect(seen.length, address).toBeGreaterThan(0);
+    inLook.push(seen);
+  }
   // Everyone in the house, and the space between two of them.
-  const members = inLook[0]!;
-  expect(members).toHaveLength(3);
-  for (const [index, name] of [house.adminName, house.adultName, "Noa"].entries()) {
-    expect(members[index]!.text).toContain(name.split(" ")[0]!);
+  const members = inLook[0]!.map((row) => row.text).join("\n");
+  expect(inLook[0]).toHaveLength(4);
+  for (const name of [house.adminName, house.adultName, "Noa", "Kid"]) {
+    expect(members).toContain(name.split(" ")[0]!);
   }
   await open(page, "/members");
   const gap = await page.getByTestId("member-row").evaluateAll((all) => {

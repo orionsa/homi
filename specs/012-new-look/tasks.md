@@ -344,7 +344,7 @@ No setup task. The plan (PR #157) and this list are the setup. No new package (p
     - members/page.tsx and profile/notifications/QuietPeriods.tsx: their rows are a `RowList`, 12 px apart;
     - profile/page.tsx: language and light or dark mode each sit on a card, like the rest of the screen;
     - money/settings/categories/page.tsx: a `RowList` on the page itself, not on a card, because beside its three buttons a name needs the whole width at 320 px;
-    - money/bills/[id]/[month]/page.tsx: a quiet heading, like the bill's own page.
+    - money/bills/[id]/page.tsx and its [month]/page.tsx: the bill's documents are a `RowList`, and a payment has a quiet heading, like the bill's own page. Cards that explain a setting in quiet text keep their strong heading, so the two can be told apart.
   - **Acceptance criteria**:
     - Each card and form has at most one solid button; the others are quiet, and deleting is red. No button is removed or renamed.
     - Every field, hint, error and unsaved-changes warning is where it was.
@@ -409,7 +409,7 @@ No setup task. The plan (PR #157) and this list are the setup. No new package (p
     - Nothing in the app reads any of it yet (research R4).
   - **Tests**:
     - pgTAP "012 AC-2.4 a house from before is on ocean, whatever its accent colour".
-    - pgTAP "012 AC-2.5 an adult of the house can change its look; another house's adult and a visitor can't"; a kid has no login, so it's tried as in 002's tests.
+    - pgTAP "012 AC-2.5", one test each: an adult of the house can change its look, without being an admin; another house's adult, someone without a house and a visitor can't; a kid has no login, so it's tried as in 002's tests.
     - pgTAP "012 AC-6.2 a visitor reads the look switch and no other, and can't change it".
     - pgTAP: any other value is refused; both create_house versions refuse what they refused; the change is in the audit log.
   - **How to test manually**:
