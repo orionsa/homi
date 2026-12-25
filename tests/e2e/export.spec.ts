@@ -498,12 +498,16 @@ test("011 AC-6.6 the stored access is in nothing the browser gets", async ({
   page.on("response", (response) => {
     if (response.url().startsWith(FAKE_GOOGLE)) return;
     const headers = JSON.stringify(response.headers());
-    // A redirect, or a page left meanwhile, has no body to read.
+    // A redirect, or a page left meanwhile, has no body to read. WebKit can
+    // wait for such a body for ever, so each gets five seconds.
     answers.push(
-      response.text().then(
-        (body) => headers + body,
-        () => headers,
-      ),
+      Promise.race([
+        response.text().then(
+          (body) => headers + body,
+          () => headers,
+        ),
+        new Promise<string>((resolve) => setTimeout(() => resolve(headers), 5_000)),
+      ]),
     );
   });
   const { text, house } = await kept(page, testInfo, newcomer, outsider);
