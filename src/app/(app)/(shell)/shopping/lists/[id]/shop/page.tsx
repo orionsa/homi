@@ -20,7 +20,7 @@ export default async function ShopPage({ params }: { params: Promise<{ id: strin
   const { user, member, house } = await shoppingPage();
   const { id } = await params;
   const t = await getTranslations("shopping");
-  const loaded = await loadList(user, house.timeZone, id);
+  const loaded = await loadList(user, { memberId: member.id, timeZone: house.timeZone }, id);
   if ("ended" in loaded) return <ListEnded ended={loaded.ended} />;
   const list = loaded;
 
@@ -39,6 +39,7 @@ export default async function ShopPage({ params }: { params: Promise<{ id: strin
           tripId={list.tripId}
           groups={list.groups}
           groupOptions={list.groupOptions}
+          going={list.going}
         />
         {!hasChecked(list) ? null : list.shopper?.id === member.id ? (
           <div>

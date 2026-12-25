@@ -99,6 +99,7 @@ export {
   type QuickAddKind,
 } from "./components/QuickAddButton";
 export { ListSection, SectionTitle, type ListSectionProps } from "./components/ListSection";
+export { TotalRow } from "./components/TotalRow";
 export { RowEmoji } from "./components/RowEmoji";
 export { RowList, type RowListProps } from "./components/RowList";
 export { HeroPanel } from "./components/HeroPanel";

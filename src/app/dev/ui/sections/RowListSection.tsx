@@ -1,6 +1,7 @@
 import { useTranslations } from "next-intl";
 
-import { Card, MemberRow, RowList, ListSection } from "@/ui";
+import { formatMoney } from "@/lib/format";
+import { Card, ListSection, MemberRow, RowEmoji, RowList, TotalRow } from "@/ui";
 
 import { GalleryRow, GallerySection } from "./GallerySection";
 import { sampleMembers } from "./sample-people";
@@ -50,6 +51,17 @@ export function RowListSection() {
               {rows}
             </RowList>
           </ListSection>
+        </div>
+      </GalleryRow>
+      <GalleryRow label={t("rows.rowEmoji")}>
+        <RowEmoji emoji="🏠" />
+        <RowEmoji emoji="🛒" />
+      </GalleryRow>
+      <GalleryRow label={t("rows.totalRow")}>
+        <div className="w-full" data-testid="total-row">
+          <Card>
+            <TotalRow label={t("samples.total")} amount={formatMoney(123450)} />
+          </Card>
         </div>
       </GalleryRow>
     </GallerySection>

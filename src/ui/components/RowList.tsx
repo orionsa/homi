@@ -7,10 +7,10 @@ export type RowListProps = {
   children: ReactNode;
   /**
    * What today's design has between the rows: a line (default), nothing
-   * (`false`), 8 px of space (`"gap"`), or a line under every row with 8 px
+   * (`false`), 4 or 8 px of space (`"tight"`, `"gap"`), or a line under every row with 8 px
    * around it (`"under"`). The new look never draws lines.
    */
-  lines?: boolean | "gap" | "under";
+  lines?: boolean | "tight" | "gap" | "under";
   /** In the new look each row is a card of its own, for rows with buttons (AC-4.1). */
   cards?: boolean;
   /** `ol` when the order means something. */
@@ -41,6 +41,7 @@ export function RowList({
       className={cn(
         "flex w-full flex-col look:gap-3",
         lines === true && "divide-y divide-border look:divide-y-0",
+        lines === "tight" && "gap-1",
         lines === "gap" && "gap-2",
         lines === "under" &&
           "gap-2 *:border-b *:border-border *:pb-2 look:*:border-b-0 look:*:pb-0",

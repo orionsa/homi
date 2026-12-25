@@ -3,7 +3,16 @@ import { z } from "zod";
 
 import { withUserTransaction } from "@/lib/db/transaction";
 import { historyLists, listTrips } from "@/modules/shopping";
-import { Button, EmptyState, ListChecks, MoneyRow, PageBody, TopBar } from "@/ui";
+import {
+  Button,
+  EmptyState,
+  ListChecks,
+  ListSection,
+  MoneyRow,
+  PageBody,
+  RowList,
+  TopBar,
+} from "@/ui";
 
 import { listName } from "../list-name";
 import { shoppingPage } from "../shopping-server";
@@ -74,24 +83,26 @@ export default async function HistoryPage({
         {page.trips.length === 0 ? (
           <EmptyState icon={ListChecks} title={after ? h("noOlder") : h("empty")} />
         ) : (
-          <ul className="flex flex-col gap-1" aria-label={h("tripsLabel")}>
-            {page.trips.map((trip) => (
-              <li key={trip.id}>
-                <MoneyRow
-                  href={`/shopping/trips/${trip.id}`}
-                  amount={trip.total}
-                  label={words.listTitle(trip)}
-                  detail={h("detail", {
-                    date: words.day(trip),
-                    store: words.store(trip),
-                    who: words.who(trip),
-                  })}
-                  person={words.person(trip)}
-                  statuses={words.statuses(trip)}
-                />
-              </li>
-            ))}
-          </ul>
+          <ListSection>
+            <RowList lines="tight" label={h("tripsLabel")}>
+              {page.trips.map((trip) => (
+                <li key={trip.id}>
+                  <MoneyRow
+                    href={`/shopping/trips/${trip.id}`}
+                    amount={trip.total}
+                    label={words.listTitle(trip)}
+                    detail={h("detail", {
+                      date: words.day(trip),
+                      store: words.store(trip),
+                      who: words.who(trip),
+                    })}
+                    person={words.person(trip)}
+                    statuses={words.statuses(trip)}
+                  />
+                </li>
+              ))}
+            </RowList>
+          </ListSection>
         )}
         {page.hasMore && olderHref ? (
           <div>

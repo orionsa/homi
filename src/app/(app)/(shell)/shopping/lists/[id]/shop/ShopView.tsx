@@ -4,8 +4,19 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { startTransition, useEffect, useOptimistic, useRef, useState } from "react";
 
-import { EmptyState, ListChecks, ShoppingItemRow, Text, type SelectOption } from "@/ui";
+import {
+  EmptyState,
+  ListChecks,
+  ListSection,
+  RowList,
+  SectionTitle,
+  type SelectOption,
+  ShoppingItemRow,
+  Text,
+  useDesign,
+} from "@/ui";
 
+import { ShoppingSummary } from "../../../../summary/ShoppingSummary";
 import { refreshScreen } from "../../../../screen-refresh";
 import { setCheckedAction } from "../actions";
 import { AddItemField, type Added } from "../AddItemField";
@@ -33,12 +44,16 @@ export function ShopView({
   tripId,
   groups,
   groupOptions,
+  going,
 }: {
   listId: string;
   tripId: string;
   groups: ShownGroup[];
   groupOptions: SelectOption[];
+  /** Who is going shopping, in words, for the summary card. */
+  going?: string;
 }) {
+  const inNewLook = useDesign().kind === "look";
   const t = useTranslations("shopping");
   const router = useRouter();
   const notSaved = useNotSaved();
@@ -139,6 +154,10 @@ export function ShopView({
 
   return (
     <div className="flex flex-col gap-4">
+      {/* Spec 012 (AC-3.2): it follows the ticks at once, saved or not yet, as the list does. */}
+      {inNewLook ? (
+        <ShoppingSummary items={items.length} inCart={inCart.length} going={going} />
+      ) : null}
       <AddItemField listId={listId} tripId={tripId} onAdded={added} />
       {items.length === 0 ? (
         <EmptyState icon={ListChecks} title={t("empty.title")} description={t("empty.text")} />
@@ -146,26 +165,25 @@ export function ShopView({
         <>
           {toBuy.length === 0 ? <Text tone="muted">{t("shop.allInCart")}</Text> : null}
           {toBuy.map((group) => (
-            <section
+            <ListSection
               key={group.group}
-              aria-labelledby={`shop-group-${group.group}`}
-              className="flex flex-col gap-1"
+              title={group.name}
+              titleSize="label"
+              id={`shop-group-${group.group}`}
+              gap="xs"
             >
-              <Text as="h2" variant="label" tone="muted" id={`shop-group-${group.group}`}>
-                {group.name}
-              </Text>
-              <ul className="flex flex-col">{group.items.map(row)}</ul>
-            </section>
+              <RowList lines={false}>{group.items.map(row)}</RowList>
+            </ListSection>
           ))}
-          <section aria-labelledby="shop-cart" className="flex flex-col gap-1 border-t pt-4">
+          <ListSection id="shop-cart" gap="xs" lineAbove>
             {/* Announced as it changes; focusable, for the focus to land on. */}
             <div aria-live="polite" id="shop-cart-place" tabIndex={-1} className="outline-none">
-              <Text as="h2" variant="label" tone="muted" id="shop-cart">
+              <SectionTitle id="shop-cart" size="label">
                 {t("shop.inCart", { count: inCart.length })}
-              </Text>
+              </SectionTitle>
             </div>
-            {inCart.length > 0 ? <ul className="flex flex-col">{inCart.map(row)}</ul> : null}
-          </section>
+            {inCart.length > 0 ? <RowList lines={false}>{inCart.map(row)}</RowList> : null}
+          </ListSection>
         </>
       )}
       {open ? (

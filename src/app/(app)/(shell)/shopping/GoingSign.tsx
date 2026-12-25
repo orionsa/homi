@@ -23,6 +23,7 @@ export function GoingSign({
   listName,
   href,
   offer = false,
+  wordsOnCard = false,
 }: {
   listId: string;
   tripId: string;
@@ -33,6 +34,11 @@ export function GoingSign({
   href?: string;
   /** Show "I'm going shopping" when nobody is going. */
   offer?: boolean;
+  /**
+   * The list's summary card says who is going (spec 012), so only the
+   * caller's way out, "Not going after all", is left here.
+   */
+  wordsOnCard?: boolean;
 }) {
   const t = useTranslations("shopping.going");
   const router = useRouter();
@@ -61,6 +67,13 @@ export function GoingSign({
     );
   }
 
+  const cancel = (
+    <Button variant="ghost" size="sm" loading={saving} onClick={() => void save(false)}>
+      {t("cancel")}
+    </Button>
+  );
+  if (wordsOnCard) return shopper.isMe ? cancel : null;
+
   const list = listName ? isolate(listName) : undefined;
   const words = shopper.isMe
     ? list
@@ -84,9 +97,7 @@ export function GoingSign({
     <Card>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Text>{words}</Text>
-        <Button variant="ghost" size="sm" loading={saving} onClick={() => void save(false)}>
-          {t("cancel")}
-        </Button>
+        {cancel}
       </div>
     </Card>
   );

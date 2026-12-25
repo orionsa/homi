@@ -4,7 +4,17 @@ import { notFound } from "next/navigation";
 import { withUserTransaction } from "@/lib/db/transaction";
 import { formatMoney } from "@/lib/format";
 import { getTrip, isShoppingError, type TripAmount, type TripDetails } from "@/modules/shopping";
-import { Card, Chip, MoneyRow, PageBody, Text, TopBar, UserText } from "@/ui";
+import {
+  Card,
+  Chip,
+  MoneyRow,
+  PageBody,
+  SectionTitle,
+  Text,
+  TopBar,
+  TotalRow,
+  UserText,
+} from "@/ui";
 
 import { isTyped } from "../../list-name";
 import { shoppingPage } from "../../shopping-server";
@@ -68,9 +78,7 @@ export default async function TripPage({ params }: { params: Promise<{ id: strin
   const items = (groups: TripDetails["bought"], heading: string, headingId: string) => (
     <Card as="section" labelledBy={headingId}>
       <div className="flex flex-col gap-3">
-        <Text variant="subtitle" as="h2" id={headingId}>
-          {heading}
-        </Text>
+        <SectionTitle id={headingId}>{heading}</SectionTitle>
         {groups.length === 0 ? (
           <Text tone="muted">{h("none")}</Text>
         ) : (
@@ -112,17 +120,10 @@ export default async function TripPage({ params }: { params: Promise<{ id: strin
         </Text>
         <Card as="section" labelledBy="trip-money">
           <div className="flex flex-col gap-1">
-            <Text variant="subtitle" as="h2" id="trip-money">
-              {h("inMoney")}
-            </Text>
+            <SectionTitle id="trip-money">{h("inMoney")}</SectionTitle>
             {side("must", trip.must)}
             {side("notMust", trip.notMust)}
-            <div className="flex items-center justify-between gap-3 border-t border-border px-1 pt-2">
-              <Text variant="label">{h("total")}</Text>
-              <Text variant="label">
-                <bdi>{formatMoney(trip.total)}</bdi>
-              </Text>
-            </div>
+            <TotalRow label={h("total")} amount={formatMoney(trip.total)} />
           </div>
         </Card>
         {items(trip.bought, h("bought"), "trip-bought")}

@@ -9,7 +9,7 @@ Every piece is exported from `src/ui/index.ts`, shown in the gallery in both loo
 | `SummaryCard` | `value`, `unit` ("min", "days", smaller after the number), `label`, `sentence`, `title`, `more` (a count, "+1" beside the title), `details` (short texts), `chip`, `bars` (a node), `people`, `href` | The coloured card. With `href`, the whole card is one link named by `sentence`. Without, `sentence` is text for screen readers only. What's drawn is hidden from them. The number shrinks as it gets longer and never wraps. |
 | `SummaryBars` | `kind: "timeline"`: `slots`, `nowIndex`, `startLabel`, `endLabel`; `kind: "columns"`: `columns` (`letter`, `count`, `current`); `kind: "share"`: `of`, `filled`, `hatched` (`shareBars` works them out from the amounts) | Decorative. In Hebrew they run from the right, like the text. No movement. |
 | `HeroPanel` | `children` | The same colour as a panel around a `PeriodSwitcher` or an `AmountInput`, which take their colours from it. |
-| `ListSection`, `SectionTitle` | `title`, `id`, `gap`, `loose`, `testId`; `id` | A list with its heading: one card in the new look, plain on the page in today's design. `loose` when the rows are cards themselves. |
+| `ListSection`, `SectionTitle` | `title`, `id`, `titleSize`, `gap`, `lineAbove`, `loose`, `testId`; `id`, `size` | A list with its heading: one card in the new look, plain on the page in today's design. `loose` when the rows are cards themselves. |
 | `LookPicker` | `PalettePicker`'s, with `looks` | Two choices, each a small drawing in its own colours with its name. Native radio buttons, like `PalettePicker`. |
 | `DesignProvider`, `useDesign()` | `design` | What `getDesign()` decided, for browser components. |
 

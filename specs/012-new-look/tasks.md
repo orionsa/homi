@@ -268,17 +268,19 @@ No setup task. The plan (PR #157) and this list are the setup. No new package (p
     4. Open pool, All tasks and Done have no card; filters work.
     5. In the calendar, move between weeks and months and open an item.
 
-- [ ] T008 [US3] Restyle Shopping and shopping mode with the list's summary card, in src/app/(app)/(shell)/summary/shopping.ts
+- [x] T008 [US3] Restyle Shopping and shopping mode with the list's summary card, in src/app/(app)/(shell)/summary/shopping.ts
   - **Blocked by**: T002, T003, T004
   - **Covers**: AC-3.1 (Shopping), AC-3.2 (Shopping), AC-3.6 (Shopping)
   - **Files**:
     - (shell)/summary/shopping.ts, ShoppingSummary.tsx (new, + shopping.test.ts);
-    - (shell)/shopping/page.tsx, shopping/ListCard.tsx, shopping/lists/[id]/page.tsx, ListView.tsx, shop/page.tsx, shop/ShopView.tsx, finish/FinishForm.tsx, shopping/history/page.tsx, shopping/trips/[id]/page.tsx, shopping/settings/page.tsx, shopping/lists/[id]/settings/page.tsx;
+    - (shell)/shopping/GoingSign.tsx, shopping/lists/[id]/page.tsx, load.ts, ListView.tsx, shop/page.tsx, shop/ShopView.tsx, finish/page.tsx, shopping/history/page.tsx, shopping/trips/[id]/page.tsx, shopping/settings/page.tsx, shopping/lists/[id]/settings/page.tsx;
+    - src/ui/components/TotalRow.tsx (new), ListSection.tsx, RowList.tsx, src/app/dev/ui/sections/RowListSection.tsx;
     - messages/he.json, messages/en.json, tests/e2e/look/shopping.spec.ts (new).
+    - Unchanged: shopping/page.tsx and ListCard.tsx (their cards were already the new look's after T002). finish/FinishForm.tsx goes with the other forms, in T010.
   - **Acceptance criteria**:
     - The card follows contracts/summary-cards.md, "A shopping list". In the new look it takes the place of the line with the count, and a change is still announced to screen readers.
     - In shopping mode it follows ticks at once and goes back if one isn't saved, like the list.
-    - Who is going shopping is in the existing words. "I'm going shopping", "Not going after all", and who may finish don't change.
+    - Who is going shopping is in the existing words, on the card instead of on a line of its own; an empty list has no card, so the line stays there. "I'm going shopping", "Not going after all", and who may finish don't change.
     - `ShopView.tsx` and `trips/[id]/page.tsx` use shared pieces instead of their own lines.
   - **Tests**:
     - Unit "012 AC-3.2 the number is the list's item count; in shopping mode it's the cart out of all"; 1, 20, 21 and 60 items.
@@ -330,7 +332,7 @@ No setup task. The plan (PR #157) and this list are the setup. No new package (p
   - **Covers**: AC-1.1 (signed-in part), AC-4.1, AC-4.2
   - **Files**:
     - (shell)/settings/house/ and settings/house/notifications/, members/, profile/ (ChoiceButton.tsx included) and profile/notifications/, money/settings/, money/tags/;
-    - the forms: tasks/TaskForm.tsx, tasks/RepeatFields.tsx, tasks/ReminderField.tsx, events/EventForm.tsx, documents/DocumentForm.tsx, money/bills/BillForm.tsx, money/bills/[id]/, money/income/IncomeForm.tsx, money/refunds/RefundForm.tsx, shopping/lists/new/, shopping/quick/new/, shopping/add/;
+    - the forms: tasks/TaskForm.tsx, tasks/RepeatFields.tsx, tasks/ReminderField.tsx, events/EventForm.tsx, documents/DocumentForm.tsx, money/bills/BillForm.tsx, money/bills/[id]/, money/income/IncomeForm.tsx, money/refunds/RefundForm.tsx, shopping/lists/new/, shopping/quick/new/, shopping/add/, shopping/lists/[id]/finish/FinishForm.tsx;
     - src/app/(app)/setup/, src/app/(app)/(shell)/loading.tsx, src/app/(app)/setup/loading.tsx;
     - tests/e2e/look/screens.spec.ts (new).
   - **Acceptance criteria**:

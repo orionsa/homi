@@ -350,7 +350,9 @@
       "heroPeriod": "Around a week switcher",
       "heroAmount": "Around an amount, and one with an error",
       "listSection": "A list with its heading, on one card",
-      "listSectionCards": "A list with a card per row"
+      "listSectionCards": "A list with a card per row",
+      "rowEmoji": "An emoji at a row's start",
+      "totalRow": "The total under a list"
     },
     "samples": {
       "text": "Hello, home",
@@ -501,7 +503,8 @@
       "newTab": "Open in a new tab",
       "newLookOnly": "Only in the new look.",
       "sectionTitle": "People at home",
-      "sectionTitleCards": "Everyone, a card each"
+      "sectionTitleCards": "Everyone, a card each",
+      "total": "Total"
     },
     "summary": {
       "nextIn": "Next in",
@@ -2101,6 +2104,13 @@
       "dueThisWeek": "Due this week",
       "sentence": "{count, plural, one {# task} other {# tasks}} due this week, {today, plural, =0 {none} other {#}} of them today.",
       "weekLetters": "SMTWTFS"
+    },
+    "shopping": {
+      "onList": "On the list",
+      "inCart": "In the cart",
+      "of": "of {count}",
+      "listSentence": "{count, plural, one {1 item} other {# items}} on the list.",
+      "cartSentence": "{inCart} of {count, plural, one {1 item} other {# items}} in the cart."
     }
   },
   "ui": {

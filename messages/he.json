@@ -350,7 +350,9 @@
       "heroPeriod": "סביב בחירת שבוע",
       "heroAmount": "סביב סכום, וסכום עם שגיאה",
       "listSection": "רשימה עם כותרת, על כרטיס אחד",
-      "listSectionCards": "רשימה עם כרטיס לכל שורה"
+      "listSectionCards": "רשימה עם כרטיס לכל שורה",
+      "rowEmoji": "אימוג׳י בתחילת שורה",
+      "totalRow": "סך הכול מתחת לרשימה"
     },
     "samples": {
       "text": "שלום, בית",
@@ -501,7 +503,8 @@
       "newTab": "פתיחה בלשונית חדשה",
       "newLookOnly": "רק בעיצוב החדש.",
       "sectionTitle": "מי בבית",
-      "sectionTitleCards": "כולם, כרטיס לכל אחד"
+      "sectionTitleCards": "כולם, כרטיס לכל אחד",
+      "total": "סך הכול"
     },
     "summary": {
       "nextIn": "הבא בעוד",
@@ -2101,6 +2104,13 @@
       "dueThisWeek": "לביצוע השבוע",
       "sentence": "{count, plural, one {משימה אחת} other {# משימות}} לביצוע השבוע, {today, plural, =0 {ואף אחת מהן לא היום} one {אחת מהן היום} other {# מהן היום}}.",
       "weekLetters": "אבגדהוש"
+    },
+    "shopping": {
+      "onList": "ברשימה",
+      "inCart": "בעגלה",
+      "of": "מתוך {count}",
+      "listSentence": "{count, plural, one {פריט אחד} other {# פריטים}} ברשימה.",
+      "cartSentence": "{inCart} מתוך {count, plural, one {פריט אחד} other {# פריטים}} בעגלה."
     }
   },
   "ui": {

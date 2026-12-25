@@ -6,11 +6,23 @@ import { cn } from "../lib/utils";
  * A section's heading, inside a card or above a list (spec 012, AC-4.1): in
  * the new look a quiet one, so what's under it stands out.
  */
-export function SectionTitle({ id, children }: { id?: string; children: ReactNode }) {
+export function SectionTitle({
+  id,
+  size = "subtitle",
+  children,
+}: {
+  id?: string;
+  /** Its size in today's design: a section's heading, or a small quiet one for a group of rows. */
+  size?: "subtitle" | "label";
+  children: ReactNode;
+}) {
   return (
     <h2
       id={id}
-      className="text-start text-subtitle font-medium text-foreground look:text-body look:text-muted-foreground"
+      className={cn(
+        "text-start font-medium look:text-body look:text-muted-foreground",
+        size === "subtitle" ? "text-subtitle text-foreground" : "text-label text-muted-foreground",
+      )}
     >
       {children}
     </h2>
@@ -22,10 +34,14 @@ export type ListSectionProps = {
   title?: string;
   /** The section's name for screen readers, when it has no heading. */
   label?: string;
-  /** The heading's id; the section is named by it. */
+  /** The heading's id; the section is named by it. A heading of your own, among the children, has it too. */
   id?: string;
-  /** Space under the heading: 8 px (default) or 12. */
-  gap?: "sm" | "md";
+  /** The heading's size in today's design (`SectionTitle`). */
+  titleSize?: "subtitle" | "label";
+  /** Space under the heading: 4 px, 8 (default) or 12. */
+  gap?: "xs" | "sm" | "md";
+  /** In today's design, a line above it. */
+  lineAbove?: boolean;
   /**
    * The rows are cards themselves (`RowList` with `cards`, or a list of
    * `Card`s), so in the new look the heading sits on the page, above them.
@@ -44,25 +60,34 @@ export function ListSection({
   title,
   label,
   id,
+  titleSize,
   gap = "sm",
+  lineAbove = false,
   loose = false,
   testId,
   children,
 }: ListSectionProps) {
-  const Element = title || label ? "section" : "div";
+  const Element = title || label || id ? "section" : "div";
   return (
     <Element
       aria-label={title ? undefined : label}
-      aria-labelledby={title ? id : undefined}
+      aria-labelledby={title || !label ? id : undefined}
       data-testid={testId}
       data-slot={loose ? undefined : "card"}
       className={cn(
         "flex flex-col",
-        gap === "sm" ? "gap-2" : "gap-3",
+        gap === "xs" && "gap-1 look:gap-2",
+        gap === "sm" && "gap-2",
+        gap === "md" && "gap-3",
+        lineAbove && "border-t pt-4 look:border-t-0",
         !loose && "look:rounded-xl look:bg-card look:p-4 look:text-card-foreground",
       )}
     >
-      {title ? <SectionTitle id={id}>{title}</SectionTitle> : null}
+      {title ? (
+        <SectionTitle id={id} size={titleSize}>
+          {title}
+        </SectionTitle>
+      ) : null}
       {children}
     </Element>
   );
