@@ -2096,6 +2096,11 @@
     "money": {
       "left": "נשארו {amount} בתקציבים",
       "over": "חריגה של {amount} מהתקציב"
+    },
+    "tasks": {
+      "dueThisWeek": "לביצוע השבוע",
+      "sentence": "{count, plural, one {משימה אחת} other {# משימות}} לביצוע השבוע, {today, plural, =0 {ואף אחת מהן לא היום} one {אחת מהן היום} other {# מהן היום}}.",
+      "weekLetters": "אבגדהוש"
     }
   },
   "ui": {

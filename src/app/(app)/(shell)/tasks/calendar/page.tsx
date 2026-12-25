@@ -16,12 +16,13 @@ import {
 } from "@/modules/tasks";
 import {
   Button,
+  type CalendarEntry,
   CalendarMonth,
   CalendarWeek,
+  HeroPanel,
   isMemberColor,
   PeriodSwitcher,
   SectionTabs,
-  type CalendarEntry,
 } from "@/ui";
 
 import { renewalTitle } from "../renewal-title";
@@ -62,6 +63,9 @@ function weekdayName(locale: string, style: "long" | "short") {
  *   shows "+N more" and opens its full list (AC-5.6);
  * - repeating tasks' later dates, beyond the occurrences made so far,
  *   faded and marked as repeating (AC-9.2; plan, flagged point 1).
+ *
+ * In the new look the week or month switcher is on the coloured panel (spec
+ * 012, AC-3.9).
  *
  * The tasks module lays things out; `CalendarWeek` and `CalendarMonth` only
  * draw.
@@ -129,25 +133,29 @@ export default async function CalendarPage({
           current: each === view,
         }))}
       />
-      <div className="flex items-center gap-2">
-        <div className="min-w-0 flex-1">
-          <PeriodSwitcher
-            title={
-              view === "week"
-                ? `${formatDay(weekStart)} – ${formatDay(addDays(weekStart, 6))}`
-                : formatMonth(month, locale)
-            }
-            previousHref={calendarHref(view, previous)}
-            nextHref={calendarHref(view, next)}
-            label={t("calendar.period")}
-            previousLabel={t(view === "week" ? "calendar.previousWeek" : "calendar.previousMonth")}
-            nextLabel={t(view === "week" ? "calendar.nextWeek" : "calendar.nextMonth")}
-          />
+      <HeroPanel>
+        <div className="flex items-center gap-2">
+          <div className="min-w-0 flex-1">
+            <PeriodSwitcher
+              title={
+                view === "week"
+                  ? `${formatDay(weekStart)} – ${formatDay(addDays(weekStart, 6))}`
+                  : formatMonth(month, locale)
+              }
+              previousHref={calendarHref(view, previous)}
+              nextHref={calendarHref(view, next)}
+              label={t("calendar.period")}
+              previousLabel={t(
+                view === "week" ? "calendar.previousWeek" : "calendar.previousMonth",
+              )}
+              nextLabel={t(view === "week" ? "calendar.nextWeek" : "calendar.nextMonth")}
+            />
+          </div>
+          <Button href={calendarHref(view)} variant="secondary" size="sm">
+            {t("calendar.today")}
+          </Button>
         </div>
-        <Button href={calendarHref(view)} variant="secondary" size="sm">
-          {t("calendar.today")}
-        </Button>
-      </div>
+      </HeroPanel>
       {view === "week" ? (
         <CalendarWeek
           label={t("calendar.week", { day: dayLabel(weekStart) })}

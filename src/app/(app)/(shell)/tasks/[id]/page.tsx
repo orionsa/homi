@@ -20,15 +20,16 @@ import {
   Button,
   CalendarDays,
   Card,
-  FileText,
   Chip,
+  type ChipTone,
   EmptyState,
+  FileText,
   isMemberColor,
   MoneyRow,
+  SectionTitle,
   Text,
   Trash2,
   UserText,
-  type ChipTone,
 } from "@/ui";
 
 import { renewalTitle } from "../renewal-title";
@@ -315,9 +316,7 @@ export default async function TaskPage({
       {expenses.length > 0 ? (
         <Card as="section" labelledBy="task-expenses">
           <div className="flex flex-col gap-2">
-            <Text variant="subtitle" as="h2" id="task-expenses">
-              {t("cost.listTitle")}
-            </Text>
+            <SectionTitle id="task-expenses">{t("cost.listTitle")}</SectionTitle>
             <ul className="flex flex-col">
               {expenses.map((expense) => (
                 <li key={expense.id}>

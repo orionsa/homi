@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 
 import { withUserTransaction } from "@/lib/db/transaction";
+import { getDesign } from "@/lib/look";
 import { listMembers } from "@/modules/identity";
 import {
   DONE_PAGE_SIZE,
@@ -11,8 +12,9 @@ import {
   type TaskView,
   VIEW_STATUSES,
 } from "@/modules/tasks";
-import { Button, EmptyState, ListChecks, TaskRow, Text, Trash2 } from "@/ui";
+import { Button, EmptyState, ListChecks, ListSection, RowList, TaskRow, Trash2 } from "@/ui";
 
+import { TasksSummary } from "../summary/TasksSummary";
 import { AnswerButtons } from "./AnswerButtons";
 import { TakeButton } from "./TakeButton";
 import { TaskFilters } from "./TaskFilters";
@@ -38,6 +40,9 @@ import { TasksScreen } from "./TasksScreen";
  * Each row shows when it's due, who has it or "Open", who it's for and
  * "Overdue" (AC-1.11). "Deleted tasks" is at the end (AC-1.10). Adding a
  * task is the frame's "+".
+ *
+ * Spec 012 (AC-3.1): in the new look "My tasks" opens with how many of the
+ * listed tasks are due this week.
  */
 export default async function TasksPage({
   searchParams,
@@ -49,6 +54,7 @@ export default async function TasksPage({
   const view: TaskView = TASK_VIEWS.find((each) => each === params.view) ?? "mine";
   const filterable = view === "all" || view === "done";
   const filters = filterable ? taskFiltersSchema.parse(params) : {};
+  const withSummary = view === "mine" && (await getDesign()).kind === "look";
   const filtered = Boolean(filters.assignee || filters.for || filters.status || filters.type);
   const t = await getTranslations("tasks");
   const { tasks, waiting, members } = await withUserTransaction(user, async (tx) => ({
@@ -95,36 +101,38 @@ export default async function TasksPage({
           }))}
         />
       ) : null}
+      {withSummary ? (
+        <TasksSummary tasks={[...waiting, ...tasks]} timeZone={house.timeZone} />
+      ) : null}
       {waiting.length > 0 ? (
-        <section className="flex flex-col gap-2" aria-labelledby="waiting-for-me">
-          <Text variant="subtitle" as="h2" id="waiting-for-me">
-            {t("waitingTitle")}
-          </Text>
-          <ul className="flex flex-col gap-2" aria-label={t("waitingTitle")}>
+        <ListSection title={t("waitingTitle")} id="waiting-for-me" loose>
+          <RowList label={t("waitingTitle")} lines="under" cards>
             {waiting.map((task) => (
-              <li key={task.id} className="flex flex-col gap-1 border-b border-border pb-2">
+              <li key={task.id} className="flex flex-col gap-1 look:gap-3">
                 <TaskRow {...rowOf(task)} />
                 <AnswerButtons taskId={task.id} people={people} />
               </li>
             ))}
-          </ul>
-        </section>
+          </RowList>
+        </ListSection>
       ) : null}
       {tasks.length === 0 ? (
         waiting.length > 0 ? null : (
           <EmptyState icon={ListChecks} title={emptyTitle} />
         )
       ) : (
-        <ul className="flex flex-col" aria-label={t(`sections.${view}`)}>
-          {tasks.map((task) => (
-            <li key={task.id} className="flex items-center gap-2">
-              <div className="min-w-0 flex-1">
-                <TaskRow {...rowOf(task)} />
-              </div>
-              {view === "open" ? <TakeButton taskId={task.id} people={people} /> : null}
-            </li>
-          ))}
-        </ul>
+        <ListSection>
+          <RowList lines={false} label={t(`sections.${view}`)}>
+            {tasks.map((task) => (
+              <li key={task.id} className="flex items-center gap-2 look:flex-wrap look:justify-end">
+                <div className="min-w-0 flex-1 look:basis-64">
+                  <TaskRow {...rowOf(task)} />
+                </div>
+                {view === "open" ? <TakeButton taskId={task.id} people={people} /> : null}
+              </li>
+            ))}
+          </RowList>
+        </ListSection>
       )}
       {olderHref ? (
         <div>

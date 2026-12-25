@@ -243,7 +243,7 @@ No setup task. The plan (PR #157) and this list are the setup. No new package (p
     5. Add an expense: the amount is on the coloured card. Save, then undo.
     6. Open bills, income, tags, the year and Budgets: new design, same content.
 
-- [ ] T007 [US3] Restyle Tasks and the calendar with "My tasks"' summary card, in src/app/(app)/(shell)/summary/tasks.ts
+- [x] T007 [US3] Restyle Tasks and the calendar with "My tasks"' summary card, in src/app/(app)/(shell)/summary/tasks.ts
   - **Blocked by**: T002, T003, T004
   - **Covers**: AC-3.1 (Tasks), AC-3.2 (Tasks), AC-3.6 (Tasks), AC-3.9 (calendar part)
   - **Files**:

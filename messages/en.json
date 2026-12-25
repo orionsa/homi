@@ -2096,6 +2096,11 @@
     "money": {
       "left": "{amount} left in budgets",
       "over": "{amount} over budget"
+    },
+    "tasks": {
+      "dueThisWeek": "Due this week",
+      "sentence": "{count, plural, one {# task} other {# tasks}} due this week, {today, plural, =0 {none} other {#}} of them today.",
+      "weekLetters": "SMTWTFS"
     }
   },
   "ui": {

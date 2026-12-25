@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 
 import { shrinkPhoto } from "@/lib/photos/resize";
-import { PhotoGrid, Text } from "@/ui";
+import { ListSection, PhotoGrid, Text } from "@/ui";
 
 import {
   addPhotoAction,
@@ -73,10 +73,7 @@ export function Photos({ owner, photos }: { owner: PhotoOwner; photos: PhotoView
   };
 
   return (
-    <section aria-labelledby="photos-title" className="flex flex-col gap-3">
-      <Text variant="subtitle" as="h2" id="photos-title">
-        {t("title")}
-      </Text>
+    <ListSection title={t("title")} id="photos-title" gap="md">
       <PhotoGrid
         photos={photos.map((photo, index) => ({
           id: photo.id,
@@ -116,6 +113,6 @@ export function Photos({ owner, photos }: { owner: PhotoOwner; photos: PhotoView
         </p>
       ) : null}
       <TaskErrorText error={error} />
-    </section>
+    </ListSection>
   );
 }

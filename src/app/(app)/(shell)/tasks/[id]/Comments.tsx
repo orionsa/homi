@@ -4,7 +4,19 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
-import { Avatar, Button, Dialog, Pencil, Text, TextArea, toast, Trash2, UserText } from "@/ui";
+import {
+  Avatar,
+  Button,
+  Dialog,
+  ListSection,
+  Pencil,
+  Text,
+  TextArea,
+  toast,
+  Trash2,
+  useDesign,
+  UserText,
+} from "@/ui";
 import type { MemberColor } from "@/ui";
 
 import { addCommentAction, deleteCommentAction, updateCommentAction } from "../actions";
@@ -35,6 +47,7 @@ const MAX_LENGTH = 1000;
  */
 export function Comments({ taskId, comments }: { taskId: string; comments: CommentView[] }) {
   const t = useTranslations("tasks.comments");
+  const inNewLook = useDesign().kind === "look";
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<TaskFormError | null>(null);
@@ -59,10 +72,7 @@ export function Comments({ taskId, comments }: { taskId: string; comments: Comme
   }
 
   return (
-    <section aria-labelledby="task-comments" className="flex flex-col gap-3">
-      <Text variant="subtitle" as="h2" id="task-comments">
-        {t("title")}
-      </Text>
+    <ListSection title={t("title")} id="task-comments" gap="md">
       {comments.length === 0 ? <Text tone="muted">{t("empty")}</Text> : null}
       {comments.length > 0 ? (
         <ul className="flex flex-col gap-4">
@@ -152,6 +162,8 @@ export function Comments({ taskId, comments }: { taskId: string; comments: Comme
         />
         <div>
           <Button
+            // While a comment is being edited its "Save" is the card's one solid button (spec 012, AC-4.1).
+            variant={inNewLook && editing !== null ? "secondary" : "primary"}
             loading={pending && editing === null && deleting === null}
             disabled={draft.trim() === ""}
             onClick={() =>
@@ -185,6 +197,6 @@ export function Comments({ taskId, comments }: { taskId: string; comments: Comme
           );
         }}
       />
-    </section>
+    </ListSection>
   );
 }

@@ -43,7 +43,8 @@ export type CalendarWeekProps = {
  * what's at a time, in order. A bar keeps its row on each of its days, so in
  * columns its pieces line up into one bar, rounded only at its real ends.
  * Every entry is a link to its page. The grid follows the page's direction:
- * Sunday is at the start, on the right in Hebrew.
+ * Sunday is at the start, on the right in Hebrew. In the new look each day is
+ * a card on a phone, and the week is one card on a computer (spec 012).
  */
 export function CalendarWeek({
   label,
@@ -54,7 +55,10 @@ export function CalendarWeek({
   emptyLabel,
 }: CalendarWeekProps) {
   return (
-    <ol aria-label={label} className="flex flex-col gap-4 lg:grid lg:grid-cols-7 lg:gap-0">
+    <ol
+      aria-label={label}
+      className="flex flex-col gap-4 lg:grid lg:grid-cols-7 lg:gap-0 look:gap-3 look:lg:gap-0 look:lg:overflow-hidden look:lg:rounded-xl look:lg:bg-card"
+    >
       {days.map((day, index) => {
         const isToday = day.day === today;
         const empty = day.bars.length + day.todos.length + day.timed.length === 0;
@@ -62,7 +66,7 @@ export function CalendarWeek({
           <li
             key={day.day}
             aria-current={isToday ? "date" : undefined}
-            className="flex min-w-0 flex-col gap-1 lg:border-e lg:border-border lg:pb-2 lg:first:border-s"
+            className="flex min-w-0 flex-col gap-1 lg:border-e lg:border-border lg:pb-2 lg:first:border-s look:rounded-xl look:bg-card look:p-4 look:lg:rounded-none look:lg:bg-transparent look:lg:p-0 look:lg:pb-2 look:lg:first:border-s-0 look:lg:last:border-e-0"
           >
             <p
               className={cn(
@@ -90,10 +94,10 @@ export function CalendarWeek({
                   key={row}
                   href={bar.item.href}
                   className={cn(
-                    "flex min-h-11 items-center gap-1.5 rounded-md px-2 text-caption focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring lg:rounded-none",
+                    "flex min-h-11 items-center gap-1.5 rounded-md px-2 text-caption focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring lg:rounded-none look:rounded-lg look:lg:rounded-none",
                     entryColours(bar.item),
-                    first && !bar.continuesBefore && "lg:rounded-s-md",
-                    last && !bar.continuesAfter && "lg:rounded-e-md",
+                    first && !bar.continuesBefore && "lg:rounded-s-md look:lg:rounded-s-lg",
+                    last && !bar.continuesAfter && "lg:rounded-e-md look:lg:rounded-e-lg",
                     !first && "lg:border-s-0",
                     !last && "lg:border-e-0",
                   )}

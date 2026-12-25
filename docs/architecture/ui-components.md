@@ -5,6 +5,7 @@ Every screen is built from one shared library in `src/ui/`. Screens never restyl
 ## Change log
 
 - 2026-11-30: First version.
+- 2026-12-25: The calendar in the new look (spec 012, T007): each day of `CalendarWeek` is a card on a phone and the week one card on a computer; `CalendarMonth` is one card with no lines. The week or month switcher sits in a `HeroPanel`.
 - 2026-12-25: Money in the new look (spec 012, T006): `SummaryTiles` draws two tiles without `expenses`, which the summary card has; charts have rounder corners and no lines between their rows; `MoneyRow`'s detail goes onto a second line instead of being cut; `RowEmoji` (new) is the emoji at a row's start; `ListSection` takes a `label` when it has no heading.
 - 2026-12-25: `ListSection` and `SectionTitle` (spec 012, T005): a list with its heading, one card in the new look and plain on the page in today's design. `RowList` gains `cards` (a card per row) and two more ways of spacing rows in today's design; `SummaryCard` gains `more` ("+1"). `TextLink`'s `row` has a quiet fill in place of its outline in the new look.
 - 2026-12-25: Button gains `external` (spec 011, T007): with `href`, a plain link to an address that isn't a Homi screen, in the same tab ("Connect Google Drive") or a new one ("Open in Google Sheets").
