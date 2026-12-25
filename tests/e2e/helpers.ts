@@ -1,4 +1,14 @@
-import { expect, type Locator, type Page } from "@playwright/test";
+import {
+  expect,
+  type BrowserContext,
+  type Locator,
+  type Page,
+  type TestInfo,
+} from "@playwright/test";
+
+import { DESIGN_COOKIE } from "../../src/lib/design-cookie";
+import { defaultLook } from "../../src/ui/looks";
+import { lookBackgrounds, themeBackgrounds } from "../../src/ui/theme";
 
 /** The seeded test logins' password (npm run setup:local; CI generates one). */
 export function testPassword(): string {
@@ -9,6 +19,32 @@ export function testPassword(): string {
 
 export function isHebrew(locale: string | undefined): boolean {
   return locale !== "en-US";
+}
+
+/**
+ * Which design a project runs in (playwright.config.ts, spec 012 research R3):
+ * the new look, or today's design through its cookie.
+ */
+export function designOf(testInfo: TestInfo): "look" | "current" {
+  const { storageState } = testInfo.project.use;
+  const cookies = typeof storageState === "object" ? storageState.cookies : [];
+  return cookies.some((cookie) => cookie.name === DESIGN_COOKIE) ? "current" : "look";
+}
+
+/** "#edf3f5" as the browser reports it: "rgb(237, 243, 245)". */
+export function rgb(hex: string): string {
+  const [r, g, b] = [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16));
+  return `rgb(${r}, ${g}, ${b})`;
+}
+
+/** The page background in light and dark, in the design this project runs in. */
+export function pageBackgrounds(testInfo: TestInfo): { light: string; dark: string } {
+  return designOf(testInfo) === "look" ? lookBackgrounds[defaultLook] : themeBackgrounds;
+}
+
+/** Signs out by clearing the cookies, but stays in the project's design. */
+export async function clearCookiesKeepingDesign(context: BrowserContext): Promise<void> {
+  await context.clearCookies({ name: new RegExp(`^(?!${DESIGN_COOKIE}$)`) });
 }
 
 /**

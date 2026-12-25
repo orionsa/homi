@@ -1,6 +1,7 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 
 import { pngSize } from "../../src/ui/app-icons";
+import { pageBackgrounds, rgb } from "./helpers";
 
 // Spec 001, T035: installing Homi to a phone's home screen (US4). Installing
 // on real phones is the manual step; these check everything the phones read.
@@ -16,8 +17,8 @@ type Manifest = {
   icons: { src: string; sizes: string; type: string; purpose: string }[];
 };
 
-const LIGHT_BACKGROUND = "#ffffff";
-const DARK_BACKGROUND = "#0f1115";
+/** The manifest's own colours stay today's until spec 012's T011. */
+const MANIFEST_BACKGROUND = "#ffffff";
 
 /** The manifest the page links to. */
 async function linkedManifest(page: Page, request: APIRequestContext): Promise<Manifest> {
@@ -37,12 +38,8 @@ async function expectPng(request: APIRequestContext, url: string, size: number) 
   expect(pngSize(await response.body()), url).toEqual({ width: size, height: size });
 }
 
-function rgb(hex: string): string {
-  const [r, g, b] = [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16));
-  return `rgb(${r}, ${g}, ${b})`;
-}
-
-test("AC-4.3 manifest is valid and opens standalone", async ({ page, request }) => {
+test("AC-4.3 manifest is valid and opens standalone", async ({ page, request }, testInfo) => {
+  const { light: LIGHT_BACKGROUND, dark: DARK_BACKGROUND } = pageBackgrounds(testInfo);
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/sign-in");
   const manifest = await linkedManifest(page, request);
@@ -51,8 +48,8 @@ test("AC-4.3 manifest is valid and opens standalone", async ({ page, request }) 
     short_name: "Homi",
     start_url: "/",
     display: "standalone",
-    background_color: LIGHT_BACKGROUND,
-    theme_color: LIGHT_BACKGROUND,
+    background_color: MANIFEST_BACKGROUND,
+    theme_color: MANIFEST_BACKGROUND,
   });
   for (const icon of manifest.icons) {
     expect(icon.type).toBe("image/png");
@@ -78,12 +75,12 @@ test("AC-4.3 manifest is valid and opens standalone", async ({ page, request }) 
   await expect.poll(pageBackground).toBe(rgb(DARK_BACKGROUND));
 });
 
-test("AC-4.3 a member's chosen theme sets one bar colour", async ({ page }) => {
+test("AC-4.3 a member's chosen theme sets one bar colour", async ({ page }, testInfo) => {
   // The gallery's theme switch stands in for a member who chose dark.
   await page.goto("/dev/ui?theme=dark");
   const colours = page.locator('meta[name="theme-color"]');
   await expect(colours).toHaveCount(1);
-  await expect(colours).toHaveAttribute("content", DARK_BACKGROUND);
+  await expect(colours).toHaveAttribute("content", pageBackgrounds(testInfo).dark);
   await expect(colours).not.toHaveAttribute("media", /.*/);
 });
 

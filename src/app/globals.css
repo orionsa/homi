@@ -22,6 +22,16 @@
 }
 
 /*
+ * `look:` classes apply only in the new look (spec 012, research R1): <html>
+ * then has data-look (src/lib/look.ts). A component keeps its classes for
+ * today's design and adds new ones: `border-border look:border-transparent`.
+ * They come after plain, `hover:`, `lg:` and `dark:` classes, so `look:p-3`
+ * also beats `lg:p-4` (restate it as `look:lg:…`), but an old `hover:` class
+ * still beats a plain `look:` one (restate it as `look:hover:…`).
+ */
+@custom-variant look (&:where([data-look], [data-look] *));
+
+/*
  * Only our own colours exist as classes (bg-background, text-accent,
  * bg-member-3 …). Tailwind's built-in colours (bg-red-500 …) are switched off,
  * so screens can't use a colour that isn't a token.
@@ -166,6 +176,13 @@
   --color-overlay: var(--overlay);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  /* The new look only (spec 012): the summary card, and the bright colour. */
+  --color-hero: var(--hero);
+  --color-hero-foreground: var(--hero-foreground);
+  --color-hero-muted: var(--hero-muted);
+  --color-hero-bar: var(--hero-bar);
+  --color-bright: var(--bright);
+  --color-bright-foreground: var(--bright-foreground);
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
   --color-warning: var(--warning);
@@ -202,6 +219,13 @@
   --color-transparent: transparent;
   --color-current: currentColor;
 
+  /* The summary card's number, in the new look only: smaller as it gets longer. */
+  --text-hero: var(--text-hero-size);
+  --text-hero--line-height: 1;
+  --text-hero-md: var(--text-hero-md-size);
+  --text-hero-md--line-height: 1;
+  --text-hero-sm: var(--text-hero-sm-size);
+  --text-hero-sm--line-height: 1;
   --text-display: var(--text-display-size);
   --text-display--line-height: var(--text-display-line-height);
   --text-title: var(--text-title-size);
@@ -234,6 +258,9 @@
     font-family: var(--font-sans);
     font-size: var(--text-body-size);
     line-height: var(--text-body-line-height);
+  }
+  [data-look] body {
+    font-family: var(--font-look), system-ui, sans-serif;
   }
   :focus-visible {
     outline: 2px solid var(--ring);

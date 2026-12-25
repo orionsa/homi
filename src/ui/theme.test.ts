@@ -2,7 +2,16 @@ import { readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
 
-import { htmlThemeAttributes, parseTheme, themeBackgrounds, themeColors, themes } from "./theme";
+import { defaultLook, isLook, looks, parseLook } from "./looks";
+import {
+  htmlDesignAttributes,
+  htmlThemeAttributes,
+  lookBackgrounds,
+  parseTheme,
+  themeBackgrounds,
+  themeColors,
+  themes,
+} from "./theme";
 
 describe("theme", () => {
   it("FR-012 has exactly the three stored values: system, light, dark", () => {
@@ -49,5 +58,48 @@ describe("theme", () => {
       { media: "(prefers-color-scheme: dark)", color: "#0f1115" },
     ]);
     expect(themeColors(undefined)).toEqual(themeColors("system"));
+  });
+});
+
+describe("looks (spec 012)", () => {
+  it("there are two, and anything unknown is Ocean", () => {
+    expect([...looks]).toEqual(["ocean", "night"]);
+    expect(defaultLook).toBe("ocean");
+    for (const bad of ["", "Night", "teal", null, undefined, 3]) {
+      expect(isLook(bad), String(bad)).toBe(false);
+      expect(parseLook(bad), String(bad)).toBe("ocean");
+    }
+    expect(parseLook("night")).toBe("night");
+  });
+
+  it("<html> has data-look only for a look, and data-palette only for today's design", () => {
+    expect(htmlDesignAttributes("dark", { kind: "look", look: "night" })).toEqual({
+      className: "dark",
+      "data-look": "night",
+    });
+    expect(htmlDesignAttributes("light", { kind: "current", palette: "rose" })).toEqual({
+      className: "light",
+      "data-palette": "rose",
+    });
+  });
+
+  it("the bar colour is the look's own page background", () => {
+    const tokens = readFileSync("src/ui/tokens.css", "utf8");
+    for (const look of looks) {
+      const block = tokens.slice(tokens.indexOf(`[data-look="${look}"] {`));
+      const background = /--background:\s*light-dark\((#[0-9a-f]{6}),\s*(#[0-9a-f]{6})\)/.exec(
+        block,
+      );
+      expect(background?.slice(1), look).toEqual([
+        lookBackgrounds[look].light,
+        lookBackgrounds[look].dark,
+      ]);
+      expect(themeColors("dark", { kind: "look", look })).toEqual([
+        { color: lookBackgrounds[look].dark },
+      ]);
+    }
+    expect(themeColors("light", { kind: "current", palette: "rose" })).toEqual([
+      { color: themeBackgrounds.light },
+    ]);
   });
 });

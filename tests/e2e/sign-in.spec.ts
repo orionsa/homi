@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 
 import { expect, test } from "./fixtures";
-import { isHebrew, signInWithForm, testPassword } from "./helpers";
+import { clearCookiesKeepingDesign, isHebrew, signInWithForm, testPassword } from "./helpers";
 
 // The sign-in screen is always in Hebrew (docs/product/ui-ux.md); signed in,
 // pages use the member's language.
@@ -83,7 +83,7 @@ test("expired session returns to the same page after sign-in and warns about uns
   await expect(page).toHaveURL(/\/dev\/session-expiry$/);
 
   // The session ends (as if it expired), with text typed but not saved.
-  await context.clearCookies();
+  await clearCookiesKeepingDesign(context);
   await page.getByLabel(hebrew ? "טקסט לשמירה" : "Text to save").fill("half-written note");
 
   const dialog = page.waitForEvent("dialog");
@@ -105,7 +105,7 @@ test("staying on the page keeps the typed input when the warning is refused", as
   const hebrew = isHebrew(testInfo.project.use.locale);
   await page.goto("/sign-in?next=%2Fdev%2Fsession-expiry");
   await signInWithForm(page, member.email, member.password);
-  await context.clearCookies();
+  await clearCookiesKeepingDesign(context);
   const field = page.getByLabel(hebrew ? "טקסט לשמירה" : "Text to save");
   await field.fill("keep me");
   page.once("dialog", (dialog) => dialog.dismiss());

@@ -183,10 +183,18 @@
   },
   "gallery": {
     "title": "Component gallery",
-    "intro": "Every component in every state. Switch the language, theme and accent colour to check each combination.",
+    "intro": "Every component in every state. Switch the language, theme and look to check each combination.",
     "switches": {
       "language": "Language: {current}",
       "theme": "Theme: {current}",
+      "look": "Look: {current}",
+      "looks": {
+        "ocean": "Ocean",
+        "night": "Night blue",
+        "current": "Today's design"
+      },
+      "showCurrent": "Show today's design on this preview",
+      "showLook": "Show the new look",
       "palette": "Accent colour: {current}",
       "palettes": {
         "teal": "Teal",

@@ -21,6 +21,7 @@ export const FEATURES = [
   "dashboard",
   "documents",
   "export",
+  "look",
 ] as const;
 
 export type Feature = (typeof FEATURES)[number];

@@ -152,6 +152,7 @@ export {
 export { NavMenuProvider, TopBar, type TopBarProps } from "./components/TopBar";
 export { TextLink, type TextLinkProps } from "./components/TextLink";
 export { UserText, type UserTextProps } from "./components/UserText";
+export { DesignProvider, useDesign } from "./DesignProvider";
 export { DirectionProvider } from "./direction";
 export { fontVariables } from "./fonts";
 export { hatchBackground } from "./hatch";
@@ -202,6 +203,7 @@ export {
   isCategoryColor,
   type CategoryColor,
 } from "./category-colors";
+export { defaultLook, isLook, looks, parseLook, type Design, type LookId } from "./looks";
 export { firstWord, memberLabels, type LabelledMember } from "./member-labels";
 export {
   isMemberColor,
@@ -212,8 +214,10 @@ export {
 export { defaultPalette, isPalette, palettes, parsePalette, type PaletteId } from "./palettes";
 export {
   defaultTheme,
+  htmlDesignAttributes,
   htmlThemeAttributes,
   isTheme,
+  lookBackgrounds,
   parseTheme,
   themeBackgrounds,
   themeColors,

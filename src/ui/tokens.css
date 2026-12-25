@@ -10,7 +10,7 @@
  *   .light  → always light
  *   .dark   → always dark
  *   .system → follows the device, and switches without a reload
- * See src/ui/theme.ts. The theme class and data-palette must be on <html>:
+ * See src/ui/theme.ts. The theme class, data-palette and data-look must be on <html>:
  * for older browsers Tailwind rewrites light-dark() into variables that are
  * resolved on <html>, so a theme class on an inner element has no effect.
  *
@@ -147,4 +147,93 @@
 [data-palette="slate"] {
   --accent: light-dark(#334155, #cbd5e1);
   --accent-foreground: light-dark(#ffffff, #0f1115);
+}
+
+/*
+ * The new look (spec 012; contracts/look.md). A house has one of two, set with
+ * data-look on <html> (ids in src/ui/looks.ts). They come after the palettes,
+ * so a look's colours win if both attributes are there.
+ */
+[data-look] {
+  /* Corner radii */
+  --corner-sm: 0.5rem;
+  --corner-md: 0.75rem;
+  --corner-lg: 1rem;
+  --corner-xl: 1.75rem;
+
+  /* The summary card's big number: 64 px, down to 36 px as it gets longer. */
+  --text-hero-size: 4rem;
+  --text-hero-md-size: 3rem;
+  --text-hero-sm-size: 2.25rem;
+
+  /* Member colours 1–12 as bars on the summary card: each mixed with 55%
+     white, because the exact ones are too close to the card. */
+  --member-bar-1: #e09999; /* red */
+  --member-bar-2: #e4aa92; /* orange */
+  --member-bar-3: #d5b88f; /* mustard */
+  --member-bar-4: #afc493; /* olive */
+  --member-bar-5: #96c6a8; /* green */
+  --member-bar-6: #93c1be; /* teal */
+  --member-bar-7: #93c0cd; /* cyan */
+  --member-bar-8: #99afed; /* blue */
+  --member-bar-9: #b0acf3; /* indigo */
+  --member-bar-10: #c59ce9; /* purple */
+  --member-bar-11: #d599db; /* magenta */
+  --member-bar-12: #e297b6; /* pink */
+}
+
+/* Ocean: deep blue with aqua. The default. */
+[data-look="ocean"] {
+  --background: light-dark(#edf3f5, #06131a);
+  --foreground: light-dark(#0a2230, #eef6f9);
+  --card: light-dark(#ffffff, #0f222c);
+  --card-foreground: light-dark(#0a2230, #eef6f9);
+  --muted: light-dark(#dfe9ed, #1a323e);
+  --muted-foreground: light-dark(#4c6470, #9db7c3);
+  --border: light-dark(#d3e0e5, #1f3642);
+  --input: light-dark(#647b87, #6b8895);
+  --accent: light-dark(#0a4e6b, #7cf2dc);
+  --accent-foreground: light-dark(#ffffff, #06131a);
+  --hero: light-dark(#0a4e6b, #0d5a7a);
+  --hero-foreground: #ffffff;
+  --hero-muted: #cbe4ee;
+  --hero-bar: light-dark(#3c7690, #3f84a2);
+  --bright: #7cf2dc;
+  --bright-foreground: light-dark(#0a2230, #06131a);
+  --success: light-dark(#166534, #4ade80);
+  --success-foreground: light-dark(#ffffff, #06131a);
+  --warning: light-dark(#92400e, #fbbf24);
+  --warning-foreground: light-dark(#ffffff, #06131a);
+  --danger: light-dark(#b91c1c, #f87171);
+  --danger-foreground: light-dark(#ffffff, #06131a);
+  --info: light-dark(#1d4ed8, #60a5fa);
+  --info-foreground: light-dark(#ffffff, #06131a);
+}
+
+/* Night blue with apricot. */
+[data-look="night"] {
+  --background: light-dark(#efeff6, #0b0c1a);
+  --foreground: light-dark(#15162b, #f3f3fa);
+  --card: light-dark(#ffffff, #171930);
+  --card-foreground: light-dark(#15162b, #f3f3fa);
+  --muted: light-dark(#e2e2ee, #252849);
+  --muted-foreground: light-dark(#56587a, #aeb0d0);
+  --border: light-dark(#d8d8e7, #2a2d50);
+  --input: light-dark(#6f7194, #7c7fa8);
+  --accent: light-dark(#23255a, #ffb08a);
+  --accent-foreground: light-dark(#ffffff, #0b0c1a);
+  --hero: light-dark(#23255a, #2d3075);
+  --hero-foreground: #ffffff;
+  --hero-muted: #d0d1ee;
+  --hero-bar: light-dark(#5b5e9c, #5a5ea6);
+  --bright: #ffb08a;
+  --bright-foreground: light-dark(#15162b, #0b0c1a);
+  --success: light-dark(#166534, #4ade80);
+  --success-foreground: light-dark(#ffffff, #0b0c1a);
+  --warning: light-dark(#92400e, #fbbf24);
+  --warning-foreground: light-dark(#ffffff, #0b0c1a);
+  --danger: light-dark(#b91c1c, #ff7f93);
+  --danger-foreground: light-dark(#ffffff, #0b0c1a);
+  --info: light-dark(#1d4ed8, #60a5fa);
+  --info-foreground: light-dark(#ffffff, #0b0c1a);
 }

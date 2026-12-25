@@ -16,7 +16,14 @@ import {
   setBillEnd,
   test,
 } from "./fixtures";
-import { hydrated, isHebrew, openAsMember, openNavigation, signInTo } from "./helpers";
+import {
+  clearCookiesKeepingDesign,
+  hydrated,
+  isHebrew,
+  openAsMember,
+  openNavigation,
+  signInTo,
+} from "./helpers";
 
 // Spec 010: Documents — the list, the form, a document's page — on both
 // phone profiles, in Hebrew and English. Made-up names and dates only.
@@ -992,7 +999,7 @@ test("010 AC-8.1 House B gets not found for House A's document and its file addr
   // Its own adult opens the file.
   await signInTo(page, newcomer, `/documents/${documentId}`);
   expect((await page.request.get(`/document-files/${path}`)).status()).toBe(200);
-  await page.context().clearCookies();
+  await clearCookiesKeepingDesign(page.context());
 
   // A member of another house: "page not found" for both addresses.
   await openAsMember(page, member, `/documents/${documentId}`);

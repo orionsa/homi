@@ -49,17 +49,17 @@ No setup task. The plan (PR #157) and this list are the setup. No new package (p
 
 **Independent test**: in `/dev/ui`, every component in both looks and both modes, in Hebrew and English. Production looks as before.
 
-- [ ] T001 [US1] Add the two looks, `getDesign()`, Google Sans and the `look:` prefix, and run the browser tests in both designs, in src/lib/look.ts and src/ui/tokens.css
+- [x] T001 [US1] Add the two looks, `getDesign()`, Google Sans and the `look:` prefix, and run the browser tests in both designs, in src/lib/look.ts and src/ui/tokens.css
   - **Blocked by**: none
   - **Covers**: AC-1.2, AC-1.3 (typeface part), AC-4.4 (switches part), AC-6.1 (part), AC-6.4 (part)
   - **Files**:
-    - src/lib/look.ts, src/ui/looks.ts, src/ui/DesignProvider.tsx (new, + tests);
+    - src/lib/look.ts, src/lib/design-cookie.ts, src/ui/looks.ts, src/ui/DesignProvider.tsx (new, + tests);
     - src/lib/release-switches.ts (`FEATURES` gains `"look"`), tests/integration/release.test.ts;
     - src/ui/tokens.css, src/app/globals.css, src/ui/fonts.ts, src/ui/theme.ts, src/ui/index.ts, src/ui/contrast.test.ts, src/ui/theme.test.ts;
     - src/app/layout.tsx;
     - src/lib/gallery-preview.ts, src/app/dev/ui/GallerySwitches.tsx, src/app/dev/ui/page.tsx, a route under src/app/dev/ui/ that sets and clears the cookie;
     - playwright.config.ts, tests/e2e/helpers.ts, tests/e2e/look/looks.spec.ts (new);
-    - tests/e2e/ theme, gallery, manifest, profile, home, create-house and house-settings specs (expected colours from the project's design); documents, headers, sign-in and renewals specs (they clear cookies mid-test);
+    - tests/e2e/ theme, gallery, manifest, profile and house-settings specs (expected colours from the project's design; home and create-house pass in both as they are); documents, headers, sign-in and renewals specs (they clear cookies mid-test);
     - messages/he.json and messages/en.json (the gallery's words), README.md, docs/architecture/architecture.md, docs/architecture/ui-components.md.
   - **Acceptance criteria**:
     - `getDesign()` follows [contracts/look.md](contracts/look.md), "Which design shows", in that order, once per request, with no extra database trip. Every house is Ocean until T013.

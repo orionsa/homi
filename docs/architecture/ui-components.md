@@ -6,6 +6,7 @@ Every screen is built from one shared library in `src/ui/`. Screens never restyl
 
 - 2026-11-30: First version.
 - 2026-12-25: Button gains `external` (spec 011, T007): with `href`, a plain link to an address that isn't a Homi screen, in the same tab ("Connect Google Drive") or a new one ("Open in Google Sheets").
+- 2026-12-25: The new look's base (spec 012, T001): two looks, `ocean` and `night`, beside today's design; the `look:` prefix; Google Sans; new tokens. See "Two looks" below.
 - 2026-12-19: `FileRow` (spec 010, T012): a document's one file: a PDF's or a photo's icon, its name and size, "Open" (a link that opens a new tab), and "Replace" and "Remove" when given; every text passed in. The `ExternalLink`, `FileImage` and `RefreshCw` icons; `FileText` is also the Documents item in the navigation.
 - 2026-12-19: `DocumentRow` (spec 010, T007): one document in a list, one link: its name, its type, whose it is (a member's avatar and a chip in their colour, or a car icon and its name), its expiry date and how far away it is (a warning once it expires), and its renewal state in words as a chip. Its words are in the `documents` messages (`documents.types`, `documents.row`).
 - 2026-12-18: `TextLink` (spec 009): text that is a link, `inline` (a category's name on its budget bar) or `row` (Today's budget lines), at least 44 px tall; screens no longer style `next/link` themselves.
@@ -86,6 +87,17 @@ Dark mode follows the phone by default, or the member's choice.
 - **Logo:** master SVGs in `docs/brand/` (see [ui-ux.md, Brand](../product/ui-ux.md#brand)). The browser-tab icon is `src/app/icon.svg`, Next.js's icon file convention, an exact copy of `docs/brand/homi-icon.svg`. `src/app/brand-icons.test.ts` fails if a copy drifts, the tile stops matching the teal accent, or the mark leaves Android's round safe zone.
 - `src/ui/contrast.test.ts` reads `tokens.css` and fails if any text and background pair drops below WCAG AA (4.5:1) in either mode.
 - Naming note for shadcn/ui: shadcn's own `accent` means a subtle hover background and `primary` means the brand colour. Here `accent` is the house brand colour, so generated primitives are mapped accordingly.
+
+### Two looks (spec 012)
+
+While the new look is built, every component can be drawn in two designs: today's, and the new look in one of its two sets of colours, Ocean (the default) and Night blue. `<html>` has `data-look="ocean"` or `"night"` in the new look, and `data-palette` in today's design. Exact values: [contracts/look.md](../../specs/012-new-look/contracts/look.md).
+
+- **Tokens first.** `tokens.css` gives each look its own colours, and both looks larger corners, under `[data-look]`. The look's ids are in `src/ui/looks.ts`.
+- **Then `look:` classes,** where a component's shape differs: `border-border look:border-transparent`. They also beat `lg:` classes (restate as `look:lg:…`), but not old `hover:` ones (restate as `look:hover:…`).
+- **Then `useDesign()`** (`getDesign()` in server code), only where the content differs.
+- **New tokens, in a look only:** `hero`, `hero-foreground`, `hero-muted` and `hero-bar` (the summary card and an unfilled bar on it), `bright` and `bright-foreground` ("+" and filled bars; never text on a light card), `member-bar-1` … `member-bar-12` (a member's colour mixed with 55% white, for bars on the summary card), and the type sizes `text-hero`, `text-hero-md` and `text-hero-sm`.
+- **Typeface:** Google Sans for both alphabets, served from our own site by `next/font`. It isn't preloaded until the release.
+- `src/ui/contrast.test.ts` checks both looks in both modes.
 
 ## Primitives and icons (as built, T011)
 
@@ -192,9 +204,9 @@ Dark mode follows the phone by default, or the member's choice.
 
 ## Gallery for manual review
 
-`/dev/ui` shows every component in every variant, size and state, in Hebrew and English, light and dark, and with each of the six accent palettes. It's available locally and on preview links, never in production. A pull request that adds or changes a component is reviewed there.
+`/dev/ui` shows every component in every variant, size and state, in Hebrew and English, light and dark, and in either look or today's design with each of its six accent palettes. It's available locally and on preview links, never in production. A pull request that adds or changes a component is reviewed there.
 
-- **Switches.** Buttons at the top reload the page with the choice in its address, for example `/dev/ui?lang=en&theme=dark&palette=rose`; the root layout applies it to `<html>`, so overlays and toasts follow too (decision #47). Without them the gallery uses the visitor's own settings (Hebrew, the device's theme and teal when signed out). It works without signing in.
+- **Switches.** Buttons at the top reload the page with the choice in its address, for example `/dev/ui?lang=en&theme=dark&look=night` or `/dev/ui?look=current&palette=rose`; the root layout applies it to `<html>`, so overlays and toasts follow too (decision #47). Without them the gallery uses the visitor's own settings (Hebrew, the device's theme and Ocean when signed out). It works without signing in.
 - **Layout.** `src/app/dev/ui/page.tsx` holds the switches (`GallerySwitches.tsx`) and one file per component in `sections/`, each a `GallerySection` with captioned rows of examples. The sample people in `sections/sample-people.ts` are made up.
 - **Tests** (`tests/e2e/gallery.spec.ts`, on both phones in both languages): every component and state is there (AC-3.1); headings start at the start edge, directional icons flip, nothing is cut, overlaps or sticks out sideways (AC-3.2); dark and light pass axe's contrast check (AC-3.3); a palette changes the accent elements and no other colour on the page (AC-3.4); axe finds nothing, also with a sheet or dialog open, every control is at least 44 × 44, and Tab reaches each one with a focus ring (AC-3.6). `tests/e2e/production/gallery.spec.ts` checks it's "page not found" in production (AC-3.5). `tests/e2e/money-components.spec.ts` uses the spec 003 money components: typing amounts, arrow keys in the category grid and the segmented control, the month in the address, suggesting and creating in the combobox, and amounts' signs and direction. `tests/e2e/pickers.spec.ts` uses the spec 002 pickers: a big picture is shrunk under 300 KB, a file that isn't a picture says so, arrow keys move between colours, and a typed emoji is checked.
 

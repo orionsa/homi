@@ -4,6 +4,8 @@ import { existsSync } from "node:fs";
 import { defineConfig, devices } from "@playwright/test";
 import { generateVAPIDKeys } from "web-push";
 
+import { CURRENT_DESIGN, DESIGN_COOKIE } from "./src/lib/design-cookie";
+
 /**
  * End-to-end tests (spec 001, FR-032; research R14, R18).
  *
@@ -12,6 +14,10 @@ import { generateVAPIDKeys } from "web-push";
  * The frame's layout and navigation tests (tests/e2e/shell/) also run on a
  * computer screen, 1440 × 900, in both languages (spec 006, research R11);
  * feature tests stay on phones, since behaviour doesn't change with width.
+ *
+ * Until today's design is removed (spec 012, T015), half the projects run in
+ * the new look and half in today's design, which production still shows, so
+ * both are tested on both phones and in both languages (research R3).
  * The app runs as a production build (`next build` + `next start`).
  *
  * Run with: npm run test:e2e
@@ -53,6 +59,29 @@ const languages = [
   { name: "en", locale: "en-US" },
 ];
 
+/** The projects that run in today's design; the others run in the new look. */
+const inCurrentDesign = new Set(["phone-ios-en", "phone-android-he", "desktop-en"]);
+
+/** The cookie that shows today's design; browsers a test opens itself get it too. */
+const currentDesign = {
+  cookies: [
+    {
+      name: DESIGN_COOKIE,
+      value: CURRENT_DESIGN,
+      domain: "localhost",
+      path: "/",
+      expires: -1,
+      httpOnly: true,
+      secure: false,
+      sameSite: "Lax" as const,
+    },
+  ],
+  origins: [],
+};
+
+const designOf = (project: string) =>
+  inCurrentDesign.has(project) ? { storageState: currentDesign } : {};
+
 export default defineConfig({
   testDir: "tests/e2e",
   // Fail CI if a test was left with `.only`.
@@ -75,7 +104,11 @@ export default defineConfig({
       languages.map((language) => ({
         name: `${phone.name}-${language.name}`,
         testIgnore: /production\//,
-        use: { ...phone.device, locale: language.locale },
+        use: {
+          ...phone.device,
+          locale: language.locale,
+          ...designOf(`${phone.name}-${language.name}`),
+        },
       })),
     ),
     ...languages.map((language) => ({
@@ -85,6 +118,7 @@ export default defineConfig({
         ...devices["Desktop Chrome"],
         viewport: { width: 1440, height: 900 },
         locale: language.locale,
+        ...designOf(`desktop-${language.name}`),
       },
     })),
     {
