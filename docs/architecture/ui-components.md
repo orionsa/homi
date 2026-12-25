@@ -5,6 +5,7 @@ Every screen is built from one shared library in `src/ui/`. Screens never restyl
 ## Change log
 
 - 2026-11-30: First version.
+- 2026-12-25: Events, Documents and Notifications in the new look (spec 012, T009): each notification is a card, for its buttons. A fact on `SummaryCard` with no letters in it, such as "18:00–19:30", runs in the page's direction, as it does on a row.
 - 2026-12-25: `TotalRow`, the total under a list of amounts; `ListSection` can have a small heading for a group of rows (`titleSize`), a line above it in today's design (`lineAbove`), and a heading of its own among its children (spec 012, T008).
 - 2026-12-25: The calendar in the new look (spec 012, T007): each day of `CalendarWeek` is a card on a phone and the week one card on a computer; `CalendarMonth` is one card with no lines. The week or month switcher sits in a `HeroPanel`.
 - 2026-12-25: Money in the new look (spec 012, T006): `SummaryTiles` draws two tiles without `expenses`, which the summary card has; charts have rounder corners and no lines between their rows; `MoneyRow`'s detail goes onto a second line instead of being cut; `RowEmoji` (new) is the emoji at a row's start; `ListSection` takes a `label` when it has no heading.

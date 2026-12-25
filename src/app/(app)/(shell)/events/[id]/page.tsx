@@ -6,7 +6,7 @@ import { withUserTransaction } from "@/lib/db/transaction";
 import { photoUrl } from "@/lib/photos/paths";
 import { listMembers } from "@/modules/identity";
 import { getEvent, isTaskError, listTasks } from "@/modules/tasks";
-import { Button, Card, Plus, TaskRow, Text, UserText } from "@/ui";
+import { Button, Card, ListSection, Plus, RowList, TaskRow, Text, UserText } from "@/ui";
 
 import { Photos } from "../../tasks/Photos";
 import { taskRowMaker } from "../../tasks/task-rows";
@@ -94,14 +94,11 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
         </dl>
       </Card>
 
-      <section className="flex flex-col gap-2" aria-labelledby="event-tasks">
-        <Text variant="subtitle" as="h2" id="event-tasks">
-          {t("page.tasks")}
-        </Text>
+      <ListSection title={t("page.tasks")} id="event-tasks">
         {event.tasks.length === 0 ? (
           <Text tone="muted">{t("page.noTasks")}</Text>
         ) : (
-          <ul className="flex flex-col" aria-label={t("page.tasks")}>
+          <RowList lines={false} label={t("page.tasks")}>
             {event.tasks.map((task) => (
               <li key={task.id} className="flex items-center gap-2">
                 <div className="min-w-0 flex-1">
@@ -111,7 +108,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
                 <UnlinkTaskButton eventId={event.id} taskId={task.id} />
               </li>
             ))}
-          </ul>
+          </RowList>
         )}
         <div className="flex flex-wrap gap-2">
           <Button
@@ -130,7 +127,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
             }))}
           />
         </div>
-      </section>
+      </ListSection>
 
       <Photos
         owner={{ eventId: event.id }}

@@ -32,7 +32,10 @@ export type SummaryCardProps = {
   title?: string;
   /** How many others there are at the same moment, beside the title: "+1". */
   more?: number;
-  /** Short facts under the title: a time, a date, a place. Typed text is fine. */
+  /**
+   * Short facts under the title: a time, a date, a place. Typed text is fine.
+   * One with no letters ("18:00–19:30") runs in the page's direction, as on a row.
+   */
   details?: readonly string[];
   /** A warning in words, such as "₪240.00 over budget". */
   chip?: string;
@@ -151,7 +154,7 @@ function Drawing({
               ) : null}
               {details.map((detail, index) => (
                 <span key={index} className="min-w-0 wrap-anywhere">
-                  <UserText>{detail}</UserText>
+                  {/\p{L}/u.test(detail) ? <UserText>{detail}</UserText> : detail}
                 </span>
               ))}
             </span>

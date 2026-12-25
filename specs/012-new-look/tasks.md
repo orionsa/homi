@@ -294,12 +294,14 @@ No setup task. The plan (PR #157) and this list are the setup. No new package (p
     4. Finish the trip and open it in the history: the total is there.
     5. Open an empty list: no card, and the usual empty message.
 
-- [ ] T009 [US3] Restyle Events, Documents and Notifications, with the first two's summary cards, in src/app/(app)/(shell)/summary/events.ts and documents.ts
+- [x] T009 [US3] Restyle Events, Documents and Notifications, with the first two's summary cards, in src/app/(app)/(shell)/summary/events.ts and documents.ts
   - **Blocked by**: T002, T003, T004
-  - **Covers**: AC-3.1 (Events and Documents), AC-3.2 (Events and Documents), AC-3.6 (Events and Documents), AC-3.8 (Events and Documents)
+  - **Covers**: AC-3.1 (Events and Documents), AC-3.2 (Events and Documents), AC-3.6 (Events and Documents), AC-3.8 (Events and Documents), AC-1.1 (Notifications)
   - **Files**:
     - (shell)/summary/events.ts, EventsSummary.tsx, documents.ts, DocumentsSummary.tsx (new, + tests);
-    - (shell)/events/page.tsx, events/[id]/page.tsx, events/deleted/page.tsx, documents/page.tsx, documents/DocumentsList.tsx, documents/DocumentFilters.tsx, documents/[id]/page.tsx, documents/deleted/page.tsx, notifications/page.tsx, notifications/NotificationRow.tsx;
+    - (shell)/events/page.tsx, events/[id]/page.tsx, documents/page.tsx, documents/DocumentsList.tsx, documents/DocumentFilters.tsx, documents/FileField.tsx, documents/[id]/page.tsx, notifications/page.tsx;
+    - src/lib/format.ts (`formatWeekday`, + test), tasks/calendar/page.tsx (uses it), src/ui/components/SummaryCard.tsx (a time or dates run in the page's direction), tests/e2e/documents.spec.ts;
+    - Unchanged: events/deleted/page.tsx, documents/deleted/page.tsx and NotificationRow.tsx (already the new look's after T002).
     - messages/he.json, messages/en.json, tests/e2e/look/events-documents.spec.ts (new).
   - **Acceptance criteria**:
     - The cards follow contracts/summary-cards.md, "Events, Upcoming" and "Documents". Documents' card is under the filters and follows them.
@@ -312,6 +314,7 @@ No setup task. The plan (PR #157) and this list are the setup. No new package (p
     - Unit "012 AC-3.6 without an upcoming event, or anything in Renew soon, there's no card".
     - E2E "012 AC-3.1 Events and Documents open with their card".
     - E2E "012 AC-3.8 tapping the card opens the event, and the document".
+    - E2E "012 AC-1.1 each notification is a card, and an unread one says so in words".
   - **How to test manually** (preview link):
     1. Events: the card is the next event that hasn't started. Tap it: it opens. "Past" has no card.
     2. Documents: the card is the first one in "Renew soon", with the same number of days. Tap it.

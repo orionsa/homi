@@ -3,7 +3,7 @@ import { z } from "zod";
 
 import { withUserTransaction } from "@/lib/db/transaction";
 import { listMine, type NotificationAction } from "@/modules/notifications";
-import { Bell, Button, EmptyState, FormWidth, PageBody, TopBar } from "@/ui";
+import { Bell, Button, EmptyState, FormWidth, PageBody, RowList, TopBar } from "@/ui";
 
 import { documentsReleased } from "../documents/documents-server";
 import { actionsThatApply } from "./act";
@@ -61,9 +61,9 @@ export default async function NotificationsPage({
             {page.notifications.length === 0 ? (
               <EmptyState icon={Bell} title={t("empty")} />
             ) : (
-              <ul className="flex flex-col" aria-label={t("label")}>
+              <RowList cards label={t("label")}>
                 {page.notifications.map((notification) => (
-                  <li key={notification.id} className="border-b border-border last:border-b-0">
+                  <li key={notification.id}>
                     <NotificationRow
                       notification={notification}
                       actions={actions.get(notification.id) ?? []}
@@ -72,7 +72,7 @@ export default async function NotificationsPage({
                     />
                   </li>
                 ))}
-              </ul>
+              </RowList>
             )}
             {page.next ? (
               <div>

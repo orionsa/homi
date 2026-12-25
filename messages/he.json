@@ -2111,6 +2111,13 @@
       "of": "מתוך {count}",
       "listSentence": "{count, plural, one {פריט אחד} other {# פריטים}} ברשימה.",
       "cartSentence": "{inCart} מתוך {count, plural, one {פריט אחד} other {# פריטים}} בעגלה."
+    },
+    "events": {
+      "next": "האירוע הבא: {title}, {weekday},"
+    },
+    "documents": {
+      "today": "היום",
+      "days": "{count, plural, one {יום} other {ימים}}"
     }
   },
   "ui": {

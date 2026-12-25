@@ -21,6 +21,7 @@ The app is designed for a phone held in one hand first, with a real layout on co
 - 2026-12-19: Today's Renewals section, right after Coming up (spec 010, accepted with the spec; plan).
 - 2026-12-25: Today opens with its summary card in the new look, above "Waiting for my answer" (spec 012, T005).
 - 2026-12-25: In the new look, Money opens with a card with the month's expenses and what's left in the budgets (spec 012, T006).
+- 2026-12-25: In the new look, upcoming events open with a card with the next event that hasn't started, and documents with the soonest one in "Renew soon" and its days left; tapping the card opens it (spec 012, T009).
 - 2026-12-25: In the new look, a shopping list opens with a card with how many items it has and who is going shopping; in shopping mode, how many are in the cart, with a bar per item (spec 012, T008).
 - 2026-12-25: In the new look, "My tasks" opens with a card with how many of its tasks are due this week, by day (spec 012, T007).
 - 2026-12-22: Small celebrations move to phase 3, after some real use ([overview](00-overview.md#phases)) (product owner).

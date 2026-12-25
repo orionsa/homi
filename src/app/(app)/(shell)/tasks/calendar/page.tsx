@@ -1,6 +1,6 @@
 import { getLocale, getTranslations } from "next-intl/server";
 
-import { formatDay, formatMonth } from "@/lib/format";
+import { formatDay, formatMonth, formatWeekday } from "@/lib/format";
 import { addMonths, isDay, monthOf, todayIn, type Day } from "@/lib/months";
 import { withUserTransaction } from "@/lib/db/transaction";
 import {
@@ -40,12 +40,6 @@ function calendarHref(view: View, date?: Day): string {
   });
   const query = params.toString();
   return query ? `/tasks/calendar?${query}` : "/tasks/calendar";
-}
-
-/** A day's name in the page's language, from the day itself, in UTC so the day never shifts. */
-function weekdayName(locale: string, style: "long" | "short") {
-  const format = new Intl.DateTimeFormat(locale, { weekday: style, timeZone: "UTC" });
-  return (day: Day) => format.format(new Date(`${day}T00:00:00Z`));
 }
 
 /**
@@ -116,8 +110,8 @@ export default async function CalendarPage({
   });
 
   const week = layoutWeek(items, weekStart);
-  const longDay = weekdayName(locale, "long");
-  const shortDay = weekdayName(locale, "short");
+  const longDay = (day: Day) => formatWeekday(day, locale);
+  const shortDay = (day: Day) => formatWeekday(day, locale, "short");
   const dayLabel = (day: Day) => `${longDay(day)} ${formatDay(day)}`;
 
   const previous = view === "week" ? addDays(weekStart, -7) : `${addMonths(month, -1)}-01`;

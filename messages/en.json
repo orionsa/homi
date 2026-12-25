@@ -2111,6 +2111,13 @@
       "of": "of {count}",
       "listSentence": "{count, plural, one {1 item} other {# items}} on the list.",
       "cartSentence": "{inCart} of {count, plural, one {1 item} other {# items}} in the cart."
+    },
+    "events": {
+      "next": "Next event: {title}, {weekday},"
+    },
+    "documents": {
+      "today": "Today",
+      "days": "{count, plural, one {day} other {days}}"
     }
   },
   "ui": {

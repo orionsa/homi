@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 
-import { Button, Select, type SelectOption, Text, X } from "@/ui";
+import { Button, ListSection, Select, type SelectOption, Text, X } from "@/ui";
 
 /** The filters as the address has them (`?member=&car=&type=`). */
 export type DocumentFilterValues = { member?: string; car?: string; type?: string };
@@ -44,7 +44,7 @@ export function DocumentFilters({
   const filtered = FILTER_KEYS.some((key) => values[key]);
 
   return (
-    <section aria-label={t("label")} className="flex flex-col gap-3">
+    <ListSection label={t("label")} gap="md">
       <Text tone="muted" variant="caption">
         {t("hint")}
       </Text>
@@ -70,6 +70,6 @@ export function DocumentFilters({
           </Button>
         </div>
       ) : null}
-    </section>
+    </ListSection>
   );
 }

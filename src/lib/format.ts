@@ -83,6 +83,20 @@ export function formatMonth(month: string, locale: string): string {
 }
 
 /**
+ * A day's name in the person's language: "Tuesday", "יום שלישי", or short,
+ * "Tue". Read in UTC, as `formatMonth` is, so the day never shifts.
+ */
+export function formatWeekday(
+  day: string,
+  locale: string,
+  style: "long" | "short" = "long",
+): string {
+  return new Intl.DateTimeFormat(locale, { weekday: style, timeZone: "UTC" }).format(
+    new Date(`${day}T00:00:00Z`),
+  );
+}
+
+/**
  * A day in the house's calendar ("2027-03-02", src/lib/months.ts) shown like
  * every other date: "02/03/2027". A day isn't a moment, so no time zone is
  * involved.

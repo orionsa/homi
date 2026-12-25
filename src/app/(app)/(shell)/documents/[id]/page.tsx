@@ -12,7 +12,17 @@ import {
   listDocuments,
   renewalKindFor,
 } from "@/modules/documents";
-import { Card, Chip, Columns, firstWord, Text, TextLink, UserText } from "@/ui";
+import {
+  Card,
+  Chip,
+  Columns,
+  firstWord,
+  ListSection,
+  RowList,
+  Text,
+  TextLink,
+  UserText,
+} from "@/ui";
 
 import { documentWords, shownFile } from "../document-shown";
 import { documentsPage } from "../documents-server";
@@ -119,10 +129,7 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
               <DocumentFile documentId={document.id} file={shownFile(document.file)} />
             )}
 
-            <section className="flex flex-col gap-2" aria-labelledby="document-renewal">
-              <Text variant="subtitle" as="h2" id="document-renewal">
-                {t("page.renewal")}
-              </Text>
+            <ListSection title={t("page.renewal")} id="document-renewal">
               {state ? (
                 <div className="flex">
                   <Chip tone={state.tone}>{state.label}</Chip>
@@ -158,16 +165,13 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
                   <RecreateRenewal documentId={document.id} />
                 </>
               ) : null}
-            </section>
+            </ListSection>
 
-            <section className="flex flex-col gap-2" aria-labelledby="document-history">
-              <Text variant="subtitle" as="h2" id="document-history">
-                {t("page.history")}
-              </Text>
+            <ListSection title={t("page.history")} id="document-history">
               {document.history.length === 0 ? (
                 <Text tone="muted">{t("page.noHistory")}</Text>
               ) : (
-                <ul className="flex flex-col gap-1" aria-label={t("page.history")}>
+                <RowList lines="tight" label={t("page.history")}>
                   {document.history.map((entry) => (
                     <li key={entry.taskId}>
                       <Text>
@@ -179,9 +183,9 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
                       </Text>
                     </li>
                   ))}
-                </ul>
+                </RowList>
               )}
-            </section>
+            </ListSection>
             <DocumentButtons documentId={document.id} />
           </>
         }

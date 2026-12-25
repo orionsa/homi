@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 
 import { withUserTransaction } from "@/lib/db/transaction";
+import { getDesign } from "@/lib/look";
 import {
   documentFiltersSchema,
   listDocuments,
@@ -9,6 +10,7 @@ import {
 } from "@/modules/documents";
 import { Button, EmptyState, FileText, Plus, Text, Trash2, type SelectOption } from "@/ui";
 
+import { DocumentsSummary } from "../summary/DocumentsSummary";
 import { documentWords } from "./document-shown";
 import { documentsPage } from "./documents-server";
 import { DocumentFilters, type DocumentFilterValues } from "./DocumentFilters";
@@ -35,7 +37,8 @@ function filtersFrom(params: Params): { values: DocumentFilterValues; filters: F
  * the house's documents in three groups, "Renew soon", "Later" and
  * "Expired", each row with its owner, expiry date, how far it is and its
  * renewal state in words; filters by member, car and type that combine and
- * clear (AC-3.3). With none, one line on what Documents is for, and "Add".
+ * clear (AC-3.3). In the new look, the soonest renewal is on a card under the
+ * filters (spec 012, AC-3.1). With none, one line on what Documents is for, and "Add".
  */
 /** "Deleted documents", at the bottom of the list (AC-6.2). */
 async function DeletedLink() {
@@ -58,6 +61,8 @@ export default async function DocumentsPage({ searchParams }: { searchParams: Pr
     const everything = await listDocuments(tx);
     return { all: everything, shown: filtered ? await listDocuments(tx, filters) : everything };
   });
+
+  const inNewLook = (await getDesign()).kind === "look";
 
   if (all.length === 0) {
     return (
@@ -84,6 +89,7 @@ export default async function DocumentsPage({ searchParams }: { searchParams: Pr
         </Button>
       </div>
       <DocumentFilters values={values} options={await filterOptions(all)} />
+      {inNewLook ? <DocumentsSummary documents={shown} /> : null}
       {shown.length === 0 ? (
         <Text tone="muted">{t("filters.none")}</Text>
       ) : (
