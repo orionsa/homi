@@ -1,6 +1,6 @@
 # Data model: A new look for Homi
 
-One migration, `00NN_house_look.sql`, in task T012 ([research R4, R9](research.md)). Nothing else is stored: summary cards are worked out when a screen opens.
+One migration, `0044_house_look.sql`, in task T012 ([research R4, R9](research.md)). Nothing else is stored: summary cards are worked out when a screen opens.
 
 ## `identity.houses`
 

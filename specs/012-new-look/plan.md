@@ -152,7 +152,7 @@ src/app/
 src/modules/identity/          # `look` in the schema, createHouse, updateHouse, getCurrentMember (T013)
 
 supabase/
-├── migrations/00NN_house_look.sql   # next free number (T012)
+├── migrations/0044_house_look.sql   # T012
 └── tests/house_look.test.sql
 
 tests/e2e/

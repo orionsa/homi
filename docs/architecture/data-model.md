@@ -29,6 +29,7 @@ The tables behind Homi, one Postgres schema per module. This is the design-level
 - 2026-12-19: `finance.categories.color` is 1–24 and unique per house among categories not deleted (migration 0033, decision #91); `notifications.queue` announces each row added, read, withdrawn or removed on its person's Realtime channel (migration 0034, decision #92).
 - 2026-12-19: documents planned (spec 010, plan): `documents.documents` and `documents.renewal_snoozes`, two renewal columns on `tasks.tasks`, the `documents` bucket (migrations 0035–0038, not yet built).
 - 2026-12-22: google, new for spec 011: `drive_connections`, `drive_tokens`, `spreadsheets`, `export_runs` (plan; decisions #97–#101).
+- 2026-12-25: `identity.houses.look` (`ocean` or `night`; every house starts on `ocean`), a second `identity.create_house` that takes it, the switch `look`, and a rule that lets signed-out visitors read that one switch's name and value (spec 012, T012, migration 0044; decision #104). No code reads them until T013.
 
 ## Conventions (every table)
 
@@ -48,7 +49,7 @@ The tables behind Homi, one Postgres schema per module. This is the design-level
 
 | Table | Key fields |
 | --- | --- |
-| `houses` | name, emoji, cover photo path, accent colour, time zone (default `Asia/Jerusalem`), digest day and time |
+| `houses` | name, emoji, cover photo path, accent colour, look (`ocean` / `night`), time zone (default `Asia/Jerusalem`), digest day and time |
 | `members` | house, `user_id` (Supabase auth user; null for kids), display name, photo path, colour, role (`admin` / `adult` / `kid`), birth date (kids only), language (`he` / `en`), theme preference, removed at, removed by, removed reason (`removed` / `left` / `house_deleted`) |
 | `invites` | house, token hash (SHA-256; the token itself is never stored), created by, expires at (7 days), cancelled at and by, used at and by |
 | `setup_steps` | house, step (`you` / `members` / `money`; later specs add theirs), member (for personal steps), finished at |
@@ -168,7 +169,7 @@ Every google table is readable only by its own member. Exact rules: [spec 011 da
 | Table | Key fields |
 | --- | --- |
 | `audit_log` | house, table name, row id, action (`insert` / `update` / `soft_delete` / `restore`), changed fields (before / after as JSON), actor member, at |
-| `release_switches` | feature, enabled in production (global, not per house) |
+| `release_switches` | feature, enabled in production (global, not per house); signed-out visitors read only `look` |
 | `job_runs` | job, last started, last finished, last status (global) |
 | `sign_in_failures` | hashed email, failed at: Homi's limit on failed password sign-ins (global; decision #44) |
 

@@ -394,11 +394,11 @@ No setup task. The plan (PR #157) and this list are the setup. No new package (p
 
 **Independent test**: with `look` off, a production build shows today's design; on, the new one everywhere; off again, today's design with the old accent colour.
 
-- [ ] T012 [US2] Add the house's look, the `look` switch, the visitors' read rule and the new create-house function, in supabase/migrations/00NN_house_look.sql
+- [x] T012 [US2] Add the house's look, the `look` switch, the visitors' read rule and the new create-house function, in supabase/migrations/0044_house_look.sql
   - **Blocked by**: every open pull request that has a migration (research R9). No code of T001–T011.
   - **Covers**: AC-2.4 (database part), AC-2.5 (database part), AC-6.2 (database part)
   - **Files**:
-    - supabase/migrations/00NN_house_look.sql (the next free number then), supabase/tests/house_look.test.sql (new);
+    - supabase/migrations/0044_house_look.sql, supabase/tests/house_look.test.sql (new), supabase/tests/identity.test.sql (the list of columns);
     - src/lib/db/types.ts (regenerated with `npm run db:types`);
     - tests/integration/release.test.ts (T001's exception goes; `look` is off);
     - docs/architecture/data-model.md; specs/011-sheets-export/tasks.md only if this takes a number it names.
