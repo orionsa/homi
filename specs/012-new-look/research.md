@@ -38,8 +38,8 @@ The decisions behind [plan.md](plan.md), checked against the code on `main` on 2
 
 ## R4. The database change, and visitors
 
-- **Decision:** a new column `identity.houses.look`, `'ocean'` by default, beside `accent_palette`, which stays untouched until T014. Every existing house is on Ocean without touching a row's meaning (AC-2.4), and turning the switch off brings back the old accent (AC-6.3).
-- **Creating a house:** a second version of `identity.create_house` takes the look. The old one stays until T014, because the code running during the deploy still calls it.
+- **Decision:** a new column `identity.houses.look`, `'ocean'` by default, beside `accent_palette`, which stays untouched until T016. Every existing house is on Ocean without touching a row's meaning (AC-2.4), and turning the switch off brings back the old accent (AC-6.3).
+- **Creating a house:** a second version of `identity.create_house` takes the look. The old one stays until T016, because the code running during the deploy still calls it.
 - **Visitors:** signed-out people can't read `platform.release_switches` today, so sign-in and the homepage couldn't follow the switch (AC-6.2). They get to read one row, `look`, and only its name and value. The read runs in the existing visitor transaction, once per request, only in production and only when signed out. If it fails, today's design is shown and the page still works.
 - **Two steps:** after a merge, Vercel deploys the code while the migration runs, in either order. Every page reads the house, so code that asks for a missing column would break every page. T012 adds the column; T013, merged later, reads it.
 - **Alternatives:**
@@ -76,7 +76,7 @@ The decisions behind [plan.md](plan.md), checked against the code on `main` on 2
 
 - **Decision:** Google Sans, Latin and Hebrew subsets, weights 400–700, through `next/font/google`, served from Homi's own address. It's in the installed Next.js's font list, under the SIL Open Font License.
 - **Size:** 48 KB for both subsets, the same as Noto Sans's (measured 2026-12-25).
-- **Loading:** a browser downloads only the typeface a page uses, but Next.js also asks it to fetch preloaded ones early. Until T013 only Noto Sans is preloaded, so production fetches nothing extra; T013 swaps them.
+- **Loading:** a browser downloads only the typeface a page uses, but Next.js also asks it to fetch preloaded ones early. Until T014 only Noto Sans is preloaded, so production fetches nothing extra; T014 swaps them.
 - **One family for both languages** also ends the small mismatch in weight between Hebrew and Latin words on one line.
 
 ## R8. Charts and the hatched pattern
@@ -95,4 +95,4 @@ The decisions behind [plan.md](plan.md), checked against the code on `main` on 2
 | Criterion | Why | Closest automated check |
 | --- | --- | --- |
 | AC-6.6, speed | Needs the real network and test address | A test counts database transactions per screen: signed-in screens have as many as before |
-| AC-6.7, two weeks in production | It's a period of real use, then a decision | T014's test: no old palette, `look:` prefix or switch is left in the code |
+| AC-6.7, two weeks in production | It's a period of real use, then a decision | T015's and T016's tests: no old palette, `look:` prefix or switch is left in the code or the database |

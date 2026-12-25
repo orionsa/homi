@@ -43,7 +43,7 @@ Decisions and their reasons: [research.md](research.md). Contracts: [the look an
 
 **Constraints**: start and end only, Hebrew first; `main` releasable after every merge; the old design unchanged in production until the switch; free tiers
 
-**Scale/Scope**: about 75 screens; about 60 shared components, 49 of them with styles that change; 6 summary cards. Outside `src/ui`, only 6 files carry their own card or line styles today.
+**Scale/Scope**: about 75 screens; about 60 shared components, 49 of them with styles that change; 6 summary cards. Outside `src/ui`, only 8 files carry their own card or line styles today.
 
 ## Constitution Check
 
@@ -56,11 +56,11 @@ Decisions and their reasons: [research.md](research.md). Contracts: [the look an
 | III. Data safety | The column sits on `identity.houses`, which already has audit columns, the audit log and house isolation. Old accent colours stay until the clean-up. | Pass |
 | IV. Every acceptance criterion tested | Each maps to a test named `012 AC-x.y` and a quickstart step. AC-6.6 (speed over the real network) and AC-6.7 (two weeks in production) are manual-only, with their closest automated checks (R10). | Pass |
 | V. Simplicity and zero cost | No new package or service. No second set of components. | Pass |
-| VI. Mobile-first, Hebrew-first, one design system | All styling stays in `@/ui`; the 6 files outside it move onto shared pieces. Logical directions only. | Pass |
-| VII. Reviewable by a human | 14 tasks, one part of the app each, checked against the mockups. | Pass |
+| VI. Mobile-first, Hebrew-first, one design system | All styling stays in `@/ui`; the 8 files outside it move onto shared pieces. Logical directions only. | Pass |
+| VII. Reviewable by a human | 16 tasks, one part of the app each, checked against the mockups. | Pass |
 | VIII. Public repository, production-ready | The switch hides everything until release. Showing the old design is refused in production (R3). Visitors gain one yes/no value, no personal data. | Pass |
 
-**Post-design re-check (after Phase 1):** Pass. Complexity Tracking is empty: keeping two designs in one component is temporary, and T014 removes it.
+**Post-design re-check (after Phase 1):** Pass. Complexity Tracking is empty: keeping two designs in one component is temporary, and T015 removes it.
 
 ## Flagged for the owner
 
@@ -91,8 +91,12 @@ Each task is one pull request into `main`, or part of a batch. "Covers" lists th
 10. **T010 — Everything else signed in:** settings, members, profile, guided setup, and every form. Covers AC-1.1 (part).
 11. **T011 — Visitors' screens:** homepage, privacy, terms, sign-in, joining, creating a house, no house; the phone's bar colour and the installed app's loading colour. Covers AC-1.6.
 12. **T012 — The database change, on its own:** the column, the switch's row, the visitors' read rule, and the new version of the create-house function. Nothing uses them yet (R4). Covers AC-2.4, AC-2.5 (database part).
-13. **T013 — Choosing the look, and the release.** House settings, creating a house, the switch for visitors, the production-mode test that turns it on and off, a last walk through every screen (spec 011's included), speed, the documents and release notes. Then the owner turns `look` on. Covers AC-2.1–AC-2.6, AC-6.1–AC-6.4, AC-6.6.
-14. **T014 — Remove the old design,** two weeks after the release and only when the owner agrees. Covers AC-6.7.
+13. **T013 — Choosing the look.** House settings, creating a house, and the switch for visitors. Covers AC-2.1–AC-2.6, AC-6.2 (part).
+14. **T014 — The last checks and the release.** The production-mode test that turns the switch on and off, a last walk through every screen (spec 011's included), speed, the documents and release notes. Then the owner turns `look` on. Covers AC-1.1, AC-6.1–AC-6.4, AC-6.6.
+15. **T015 — Remove the old design from the code,** two weeks after the release and only when the owner agrees. Covers AC-6.7 (part).
+16. **T016 — Remove what's left of it from the database,** in the pull request after (R4). Covers AC-6.7 (part).
+
+*Changed with the task list (2026-12-25): the release and the database clean-up became tasks of their own (T014, T016), so each can be reviewed in one sitting.*
 
 **With spec 011 (the export):**
 
@@ -100,7 +104,7 @@ Each task is one pull request into `main`, or part of a batch. "Covers" lists th
 - T012 needs every other pull request with a migration merged first. It takes the next free number at that point (R9).
 - Both specs edit `messages/*.json`, `FEATURES` and the money settings screen. Whichever merges second is updated from `main`.
 
-**Owner first:** nothing until T013, when you turn the switch on.
+**Owner first:** nothing until T014, when you turn the switch on.
 
 ## Project Structure
 
@@ -118,7 +122,7 @@ specs/012-new-look/
 │   ├── summary-cards.md       # each card's number, bars, sentence and link
 │   └── ui-components.md       # new and changed @/ui pieces
 ├── checklists/requirements.md
-└── tasks.md                   # next step (/speckit-tasks)
+└── tasks.md                   # 16 tasks
 ```
 
 ### Source Code (repository root)
@@ -128,7 +132,7 @@ New or changed in this spec:
 ```text
 src/ui/
 ├── tokens.css                 # [data-look="ocean"], [data-look="night"]; new "hero" and "bright" colours
-├── looks.ts                   # the two looks' ids (T014 removes palettes.ts)
+├── looks.ts                   # the two looks' ids (T015 removes palettes.ts)
 ├── fonts.ts                   # Google Sans beside Noto Sans
 ├── contrast.test.ts           # every pair, both looks, both modes
 ├── DesignProvider.tsx         # useDesign() for browser components
@@ -164,7 +168,7 @@ playwright.config.ts           # which design each phone project runs in
 | Risk | What we do |
 | --- | --- |
 | A change for the new look alters today's design in production | Old classes stay as they are, new ones carry `look:`. Two of the four phone test runs stay in the old design. |
-| A screen is missed | T013's test opens every page of the app and fails on any element that still has an old card outline or the old typeface. |
+| A screen is missed | T014's test opens every page of the app and fails on any element that still has an old card outline or the old typeface. |
 | A summary number disagrees with its list | The functions take the very data the page draws, and tests compare the two in the seeded house (SC-005). |
 | The two specs collide in the database | One migration, in its own task, after the export's open one is merged (R9). |
 | A deploy gets ahead of its migration | T012 ships the column before T013's code reads it (R4). |

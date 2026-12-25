@@ -33,4 +33,4 @@ Every piece is exported from `src/ui/index.ts`, shown in the gallery in both loo
 
 ## Moved onto shared pieces
 
-These files style cards or lines themselves today, and stop: `TodayWaiting.tsx`, `tasks/page.tsx`, `shopping/trips/[id]/page.tsx`, `profile/ChoiceButton.tsx`, `BudgetsList.tsx`, `notifications/page.tsx`. A small `RowList` in `@/ui` draws the gap or the line for them.
+These files style cards or lines themselves today, and stop: `TodayWaiting.tsx`, `tasks/page.tsx`, `shopping/trips/[id]/page.tsx`, `profile/ChoiceButton.tsx`, `BudgetsList.tsx`, `notifications/page.tsx`, `ShopView.tsx`, `dashboard/Stores.tsx`. A small `RowList` in `@/ui` draws the gap or the line for them.
