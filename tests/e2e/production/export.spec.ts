@@ -4,7 +4,9 @@ import { signInMember } from "./sign-in-member";
 // Spec 011 (AC-6.7): on the production-mode build, with `export` off as it is
 // until the owner turns it on. `finance` is off there too; that `export`
 // alone hides the row and the page is checked on the code, in
-// src/app/(app)/(shell)/money/release-gate.test.ts.
+// src/app/(app)/(shell)/money/release-gate.test.ts. This copy has no Google
+// settings either; that the switch alone closes the Google addresses is in
+// tests/integration/google-connect.test.ts.
 test("011 AC-6.7 with export off there is no settings row, and the export and Google addresses are not found", async ({
   page,
   context,

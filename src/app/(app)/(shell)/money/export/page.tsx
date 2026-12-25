@@ -55,8 +55,10 @@ export default async function ExportPage({
       ) : (
         <Text tone="muted">{t("notSetUp")}</Text>
       )}
-      {screen?.connected && screen.money.kind === "ok" ? (
+      {screen?.connected &&
+      (screen.money.kind === "ok" || screen.running || screen.latest !== null) ? (
         <ExportNow
+          canExport={screen.money.kind === "ok"}
           running={screen.running}
           lastExport={screen.lastExport}
           latestUrl={screen.latest?.url ?? null}

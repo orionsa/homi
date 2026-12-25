@@ -1,5 +1,6 @@
 import type { Page, TestInfo } from "@playwright/test";
 
+import { todayIn } from "../../src/lib/months";
 import {
   addDefaultCategories,
   addExpenseTo,
@@ -19,7 +20,7 @@ const TEXT = {
     row: "ייצוא ל־Google Sheets",
     what: /לשונית לכל חודש/,
     where: /גיליון חדש ב־Google Drive שלכם/,
-    access: /רק את הקבצים שהוא יוצר/,
+    access: /רק את הקבצים שהיא יוצרת/,
     connect: "חיבור Google Drive",
     connectedAs: "מחובר בתור",
     notConnected: "לא מחובר",
@@ -27,7 +28,7 @@ const TEXT = {
     nothing: /עדיין אין מה לייצא/,
     tooLong: /0026.*עד 10 שנים/,
     exportNow: "ייצוא עכשיו",
-    working: /הומי מכין את הגיליון/,
+    working: /הומי מכינה את הגיליון/,
     ready: "הגיליון שלכם מוכן.",
     open: "פתיחה ב־Google Sheets",
     failed: /הייצוא לא הצליח/,
@@ -55,7 +56,7 @@ const TEXT = {
   },
 };
 const languageOf = (testInfo: TestInfo) => (isHebrew(testInfo.project.use.locale) ? "he" : "en");
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => todayIn("Asia/Jerusalem");
 
 /** A house of two adults, with an expense today unless `paidOn` says otherwise. */
 async function moneyHouse(
@@ -209,7 +210,8 @@ test("011 AC-1.6 exporting again links to the new spreadsheet", async ({
   const first = (await link.getAttribute("href"))!;
   await page.getByRole("button", { name: text.exportNow }).click();
   await expect(link).not.toHaveAttribute("href", first, { timeout: 15_000 });
-  // The first one is still there, and not in the trash.
+  // The first one is still there. That it isn't in the trash, and unchanged,
+  // is in tests/integration/google-export.test.ts.
   expect((await page.request.get(first)).ok()).toBe(true);
 });
 
@@ -222,7 +224,7 @@ test("011 AC-1.7 leaving during an export and coming back shows the result", asy
   await setGoogle(page, account, "waiting");
   await page.getByRole("button", { name: text.exportNow }).click();
   await expect(page.getByText(text.working)).toBeVisible();
-  await expect(page.getByRole("button", { name: text.exportNow })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: text.exportNow })).toBeDisabled();
   await page.goto("/money/settings");
   await setGoogle(page, account, "ok");
   await page.goto("/money/export");
@@ -242,4 +244,27 @@ test("011 AC-1.8 a failed export says so and can be tried again", async ({
   await setGoogle(page, account, "ok");
   await page.getByRole("button", { name: text.tryAgain }).click();
   await expect(page.getByText(text.ready)).toBeVisible({ timeout: 15_000 });
+});
+
+test("011 AC-1.6 money from the year 0026 stops new exports, and the earlier spreadsheet stays", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = TEXT[languageOf(testInfo)];
+  const house = await moneyHouse(testInfo, newcomer, outsider);
+  await signInTo(page, newcomer, "/money/export");
+  await connect(page, text.connect, newAccount());
+  await page.getByRole("button", { name: text.exportNow }).click();
+  await expect(page.getByText(text.ready)).toBeVisible({ timeout: 15_000 });
+  await addExpenseTo(house.houseId, {
+    paidBy: house.adminId,
+    category: "supermarket",
+    amount: 100,
+    paidOn: "0026-03-05",
+  });
+  await page.goto("/money/export");
+  await expect(page.getByText(text.tooLong)).toBeVisible();
+  await expect(page.getByRole("link", { name: text.open })).toBeVisible();
+  await expect(page.getByRole("button", { name: text.exportNow })).toHaveCount(0);
 });

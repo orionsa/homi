@@ -4,8 +4,9 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useEffect, useTransition } from "react";
 
-import { Button, Card, Loader, Text } from "@/ui";
+import { Button, Card, Text } from "@/ui";
 
+import { unlessOffline } from "../../shopping/live-refresh";
 import { exportNowAction } from "./actions";
 
 /** How often the screen looks whether the export is done (research R8). */
@@ -17,10 +18,13 @@ const CHECK_EVERY_MS = 3_000;
  * ends or the screen closes. Homi finishes it either way.
  */
 export function ExportNow({
+  canExport,
   running,
   lastExport,
   latestUrl,
 }: {
+  /** False when there's nothing to export now; an earlier spreadsheet still shows. */
+  canExport: boolean;
   running: boolean;
   lastExport: "ok" | "failed" | null;
   /** The newest spreadsheet, which a failed export after it leaves alone. */
@@ -32,11 +36,15 @@ export function ExportNow({
 
   useEffect(() => {
     if (!running) return;
-    const timer = setInterval(() => router.refresh(), CHECK_EVERY_MS);
+    const timer = setInterval(
+      unlessOffline(() => router.refresh()),
+      CHECK_EVERY_MS,
+    );
     return () => clearInterval(timer);
   }, [running, router]);
 
   const failed = !running && lastExport === "failed";
+  const ready = !running && !failed && latestUrl !== null;
   return (
     <Card as="section" labelledBy="export-spreadsheet">
       <div className="flex flex-col items-start gap-3">
@@ -49,33 +57,25 @@ export function ExportNow({
             <Text>{t("working")}</Text>
           ) : failed ? (
             <Text tone="danger">{t("failed")}</Text>
-          ) : latestUrl ? (
+          ) : ready ? (
             <Text>{t("ready")}</Text>
           ) : null}
         </div>
-        {running ? (
-          <Loader label={t("workingLabel")} />
-        ) : (
-          <>
-            {latestUrl ? (
-              <Button
-                href={latestUrl}
-                external="new-tab"
-                variant={failed ? "secondary" : "primary"}
-              >
-                {t(failed ? "openEarlier" : "open")}
-              </Button>
-            ) : null}
-            {latestUrl && !failed ? <Text tone="muted">{t("again")}</Text> : null}
-            <Button
-              variant={latestUrl && !failed ? "secondary" : "primary"}
-              loading={starting}
-              onClick={() => startTransition(() => exportNowAction())}
-            >
-              {t(failed ? "tryAgain" : "exportNow")}
-            </Button>
-          </>
-        )}
+        {latestUrl ? (
+          <Button href={latestUrl} external="new-tab" variant={ready ? "primary" : "secondary"}>
+            {t(ready ? "open" : "openEarlier")}
+          </Button>
+        ) : null}
+        {ready && canExport ? <Text tone="muted">{t("again")}</Text> : null}
+        {canExport ? (
+          <Button
+            variant={ready ? "secondary" : "primary"}
+            loading={starting || running}
+            onClick={() => startTransition(() => exportNowAction())}
+          >
+            {t(failed ? "tryAgain" : "exportNow")}
+          </Button>
+        ) : null}
       </div>
     </Card>
   );
