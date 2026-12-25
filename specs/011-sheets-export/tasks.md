@@ -75,7 +75,7 @@ No setup task. The plan (PR #154) and this list are the setup. No new package (p
     - The convention test passes for all four tables.
   - **How to test manually**: `npm run db:reset && npm run test:db`: passes. In local Supabase Studio, `google` has four tables and the switch `export` is off.
 
-- [ ] T002 [P] Add the google module's skeleton and its pure rules for the token, `state`, "due tonight" and failures, in src/modules/google/rules/
+- [x] T002 [P] Add the google module's skeleton and its pure rules for the token, `state`, "due tonight" and failures, in src/modules/google/rules/
   - **Blocked by**: none
   - **Covers**: AC-3.8 (rule part), AC-4.1 (rule part), AC-4.2 (rule part), AC-4.3 (rule part), AC-6.6 (encryption part)
   - **Files**:
