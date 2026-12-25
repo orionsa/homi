@@ -103,7 +103,7 @@ Points the spec doesn't settle, which this plan decides. Tell me if you want any
 4. **The other adults in the house don't see your Google account or your spreadsheets** (data-model.md: own-member policy). Each adult's export is their own.
 5. **A refresh replaces Homi's tabs in full each night.** It can't merge edits made inside them; the About tab says so (R6, AC-3.4).
 6. **The nightly refresh runs a little after 03:00 house time** (hourly job at minute 45), up to 20 spreadsheets an hour (R9).
-7. **Disconnecting also asks Google to revoke Homi's access.** If Google can't be reached at that moment, Homi has still forgotten the token; you can also remove "Homi Drive" in your Google account (R4, R11).
+7. **Disconnecting makes Homi forget the access; it doesn't ask Google to revoke it** (changed with the task list, 2026-12-25; the approved plan said it would). Google's revoke ends every client of the same project, the nightly backup's included (R4). For the same reason, **removing Homi in your Google account can also stop the backup** if that account holds it: test with a different Google account.
 8. **Changing `GOOGLE_TOKEN_KEY` disconnects everyone**: each adult connects again. It's only needed if the key leaks (runbook).
 9. **If a house is restored after deletion, its kept spreadsheets carry on refreshing** (R11).
 10. **The tabs show today's category names**, also for past months, as Homi does (spec, edge cases).
@@ -197,7 +197,7 @@ Each step is one or more task pull requests into `main` (or a batch, when you ca
 4. **Export now** (US1, US2, R8): `startExport`, `runExport`, the screen following a run, trashing a failed spreadsheet, "already running".
 5. **Keep it up to date and the job** (US3, R9): migration 0042, `setKeepUpToDate`, `refreshDue`, the job and its registry entry, `replaceHomiTabs`.
 6. **Failures and the notification** (US4, R10): migration 0041, the type and texts, the setting, the failure table, withdrawing.
-7. **Leaving, disconnecting, deleting the house** (US5, US6 part, R11): `disconnectDrive`, `releaseMember` in the leave and remove actions, revoking after the commit, the delete-house offer, skipping deleted houses.
+7. **Leaving, disconnecting, deleting the house** (US5, US6 part, R11): `disconnectDrive`, `releaseMember` in the leave and remove actions, the delete-house offer, skipping deleted houses.
 8. **Erasure, privacy, isolation and the switch** (US6):
    - migration 0043, `eraseMember` and the runbook section;
    - the privacy page text;
@@ -220,7 +220,7 @@ Steps 1–2 need nothing from you. Step 3 needs your Google Cloud and Vercel set
 
 | Risk | Mitigation |
 | --- | --- |
-| The refresh token leaks | Encrypted with a key outside the database. A table the signed-in role can't read. `[secret]` in the audit log. Emptied when a connection ends and revoked at Google. Tests look for it in responses, logs and pages (SC-005). |
+| The refresh token leaks | Encrypted with a key outside the database. A table the signed-in role can't read. `[secret]` in the audit log. Emptied when a connection ends. Tests look for it in responses, logs and pages (SC-005). |
 | Someone attaches their Google account to another person's Homi | `state` is signed and tied to an HTTP-only cookie set when connecting; PKCE; codes passed on only to the project's own previews on the test environment (R3). |
 | Exported numbers differ from Homi's | The totals come from `monthTotals`, the dashboard's own function. Tests compare every seeded month to the agora (SC-001). |
 | A refresh breaks the adult's own work | Only tabs with Homi's marker are replaced, in one all-or-nothing update (R6). Tests keep a user tab and a renamed Homi tab. |

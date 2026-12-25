@@ -48,7 +48,7 @@ Google accepts only exact return addresses, no wildcards, and every pull request
   - **The access token** (valid one hour) is never stored. It's fetched for each export or refresh and dropped.
 - **Where it lives:** its own table, `google.drive_tokens`, with **no grants to the signed-in role at all**. The adult's own requests read it through one security-definer function that answers only for the caller's own connection in their current house (`google.my_drive_token()`). The nightly job reads it as the service role.
 - **The audit log never holds it:** the table's audit trigger writes `[secret]` instead of the value. Every change is still logged.
-- **Ending a connection empties it:** disconnecting, leaving, removal and lost access set the value to null and record when. The row stays, so the history is kept, but no secret does. Homi also asks Google to revoke the token, after the change is saved, best effort.
+- **Ending a connection empties it:** disconnecting, leaving, removal and lost access set the value to null and record when. The row stays, so the history is kept, but no secret does. **Homi doesn't ask Google to revoke the token** (changed with the task list, 2026-12-25): Google ends the access of every client in the same Google Cloud project, and the nightly backup's client ("Homi backup") is in it. Disconnecting with the account that holds the backups could stop them. A person can remove Homi's access in their Google account.
 - **Never in a log or a browser:** the value is never returned by a module function used by a screen, and log redaction covers it. SC-005's tests check responses, server logs and page HTML for the decrypted token and the ciphertext.
 - **Backups** hold only the ciphertext; the key isn't in the database. Changing the key means every adult reconnects; the runbook says how.
 - **Alternatives:**
@@ -59,7 +59,6 @@ Google accepts only exact return addresses, no wildcards, and every pull request
 
 - **Decision:** plain `fetch` to five Google endpoints, each answer checked with Zod:
   - the token endpoint (exchange the code, refresh);
-  - the revoke endpoint;
   - Sheets `spreadsheets.create` and `spreadsheets.batchUpdate`;
   - Sheets `spreadsheets.get` (only the tab list and Homi's markers);
   - Drive `files.get` (`trashed`) and `files.update` (trash a failed export).
@@ -110,6 +109,8 @@ Google accepts only exact return addresses, no wildcards, and every pull request
 - **Decision:**
   - **A new job, `google-sheets-refresh`, hourly at minute 45.** It runs its own transactions (an `OwnTransactionsJob`, as `notifications-send` does), since it waits on Google.
   - **What it picks:** in each run, spreadsheets kept up to date that haven't been refreshed since today's 03:00 in their house's time zone, once that time has passed (AC-3.8). At most 20 a run; the next hour takes the rest. So a refresh happens once a night, a little after 03:00. It skips deleted houses (AC-5.2), and members who left or were removed (AC-6.3).
+  - **One try a night:** a spreadsheet whose refresh was already tried since that 03:00, whatever the result, waits for the next night. Otherwise an hourly job would count three failures in three hours, against AC-4.3.
+  - **Within the job's time limit:** the job address's limit goes from 60 to 300 seconds, and the job starts no new refresh after 200 seconds. What's left is taken the next hour.
   - **What a failure means** (AC-4.1–4.3):
 
     | Google's answer | Meaning | What Homi does |
@@ -138,7 +139,7 @@ Google accepts only exact return addresses, no wildcards, and every pull request
 ## R11. Leaving, removal, disconnecting, erasure and deleted houses
 
 - **Decision:**
-  - **`google.releaseMember(tx, memberId)`** is called by the leave and remove actions, next to `notifications.releaseMember`, in the same transaction (AC-6.3). It turns off "Keep it up to date", ends the connection and empties its token. Asking Google to revoke the token happens after the commit, best effort.
+  - **`google.releaseMember(tx, memberId)`** is called by the leave and remove actions, next to `notifications.releaseMember`, in the same transaction (AC-6.3). It turns off "Keep it up to date", ends the connection and empties its token, through a database function, since an admin removing someone can't touch that person's rows (as `notifications.release_member`). Google isn't asked to revoke it (R4).
   - **Disconnect** (AC-6.5) does the same for the adult themself.
   - **Erasure:** `google.eraseMember(tx, memberId)` and the database function `google.erase_member` (service role only) remove the person's connections, tokens, spreadsheets' records and runs, with their audit entries. The runbook gets a section, as notifications and documents have. The spreadsheets in their Drive are theirs (AC-6.4).
   - **A deleted house:** the job skips it (AC-5.2). If the house is restored within 30 days, refreshing simply continues.
@@ -162,7 +163,8 @@ The accounts-setup runbook gets these steps as a new part.
 
 - **Decision:** a fake Google: a small HTTP server in `tests/fakes/google-server.ts`, no package, started by Playwright and by the integration tests.
   - **What it does:** it answers the five endpoints and draws a plain "Allow / Cancel" page for the consent step. It keeps spreadsheets in memory, with a read-only inspection address for tests.
-  - **Pointing at it:** Homi's Google addresses come from settings that default to Google's (`GOOGLE_ACCOUNTS_URL`, `GOOGLE_API_URL`). The fake is used only when `HOMI_ENV` isn't `production`; the app refuses to start with them set in production, as with `TEST_USER_PASSWORD`.
+  - **Pointing at it:** Homi's Google addresses come from settings that default to Google's (`GOOGLE_ACCOUNTS_URL`, `GOOGLE_API_URL`). They're for local runs only; the app refuses to start with them set in production or on previews, as with `HOMI_FAKE_PUSH`.
+  - **By hand:** `npm run fake:google` starts it for `npm run dev`, with a plain page showing each spreadsheet's tabs, and `npm run google:next-night` makes the local database's spreadsheets due again, so the nightly job can be tried at any hour.
   - **Test controls:** tests can make the fake refuse access, trash a file, answer 429 or 500, or be slow. That covers every row of R9's table and AC-1.3 and AC-1.8.
   - **Real Google** is checked by the owner on the preview: connecting, Export now, Keep it up to date, and then disconnect (quickstart).
 - **The month layout** (AC-2.x) is tested on the cells the fake received, against Homi's month totals (SC-001), for every month of the seeded house.
@@ -181,6 +183,7 @@ The accounts-setup runbook gets these steps as a new part.
 
 ## Sources
 
+- [Using OAuth 2.0 for web server applications](https://developers.google.com/identity/protocols/oauth2/web-server), "Token revocation" (checked 2026-12-25): revoking covers all clients of the project.
 - [Choose Google Drive API scopes](https://developers.google.com/workspace/drive/api/guides/api-specific-auth): `drive.file` is non-sensitive and needs only basic verification.
 - [Choose Google Sheets API scopes](https://developers.google.com/workspace/sheets/api/scopes) and [spreadsheets.create](https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/create): `drive.file` is accepted to create spreadsheets.
 - [Sheets API usage limits](https://developers.google.com/workspace/sheets/api/limits): 300 a minute per project, 60 a minute per user, no daily cap; back off on 429.

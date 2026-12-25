@@ -51,7 +51,7 @@ The encrypted refresh token of a connection (research R4). One row per connectio
 - `revoke all on google.drive_tokens from authenticated, anon`. Read only by:
   - `google.my_drive_token()` (security definer): the caller's own active connection's `secret`, in their current house, or nothing;
   - the service role (the nightly job).
-- Written only through `google.save_drive_token(connection uuid, secret bytea)` (security definer; the caller's own connection only), and by the job when access is lost.
+- Written only through `google.save_drive_token(connection uuid, secret bytea)` (security definer; the caller's own connection only), by `google.release_member(member uuid)` (security definer; an admin of the house, or the member themself), which empties it when someone leaves or is removed, and by the job when access is lost.
 - **Its own audit trigger,** `google.write_token_audit()`. It's `platform.write_audit_log`'s entry with `secret` replaced by `"[secret]"` in both before and after. So every change is logged, and no value ever is.
 
 ## google.spreadsheets
