@@ -2,6 +2,7 @@ import type { Transaction } from "@/lib/db/transaction";
 
 import { requireAdult } from "../current";
 import { GoogleError } from "../errors";
+import { withdrawCopyFailed } from "../notify";
 import { lockSpreadsheets } from "./runs";
 
 /**
@@ -41,4 +42,5 @@ export async function setKeepUpToDate(tx: Transaction, on: boolean): Promise<voi
     )
     .where("id", "=", latest.id)
     .execute();
+  if (on) await withdrawCopyFailed(tx, latest.id);
 }

@@ -106,9 +106,9 @@ Not stored. `finance.getMonthsForExport` returns `firstMonth` (research R7), the
 - **Values:** none besides the link, `/money/export`.
 - **Buttons:** none.
 - **About:** the spreadsheet (`subject_type` `spreadsheet`, its id).
-- **Dedupe key:** `sheets_export_failed:<spreadsheet id>:<last result>:<stopped at or the 3rd failed night's date>`.
+- **Dedupe key:** `sheets_export_failed:<spreadsheet id>:<last result>:<the moment it stopped, or of the 3rd failed night's refresh>`.
 - **Its switch:** `export`, with `FEATURE_OF` in the catalog.
-- **Withdrawn when:** the adult turns "Keep it up to date" back on, or exports again.
+- **Withdrawn when:** the adult turns "Keep it up to date" back on, or exports again, or a later refresh works.
 
 ## Release switch
 

@@ -15,10 +15,12 @@ import { GoogleCallError, type GoogleClient } from "../client/google-client";
 import { requireAdult } from "../current";
 import { GoogleError, isGoogleError } from "../errors";
 import { isDue } from "../rules/due";
-import type { GoogleFailure } from "../rules/failure";
+import { afterFailure, type GoogleFailure } from "../rules/failure";
+import { tellCopyFailed, withdrawCopyFailed } from "../notify";
 import { open } from "../rules/token-crypto";
+import { endOwnConnection } from "./connect";
 import { moneyRange, readMoney, type MoneySource } from "./read-money";
-import { failureCode, isAccessLost, startRun } from "./runs";
+import { failureCode, isAccessLost, lockSpreadsheets, startRun } from "./runs";
 
 /**
  * The nightly refresh (spec 011, User Story 3; research R9). The job runs
@@ -128,7 +130,7 @@ async function refreshOne(
     await client.replaceHomiTabs(accessToken, fileId, source.workbook);
     await as((tx) => recordRefresh(tx, runId, spreadsheetId, source));
   } catch (error) {
-    await as((tx) => recordFailure(tx, runId, spreadsheetId, error));
+    await as((tx) => recordFailure(tx, runId, spreadsheetId, error, now));
   }
 }
 
@@ -144,13 +146,24 @@ async function startRefresh(
   // Asked again here: another run of the job may have just done it.
   const times = { lastRefreshedAt: kept.last_refreshed_at, lastTriedAt: kept.last_tried_at };
   if (!isDue(times, now, house.timeZone)) return null;
-  return startRun(tx, {
+  const unfinished = await tx
+    .selectFrom("google.export_runs")
+    .select("id")
+    .where("spreadsheet_id", "=", spreadsheetId)
+    .where("kind", "=", "refresh")
+    .where("result", "=", "running")
+    .executeTakeFirst();
+  const runId = await startRun(tx, {
     memberId: member.id,
     houseId: house.id,
     kind: "refresh",
     spreadsheetId,
     startedAt: now,
   });
+  // An earlier night's refresh was cut off, so it couldn't say so itself. It
+  // counts now: a copy that never gets there doesn't fail silently (SC-004).
+  if (unfinished) await countFailure(tx, spreadsheetId, "temporary", now);
+  return runId;
 }
 
 /** The caller's own spreadsheet, while it's kept up to date in a connected account. */
@@ -201,22 +214,25 @@ async function recordRefresh(
   tx: Transaction,
   runId: string,
   spreadsheetId: string,
-  { months, updatedAt }: MoneySource,
+  { memberId, months, updatedAt }: MoneySource,
 ): Promise<void> {
+  await lockSpreadsheets(tx, memberId);
   await tx
     .updateTable("google.spreadsheets")
     .set({ last_refreshed_at: updatedAt, last_result: "ok", failed_nights: 0 })
     .where("id", "=", spreadsheetId)
     .execute();
+  await withdrawCopyFailed(tx, spreadsheetId);
   await finishRun(tx, runId, { result: "ok", months });
 }
 
-/** Saves why it didn't work, on the run and on the spreadsheet. */
+/** Saves why it didn't work on the run, and does what research R9's table says. */
 async function recordFailure(
   tx: Transaction,
   runId: string,
   spreadsheetId: string,
   error: unknown,
+  now: Date,
 ): Promise<void> {
   const failure = failureOf(error);
   if (failure === "stopped") {
@@ -226,14 +242,53 @@ async function recordFailure(
   if (code === "internal") log.error("A nightly refresh broke", { error });
   else log.warn("A nightly refresh failed", { code });
 
-  const result = failure === "temporary" ? "temporary_failure" : failure;
+  await countFailure(tx, spreadsheetId, failure, now);
+  await finishRun(tx, runId, { result: resultOf(failure), error_code: code });
+}
+
+/**
+ * What a failed night does to the copy (AC-4.1–4.3): stop it, forget the
+ * access, or count the night, and tell the adult when it's time. All in the
+ * caller's transaction, so nobody is told of what wasn't saved. A copy that
+ * was turned off meanwhile is left alone.
+ */
+async function countFailure(
+  tx: Transaction,
+  spreadsheetId: string,
+  failure: GoogleFailure,
+  now: Date,
+): Promise<void> {
+  const { member, house } = await requireAdult(tx);
+  await lockSpreadsheets(tx, member.id);
+  const kept = await tx
+    .selectFrom("google.spreadsheets")
+    .select(["connection_id", "failed_nights"])
+    .where("id", "=", spreadsheetId)
+    .where("member_id", "=", member.id)
+    .where("keep_up_to_date", "=", true)
+    .executeTakeFirst();
+  if (!kept) return;
+  const after = afterFailure(failure, kept.failed_nights);
   await tx
     .updateTable("google.spreadsheets")
-    .set({ last_result: result })
+    .set({
+      last_result: after.result,
+      failed_nights: after.failedNights,
+      ...(after.stop ? { keep_up_to_date: false, stopped_at: now } : {}),
+    })
     .where("id", "=", spreadsheetId)
     .execute();
-  await finishRun(tx, runId, { result, error_code: code });
+  if (after.endConnection) {
+    await endOwnConnection(tx, member.id, "access_lost", kept.connection_id);
+  }
+  if (after.notify) {
+    const about = { houseId: house.id, memberId: member.id, spreadsheetId, result: after.result };
+    await tellCopyFailed(tx, about, now);
+  }
 }
+
+const resultOf = (failure: GoogleFailure) =>
+  failure === "temporary" ? "temporary_failure" : failure;
 
 /**
  * What kind of failure it was (research R9's table). A fault of Homi's own,

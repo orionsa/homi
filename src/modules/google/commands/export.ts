@@ -13,6 +13,7 @@ import type { Language } from "@/modules/identity";
 import type { GoogleClient } from "../client/google-client";
 import { requireAdult } from "../current";
 import { GoogleError, isGoogleError } from "../errors";
+import { withdrawCopyFailed } from "../notify";
 import { open } from "../rules/token-crypto";
 import { endOwnConnection } from "./connect";
 import { activeConnection, moneyRange, readMoney, type MoneySource } from "./read-money";
@@ -145,6 +146,15 @@ async function recordSpreadsheet(
     .returning("id")
     .executeTakeFirst();
   if (!finished) throw new GoogleError("not_allowed");
+
+  // A new spreadsheet answers "couldn't be updated" about the earlier ones.
+  const failed = await tx
+    .selectFrom("google.spreadsheets")
+    .select("id")
+    .where("member_id", "=", member.id)
+    .where("last_result", "!=", "ok")
+    .execute();
+  for (const { id } of failed) await withdrawCopyFailed(tx, id);
 }
 
 /** Waits before asking the database again, when it didn't answer. */

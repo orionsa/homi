@@ -3,16 +3,20 @@ import { createHash, randomBytes } from "node:crypto";
 import { sql } from "kysely";
 
 import { withUserTransaction, type SignedInUser } from "@/lib/db/transaction";
-import type { Month } from "@/lib/months";
+import { todayIn, type Day, type Month } from "@/lib/months";
+import { zonedMoment } from "@/lib/zoned-time";
 import { createExpense } from "@/modules/finance";
 import {
   connectDrive,
   getExportScreen,
   googleSettings,
   httpGoogleClient,
+  refreshDue,
   runExport,
+  setKeepUpToDate,
   startExport,
   type GoogleClient,
+  type RefreshOptions,
 } from "@/modules/google";
 
 import { startFakeGoogle, type FakeTab } from "../fakes/google-server";
@@ -25,6 +29,12 @@ import type { Fixtures, TestMember } from "./fixtures";
 
 export type MoneyMember = TestMember & { categories: Record<string, string> };
 export type GoogleWorld = Awaited<ReturnType<typeof startGoogleWorld>>;
+
+export const addDays = (day: Day, count: number): Day =>
+  new Date(Date.parse(`${day}T00:00:00Z`) + count * 86_400_000).toISOString().slice(0, 10);
+/** 03:45 in the house, some nights from now: when the job first finds a spreadsheet due. */
+export const night = (count: number, time = "03:45") =>
+  zonedMoment(addDays(todayIn("Asia/Jerusalem"), count), time, "Asia/Jerusalem");
 
 export async function startGoogleWorld(fixtures: Fixtures) {
   const fake = await startFakeGoogle();
@@ -76,6 +86,17 @@ export async function startGoogleWorld(fixtures: Fixtures) {
       }),
     );
 
+  /** A house of one adult with an expense in `month`, connected. */
+  const houseWithMoney = async (name: string, month: Month): Promise<MoneyMember> => {
+    const member = await fixtures.moneyHouse(name);
+    await spend(member, month);
+    await connect(member);
+    return member;
+  };
+  const exportNow = async (user: SignedInUser) => finish(await start(user), user);
+  const keep = (member: TestMember, on: boolean) =>
+    as(member.user, (tx) => setKeepUpToDate(tx, on));
+
   return {
     fake,
     key,
@@ -87,15 +108,41 @@ export async function startGoogleWorld(fixtures: Fixtures) {
     accountOf,
     connect,
     spend,
-    exportNow: async (user: SignedInUser) => finish(await start(user), user),
+    exportNow,
     screenOf: (user: SignedInUser) => as(user, (tx) => getExportScreen(tx, settings)),
-    /** A house of one adult with an expense in `month`, connected. */
-    houseWithMoney: async (name: string, month: Month): Promise<MoneyMember> => {
-      const member = await fixtures.moneyHouse(name);
-      await spend(member, month);
-      await connect(member);
+    houseWithMoney,
+    keep,
+    /** The same, in English, with an exported spreadsheet that's kept up to date. */
+    keptHouse: async (name: string, month: Month): Promise<MoneyMember> => {
+      const member = await houseWithMoney(name, month);
+      await sql`update identity.members set language = 'en' where id = ${member.memberId}`.execute(
+        fixtures.db,
+      );
+      await exportNow(member.user);
+      await keep(member, true);
       return member;
     },
+    /** One run of the nightly job, looking only at these members' houses. */
+    runJob: (
+      at: Date | (() => Date),
+      members: TestMember[],
+      options: Partial<RefreshOptions> = {},
+    ) =>
+      refreshDue(fixtures.db, {
+        client,
+        tokenKey: key,
+        clock: typeof at === "function" ? at : () => at,
+        houses: members.map((member) => member.houseId),
+        ...options,
+      }),
+    refreshesOf: async (member: TestMember) =>
+      (
+        await sql<{ result: string; error_code: string | null; months: number | null }>`
+          select result, error_code, months from google.export_runs
+          where member_id = ${member.memberId} and kind = 'refresh' order by started_at`.execute(
+          fixtures.db,
+        )
+      ).rows,
     runsOf: async (member: TestMember) =>
       (
         await sql<{ result: string; error_code: string | null; months: number | null }>`

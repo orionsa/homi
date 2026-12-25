@@ -7,7 +7,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, inject, it, vi } fro
 import type { Env } from "@/lib/env";
 import { formatMonth } from "@/lib/format";
 import { googleSheetsRefreshJob } from "@/lib/jobs/googleSheetsRefresh";
-import { addMonths, lastDayOf, monthOf, todayIn, type Day } from "@/lib/months";
+import { addMonths, lastDayOf, monthOf, todayIn } from "@/lib/months";
 import { zonedMoment } from "@/lib/zoned-time";
 import {
   addRefund,
@@ -17,20 +17,12 @@ import {
   getMonthSummary,
   updateExpense,
 } from "@/modules/finance";
-import {
-  GoogleError,
-  REFRESH_LIMIT,
-  refreshDue,
-  setKeepUpToDate,
-  STOP_STARTING_MS,
-  type GoogleClient,
-  type RefreshOptions,
-} from "@/modules/google";
+import { GoogleError, REFRESH_LIMIT, STOP_STARTING_MS, type GoogleClient } from "@/modules/google";
 
 import { letANightPass } from "../../scripts/google-next-night.ts";
 import type { FakeGoogle, FakeSpreadsheet } from "../fakes/google-server";
 import { Fixtures, requireSupabaseApi, type TestMember } from "./fixtures";
-import { startGoogleWorld, valuesOf, type GoogleWorld, type MoneyMember } from "./google-world";
+import { addDays, night, startGoogleWorld, valuesOf, type GoogleWorld } from "./google-world";
 
 /**
  * The nightly refresh (spec 011, T011): the real commands and client, with
@@ -44,48 +36,13 @@ const T = monthOf(today);
 let world: GoogleWorld;
 let fake: FakeGoogle;
 
-const addDays = (day: Day, count: number): Day =>
-  new Date(Date.parse(`${day}T00:00:00Z`) + count * 86_400_000).toISOString().slice(0, 10);
-/** 03:45 in the house, some nights from now: when the job first finds it due. */
-const night = (count: number, time = "03:45") => zonedMoment(addDays(today, count), time, ZONE);
-
-/** One run of the job, looking only at these members' houses. */
-const runJob = (
-  at: Date | (() => Date),
-  members: TestMember[],
-  options: Partial<RefreshOptions> = {},
-) =>
-  refreshDue(fixtures.db, {
-    client: world.client,
-    tokenKey: world.key,
-    clock: typeof at === "function" ? at : () => at,
-    houses: members.map((member) => member.houseId),
-    ...options,
-  });
-const keep = (member: TestMember, on: boolean) =>
-  world.as(member.user, (tx) => setKeepUpToDate(tx, on));
-
-/** A connected house with an exported spreadsheet that's kept up to date. */
-async function keptHouse(name: string, month = T): Promise<MoneyMember> {
-  const member = await world.houseWithMoney(name, month);
-  await sql`update identity.members set language = 'en' where id = ${member.memberId}`.execute(
-    fixtures.db,
-  );
-  await world.exportNow(member.user);
-  await keep(member, true);
-  return member;
-}
+const runJob: GoogleWorld["runJob"] = (at, members, options) => world.runJob(at, members, options);
+const keep = (member: TestMember, on: boolean) => world.keep(member, on);
+const keptHouse = (name: string, month = T) => world.keptHouse(name, month);
 const fileOf = (member: TestMember): FakeSpreadsheet => world.filesOf(member).at(-1)!;
 const tabOf = (file: FakeSpreadsheet, title: string) =>
   valuesOf(file.tabs.find((tab) => tab.title === title)!);
-const refreshesOf = async (member: TestMember) =>
-  (
-    await sql<{ result: string; error_code: string | null; months: number | null }>`
-      select result, error_code, months from google.export_runs
-      where member_id = ${member.memberId} and kind = 'refresh' order by started_at`.execute(
-      fixtures.db,
-    )
-  ).rows;
+const refreshesOf = (member: TestMember) => world.refreshesOf(member);
 
 beforeAll(async () => {
   requireSupabaseApi();
