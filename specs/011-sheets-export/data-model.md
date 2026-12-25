@@ -63,7 +63,7 @@ A spreadsheet Homi made for an adult (AC-1.4).
 | Column | Type | Rule |
 | --- | --- | --- |
 | `member_id` | uuid | → `identity.members` (composite key) |
-| `connection_id` | uuid | → `google.drive_connections` (composite key): the account it lives in |
+| `connection_id` | uuid | → `google.drive_connections` (composite key with `house_id` and `member_id`, so it's always the same adult's): the account it lives in |
 | `google_file_id` | text | Google's id; 20–100 characters `[A-Za-z0-9_-]` |
 | `language` | text | `he`, `en`: the adult's language when it was made; refreshes keep it |
 | `keep_up_to_date` | boolean | default false |
@@ -90,7 +90,7 @@ One export or refresh (AC-1.7, AC-3.7).
 | `finished_at` | timestamptz, null | |
 | `result` | text | `running`, `ok`, `temporary_failure`, `gone`, `access_lost`, `failed` |
 | `months` | smallint, null | how many month tabs were written |
-| `error_code` | text, null | a short code (`google_429`, `google_timeout`, `drive_full`, …), never Google's message text or any value |
+| `error_code` | text, null | a short code (`http_503`, `timeout`, `storage_quota_exceeded`, …), never Google's message text or any value |
 
 - **One running run per member:** a unique index on `member_id` where `result = 'running'`. A run that has been running for more than 10 minutes is marked `failed` by the next start or by the job (research R8).
 - Own-member policy, as above.

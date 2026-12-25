@@ -44,6 +44,8 @@ create table google.drive_connections (
   deleted_at timestamptz,
   deleted_by uuid references identity.members (id),
   unique (house_id, id),
+  -- So a spreadsheet can only point at its own adult's connection.
+  unique (house_id, member_id, id),
   foreign key (house_id, member_id) references identity.members (house_id, id),
   constraint ended_together check ((ended_at is null) = (ended_reason is null))
 );
@@ -103,7 +105,8 @@ create table google.spreadsheets (
   deleted_by uuid references identity.members (id),
   unique (house_id, id),
   foreign key (house_id, member_id) references identity.members (house_id, id),
-  foreign key (house_id, connection_id) references google.drive_connections (house_id, id),
+  foreign key (house_id, member_id, connection_id)
+    references google.drive_connections (house_id, member_id, id),
   constraint stopped_is_off check (stopped_at is null or not keep_up_to_date)
 );
 
@@ -129,7 +132,7 @@ create table google.export_runs (
     check (result in ('running', 'ok', 'temporary_failure', 'gone', 'access_lost', 'failed')),
   -- How many month tabs were written.
   months smallint check (months >= 0),
-  -- A short code ("google_429", "drive_full"), never Google's own text.
+  -- A short code ("timeout", "storage_quota_exceeded"), never Google's own text.
   error_code text check (error_code ~ '^[a-z0-9_]{1,40}$'),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),

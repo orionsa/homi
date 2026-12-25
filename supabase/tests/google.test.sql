@@ -2,7 +2,7 @@
 -- research R1, R4, R8, R11). Rows are this test's own, so it passes with or
 -- without the seed data.
 begin;
-select plan(68);
+select plan(69);
 
 insert into auth.users (id, email) values
   ('a0000000-0000-4000-8000-000000000111', 'google-admin-a@example.com'),
@@ -105,6 +105,8 @@ select throws_ok($$ select pg_temp.add_sheet('bbbbbbbb-0000-4000-8000-0000000001
   '23503', null, 'a spreadsheet belongs to a member of its house');
 select throws_ok($$ select pg_temp.add_sheet('aaaaaaaa-0000-4000-8000-000000000111', '1b000000-0000-4000-8000-000000000111') $$,
   '23503', null, 'a spreadsheet''s connection is in its house');
+select throws_ok($$ select pg_temp.add_sheet('aaaaaaaa-0000-4000-8000-000000000112', '1a000000-0000-4000-8000-000000000111') $$,
+  '23503', null, 'a spreadsheet''s connection is its own adult''s, not another''s in the house');
 select throws_ok($$ update google.spreadsheets set last_result = 'failed' where id = '3a000000-0000-4000-8000-000000000111' $$,
   '23514', null, 'a spreadsheet''s last result is one of the known ones');
 select throws_ok($$ update google.spreadsheets set failed_nights = 4 where id = '3a000000-0000-4000-8000-000000000111' $$,
