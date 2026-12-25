@@ -6,7 +6,7 @@ What `src/modules/google/index.ts` exports, and the two functions finance adds. 
 
 | Function | Returns |
 | --- | --- |
-| `getExportScreen(tx, settings)` | Everything the export screen shows for the signed-in adult: `{ connected: { email } \| null, accessLost, latest: { url, keepUpToDate, lastRefreshedAt, lastResult, stoppedAt } \| null, running, lastExport: "ok" \| "failed" \| null, money }`. `accessLost` says the last connection ended because Google no longer lets Homi in; `lastExport` is how the last export since connecting ended. `money` is `ok`, `nothing`, or `too_long` with the first month (`rules/export-range.ts`: up to 120 months). `settings` gives the address spreadsheets open at. It never includes a token. |
+| `getExportScreen(tx, settings)` | Everything the export screen shows for the signed-in adult: `{ connected: { email } \| null, accessLost, latest: { url, keepUpToDate, lastRefreshedAt, lastResult, stoppedAt } \| null, running, updating, lastExport: "ok" \| "failed" \| null, money }`. `accessLost` says the last connection ended because Google no longer lets Homi in; `lastExport` is how the last export since connecting ended. `money` is `ok`, `nothing`, or `too_long` with the first month (`rules/export-range.ts`: up to 120 months). `settings` gives the address spreadsheets open at. It never includes a token. |
 
 ## google: commands (the signed-in adult)
 
@@ -29,7 +29,7 @@ What `src/modules/google/index.ts` exports, and the two functions finance adds. 
 
 | Function | What |
 | --- | --- |
-| `refreshDue(db, { client, tokenKey })` | **Runs its own transactions.** As the service role it only looks for up to 20 spreadsheets due tonight (research R9) and whose login each belongs to (`identity.listLoginsForJobs`); it then refreshes each as its adult, one after the other, starting none after 200 seconds. Before writing it looks once more whether the copy is still kept. It records each result, ends connections whose access is lost, and enqueues `sheets_export_failed` as the table in R9 says. The job `google-sheets-refresh` in `src/lib/jobs/` calls it, with the switch check. |
+| `refreshDue(db, { client, tokenKey })` | **Runs its own transactions.** As the service role it only looks for up to 20 spreadsheets due tonight (research R9) and whose login each belongs to (`identity.listLoginsForJobs`); it then refreshes each as its adult, one after the other, starting none after 200 seconds. A refresh that was cut off (running for over 10 minutes) is closed and counted as a failed night by the next hour's run, or by an export that starts first. Before writing it looks once more whether the copy is still kept. It records each result, ends connections whose access is lost, and enqueues `sheets_export_failed` as the table in R9 says. The job `google-sheets-refresh` in `src/lib/jobs/` calls it, with the switch check. |
 
 ## google: Google itself (`src/modules/google/client/`)
 

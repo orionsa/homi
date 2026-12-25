@@ -15,10 +15,11 @@ import { GoogleCallError, type GoogleClient } from "../client/google-client";
 import { requireAdult } from "../current";
 import { GoogleError, isGoogleError } from "../errors";
 import { isDue } from "../rules/due";
-import { afterFailure, type GoogleFailure } from "../rules/failure";
-import { tellCopyFailed, withdrawCopyFailed } from "../notify";
+import type { GoogleFailure } from "../rules/failure";
+import { withdrawCopyFailed } from "../notify";
+import { STALE_RUN } from "../rules/run";
 import { open } from "../rules/token-crypto";
-import { endOwnConnection } from "./connect";
+import { closeCutOffRuns, countFailure } from "./failures";
 import { moneyRange, readMoney, type MoneySource } from "./read-money";
 import { failureCode, isAccessLost, lockSpreadsheets, startRun } from "./runs";
 
@@ -34,7 +35,11 @@ import { failureCode, isAccessLost, lockSpreadsheets, startRun } from "./runs";
 
 /** How many one run of the job takes; the next hour takes the rest. */
 export const REFRESH_LIMIT = 20;
-/** No new refresh starts after this long, so the last one fits the job's 300 seconds. */
+/**
+ * No new refresh starts after this long, so the last one normally fits the
+ * job's 300 seconds. One that doesn't is cut off, and counts as a failed night
+ * (`closeCutOffRuns`).
+ */
 export const STOP_STARTING_MS = 200_000;
 
 export type RefreshOptions = {
@@ -64,12 +69,18 @@ export async function refreshDue(db: Database, options: RefreshOptions): Promise
   }
 }
 
-/** Kept spreadsheets whose refresh is due, the longest-waiting first. */
+/** Kept spreadsheets whose refresh is due, or was cut off: the longest-waiting first. */
 async function findDue(tx: Transaction, now: Date, houses?: readonly string[]): Promise<Due[]> {
   const kept = await tx
     .selectFrom("google.spreadsheets as s")
     .innerJoin("google.drive_connections as c", "c.id", "s.connection_id")
-    .select(["s.id", "s.member_id", "s.last_refreshed_at", lastTriedAt.as("last_tried_at")])
+    .select([
+      "s.id",
+      "s.member_id",
+      "s.last_refreshed_at",
+      lastTriedAt.as("last_tried_at"),
+      cutOff.as("cut_off"),
+    ])
     .where("s.keep_up_to_date", "=", true)
     .where("s.deleted_at", "is", null)
     .where("c.ended_at", "is", null)
@@ -90,7 +101,7 @@ async function findDue(tx: Transaction, now: Date, houses?: readonly string[]): 
     .flatMap((row) => {
       const login = logins.get(row.member_id);
       const times = { lastRefreshedAt: row.last_refreshed_at, lastTriedAt: row.last_tried_at };
-      return login && isDue(times, now, login.timeZone)
+      return login && (row.cut_off || isDue(times, now, login.timeZone))
         ? [{ spreadsheetId: row.id, user: { id: login.userId } }]
         : [];
     })
@@ -101,6 +112,12 @@ async function findDue(tx: Transaction, now: Date, houses?: readonly string[]): 
 const lastTriedAt = sql<Date | null>`(
   select max(r.started_at) from google.export_runs r
   where r.spreadsheet_id = s.id and r.kind = 'refresh')`;
+
+/** Its last refresh was cut off, and nobody has counted that yet. */
+const cutOff = sql<boolean>`exists (
+  select from google.export_runs r
+  where r.spreadsheet_id = s.id and r.kind = 'refresh' and r.result = 'running'
+    and r.started_at <= now() - ${STALE_RUN}::interval)`;
 
 /** "Keep it up to date" went off, or the account was disconnected, during the refresh. */
 class StoppedError extends Error {}
@@ -135,36 +152,29 @@ async function refreshOne(
   }
 }
 
-/** Saves the run as going, or answers null when it's no longer due or kept. */
+/**
+ * Closes a refresh that was cut off, then saves the run as going, or answers
+ * null when it's no longer due or kept.
+ */
 async function startRefresh(
   tx: Transaction,
   spreadsheetId: string,
   now: Date,
 ): Promise<string | null> {
   const { member, house } = await requireAdult(tx);
+  await closeCutOffRuns(tx, member.id, now);
   const kept = await keptSpreadsheet(tx, spreadsheetId);
   if (!kept) return null;
   // Asked again here: another run of the job may have just done it.
   const times = { lastRefreshedAt: kept.last_refreshed_at, lastTriedAt: kept.last_tried_at };
   if (!isDue(times, now, house.timeZone)) return null;
-  const unfinished = await tx
-    .selectFrom("google.export_runs")
-    .select("id")
-    .where("spreadsheet_id", "=", spreadsheetId)
-    .where("kind", "=", "refresh")
-    .where("result", "=", "running")
-    .executeTakeFirst();
-  const runId = await startRun(tx, {
+  return startRun(tx, {
     memberId: member.id,
     houseId: house.id,
     kind: "refresh",
     spreadsheetId,
     startedAt: now,
   });
-  // An earlier night's refresh was cut off, so it couldn't say so itself. It
-  // counts now: a copy that never gets there doesn't fail silently (SC-004).
-  if (unfinished) await countFailure(tx, spreadsheetId, "temporary", now);
-  return runId;
 }
 
 /** The caller's own spreadsheet, while it's kept up to date in a connected account. */
@@ -245,47 +255,6 @@ async function recordFailure(
 
   await countFailure(tx, spreadsheetId, failure, now);
   await finishRun(tx, runId, { result: resultOf(failure), error_code: code });
-}
-
-/**
- * What a failed night does to the copy (AC-4.1–4.3): stop it, forget the
- * access, or count the night, and tell the adult when it's time. All in the
- * caller's transaction, so nobody is told of what wasn't saved. A copy that
- * was turned off meanwhile is left alone.
- */
-async function countFailure(
-  tx: Transaction,
-  spreadsheetId: string,
-  failure: GoogleFailure,
-  now: Date,
-): Promise<void> {
-  const { member, house } = await requireAdult(tx);
-  await lockSpreadsheets(tx, member.id);
-  const kept = await tx
-    .selectFrom("google.spreadsheets")
-    .select(["connection_id", "failed_nights"])
-    .where("id", "=", spreadsheetId)
-    .where("member_id", "=", member.id)
-    .where("keep_up_to_date", "=", true)
-    .executeTakeFirst();
-  if (!kept) return;
-  const after = afterFailure(failure, kept.failed_nights);
-  await tx
-    .updateTable("google.spreadsheets")
-    .set({
-      last_result: after.result,
-      failed_nights: after.failedNights,
-      ...(after.stop ? { keep_up_to_date: false, stopped_at: now } : {}),
-    })
-    .where("id", "=", spreadsheetId)
-    .execute();
-  if (after.endConnection) {
-    await endOwnConnection(tx, member.id, "access_lost", kept.connection_id);
-  }
-  if (after.notify) {
-    const about = { houseId: house.id, memberId: member.id, spreadsheetId, result: after.result };
-    await tellCopyFailed(tx, about, now);
-  }
 }
 
 const resultOf = (failure: GoogleFailure) =>

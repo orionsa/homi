@@ -36,6 +36,12 @@ const spreadsheetOf = async (member: TestMember) =>
       select keep_up_to_date, last_result, failed_nights, stopped_at from google.spreadsheets
       where member_id = ${member.memberId} order by created_at desc limit 1`.execute(fixtures.db)
   ).rows[0];
+/** A time zone where it's between 04:00 and 05:00 at this moment. */
+function fourInTheMorning(now: Date): string {
+  const ahead = (4 - now.getUTCHours() + 24) % 24;
+  // "Etc/GMT-3" is three hours ahead of UTC; there are 14 ahead and 12 behind.
+  return ahead <= 14 ? `Etc/GMT-${ahead}` : `Etc/GMT+${24 - ahead}`;
+}
 /** The job as it really runs: every hour of a night. */
 async function wholeNight(count: number, member: TestMember): Promise<void> {
   for (const time of ["02:45", "03:45", "04:45", "05:45"]) {
@@ -143,7 +149,7 @@ describe("a copy that can't be updated (spec 011, User Story 4)", () => {
     expect(await toldOf(member)).toHaveLength(2);
   });
 
-  it("011 AC-4.3 a full Drive, a fault, a mistyped year and a refresh cut off midway count as failed nights", async () => {
+  it("011 AC-4.3 a full Drive, a fault and a mistyped year count as failed nights", async () => {
     const full = await keptHouse("Full Drive house");
     fake.failNextWrite({ status: 403, reason: "storageQuotaExceeded" });
     await world.runJob(night(1), [full]);
@@ -162,24 +168,109 @@ describe("a copy that can't be updated (spec 011, User Story 4)", () => {
     await world.runJob(night(3), [full]);
     expect(await spreadsheetOf(full)).toMatchObject({ keep_up_to_date: true, failed_nights: 3 });
     expect(await toldOf(full)).toHaveLength(1);
+  });
 
-    // The server stopped in the middle: the run never said how it ended.
-    const cut = await keptHouse("Cut off refresh house");
-    await world.runJob(night(1), [cut]);
+  /** The server stopped in the middle of the last refresh: the run never said how it ended. */
+  async function cutOffLast(member: TestMember): Promise<void> {
     await sql`
       update google.export_runs
-      set result = 'running', finished_at = null, started_at = now() - interval '1 day'
-      where member_id = ${cut.memberId} and kind = 'refresh'`.execute(fixtures.db);
+      set result = 'running', error_code = null, months = null, finished_at = null,
+        started_at = now() - interval '1 day'
+      where id = (select id from google.export_runs
+                  where member_id = ${member.memberId} and kind = 'refresh'
+                  order by created_at desc limit 1)`.execute(fixtures.db);
     await sql`
       update google.spreadsheets set last_refreshed_at = now() - interval '2 days'
-      where member_id = ${cut.memberId}`.execute(fixtures.db);
+      where member_id = ${member.memberId}`.execute(fixtures.db);
+  }
+
+  it("011 AC-4.3 a refresh that's cut off counts that same night, so the third one tells the adult", async () => {
+    const member = await keptHouse("Cut off nights house");
+    // 03:00 was over an hour ago there, so the next hour's run has nothing due.
+    await sql`update identity.houses set time_zone = ${fourInTheMorning(new Date())}
+              where id = ${member.houseId}`.execute(fixtures.db);
+    await sql`
+      update google.spreadsheets set last_refreshed_at = now() - interval '2 days'
+      where member_id = ${member.memberId}`.execute(fixtures.db);
+    for (const nights of [1, 2, 3]) {
+      await world.runJob(new Date(), [member]);
+      expect(await world.refreshesOf(member)).toHaveLength(nights);
+      await cutOffLast(member);
+      // What the refresh had saved by then is undone too.
+      await sql`
+        update google.spreadsheets set failed_nights = ${nights - 1}
+        where member_id = ${member.memberId}`.execute(fixtures.db);
+      // The next hour's run: it only counts.
+      await sql`
+        update google.export_runs set started_at = now() - interval '11 minutes'
+        where member_id = ${member.memberId} and result = 'running'`.execute(fixtures.db);
+      await world.runJob(new Date(), [member]);
+      expect(await spreadsheetOf(member), `night ${nights}`).toMatchObject({
+        keep_up_to_date: true,
+        last_result: "temporary_failure",
+        failed_nights: nights,
+      });
+      expect(await toldOf(member), `night ${nights}`).toHaveLength(nights === 3 ? 1 : 0);
+      await sql`
+        update google.export_runs set started_at = started_at - interval '2 days'
+        where member_id = ${member.memberId}`.execute(fixtures.db);
+    }
+  });
+
+  it("011 AC-4.3 a cut-off refresh still counts when an export comes first", async () => {
+    const member = await keptHouse("Cut off then export house");
+    await world.runJob(night(1), [member]);
+    await cutOffLast(member);
     fake.setMode("busy");
-    await world.runJob(night(2), [cut]);
-    // That night, and this one.
-    expect(await spreadsheetOf(cut)).toMatchObject({ keep_up_to_date: true, failed_nights: 2 });
-    expect(await world.refreshesOf(cut)).toMatchObject([
+    await world.exportNow(member.user);
+    expect(await spreadsheetOf(member)).toMatchObject({ keep_up_to_date: true, failed_nights: 1 });
+    expect(await world.refreshesOf(member)).toMatchObject([
       { result: "failed", error_code: "cut_off" },
-      { result: "temporary_failure" },
+    ]);
+  });
+
+  it("011 AC-4.2 lost access that Export now finds stops the copy and tells the adult too", async () => {
+    const member = await keptHouse("Export finds it house");
+    fake.withdraw(world.accountOf(member));
+    await world.exportNow(member.user);
+    expect(await spreadsheetOf(member)).toMatchObject({
+      keep_up_to_date: false,
+      last_result: "access_lost",
+    });
+    expect((await spreadsheetOf(member))!.stopped_at).not.toBeNull();
+    expect(await toldOf(member)).toHaveLength(1);
+    expect(await world.screenOf(member.user)).toMatchObject({ connected: null, accessLost: true });
+
+    // Without a kept copy there's nothing to tell: the screen says it.
+    const other = await world.houseWithMoney("Nothing kept house", T);
+    fake.withdraw(world.accountOf(other));
+    await world.exportNow(other.user);
+    expect(await toldOf(other)).toEqual([]);
+  });
+
+  it("the screen tells a nightly refresh from an export", async () => {
+    const member = await keptHouse("Which one house");
+    const seen: unknown[] = [];
+    const looking = {
+      ...world.client,
+      accessToken: async (token: string) => {
+        const { running, updating } = await world.screenOf(member.user);
+        seen.push({ running, updating });
+        return world.client.accessToken(token);
+      },
+    };
+    // The real time, since the screen goes by it.
+    await sql`
+      update google.spreadsheets set last_refreshed_at = now() - interval '3 days'
+      where member_id = ${member.memberId}`.execute(fixtures.db);
+    const now = new Date();
+    await sql`update identity.houses set time_zone = ${fourInTheMorning(now)}
+              where id = ${member.houseId}`.execute(fixtures.db);
+    await world.runJob(now, [member], { client: looking });
+    await world.finish(await world.start(member.user), member.user, looking);
+    expect(seen).toEqual([
+      { running: true, updating: true },
+      { running: true, updating: false },
     ]);
   });
 

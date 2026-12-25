@@ -1,10 +1,7 @@
-import { sql } from "kysely";
-
 import type { Transaction } from "@/lib/db/transaction";
 
 import { GoogleCallError } from "../client/google-client";
 import { isGoogleError, refusalsAsGoogleErrors } from "../errors";
-import { STALE_RUN } from "../rules/run";
 import { TokenUnreadableError } from "../rules/token-crypto";
 
 /** What "Export now" and the nightly refresh share: their runs, and why one failed. */
@@ -17,18 +14,11 @@ type NewRun = {
 /**
  * Saves a run as going, and returns its id. The database lets one run per
  * adult be going (`export_runs_one_running`), so an export and a refresh of
- * the same adult never overlap: `already_running`.
+ * the same adult never overlap: `already_running`. Close the ones that were cut
+ * off first (`closeCutOffRuns`).
  */
 export async function startRun(tx: Transaction, run: NewRun): Promise<string> {
   return refusalsAsGoogleErrors(async () => {
-    // One that was cut off can't block the next for good.
-    await tx
-      .updateTable("google.export_runs")
-      .set({ result: "failed", error_code: "cut_off", finished_at: sql<Date>`now()` })
-      .where("member_id", "=", run.memberId)
-      .where("result", "=", "running")
-      .where("started_at", "<=", sql<Date>`now() - ${STALE_RUN}::interval`)
-      .execute();
     const { id } = await tx
       .insertInto("google.export_runs")
       .values({

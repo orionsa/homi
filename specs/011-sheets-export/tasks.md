@@ -304,12 +304,13 @@ No setup task. The plan (PR #154) and this list are the setup. No new package (p
 - [x] T012 [US4] Stop or retry a copy that can't be updated, and tell the adult, in src/modules/google/commands/refresh.ts
   - **Blocked by**: T010, T011
   - **Covers**: AC-4.1 (module part), AC-4.2 (module part), AC-4.3
-  - **Files**: src/modules/google/commands/refresh.ts, keep.ts, export.ts, src/modules/google/notify.ts (new), tests/integration/google-failures.test.ts (new)
+  - **Files**: src/modules/google/commands/refresh.ts, keep.ts, export.ts, failures.ts (new), src/modules/google/notify.ts (new), tests/integration/google-failures.test.ts (new)
   - **Acceptance criteria**:
     - Every row of research R9's failure table, with `spreadsheets.failed_nights`, `spreadsheets.stopped_at` and `spreadsheets.last_result` set as data-model.md says; lost access also ends the connection and empties its token.
     - The notification is saved in the same transaction as the failure, once per spreadsheet and failure (data-model.md, dedupe key).
     - A success clears the count. Turning "Keep it up to date" back on, or exporting again, withdraws a waiting notification.
-    - A full Drive counts as a failed night (spec, edge cases), and so does a refresh that was cut off midway.
+    - A full Drive counts as a failed night (spec, edge cases), and so does a refresh that was cut off midway, that same night.
+    - "Export now" that finds the access lost stops a kept copy and tells the adult too.
   - **Tests** (integration):
     - "011 AC-4.1 a deleted or trashed spreadsheet stops the copy and tells the adult once".
     - "011 AC-4.2 withdrawn access stops the copy, forgets the token and tells the adult once".

@@ -20,7 +20,8 @@ export async function setKeepUpToDate(tx: Transaction, on: boolean): Promise<voi
     .where("member_id", "=", member.id)
     .where("ended_at", "is", null)
     .where("deleted_at", "is", null)
-    // Someone ending it now waits until this is saved, and then turns it off.
+    // Someone ending it now waits until this is saved. A copy of an ended
+    // connection is never refreshed, whatever its switch says.
     .forUpdate()
     .executeTakeFirst();
   if (!connection) throw new GoogleError("not_connected");

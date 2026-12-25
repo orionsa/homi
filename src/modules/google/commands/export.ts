@@ -15,7 +15,7 @@ import { requireAdult } from "../current";
 import { GoogleError, isGoogleError } from "../errors";
 import { withdrawCopyFailed } from "../notify";
 import { open } from "../rules/token-crypto";
-import { endOwnConnection } from "./connect";
+import { closeCutOffRuns, loseAccess } from "./failures";
 import { activeConnection, moneyRange, readMoney, type MoneySource } from "./read-money";
 import { failureCode, isAccessLost, lockSpreadsheets, startRun } from "./runs";
 
@@ -31,6 +31,7 @@ export async function startExport(tx: Transaction): Promise<string> {
   if (!(await activeConnection(tx, member.id))) throw new GoogleError("not_connected");
   await requireExportable(tx, house.timeZone);
 
+  await closeCutOffRuns(tx, member.id, new Date());
   return startRun(tx, { memberId: member.id, houseId: house.id, kind: "export" });
 }
 
@@ -198,7 +199,7 @@ async function recordFailure(
       .where("result", "=", "running")
       .execute();
     if (accessLost && connectionId) {
-      await endOwnConnection(tx, member.id, "access_lost", connectionId);
+      await loseAccess(tx, member.id, connectionId, new Date());
     }
     const run = await tx
       .selectFrom("google.export_runs")
