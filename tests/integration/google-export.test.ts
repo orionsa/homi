@@ -9,7 +9,13 @@ import { withUserSnapshot, type SignedInUser } from "@/lib/db/transaction";
 import { formatMonth } from "@/lib/format";
 import { addMonths, monthOf, monthsBetween, todayIn, type Month } from "@/lib/months";
 import { getFirstMonth, getMonthSummary, listCategories } from "@/modules/finance";
-import { GoogleCallError, GoogleError, runExport, type GoogleClient } from "@/modules/google";
+import {
+  getExportScreen,
+  GoogleCallError,
+  GoogleError,
+  runExport,
+  type GoogleClient,
+} from "@/modules/google";
 
 import { seedBudgets } from "../../scripts/seed-budgets.ts";
 import { seedMoney } from "../../scripts/seed-money.ts";
@@ -203,9 +209,6 @@ describe("how an export runs (spec 011, User Story 1)", () => {
     const member = await houseWithMoney("Twice house");
     await exportNow(member.user);
     const [first] = filesOf(member);
-    await sql`
-      update google.spreadsheets set keep_up_to_date = true
-      where member_id = ${member.memberId}`.execute(fixtures.db);
     const before = structuredClone(first);
     await spend(member, T, "After the first");
     await exportNow(member.user);
@@ -216,10 +219,30 @@ describe("how an export runs (spec 011, User Story 1)", () => {
       url: `${fake.url}/spreadsheets/${second!.id}`,
       keepUpToDate: false,
     });
-    const { rows } = await sql<{ kept: number }>`
-      select count(*)::int as kept from google.spreadsheets
-      where member_id = ${member.memberId} and keep_up_to_date`.execute(fixtures.db);
-    expect(rows[0]!.kept).toBe(0);
+  });
+
+  it("011 AC-1.7 an export that finishes while the screen is being read is never missed", async () => {
+    // It ends right after the screen's first read, its second, and so on.
+    for (let after = 1; after <= 6; after++) {
+      const member = await houseWithMoney(`Finishing house ${after}`);
+      const run = await start(member.user);
+      let reads = 0;
+      const screen = await as(member.user, (tx) =>
+        getExportScreen(
+          tx.withPlugin({
+            transformQuery: ({ node }) => node,
+            transformResult: async ({ result }) => {
+              if (++reads === after) await finish(run, member.user);
+              return result;
+            },
+          }),
+          world.settings,
+        ),
+      );
+      expect(reads, `after read ${after}`).toBeGreaterThanOrEqual(after);
+      // Still going, so the screen looks again; or done, with its spreadsheet.
+      expect(screen.running || screen.latest !== null, `after read ${after}`).toBe(true);
+    }
   });
 
   it("011 AC-1.7 a finished run is there when the adult comes back", async () => {

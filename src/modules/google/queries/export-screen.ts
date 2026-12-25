@@ -43,6 +43,18 @@ export async function getExportScreen(
 ): Promise<ExportScreen> {
   const { member, house } = await requireAdult(tx);
 
+  // Read first: an export that finishes while this is being read is then
+  // either still going here, and the screen looks again, or its spreadsheet is
+  // found below. The other way round, both could be missed.
+  const running = await tx
+    .selectFrom("google.export_runs")
+    .select("kind")
+    .where("member_id", "=", member.id)
+    .where("result", "=", "running")
+    .where("started_at", ">", sql<Date>`now() - ${STALE_RUN}::interval`)
+    .where("deleted_at", "is", null)
+    .executeTakeFirst();
+
   const connection = await tx
     .selectFrom("google.drive_connections")
     .select(["id", "google_email", "created_at", "ended_at", "ended_reason"])
@@ -71,14 +83,6 @@ export async function getExportScreen(
         .executeTakeFirst()
     : undefined;
 
-  const running = await tx
-    .selectFrom("google.export_runs")
-    .select("kind")
-    .where("member_id", "=", member.id)
-    .where("result", "=", "running")
-    .where("started_at", ">", sql<Date>`now() - ${STALE_RUN}::interval`)
-    .where("deleted_at", "is", null)
-    .executeTakeFirst();
   const lastExport =
     active && !running
       ? await tx
