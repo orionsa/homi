@@ -138,6 +138,15 @@ describe("the money release switch", () => {
   it("011 AC-6.7 with export off there is no settings row, and the export page is page not found", () => {
     const page = source(join(MONEY, "export", "page.tsx"));
     expect(page).toMatch(/await moneyPage\(\);\s+await requireReleased\("export"\);/);
+    const exported = source(join(MONEY, "export", "actions.ts"))
+      .split(/\nexport async function /)
+      .slice(1);
+    expect(exported.length).toBeGreaterThan(0);
+    for (const action of exported) {
+      expect(action).toMatch(
+        /await moneyAction\(PATH\);\s+if \(!\(await isReleased\("export"\)\)\) notFound\(\);/,
+      );
+    }
     const settings = source(join(MONEY, "settings", "page.tsx"));
     expect(settings).toMatch(/const exporting = await isReleased\("export"\);/);
     expect(settings).toMatch(/\{exporting \? \(\s+<Card as="section">[\s\S]*?\/money\/export/);

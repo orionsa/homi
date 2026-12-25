@@ -31,7 +31,7 @@ Each validates its input with Zod, runs as the signed-in adult, and calls the `g
 
 | Action | Input | What |
 | --- | --- | --- |
-| `exportNowAction` | none | Starts a run (`google.startExport`) and answers at once. The work continues after the response (research R8). If a run is already going it answers "already running". |
+| `exportNowAction` | none | Starts a run (`google.startExport`) and answers at once. The work continues after the response (research R8). A refusal (a run already going, the account disconnected meanwhile) gives no message of its own: the screen is drawn again and shows why. |
 | `setKeepUpToDateAction` | `{ on: boolean }` | Turns "Keep it up to date" on or off for the latest spreadsheet (AC-3.1, AC-3.5). Turning it on clears a stopped state and withdraws a waiting failure notification. |
 | `disconnectDriveAction` | none | Ends the connection and empties its token (AC-6.5). Google isn't asked to revoke it (research R4). |
 

@@ -26,6 +26,13 @@ const TEXT = {
     cancelled: /שום דבר לא נשמר/,
     nothing: /עדיין אין מה לייצא/,
     tooLong: /0026.*עד 10 שנים/,
+    exportNow: "ייצוא עכשיו",
+    working: /הומי מכין את הגיליון/,
+    ready: "הגיליון שלכם מוכן.",
+    open: "פתיחה ב־Google Sheets",
+    failed: /הייצוא לא הצליח/,
+    tryAgain: "לנסות שוב",
+    name: "הומי – Export house – כספים",
   },
   en: {
     row: "Export to Google Sheets",
@@ -38,6 +45,13 @@ const TEXT = {
     cancelled: /nothing was saved/,
     nothing: /nothing to export yet/,
     tooLong: /March 0026.*up to 10 years/,
+    exportNow: "Export now",
+    working: /Homi is making your spreadsheet/,
+    ready: "Your spreadsheet is ready.",
+    open: "Open in Google Sheets",
+    failed: /The export didn't work/,
+    tryAgain: "Try again",
+    name: "Homi – Export house – money",
   },
 };
 const languageOf = (testInfo: TestInfo) => (isHebrew(testInfo.project.use.locale) ? "he" : "en");
@@ -143,4 +157,89 @@ test("money that starts in the year 0026 is explained, not exported", async ({
   await moneyHouse(testInfo, newcomer, outsider, "0026-03-05");
   await signInTo(page, newcomer, "/money/export");
   await expect(page.getByText(text.tooLong)).toBeVisible();
+});
+
+/** Where playwright.config.ts starts the fake Google. */
+const FAKE_GOOGLE = "http://127.0.0.1:3102";
+/** How the fake answers this one account from now on. */
+async function setGoogle(page: Page, account: string, mode: "ok" | "failing" | "waiting") {
+  const answer = await page.request.post(`${FAKE_GOOGLE}/control`, {
+    form: { account, accountMode: mode },
+  });
+  expect(answer.ok()).toBe(true);
+}
+
+/** A connected adult of a house with money, on the export screen. */
+async function connected(page: Page, testInfo: TestInfo, admin: E2eNewcomer, adult: E2eNewcomer) {
+  const text = TEXT[languageOf(testInfo)];
+  await moneyHouse(testInfo, admin, adult);
+  await signInTo(page, admin, "/money/export");
+  const account = newAccount();
+  await connect(page, text.connect, account);
+  return { text, account };
+}
+
+test("011 AC-1.4 Export now ends with a link to the spreadsheet", async ({
+  page,
+  context,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const { text } = await connected(page, testInfo, newcomer, outsider);
+  await page.getByRole("button", { name: text.exportNow }).click();
+  await expect(page.getByText(text.ready)).toBeVisible({ timeout: 15_000 });
+  const opened = context.waitForEvent("page");
+  await page.getByRole("link", { name: text.open }).click();
+  const sheet = await opened;
+  await expect(sheet).toHaveTitle(text.name);
+  // About, Overview and this month, with the expense in shekels.
+  await expect(sheet.getByRole("heading", { level: 2 })).toHaveCount(3);
+  await expect(sheet.getByText("123.45").first()).toBeVisible();
+});
+
+test("011 AC-1.6 exporting again links to the new spreadsheet", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const { text } = await connected(page, testInfo, newcomer, outsider);
+  await page.getByRole("button", { name: text.exportNow }).click();
+  const link = page.getByRole("link", { name: text.open });
+  await expect(link).toBeVisible({ timeout: 15_000 });
+  const first = (await link.getAttribute("href"))!;
+  await page.getByRole("button", { name: text.exportNow }).click();
+  await expect(link).not.toHaveAttribute("href", first, { timeout: 15_000 });
+  // The first one is still there, and not in the trash.
+  expect((await page.request.get(first)).ok()).toBe(true);
+});
+
+test("011 AC-1.7 leaving during an export and coming back shows the result", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const { text, account } = await connected(page, testInfo, newcomer, outsider);
+  await setGoogle(page, account, "waiting");
+  await page.getByRole("button", { name: text.exportNow }).click();
+  await expect(page.getByText(text.working)).toBeVisible();
+  await expect(page.getByRole("button", { name: text.exportNow })).toHaveCount(0);
+  await page.goto("/money/settings");
+  await setGoogle(page, account, "ok");
+  await page.goto("/money/export");
+  await expect(page.getByText(text.ready)).toBeVisible({ timeout: 15_000 });
+});
+
+test("011 AC-1.8 a failed export says so and can be tried again", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const { text, account } = await connected(page, testInfo, newcomer, outsider);
+  await setGoogle(page, account, "failing");
+  await page.getByRole("button", { name: text.exportNow }).click();
+  await expect(page.getByText(text.failed)).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("link", { name: text.open })).toHaveCount(0);
+  await setGoogle(page, account, "ok");
+  await page.getByRole("button", { name: text.tryAgain }).click();
+  await expect(page.getByText(text.ready)).toBeVisible({ timeout: 15_000 });
 });

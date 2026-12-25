@@ -11,12 +11,16 @@ import { Card, Text } from "@/ui";
 
 import { moneyPage } from "../money-server";
 import { MoneyScreen } from "../MoneyScreen";
+import { ExportNow } from "./ExportNow";
 import { ExportPanel } from "./ExportPanel";
+
+/** Seconds. For "Export now", whose work goes on after its answer (research R8). */
+export const maxDuration = 300;
 
 /**
  * Export to Google Sheets (spec 011, User Story 1; contracts/routes.md
  * `/money/export`): what's exported, where, and what Homi can see, then the
- * person's own Google account. Behind the `finance` and `export` switches.
+ * person's own Google account, "Export now" and the latest spreadsheet. Behind the `finance` and `export` switches.
  * `?connect=cancelled` is where a connection that wasn't made ends (AC-1.3).
  */
 export default async function ExportPage({
@@ -51,6 +55,13 @@ export default async function ExportPage({
       ) : (
         <Text tone="muted">{t("notSetUp")}</Text>
       )}
+      {screen?.connected && screen.money.kind === "ok" ? (
+        <ExportNow
+          running={screen.running}
+          lastExport={screen.lastExport}
+          latestUrl={screen.latest?.url ?? null}
+        />
+      ) : null}
       {screen?.money.kind === "nothing" ? <Text tone="muted">{t("nothing")}</Text> : null}
       {screen?.money.kind === "too_long" ? (
         <Text>

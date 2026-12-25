@@ -235,10 +235,10 @@ No setup task. The plan (PR #154) and this list are the setup. No new package (p
     - 36 months go in one write, within SC-002's minute against the fake.
   - **How to test manually**: `npm run test:integration -- google-export`: passes. You'll see it on screen in T009.
 
-- [ ] T009 [US1] Put "Export now" on the screen, with its progress, result and link, in src/app/(app)/(shell)/money/export/ExportPanel.tsx
+- [x] T009 [US1] Put "Export now" on the screen, with its progress, result and link, in src/app/(app)/(shell)/money/export/ExportNow.tsx
   - **Blocked by**: T007, T008
   - **Covers**: AC-1.4, AC-1.6, AC-1.7, AC-1.8
-  - **Files**: src/app/(app)/(shell)/money/export/ExportPanel.tsx, page.tsx, actions.ts (new), messages/he.json, messages/en.json, tests/e2e/export.spec.ts
+  - **Files**: src/app/(app)/(shell)/money/export/ExportNow.tsx, actions.ts (new), page.tsx, messages/he.json, messages/en.json, tests/fakes/google-server.ts (one account's own behaviour), tests/e2e/export.spec.ts
   - **Acceptance criteria**:
     - `exportNowAction` answers at once and the work continues with Next.js `after`; the page's time limit allows it (300 seconds).
     - While a run is going the screen says it's working and checks every 3 seconds, stopping when it ends or the screen closes.

@@ -2260,6 +2260,16 @@
     "accessLost": "Google no longer lets Homi into your Drive. Connect it again to export.",
     "notSetUp": "Export to Google Sheets isn't set up here.",
     "nothing": "There's nothing to export yet. Once the house has an expense or income, you can export it.",
-    "tooLong": "The house's money starts in {month}, and Homi exports up to {years} years. Check for an expense or income with a wrong date, correct it, and come back."
+    "tooLong": "The house's money starts in {month}, and Homi exports up to {years} years. Check for an expense or income with a wrong date, correct it, and come back.",
+    "spreadsheet": "Your spreadsheet",
+    "exportNow": "Export now",
+    "working": "Homi is making your spreadsheet. You can leave this screen; it will be here when you come back.",
+    "workingLabel": "Making the spreadsheet…",
+    "ready": "Your spreadsheet is ready.",
+    "open": "Open in Google Sheets",
+    "openEarlier": "Open the earlier spreadsheet",
+    "again": "Exporting again makes a new spreadsheet. This one stays in your Drive.",
+    "failed": "The export didn't work. Google may not have answered, or your Drive may be full.",
+    "tryAgain": "Try again"
   }
 }
