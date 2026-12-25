@@ -260,7 +260,7 @@ No setup task. The plan (PR #154) and this list are the setup. No new package (p
 
 **Independent test**: quickstart, scenarios 2 and 3, locally with the fake Google.
 
-- [ ] T010 [P] [US4] Add the "Google Sheets export" notification type, in supabase/migrations/0041_sheets_export_notification.sql
+- [x] T010 [P] [US4] Add the "Google Sheets export" notification type, in supabase/migrations/0041_sheets_export_notification.sql
   - **Blocked by**: T001
   - **Covers**: AC-4.4, AC-6.7 (setting part)
   - **Files**: supabase/migrations/0041_sheets_export_notification.sql (new), src/modules/notifications/rules/catalog.ts and src/modules/notifications/messages.ts (+ tests), messages/he.json, messages/en.json, the notification settings screen only if it doesn't follow the catalog, tests/integration/notifications-settings.test.ts, tests/e2e/notifications-settings.spec.ts, tests/e2e/production/export.spec.ts
@@ -271,21 +271,21 @@ No setup task. The plan (PR #154) and this list are the setup. No new package (p
     - pgTAP: the type is accepted.
   - **How to test manually** (preview link): Profile → Notifications lists "Google Sheets export"; turn it off, reload, and it's still off; turn it back on. Check it in Hebrew and English.
 
-- [ ] T011 [US3] Refresh kept spreadsheets every night, in src/modules/google/commands/refresh.ts and src/lib/jobs/googleSheetsRefresh.ts
+- [x] T011 [US3] Refresh kept spreadsheets every night, in src/modules/google/commands/refresh.ts and src/lib/jobs/googleSheetsRefresh.ts
   - **Blocked by**: T008, T010
   - **Covers**: AC-3.1 (module part), AC-3.2, AC-3.3, AC-3.4, AC-3.5 (module part), AC-3.6, AC-3.8, AC-6.7 (job part)
   - **Files**:
-    - src/modules/google/commands/keep.ts, refresh.ts (new), (`replaceHomiTabs` is already in client/http.ts, since T005), src/modules/google/index.ts;
+    - src/modules/google/commands/keep.ts, refresh.ts (new), runs.ts and read-money.ts (new: what the export and the refresh share, moved out of export.ts), src/modules/identity/queries/listLoginsForJobs.ts (new), (`replaceHomiTabs` is already in client/http.ts, since T005), src/modules/google/index.ts;
     - src/lib/jobs/googleSheetsRefresh.ts (new), src/lib/jobs/registry.ts, src/app/api/jobs/[job]/route.ts (time limit 60 → 300 seconds);
     - supabase/migrations/0042_sheets_refresh_job.sql (new);
     - scripts/google-next-night.ts (new, + test), package.json (`google:next-night`), README.md;
-    - tests/integration/google-refresh.test.ts (new), tests/integration/jobs.test.ts.
+    - tests/integration/google-refresh.test.ts (new), google-world.ts (new: what the export's tests share), google-export.test.ts, jobs.test.ts.
   - **Acceptance criteria**:
     - `setKeepUpToDate` and `refreshDue` as in [contracts/google-module.md](contracts/google-module.md), and research R9: up to 20 a run, one try a night, no new refresh started after 200 seconds. One failing spreadsheet doesn't stop the others.
     - Money is read as the adult, never as the service role.
     - Homi's tabs are replaced in one all-or-nothing update, found by their marker; the adult's own tabs, the link, the file's name and its folder stay.
     - A refresh and an export of the same adult never run at once.
-    - A kept copy whose house later gets money from over 10 years back (a mistyped year): what the refresh does and tells the adult is asked of the product owner first. T008 only covers "Export now".
+    - A kept copy whose house later gets money from over 10 years back (a mistyped year): the spreadsheet stays as it was, "Keep it up to date" stays on, and it counts as a failed night (product owner, 2026-12-25).
     - A failure is recorded on the run and the spreadsheet; what happens next is T012's.
     - Checked with real Google: a tab the adult duplicated from one of Homi's stays, and a formula in the adult's own tab that points at a month still works after a refresh.
     - `npm run google:next-night` works only on the local database and refuses any other.
@@ -301,15 +301,16 @@ No setup task. The plan (PR #154) and this list are the setup. No new package (p
     - A write Google refuses leaves the old tabs whole.
   - **How to test manually**: `npm run test:integration -- google-refresh jobs`: passes. The switch on the screen comes in T013.
 
-- [ ] T012 [US4] Stop or retry a copy that can't be updated, and tell the adult, in src/modules/google/commands/refresh.ts
+- [x] T012 [US4] Stop or retry a copy that can't be updated, and tell the adult, in src/modules/google/commands/refresh.ts
   - **Blocked by**: T010, T011
   - **Covers**: AC-4.1 (module part), AC-4.2 (module part), AC-4.3
-  - **Files**: src/modules/google/commands/refresh.ts, keep.ts, export.ts, tests/integration/google-failures.test.ts (new)
+  - **Files**: src/modules/google/commands/refresh.ts, keep.ts, export.ts, failures.ts (new), src/modules/google/notify.ts (new), tests/integration/google-failures.test.ts (new)
   - **Acceptance criteria**:
     - Every row of research R9's failure table, with `spreadsheets.failed_nights`, `spreadsheets.stopped_at` and `spreadsheets.last_result` set as data-model.md says; lost access also ends the connection and empties its token.
     - The notification is saved in the same transaction as the failure, once per spreadsheet and failure (data-model.md, dedupe key).
     - A success clears the count. Turning "Keep it up to date" back on, or exporting again, withdraws a waiting notification.
-    - A full Drive counts as a failed night (spec, edge cases).
+    - A full Drive counts as a failed night (spec, edge cases), and so does a refresh that was cut off midway, that same night.
+    - "Export now" that finds the access lost stops a kept copy and tells the adult too.
   - **Tests** (integration):
     - "011 AC-4.1 a deleted or trashed spreadsheet stops the copy and tells the adult once".
     - "011 AC-4.2 withdrawn access stops the copy, forgets the token and tells the adult once".
@@ -317,10 +318,10 @@ No setup task. The plan (PR #154) and this list are the setup. No new package (p
     - Nobody else in the house is told.
   - **How to test manually**: `npm run test:integration -- google-failures`: passes. T013 has the steps on screen.
 
-- [ ] T013 [US3] [US4] Put "Keep it up to date", the last update and what went wrong on the screen, in src/app/(app)/(shell)/money/export/ExportPanel.tsx
+- [x] T013 [US3] [US4] Put "Keep it up to date", the last update and what went wrong on the screen, in src/app/(app)/(shell)/money/export/KeepUpToDate.tsx
   - **Blocked by**: T009, T012
-  - **Covers**: AC-3.1, AC-3.5, AC-3.7, AC-4.1, AC-4.2
-  - **Files**: src/app/(app)/(shell)/money/export/ExportPanel.tsx, page.tsx, actions.ts, messages/he.json, messages/en.json, tests/e2e/export.spec.ts
+  - **Covers**: AC-3.1, AC-3.5, AC-3.7, AC-3.9, AC-4.1, AC-4.2
+  - **Files**: src/app/(app)/(shell)/money/export/KeepUpToDate.tsx (new), ExportNow.tsx, page.tsx, actions.ts, messages/he.json, messages/en.json, tests/e2e/export.spec.ts, tests/e2e/notifications-browser.ts
   - **Acceptance criteria**:
     - The switch shows once there's a spreadsheet, and says it's refreshed every night.
     - The screen shows when it was last updated (house time) and whether that worked, including a temporary failure that will be tried again.
@@ -328,6 +329,7 @@ No setup task. The plan (PR #154) and this list are the setup. No new package (p
   - **Tests** (e2e):
     - "011 AC-3.1 turning on Keep it up to date says it is refreshed every night", "011 AC-3.5 turning it off keeps the link".
     - "011 AC-3.7 the screen shows the link, the last update and whether it worked".
+    - Integration and e2e "011 AC-3.9 a new export takes Keep it up to date over" (decided by the product owner in this task's pull request; in src/modules/google/commands/export.ts).
     - "011 AC-4.1 the notification opens the screen, which explains and offers Export now".
     - "011 AC-4.2 after access is withdrawn the screen offers Connect Google Drive".
   - **How to test manually** (locally, with `npm run fake:google` and `npm run dev`; the nightly job can't use a pull request's code on a preview):
@@ -347,14 +349,14 @@ No setup task. The plan (PR #154) and this list are the setup. No new package (p
 
 **Independent test**: quickstart, scenario 4.
 
-- [ ] T014 [US6] Forget Drive access on disconnecting, leaving and removal, in src/modules/google/commands/release.ts
+- [x] T014 [US6] Forget Drive access on disconnecting, leaving and removal, in src/modules/google/commands/release.ts
   - **Blocked by**: T013
   - **Covers**: AC-6.3, AC-6.5
-  - **Files**: src/modules/google/commands/disconnect.ts, release.ts (new), src/modules/google/index.ts, src/app/(app)/(shell)/money/export/actions.ts, ExportPanel.tsx, src/app/(app)/(shell)/members/actions.ts, src/app/(app)/(shell)/profile/actions.ts, src/app/removal-callers.test.ts, messages/he.json, messages/en.json, tests/integration/google-release.test.ts (new), tests/e2e/export.spec.ts
+  - **Files**: src/modules/google/commands/disconnect.ts, release.ts (new), export.ts, refresh.ts and client/ (look again right before writing), src/modules/google/index.ts, src/app/(app)/(shell)/money/export/actions.ts, ExportPanel.tsx, DisconnectDrive.tsx (new), src/app/(app)/(shell)/members/actions.ts, src/app/(app)/(shell)/profile/actions.ts, src/app/removal-callers.test.ts, messages/he.json, messages/en.json, tests/integration/google-release.test.ts (new), tests/e2e/export.spec.ts
   - **Acceptance criteria**:
     - `disconnectDrive` and `releaseMember` as in [contracts/google-module.md](contracts/google-module.md). `releaseMember` runs in the same transaction as the leave or removal: both happen or neither.
     - Releasing happens whether or not `export` is on, so nothing is left behind.
-    - A refresh or export already going writes nothing more to Google that starts after the release.
+    - A refresh or export already going writes nothing more to Google that starts after the release, but for moving a spreadsheet it had just made to the trash.
     - **Google isn't asked to revoke anything** (research R4).
     - "Disconnect Google Drive" asks first, and says the spreadsheets stay.
   - **Tests**:
@@ -367,10 +369,10 @@ No setup task. The plan (PR #154) and this list are the setup. No new package (p
     2. Connect as adult 2, then remove adult 2 as an admin. Adult 2 has no house and no export screen; adult 1's Members screen works as before.
     3. Put adult 2 back with an invite.
 
-- [ ] T015 [P] [US5] Offer an export on the delete-house screen, and skip deleted houses, in src/app/(app)/(shell)/settings/house/DeleteHouse.tsx
+- [x] T015 [P] [US5] Offer an export on the delete-house screen, and skip deleted houses, in src/app/(app)/(shell)/settings/house/page.tsx
   - **Blocked by**: T011
   - **Covers**: AC-5.1, AC-5.2
-  - **Files**: src/app/(app)/(shell)/settings/house/DeleteHouse.tsx, page.tsx, src/modules/google/commands/refresh.ts (only if a deleted house isn't skipped yet), messages/he.json, messages/en.json, tests/e2e/delete-house.spec.ts, tests/e2e/production/export.spec.ts, tests/integration/google-refresh.test.ts
+  - **Files**: src/app/(app)/(shell)/settings/house/page.tsx, src/app/(app)/(shell)/money/release-gate.test.ts, messages/he.json, messages/en.json, tests/e2e/delete-house.spec.ts, tests/e2e/production/export.spec.ts, tests/integration/google-refresh.test.ts
   - **Acceptance criteria**:
     - "Export the money to Google Sheets first" shows before the typed confirmation, only when the house has money and `export` and `finance` are released. It doesn't block deleting.
     - The job skips a deleted house, and carries on if the house is restored (research R11).
@@ -380,7 +382,7 @@ No setup task. The plan (PR #154) and this list are the setup. No new package (p
     - A house without money gets no offer; production e2e "011 AC-6.7 with export off the delete screen has no offer".
   - **How to test manually** (preview link): as an admin, House settings → Delete house: the offer is above the confirmation and opens the export screen. Go back **without deleting**: the house is still there.
 
-- [ ] T016 [US6] Erase a person's Google records, and describe the export on the privacy page, in supabase/migrations/0043_google_erase_member.sql
+- [x] T016 [US6] Erase a person's Google records, and describe the export on the privacy page, in supabase/migrations/0043_google_erase_member.sql
   - **Blocked by**: T012
   - **Covers**: AC-6.4, AC-6.8
   - **Files**: supabase/migrations/0043_google_erase_member.sql (new), supabase/tests/google.test.sql, src/modules/google/commands/erase.ts (new), src/modules/google/index.ts, src/app/(public)/privacy/page.tsx, messages/he.json, messages/en.json, docs/runbooks/account-erasure.md, tests/integration/google-erase.test.ts (new), tests/e2e/public-pages.spec.ts
@@ -397,13 +399,13 @@ No setup task. The plan (PR #154) and this list are the setup. No new package (p
 
 ## Phase 6: Polish and cross-cutting
 
-- [ ] T017 [US6] Sweep access, secrecy and the switch across the whole export, and update the docs, in tests/integration/google-access.test.ts
+- [x] T017 [US6] Sweep access, secrecy and the switch across the whole export, and update the docs, in tests/integration/google-access.test.ts
   - **Blocked by**: T014, T015, T016
   - **Covers**: AC-6.1, AC-6.6, AC-6.7
-  - **Files**: tests/integration/google-access.test.ts (new), tests/e2e/export.spec.ts, tests/e2e/production/export.spec.ts, README.md, docs/architecture/architecture.md and docs/architecture/data-model.md (where what was built differs from the plan)
+  - **Files**: tests/integration/google-access.test.ts (new), tests/e2e/export.spec.ts, tests/e2e/notifications-browser.ts, tests/e2e/production/export.spec.ts, README.md, docs/architecture/architecture.md and docs/architecture/data-model.md (where what was built differs from the plan)
   - **Acceptance criteria**:
     - Every function the module exports, and every page, address and action, is tried as an outsider, a member of another house, a removed member and a login without a house. A kid has no login, so kid profiles are tried at the database.
-    - The decrypted token, its ciphertext, Google's code and the client secret are searched for in pages, action answers, the server log and the audit log after a full run (SC-005).
+    - The decrypted token, its ciphertext, Google's code and the client secret are searched for in pages, action answers, the server log, notifications and the audit log after a full run (SC-005).
     - One production-mode test covers every item of AC-6.7.
   - **Tests**:
     - Integration and e2e "011 AC-6.1 nobody outside the house's adults can open, start or refresh an export".

@@ -137,6 +137,27 @@ test("the privacy page names the push services, in Hebrew and English (spec 008,
   await expect(page.getByText(/encrypted for your device only/)).toBeVisible();
 });
 
+test("011 AC-6.8 the privacy page says what Drive access allows, what is exported and how to stop it", async ({
+  page,
+}) => {
+  await page.goto("/privacy");
+  for (const part of [
+    /רק בקבצים שהיא יוצרת שם/,
+    /את כל הכסף של הבית/,
+    /כדי להפסיק, מנתקים את Google Drive/,
+  ]) {
+    await expect(page.getByText(part)).toBeVisible();
+  }
+  await page.getByRole("button", { name: "English" }).click();
+  for (const part of [
+    /only the files it creates there, never your other files/,
+    /holds all of the house's money/,
+    /To stop, disconnect Google Drive/,
+  ]) {
+    await expect(page.getByText(part)).toBeVisible();
+  }
+});
+
 test("the service worker is served to anyone, as JavaScript, never cached (spec 008, R2)", async ({
   request,
 }) => {

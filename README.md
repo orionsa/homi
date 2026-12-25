@@ -139,7 +139,7 @@ Every night at 00:30 UTC the **Backup** workflow copies the production database,
 
 ### Scheduled jobs
 
-Jobs run on a timer: Supabase Cron calls the app's job endpoint (`POST /api/jobs/<name>`) with the job secret. `heartbeat` (every 10 minutes) records that the chain works in `platform.job_runs`; `finance-income`, `tasks-occurrences`, `notifications-send` (every minute: sends due phone notifications) `finance-bills-waiting` (hourly: "bill waiting" from 09:00 on a payment date) `tasks-unassigned-soon` (hourly: "nobody has taken" for open tasks due within 2 days) `tasks-reminders` (every 5 minutes: task and event reminders) and `documents-renewals` (hourly: documents' renewal tasks and "Renewal coming up" from 09:00) do their feature's work. Locally nothing calls them on a timer; to run one by hand, with the app running (`npm run dev`):
+Jobs run on a timer: Supabase Cron calls the app's job endpoint (`POST /api/jobs/<name>`) with the job secret. `heartbeat` (every 10 minutes) records that the chain works in `platform.job_runs`; `finance-income`, `tasks-occurrences`, `notifications-send` (every minute: sends due phone notifications) `finance-bills-waiting` (hourly: "bill waiting" from 09:00 on a payment date) `tasks-unassigned-soon` (hourly: "nobody has taken" for open tasks due within 2 days) `tasks-reminders` (every 5 minutes: task and event reminders), `documents-renewals` (hourly: documents' renewal tasks and "Renewal coming up" from 09:00) and `google-sheets-refresh` (hourly: the Google spreadsheets kept up to date, once a night from 03:00) do their feature's work. Locally nothing calls them on a timer; to run one by hand, with the app running (`npm run dev`):
 
 ```bash
 npm run job -- heartbeat
@@ -159,7 +159,18 @@ Locally, Homi talks to a fake Google, so the export can be tried without a Googl
 npm run fake:google
 ```
 
-Its page, http://127.0.0.1:3010, shows the spreadsheets Homi made with their tabs, and can make it answer as busy, failing or slow. It forgets everything when it stops. If your `.env.local` is older than this, run `npm run setup:local` once to add its settings. The real Google settings are in the [setup guide, part 9](docs/runbooks/accounts-setup.md#9-google-sheets-export).
+Its page, http://127.0.0.1:3010, shows the spreadsheets Homi made with their tabs, and can make it answer as busy, failing or slow. It forgets everything when it stops.
+
+A spreadsheet kept up to date is refreshed once a night. To see it without waiting, with the app and the fake Google running, make every kept spreadsheet on this computer due again and run the job:
+
+```bash
+npm run google:next-night
+npm run job -- google-sheets-refresh
+```
+
+The first command only ever works on the local database. Between midnight and 03:00 the job still waits for 03:00, as it would for real.
+
+If your `.env.local` is older than this, run `npm run setup:local` once to add its settings. The real Google settings are in the [setup guide, part 9](docs/runbooks/accounts-setup.md#9-google-sheets-export).
 
 ### Fixed test address
 

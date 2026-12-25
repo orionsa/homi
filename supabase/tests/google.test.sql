@@ -2,7 +2,7 @@
 -- research R1, R4, R8, R11). Rows are this test's own, so it passes with or
 -- without the seed data.
 begin;
-select plan(69);
+select plan(75);
 
 insert into auth.users (id, email) values
   ('a0000000-0000-4000-8000-000000000111', 'google-admin-a@example.com'),
@@ -292,6 +292,33 @@ reset role;
 set local role anon;
 select throws_ok($$ select google.my_drive_token() $$, '42501', null, 'a signed-out visitor can''t ask for a token');
 reset role;
+
+-- ---- Erasing a person (AC-6.4) ---------------------------------------------------------------------------
+
+select set_config('request.jwt.claims',
+  '{"sub": "a0000000-0000-4000-8000-000000000111", "email": "google-admin-a@example.com", "role": "authenticated"}', true);
+set local role authenticated;
+select throws_ok($$ select google.erase_member('aaaaaaaa-0000-4000-8000-000000000111') $$,
+  '42501', null, '011 AC-6.4 nobody signed in can erase, not even themself');
+reset role;
+select set_config('request.jwt.claims', '{"role": "service_role"}', true);
+set local role service_role;
+select lives_ok($$ select google.erase_member('aaaaaaaa-0000-4000-8000-000000000112') $$,
+  '011 AC-6.4 the erasure path erases a person');
+reset role;
+select is_empty($$ select id from google.drive_connections where member_id = 'aaaaaaaa-0000-4000-8000-000000000112'
+                   union all select id from google.spreadsheets where member_id = 'aaaaaaaa-0000-4000-8000-000000000112'
+                   union all select id from google.export_runs where member_id = 'aaaaaaaa-0000-4000-8000-000000000112' $$,
+  '011 AC-6.4 their connections, spreadsheets and runs are gone');
+select is_empty($$ select t.id from google.drive_tokens t
+                   left join google.drive_connections c on c.id = t.connection_id where c.id is null $$,
+  '011 AC-6.4 their tokens are gone');
+select is_empty($$ select id from platform.audit_log
+                   where table_name like 'google.%'
+                     and coalesce(after, before) ->> 'member_id' = 'aaaaaaaa-0000-4000-8000-000000000112' $$,
+  '011 AC-6.4 their audit entries are gone');
+select is((select count(*)::int from google.drive_connections where member_id = 'aaaaaaaa-0000-4000-8000-000000000111'), 1,
+  '011 AC-6.4 the other adult''s connection stays');
 
 select * from finish();
 rollback;

@@ -9,6 +9,7 @@ import { log } from "@/lib/log";
 import { documentsRenewals } from "./documentsRenewals";
 import { financeBillsWaiting } from "./financeBillsWaiting";
 import { financeIncome } from "./financeIncome";
+import { googleSheetsRefresh } from "./googleSheetsRefresh";
 import { heartbeat } from "./heartbeat";
 import { notificationsSend } from "./notificationsSend";
 import { tasksOccurrences } from "./tasksOccurrences";
@@ -46,6 +47,8 @@ export const JOBS: Readonly<Record<string, Job>> = {
   "tasks-reminders": tasksReminders,
   // Spec 010: renewal tasks and due snoozes, every hour at minute 35 (migration 0038).
   "documents-renewals": documentsRenewals,
+  // Spec 011: Google spreadsheets kept up to date, every hour at minute 45 (migration 0042). Its own transactions.
+  "google-sheets-refresh": googleSheetsRefresh,
 };
 
 /** The job with this name, or undefined. Only the registry's own names count. */

@@ -99,6 +99,8 @@ export const PARAMS_SCHEMAS = {
     expiresOn: day,
     owner: z.string().min(1).max(80).nullable(),
   }),
+  /** Spec 011 (research R10): why it failed is on the export screen, which it opens. */
+  sheets_export_failed: z.object({}),
   test: z.object({}),
   summary: z.object({ count: z.number().int().min(1) }),
 } satisfies Record<NotificationType, z.ZodType>;
@@ -258,6 +260,12 @@ export function writeNotification(
         }),
       };
     }
+    case "sheets_export_failed":
+      PARAMS_SCHEMAS.sheets_export_failed.parse(notification.params);
+      return {
+        title: t("text.sheets_export_failed.title"),
+        body: t("text.sheets_export_failed.body"),
+      };
     case "test":
       PARAMS_SCHEMAS.test.parse(notification.params);
       return { title: t("text.test.title"), body: t("text.test.body") };

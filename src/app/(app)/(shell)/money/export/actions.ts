@@ -3,16 +3,19 @@
 import { revalidatePath } from "next/cache";
 import { notFound } from "next/navigation";
 import { after } from "next/server";
+import { z } from "zod";
 
 import { getDb } from "@/lib/db/client";
 import { withUserTransaction } from "@/lib/db/transaction";
 import { parseEnv } from "@/lib/env";
 import { isReleased } from "@/lib/release";
 import {
+  disconnectDrive,
   googleSettings,
   httpGoogleClient,
   isGoogleError,
   runExport,
+  setKeepUpToDate,
   startExport,
 } from "@/modules/google";
 
@@ -43,5 +46,30 @@ export async function exportNowAction(): Promise<void> {
   } catch (error) {
     if (!isGoogleError(error)) throw error;
   }
+  revalidatePath(PATH);
+}
+
+/**
+ * "Keep it up to date" on or off (AC-3.1, AC-3.5), for the latest
+ * spreadsheet. A refusal, such as an account disconnected in another tab,
+ * needs no message of its own: the screen, drawn again, shows how it is.
+ */
+export async function keepUpToDateAction(on: boolean): Promise<void> {
+  const user = await moneyAction(PATH);
+  if (!(await isReleased("export"))) notFound();
+  const wanted = z.boolean().parse(on);
+  try {
+    await withUserTransaction(user, (tx) => setKeepUpToDate(tx, wanted));
+  } catch (error) {
+    if (!isGoogleError(error)) throw error;
+  }
+  revalidatePath(PATH);
+}
+
+/** "Disconnect Google Drive", once the adult said yes (AC-6.5). */
+export async function disconnectDriveAction(): Promise<void> {
+  const user = await moneyAction(PATH);
+  if (!(await isReleased("export"))) notFound();
+  await withUserTransaction(user, disconnectDrive);
   revalidatePath(PATH);
 }

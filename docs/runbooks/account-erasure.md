@@ -4,6 +4,7 @@ Until erasing exists in the app, someone asks by email to the contact address on
 
 ## Change log
 
+- 2026-12-25: The Google Sheets export part of erasing a member (spec 011, T016), for the in-app erasure to call.
 - 2026-12-21: The documents part of erasing a member (spec 010, T022), for the in-app erasure to call.
 - 2026-12-17: The notifications part of erasing a member (spec 008, T016), for the in-app erasure to call.
 - 2026-12-09: First version (spec 004, AC-3.1): confirming the request, and erasing an account without a house.
@@ -51,3 +52,9 @@ When erasing a member is built, its one path calls `notifications.eraseMember(tx
 When erasing a member is built, its one path also calls `documents.eraseMember(tx, memberId)` in the same system transaction (the database function `documents.erase_member`, service role only; migration 0039). It removes for good the documents that were the person's (their passport, their driving licence: only they need them), the snoozes on those documents, and the person's own snoozes on the house's other documents, with the audit entries of all of these. Renewal tasks stay, done ones included, under tasks' own erasure rules; they then show without a link to a document. Other members' documents and snoozes are untouched.
 
 It answers every file path those documents ever had: the current file, every file named in their audit entries (replaced, removed, or dropped when the type became an ID document), and every object stored under each document's folder, `<house>/documents/<document id>/` (a file uploaded whose attaching then failed is in neither of the first two). The erasure path then deletes those paths from the `documents` bucket with the service role, after the transaction commits. Files aren't in the nightly backup, so nothing else holds them. It's tested in `tests/integration/documents-removal.test.ts` (`npm run test:integration -- documents-removal`).
+
+### What google already does (spec 011)
+
+When erasing a member is built, its one path also calls `google.eraseMember(tx, memberId)` in the same system transaction (the database function `google.erase_member`, service role only; migration 0043). It removes for good the person's connections to Google Drive with Homi's encrypted access, the records of the spreadsheets Homi made for them, and their exports and nightly refreshes, with the audit entries of all of these. Other members' are untouched. "Your Homi spreadsheet couldn't be updated" notifications go with `notifications.eraseMember`.
+
+**The spreadsheets stay in the person's own Google Drive**: they're theirs, and Homi can't reach them any more. Say so in the reply. Google isn't asked to revoke Homi's access; if they want it gone there too, they can remove Homi in their Google account, under third-party connections. It's tested in `tests/integration/google-erase.test.ts` (`npm run test:integration -- google-erase`).

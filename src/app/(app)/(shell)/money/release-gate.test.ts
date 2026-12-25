@@ -151,4 +151,26 @@ describe("the money release switch", () => {
     expect(settings).toMatch(/const exporting = await isReleased\("export"\);/);
     expect(settings).toMatch(/\{exporting \? \(\s+<Card as="section">[\s\S]*?\/money\/export/);
   });
+
+  it("011 AC-6.7 with export off there is no Google Sheets export setting", () => {
+    // The type belongs to the `export` switch (catalog.test.ts), and the screen
+    // lists only the types whose switch is on.
+    const page = source(
+      join(process.cwd(), "src/app/(app)/(shell)/profile/notifications/page.tsx"),
+    );
+    expect(page).toMatch(
+      /const feature = typeFeature\(type\);\s+if \(feature === null \|\| \(await isReleased\(feature\)\)\) types\.push\(type\);/,
+    );
+    expect(page).toMatch(/<TypesForm types=\{types\}/);
+  });
+
+  // Spec 011 (AC-6.7): the offer before deleting a house needs both switches.
+  it("011 AC-6.7 with export or finance off, the delete-house screen offers no export", () => {
+    const page = source(join(process.cwd(), "src/app/(app)/(shell)/settings/house/page.tsx"));
+    expect(page).toMatch(/\{\(await offersExport\(user\)\) \? \([\s\S]*?\/money\/export/);
+    expect(page.match(/\/money\/export/g)).toHaveLength(1);
+    expect(page).toMatch(
+      /if \(!\(await isReleased\("finance"\)\) \|\| !\(await isReleased\("export"\)\)\) return false;/,
+    );
+  });
 });

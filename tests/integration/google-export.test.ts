@@ -1,31 +1,28 @@
-import { createHash, randomBytes } from "node:crypto";
+import { randomBytes } from "node:crypto";
 
 import { sql } from "kysely";
 import postgres from "postgres";
 import { afterAll, beforeAll, beforeEach, describe, expect, inject, it, vi } from "vitest";
 
 import type { Database } from "@/lib/db/client";
-import { withUserSnapshot, withUserTransaction, type SignedInUser } from "@/lib/db/transaction";
+import { withUserSnapshot, type SignedInUser } from "@/lib/db/transaction";
 import { formatMonth } from "@/lib/format";
 import { addMonths, monthOf, monthsBetween, todayIn, type Month } from "@/lib/months";
-import { createExpense, getFirstMonth, getMonthSummary, listCategories } from "@/modules/finance";
+import { getFirstMonth, getMonthSummary, listCategories } from "@/modules/finance";
 import {
-  connectDrive,
   getExportScreen,
   GoogleCallError,
-  googleSettings,
   GoogleError,
-  httpGoogleClient,
   runExport,
-  startExport,
   type GoogleClient,
 } from "@/modules/google";
 
 import { seedBudgets } from "../../scripts/seed-budgets.ts";
 import { seedMoney } from "../../scripts/seed-money.ts";
 import messages from "../../messages/en.json";
-import { startFakeGoogle, type FakeGoogle, type FakeTab } from "../fakes/google-server";
+import type { FakeGoogle } from "../fakes/google-server";
 import { Fixtures, requireSupabaseApi, type TestMember } from "./fixtures";
+import { startGoogleWorld, valuesOf, type GoogleWorld, type MoneyMember } from "./google-world";
 
 /**
  * "Export now" (spec 011, T008): the real commands and the real client, with
@@ -35,64 +32,27 @@ import { Fixtures, requireSupabaseApi, type TestMember } from "./fixtures";
 
 const fixtures = new Fixtures();
 const pg = postgres(inject("databaseUrl"), { max: 1, onnotice: () => {} });
-const KEY = randomBytes(32);
 const today = todayIn("Asia/Jerusalem");
 const T = monthOf(today);
-type MoneyMember = TestMember & { categories: Record<string, string> };
 
 let fake: FakeGoogle;
 let client: GoogleClient;
-let settings: NonNullable<ReturnType<typeof googleSettings>>;
+let KEY: Buffer;
+let world: GoogleWorld;
 let seeded: MoneyMember;
 let printed: string[];
 
-const as = <R>(user: SignedInUser, step: Parameters<typeof withUserTransaction<R>>[1]) =>
-  withUserTransaction(user, step, fixtures.db);
-const screenOf = (user: SignedInUser) => as(user, (tx) => getExportScreen(tx, settings));
-const start = (user: SignedInUser) => as(user, startExport);
-const finish = (runId: string, user: SignedInUser, by = client) =>
-  runExport(fixtures.db, runId, user, by, KEY);
-async function exportNow(user: SignedInUser): Promise<void> {
-  await finish(await start(user), user);
-}
-
-/** Connects `member` to a Google account of their own at the fake. */
-async function connect(member: TestMember, name = "drive"): Promise<string> {
-  const email = `${name}-${member.memberId}@example.com`;
-  const verifier = randomBytes(32).toString("base64url");
-  const redirectUri = "http://localhost:3000/google/callback";
-  const code = fake.issueCode({
-    email,
-    redirectUri,
-    challenge: createHash("sha256").update(verifier).digest("base64url"),
-  });
-  const { refreshToken } = await client.exchangeCode(code, verifier, redirectUri);
-  await as(member.user, (tx) => connectDrive(tx, { email, refreshToken }, KEY));
-  return email;
-}
-async function houseWithMoney(name: string): Promise<MoneyMember> {
-  const member = await fixtures.moneyHouse(name);
-  await spend(member, T);
-  await connect(member);
-  return member;
-}
-const spend = (member: MoneyMember, month: Month, description = "Something") =>
-  as(member.user, (tx) =>
-    createExpense(tx, {
-      amount: 1000,
-      categoryId: member.categories.car!,
-      paidOn: `${month}-01`,
-      description,
-    }),
-  );
-const runsOf = async (member: TestMember) =>
-  (
-    await sql<{ result: string; error_code: string | null; months: number | null }>`
-      select result, error_code, months from google.export_runs
-      where member_id = ${member.memberId} order by started_at`.execute(fixtures.db)
-  ).rows;
-const filesOf = (member: TestMember) =>
-  [...fake.spreadsheets.values()].filter((file) => file.owner.includes(member.memberId));
+const as: GoogleWorld["as"] = (user, step) => world.as(user, step);
+const screenOf = (user: SignedInUser) => world.screenOf(user);
+const start = (user: SignedInUser) => world.start(user);
+const finish = (runId: string, user: SignedInUser, by = client) => world.finish(runId, user, by);
+const exportNow = (user: SignedInUser) => world.exportNow(user);
+const connect = (member: TestMember, name?: string) => world.connect(member, name);
+const houseWithMoney = (name: string) => world.houseWithMoney(name, T);
+const spend = (member: MoneyMember, month: Month, description?: string) =>
+  world.spend(member, month, { description });
+const runsOf = (member: TestMember) => world.runsOf(member);
+const filesOf = (member: TestMember) => world.filesOf(member);
 
 /**
  * The test database, noting each transaction's isolation level, and losing
@@ -116,26 +76,12 @@ function losingAnswers(lost: number[]) {
   return { db, levels };
 }
 
-/** A tab's cells as plain values: text, a number, or null. */
-const valuesOf = (tab: FakeTab) =>
-  tab.rows.map((row) =>
-    row.map(({ userEnteredValue: value }) =>
-      value ? ("stringValue" in value ? value.stringValue : value.numberValue) : null,
-    ),
-  );
 const agorot = (shekels: unknown) => Math.round(Number(shekels) * 100);
 
 beforeAll(async () => {
   requireSupabaseApi();
-  fake = await startFakeGoogle();
-  settings = googleSettings({
-    GOOGLE_DRIVE_CLIENT_ID: "fake-client",
-    GOOGLE_DRIVE_CLIENT_SECRET: "fake-client-secret",
-    GOOGLE_TOKEN_KEY: KEY.toString("base64"),
-    GOOGLE_ACCOUNTS_URL: fake.url,
-    GOOGLE_API_URL: fake.url,
-  })!;
-  client = httpGoogleClient(settings, { waitsMs: [5, 10] });
+  world = await startGoogleWorld(fixtures);
+  ({ fake, client, key: KEY } = world);
   seeded = await fixtures.moneyHouse("Seeded export house");
   const adult = await fixtures.memberWithLogin(seeded.houseId, "adult", "Second adult");
   const kidId = await fixtures.kidIn(seeded.houseId, "Export kid");
@@ -263,9 +209,6 @@ describe("how an export runs (spec 011, User Story 1)", () => {
     const member = await houseWithMoney("Twice house");
     await exportNow(member.user);
     const [first] = filesOf(member);
-    await sql`
-      update google.spreadsheets set keep_up_to_date = true
-      where member_id = ${member.memberId}`.execute(fixtures.db);
     const before = structuredClone(first);
     await spend(member, T, "After the first");
     await exportNow(member.user);
@@ -276,10 +219,30 @@ describe("how an export runs (spec 011, User Story 1)", () => {
       url: `${fake.url}/spreadsheets/${second!.id}`,
       keepUpToDate: false,
     });
-    const { rows } = await sql<{ kept: number }>`
-      select count(*)::int as kept from google.spreadsheets
-      where member_id = ${member.memberId} and keep_up_to_date`.execute(fixtures.db);
-    expect(rows[0]!.kept).toBe(0);
+  });
+
+  it("011 AC-1.7 an export that finishes while the screen is being read is never missed", async () => {
+    // It ends right after the screen's first read, its second, and so on.
+    for (let after = 1; after <= 6; after++) {
+      const member = await houseWithMoney(`Finishing house ${after}`);
+      const run = await start(member.user);
+      let reads = 0;
+      const screen = await as(member.user, (tx) =>
+        getExportScreen(
+          tx.withPlugin({
+            transformQuery: ({ node }) => node,
+            transformResult: async ({ result }) => {
+              if (++reads === after) await finish(run, member.user);
+              return result;
+            },
+          }),
+          world.settings,
+        ),
+      );
+      expect(reads, `after read ${after}`).toBeGreaterThanOrEqual(after);
+      // Still going, so the screen looks again; or done, with its spreadsheet.
+      expect(screen.running || screen.latest !== null, `after read ${after}`).toBe(true);
+    }
   });
 
   it("011 AC-1.7 a finished run is there when the adult comes back", async () => {
@@ -335,8 +298,8 @@ describe("how an export runs (spec 011, User Story 1)", () => {
     const member = await houseWithMoney("One moment house");
     const { db, levels } = losingAnswers([]);
     await runExport(db, await start(member.user), member.user, client, KEY);
-    // The reading, then the saving.
-    expect(levels).toEqual(["repeatable read", "read committed"]);
+    // The reading, the last look before Google is asked for a spreadsheet, and the saving.
+    expect(levels).toEqual(["repeatable read", "read committed", "read committed"]);
 
     // And in such a transaction, what others save meanwhile isn't seen.
     await withUserSnapshot(
@@ -353,7 +316,7 @@ describe("how an export runs (spec 011, User Story 1)", () => {
   it("an export that was saved is never trashed, even when the database's answers get lost", async () => {
     const member = await houseWithMoney("Lost answer house");
     // The answer to the saving, and to the first look at what became of it.
-    const { db } = losingAnswers([2, 3]);
+    const { db } = losingAnswers([3, 4]);
     await runExport(db, await start(member.user), member.user, client, KEY);
     expect(filesOf(member).map((file) => file.trashed)).toEqual([false]);
     expect(await runsOf(member)).toMatchObject([{ result: "ok" }]);

@@ -15,6 +15,7 @@ import { uploadPhoto } from "@/lib/photos/storage";
 import { isReleased } from "@/lib/release";
 import { signInUrl } from "@/lib/safe-next";
 import { endIncomeOf } from "@/modules/finance";
+import { releaseMember as releaseDriveAccess } from "@/modules/google";
 import { releaseMember } from "@/modules/notifications";
 import { releaseMemberTasks } from "@/modules/tasks";
 import {
@@ -94,6 +95,9 @@ export async function removeMemberAction(
       // Spec 008 (AC-6.1): their waiting notifications are dropped and their
       // devices turned off, in the same transaction.
       await releaseMember(tx, memberId);
+      // Spec 011 (AC-6.3): Homi forgets their Google Drive, even while the
+      // export's switch is off, so nothing is left behind.
+      await releaseDriveAccess(tx, memberId);
       await removeMember(tx, memberId);
     });
   } catch (error) {

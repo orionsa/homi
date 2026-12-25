@@ -2,9 +2,11 @@ import { useTranslations } from "next-intl";
 
 import { Button, Card, Text } from "@/ui";
 
+import { DisconnectDrive } from "./DisconnectDrive";
+
 /**
  * The person's Google account on the export screen (spec 011, AC-1.2,
- * AC-1.3): connected as whom, or "Not connected" with the way to connect.
+ * AC-1.3, AC-6.5): connected as whom, with the way to disconnect, or "Not connected" with the way to connect.
  */
 export function ExportPanel({
   email,
@@ -24,7 +26,10 @@ export function ExportPanel({
           {t("account")}
         </Text>
         {email ? (
-          <Text>{t("connectedAs", { email })}</Text>
+          <>
+            <Text>{t("connectedAs", { email })}</Text>
+            <DisconnectDrive />
+          </>
         ) : (
           <>
             <Text>{t("notConnected")}</Text>

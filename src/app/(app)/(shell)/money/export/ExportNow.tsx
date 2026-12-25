@@ -20,15 +20,24 @@ const CHECK_EVERY_MS = 3_000;
 export function ExportNow({
   canExport,
   running,
+  updating,
+  kept,
   lastExport,
   latestUrl,
+  missing,
 }: {
   /** False when there's nothing to export now; an earlier spreadsheet still shows. */
   canExport: boolean;
   running: boolean;
+  /** What's running is the nightly refresh. */
+  updating: boolean;
+  /** The newest spreadsheet is kept up to date, which moves to the next one (AC-3.9). */
+  kept: boolean;
   lastExport: "ok" | "failed" | null;
   /** The newest spreadsheet, which a failed export after it leaves alone. */
   latestUrl: string | null;
+  /** The spreadsheet that was kept up to date was deleted or trashed (AC-4.1). */
+  missing: boolean;
 }) {
   const t = useTranslations("export");
   const router = useRouter();
@@ -54,11 +63,13 @@ export function ExportNow({
         {/* Read out when it changes, since nobody pressed anything then. */}
         <div role="status" className="flex flex-col items-start gap-3">
           {running ? (
-            <Text>{t("working")}</Text>
+            <Text>{t(updating ? "updating" : "working")}</Text>
           ) : failed ? (
             <Text tone="danger">{t("failed")}</Text>
           ) : ready ? (
             <Text>{t("ready")}</Text>
+          ) : missing ? (
+            <Text>{t("missing")}</Text>
           ) : null}
         </div>
         {latestUrl ? (
@@ -66,7 +77,9 @@ export function ExportNow({
             {t(ready ? "open" : "openEarlier")}
           </Button>
         ) : null}
-        {ready && canExport ? <Text tone="muted">{t("again")}</Text> : null}
+        {canExport && !running && (ready || kept) ? (
+          <Text tone="muted">{t(kept ? "againKept" : "again")}</Text>
+        ) : null}
         {canExport ? (
           <Button
             variant={ready ? "secondary" : "primary"}

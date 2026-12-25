@@ -18,7 +18,8 @@ type SettingType =
   | "going_shopping"
   | "bill_waiting"
   | "budget_alert"
-  | "renewal_coming_up";
+  | "renewal_coming_up"
+  | "sheets_export_failed";
 
 /**
  * Which types come to the person's devices (spec 008, AC-5.1, AC-5.2): one

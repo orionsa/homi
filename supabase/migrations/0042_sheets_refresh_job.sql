@@ -1,0 +1,11 @@
+-- Spec 011, T011: the `google-sheets-refresh` job (research R9).
+--
+-- Every hour at minute 45, Supabase Cron asks the app to refresh the Google
+-- spreadsheets kept up to date (src/lib/jobs/googleSheetsRefresh.ts), each
+-- once a night from 03:00 in its house's time zone. Running it again does
+-- nothing more that night. In production the job does nothing while the
+-- `export` or `finance` switch is off.
+--
+-- Scheduling by name replaces an existing schedule of the same name, so this
+-- is safe to apply again.
+select cron.schedule('google-sheets-refresh', '45 * * * *', $$select platform.call_job('google-sheets-refresh')$$);

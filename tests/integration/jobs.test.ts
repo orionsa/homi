@@ -244,3 +244,14 @@ describe("documents-renewals (spec 010)", () => {
     ]);
   });
 });
+
+describe("google-sheets-refresh (spec 011)", () => {
+  it("011 AC-3.8 is registered, runs its own transactions, and is scheduled every hour at minute 45", async () => {
+    expect(JOBS["google-sheets-refresh"]).toHaveProperty("ownTransactions");
+    const { rows } = await sql<{ schedule: string; command: string }>`
+      select schedule, command from cron.job where jobname = 'google-sheets-refresh'`.execute(db);
+    expect(rows).toEqual([
+      { schedule: "45 * * * *", command: "select platform.call_job('google-sheets-refresh')" },
+    ]);
+  });
+});

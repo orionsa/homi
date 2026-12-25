@@ -24,6 +24,8 @@ export type ExportScreen = {
   } | null;
   /** Homi is writing to Google for the caller right now. */
   running: boolean;
+  /** What's running is the nightly refresh, not an export. */
+  updating: boolean;
   /** How the last export since connecting ended; null while one is going. */
   lastExport: "ok" | "failed" | null;
   /** Whether there's money to export. */
@@ -40,6 +42,18 @@ export async function getExportScreen(
   settings: Pick<GoogleSettings, "documentsUrl">,
 ): Promise<ExportScreen> {
   const { member, house } = await requireAdult(tx);
+
+  // Read first: an export that finishes while this is being read is then
+  // either still going here, and the screen looks again, or its spreadsheet is
+  // found below. The other way round, both could be missed.
+  const running = await tx
+    .selectFrom("google.export_runs")
+    .select("kind")
+    .where("member_id", "=", member.id)
+    .where("result", "=", "running")
+    .where("started_at", ">", sql<Date>`now() - ${STALE_RUN}::interval`)
+    .where("deleted_at", "is", null)
+    .executeTakeFirst();
 
   const connection = await tx
     .selectFrom("google.drive_connections")
@@ -69,14 +83,6 @@ export async function getExportScreen(
         .executeTakeFirst()
     : undefined;
 
-  const running = await tx
-    .selectFrom("google.export_runs")
-    .select("id")
-    .where("member_id", "=", member.id)
-    .where("result", "=", "running")
-    .where("started_at", ">", sql<Date>`now() - ${STALE_RUN}::interval`)
-    .where("deleted_at", "is", null)
-    .executeTakeFirst();
   const lastExport =
     active && !running
       ? await tx
@@ -104,6 +110,7 @@ export async function getExportScreen(
         }
       : null,
     running: running !== undefined,
+    updating: running?.kind === "refresh",
     // A run still marked "running" here is too old to be going.
     lastExport: lastExport ? (lastExport.result === "ok" ? "ok" : "failed") : null,
     money: exportRange(await getFirstMonth(tx), monthOf(todayIn(house.timeZone))),

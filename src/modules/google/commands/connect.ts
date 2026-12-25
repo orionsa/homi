@@ -8,6 +8,7 @@ import { requireAdult } from "../current";
 import { GoogleError, refusalsAsGoogleErrors } from "../errors";
 import { seal } from "../rules/token-crypto";
 import { driveGrantSchema, type DriveGrant } from "../schemas";
+import { lockSpreadsheets } from "./runs";
 
 /**
  * Saves the caller's connection to their Google Drive (spec 011, AC-1.2),
@@ -69,6 +70,7 @@ export async function endOwnConnection(
     .$if(only !== undefined, (query) => query.where("id", "=", only!))
     .executeTakeFirst();
   if (!active) return;
+  await lockSpreadsheets(tx, memberId);
   await tx
     .updateTable("google.spreadsheets")
     .set({ keep_up_to_date: false })

@@ -20,7 +20,7 @@ References to other rows of the house use composite keys on `(house_id, id)` (de
 
 Migrations, each landing with the task that first needs it:
 - **0040_google.sql**: the schema, its four tables, checks, policies and functions; the token table's own audit trigger; the `export` release switch (off);
-- **0041_sheets_export_notification.sql**: `notifications.is_type` gains `sheets_export_failed`;
+- **0041_sheets_export_notification.sql**: `notifications.is_type` gains `sheets_export_failed`, and a notification can be about a `spreadsheet` (`queue.subject_type`), so a waiting one can be withdrawn;
 - **0042_sheets_refresh_job.sql**: `cron.schedule` for `google-sheets-refresh` (hourly at minute 45);
 - **0043_google_erase_member.sql**: `google.erase_member(member uuid)`, service role only.
 
@@ -72,7 +72,7 @@ A spreadsheet Homi made for an adult (AC-1.4).
 | `failed_nights` | smallint | 0–3; back to 0 after a success |
 | `stopped_at` | timestamptz, null | when Homi turned "Keep it up to date" off itself (AC-4.1, AC-4.2) |
 
-- **The latest spreadsheet** is the newest row of the member's active connection that isn't deleted. "Keep it up to date" can be on only for it.
+- **The latest spreadsheet** is the newest row of the member's active connection that isn't deleted. "Keep it up to date" can be on only for it, and moves over to a new export in the transaction that saves it (AC-3.9).
 - **At most one kept up to date per member:** a unique index on `member_id` where `keep_up_to_date and deleted_at is null` (AC-3.6: one per adult, not per house).
 - Its address is built from `google_file_id`; it isn't stored.
 - Own-member policy, as above.
@@ -105,9 +105,10 @@ Not stored. `finance.getMonthsForExport` returns `firstMonth` (research R7), the
 - **Who gets it:** the spreadsheet's member only.
 - **Values:** none besides the link, `/money/export`.
 - **Buttons:** none.
-- **Dedupe key:** `sheets_export_failed:<spreadsheet id>:<last result>:<stopped at or the 3rd failed night's date>`.
+- **About:** the spreadsheet (`subject_type` `spreadsheet`, its id).
+- **Dedupe key:** `sheets_export_failed:<spreadsheet id>:<last result>:<the moment it stopped, or of the 3rd failed night's refresh>`.
 - **Its switch:** `export`, with `FEATURE_OF` in the catalog.
-- **Withdrawn when:** the adult turns "Keep it up to date" back on, or exports again.
+- **Withdrawn when:** the adult turns "Keep it up to date" back on, or exports again, or a later refresh works.
 
 ## Release switch
 

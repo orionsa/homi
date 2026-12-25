@@ -15,7 +15,7 @@ export const PAGE_SIZE = 30;
 /** How long a notification stays in the list (AC-2.8). Older rows stay in the database, hidden. */
 export const LIST_DAYS = 90;
 
-export type SubjectType = "task" | "event" | "series" | "trip" | "bill_period";
+export type SubjectType = "task" | "event" | "series" | "trip" | "bill_period" | "spreadsheet";
 
 /** One notification as the list shows it, written in the caller's language. */
 export type ListedNotification = {

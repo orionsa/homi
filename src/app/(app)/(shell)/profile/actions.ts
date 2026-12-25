@@ -15,6 +15,7 @@ import { uploadPhoto } from "@/lib/photos/storage";
 import { isReleased } from "@/lib/release";
 import { signInUrl } from "@/lib/safe-next";
 import { endIncomeOf } from "@/modules/finance";
+import { releaseMember as releaseDriveAccess } from "@/modules/google";
 import { releaseMember } from "@/modules/notifications";
 import { releaseMemberTasks } from "@/modules/tasks";
 import {
@@ -65,6 +66,9 @@ export async function leaveHouseAction(): Promise<LeaveState> {
       if (me) await releaseMemberTasks(tx, me.member.id);
       // Spec 008 (AC-6.1): nothing more reaches their phones.
       if (me) await releaseMember(tx, me.member.id);
+      // Spec 011 (AC-6.3): Homi forgets their Google Drive, even while the
+      // export's switch is off, so nothing is left behind.
+      if (me) await releaseDriveAccess(tx, me.member.id);
       await leaveHouse(tx);
     });
   } catch (error) {

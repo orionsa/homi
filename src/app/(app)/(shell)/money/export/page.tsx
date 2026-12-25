@@ -3,9 +3,10 @@ import { notFound } from "next/navigation";
 
 import { withUserTransaction } from "@/lib/db/transaction";
 import { parseEnv } from "@/lib/env";
-import { formatMonth } from "@/lib/format";
+import { formatDate, formatMonth } from "@/lib/format";
 import type { Month } from "@/lib/months";
 import { requireReleased } from "@/lib/release";
+import { localDayAndTime } from "@/lib/zoned-time";
 import { getExportScreen, googleSettings, MAX_MONTHS } from "@/modules/google";
 import { Card, Text } from "@/ui";
 
@@ -13,6 +14,7 @@ import { moneyPage } from "../money-server";
 import { MoneyScreen } from "../MoneyScreen";
 import { ExportNow } from "./ExportNow";
 import { ExportPanel } from "./ExportPanel";
+import { KeepUpToDate } from "./KeepUpToDate";
 
 /** Seconds. For "Export now", whose work goes on after its answer (research R8). */
 export const maxDuration = 300;
@@ -20,7 +22,9 @@ export const maxDuration = 300;
 /**
  * Export to Google Sheets (spec 011, User Story 1; contracts/routes.md
  * `/money/export`): what's exported, where, and what Homi can see, then the
- * person's own Google account, "Export now" and the latest spreadsheet. Behind the `finance` and `export` switches.
+ * person's own Google account, "Export now", the latest spreadsheet, and
+ * "Keep it up to date" (User Stories 3 and 4). Behind the `finance` and
+ * `export` switches.
  * `?connect=cancelled` is where a connection that wasn't made ends (AC-1.3).
  */
 export default async function ExportPage({
@@ -28,7 +32,7 @@ export default async function ExportPage({
 }: {
   searchParams: Promise<{ connect?: string | string[] }>;
 }) {
-  const { user, member } = await moneyPage();
+  const { user, member, house } = await moneyPage();
   await requireReleased("export");
   if (member.role === "kid") notFound();
   const t = await getTranslations("export");
@@ -36,6 +40,9 @@ export default async function ExportPage({
   const screen = settings
     ? await withUserTransaction(user, (tx) => getExportScreen(tx, settings))
     : null;
+  const latest = screen?.latest ?? null;
+  // Homi stopped it because it's gone: its link and its switch lead nowhere (AC-4.1).
+  const missing = latest !== null && latest.stoppedAt !== null && latest.lastResult === "gone";
 
   return (
     <MoneyScreen title={t("title")} section="settings" back="/money/settings" form>
@@ -55,13 +62,27 @@ export default async function ExportPage({
       ) : (
         <Text tone="muted">{t("notSetUp")}</Text>
       )}
-      {screen?.connected &&
-      (screen.money.kind === "ok" || screen.running || screen.latest !== null) ? (
+      {screen?.connected && (screen.money.kind === "ok" || screen.running || latest !== null) ? (
         <ExportNow
           canExport={screen.money.kind === "ok"}
           running={screen.running}
+          updating={screen.updating}
+          kept={latest?.keepUpToDate ?? false}
           lastExport={screen.lastExport}
-          latestUrl={screen.latest?.url ?? null}
+          latestUrl={missing ? null : (latest?.url ?? null)}
+          missing={missing}
+        />
+      ) : null}
+      {latest && !missing ? (
+        <KeepUpToDate
+          on={latest.keepUpToDate}
+          worked={latest.lastResult === "ok"}
+          updatedAt={
+            latest.lastRefreshedAt && {
+              date: formatDate(latest.lastRefreshedAt, house.timeZone),
+              time: localDayAndTime(latest.lastRefreshedAt, house.timeZone).time,
+            }
+          }
         />
       ) : null}
       {screen?.money.kind === "nothing" ? <Text tone="muted">{t("nothing")}</Text> : null}
