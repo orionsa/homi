@@ -118,7 +118,7 @@ Google accepts only exact return addresses, no wildcards, and every pull request
     | --- | --- | --- |
     | `invalid_grant` when refreshing, a 401 after a fresh token, or a 403 that says the permission itself is missing | Access is gone | Stop, empty the token, turn off "Keep it up to date", notify once |
     | `files.get` gives 404 or `trashed: true`, or a 403 about that one file | The spreadsheet is gone | Stop, turn off, notify once |
-    | 429, 5xx, a network error, the time limit, any other 403 (a full Drive, a limit, no reason given), or an answer Homi doesn't expect | Temporary | Count the night; notify on the 3rd in a row, and keep trying |
+    | 429, 5xx, a network error, the time limit, any other 403 (a full Drive, a limit, no reason given), an answer Homi doesn't expect, a fault of Homi's own, or money from over 10 years back (a mistyped year; product owner, 2026-12-25) | Temporary | Count the night; notify on the 3rd in a row, and keep trying |
 
   - **Recorded:** each refresh is a run row (R10 in data-model.md), and the spreadsheet's last result, which the export screen shows (AC-3.7).
   - **In production while `export` is off, it does nothing**, as other jobs do.

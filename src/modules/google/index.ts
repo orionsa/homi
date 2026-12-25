@@ -8,6 +8,13 @@ export { httpGoogleClient } from "./client/http";
 export { googleSettings, type GoogleSettings } from "./client/settings";
 export { connectDrive } from "./commands/connect";
 export { runExport, startExport } from "./commands/export";
+export { setKeepUpToDate } from "./commands/keep";
+export {
+  refreshDue,
+  REFRESH_LIMIT,
+  STOP_STARTING_MS,
+  type RefreshOptions,
+} from "./commands/refresh";
 export { getExportScreen, type ExportScreen } from "./queries/export-screen";
 export { MAX_MONTHS } from "./rules/export-range";
 export { GOOGLE_ERROR_CODES, GoogleError, isGoogleError, type GoogleErrorCode } from "./errors";

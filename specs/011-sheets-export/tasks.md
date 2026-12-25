@@ -271,21 +271,21 @@ No setup task. The plan (PR #154) and this list are the setup. No new package (p
     - pgTAP: the type is accepted.
   - **How to test manually** (preview link): Profile → Notifications lists "Google Sheets export"; turn it off, reload, and it's still off; turn it back on. Check it in Hebrew and English.
 
-- [ ] T011 [US3] Refresh kept spreadsheets every night, in src/modules/google/commands/refresh.ts and src/lib/jobs/googleSheetsRefresh.ts
+- [x] T011 [US3] Refresh kept spreadsheets every night, in src/modules/google/commands/refresh.ts and src/lib/jobs/googleSheetsRefresh.ts
   - **Blocked by**: T008, T010
   - **Covers**: AC-3.1 (module part), AC-3.2, AC-3.3, AC-3.4, AC-3.5 (module part), AC-3.6, AC-3.8, AC-6.7 (job part)
   - **Files**:
-    - src/modules/google/commands/keep.ts, refresh.ts (new), (`replaceHomiTabs` is already in client/http.ts, since T005), src/modules/google/index.ts;
+    - src/modules/google/commands/keep.ts, refresh.ts (new), runs.ts and read-money.ts (new: what the export and the refresh share, moved out of export.ts), src/modules/identity/queries/listLoginsForJobs.ts (new), (`replaceHomiTabs` is already in client/http.ts, since T005), src/modules/google/index.ts;
     - src/lib/jobs/googleSheetsRefresh.ts (new), src/lib/jobs/registry.ts, src/app/api/jobs/[job]/route.ts (time limit 60 → 300 seconds);
     - supabase/migrations/0042_sheets_refresh_job.sql (new);
     - scripts/google-next-night.ts (new, + test), package.json (`google:next-night`), README.md;
-    - tests/integration/google-refresh.test.ts (new), tests/integration/jobs.test.ts.
+    - tests/integration/google-refresh.test.ts (new), google-world.ts (new: what the export's tests share), google-export.test.ts, jobs.test.ts.
   - **Acceptance criteria**:
     - `setKeepUpToDate` and `refreshDue` as in [contracts/google-module.md](contracts/google-module.md), and research R9: up to 20 a run, one try a night, no new refresh started after 200 seconds. One failing spreadsheet doesn't stop the others.
     - Money is read as the adult, never as the service role.
     - Homi's tabs are replaced in one all-or-nothing update, found by their marker; the adult's own tabs, the link, the file's name and its folder stay.
     - A refresh and an export of the same adult never run at once.
-    - A kept copy whose house later gets money from over 10 years back (a mistyped year): what the refresh does and tells the adult is asked of the product owner first. T008 only covers "Export now".
+    - A kept copy whose house later gets money from over 10 years back (a mistyped year): the spreadsheet stays as it was, "Keep it up to date" stays on, and it counts as a failed night (product owner, 2026-12-25).
     - A failure is recorded on the run and the spreadsheet; what happens next is T012's.
     - Checked with real Google: a tab the adult duplicated from one of Homi's stays, and a formula in the adult's own tab that points at a month still works after a refresh.
     - `npm run google:next-night` works only on the local database and refuses any other.

@@ -8,19 +8,15 @@ import {
   type Transaction,
 } from "@/lib/db/transaction";
 import { log } from "@/lib/log";
-import { monthOf, todayIn } from "@/lib/months";
-import { getFirstMonth, getMonthsForExport } from "@/modules/finance";
 import type { Language } from "@/modules/identity";
 
-import { GoogleCallError, type GoogleClient } from "../client/google-client";
+import type { GoogleClient } from "../client/google-client";
 import { requireAdult } from "../current";
-import { GoogleError, isGoogleError, refusalsAsGoogleErrors } from "../errors";
-import { exportRange } from "../rules/export-range";
-import { STALE_RUN } from "../rules/run";
-import { open, TokenUnreadableError } from "../rules/token-crypto";
-import { buildWorkbook, type Workbook } from "../rules/workbook";
-import { sheetLabels } from "../sheet-labels";
+import { GoogleError, isGoogleError } from "../errors";
+import { open } from "../rules/token-crypto";
 import { endOwnConnection } from "./connect";
+import { activeConnection, moneyRange, readMoney, type MoneySource } from "./read-money";
+import { failureCode, isAccessLost, lockSpreadsheets, startRun } from "./runs";
 
 /**
  * "Export now" (spec 011, User Stories 1 and 2; research R8), in two steps:
@@ -34,23 +30,7 @@ export async function startExport(tx: Transaction): Promise<string> {
   if (!(await activeConnection(tx, member.id))) throw new GoogleError("not_connected");
   await requireExportable(tx, house.timeZone);
 
-  return refusalsAsGoogleErrors(async () => {
-    // One that was cut off can't block the button for good.
-    await tx
-      .updateTable("google.export_runs")
-      .set({ result: "failed", error_code: "cut_off", finished_at: sql<Date>`now()` })
-      .where("member_id", "=", member.id)
-      .where("result", "=", "running")
-      .where("started_at", "<=", sql<Date>`now() - ${STALE_RUN}::interval`)
-      .execute();
-    // The database lets one run per adult be going (`export_runs_one_running`).
-    const run = await tx
-      .insertInto("google.export_runs")
-      .values({ house_id: house.id, member_id: member.id, kind: "export" })
-      .returning("id")
-      .executeTakeFirstOrThrow();
-    return run.id;
-  });
+  return startRun(tx, { memberId: member.id, houseId: house.id, kind: "export" });
 }
 
 /**
@@ -87,19 +67,12 @@ export async function runExport(
   }
 }
 
-type ExportSource = {
-  memberId: string;
-  connectionId: string;
-  secret: Buffer;
-  language: Language;
-  updatedAt: Date;
-  workbook: Workbook;
-  months: number;
-};
+type ExportSource = MoneySource & { language: Language };
 
 /** Everything the export needs, all from the same moment. */
 async function readForExport(tx: Transaction, runId: string): Promise<ExportSource> {
-  const { member, house } = await requireAdult(tx);
+  const current = await requireAdult(tx);
+  const { member, house } = current;
   const run = await tx
     .selectFrom("google.export_runs")
     .select("id")
@@ -108,30 +81,10 @@ async function readForExport(tx: Transaction, runId: string): Promise<ExportSour
     .where("result", "=", "running")
     .executeTakeFirst();
   if (!run) throw new GoogleError("not_allowed");
-  const connection = await activeConnection(tx, member.id);
-  // The caller's own token, through the one function that gives it.
-  const { rows } = await sql<{ secret: Buffer | null }>`
-    select google.my_drive_token() as secret`.execute(tx);
-  const secret = rows[0]?.secret;
-  if (!connection || !secret) throw new GoogleError("not_connected");
-
   await requireExportable(tx, house.timeZone);
-  const updatedAt = new Date();
-  const money = await getMonthsForExport(tx, { to: monthOf(todayIn(house.timeZone, updatedAt)) });
-  const workbook = buildWorkbook(
-    { house, madeBy: member.displayName, updatedAt, keepUpToDate: false, money },
-    member.language,
-    sheetLabels(member.language),
-  );
-  return {
-    memberId: member.id,
-    connectionId: connection.id,
-    secret,
-    language: member.language,
-    updatedAt,
-    workbook,
-    months: money.months.length,
-  };
+  const { language } = member;
+  const source = await readMoney(tx, current, { now: new Date(), language, keepUpToDate: false });
+  return { ...source, language };
 }
 
 /**
@@ -145,8 +98,8 @@ async function recordSpreadsheet(
   made: ExportSource & { fileId: string },
 ): Promise<void> {
   const { member, house } = await requireAdult(tx);
-  // Only the latest spreadsheet can be kept up to date. First, as
-  // `google.release_member` does, so the two never wait for each other.
+  await lockSpreadsheets(tx, member.id);
+  // Only the latest spreadsheet can be kept up to date.
   await tx
     .updateTable("google.spreadsheets")
     .set({ keep_up_to_date: false })
@@ -209,10 +162,7 @@ async function recordFailure(
   connectionId: string | undefined,
   error: unknown,
 ): Promise<"saved" | "not_saved" | "unknown"> {
-  // A token that can't be read any more is as good as none: only connecting again helps.
-  const accessLost =
-    (error instanceof GoogleCallError && error.kind === "access_lost") ||
-    error instanceof TokenUnreadableError;
+  const accessLost = isAccessLost(error);
   const code = failureCode(error);
   if (code === "internal") log.error("An export to Google Sheets broke", { error });
   else log.warn("An export to Google Sheets failed", { code });
@@ -256,12 +206,6 @@ async function recordFailure(
   }
 }
 
-/** A short code for the run: Google's own, ours, or "internal" for a fault. */
-function failureCode(error: unknown): string {
-  if (error instanceof GoogleCallError || isGoogleError(error)) return error.code;
-  return error instanceof TokenUnreadableError ? "token_unreadable" : "internal";
-}
-
 async function trash(client: GoogleClient, accessToken: string, fileId: string): Promise<void> {
   try {
     await client.trash(accessToken, fileId);
@@ -272,18 +216,8 @@ async function trash(client: GoogleClient, accessToken: string, fileId: string):
   }
 }
 
-function activeConnection(tx: Transaction, memberId: string) {
-  return tx
-    .selectFrom("google.drive_connections")
-    .select("id")
-    .where("member_id", "=", memberId)
-    .where("ended_at", "is", null)
-    .where("deleted_at", "is", null)
-    .executeTakeFirst();
-}
-
 async function requireExportable(tx: Transaction, timeZone: string): Promise<void> {
-  const range = exportRange(await getFirstMonth(tx), monthOf(todayIn(timeZone)));
+  const range = await moneyRange(tx, timeZone, new Date());
   if (range.kind === "nothing") throw new GoogleError("nothing_to_export");
   if (range.kind === "too_long") throw new GoogleError("too_many_months");
 }

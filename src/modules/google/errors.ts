@@ -11,6 +11,8 @@ export const GOOGLE_ERROR_CODES = [
   "invalid",
   /** The adult has no active connection to Google Drive. */
   "not_connected",
+  /** No spreadsheet to keep up to date: nothing was exported to this account yet. */
+  "no_spreadsheet",
   /** The house has no expense, income or bill payment yet (AC-1.5). */
   "nothing_to_export",
   /** The house's money starts over ten years ago: usually a mistyped year. */

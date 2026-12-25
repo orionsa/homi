@@ -12,7 +12,7 @@ Finance replaces the monthly Google Sheet: every expense and income takes second
 - 2026-12-18: Budget changes apply from the current month on; removing has Undo; hidden categories keep their budget; the trend ends at the picked month; budgets largest share first with a total; store averages from shopping trips; tags' all-time totals; upcoming only on the current month (spec 009, accepted with the spec; plan).
 - 2026-12-18: More charts: comparing a month with the previous month and the same month last year, a page per category over 12 months, charts on a tag's page, and a year view (spec 009) (product owner).
 - 2026-12-19: From the first test round of spec 009: the description and tags are always shown on an expense's form (still optional); must is green and nice-to-have red; each category has a colour of its own, so a house has at most 24 categories; moving to another month keeps the expense list's category filter and the comparison (product owner).
-- 2026-12-25: The export covers up to 10 years; older money is explained, not cut off (spec 011) (product owner).
+- 2026-12-25: The export covers up to 10 years; older money is explained, not cut off (spec 011) (product owner). A spreadsheet kept up to date then stays as it was until the date is corrected, and the adult is told after 3 nights (product owner).
 - 2026-12-22: Export to Google Sheets: Export now and Keep it up to date, per adult, money only, every month (spec 011) (product owner); its layout and the accepted defaults (spec 011, accepted with the spec; plan).
 
 ## Expenses

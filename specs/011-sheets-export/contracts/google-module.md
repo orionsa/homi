@@ -15,7 +15,7 @@ What `src/modules/google/index.ts` exports, and the two functions finance adds. 
 | `connectDrive(tx, { email, refreshToken }, tokenKey)` | Ends any active connection of the caller (its token emptied, its kept spreadsheet turned off), makes a new one, and stores the token through `google.save_drive_token`, encrypted here because the encryption is bound to the new connection's id. |
 | `startExport(tx)` | Checks there's money to export and no run going. Saves a `running` run and returns its id. A run going for over 10 minutes is marked `failed` first. Errors: `nothing_to_export`, `too_many_months`, `not_connected`, `already_running`. |
 | `runExport(db, runId, user, client, tokenKey)` | **Runs its own transactions**, and never throws: how it went is on the run. As the adult, it reads the months (`finance.getMonthsForExport`) in one `repeatable read` transaction, creates the spreadsheet through `client`, saves the spreadsheet row and finishes the run. On failure it trashes a spreadsheet it couldn't record (research R8). Lost access, or a stored token this server can't open, ends the connection. Called after the response. |
-| `setKeepUpToDate(tx, on)` | For the latest spreadsheet. Turning it on resets `failed_nights` and `stopped_at`, and withdraws a waiting `sheets_export_failed`. |
+| `setKeepUpToDate(tx, on)` | For the latest spreadsheet of the connected account; `not_connected` or `no_spreadsheet` without one. Turning it on resets `failed_nights` and `stopped_at`, and withdraws a waiting `sheets_export_failed`. |
 | `disconnectDrive(tx)` | Ends the caller's connection (`disconnected`), empties its token, turns off "Keep it up to date". |
 
 ## google: for other modules and the app layer
@@ -29,7 +29,7 @@ What `src/modules/google/index.ts` exports, and the two functions finance adds. 
 
 | Function | What |
 | --- | --- |
-| `refreshDue(db, client, now)` | **Runs its own transactions.** It picks up to 20 spreadsheets due tonight (research R9) and refreshes each as its adult. It records each result, ends connections whose access is lost, and enqueues `sheets_export_failed` as the table in R9 says. The job `google-sheets-refresh` in `src/lib/jobs/` calls it, with the switch check. |
+| `refreshDue(db, { client, tokenKey })` | **Runs its own transactions.** As the service role it only looks for up to 20 spreadsheets due tonight (research R9) and whose login each belongs to (`identity.listLoginsForJobs`); it then refreshes each as its adult, one after the other, starting none after 200 seconds. Before writing it looks once more whether the copy is still kept. It records each result, ends connections whose access is lost, and enqueues `sheets_export_failed` as the table in R9 says. The job `google-sheets-refresh` in `src/lib/jobs/` calls it, with the switch check. |
 
 ## google: Google itself (`src/modules/google/client/`)
 
@@ -55,6 +55,12 @@ Every answer is checked with Zod. Errors are sorted into `access_lost`, `gone` a
 | `state.ts` | Signing and checking `state`; the preview-address pattern (research R3). |
 | `due.ts` | Whether a spreadsheet is due tonight, from the house time zone, `last_refreshed_at` and the last try (research R9). |
 | `failure.ts` | What a failure does: stop, count or notify (research R9's table). |
+
+## identity: one new read
+
+| Function | Returns |
+| --- | --- |
+| `listLoginsForJobs(tx, memberIds)` | For a job's system transaction: `{ memberId, userId, timeZone }` of those members who are active adults in a house that isn't deleted. The others are left out, so the job skips them. |
 
 ## finance: two new reads
 
