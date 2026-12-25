@@ -2102,7 +2102,7 @@
     },
     "tasks": {
       "dueThisWeek": "Due this week",
-      "sentence": "{count, plural, one {# task} other {# tasks}} due this week, {today, plural, =0 {none} other {#}} of them today.",
+      "sentence": "{count, plural, one {1 task due this week, {today, plural, =0 {not today} other {today}}} other {# tasks due this week, {today, plural, =0 {none} other {#}} of them today}}.",
       "weekLetters": "SMTWTFS"
     },
     "shopping": {

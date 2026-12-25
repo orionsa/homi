@@ -2,15 +2,18 @@
 
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 
 import { formatDay } from "@/lib/format";
 import { todayIn, type Day } from "@/lib/months";
 import { SummaryBars, SummaryCard } from "@/ui";
 
+import { unlessOffline } from "../shopping/live-refresh";
 import { todaySummary, type TodayThing } from "./today";
 
 const MINUTE = 60_000;
+/** Asked this often for the new day, at most: a phone with a wrong date would never get it. */
+const MOST_TRIES = 5;
 
 /**
  * Calls back at every whole minute, and when the person comes back to the tab
@@ -44,7 +47,8 @@ function onEachMinute(redraw: () => void): () => void {
  * Today's summary card, live (spec 012, AC-3.3; research R6): the next thing
  * and the minutes until it, moving on to the one after it without asking the
  * server. The first paint uses the server's minute, so both draw the same.
- * Only when the house's day has changed is the screen read again.
+ * Only when the house's day has changed is the screen read again: once there's
+ * internet, and again a minute later if the server's clock wasn't there yet.
  */
 export function TodaySummary({
   things,
@@ -70,13 +74,27 @@ export function TodaySummary({
       () => minute,
     );
   const dayNow = todayIn(timeZone, new Date(now));
+  const tries = useRef(0);
   useEffect(() => {
-    if (dayNow !== day) router.refresh();
-  }, [dayNow, day, router]);
+    if (dayNow === day) {
+      tries.current = 0;
+      return;
+    }
+    const ask = unlessOffline(() => {
+      if (tries.current >= MOST_TRIES) return;
+      tries.current += 1;
+      router.refresh();
+    });
+    ask();
+    window.addEventListener("online", ask);
+    return () => window.removeEventListener("online", ask);
+    // `now`: each minute until the new day's things are here.
+  }, [dayNow, day, now, router]);
 
   const summary = todaySummary(things, now, timeZone);
   if (!summary) return null;
-  const date = formatDay(dayNow);
+  // The day the things are from: past midnight, still yesterday until the new ones arrive.
+  const date = formatDay(day);
   const bars = <SummaryBars kind="timeline" {...summary.bars} />;
   if (summary.kind === "rest") {
     return (

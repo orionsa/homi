@@ -115,8 +115,11 @@ test("012 AC-3.8 tapping the card opens the event, and the document", async ({
   await hydrated(page);
   await card(page).click();
   await expect(page).toHaveURL(new RegExp(`/documents/${documentId}$`));
-  // Beside the open document (from 1024 px) is the list alone, without the card.
   await expect(page.getByRole("heading", { level: 1, name: "Passport" })).toBeVisible();
+  await expect(card(page)).toHaveCount(0);
+  // On a computer the list is beside the open document, still without the card.
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await expect(page.locator('li[aria-current="page"]')).toBeVisible();
   await expect(card(page)).toHaveCount(0);
 });
 

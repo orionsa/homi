@@ -2102,7 +2102,7 @@
     },
     "tasks": {
       "dueThisWeek": "לביצוע השבוע",
-      "sentence": "{count, plural, one {משימה אחת} other {# משימות}} לביצוע השבוע, {today, plural, =0 {ואף אחת מהן לא היום} one {אחת מהן היום} other {# מהן היום}}.",
+      "sentence": "{count, plural, one {משימה אחת לביצוע השבוע, {today, plural, =0 {לא היום} other {היום}}} other {# משימות לביצוע השבוע, {today, plural, =0 {ואף אחת מהן לא היום} one {אחת מהן היום} other {# מהן היום}}}}.",
       "weekLetters": "אבגדהוש"
     },
     "shopping": {

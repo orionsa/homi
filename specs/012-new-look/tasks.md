@@ -187,13 +187,14 @@ No setup task. The plan (PR #157) and this list are the setup. No new package (p
     - (shell)/summary/today.ts, people.ts, TodaySummary.tsx (new, + today.test.ts);
     - src/ui/components/ListSection.tsx (new: a list with its heading, on a card in the new look), RowList.tsx, SummaryCard.tsx, TextLink.tsx, ChecklistCard.tsx, PageBody.tsx, src/app/dev/ui/sections/RowListSection.tsx;
     - (shell)/tasks/AnswerButtons.tsx, money/bills/PaidButton.tsx; tests/e2e/fixtures.ts, tests/e2e/house-clock.ts;
-    - (shell)/page.tsx, TodaySection.tsx, TodayItems.tsx, TodayWaiting.tsx, TodayOpenPool.tsx, TodayComingUp.tsx, TodayRenewals.tsx, TodayShopping.tsx, TodayBudget.tsx, shopping/GoingSign.tsx, money/bills/WaitingBills.tsx, money/bills/NeedPayer.tsx;
+    - (shell)/page.tsx, TodaySection.tsx, TodayWaiting.tsx, TodayOpenPool.tsx, TodayShopping.tsx, shopping/GoingSign.tsx, money/bills/WaitingBills.tsx, money/bills/NeedPayer.tsx;
     - messages/he.json, messages/en.json, tests/e2e/look/today.spec.ts (new);
     - docs/product/ui-ux.md (Today), docs/pre-production-checks.md.
+    - Unchanged: TodayItems.tsx, TodayComingUp.tsx, TodayRenewals.tsx and TodayBudget.tsx (TodaySection and the rows restyle them).
   - **Acceptance criteria**:
     - The card follows [contracts/summary-cards.md](contracts/summary-cards.md), "Today", only while `tasks` is released.
     - It comes after the house's card and before "Waiting for my answer". The cover photo, emoji, name, all nine sections, their order and their columns stay.
-    - The first paint uses the server's "now". It redraws each minute and on returning to the tab, moves on to the next thing without a request, and asks the server again only if the house's day has changed.
+    - The first paint uses the server's "now". It redraws each minute and on returning to the tab, moves on to the next thing without a request, and asks the server again only if the house's day has changed: once online, then each minute until the new day is here, five times at most.
     - `TodayWaiting.tsx` uses `RowList` instead of its own line.
   - **Tests**:
     - Unit "012 AC-3.3 within 60 minutes it shows the minutes, later the start time, and after the last one how many other things".
@@ -217,10 +218,11 @@ No setup task. The plan (PR #157) and this list are the setup. No new package (p
   - **Covers**: AC-1.7, AC-3.1 (Money), AC-3.2 (Money), AC-3.5, AC-3.6 (Money), AC-3.9 (amount part), AC-4.5
   - **Files**:
     - (shell)/summary/money.ts, MoneySummary.tsx (new, + money.test.ts);
-    - (shell)/money/page.tsx, (shell)/money/dashboard/ (SummaryTiles, Stores, BudgetBars, CategoryPie, Comparison, MustShare, Tags, Trend, Upcoming, EmptyMonth), money/bills/, money/income/, money/tags/, money/year/page.tsx, money/categories/[id]/page.tsx, money/settings/budgets/BudgetsList.tsx, money/expenses/ExpenseForm.tsx;
-    - src/ui/components/ RowEmoji.tsx (new), ListSection.tsx, MoneyRow.tsx, SummaryTiles (`expenses` optional), PieChart, TrendChart, ComparisonBars, ShareBar, ProgressBar, ChartTable (and their tests);
+    - (shell)/money/page.tsx, (shell)/money/dashboard/ (SummaryTiles, Stores, BudgetBars, CategoryPie, Comparison, MustShare, Tags, Trend, Upcoming), money/bills/, money/income/, money/tags/, money/year/page.tsx, money/categories/[id]/page.tsx, money/settings/budgets/BudgetsList.tsx, money/expenses/ExpenseForm.tsx;
+    - src/ui/components/ RowEmoji.tsx (new), ListSection.tsx, MoneyRow.tsx, SummaryTiles (`expenses` optional), PieChart, TrendChart, ComparisonBars (and their tests);
     - messages/he.json, messages/en.json, tests/e2e/look/money.spec.ts (new), tests/e2e/money-dashboard.spec.ts and money-summary.spec.ts (the expenses are read from the card in the new look);
     - docs/architecture/ui-components.md.
+    - Unchanged: EmptyMonth.tsx, ShareBar, ProgressBar and ChartTable (the tokens and their card restyle them).
   - **Acceptance criteria**:
     - The card follows contracts/summary-cards.md, "Money, the month": under the month switcher, above everything else, on phones and on computers.
     - Two tiles under it, income and income minus expenses, with "Includes estimates" where it was. Today's design keeps its three tiles.

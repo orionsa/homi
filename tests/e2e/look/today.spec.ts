@@ -37,6 +37,12 @@ const card = (page: Page) => page.getByTestId("summary-card");
 const value = (page: Page) => page.getByTestId("summary-value");
 const rows = (page: Page) => page.getByTestId("today-items").getByRole("listitem");
 
+/**
+ * No live updates in this page: their connection runs on the page's clock too,
+ * so jumping ahead would look like a lost one, and coming back reads Today again.
+ */
+const withoutLiveUpdates = (page: Page) => page.routeWebSocket(/\/realtime\//, () => {});
+
 /** A dentist at 08:30, a parents' meeting at 16:30 with a guest, and a to-do. */
 async function dayOf(home: E2eHouse) {
   const dentist = await addTaskTo(home.houseId, {
@@ -103,6 +109,7 @@ test("012 AC-3.3 the minutes go down and the card moves on, without a reload", a
   test.skip(!inLook(testInfo), "Today's design has no summary card.");
   const text = TEXT[languageOf(testInfo)];
   const home = await houseOfTwo("Countdown house", newcomer, outsider, languageOf(testInfo));
+  await withoutLiveUpdates(page);
   await dayOf(home);
   await page.clock.install({ time: new Date(todayAt("07:50")) });
   await signInTo(page, outsider, "/");
@@ -115,11 +122,11 @@ test("012 AC-3.3 the minutes go down and the card moves on, without a reload", a
   });
   await page.clock.runFor("01:00");
   await expect(value(page)).toContainText("39");
-  await page.clock.fastForward("38:30");
-  await expect(value(page)).toContainText("1");
-  await expect(value(page)).not.toContainText("39");
+  // 08:28 and a few seconds.
+  await page.clock.fastForward("37:05");
+  await expect(value(page)).toContainText(/^2\D/);
   // 08:30: it has started, so the next one, by its time.
-  await page.clock.fastForward("01:00");
+  await page.clock.fastForward("02:00");
   await expect(value(page)).toHaveText("16:30");
   await expect(card(page)).toContainText(text.nextAt);
   await expect(page.getByTestId("summary-title")).toHaveText("Parents meeting");
@@ -133,6 +140,47 @@ test("012 AC-3.3 the minutes go down and the card moves on, without a reload", a
   // Past midnight the house's day has changed: Today is read again.
   await page.clock.fastForward("08:00:00");
   await expect.poll(() => asked.length).toBeGreaterThan(0);
+});
+
+test("012 AC-3.3 a new day is asked for once there's internet, and again if it isn't here yet", async ({
+  page,
+  context,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  test.skip(!inLook(testInfo), "Today's design has no summary card.");
+  const home = await houseOfTwo("Midnight house", newcomer, outsider, languageOf(testInfo));
+  await withoutLiveUpdates(page);
+  await dayOf(home);
+  await page.clock.install({ time: new Date(todayAt("23:50")) });
+  await signInTo(page, outsider, "/");
+  await hydrated(page);
+  await expect(value(page)).toHaveText("1");
+  const asked: string[] = [];
+  page.on("request", (request) => {
+    if (new URL(request.url()).pathname === "/") asked.push(request.url());
+  });
+  // Past midnight with no internet: the screen stays, still about the day it's from.
+  await context.setOffline(true);
+  await page.clock.fastForward("15:00");
+  const [year, month, day] = dayIn(0).split("-");
+  await expect(card(page)).toContainText(`${day}/${month}/${year}`);
+  expect(asked).toEqual([]);
+  await context.setOffline(false);
+  await expect.poll(() => asked.length).toBeGreaterThan(0);
+  // The server's clock isn't there yet (it's still today for it): asked again, five times at most.
+  // One more comes from the live updates, which also read Today when the internet is back.
+  const minutes = async (count: number) => {
+    for (let each = 0; each < count; each += 1) await page.clock.runFor("01:00");
+    await page.waitForLoadState("networkidle");
+  };
+  await minutes(8);
+  await expect.poll(() => asked.length).toBeGreaterThanOrEqual(5);
+  const most = asked.length;
+  expect(most).toBeLessThanOrEqual(6);
+  await minutes(5);
+  expect(asked.length).toBe(most);
+  await expect(value(page)).toHaveText("1");
 });
 
 test("012 AC-3.6 with nothing today there's no card", async ({

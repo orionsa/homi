@@ -1,7 +1,10 @@
+import { createTranslator } from "next-intl";
 import { describe, expect, it } from "vitest";
 
 import { zonedMoment } from "@/lib/zoned-time";
 
+import en from "../../../../../messages/en.json";
+import he from "../../../../../messages/he.json";
 import { weekSummary } from "./tasks";
 
 const ZONE = "Asia/Jerusalem";
@@ -70,5 +73,24 @@ describe("weekSummary (contracts/summary-cards.md, Tasks)", () => {
     expect(
       weekSummary([todo(null), todo("2026-12-01"), todo("2027-01-01")], MONDAY, ZONE),
     ).toBeNull();
+  });
+});
+
+describe("the card's sentence, all a screen reader hears", () => {
+  const say = (locale: "en" | "he", count: number, today: number) =>
+    createTranslator({ locale, messages: { en, he }[locale], namespace: "summary.tasks" })(
+      "sentence",
+      { count, today },
+    );
+
+  it("012 AC-3.7 one task, and several, in both languages", () => {
+    expect(say("en", 1, 0)).toBe("1 task due this week, not today.");
+    expect(say("en", 1, 1)).toBe("1 task due this week, today.");
+    expect(say("en", 3, 0)).toBe("3 tasks due this week, none of them today.");
+    expect(say("en", 3, 2)).toBe("3 tasks due this week, 2 of them today.");
+    expect(say("he", 1, 0)).toBe("משימה אחת לביצוע השבוע, לא היום.");
+    expect(say("he", 1, 1)).toBe("משימה אחת לביצוע השבוע, היום.");
+    expect(say("he", 3, 0)).toBe("3 משימות לביצוע השבוע, ואף אחת מהן לא היום.");
+    expect(say("he", 3, 1)).toBe("3 משימות לביצוע השבוע, אחת מהן היום.");
   });
 });
