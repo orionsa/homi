@@ -81,8 +81,9 @@ export async function runExport(
     const made = { ...source, fileId };
     await withUserTransaction(user, (tx) => recordSpreadsheet(tx, runId, made), db);
   } catch (error) {
-    const recorded = await recordFailure(db, runId, user, connectionId, error);
-    if (accessToken && fileId && !recorded) await trash(client, accessToken, fileId);
+    const outcome = await recordFailure(db, runId, user, connectionId, error);
+    // "unknown" stays: the spreadsheet is complete, and may be the one on the screen.
+    if (accessToken && fileId && outcome === "not_saved") await trash(client, accessToken, fileId);
   }
 }
 
@@ -193,10 +194,13 @@ async function recordSpreadsheet(
   if (!finished) throw new GoogleError("not_allowed");
 }
 
+/** Waits before asking the database again, when it didn't answer. */
+const DATABASE_WAITS_MS = [1_000, 5_000];
+
 /**
  * Marks the run as failed, and ends the connection when Google no longer
- * lets Homi in. True when the export was in fact saved: only the database's
- * answer to that got lost, so the spreadsheet is good.
+ * lets Homi in. Says whether the export was in fact saved: when only the
+ * database's answer to that got lost, the spreadsheet is good.
  */
 async function recordFailure(
   db: Database,
@@ -204,7 +208,7 @@ async function recordFailure(
   user: SignedInUser,
   connectionId: string | undefined,
   error: unknown,
-): Promise<boolean> {
+): Promise<"saved" | "not_saved" | "unknown"> {
   // A token that can't be read any more is as good as none: only connecting again helps.
   const accessLost =
     (error instanceof GoogleCallError && error.kind === "access_lost") ||
@@ -213,38 +217,42 @@ async function recordFailure(
   if (code === "internal") log.error("An export to Google Sheets broke", { error });
   else log.warn("An export to Google Sheets failed", { code });
 
-  try {
-    return await withUserTransaction(
-      user,
-      async (tx) => {
-        const { member } = await requireAdult(tx);
-        await tx
-          .updateTable("google.export_runs")
-          .set({
-            result: accessLost ? "access_lost" : "failed",
-            error_code: code,
-            finished_at: sql<Date>`now()`,
-          })
-          .where("id", "=", runId)
-          .where("result", "=", "running")
-          .execute();
-        if (accessLost && connectionId) {
-          await endOwnConnection(tx, member.id, "access_lost", connectionId);
-        }
-        const run = await tx
-          .selectFrom("google.export_runs")
-          .select("result")
-          .where("id", "=", runId)
-          .executeTakeFirst();
-        return run?.result === "ok";
-      },
-      db,
-    );
-  } catch (second) {
-    // An adult who left the house can't write to it. The run is then too old in ten minutes.
-    if (!isGoogleError(second))
-      log.error("An export's failure couldn't be saved", { error: second });
-    return false;
+  const markFailed = async (tx: Transaction) => {
+    const { member } = await requireAdult(tx);
+    await tx
+      .updateTable("google.export_runs")
+      .set({
+        result: accessLost ? "access_lost" : "failed",
+        error_code: code,
+        finished_at: sql<Date>`now()`,
+      })
+      .where("id", "=", runId)
+      .where("result", "=", "running")
+      .execute();
+    if (accessLost && connectionId) {
+      await endOwnConnection(tx, member.id, "access_lost", connectionId);
+    }
+    const run = await tx
+      .selectFrom("google.export_runs")
+      .select("result")
+      .where("id", "=", runId)
+      .executeTakeFirst();
+    return run?.result === "ok" ? "saved" : "not_saved";
+  };
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await withUserTransaction(user, markFailed, db);
+    } catch (second) {
+      // An adult who left the house can't write to it: nothing was saved, and
+      // the run counts as cut off in ten minutes.
+      if (isGoogleError(second)) return "not_saved";
+      const wait = DATABASE_WAITS_MS[attempt];
+      if (wait === undefined) {
+        log.error("An export's failure couldn't be saved", { error: second });
+        return "unknown";
+      }
+      await new Promise((resolve) => setTimeout(resolve, wait));
+    }
   }
 }
 

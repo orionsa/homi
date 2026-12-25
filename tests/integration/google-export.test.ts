@@ -4,13 +4,15 @@ import { sql } from "kysely";
 import postgres from "postgres";
 import { afterAll, beforeAll, beforeEach, describe, expect, inject, it, vi } from "vitest";
 
-import { withUserTransaction, type SignedInUser } from "@/lib/db/transaction";
+import type { Database } from "@/lib/db/client";
+import { withUserSnapshot, withUserTransaction, type SignedInUser } from "@/lib/db/transaction";
 import { formatMonth } from "@/lib/format";
 import { addMonths, monthOf, monthsBetween, todayIn, type Month } from "@/lib/months";
 import { createExpense, getFirstMonth, getMonthSummary, listCategories } from "@/modules/finance";
 import {
   connectDrive,
   getExportScreen,
+  GoogleCallError,
   googleSettings,
   GoogleError,
   httpGoogleClient,
@@ -55,8 +57,8 @@ async function exportNow(user: SignedInUser): Promise<void> {
 }
 
 /** Connects `member` to a Google account of their own at the fake. */
-async function connect(member: TestMember): Promise<string> {
-  const email = `drive-${member.memberId}@example.com`;
+async function connect(member: TestMember, name = "drive"): Promise<string> {
+  const email = `${name}-${member.memberId}@example.com`;
   const verifier = randomBytes(32).toString("base64url");
   const redirectUri = "http://localhost:3000/google/callback";
   const code = fake.issueCode({
@@ -91,6 +93,28 @@ const runsOf = async (member: TestMember) =>
   ).rows;
 const filesOf = (member: TestMember) =>
   [...fake.spreadsheets.values()].filter((file) => file.owner.includes(member.memberId));
+
+/**
+ * The test database, noting each transaction's isolation level, and losing
+ * its answer to the ones numbered in `lost` (from 1) after they committed.
+ */
+function losingAnswers(lost: number[]) {
+  const levels: string[] = [];
+  const db = {
+    transaction: () => ({
+      setIsolationLevel: (level: "read committed" | "repeatable read") => ({
+        execute: async (work: Parameters<ReturnType<Database["transaction"]>["execute"]>[0]) => {
+          levels.push(level);
+          const number = levels.length;
+          const result = await fixtures.db.transaction().setIsolationLevel(level).execute(work);
+          if (lost.includes(number)) throw new Error("connection lost");
+          return result;
+        },
+      }),
+    }),
+  } as unknown as Database;
+  return { db, levels };
+}
 
 /** A tab's cells as plain values: text, a number, or null. */
 const valuesOf = (tab: FakeTab) =>
@@ -307,6 +331,63 @@ describe("how an export runs (spec 011, User Story 1)", () => {
     expect(await screenOf(member.user)).toMatchObject({ lastExport: "ok" });
   });
 
+  it("011 AC-2.2 a month's rows and totals are read at one moment", async () => {
+    const member = await houseWithMoney("One moment house");
+    const { db, levels } = losingAnswers([]);
+    await runExport(db, await start(member.user), member.user, client, KEY);
+    // The reading, then the saving.
+    expect(levels).toEqual(["repeatable read", "read committed"]);
+
+    // And in such a transaction, what others save meanwhile isn't seen.
+    await withUserSnapshot(
+      member.user,
+      async (tx) => {
+        const before = await getMonthSummary(tx, T);
+        await spend(member, T, "Meanwhile");
+        expect(await getMonthSummary(tx, T)).toEqual(before);
+      },
+      fixtures.db,
+    );
+  });
+
+  it("an export that was saved is never trashed, even when the database's answers get lost", async () => {
+    const member = await houseWithMoney("Lost answer house");
+    // The answer to the saving, and to the first look at what became of it.
+    const { db } = losingAnswers([2, 3]);
+    await runExport(db, await start(member.user), member.user, client, KEY);
+    expect(filesOf(member).map((file) => file.trashed)).toEqual([false]);
+    expect(await runsOf(member)).toMatchObject([{ result: "ok" }]);
+    expect(await screenOf(member.user)).toMatchObject({ lastExport: "ok" });
+  });
+
+  it("connecting another account during an export keeps the new one, and trashes the old one's file", async () => {
+    const member = await houseWithMoney("Switching house");
+    await finish(await start(member.user), member.user, {
+      ...client,
+      createSpreadsheet: async (...args) => {
+        const made = await client.createSpreadsheet(...args);
+        await connect(member, "second");
+        return made;
+      },
+    });
+    expect(filesOf(member).map((file) => file.trashed)).toEqual([true]);
+    const second = { connected: { email: `second-${member.memberId}@example.com` } };
+    expect(await screenOf(member.user)).toMatchObject({ ...second, latest: null });
+
+    // Losing access to the account the export began with doesn't end the new one.
+    await finish(await start(member.user), member.user, {
+      ...client,
+      createSpreadsheet: async () => {
+        await connect(member, "third");
+        throw new GoogleCallError("access_lost", "auth_error");
+      },
+    });
+    expect(await screenOf(member.user)).toMatchObject({
+      connected: { email: `third-${member.memberId}@example.com` },
+      accessLost: false,
+    });
+  });
+
   it("access taken away in Google ends the connection and empties its token", async () => {
     const member = await houseWithMoney("Withdrawn house");
     fake.withdraw(`drive-${member.memberId}@example.com`);
@@ -421,7 +502,7 @@ describe("how an export runs (spec 011, User Story 1)", () => {
     expect(filesOf(member)[0]!.tabs).toHaveLength(38);
   });
 
-  it("the log names no account, token, file or amount", async () => {
+  it("a failure's log line names no account, token or Google text", async () => {
     const member = await houseWithMoney("Quiet house");
     fake.setMode("busy");
     await exportNow(member.user);

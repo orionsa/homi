@@ -49,6 +49,10 @@ export async function connectDrive(
  * Ends the caller's active connection, if there is one: its token is emptied
  * and "Keep it up to date" goes off. The spreadsheets stay in their Drive.
  * With `only`, a connection made since then is left alone.
+ *
+ * Spreadsheets first, then the token, then the connection: the order of
+ * `google.release_member` and of saving an export, so two of them at the
+ * same moment wait for each other instead of blocking one another.
  */
 export async function endOwnConnection(
   tx: Transaction,
@@ -56,22 +60,27 @@ export async function endOwnConnection(
   reason: "disconnected" | "access_lost",
   only?: string,
 ): Promise<void> {
-  const ended = await tx
-    .updateTable("google.drive_connections")
-    .set({ ended_at: sql<Date>`now()`, ended_reason: reason })
+  const active = await tx
+    .selectFrom("google.drive_connections")
+    .select("id")
     .where("member_id", "=", memberId)
     .where("ended_at", "is", null)
     .where("deleted_at", "is", null)
     .$if(only !== undefined, (query) => query.where("id", "=", only!))
-    .returning("id")
-    .execute();
-  if (ended.length === 0) return;
-  for (const { id } of ended) await saveToken(tx, id, null);
+    .executeTakeFirst();
+  if (!active) return;
   await tx
     .updateTable("google.spreadsheets")
     .set({ keep_up_to_date: false })
-    .where("member_id", "=", memberId)
+    .where("connection_id", "=", active.id)
     .where("keep_up_to_date", "=", true)
+    .execute();
+  await saveToken(tx, active.id, null);
+  await tx
+    .updateTable("google.drive_connections")
+    .set({ ended_at: sql<Date>`now()`, ended_reason: reason })
+    .where("id", "=", active.id)
+    .where("ended_at", "is", null)
     .execute();
 }
 
