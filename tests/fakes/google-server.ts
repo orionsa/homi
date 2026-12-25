@@ -7,7 +7,8 @@
  *   account can see, unique tab names, and a `batchUpdate` that applies whole
  *   or not at all. A request in a shape Google wouldn't take is refused.
  * - **Told to misbehave**: `mode` makes every API call busy, failing or slow;
- *   `failNext` queues single answers; `withdraw`, `trash` and `remove` do what
+ *   `setAccountMode` does so for one account, and can keep its calls waiting
+ *   until told otherwise; `failNext` queues single answers; `withdraw`, `trash` and `remove` do what
  *   a person can do in their Google account.
  * - **Looked at**: `spreadsheets` in tests, and a plain page at `/`.
  *
@@ -159,6 +160,8 @@ export type FakeGoogle = {
   /** Every call to the token, Sheets and Drive addresses, for example "POST /token". */
   calls: string[];
   setMode(mode: FakeMode): void;
+  /** The same for one Google account, over `setMode`; "ok" ends it. */
+  setAccountMode(email: string, mode: FakeMode | "waiting"): void;
   /** Answers the next API calls with these, in order. */
   failNext(...failures: FakeFailure[]): void;
   /** The same, for the next `batchUpdate` only. */
@@ -206,6 +209,7 @@ export async function startFakeGoogle({
   let failures: FakeFailure[] = [];
   let writeFailure: FakeFailure | undefined;
   let mode: FakeMode = "ok";
+  const accountModes = new Map<string, FakeMode | "waiting">();
 
   const issueCode: FakeGoogle["issueCode"] = ({ email, redirectUri, challenge, files = true }) => {
     const code = `fake-code-${random()}`;
@@ -221,6 +225,10 @@ export async function startFakeGoogle({
     for (const tokens of [refreshTokens, accessTokens]) {
       for (const [token, grant] of tokens) if (grant.email === email) tokens.delete(token);
     }
+  };
+  const setAccountMode: FakeGoogle["setAccountMode"] = (email, next) => {
+    if (next === "ok") accountModes.delete(email);
+    else accountModes.set(email, next);
   };
   const known = (fileId: string) => {
     const file = spreadsheets.get(fileId);
@@ -259,6 +267,14 @@ export async function startFakeGoogle({
       refresh_token: refreshToken,
       id_token: `${part({ alg: "none" })}.${part({ email: grant.email })}.${part("fake")}`,
     };
+  }
+
+  /** Whose call it is, from the token it came with. */
+  function accountOf(request: IncomingMessage, body: string): string | undefined {
+    const access = /^Bearer (.+)$/.exec(request.headers.authorization ?? "")?.[1];
+    const refresh = new URLSearchParams(body).get("refresh_token");
+    const grant = access ? accessTokens.get(access) : refreshTokens.get(refresh ?? "");
+    return grant?.email;
   }
 
   function newAccess(grant: Grant) {
@@ -407,6 +423,12 @@ export async function startFakeGoogle({
     if (wanted) mode = wanted;
     const file = spreadsheets.get(form.get("trash") ?? "");
     if (file) file.trashed = true;
+    // For the browser tests, which share one fake: only this account's calls.
+    const account = form.get("account");
+    const accountMode = [...MODES, "waiting" as const].find(
+      (each) => each === form.get("accountMode"),
+    );
+    if (account && accountMode) setAccountMode(account, accountMode);
     const email = form.get("withdraw");
     if (email) withdraw(email);
     redirect(response, "/");
@@ -442,9 +464,14 @@ export async function startFakeGoogle({
           failure.reason === undefined ? "backendError" : (failure.reason ?? ""),
         );
       if (refusal && !failure?.afterDoing) throw refusal;
-      if (mode === "busy") throw new Refusal(429, "rateLimitExceeded");
-      if (mode === "failing") throw new Refusal(500, "backendError");
-      if (mode === "slow") {
+      const account = accountOf(request, body);
+      while (account && accountModes.get(account) === "waiting" && !response.destroyed) {
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
+      const now = (account && accountModes.get(account)) || mode;
+      if (now === "busy") throw new Refusal(429, "rateLimitExceeded");
+      if (now === "failing") throw new Refusal(500, "backendError");
+      if (now === "slow") {
         await new Promise<void>((resolve) => {
           const timer = setTimeout(() => {
             waiting.delete(timer);
@@ -496,6 +523,7 @@ export async function startFakeGoogle({
     failNextWrite: (failure) => {
       writeFailure = failure;
     },
+    setAccountMode,
     issueCode,
     withdraw,
     trash: (fileId) => {
@@ -509,6 +537,7 @@ export async function startFakeGoogle({
       calls.length = 0;
       failures = [];
       writeFailure = undefined;
+      accountModes.clear();
       mode = "ok";
     },
     close: async () => {

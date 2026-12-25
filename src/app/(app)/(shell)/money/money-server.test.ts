@@ -55,7 +55,10 @@ describe("after a money change", () => {
         return statSync(path).isDirectory() ? filesUnder(path) : [path];
       });
     const actions = [
-      ...filesUnder(money).filter((path) => path.endsWith("actions.ts")),
+      // Not the export's: it copies the money out and changes none of it (spec 011).
+      ...filesUnder(money).filter(
+        (path) => path.endsWith("actions.ts") && !path.endsWith(join("export", "actions.ts")),
+      ),
       // Finishing a shopping trip adds money expenses (spec 005).
       join(process.cwd(), "src/app/(app)/(shell)/shopping/lists/[id]/finish/actions.ts"),
     ];

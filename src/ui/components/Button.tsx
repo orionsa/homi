@@ -24,6 +24,11 @@ export type ButtonProps = {
   wrap?: boolean;
   /** Makes it a link to another page that looks like a button (for example "Profile"). */
   href?: string;
+  /**
+   * With `href`, for an address that isn't one of Homi's screens: a plain
+   * link the app never opens or prepares by itself. "new-tab" keeps Homi open.
+   */
+  external?: "same-tab" | "new-tab";
   type?: "button" | "submit" | "reset";
   onClick?: MouseEventHandler<HTMLButtonElement>;
   form?: string;
@@ -61,6 +66,7 @@ export function Button({
   fullWidth = false,
   wrap = false,
   href,
+  external,
   type = "button",
   expanded,
   controls,
@@ -81,9 +87,19 @@ export function Button({
         size={buttonSizeToPrimitive[size]}
         className={cn(fullWidth && "w-full", wrap && WRAP)}
       >
-        <Link href={href} id={rest.id}>
-          {content}
-        </Link>
+        {external ? (
+          <a
+            href={href}
+            id={rest.id}
+            {...(external === "new-tab" ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+          >
+            {content}
+          </a>
+        ) : (
+          <Link href={href} id={rest.id}>
+            {content}
+          </Link>
+        )}
       </ButtonPrimitive>
     );
   }

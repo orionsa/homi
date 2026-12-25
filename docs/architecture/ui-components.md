@@ -5,6 +5,7 @@ Every screen is built from one shared library in `src/ui/`. Screens never restyl
 ## Change log
 
 - 2026-11-30: First version.
+- 2026-12-25: Button gains `external` (spec 011, T007): with `href`, a plain link to an address that isn't a Homi screen, in the same tab ("Connect Google Drive") or a new one ("Open in Google Sheets").
 - 2026-12-19: `FileRow` (spec 010, T012): a document's one file: a PDF's or a photo's icon, its name and size, "Open" (a link that opens a new tab), and "Replace" and "Remove" when given; every text passed in. The `ExternalLink`, `FileImage` and `RefreshCw` icons; `FileText` is also the Documents item in the navigation.
 - 2026-12-19: `DocumentRow` (spec 010, T007): one document in a list, one link: its name, its type, whose it is (a member's avatar and a chip in their colour, or a car icon and its name), its expiry date and how far away it is (a warning once it expires), and its renewal state in words as a chip. Its words are in the `documents` messages (`documents.types`, `documents.row`).
 - 2026-12-18: `TextLink` (spec 009): text that is a link, `inline` (a category's name on its budget bar) or `row` (Today's budget lines), at least 44 px tall; screens no longer style `next/link` themselves.
@@ -105,7 +106,7 @@ Dark mode follows the phone by default, or the member's choice.
 | `Text` | `variant` (display / title / subtitle / body / caption / label), `tone` (default / muted / danger / success / accent), `weight`, `as`, `truncate`, `userText` | All text; no raw `<p>`/`<h1>` styling in screens. `userText` for anything a person typed |
 | `TextLink` | `href`, `variant` (inline / row) | Text that is a link: a name beside its figures, a line on Today |
 | `UserText` | `truncate` | Typed text inside another component or next to other text; keeps its own direction |
-| `Button` | `variant` (primary / secondary / ghost / danger), `size` (sm / md / lg), `loading`, `icon`, `href` (link styled as a button), `wrap` (a long typed name goes onto more lines) | Actions, and links to other screens |
+| `Button` | `variant` (primary / secondary / ghost / danger), `size` (sm / md / lg), `loading`, `icon`, `href` (link styled as a button), `external` (`same-tab` / `new-tab`: with `href`, a plain link to an address that isn't a Homi screen), `wrap` (a long typed name goes onto more lines) | Actions, and links to other screens |
 | `IconButton` | `icon`, `label` (required, for screen readers), `variant`, `size` | Icon-only actions |
 | `Chip` | `tone` or `memberColor`, `icon`, `onRemove`, `userText`, `wrap` | Statuses, member tags, filters, categories |
 | `Avatar` | `member` (photo or initials on member colour), `size`, `stack` | People everywhere |

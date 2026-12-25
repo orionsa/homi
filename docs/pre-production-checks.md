@@ -34,6 +34,11 @@ Claude adds a check here, in the same pull request, whenever a task has a manual
 - [ ] **Clear of the home indicator.** In the installed app on an iPhone with no home button, the floating "+" and the bottom of every screen sit above the home indicator, not under it. *(spec 006; switch: none)*
 - [ ] **Sign in from the installed app.** Sign out, then "Sign in with Google" from the installed app. You come back into the app signed in, not into a browser tab. *(spec 001, T019; switch: none)*
 
+## Google Sheets export
+
+- [ ] **Connecting Google Drive from the installed app.** In the installed app, Money → Settings → "Export to Google Sheets" → "Connect Google Drive". After you allow it on Google's screen you're back in the installed app, not in a browser tab, and it says "Connected as" with your address. *(spec 011, T007, AC-1.2; switch: `finance` and `export`)*
+- [ ] **Opening the spreadsheet from the installed app.** Tap "Export now", then "Open in Google Sheets": the spreadsheet opens in the Google Sheets app or the browser, and you can come back to Homi. *(spec 011, T009, AC-1.4; switch: `finance` and `export`)*
+
 ## Photos
 
 - [ ] **Profile and house photos.** In Profile and in house settings, choose a large photo from the camera roll, then take one with the camera. Each shows quickly, and is sharp but small once saved. *(spec 002, T006 and T008; switch: none)*

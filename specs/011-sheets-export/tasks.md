@@ -187,18 +187,19 @@ No setup task. The plan (PR #154) and this list are the setup. No new package (p
     - Passing on: only on the test environment, only to the project's previews; production and local never do.
   - **How to test manually**: `npm run test:integration -- google-connect`: passes. The screen that uses this comes in T007. **Merge this before testing T007 on a preview** (see "Owner first").
 
-- [ ] T007 [US1] Add the export screen with connecting, and its row in Money settings, in src/app/(app)/(shell)/money/export/page.tsx
+- [x] T007 [US1] Add the export screen with connecting, and its row in Money settings, in src/app/(app)/(shell)/money/export/page.tsx
   - **Blocked by**: T006. **Real Google on a preview** also needs the owner's setup (T005's runbook part).
   - **Covers**: AC-1.1, AC-1.2, AC-1.3, AC-1.5, AC-6.7 (pages part)
   - **Files**:
     - src/app/(app)/(shell)/money/export/page.tsx, ExportPanel.tsx (new), src/app/(app)/(shell)/money/settings/page.tsx (the row);
-    - src/modules/google/queries/export-screen.ts (new), src/modules/google/index.ts;
+    - src/modules/google/queries/export-screen.ts, src/modules/google/rules/export-range.ts, run.ts (new, + test), src/modules/google/index.ts, src/modules/finance/queries/getFirstMonth.ts (new), src/ui/components/Button.tsx (`external`);
     - messages/he.json, messages/en.json (`export.*`);
     - tests/e2e/export.spec.ts, tests/e2e/production/export.spec.ts, tests/integration/google-screen.test.ts (new).
   - **Acceptance criteria**:
     - `getExportScreen` as in [contracts/google-module.md](contracts/google-module.md); it never returns a token.
     - The screen shows what's exported, where, and that Homi sees only the files it creates; then "Connect Google Drive", or "Connected as <address>".
     - With no money yet it says there's nothing to export. Without the Google settings it says export isn't set up here, and offers nothing else.
+    - Money that starts more than 10 years back (over 120 months) is explained, with its first month, and can't be exported (product owner, 2026-12-25).
     - Only `@/ui` components, logical start/end layout, he and en, from 360 px wide.
   - **Tests**:
     - E2E "011 AC-1.1 the export screen says what is exported, where, and what Homi can see".
@@ -213,15 +214,15 @@ No setup task. The plan (PR #154) and this list are the setup. No new package (p
     4. As the house's other adult, open the same screen: "Not connected".
     5. Switch to English and back: every word follows.
 
-- [ ] T008 [US1] [US2] Export the money into a new spreadsheet, in src/modules/google/commands/export.ts
+- [x] T008 [US1] [US2] Export the money into a new spreadsheet, in src/modules/google/commands/export.ts
   - **Blocked by**: T004, T006
   - **Covers**: AC-1.4 (module part), AC-1.6 (module part), AC-1.7 (module part), AC-1.8 (module part), AC-2.1, AC-2.2, AC-2.8, AC-2.9
-  - **Files**: src/modules/google/commands/export.ts (new), src/modules/google/index.ts, tests/integration/google-export.test.ts (new)
+  - **Files**: src/modules/google/commands/export.ts (new), connect.ts, src/modules/google/errors.ts, index.ts, src/lib/db/transaction.ts (`withUserSnapshot`), tests/integration/google-export.test.ts (new)
   - **Acceptance criteria**:
     - `startExport` and `runExport` as in [contracts/google-module.md](contracts/google-module.md) and research R8: money read as the adult, one Google write, and no database transaction open while Google answers.
     - The spreadsheet's language is the adult's; a run older than 10 minutes counts as failed.
     - The money is read in one `repeatable read` transaction, so a month's rows and its totals are from the same moment (T001–T006's review).
-    - A house whose first month is absurdly old (an expense typed with the year 0026) gets a plain failure, not thousands of tabs. The limit, and what the screen says, are asked of the product owner first.
+    - More than 120 months from the house's first month to this one is refused as `too_many_months`, and nothing is exported (product owner, 2026-12-25; the usual cause is a mistyped year such as 0026). T007's screen explains it.
     - If anything fails after Google made the file, the file is moved to the trash and the run is `failed`. If access is lost, the connection ends and its token is emptied.
     - A second export leaves the first spreadsheet untouched, turns off "Keep it up to date" on it, and becomes the latest.
   - **Tests** (integration, reading the cells the fake received):
@@ -234,10 +235,10 @@ No setup task. The plan (PR #154) and this list are the setup. No new package (p
     - 36 months go in one write, within SC-002's minute against the fake.
   - **How to test manually**: `npm run test:integration -- google-export`: passes. You'll see it on screen in T009.
 
-- [ ] T009 [US1] Put "Export now" on the screen, with its progress, result and link, in src/app/(app)/(shell)/money/export/ExportPanel.tsx
+- [x] T009 [US1] Put "Export now" on the screen, with its progress, result and link, in src/app/(app)/(shell)/money/export/ExportNow.tsx
   - **Blocked by**: T007, T008
   - **Covers**: AC-1.4, AC-1.6, AC-1.7, AC-1.8
-  - **Files**: src/app/(app)/(shell)/money/export/ExportPanel.tsx, page.tsx, actions.ts (new), messages/he.json, messages/en.json, tests/e2e/export.spec.ts
+  - **Files**: src/app/(app)/(shell)/money/export/ExportNow.tsx, actions.ts (new), page.tsx, messages/he.json, messages/en.json, tests/fakes/google-server.ts (one account's own behaviour), tests/e2e/export.spec.ts
   - **Acceptance criteria**:
     - `exportNowAction` answers at once and the work continues with Next.js `after`; the page's time limit allows it (300 seconds).
     - While a run is going the screen says it's working and checks every 3 seconds, stopping when it ends or the screen closes.
@@ -284,6 +285,7 @@ No setup task. The plan (PR #154) and this list are the setup. No new package (p
     - Money is read as the adult, never as the service role.
     - Homi's tabs are replaced in one all-or-nothing update, found by their marker; the adult's own tabs, the link, the file's name and its folder stay.
     - A refresh and an export of the same adult never run at once.
+    - A kept copy whose house later gets money from over 10 years back (a mistyped year): what the refresh does and tells the adult is asked of the product owner first. T008 only covers "Export now".
     - A failure is recorded on the run and the spreadsheet; what happens next is T012's.
     - Checked with real Google: a tab the adult duplicated from one of Homi's stays, and a formula in the adult's own tab that points at a month still works after a refresh.
     - `npm run google:next-night` works only on the local database and refuses any other.

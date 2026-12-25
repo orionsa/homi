@@ -472,7 +472,8 @@
       "documentIdCard": "ID card",
       "documentCar": "Mazda 3",
       "filePdf": "car-policy-2027.pdf",
-      "filePhoto": "fridge-receipt.jpg"
+      "filePhoto": "fridge-receipt.jpg",
+      "newTab": "Open in a new tab"
     }
   },
   "palettes": {
@@ -2243,5 +2244,31 @@
     "real": "Real",
     "formerMember": "{name} (former member)",
     "deletedMember": "Deleted member"
+  },
+  "export": {
+    "title": "Export to Google Sheets",
+    "row": "Export to Google Sheets",
+    "rowText": "Copy the house's money into a spreadsheet in your own Google Drive.",
+    "what": "All of the house's money goes into a spreadsheet, with one tab for each month: its expenses, income and totals.",
+    "where": "It's a new spreadsheet in your own Google Drive. Other people in the house don't see it unless you share it.",
+    "access": "Homi can see only the files it creates there, never your other files.",
+    "account": "Google Drive",
+    "notConnected": "Not connected",
+    "connectedAs": "Connected as {email}",
+    "connect": "Connect Google Drive",
+    "cancelled": "Google Drive wasn't connected, and nothing was saved. You can try again.",
+    "accessLost": "Google no longer lets Homi into your Drive. Connect it again to export.",
+    "notSetUp": "Export to Google Sheets isn't set up here.",
+    "nothing": "There's nothing to export yet. Once the house has an expense or income, you can export it.",
+    "tooLong": "The house's money starts in {month}, and Homi exports up to {years} years. Check for an expense or income with a wrong date, correct it, and come back.",
+    "spreadsheet": "Your spreadsheet",
+    "exportNow": "Export now",
+    "working": "Homi is making your spreadsheet. You can leave this screen; it will be here when you come back.",
+    "ready": "Your spreadsheet is ready.",
+    "open": "Open in Google Sheets",
+    "openEarlier": "Open the earlier spreadsheet",
+    "again": "Exporting again makes a new spreadsheet. This one stays in your Drive.",
+    "failed": "The export didn't work. Google may not have answered, or your Drive may be full.",
+    "tryAgain": "Try again"
   }
 }

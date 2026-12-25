@@ -13,6 +13,8 @@ export const GOOGLE_ERROR_CODES = [
   "not_connected",
   /** The house has no expense, income or bill payment yet (AC-1.5). */
   "nothing_to_export",
+  /** The house's money starts over ten years ago: usually a mistyped year. */
+  "too_many_months",
   /** An export or a refresh of this adult is already going. */
   "already_running",
 ] as const;

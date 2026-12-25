@@ -37,14 +37,18 @@ async function runAs<T>(
   role: "anon" | "authenticated" | "service_role",
   claims: Record<string, unknown>,
   fn: (tx: Transaction) => Promise<T>,
+  isolation: "read committed" | "repeatable read" = "read committed",
 ): Promise<T> {
-  return db.transaction().execute(async (tx) => {
-    // `true` makes each setting local to this transaction.
-    await sql`select
+  return db
+    .transaction()
+    .setIsolationLevel(isolation)
+    .execute(async (tx) => {
+      // `true` makes each setting local to this transaction.
+      await sql`select
       set_config('role', ${role}, true),
       set_config('request.jwt.claims', ${JSON.stringify(claims)}, true)`.execute(tx);
-    return fn(tx);
-  });
+      return fn(tx);
+    });
 }
 
 /**
@@ -60,6 +64,22 @@ export async function withUserTransaction<T>(
   const { id, email } = signedInUserSchema.parse(user);
   const claims = { sub: id, email: email ?? null, role: "authenticated", aud: "authenticated" };
   return runAs(db, "authenticated", claims, fn);
+}
+
+/**
+ * As `withUserTransaction`, but every query in it sees the data as it was at
+ * the first one (Postgres's "repeatable read"). For reading many things that
+ * must agree, such as a month's rows and its totals (spec 011), while others
+ * may be changing them. For reads: a write here can be refused.
+ */
+export async function withUserSnapshot<T>(
+  user: SignedInUser,
+  fn: (tx: Transaction) => Promise<T>,
+  db: Database = getDb(),
+): Promise<T> {
+  const { id, email } = signedInUserSchema.parse(user);
+  const claims = { sub: id, email: email ?? null, role: "authenticated", aud: "authenticated" };
+  return runAs(db, "authenticated", claims, fn, "repeatable read");
 }
 
 /**
