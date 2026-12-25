@@ -37,7 +37,7 @@ What `src/modules/google/index.ts` exports, and the one function finance adds. E
 
 | Method | Google endpoint |
 | --- | --- |
-| `exchangeCode(code, verifier, redirectUri)` | `POST oauth2/token` (authorization code) → `{ refreshToken, email }` |
+| `exchangeCode(code, verifier, redirectUri)` | `POST oauth2/token` (authorization code) → `{ refreshToken, email, filesAllowed }`; the last is false when the Drive permission was unticked |
 | `accessToken(refreshToken)` | `POST oauth2/token` (refresh) → `{ accessToken }` or `access_lost` |
 | `createSpreadsheet(accessToken, workbook)` | `POST sheets/v4/spreadsheets` → `{ fileId }` |
 | `replaceHomiTabs(accessToken, fileId, workbook)` | `GET sheets/v4/spreadsheets/{id}?fields=sheets.properties,sheets.developerMetadata`, then one `POST …:batchUpdate` |

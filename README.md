@@ -151,6 +151,16 @@ It prints `heartbeat: done.`, or what went wrong. On the test project and produc
 
 Phone notifications are signed with a push key pair, one per environment. `npm run vapid-keys` prints a new pair and saves nothing; [docs/runbooks/push-keys.md](docs/runbooks/push-keys.md) says where each pair goes. Locally they're optional: without them the app prints a warning and sends no phone notifications.
 
+### Export to Google Sheets, without Google
+
+Locally, Homi talks to a fake Google, so the export can be tried without a Google account and nothing reaches a real Drive. Start it in its own terminal, next to `npm run dev`:
+
+```bash
+npm run fake:google
+```
+
+Its page, http://127.0.0.1:3010, shows the spreadsheets Homi made with their tabs, and can make it answer as busy, failing or slow. It forgets everything when it stops. If your `.env.local` is older than this, run `npm run setup:local` once to add its settings. The real Google settings are in the [setup guide, part 9](docs/runbooks/accounts-setup.md#9-google-sheets-export).
+
 ### Fixed test address
 
 Besides each pull request's preview link, there's one test address that never changes and always shows the latest `main`, with test data: `https://homi-git-test-<your-vercel-scope>.vercel.app`. Use it to try merged features that aren't released yet. After each merge the **Sync test branch** workflow moves the `test` branch to `main` and asks Vercel to build it through a deploy hook; Vercel deploys it as a preview on the test database, behind the same Vercel sign-in. Nobody commits to `test` by hand. Setup and checks: [setup guide, part 4.5](docs/runbooks/accounts-setup.md#45-fixed-test-address).

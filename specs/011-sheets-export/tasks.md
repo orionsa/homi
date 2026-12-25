@@ -132,11 +132,11 @@ No setup task. The plan (PR #154) and this list are the setup. No new package (p
     - A description starting with `=` stays text; 0.10 + 0.20 shekels are written exactly.
   - **How to test manually**: `npm run test:unit -- workbook`: passes. The real spreadsheet can be looked at from T009.
 
-- [ ] T005 [P] Add the Google settings, the Google client, the fake Google and the setup guide, in src/modules/google/client/ and tests/fakes/google-server.ts
+- [x] T005 [P] Add the Google settings, the Google client, the fake Google and the setup guide, in src/modules/google/client/ and tests/fakes/google-server.ts
   - **Blocked by**: T002
   - **Covers**: AC-6.6 (log part)
   - **Files**:
-    - src/modules/google/client/google-client.ts, http.ts (new, + tests);
+    - src/modules/google/client/google-client.ts, http.ts, sheets-json.ts (the workbook in Google's form), settings.ts (new, + tests);
     - tests/fakes/google-server.ts, scripts/fake-google.ts (new); package.json (`fake:google`), playwright.config.ts (starts the fake, points the local copy at it, with a token key made for each run);
     - src/lib/env.ts (+ env.test.ts), .env.example (names only), scripts/setup-local.ts (a generated local token key and the fake's addresses);
     - scripts/check-vercel-env.ts (+ test): the client secret and token key must be Sensitive when set, and missing ones don't fail the check;
@@ -146,6 +146,7 @@ No setup task. The plan (PR #154) and this list are the setup. No new package (p
     - `GoogleClient` and `httpGoogleClient` as in [contracts/google-module.md](contracts/google-module.md): plain `fetch`, Zod on every answer, a 20-second limit, two retries on 429 and 5xx, errors sorted into `access_lost`, `gone` and `temporary` with a short code. There's no revoke call (research R4).
     - The three Google settings are optional everywhere, so the app starts without them; a part-set group is reported by name.
     - `GOOGLE_ACCOUNTS_URL` and `GOOGLE_API_URL` are refused in production and on previews.
+    - A 403 for a full Drive, a rate limit or a switched-off API is `temporary`, not `access_lost`: the person's access is fine.
     - The fake answers the token, Sheets and Drive calls, applies a `batchUpdate` all at once or not at all, and can be told to refuse access, trash a file, be busy, fail or be slow. It has the "Allow / Cancel" page and a plain page showing a spreadsheet's tabs.
     - Neither Google's message text nor any token is ever logged.
     - The runbook part lists every click of research R12, for someone who isn't a developer. It says never to commit the values and to use a Google account other than the backup's for testing. It has a "changing the token key" note (plan, flagged point 8).
@@ -271,7 +272,7 @@ No setup task. The plan (PR #154) and this list are the setup. No new package (p
   - **Blocked by**: T008, T010
   - **Covers**: AC-3.1 (module part), AC-3.2, AC-3.3, AC-3.4, AC-3.5 (module part), AC-3.6, AC-3.8, AC-6.7 (job part)
   - **Files**:
-    - src/modules/google/commands/keep.ts, refresh.ts (new), src/modules/google/client/http.ts (`replaceHomiTabs`), src/modules/google/index.ts;
+    - src/modules/google/commands/keep.ts, refresh.ts (new), (`replaceHomiTabs` is already in client/http.ts, since T005), src/modules/google/index.ts;
     - src/lib/jobs/googleSheetsRefresh.ts (new), src/lib/jobs/registry.ts, src/app/api/jobs/[job]/route.ts (time limit 60 → 300 seconds);
     - supabase/migrations/0042_sheets_refresh_job.sql (new);
     - scripts/google-next-night.ts (new, + test), package.json (`google:next-night`), README.md;
@@ -282,6 +283,7 @@ No setup task. The plan (PR #154) and this list are the setup. No new package (p
     - Homi's tabs are replaced in one all-or-nothing update, found by their marker; the adult's own tabs, the link, the file's name and its folder stay.
     - A refresh and an export of the same adult never run at once.
     - A failure is recorded on the run and the spreadsheet; what happens next is T012's.
+    - Checked with real Google: whether a tab the adult duplicates from one of Homi's keeps the `homi-tab` marker (Google's documents don't say). If it does, the copy must not be deleted as if it were Homi's.
     - `npm run google:next-night` works only on the local database and refuses any other.
   - **Tests** (integration, fixed clock):
     - "011 AC-3.1 turning it on keeps the latest spreadsheet".

@@ -57,6 +57,19 @@ describe("checkVercelEnv", () => {
     );
   });
 
+  it("the Google settings may be missing, but the secret ones must be Sensitive (spec 011)", () => {
+    const google = (type: string) => [
+      env("GOOGLE_DRIVE_CLIENT_ID", "preview"),
+      env("GOOGLE_DRIVE_CLIENT_SECRET", "preview", type),
+      env("GOOGLE_TOKEN_KEY", "preview", type),
+    ];
+    expect(checkVercelEnv([...correct, ...google("sensitive")], values, TEST_REF)).toEqual([]);
+    expect(checkVercelEnv([...correct, ...google("encrypted")], values, TEST_REF)).toEqual([
+      "GOOGLE_DRIVE_CLIENT_SECRET isn't marked Sensitive (preview).",
+      "GOOGLE_TOKEN_KEY isn't marked Sensitive (preview).",
+    ]);
+  });
+
   it("AC-2.2 preview environment points at the test project", () => {
     expect(checkVercelEnv(correct, values, TEST_REF)).toEqual([]);
   });

@@ -53,6 +53,20 @@ describe("redactText", () => {
     expect(redactText("/join")).toBe("/join");
   });
 
+  it("011 AC-6.6 Google's tokens, codes and secrets never reach the log", () => {
+    // Put together here, so the secret scanner doesn't take them for real ones.
+    const made = "Ab3-xyz_".repeat(4);
+    for (const secret of [`ya29.${made}`, `1//0${made}`, `4/0${made}`, `GOCSPX-${made}`]) {
+      expect(redactText(`Google said ${secret} is bad`)).toBe(`Google said ${REDACTED} is bad`);
+    }
+    expect(redactText("GET /google/callback?state=abc.def&code=xyz failed")).toBe(
+      `GET /google/callback?${REDACTED} failed`,
+    );
+    // Dates and paths that look a little like them stay.
+    const plain = "On 1/02/2026 see https://homi.example/4/0123456789abc and 1/2";
+    expect(redactText(plain)).toBe(plain);
+  });
+
   it("AC-7.7 leaves ordinary text alone", () => {
     const plain = "House 3f2a… saved 2 tasks at /profile (session expired: no)";
     expect(redactText(plain)).toBe(plain);

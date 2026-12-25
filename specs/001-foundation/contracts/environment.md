@@ -19,6 +19,10 @@ Every setting the app and its workflows read. Values never appear in the reposit
 | `VAPID_PRIVATE_KEY` | No | optional | the Preview pair | the Production pair | Secret, Sensitive on Vercel; signs every push. docs/runbooks/push-keys.md |
 | `VAPID_SUBJECT` | No | optional | the fixed test address | production URL | The app's https address, which push services may use to reach the sender |
 | `HOMI_FAKE_PUSH` | No | not set (the browser tests set `1`) | not set | not set | Spec 008, T006. `1` accepts pushes without sending them anywhere, so the browser tests never call Google or Apple. Refused anywhere but a local run |
+| `GOOGLE_DRIVE_CLIENT_ID` | No | the fake Google's (`npm run setup:local`) | the "Homi Drive" client | the same client | Spec 011. Optional everywhere, but all three Google settings or none; without them there's no export to Google Sheets. accounts-setup.md, part 9 |
+| `GOOGLE_DRIVE_CLIENT_SECRET` | No | generated | that client's secret | the same | Secret, Sensitive on Vercel |
+| `GOOGLE_TOKEN_KEY` | No | generated | its own key | its own, different key | Secret, Sensitive on Vercel. 32 random bytes in base64; encrypts each adult's access to their Drive and signs the round trip to Google |
+| `GOOGLE_ACCOUNTS_URL`, `GOOGLE_API_URL` | No | the fake Google's address | not set | not set | Spec 011. Where the fake Google is (`npm run fake:google`); both or none. Refused anywhere but a local run |
 
 ## GitHub Actions secrets and variables
 

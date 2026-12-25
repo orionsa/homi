@@ -115,9 +115,9 @@ Google accepts only exact return addresses, no wildcards, and every pull request
 
     | Google's answer | Meaning | What Homi does |
     | --- | --- | --- |
-    | `invalid_grant` when refreshing, or 401/403 after a fresh token | Access is gone | Stop, empty the token, turn off "Keep it up to date", notify once |
+    | `invalid_grant` when refreshing, or 401/403 after a fresh token (not a 403 that says the Drive is full, too much was asked, or an API is off: those are temporary) | Access is gone | Stop, empty the token, turn off "Keep it up to date", notify once |
     | `files.get` gives 404 or `trashed: true` | The spreadsheet is gone | Stop, turn off, notify once |
-    | 429, 5xx, a network error or the time limit | Temporary | Count the night; notify on the 3rd in a row, and keep trying |
+    | 429, 5xx, a network error, the time limit, a full Drive, or an answer Homi doesn't expect | Temporary | Count the night; notify on the 3rd in a row, and keep trying |
 
   - **Recorded:** each refresh is a run row (R10 in data-model.md), and the spreadsheet's last result, which the export screen shows (AC-3.7).
   - **In production while `export` is off, it does nothing**, as other jobs do.

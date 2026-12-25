@@ -24,6 +24,12 @@ const SENSITIVE_TEXT: [RegExp, string][] = [
   [/\bsb_(?:secret|publishable)_[\w-]+/g, REDACTED],
   // "Bearer <token>" (an Authorization header copied into a message).
   [/\bBearer\s+[\w.~+/=-]+/gi, `Bearer ${REDACTED}`],
+  // Google's access and refresh tokens, one-time codes and client secrets (spec 011).
+  [/\bya29\.[\w.-]+/g, REDACTED],
+  [/(?<![\w/.:])[14]\/\/?0[\w-]{10,}/g, REDACTED],
+  [/\bGOCSPX-[\w-]+/g, REDACTED],
+  // What Google sends back with the person: the code and the signed state.
+  [/(\/google\/callback\?)[^\s"']+/g, `$1${REDACTED}`],
   // The password in a connection string (between the user name's colon and the @).
   [/(\b[a-z][\w+.-]*:\/\/[^:/\s@]+:)[^@\s]+@/gi, `$1${REDACTED}@`],
   // name=value or name: value where the name looks secret (query strings,
