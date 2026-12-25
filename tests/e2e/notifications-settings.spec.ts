@@ -32,6 +32,8 @@ const TEXT = {
     going: "מישהו יוצא לקניות",
     budgetAlerts: "התראות תקציב",
     renewals: "חידושים",
+    sheetsExport: "ייצוא ל־Google Sheets",
+    copyFailed: "לא הצלחנו לעדכן את הגיליון שלך מהומי",
     goingShopping: "אני יוצא/ת לקניות",
     isGoing: "יוצא/ת לקניות",
     everyDay: "כל יום",
@@ -47,6 +49,8 @@ const TEXT = {
     going: "Someone is going shopping",
     budgetAlerts: "Budget alerts",
     renewals: "Renewals",
+    sheetsExport: "Google Sheets export",
+    copyFailed: "Your Homi spreadsheet couldn't be updated",
     goingShopping: "I'm going shopping",
     isGoing: "is going shopping",
     everyDay: "Every day",
@@ -207,6 +211,31 @@ test("010 AC-9.6 Renewals is in personal settings and can be turned off", async 
   await expect(renewals).not.toBeChecked();
   await renewals.click();
   await expect(renewals).toBeChecked();
+});
+
+test("011 AC-4.4 Google Sheets export can be turned off and still shows in the list", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = TEXT[languageOf(testInfo)];
+  const house = await houseOfTwo("Sheets setting", newcomer, outsider, languageOf(testInfo));
+  await signInTo(page, newcomer, "/profile/notifications");
+  await hydrated(page);
+  const setting = page.getByRole("checkbox", { name: text.sheetsExport, exact: true });
+  await expect(setting).toBeChecked();
+  await setting.click();
+  await expect(page.getByText(text.saved).first()).toBeVisible();
+  await page.reload();
+  await expect(setting).not.toBeChecked();
+
+  await addNotificationTo(house.houseId, house.adminId, {
+    type: "sheets_export_failed",
+    link: "/money/export",
+  });
+  await page.goto("/notifications");
+  await page.getByText(text.copyFailed).click();
+  await expect(page).toHaveURL(/\/money\/export\?/);
 });
 
 test("008 AC-5.3 a quiet period is added and removed", async ({

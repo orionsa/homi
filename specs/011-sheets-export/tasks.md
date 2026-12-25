@@ -260,7 +260,7 @@ No setup task. The plan (PR #154) and this list are the setup. No new package (p
 
 **Independent test**: quickstart, scenarios 2 and 3, locally with the fake Google.
 
-- [ ] T010 [P] [US4] Add the "Google Sheets export" notification type, in supabase/migrations/0041_sheets_export_notification.sql
+- [x] T010 [P] [US4] Add the "Google Sheets export" notification type, in supabase/migrations/0041_sheets_export_notification.sql
   - **Blocked by**: T001
   - **Covers**: AC-4.4, AC-6.7 (setting part)
   - **Files**: supabase/migrations/0041_sheets_export_notification.sql (new), src/modules/notifications/rules/catalog.ts and src/modules/notifications/messages.ts (+ tests), messages/he.json, messages/en.json, the notification settings screen only if it doesn't follow the catalog, tests/integration/notifications-settings.test.ts, tests/e2e/notifications-settings.spec.ts, tests/e2e/production/export.spec.ts

@@ -20,7 +20,7 @@ References to other rows of the house use composite keys on `(house_id, id)` (de
 
 Migrations, each landing with the task that first needs it:
 - **0040_google.sql**: the schema, its four tables, checks, policies and functions; the token table's own audit trigger; the `export` release switch (off);
-- **0041_sheets_export_notification.sql**: `notifications.is_type` gains `sheets_export_failed`;
+- **0041_sheets_export_notification.sql**: `notifications.is_type` gains `sheets_export_failed`, and a notification can be about a `spreadsheet` (`queue.subject_type`), so a waiting one can be withdrawn;
 - **0042_sheets_refresh_job.sql**: `cron.schedule` for `google-sheets-refresh` (hourly at minute 45);
 - **0043_google_erase_member.sql**: `google.erase_member(member uuid)`, service role only.
 
@@ -105,6 +105,7 @@ Not stored. `finance.getMonthsForExport` returns `firstMonth` (research R7), the
 - **Who gets it:** the spreadsheet's member only.
 - **Values:** none besides the link, `/money/export`.
 - **Buttons:** none.
+- **About:** the spreadsheet (`subject_type` `spreadsheet`, its id).
 - **Dedupe key:** `sheets_export_failed:<spreadsheet id>:<last result>:<stopped at or the 3rd failed night's date>`.
 - **Its switch:** `export`, with `FEATURE_OF` in the catalog.
 - **Withdrawn when:** the adult turns "Keep it up to date" back on, or exports again.

@@ -2,7 +2,7 @@
 -- research R8, R10, R11). Rows are this test's own, so it passes with or
 -- without the seed data.
 begin;
-select plan(95);
+select plan(98);
 
 insert into auth.users (id, email) values
   ('a0000000-0000-4000-8000-000000000081', 'notif-admin-a@example.com'),
@@ -410,6 +410,19 @@ select throws_ok($$ insert into notifications.queue (house_id, member_id, type, 
                     values ('11111111-0000-4000-8000-000000000081', 'aaaaaaaa-0000-4000-8000-000000000081', 'renewal_coming_up',
                             '/', array['take', 'snooze_day', 'snooze_week', 'done']) $$,
   '23514', null, 'still at most three buttons');
+
+-- Spec 011, T010: "Google Sheets export", about a spreadsheet (migration 0041).
+select lives_ok($$ insert into notifications.preferences (house_id, member_id, type, enabled)
+                   values ('11111111-0000-4000-8000-000000000081', 'aaaaaaaa-0000-4000-8000-000000000081', 'sheets_export_failed', false) $$,
+  '011 AC-4.4 Google Sheets export can be turned off');
+select lives_ok($$ insert into notifications.queue (house_id, member_id, type, subject_type, subject_id, link)
+                   values ('11111111-0000-4000-8000-000000000081', 'aaaaaaaa-0000-4000-8000-000000000081', 'sheets_export_failed',
+                           'spreadsheet', '3a000000-0000-4000-8000-000000000099', '/money/export') $$,
+  'a failed Google Sheets copy can be queued, about its spreadsheet');
+select throws_ok($$ insert into notifications.queue (house_id, member_id, type, subject_type, subject_id, link)
+                    values ('11111111-0000-4000-8000-000000000081', 'aaaaaaaa-0000-4000-8000-000000000081', 'sheets_export_failed',
+                            'document', '3a000000-0000-4000-8000-000000000099', '/money/export') $$,
+  '23514', null, 'an unknown subject is still refused');
 
 select * from finish();
 rollback;

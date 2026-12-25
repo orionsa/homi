@@ -157,7 +157,8 @@
         "going_shopping": "Someone is going shopping",
         "bill_waiting": "Bills waiting to be paid",
         "budget_alert": "Budget alerts",
-        "renewal_coming_up": "Renewals"
+        "renewal_coming_up": "Renewals",
+        "sheets_export_failed": "Google Sheets export"
       },
       "quiet": {
         "title": "Quiet hours",
@@ -626,6 +627,10 @@
         "renew": "Renew: {document}, expires {date}",
         "car_test": "Car test: {document}, expires {date}",
         "warranty": "Warranty ends: {document}, on {date}"
+      },
+      "sheets_export_failed": {
+        "title": "Your Homi spreadsheet couldn't be updated",
+        "body": "Open to see why, and what you can do."
       }
     },
     "people": {

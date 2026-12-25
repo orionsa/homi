@@ -38,6 +38,7 @@ const EXAMPLES: Record<NotificationType, unknown> = {
     budget: 80000,
   },
   renewal_coming_up: { name: "Passport", kind: "renew", expiresOn: "2028-08-14", owner: "Noam" },
+  sheets_export_failed: {},
   test: {},
   summary: { count: 4 },
 };
@@ -265,6 +266,23 @@ describe("Renewal coming up (spec 010)", () => {
     expect(PARAMS_SCHEMAS.renewal_coming_up.safeParse({ ...passport, kind: "other" }).success).toBe(
       false,
     );
+  });
+});
+
+describe("Google Sheets export (spec 011)", () => {
+  it("011 AC-4.1 it says the spreadsheet couldn't be updated, and nothing about the money", () => {
+    const write = (language: "he" | "en") =>
+      writeNotification(
+        { type: "sheets_export_failed", actorMemberId: null, params: {} },
+        jerusalem(language),
+      );
+    expect(write("en")).toEqual({
+      title: "Your Homi spreadsheet couldn't be updated",
+      body: "Open to see why, and what you can do.",
+    });
+    expect(write("he").title).toBe("לא הצלחנו לעדכן את הגיליון שלך מהומי");
+    // Nothing else is kept with it: not the account, the file or an amount.
+    expect(PARAMS_SCHEMAS.sheets_export_failed.parse({ email: "x@example.com" })).toEqual({});
   });
 });
 

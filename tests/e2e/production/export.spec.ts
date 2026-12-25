@@ -27,3 +27,18 @@ test("011 AC-6.7 with export off there is no settings row, and the export and Go
     expect(answer.status(), path).toBe(404);
   }
 });
+
+// The notifications screen is off there too; that `export` alone hides the
+// setting is checked on the code, in release-gate.test.ts.
+test("011 AC-6.7 with export off there is no Google Sheets export setting", async ({
+  page,
+  context,
+  member,
+  baseURL,
+}) => {
+  await signInMember(context, member, baseURL!);
+  await page.goto("/profile/notifications");
+  await expect(page.getByRole("heading", { name: /הדף לא נמצא|Page not found/ })).toBeVisible();
+  await page.goto("/profile");
+  await expect(page.getByText(/ייצוא ל־Google Sheets|Google Sheets export/)).toHaveCount(0);
+});

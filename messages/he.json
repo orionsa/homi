@@ -157,7 +157,8 @@
         "going_shopping": "מישהו יוצא לקניות",
         "bill_waiting": "חשבונות שמחכים לתשלום",
         "budget_alert": "התראות תקציב",
-        "renewal_coming_up": "חידושים"
+        "renewal_coming_up": "חידושים",
+        "sheets_export_failed": "ייצוא ל־Google Sheets"
       },
       "quiet": {
         "title": "שעות שקטות",
@@ -626,6 +627,10 @@
         "renew": "חידוש: {document}, בתוקף עד {date}",
         "car_test": "טסט: {document}, בתוקף עד {date}",
         "warranty": "סוף אחריות: {document}, ב־{date}"
+      },
+      "sheets_export_failed": {
+        "title": "לא הצלחנו לעדכן את הגיליון שלך מהומי",
+        "body": "אפשר לפתוח כדי לראות למה, ומה אפשר לעשות."
       }
     },
     "people": {

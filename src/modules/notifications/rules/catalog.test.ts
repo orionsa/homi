@@ -21,6 +21,7 @@ describe("the catalog (research R6)", () => {
       "bill_waiting",
       "budget_alert",
       "renewal_coming_up",
+      "sheets_export_failed",
       "test",
       "summary",
     ]);
@@ -42,6 +43,7 @@ describe("the catalog (research R6)", () => {
         bill_waiting: "finance",
         budget_alert: "dashboard",
         renewal_coming_up: "documents",
+        sheets_export_failed: "export",
         test: null,
         summary: null,
       },
@@ -61,6 +63,7 @@ describe("the catalog (research R6)", () => {
         bill_waiting: ["paid", "enter_amount"],
         budget_alert: [],
         renewal_coming_up: ["take", "snooze_day", "snooze_week"],
+        sheets_export_failed: [],
         test: [],
         summary: [],
       },
@@ -84,5 +87,13 @@ describe("renewals (spec 010, data-model.md, Notifications)", () => {
     expect(SETTING_TYPES).toContain("renewal_coming_up");
     expect(typeFeature("renewal_coming_up")).toBe("documents");
     expect(typeActions("renewal_coming_up")).toEqual(["take", "snooze_day", "snooze_week"]);
+  });
+});
+
+describe("Google Sheets export (spec 011, research R10)", () => {
+  it("011 AC-4.4 Google Sheets export is a setting type that follows the export switch, without buttons", () => {
+    expect(SETTING_TYPES).toContain("sheets_export_failed");
+    expect(typeFeature("sheets_export_failed")).toBe("export");
+    expect(typeActions("sheets_export_failed")).toEqual([]);
   });
 });
