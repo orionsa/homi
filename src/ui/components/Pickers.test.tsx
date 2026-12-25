@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { ColorPicker } from "./ColorPicker";
 import { EmojiPicker } from "./EmojiPicker";
+import { LookPicker } from "./LookPicker";
 import { PalettePicker } from "./PalettePicker";
 import { Steps } from "./Steps";
 
@@ -59,6 +60,30 @@ describe("PalettePicker", () => {
       expect(html).toContain(`>${palette.toUpperCase()}</span>`);
     }
     expect(html).toMatch(/<input(?=[^>]*value="rose")(?=[^>]*checked="")[^>]*>/);
+  });
+});
+
+describe("LookPicker (spec 012, T013)", () => {
+  const html = render(
+    <LookPicker
+      legend="House colours"
+      value="night"
+      onChange={noop}
+      lookName={(look) => look.toUpperCase()}
+      name="look"
+    />,
+  );
+
+  it("012 AC-2.1 shows both looks, each in its own colours and named, with the house's marked", () => {
+    expect(html).toMatch(/<legend[^>]*>House colours<\/legend>/);
+    expect(html.match(/type="radio"/g)).toHaveLength(2);
+    expect(html.match(/name="look"/g)).toHaveLength(2);
+    for (const look of ["ocean", "night"]) {
+      expect(html).toContain(`data-look="${look}"`);
+      expect(html).toContain(`>${look.toUpperCase()}</span>`);
+    }
+    expect(html).toMatch(/<input(?=[^>]*value="night")(?=[^>]*checked="")[^>]*>/);
+    expect(html.match(/checked=""/g)).toHaveLength(1);
   });
 });
 

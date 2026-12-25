@@ -20,7 +20,7 @@ export async function createHouse(
   const result = await refusalsAsIdentityErrors(() =>
     sql<{ house_id: string; member_id: string }>`
       select house_id, member_id from identity.create_house(
-        ${house.name}, ${house.emoji}, ${house.accentPalette},
+        ${house.name}, ${house.emoji}, ${house.accentPalette}, ${house.look},
         ${house.displayName}, ${house.color}::smallint)`.execute(tx),
   );
   const row = result.rows[0];

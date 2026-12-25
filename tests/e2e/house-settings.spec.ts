@@ -12,6 +12,7 @@ const TEXT = {
     houseSettings: "הגדרות הבית",
     houseName: "שם הבית",
     rose: "ורד",
+    night: "כחול לילה",
     cover: "תמונת שער",
     save: "שמירה",
     saved: "נשמר",
@@ -25,6 +26,7 @@ const TEXT = {
     houseSettings: "House settings",
     houseName: "The house's name",
     rose: "Rose",
+    night: "Night blue",
     cover: "Cover photo",
     save: "Save",
     saved: "Saved",
@@ -82,9 +84,14 @@ test("002 AC-4.1 house changes show for the other member", async ({
   await hydrated(page);
   await page.getByLabel(text.houseName).fill("בית אחרי");
   await page.locator("label", { has: page.getByRole("radio", { name: "🌊" }) }).click();
-  await page.locator("label", { has: page.getByRole("radio", { name: text.rose }) }).click();
-  // The colour shows on the page at once, before saving.
-  await expect(page.locator("html")).toHaveAttribute("data-palette", "rose");
+  // The house's colours: its look, or its accent colour in today's design (spec 012).
+  const [name, attribute, value] =
+    designOf(testInfo) === "look"
+      ? [text.night, "data-look", "night"]
+      : [text.rose, "data-palette", "rose"];
+  await page.locator("label", { has: page.getByRole("radio", { name }) }).click();
+  // They show on the page at once, before saving.
+  await expect(page.locator("html")).toHaveAttribute(attribute, value);
   const picture = {
     name: "cover.png",
     mimeType: "image/png",
@@ -96,12 +103,9 @@ test("002 AC-4.1 house changes show for the other member", async ({
   await page.getByRole("button", { name: text.save, exact: true }).click();
   await expect(page.getByText(text.saved, { exact: true })).toBeVisible();
 
-  // The adult's home shows it, in the new colour. In the new look the colour is
-  // saved but the look's own colours show (spec 012, until T013).
+  // The adult's home shows it, in the new colours.
   const showsTheHousesColour = async (target: Page) =>
-    designOf(testInfo) === "current"
-      ? expect(target.locator("html")).toHaveAttribute("data-palette", "rose")
-      : expect(target.locator("html")).toHaveAttribute("data-look", "ocean");
+    expect(target.locator("html")).toHaveAttribute(attribute, value);
   await page.goto("/");
   await showsTheHousesColour(page);
   await expect(page.getByTestId("page-body").getByText("בית אחרי", { exact: true })).toBeVisible();

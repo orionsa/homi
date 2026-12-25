@@ -44,6 +44,7 @@ describe("identity module", () => {
         name: "Identity A",
         timeZone: "Asia/Jerusalem",
         accentPalette: "teal",
+        look: "ocean",
         emoji: null,
         coverPhotoPath: null,
       },

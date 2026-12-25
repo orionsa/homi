@@ -44,6 +44,7 @@ import {
 import {
   ColorPickerSection,
   EmojiPickerSection,
+  LookPickerSection,
   PalettePickerSection,
   StepsSection,
 } from "./sections/PickersSection";
@@ -123,6 +124,7 @@ export default async function ComponentGalleryPage() {
       <CheckboxSection />
       <ColorPickerSection />
       <PalettePickerSection />
+      <LookPickerSection />
       <EmojiPickerSection />
       <PhotoPickerSection />
       <BottomSheetSection />

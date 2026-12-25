@@ -8,30 +8,40 @@ import {
   Button,
   EmojiPicker,
   Input,
+  LookPicker,
   PalettePicker,
   PhotoPicker,
   Steps,
   Text,
+  useDesign,
+  type LookId,
   type PaletteId,
 } from "@/ui";
 
 import { createHouseAction, type NewHouseState } from "./actions";
 
 /**
- * The house step's form: name, emoji, colour (shown on the whole page as you
- * pick it, AC-1.3) and cover photo.
+ * The house step's form: name, emoji, colours (shown on the whole page as you
+ * pick them, AC-1.3) and cover photo. The colours are the house's look, or its
+ * accent palette in today's design (spec 012, AC-2.3).
  */
 /** `totalSteps`: 3, or 4 with "Money basics" (spec 003). */
 export function NewHouseForm({ totalSteps }: { totalSteps: number }) {
   const t = useTranslations("newHouse");
   const photo = useTranslations("photoPicker");
   const palettes = useTranslations("palettes");
+  const looks = useTranslations("looks");
   const errors = useTranslations("identityErrors");
   const [state, action, pending] = useActionState<NewHouseState, FormData>(createHouseAction, null);
   const [emoji, setEmoji] = useState<string | null>("🏠");
   const [palette, setPalette] = useState<PaletteId>("teal");
+  const [look, setLook] = useState<LookId>("ocean");
+  // <html> has data-look in the new look and data-palette in today's design.
+  const inLook = useDesign().kind === "look";
+  const attribute = inLook ? "look" : "palette";
+  const chosen = inLook ? look : palette;
 
-  // Sent and not refused: the house is being created with the chosen colour,
+  // Sent and not refused: the house is being created with the chosen colours,
   // so leaving the page keeps it. An answer (only ever an error, since
   // success moves on to the next step) means it wasn't.
   const sent = useRef(false);
@@ -39,18 +49,19 @@ export function NewHouseForm({ totalSteps }: { totalSteps: number }) {
     sent.current = false;
   }, [state]);
 
-  // The whole page takes the chosen colour at once; back to the page's own on
+  // The whole page takes the chosen colours at once; back to the page's own on
   // leaving without creating the house. After creating it, the app already
-  // has the house's colour from the server: putting the old one back would
-  // hide it until a reload.
+  // has the house's colours from the server: putting the old ones back would
+  // hide them until a reload.
   useEffect(() => {
     const html = document.documentElement;
-    const before = html.dataset.palette;
-    html.dataset.palette = palette;
+    const before = html.dataset[attribute];
+    html.dataset[attribute] = chosen;
     return () => {
-      if (before && !sent.current) html.dataset.palette = before;
+      // Gone if the page has moved to the other design meanwhile (the release switch).
+      if (before && !sent.current && html.dataset[attribute]) html.dataset[attribute] = before;
     };
-  }, [palette]);
+  }, [attribute, chosen]);
 
   return (
     <form
@@ -82,13 +93,23 @@ export function NewHouseForm({ totalSteps }: { totalSteps: number }) {
         otherLabel={t("otherEmoji")}
         invalidMessage={t("oneEmoji")}
       />
-      <PalettePicker
-        legend={t("palette")}
-        value={palette}
-        onChange={setPalette}
-        name="accentPalette"
-        paletteName={(id) => palettes(id)}
-      />
+      {inLook ? (
+        <LookPicker
+          legend={t("look")}
+          value={look}
+          onChange={setLook}
+          name="look"
+          lookName={(id) => looks(id)}
+        />
+      ) : (
+        <PalettePicker
+          legend={t("palette")}
+          value={palette}
+          onChange={setPalette}
+          name="accentPalette"
+          paletteName={(id) => palettes(id)}
+        />
+      )}
       <PhotoPicker
         label={t("cover")}
         kind="cover"

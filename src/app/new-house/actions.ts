@@ -38,7 +38,9 @@ export async function createHouseAction(
   const name = String(formData.get("name") ?? "");
   if (name.trim() === "") return { error: "nameRequired" };
   const emoji = String(formData.get("emoji") ?? "");
+  // The form sends the look or, in today's design, the accent palette (spec 012).
   const palette = formData.get("accentPalette");
+  const look = formData.get("look");
   let cover: PhotoChoice;
   try {
     cover = photoChoice(formData, "cover");
@@ -54,6 +56,7 @@ export async function createHouseAction(
         name,
         emoji: emoji === "" ? null : emoji,
         accentPalette: typeof palette === "string" && palette !== "" ? palette : undefined,
+        look: typeof look === "string" && look !== "" ? look : undefined,
         displayName: profile?.name ?? "?",
         color: 1,
       });

@@ -52,6 +52,13 @@ export const houseEmojiSchema = z
 export const accentPaletteSchema = z.enum(["teal", "indigo", "rose", "amber", "emerald", "slate"]);
 export type AccentPalette = z.infer<typeof accentPaletteSchema>;
 
+/**
+ * identity.houses.look: the two looks of the new design (spec 012; the same
+ * list as src/ui/looks.ts; a unit test keeps them equal).
+ */
+export const lookSchema = z.enum(["ocean", "night"]);
+export type Look = z.infer<typeof lookSchema>;
+
 /** identity.members.color: one of the 12 member colours. */
 export const memberColorSchema = z.number().int().min(1).max(12);
 
@@ -61,6 +68,7 @@ export const createHouseSchema = z
     name: houseNameSchema,
     emoji: houseEmojiSchema.default(null),
     accentPalette: accentPaletteSchema.default("teal"),
+    look: lookSchema.default("ocean"),
     displayName: displayNameSchema,
     color: memberColorSchema,
   })
@@ -142,6 +150,7 @@ export const updateHouseSchema = z
     name: houseNameSchema.optional(),
     emoji: houseEmojiSchema.optional(),
     accentPalette: accentPaletteSchema.optional(),
+    look: lookSchema.optional(),
   })
   .strict()
   .refine((input) => Object.values(input).some((value) => value !== undefined), {

@@ -1,12 +1,15 @@
 import { describe, expect, it } from "vitest";
 
+import { looks } from "@/ui/looks";
 import { palettes } from "@/ui/palettes";
 
 import {
   accentPaletteSchema,
   createHouseSchema,
   houseEmojiSchema,
+  lookSchema,
   setupStepSchema,
+  updateHouseSchema,
   updateMyPreferencesSchema,
   updateMyProfileSchema,
 } from "./schemas";
@@ -34,13 +37,23 @@ describe("spec 002 inputs", () => {
     expect(accentPaletteSchema.options).toEqual([...palettes]);
   });
 
-  it("createHouseSchema trims names, defaults the emoji and palette, and checks lengths", () => {
+  it("012 AC-2.1 the looks are the UI's two, and any other is refused", () => {
+    expect(lookSchema.options).toEqual([...looks]);
+    expect(updateHouseSchema.parse({ look: "night" })).toEqual({ look: "night" });
+    expect(() => updateHouseSchema.parse({ look: "teal" })).toThrow();
+    expect(() =>
+      createHouseSchema.parse({ name: "X", displayName: "Dana", color: 3, look: "teal" }),
+    ).toThrow();
+  });
+
+  it("createHouseSchema trims names, defaults the emoji, palette and look, and checks lengths", () => {
     expect(
       createHouseSchema.parse({ name: "  Cohen house ", displayName: " Dana ", color: 3 }),
     ).toEqual({
       name: "Cohen house",
       emoji: null,
       accentPalette: "teal",
+      look: "ocean",
       displayName: "Dana",
       color: 3,
     });

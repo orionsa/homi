@@ -417,7 +417,7 @@ No setup task. The plan (PR #157) and this list are the setup. No new package (p
     2. On the preview link, open Today and create a house as a newcomer: as before.
     3. (No checkbox, after merging.) In the production dashboard, `release_switches` has a row `look`, off. Leave it off.
 
-- [ ] T013 [US2] Let the house choose its look, in House settings and while creating a house, and let visitors follow the switch, in src/ui/components/LookPicker.tsx
+- [x] T013 [US2] Let the house choose its look, in House settings and while creating a house, and let visitors follow the switch, in src/ui/components/LookPicker.tsx
   - **Blocked by**: T010, T011, T012 (merged **and** applied to production)
   - **Covers**: AC-2.1, AC-2.2, AC-2.3, AC-2.4, AC-2.5, AC-2.6, AC-6.2 (visitors' read)
   - **Files**:
@@ -428,6 +428,7 @@ No setup task. The plan (PR #157) and this list are the setup. No new package (p
     - messages/he.json, messages/en.json;
     - tests/integration/houses.test.ts, identity.test.ts, release.test.ts, tests/e2e/look/house-look.spec.ts (new), tests/e2e/house-settings.spec.ts, tests/e2e/create-house.spec.ts;
     - docs/product/ui-ux.md (Personalization), docs/product/houses-and-members.md, docs/architecture/architecture.md.
+  - **As built**: also tests/e2e/gallery-checks.ts, src/lib/release.ts (a comment), docs/architecture/ui-components.md and contracts/look.md. In House settings, the "export the money" button now wraps, because it made the page scroll sideways at 320 px.
   - **Acceptance criteria**:
     - `lookSchema` holds the values of `identity.houses.look` in data-model.md; a unit test keeps it equal to src/ui/looks.ts.
     - "House colours" (צבעי הבית) with Ocean (אוקיינוס) and Night blue (כחול לילה), each drawn in its own colours. In today's design both screens keep the accent colour's picker, and saving there doesn't touch the look; saving a look doesn't touch the accent colour.

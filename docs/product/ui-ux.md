@@ -25,6 +25,7 @@ The app is designed for a phone held in one hand first, with a real layout on co
 - 2026-12-25: In the new look, a shopping list opens with a card with how many items it has and who is going shopping; in shopping mode, how many are in the cart, with a bar per item (spec 012, T008).
 - 2026-12-25: In the new look, "My tasks" opens with a card with how many of its tasks are due this week, by day (spec 012, T007).
 - 2026-12-25: In the new look, visitors' screens are in Ocean, in the device's mode; the logo inside the app takes the look's colour, with "Homi" in Google Sans Bold; the app icon stays teal (spec 012, T011).
+- 2026-12-25: In the new look, a house chooses one of two looks, Ocean or Night blue, in place of its accent colour (spec 012, T013).
 - 2026-12-22: Small celebrations move to phase 3, after some real use ([overview](00-overview.md#phases)) (product owner).
 
 ## Navigation
@@ -74,6 +75,7 @@ Agreed in spec 006 (2026-12-11), after the first money test showed requests of 3
 
 - **Members:** profile photo and a member colour, used everywhere: task chips, calendar items, avatars and charts.
 - **House:** name, emoji or icon, cover photo at the top of Today, and an accent colour from a set of ready-made palettes that look good in both light and dark mode.
+- **House colours, in the new look** (spec 012): in place of the accent colour, the house chooses one of two looks: **Ocean** (deep blue with aqua, the default) or **Night blue** (night blue with apricot). Any adult can change it in House settings. It shows at once while choosing, and for everyone else on their next screen. Each look has a light and a dark mode, and which of those shows is still each member's own choice.
 - **Dark mode:** follows the phone by default, or set manually.
 - **Small celebrations (phase 3):** a short animation when a task is done or the shopping is finished.
 

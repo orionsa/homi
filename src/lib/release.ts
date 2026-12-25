@@ -36,7 +36,7 @@ export {
  * the person's membership, once per request (src/lib/auth.ts,
  * `getReleaseSwitches`; spec 006, T006). Signed out, every switch counts as
  * off: unreleased pages are members-only anyway. (`look`, the one switch the
- * database lets visitors read, is spec 012's T013.)
+ * database lets visitors read, is read for them by src/lib/look.ts.)
  */
 async function readForThisRequest(feature: Feature): Promise<boolean> {
   return (await getReleaseSwitches()).get(feature) ?? false;

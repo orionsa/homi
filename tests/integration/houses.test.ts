@@ -82,6 +82,7 @@ describe("creating a house", () => {
       name: "Cohen house",
       emoji: "🏡",
       accentPalette: "rose",
+      look: "ocean",
       coverPhotoPath: null,
     });
     expect(current?.member).toMatchObject({
@@ -222,10 +223,61 @@ describe("house settings (spec 002, T016)", () => {
     });
   });
 
-  it("refuses an empty name, a made-up palette, two emoji or nothing at all", async () => {
+  it("012 AC-2.4 a house is on Ocean until an adult changes it, and keeps its accent colour", async () => {
+    const colours = async () => {
+      const house = (await as(creator, getCurrentMember))!.house;
+      return [house.look, house.accentPalette];
+    };
+    await as(creator, (tx) => updateHouse(tx, { accentPalette: "amber" }));
+    expect(await colours()).toEqual(["ocean", "amber"]);
+    // An adult who isn't an admin; the other member sees it.
+    await as(adult.user, (tx) => updateHouse(tx, { look: "night" }));
+    expect(await colours()).toEqual(["night", "amber"]);
+    // Saving the accent colour (today's design) leaves the look alone too.
+    await as(adult.user, (tx) => updateHouse(tx, { accentPalette: "teal" }));
+    expect(await colours()).toEqual(["night", "teal"]);
+  });
+
+  it("012 AC-2.5 a kid's and an outsider's change is refused", async () => {
+    // A kid has no login, so what's tried is their member id as if it were one.
+    const { memberId: kidId } = await as(creator, (tx) =>
+      addKid(tx, { displayName: "Look kid", color: 7, birthDate: null }),
+    );
+    const { rows } = await sql<{ user_id: string | null }>`
+      select user_id from identity.members where id = ${kidId}`.execute(fixtures.db);
+    expect(rows[0]?.user_id).toBeNull();
+    await expect(
+      as({ id: kidId, email: null }, (tx) => updateHouse(tx, { look: "ocean" })),
+    ).rejects.toEqual(refusal("not-allowed"));
+
+    const newcomer = await fixtures.loginWithoutHouse();
+    await expect(as(newcomer, (tx) => updateHouse(tx, { look: "ocean" }))).rejects.toEqual(
+      refusal("not-allowed"),
+    );
+    // Someone in another house changes only their own.
+    const other = await fixtures.houseWithMember("Another look house");
+    await as(other.user, (tx) => updateHouse(tx, { look: "ocean" }));
+    expect((await as(creator, getCurrentMember))?.house.look).toBe("night");
+  });
+
+  it("012 AC-2.3 a house can be created with a look", async () => {
+    const person = await fixtures.loginWithoutHouse();
+    await fixtures.allowHouseCreation(person.email);
+    const { houseId } = await as(person, (tx) =>
+      createHouse(tx, { name: "Night house", look: "night", displayName: "Noa", color: 2 }),
+    );
+    fixtures.trackHouse(houseId);
+    expect((await as(person, getCurrentMember))?.house).toMatchObject({
+      look: "night",
+      accentPalette: "teal",
+    });
+  });
+
+  it("refuses an empty name, a made-up palette or look, two emoji or nothing at all", async () => {
     for (const input of [
       { name: "  " },
       { accentPalette: "purple" },
+      { look: "teal" },
       { emoji: "🌊🌊" },
       {},
       { name: "x".repeat(61) },

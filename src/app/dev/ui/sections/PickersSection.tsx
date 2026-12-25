@@ -7,9 +7,11 @@ import {
   categoryColors,
   ColorPicker,
   EmojiPicker,
+  LookPicker,
   PalettePicker,
   Steps,
   type CategoryColor,
+  type LookId,
   type MemberColor,
   type PaletteId,
 } from "@/ui";
@@ -58,6 +60,24 @@ export function PalettePickerSection() {
           value={palette}
           onChange={setPalette}
           paletteName={(id) => t(`switches.palettes.${id}`)}
+        />
+      </GalleryRow>
+    </GallerySection>
+  );
+}
+
+/** LookPicker: the 2 looks, each drawn in its own colours. */
+export function LookPickerSection() {
+  const t = useTranslations("gallery");
+  const [look, setLook] = useState<LookId>("ocean");
+  return (
+    <GallerySection code="LookPicker" name={t("components.lookPicker")}>
+      <GalleryRow label={t("rows.choose")}>
+        <LookPicker
+          legend={t("samples.houseColours")}
+          value={look}
+          onChange={setLook}
+          lookName={(id) => t(`switches.looks.${id}`)}
         />
       </GalleryRow>
     </GallerySection>

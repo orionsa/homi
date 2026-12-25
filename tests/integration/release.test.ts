@@ -11,7 +11,7 @@ import { sql } from "kysely";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 
 import { createDb, type Database } from "@/lib/db/client";
-import { withUserTransaction } from "@/lib/db/transaction";
+import { withUserTransaction, withVisitorTransaction } from "@/lib/db/transaction";
 import { FEATURES, readReleaseSwitch, readReleaseSwitches } from "@/lib/release";
 
 let db: Database;
@@ -79,6 +79,24 @@ describe("readReleaseSwitches (spec 006, T006)", () => {
     await setFoundation(true);
     const after = await withUserTransaction(user, readReleaseSwitches, db);
     expect(after.get("foundation")).toBe(true);
+  });
+});
+
+describe("the look switch for visitors (spec 012, T013)", () => {
+  it("012 AC-6.2 a visitor's page follows the look switch, and sees a flip at once", async () => {
+    const setLook = (enabled: boolean) =>
+      sql`update platform.release_switches set enabled_in_production = ${enabled}
+        where feature = 'look'`.execute(db);
+    // As src/lib/look.ts reads it for a signed-out visitor in production.
+    const seen = () => withVisitorTransaction((tx) => readReleaseSwitch(tx, "look"), db);
+    try {
+      expect(await seen()).toBe(false);
+      await setLook(true);
+      expect(await seen()).toBe(true);
+    } finally {
+      await setLook(false);
+    }
+    expect(await seen()).toBe(false);
   });
 });
 

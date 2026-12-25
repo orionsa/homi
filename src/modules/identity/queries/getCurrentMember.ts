@@ -20,6 +20,8 @@ export type CurrentMember = {
     name: string;
     timeZone: string;
     accentPalette: string;
+    /** Spec 012: the house's look, as stored; the UI's parseLook reads it. */
+    look: string;
     /** Spec 002: one emoji, or null. */
     emoji: string | null;
     /** Spec 002: a path in the photos bucket, or null. */
@@ -48,6 +50,7 @@ export async function getCurrentMember(tx: Transaction): Promise<CurrentMember |
       "h.name as houseName",
       "h.time_zone as timeZone",
       "h.accent_palette as accentPalette",
+      "h.look as houseLook",
       "h.emoji as houseEmoji",
       "h.cover_photo_path as coverPhotoPath",
     ])
@@ -73,6 +76,7 @@ export async function getCurrentMember(tx: Transaction): Promise<CurrentMember |
       name: row.houseName,
       timeZone: row.timeZone,
       accentPalette: row.accentPalette,
+      look: row.houseLook,
       emoji: row.houseEmoji,
       coverPhotoPath: row.coverPhotoPath,
     },
