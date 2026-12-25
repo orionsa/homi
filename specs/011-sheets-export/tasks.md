@@ -44,13 +44,14 @@ No setup task. The plan (PR #154) and this list are the setup. No new package (p
 
 **Independent test**: `npm run test:db && npm run test:unit && npm run test:integration` pass, including the new `011 AC-…` tests.
 
-- [ ] T001 Add the `google` schema, its four tables, policies, functions and token audit, and the `export` switch, in supabase/migrations/0040_google.sql
+- [x] T001 Add the `google` schema, its four tables, policies, functions and token audit, and the `export` switch, in supabase/migrations/0040_google.sql
   - **Blocked by**: none
   - **Covers**: AC-3.6 (table part), AC-6.1 (database part), AC-6.3 (database part), AC-6.6 (database part)
   - **Files**:
     - supabase/migrations/0040_google.sql, supabase/tests/google.test.sql (new);
     - src/lib/db/types.ts (regenerated with `npm run db:types`);
     - src/lib/release-switches.ts (`FEATURES` gains `"export"`), tests/integration/release.test.ts;
+    - scripts/db-types.ts, supabase/tests/conventions.test.sql (the `google` schema; the token table's own audit trigger is the check's one named exception), src/modules/README.md;
     - tests/integration/isolation.test.ts, tests/integration/fixtures.ts, tests/e2e/fixtures.ts (the four tables, and their clean-up).
   - **Acceptance criteria**:
     - The four tables, each through `platform.enable_household_table`, with the field rules in [data-model.md](data-model.md):
@@ -62,6 +63,7 @@ No setup task. The plan (PR #154) and this list are the setup. No new package (p
     - Own-member policies on three tables; no grants on `drive_tokens` to `authenticated` or `anon`.
     - `google.my_drive_token()`, `google.save_drive_token(connection, secret)` and `google.release_member(member)`, each `security definer` with its own caller check (data-model.md).
     - `google.write_token_audit()` writes `"[secret]"` in place of the value, before and after.
+    - The audit log shows these tables' history only to the person it belongs to, and the token table's to nobody.
     - `platform.release_switches` row `export`, off.
   - **Tests**:
     - pgTAP: each check, composite key and unique index refuses a bad row; an ended connection, a turned-off spreadsheet and a finished run free their index.

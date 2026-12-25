@@ -87,6 +87,16 @@ export const DOCUMENTS_TABLES = ["documents.documents", "documents.renewal_snooz
 
 export type DocumentsTable = (typeof DOCUMENTS_TABLES)[number];
 
+/** Every google table (spec 011, data-model.md), in an order that respects their references. */
+export const GOOGLE_TABLES = [
+  "google.drive_connections",
+  "google.drive_tokens",
+  "google.spreadsheets",
+  "google.export_runs",
+] as const;
+
+export type GoogleTable = (typeof GOOGLE_TABLES)[number];
+
 /** One row in a finance table: its id, and the columns that made it (house_id included). */
 export type FinanceRow = { id: string; values: Record<string, unknown> };
 
@@ -491,6 +501,47 @@ export class Fixtures {
     return rows;
   }
 
+  /**
+   * One row in every google table of a house (spec 011), written directly,
+   * so tests can try to read and change them as someone else. They belong to
+   * `memberId`, an active adult of that house. The token is random bytes.
+   */
+  async googleRowsIn(houseId: string, memberId: string): Promise<Record<GoogleTable, FinanceRow>> {
+    const rows = {} as Record<GoogleTable, FinanceRow>;
+    const add = (table: GoogleTable, values: Record<string, unknown>) => {
+      rows[table] = { id: randomUUID(), values: { house_id: houseId, ...values } };
+      return rows[table].id;
+    };
+    const connection = add("google.drive_connections", {
+      member_id: memberId,
+      google_email: `drive-${randomUUID()}@example.com`,
+    });
+    add("google.drive_tokens", { connection_id: connection, secret: randomBytes(64) });
+    const spreadsheet = add("google.spreadsheets", {
+      member_id: memberId,
+      connection_id: connection,
+      google_file_id: randomBytes(24).toString("base64url"),
+      language: "he",
+    });
+    add("google.export_runs", {
+      member_id: memberId,
+      spreadsheet_id: spreadsheet,
+      kind: "export",
+      result: "ok",
+      finished_at: new Date(),
+    });
+
+    await this.db.transaction().execute(async (tx) => {
+      for (const table of GOOGLE_TABLES) {
+        await tx
+          .insertInto(table)
+          .values({ id: rows[table].id, ...rows[table].values } as never)
+          .execute();
+      }
+    });
+    return rows;
+  }
+
   /** Puts an email on the allowlist of people who may create a house (spec 002). */
   async allowHouseCreation(email: string): Promise<void> {
     await sql`insert into platform.house_creators (email) values (${email.toLowerCase()})`.execute(
@@ -557,6 +608,11 @@ export class Fixtures {
           await sql`delete from integration_household.household_notes where house_id = any(${this.houses}::uuid[])`
             .execute(connection)
             .catch(() => undefined);
+          for (const table of [...GOOGLE_TABLES].reverse()) {
+            await sql`delete from ${sql.table(table)} where house_id = any(${this.houses}::uuid[])`.execute(
+              connection,
+            );
+          }
           for (const table of [...DOCUMENTS_TABLES].reverse()) {
             await sql`delete from ${sql.table(table)} where house_id = any(${this.houses}::uuid[])`.execute(
               connection,

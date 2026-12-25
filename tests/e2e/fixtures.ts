@@ -73,6 +73,14 @@ const DOCUMENTS_TABLES_REFERRING_FIRST = [
   "documents.documents",
 ] as const;
 
+/** Every google table (spec 011), the ones that refer to others first. Fixed names, never input. */
+const GOOGLE_TABLES_REFERRING_FIRST = [
+  "google.export_runs",
+  "google.spreadsheets",
+  "google.drive_tokens",
+  "google.drive_connections",
+] as const;
+
 export type E2eMember = {
   email: string;
   password: string;
@@ -133,6 +141,13 @@ export async function removeMember(member: E2eMember): Promise<void> {
       for (const table of NOTIFICATIONS_TABLES_REFERRING_FIRST) {
         await tx.unsafe(`delete from ${table} where member_id = $1`, [member.memberId]);
       }
+      // Spec 011: their Drive connections, tokens, spreadsheets and runs.
+      await tx`delete from google.export_runs where member_id = ${member.memberId}`;
+      await tx`delete from google.spreadsheets where member_id = ${member.memberId}`;
+      await tx`
+        delete from google.drive_tokens where connection_id in (
+          select id from google.drive_connections where member_id = ${member.memberId})`;
+      await tx`delete from google.drive_connections where member_id = ${member.memberId}`;
       // Spec 010: their snoozes.
       await tx`delete from documents.renewal_snoozes where member_id = ${member.memberId}`;
       await tx`delete from identity.setup_steps where member_id = ${member.memberId}`;
@@ -201,6 +216,10 @@ export async function removeNewcomer(newcomer: E2eNewcomer): Promise<void> {
       await tx`set local session_replication_role = replica`;
       if (houses.length > 0) {
         await tx`delete from platform.audit_log where house_id = any(${houses})`;
+        // Spec 011: a house made in a test may have Google records.
+        for (const table of GOOGLE_TABLES_REFERRING_FIRST) {
+          await tx.unsafe(`delete from ${table} where house_id = any($1)`, [houses]);
+        }
         // Spec 010: a house made in a test may have documents.
         for (const table of DOCUMENTS_TABLES_REFERRING_FIRST) {
           await tx.unsafe(`delete from ${table} where house_id = any($1)`, [houses]);
