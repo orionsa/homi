@@ -326,6 +326,37 @@ export async function decorateHouse(houseId: string, emoji: string): Promise<voi
   }
 }
 
+/** Deletes a task, an event or a document as the app does, so the deleted lists have a row. */
+export async function softDeleteIn(
+  table: "tasks.tasks" | "tasks.events" | "documents.documents",
+  id: string,
+  deletedBy: string,
+): Promise<void> {
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    await sql`
+      update ${sql(table)} set deleted_at = now(), deleted_by = ${deletedBy} where id = ${id}`;
+  } finally {
+    await sql.end();
+  }
+}
+
+/** Sets a house's look, and its accent colour in today's design, straight in the database (spec 012, T014). */
+export async function setLookOf(
+  houseId: string,
+  look: "ocean" | "night",
+  accentPalette: string = "teal",
+): Promise<void> {
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    await sql`
+      update identity.houses set look = ${look}, accent_palette = ${accentPalette}
+      where id = ${houseId}`;
+  } finally {
+    await sql.end();
+  }
+}
+
 /** A kid in a house, added straight in the database (spec 002, T016). */
 export async function addKidTo(houseId: string, name: string): Promise<string> {
   const id = randomUUID();

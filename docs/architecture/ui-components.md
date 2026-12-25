@@ -5,6 +5,7 @@ Every screen is built from one shared library in `src/ui/`. Screens never restyl
 ## Change log
 
 - 2026-11-30: First version.
+- 2026-12-25: Google Sans is preloaded instead of Noto Sans (spec 012, T014).
 - 2026-12-25: `LookPicker` (spec 012, T013): the house's two looks as one choice, native radio buttons like `PalettePicker`, each a small page in its own colours with a check on the chosen one. The house forms show it in the new look, and `PalettePicker` in today's design.
 - 2026-12-25: Events, Documents and Notifications in the new look (spec 012, T009): each notification is a card, for its buttons. A fact on `SummaryCard` with no letters in it, such as "18:00–19:30", runs in the page's direction, as it does on a row.
 - 2026-12-25: `TotalRow`, the total under a list of amounts; `ListSection` can have a small heading for a group of rows (`titleSize`), a line above it in today's design (`lineAbove`), and a heading of its own among its children (spec 012, T008).
@@ -108,7 +109,7 @@ While the new look is built, every component can be drawn in two designs: today'
 - **On the look's own colour:** the menu, the sidebar and `HeroPanel` are `look:bg-hero on-hero`. `.on-hero` (`tokens.css`) gives everything inside it its colours: text is `hero-foreground`, a quiet fill is `hero-soft`, and what's `accent` elsewhere is `bright`. A component in it needs no class of its own.
 - **Rows:** a list of rows is a `RowList` with one `<li>` each: a line between them in today's design (`lines={false}` for a list that never had any), 12 px of space in the new look. What the row components share is in `src/ui/components/row-styles.ts`.
 - **What doesn't change with the look:** members' and categories' colours, and success, warning, danger and info, which always come with words.
-- **Typeface:** Google Sans for both alphabets, served from our own site by `next/font`. It isn't preloaded until the release.
+- **Typeface:** Google Sans for both alphabets, served from our own site by `next/font`, and preloaded. Noto Sans no longer is: only today's design uses it, until T015.
 - `src/ui/contrast.test.ts` checks both looks in both modes.
 
 ## Primitives and icons (as built, T011)

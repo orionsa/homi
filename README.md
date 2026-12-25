@@ -99,7 +99,7 @@ npm run test:integration
 
 `npm run test:db` runs the database's own tests (pgTAP, in `supabase/tests/`) against the same local database.
 
-End-to-end tests build the app and run it on port 3100, then test it at phone size (an iPhone-size and an Android-size screen), each in Hebrew and English. The app frame's tests (`tests/e2e/shell/`: navigation, layouts, feedback) also run at computer size, 1440 × 900 (`desktop-he`, `desktop-en`). They also build a production-mode copy on port 3101 to check that production hides test sign-in and developer pages. They need local Supabase running with the test data, and the app's settings in `.env.local` (both from `npm run setup:local`). The first time, download the browser engines:
+End-to-end tests build the app and run it on port 3100, then test it at phone size (an iPhone-size and an Android-size screen), each in Hebrew and English. The app frame's tests (`tests/e2e/shell/`: navigation, layouts, feedback) also run at computer size, 1440 × 900 (`desktop-he`, `desktop-en`). They also build a production-mode copy on port 3101 to check that production hides test sign-in and developer pages (`production-mode`), and then turn the `look` switch on and off there (`production-look`). A new page needs an address in `tests/e2e/look/addresses.ts`, or the walk through every screen fails. They need local Supabase running with the test data, and the app's settings in `.env.local` (both from `npm run setup:local`). The first time, download the browser engines:
 
 ```bash
 npx playwright install chromium webkit
@@ -129,7 +129,7 @@ After each merge, the **Migrate production** workflow applies new migrations to 
 
 `/dev/ui` shows every shared UI component in each state, locally (http://localhost:3000/dev/ui) and on preview links, never in production. Its switches change the language, theme and look for the whole page; they're in the address (for example `/dev/ui?lang=en&theme=dark&look=night`), so a link to any combination can be shared. `look=current` is today's design, with its accent palettes (`&palette=rose`). It works without signing in.
 
-While the new look is being built (spec 012), local runs and previews show it everywhere. The gallery's **Show today's design on this preview** switches the whole site back to today's design in your browser, and **Show the new look** undoes it. Production shows today's design until the `look` switch is on. The browser tests run half in each design (`playwright.config.ts`).
+Until today's design is removed (spec 012, T015), local runs and previews show the new look everywhere. The gallery's **Show today's design on this preview** switches the whole site back to today's design in your browser, and **Show the new look** undoes it. Production shows today's design until the `look` switch is on. The browser tests run half in each design (`playwright.config.ts`).
 
 ### Release switches
 

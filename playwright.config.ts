@@ -104,7 +104,7 @@ export default defineConfig({
     ...phones.flatMap((phone) =>
       languages.map((language) => ({
         name: `${phone.name}-${language.name}`,
-        testIgnore: /production\//,
+        testIgnore: /[\\/]production(-look)?[\\/]/,
         use: {
           ...phone.device,
           locale: language.locale,
@@ -124,7 +124,15 @@ export default defineConfig({
     })),
     {
       name: "production-mode",
-      testMatch: /production\/.*\.spec\.ts/,
+      testMatch: /[\\/]production[\\/].*\.spec\.ts$/,
+      use: { ...devices["Pixel 7"], locale: "he-IL", baseURL: PRODUCTION_URL },
+    },
+    {
+      // Turns the `look` switch on and off (spec 012, T014). Every production
+      // test reads the same switches, so this waits until the others are done.
+      name: "production-look",
+      testMatch: /[\\/]production-look[\\/].*\.spec\.ts$/,
+      dependencies: ["production-mode"],
       use: { ...devices["Pixel 7"], locale: "he-IL", baseURL: PRODUCTION_URL },
     },
   ],
