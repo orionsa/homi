@@ -7,6 +7,7 @@ export { GoogleCallError, type GoogleClient, type GoogleGrant } from "./client/g
 export { httpGoogleClient } from "./client/http";
 export { googleSettings, type GoogleSettings } from "./client/settings";
 export { connectCalendar } from "./commands/calendar/connect";
+export { CALENDARS_PER_RUN, syncCalendars, type SyncOptions } from "./commands/calendar/sync";
 export { connectDrive } from "./commands/connect";
 export { disconnectDrive } from "./commands/disconnect";
 export { eraseMember } from "./commands/erase";

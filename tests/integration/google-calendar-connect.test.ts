@@ -28,6 +28,11 @@ vi.mock("@/lib/auth", () => ({
   getSession: async () => signedIn.user,
   getMembership: () => membership.read(),
 }));
+// The first sync's own tests are in google-calendar-sync.test.ts.
+const syncAfter = vi.hoisted(() => ({ houses: [] as string[] }));
+vi.mock("@/lib/calendar/sync-after", () => ({
+  syncHouseCalendarsAfterResponse: (houseId: string) => void syncAfter.houses.push(houseId),
+}));
 vi.mock("@/lib/release", () => ({
   isReleased: async (feature: string) => released.features.has(feature),
 }));
@@ -93,6 +98,7 @@ beforeEach(async () => {
   adult = await fixtures.houseWithMember("Calendar connect house");
   signIn(adult.user);
   printed = [];
+  syncAfter.houses = [];
   for (const level of ["info", "warn", "error"] as const) {
     vi.spyOn(console, level).mockImplementation((...args) => void printed.push(args.join(" ")));
   }
@@ -186,8 +192,9 @@ describe("connecting", () => {
       fixtures.db,
     );
     expect(rows).toEqual([{ from: todayIn("Asia/Jerusalem") }]);
-    // The first sync comes with T007: until then nothing is made in Google.
+    // Nothing is made in Google before the answer; the first sync starts after it.
     expect(fake.calendars.size).toBe(0);
+    expect(syncAfter.houses).toEqual([adult.houseId]);
   });
 
   it("013 AC-6.4 connecting asks for the calendar permission only, never the Drive one or the other calendars", async () => {
@@ -286,6 +293,7 @@ describe("connecting", () => {
 
   it("013 AC-6.5 connecting the calendar leaves the Google Sheets connection as it was, and the other way round", async () => {
     expect(await visit("drive")).toBe("/money/export");
+    expect(syncAfter.houses).toEqual([]);
     const drive = await connectionsOf("drive");
     expect(drive).toHaveLength(1);
     expect(await visit("calendar")).toBe(PAGE);
@@ -300,6 +308,7 @@ describe("connecting", () => {
 
 describe("refusing", () => {
   const nothingSaved = async () => {
+    expect(syncAfter.houses).toEqual([]);
     expect(await connectionsOf("calendar")).toEqual([]);
     expect(await connectionsOf("drive")).toEqual([]);
   };

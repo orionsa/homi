@@ -149,8 +149,8 @@ describe("google access", () => {
       "setKeepUpToDate",
       "startExport",
     ];
-    // The job's own; only the service role finds what's due (google-refresh.test.ts).
-    const job = ["refreshDue"];
+    // Only the service role finds what's due (google-refresh.test.ts, google-calendar-sync.test.ts).
+    const job = ["refreshDue", "syncCalendars"];
     // Without the database: addresses, settings, Google's client, rules and errors.
     const without = [
       "consentAddress",

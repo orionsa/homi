@@ -160,6 +160,10 @@ The exact fields are in [contracts/calendar-entry.md](contracts/calendar-entry.m
   1. an update brings back an entry deleted by hand;
   2. looking at a deleted calendar answers 404 or 410;
   3. with both features connected, disconnecting one leaves the other working.
+- **Assumed, not confirmed (2026-12-26):** the product owner chose to build on and check at the end ([checks-at-the-end.md](checks-at-the-end.md)). So the sync assumes: (1) yes; (2) 404 or 410; (3) yes. What a different answer would change:
+  1. Nothing: when an update doesn't bring an entry back, Homi makes a new one (R5).
+  2. How Homi notices a deleted calendar (R7) would need another way.
+  3. The two connections would need separate Google clients (R2).
 
 ## Sources
 

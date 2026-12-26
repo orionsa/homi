@@ -28,7 +28,7 @@ description: "Tasks for spec 013 — Google Calendar sync"
 **Owner first**:
 - **Done already:** the Google Calendar API is on and its permission is saved in Google Cloud (2026-12-26). No new setting in Vercel.
 - **T001–T006 need nothing from you before they're built.**
-- **T007 can't start until you've run T006's check with real Google** and its three answers are written in research R14. So a batch must end at T006.
+- **T007 was to wait for T006's check with real Google.** On 2026-12-26 you chose to go on with the three answers assumed (research R14) and to do every manual check at the end: [checks-at-the-end.md](checks-at-the-end.md).
 - **Use a Google account other than the one that holds the nightly backup.** One of the later checks removes Homi's access, which stops the backup too.
 
 **How to read a task**: the checklist line says what and where. The indented block says what must be merged first (**Blocked by**), which acceptance criteria it covers, the files, its own acceptance criteria, its tests, and the steps you run before ticking the pull request's checklist. `(shell)/` stands for `src/app/(app)/(shell)/`.
@@ -200,10 +200,10 @@ No setup task. The plan (PR #169) and this list are the setup. No new package (p
     6. On your computer, set up real Google as in accounts-setup.md, 9.7. Connect both Google Sheets and Google Calendar, run `npm run google:check-calendar` and follow it. Send Claude its three answers.
   - **Before T007 starts**: the three answers are written in research R14, and R5 or R7 is changed if Google behaves differently.
 
-- [ ] T007 [US1] [US2] [US3] [US4] Make the "Homi" calendar and send the difference to it, in src/modules/google/commands/calendar/sync.ts
-  - **Blocked by**: T003, T006, and the owner's three answers from T006's check
+- [x] T007 [US1] [US2] [US3] [US4] Make the "Homi" calendar and send the difference to it, in src/modules/google/commands/calendar/sync.ts
+  - **Blocked by**: T003, T006. The owner's three answers from T006's check are assumed for now (research R14)
   - **Covers**: AC-1.2 (calendar part), AC-1.4, AC-2.1, AC-2.2, AC-2.3, AC-2.4, AC-2.5, AC-3.3, AC-4.1, AC-4.2, AC-4.3, AC-4.4, AC-5.4
-  - **Files**: src/modules/google/commands/calendar/sync.ts, store.ts (new: claims, entries and the connection's state), src/modules/google/index.ts, src/lib/calendar/sync-after.ts (new: starting one house's sync after the answer), src/app/google/callback/route.ts (starts the first sync), tests/integration/google-calendar-sync.test.ts, google-calendar-world.ts (new: what this spec's tests share)
+  - **Files**: src/modules/google/commands/calendar/sync.ts, store.ts (new: claims, entries and the connection's state), src/modules/google/index.ts, src/lib/calendar/sync-after.ts (new: starting one house's sync after the answer), src/app/google/callback/route.ts (starts the first sync), src/modules/google/client/http.ts and google-client.ts (deleting an entry says when it was gone already), tests/integration/google-calendar-sync.test.ts, google-calendar-connect.test.ts, google-client.test.ts, google-calendar-world.ts (new: what this spec's tests share)
   - **Acceptance criteria**:
     - `syncCalendars` as in [contracts/google-module.md](contracts/google-module.md) and research R3–R5, for one house or for all: compare the fingerprint first, and stop there when it's equal.
     - It finds connections as the system, and reads appointments and events **as each adult**, never as the service role.

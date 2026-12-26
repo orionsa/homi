@@ -1,0 +1,27 @@
+# Checks to do at the end
+
+On 2026-12-26 the product owner chose to test Google Calendar sync in one round, once it's all built, instead of pull request by pull request. So these are **still to do**, whatever a merged pull request's own boxes say. The `calendar` switch stays off in production until every line here is ticked. Task T015 (the release) starts from this list.
+
+Use a preview link, or the fixed test address after a merge. For phone size, use dev tools. Connect a Google account **other than the one that holds the nightly backup**: some checks remove Homi's access to it.
+
+## With real Google, on your computer (first: the sync is built on these answers)
+
+- [ ] Set up real Google as in [accounts-setup.md, 9.7](../../docs/runbooks/accounts-setup.md#97-trying-real-google-on-your-own-computer-optional), and start `npm run dev`. As one adult, connect both Google Sheets and Google Calendar.
+- [ ] Run `npm run google:check-calendar` and follow it. Send Claude its three answers. Until then, research R14 has them as **assumed**. (T006)
+
+## Connecting (pull request #171, T001–T006)
+
+- [ ] Profile has a "Google Calendar" card for an adult. At phone size and laptop width, its screen says what will appear, where, that Homi can't see your other calendars, and that changes are made in Homi.
+- [ ] Switch to English and back: every word on the card and the screen follows.
+- [ ] "Connect Google Calendar", then cancel on Google's screen: "Not connected", and nothing was saved.
+- [ ] Connect again. Google asks only about calendars Homi makes, and your address. Allow: your account shows.
+- [ ] As the house's other adult, open the same screen: "Not connected".
+- [ ] Money → Settings → "Export to Google Sheets" still works: connect it if needed, and "Export now".
+- [ ] On your computer: `npm run db:reset`, then `npm run test:db` passes. (This resets your local database.)
+- [ ] `npm run fake:google`, then open the address it prints: there's a "Calendars" part. Stop it with Ctrl+C.
+- [ ] In accounts-setup.md, part 9, the calendar lines match what you did in Google Cloud on 2026-12-26.
+
+## The first sync (T007)
+
+- [ ] As an adult who isn't connected yet, connect with an accepted appointment next week, one from last week, and an event under way. In Google Calendar there's one "Homi" calendar, with next week's appointment and the event, and without last week's.
+- [ ] [quickstart.md](quickstart.md), scenario 2, steps 1–3: an entry has the title, times, place and a link, and no note, names, guests or reminder; one without an end lasts 1 hour, and still has no end in Homi; all-day events cover exactly their days.
