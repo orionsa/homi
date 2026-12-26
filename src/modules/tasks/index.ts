@@ -53,6 +53,12 @@ export {
   type RenewalHistoryEntry,
   type RenewalTaskState,
 } from "./queries/renewals";
+export {
+  listForPersonalCalendar,
+  personalCalendarFingerprint,
+  type PersonalCalendarInput,
+  type PersonalCalendarThing,
+} from "./queries/personal-calendar";
 export { listToday, type TodayItem } from "./queries/listToday";
 export { DONE_PAGE_SIZE, listTasks } from "./queries/listTasks";
 export { countWaitingForMe, listWaitingForMe } from "./queries/listWaitingForMe";

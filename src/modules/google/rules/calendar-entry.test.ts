@@ -1,15 +1,16 @@
 import { describe, expect, it } from "vitest";
 
 import { localDayAndTime, zonedMoment } from "@/lib/zoned-time";
+import type { PersonalCalendarThing } from "@/modules/tasks";
 
-import { calendarEntry, calendarEntryHash, type CalendarThing } from "./calendar-entry";
+import { calendarEntry, calendarEntryHash } from "./calendar-entry";
 
 const ISRAEL = "Asia/Jerusalem";
 const NEW_YORK = "America/New_York";
 const ID = "5a000000-0000-4000-8000-000000000001";
 const to = { entryId: "a1".repeat(16), timeZone: ISRAEL, appUrl: "https://homi.example" };
 
-const dentist: CalendarThing = {
+const dentist: PersonalCalendarThing = {
   source: "task",
   id: ID,
   title: "Dentist",
@@ -20,7 +21,7 @@ const dentist: CalendarThing = {
     endsAt: new Date("2027-03-09T14:45:00Z"),
   },
 };
-const vacation: CalendarThing = {
+const vacation: PersonalCalendarThing = {
   ...dentist,
   source: "event",
   title: "Vacation",
@@ -129,7 +130,7 @@ describe("the entry's hash", () => {
 
   it("changes with every field, the time zone, and any save in Homi", () => {
     const start = { startsAt: new Date("2027-03-09T14:00:00Z") };
-    const changed: [CalendarThing, string][] = [
+    const changed: [PersonalCalendarThing, string][] = [
       [{ ...dentist, title: "Dentist!" }, ISRAEL],
       [{ ...dentist, location: null }, ISRAEL],
       [{ ...dentist, savedAt: new Date("2027-03-01T08:00:01Z") }, ISRAEL],

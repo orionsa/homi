@@ -412,3 +412,9 @@ export const calendarRangeSchema = z
   .refine(({ from, to }) => (Date.parse(to) - Date.parse(from)) / 86_400_000 < CALENDAR_MAX_DAYS, {
     message: `At most ${CALENDAR_MAX_DAYS} days`,
   });
+
+/**
+ * What belongs in a person's own calendar (spec 013, data-model.md "Reads in
+ * tasks"): the first day, and the ids of older things to keep.
+ */
+export const personalCalendarSchema = z.object({ from: daySchema, keep: idSchema.array() });

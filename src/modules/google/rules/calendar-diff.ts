@@ -1,4 +1,4 @@
-import type { CalendarThing } from "./calendar-entry";
+import type { PersonalCalendarThing } from "@/modules/tasks";
 
 /**
  * What to send to an adult's "Homi" calendar (spec 013, research R3): the
@@ -6,12 +6,12 @@ import type { CalendarThing } from "./calendar-entry";
  */
 
 /** Something that should be in the calendar, and the hash of its entry. */
-export type WantedEntry = { thing: CalendarThing; hash: string };
+export type WantedEntry = { thing: PersonalCalendarThing; hash: string };
 
 /** A live row of `google.calendar_entries`. */
 export type SentEntry = {
   rowId: string;
-  source: CalendarThing["source"];
+  source: PersonalCalendarThing["source"];
   sourceId: string;
   /** The entry's id at Google. */
   entryId: string;
@@ -29,7 +29,7 @@ export type CalendarDiff = {
   remove: SentEntry[];
 };
 
-const keyOf = (source: CalendarThing["source"], id: string) => `${source}:${id}`;
+const keyOf = (source: PersonalCalendarThing["source"], id: string) => `${source}:${id}`;
 
 export function calendarDiff(
   wanted: readonly WantedEntry[],

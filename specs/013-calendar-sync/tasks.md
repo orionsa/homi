@@ -97,7 +97,7 @@ No setup task. The plan (PR #169) and this list are the setup. No new package (p
     - The difference: nothing changed gives no work; the same thing twice never gives two entries.
   - **How to test manually**: `npm run test:unit -- src/modules/google`: passes. Nothing visible changes.
 
-- [ ] T003 [P] [US3] Add the two reads of what belongs in an adult's calendar, in src/modules/tasks/queries/personal-calendar.ts
+- [x] T003 [P] [US3] Add the two reads of what belongs in an adult's calendar, in src/modules/tasks/queries/personal-calendar.ts
   - **Blocked by**: none
   - **Covers**: AC-1.4 (list part), AC-3.1 (list part), AC-3.2 (list part), AC-3.4 (list part), AC-3.5 (list part), AC-3.6 (list part), AC-3.7 (list part), AC-3.8 (list part)
   - **Files**: src/modules/tasks/queries/personal-calendar.ts (new), src/modules/tasks/index.ts, tests/integration/tasks-personal-calendar.test.ts (new), tests/integration/tasks-access.test.ts

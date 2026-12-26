@@ -1,23 +1,13 @@
 import { createHash } from "node:crypto";
 
 import type { Day } from "@/lib/months";
+import type { PersonalCalendarThing } from "@/modules/tasks";
 
 /**
  * What Homi writes in an adult's "Homi" calendar (spec 013,
  * contracts/calendar-entry.md): the title, the times, the location and a link,
  * and nothing else about the house (AC-2.1). Pure.
  */
-
-/** An appointment or event that belongs in the adult's calendar. */
-export type CalendarThing = {
-  source: "task" | "event";
-  id: string;
-  title: string;
-  location: string | null;
-  /** When it was last saved in Homi, whatever changed. */
-  savedAt: Date;
-  time: { startsAt: Date; endsAt: Date | null } | { firstDay: Day; lastDay: Day };
-};
 
 type EntryTime = { dateTime: string; timeZone: string } | { date: Day };
 
@@ -40,7 +30,7 @@ const DEFAULT_LENGTH_MS = 60 * 60_000;
 const PAGES = { task: "tasks", event: "events" } as const;
 
 export function calendarEntry(
-  thing: CalendarThing,
+  thing: PersonalCalendarThing,
   { entryId, timeZone, appUrl }: { entryId: string; timeZone: string; appUrl: string },
 ): CalendarEntry {
   return {
@@ -57,7 +47,7 @@ export function calendarEntry(
 }
 
 function entryTimes(
-  { time }: CalendarThing,
+  { time }: PersonalCalendarThing,
   timeZone: string,
 ): Pick<CalendarEntry, "start" | "end" | "transparency"> {
   if ("firstDay" in time) {
@@ -87,7 +77,7 @@ function dayAfter(day: Day): Day {
  * deleted in Google (AC-4.2, AC-4.3). The link isn't part of it: previews share
  * a database but not an address, and would keep overwriting each other.
  */
-export function calendarEntryHash(thing: CalendarThing, timeZone: string): string {
+export function calendarEntryHash(thing: PersonalCalendarThing, timeZone: string): string {
   const { start, end, transparency } = entryTimes(thing, timeZone);
   return createHash("sha256")
     .update(
