@@ -3,7 +3,7 @@ import { randomBytes } from "node:crypto";
 import { sql } from "kysely";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { getCalendarScreen } from "@/modules/google";
+import { disconnectCalendar, getCalendarScreen, GoogleCallError } from "@/modules/google";
 import { listMine } from "@/modules/notifications";
 
 import { Fixtures, requireSupabaseApi, type TestMember } from "./fixtures";
@@ -181,6 +181,57 @@ describe("the access was withdrawn", () => {
     expect(await world.connectionOf(dana)).toMatchObject({ ended_reason: null, has_token: true });
     await world.sync(dana);
     expect(world.titlesOf(dana)).toEqual(["Doctor"]);
+  });
+});
+
+describe("taking back what's still waiting", () => {
+  it.each(["another account", "disconnecting"])("%s withdraws it", async (how) => {
+    world.fake.setAccountMode(world.accountOf(dana), "failing");
+    await change("Doctor");
+    for (const count of [0, 24.1]) await world.sync(dana, { clock: hours(count) });
+    expect(await waiting()).toEqual([false]);
+    if (how === "disconnecting") await world.as(dana, disconnectCalendar);
+    else await world.connect(dana, "second");
+    expect(await waiting()).toEqual([true]);
+  });
+});
+
+describe("a calendar Google may have made without telling", () => {
+  it("013 AC-6.3 isn't tried again for an hour, and disconnecting says it may have to be deleted by hand", async () => {
+    const eve = await world.connectedAdult("Unsure calendar");
+    await world.appointment(eve);
+    let tries = 0;
+    const client = {
+      ...world.client,
+      createCalendar: async (...input: Parameters<typeof world.client.createCalendar>) => {
+        tries++;
+        await world.client.createCalendar(...input);
+        throw new GoogleCallError("temporary", "timeout");
+      },
+    };
+    for (const count of [0, 0.1, 0.9]) await world.sync(eve, { client, clock: hours(count) });
+    expect(tries).toBe(1);
+    expect(await world.connectionOf(eve)).toMatchObject({
+      last_error: "calendar_unsure",
+      claimed_until: null,
+      ended_reason: null,
+    });
+    await world.sync(eve, { client, clock: hours(1.1) });
+    expect(tries).toBe(2);
+
+    await world.as(eve, disconnectCalendar);
+    expect(await screenOf(eve)).toEqual({ connected: null, stopped: null, removal: "gave_up" });
+  });
+
+  it("is made at the next try when Google only said it was busy", async () => {
+    const eve = await world.connectedAdult("Busy calendar");
+    const busy = {
+      ...world.client,
+      createCalendar: () => Promise.reject(new GoogleCallError("temporary", "busy", 503)),
+    };
+    await world.sync(eve, { client: busy });
+    await world.sync(eve);
+    expect(world.calendarsOf(eve)).toHaveLength(1);
   });
 });
 

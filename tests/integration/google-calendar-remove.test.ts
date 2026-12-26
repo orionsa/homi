@@ -224,3 +224,30 @@ describe("disconnecting while a sync is going", () => {
     expect(world.calendarsOf(dana)).toEqual([]);
   });
 });
+
+describe("a removal that can't be recorded", () => {
+  it("doesn't stop the others", async () => {
+    const other = await world.connectedAdult("Calendar removal beside");
+    await world.appointment(other);
+    await world.sync(other);
+    await disconnect();
+    await world.as(other, disconnectCalendar);
+    const { id } = await world.connectionOf(dana);
+    // Every write to Dana's connection fails, as a fault in the database would.
+    await sql`create function google.test_refuse() returns trigger language plpgsql as
+      'begin raise exception ''made to fail''; end'`.execute(fixtures.db);
+    await sql`create trigger test_refuse before update on google.calendar_connections
+      for each row when (old.id = ${sql.lit(id)}) execute function google.test_refuse()`.execute(
+      fixtures.db,
+    );
+    try {
+      const houses = [dana.houseId, other.houseId];
+      await world.remove(dana, { houses, clock: hours(24.1) });
+    } finally {
+      await sql`drop trigger test_refuse on google.calendar_connections`.execute(fixtures.db);
+      await sql`drop function google.test_refuse()`.execute(fixtures.db);
+    }
+    expect(await world.connectionOf(dana)).toMatchObject({ removal: "pending" });
+    expect(await world.connectionOf(other)).toMatchObject({ removal: "gave_up", ...FORGOTTEN });
+  });
+});

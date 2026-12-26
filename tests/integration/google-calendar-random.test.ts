@@ -4,6 +4,7 @@ import { sql } from "kysely";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import {
+  addDays,
   answerTask,
   cancelTask,
   deleteEvent,
@@ -65,17 +66,26 @@ async function compare(member: TestMember, name: string): Promise<void> {
   const belongs = await world.as(member, (tx) =>
     listForPersonalCalendar(tx, { from: day(0), keep: rows.map((row) => row.source_id) }),
   );
-  const shown = (entries: { summary: string; description: string; location?: string }[]) =>
-    entries.map((each) => `${each.description} ${each.summary} ${each.location ?? ""}`).sort();
-  expect(shown(world.entriesOf(member)), name).toEqual(
-    shown(
-      belongs.map((thing) => ({
-        summary: thing.title,
-        description: `https://homi.example/${thing.source}s/${thing.id}`,
-        ...(thing.location ? { location: thing.location } : {}),
-      })),
-    ),
-  );
+  const at = (each: { dateTime: string } | { date: string }) =>
+    "date" in each ? each.date : new Date(each.dateTime).toISOString();
+  const there = world
+    .entriesOf(member)
+    .map((each) =>
+      [each.description, each.summary, each.location ?? "", at(each.start), at(each.end)].join(" "),
+    );
+  const expected = belongs.map(({ time, ...thing }) => {
+    const times =
+      "firstDay" in time
+        ? // Google's last day isn't part of the entry.
+          [time.firstDay, addDays(time.lastDay, 1)]
+        : [
+            time.startsAt.toISOString(),
+            (time.endsAt ?? new Date(time.startsAt.getTime() + 3_600_000)).toISOString(),
+          ];
+    const link = `https://homi.example/${thing.source}s/${thing.id}`;
+    return [link, thing.title, thing.location ?? "", ...times].join(" ");
+  });
+  expect(there.sort(), name).toEqual(expected.sort());
 }
 
 describe("whatever happens", () => {
@@ -97,6 +107,8 @@ describe("whatever happens", () => {
       const dana = await world.connectedAdult(`Random house ${seed}`);
       const yossi = await fixtures.memberWithLogin(dana.houseId, "adult", "Yossi");
       await world.connect(yossi);
+      // Both calendars exist: one whose making went wrong waits an hour (research R5).
+      await world.sync(dana);
       const people = [dana, yossi];
       const tasks: string[] = [];
       const events: string[] = [];

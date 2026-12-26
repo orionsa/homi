@@ -4,6 +4,7 @@ import type { Transaction } from "@/lib/db/transaction";
 
 import { requireAdult } from "../../current";
 import { refusalsAsGoogleErrors } from "../../errors";
+import { withdrawOwnStopped } from "./connect";
 
 /**
  * "Disconnect Google Calendar" (spec 013, AC-6.1): syncing stops now, with the
@@ -14,6 +15,7 @@ import { refusalsAsGoogleErrors } from "../../errors";
  * connection there's nothing to do.
  */
 export async function disconnectCalendar(tx: Transaction): Promise<void> {
-  await requireAdult(tx);
+  const { member } = await requireAdult(tx);
   await refusalsAsGoogleErrors(() => sql`select google.disconnect_calendar()`.execute(tx));
+  await withdrawOwnStopped(tx, member.id);
 }

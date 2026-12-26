@@ -32,6 +32,8 @@ export type RemoveOptions = {
   google: { client: GoogleClient; tokenKey: Buffer } | null;
   /** Only these connections. Every one that's waiting when left out. */
   connections?: readonly string[];
+  /** No removal starts after this, when it's sooner than the usual minute. */
+  deadline?: Date;
   /** Only passed by tests. */
   clock?: () => Date;
   /** Only passed by tests, which share a database: the houses to look at. */
@@ -40,25 +42,31 @@ export type RemoveOptions = {
 
 export async function removeCalendars(
   db: Database,
-  { google, connections, houses, clock = () => new Date() }: RemoveOptions,
+  { google, connections, deadline, houses, clock = () => new Date() }: RemoveOptions,
 ): Promise<void> {
-  const began = clock().getTime();
+  const stopAt = Math.min(clock().getTime() + STOP_REMOVING_MS, deadline?.getTime() ?? Infinity);
   const system = <T>(step: (tx: Transaction) => Promise<T>) => withSystemTransaction(step, db);
   const removals = await system((tx) => findRemovals(tx, { connections, houses }));
 
   // First, and without Google: no access is kept longer than 24 hours.
   const waiting: PendingRemoval[] = [];
   for (const removal of removals) {
-    if (removal.until > clock()) waiting.push(removal);
-    else {
+    if (removal.until > clock()) {
+      waiting.push(removal);
+      continue;
+    }
+    try {
       await system((tx) => finishRemoval(tx, removal.id, "gave_up"));
       log.warn("A calendar couldn't be removed in 24 hours: its access was forgotten");
+    } catch (error) {
+      // One that can't be recorded doesn't stop the others.
+      log.error("Giving up a calendar's removal couldn't be recorded", { error });
     }
   }
   if (!google) return;
 
   for (const removal of waiting) {
-    if (clock().getTime() - began >= STOP_REMOVING_MS) break;
+    if (clock().getTime() >= stopAt) break;
     try {
       await removeOne(system, google, removal);
     } catch (error) {

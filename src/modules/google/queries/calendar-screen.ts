@@ -1,6 +1,7 @@
 import type { Transaction } from "@/lib/db/transaction";
 
 import { requireAdult } from "../current";
+import { CALENDAR_UNSURE } from "../rules/calendar-failure";
 
 /** How keeping the calendar up to date is going (contracts/routes.md, the screen's states). */
 export type CalendarProgress =
@@ -68,7 +69,8 @@ export async function getCalendarScreen(tx: Transaction): Promise<CalendarScreen
 /** A code left from a sync that was failing counts too: Google is away then as well. */
 function removalOf(removal: string | null, lastError: string | null): CalendarScreen["removal"] {
   if (removal === "pending") return lastError ? "retrying" : "going";
-  return removal === "gave_up" ? "gave_up" : null;
+  // Google may have made one that Homi never heard of (research R5).
+  return removal === "gave_up" || lastError === CALENDAR_UNSURE ? "gave_up" : null;
 }
 
 const stoppedBy = (reason: string | null) =>

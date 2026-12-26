@@ -25,6 +25,7 @@ import { withdrawCalendarStopped } from "../../notify";
 import { failureCode, isAccessLost } from "../runs";
 import { countCalendarFailure } from "./failures";
 import { removeCalendars } from "./remove";
+import { CALENDAR_UNSURE } from "../../rules/calendar-failure";
 import {
   claimCalendar,
   confirmEntry,
@@ -34,6 +35,7 @@ import {
   readKeptFromBefore,
   readOwnCalendar,
   readSentEntries,
+  recordCalendarUnsure,
   recordSynced,
   releaseCalendar,
   restartEntry,
@@ -57,6 +59,8 @@ import {
 export const CALENDARS_PER_RUN = 20;
 /** No new call to Google starts after this long: after a change, and in the job (research R4). */
 const STOP_CALLING_MS = { house: 60_000, all: 200_000 };
+/** What the removals after a sync may take on top of that. */
+const LAST_REMOVALS_MS = 20_000;
 /** Changes that keep coming while a sync is going are left to the next run after this many rounds. */
 const MAX_ROUNDS = 5;
 
@@ -67,6 +71,8 @@ export type SyncOptions = {
   appUrl: string;
   /** One house, after a change in it. Every house when left out. */
   houseId?: string;
+  /** No new call to Google starts after this, when it's sooner than the usual limit. */
+  deadline?: Date;
   /** Only passed by tests. */
   clock?: () => Date;
   /** Only passed by tests, which share a database: the houses to look at. */
@@ -78,9 +84,9 @@ type Run = SyncOptions & { db: Database; clock: () => Date; isLate: () => boolea
 /** Syncs the calendars that differ, one adult after the other. One that fails doesn't stop the others. */
 export async function syncCalendars(db: Database, options: SyncOptions): Promise<void> {
   const clock = options.clock ?? (() => new Date());
-  const began = clock().getTime();
   const limit = options.houseId ? STOP_CALLING_MS.house : STOP_CALLING_MS.all;
-  const run: Run = { ...options, db, clock, isLate: () => clock().getTime() - began >= limit };
+  const stopAt = Math.min(clock().getTime() + limit, options.deadline?.getTime() ?? Infinity);
+  const run: Run = { ...options, db, clock, isLate: () => clock().getTime() >= stopAt };
 
   const houses = options.houseId ? [options.houseId] : options.houses;
   const calendars = await withSystemTransaction((tx) => findCalendars(tx, houses), db);
@@ -99,7 +105,8 @@ export async function syncCalendars(db: Database, options: SyncOptions): Promise
   // to remove the calendar found it taken, so it's removed now (research R9).
   if (worked.length === 0) return;
   const { client, tokenKey } = options;
-  await removeCalendars(db, { google: { client, tokenKey }, connections: worked, clock });
+  const deadline = new Date(stopAt + LAST_REMOVALS_MS);
+  await removeCalendars(db, { google: { client, tokenKey }, connections: worked, deadline, clock });
 }
 
 /**
@@ -117,7 +124,7 @@ async function syncOne(run: Run, calendar: ActiveCalendar): Promise<boolean> {
       run.db,
     );
     if (same) break;
-    const claim = await system(run, (tx) => claimCalendar(tx, calendar.id));
+    const claim = await system(run, (tx) => claimCalendar(tx, calendar.id, run.clock()));
     if (!claim) break;
     worked = true;
     if (!(await syncClaimed(run, calendar, claim))) break;
@@ -142,6 +149,24 @@ async function isUpToDate(tx: Transaction, connectionId: string): Promise<boolea
 class StoppedError extends Error {}
 /** The run has no time for another call. The next one goes on from here. */
 class OutOfTimeError extends Error {}
+/**
+ * Google may have made a calendar without Homi hearing its id. Trying again at
+ * once could make one more each time, so the next try waits an hour (R5).
+ */
+class CalendarUnsureError extends GoogleCallError {
+  constructor() {
+    super("temporary", CALENDAR_UNSURE);
+  }
+}
+/** Any answer but a refusal (4xx) or "busy" (503) can hide a calendar that was made. */
+const mayHaveMadeOne = (error: unknown) =>
+  error instanceof GoogleCallError &&
+  error.kind === "temporary" &&
+  !(
+    error.status !== undefined &&
+    ((error.status >= 400 && error.status < 500) || error.status === 503)
+  );
+
 /** The person deleted the "Homi" calendar in Google. */
 class CalendarGoneError extends GoogleCallError {
   constructor() {
@@ -261,7 +286,14 @@ async function sendDifference(
   let calendarId = claim.calendarId;
   if (!calendarId) {
     await beforeWriting(nothingElse);
-    const made = (await client.createCalendar(access, timeZone)).calendarId;
+    let made: string;
+    try {
+      made = (await client.createCalendar(access, timeZone)).calendarId;
+    } catch (error) {
+      if (!mayHaveMadeOne(error)) throw error;
+      await system(run, (tx) => recordCalendarUnsure(tx, calendar.id));
+      throw new CalendarUnsureError();
+    }
     calendarId = made;
     await system(run, (tx) => saveCalendarId(tx, calendar.id, made));
   }

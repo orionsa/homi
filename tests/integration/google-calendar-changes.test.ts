@@ -255,7 +255,7 @@ describe("repeating appointments", () => {
     const later = world.as(dana, (tx) =>
       updateTask(tx, ids[4]!, { title: "From now on" }, "later"),
     );
-    expect(await sent(later)).toBeGreaterThanOrEqual(2);
+    expect(await sent(later)).toBe(2);
     expect(world.titlesOf(dana)).toEqual([
       "From now on",
       "From now on",
@@ -381,6 +381,42 @@ describe("the google-calendar-sync job", () => {
     await withSwitches(fixtures.db, ["tasks"], async (db) => {
       expect(await isCalendarReleased(db, env("production"))).toBe(false);
     });
+  });
+
+  it("013 AC-6.8 in production with calendar off, a change calls nobody", async () => {
+    const { syncHouseCalendarsAfterResponse } = await import("@/lib/calendar/sync-after");
+    const client = await import("@/lib/db/client");
+    const settings = await import("@/lib/env");
+    // Production's own settings refuse a fake Google, so they're handed over here.
+    const { GOOGLE_ACCOUNTS_URL, GOOGLE_API_URL } = process.env;
+    const production = { ...env("production"), GOOGLE_ACCOUNTS_URL, GOOGLE_API_URL } as Env;
+    await world.appointment(dana);
+    const afterChange = (on: readonly string[]) =>
+      withSwitches(fixtures.db, on, async (db) => {
+        const used = vi.spyOn(client, "getDb").mockReturnValue(db);
+        const read = vi.spyOn(settings, "parseEnv").mockReturnValue(production);
+        try {
+          syncHouseCalendarsAfterResponse(dana.houseId);
+          for (const work of afterwards.work.splice(0)) await work();
+        } finally {
+          read.mockRestore();
+          used.mockRestore();
+        }
+      });
+    world.fake.calls.length = 0;
+    await afterChange(["tasks"]);
+    await afterChange(["calendar"]);
+    expect(world.fake.calls).toEqual([]);
+    await afterChange(["tasks", "calendar"]);
+    expect(world.fake.calls).not.toEqual([]);
+  });
+
+  it("a removal that breaks doesn't stop the syncs, and the job says it failed", async () => {
+    const sync = vi.fn(async () => undefined);
+    const remove = vi.fn(async () => Promise.reject(new Error("Removing broke")));
+    const job = googleCalendarSyncJob(() => env("test"), sync, remove);
+    await expect(job.ownTransactions(fixtures.db)).rejects.toThrow("Removing broke");
+    expect(sync).toHaveBeenCalledTimes(1);
   });
 
   it("does nothing without the Google settings", async () => {

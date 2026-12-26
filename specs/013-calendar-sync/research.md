@@ -79,7 +79,7 @@ A calendar can change through many paths: a dozen task and event actions, notifi
 - **An entry deleted in Google:** the same update brings it back **[reported]**. If Google refuses (404 or 410) or answers that it's still cancelled, Homi makes a new entry with a new id. AC-4.3 holds either way.
 - **An entry Homi removed** and later needs again gets a new id, so it never depends on that.
 - **Removing one that's already gone** (404, 410) counts as done.
-- **One gap stays:** a calendar's id can't be chosen. If Google makes the calendar and its answer is lost, Homi doesn't know about it, and the next try makes a second one. The first stays empty. So making a calendar is repeated within a run only when Google says it did nothing (429, 503).
+- **One gap stays:** a calendar's id can't be chosen. If Google makes the calendar and its answer is lost, Homi doesn't know about it, and the next try makes a second one. The first stays empty. So making a calendar is repeated within a run only when Google says it did nothing (429, 503). After any other failure to make it, the next try waits an hour, so a slow Google can't pile up empty calendars, and disconnecting then says that a "Homi" calendar may have to be deleted by hand.
 - **Limits:** 600 requests a minute per person, 10,000 per project **[search]**. Homi sends one at a time per adult, a few a second. A first sync of 100 entries should take well under a minute; a weekly appointment is about 9 entries, a daily one 60.
 - **Alternatives:**
   - **`events.patch`**: keeps what the person added to an entry, but also leaves things Homi didn't put there.

@@ -8,6 +8,8 @@ import { googleSettings, httpGoogleClient, removeCalendars, syncCalendars } from
 
 import type { OwnTransactionsJob } from "./types";
 
+const STOP_STARTING_MS = 200_000;
+
 /**
  * The `google-calendar-sync` job (spec 013, research R4): every 5 minutes it
  * brings the connected calendars that differ from Homi up to date. Most were
@@ -33,13 +35,21 @@ export function googleCalendarSyncJob(
         client: httpGoogleClient(settings),
         tokenKey: settings.tokenKey,
       };
-      await remove(db, { google });
+      // One limit for all of it: the job's address may run for 300 seconds.
+      const deadline = new Date(Date.now() + STOP_STARTING_MS);
+      let failed: unknown;
+      try {
+        await remove(db, { google, deadline });
+      } catch (error) {
+        // The syncs still run; the job then fails, so its record shows it.
+        failed = error;
+      }
       if (!google) {
         log.warn("The Google settings aren't set: no calendar was synced");
-        return;
+      } else if (await isCalendarReleased(db, now)) {
+        await sync(db, { ...google, appUrl: now.appUrl, deadline });
       }
-      if (!(await isCalendarReleased(db, now))) return;
-      await sync(db, { ...google, appUrl: now.appUrl });
+      if (failed) throw failed;
     },
   };
 }

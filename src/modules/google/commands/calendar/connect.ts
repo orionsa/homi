@@ -29,7 +29,7 @@ export async function connectCalendar(
   const { email, refreshToken } = parsed.data;
   const { member } = await requireAdult(tx);
 
-  const connectionId = await refusalsAsGoogleErrors(async () => {
+  await refusalsAsGoogleErrors(async () => {
     const found = await sql<{ id: string }>`
       select google.calendar_connection_for(${email}) as id`.execute(tx);
     const { id } = found.rows[0]!;
@@ -39,19 +39,21 @@ export async function connectCalendar(
       memberId: member.id,
     });
     await sql`select google.connect_calendar(${id}::uuid, ${email}, ${secret}::bytea)`.execute(tx);
-    return id;
   });
 
-  // "Stopped updating" no longer applies, if it's still waiting to be sent.
-  const told = await tx
+  await withdrawOwnStopped(tx, member.id);
+}
+
+/**
+ * "Your Google Calendar stopped updating" no longer applies once someone
+ * connects again, the same account or another, or disconnects: one that's
+ * still waiting to be sent is taken back.
+ */
+export async function withdrawOwnStopped(tx: Transaction, memberId: string): Promise<void> {
+  const own = await tx
     .selectFrom("google.calendar_connections")
     .select("id")
-    .where("member_id", "=", member.id)
-    .where("ended_reason", "in", ["access_lost", "calendar_gone"])
-    .orderBy("ended_at", "desc")
-    .limit(1)
+    .where("member_id", "=", memberId)
     .execute();
-  for (const id of [connectionId, ...told.map((row) => row.id)]) {
-    await withdrawCalendarStopped(tx, id);
-  }
+  for (const { id } of own) await withdrawCalendarStopped(tx, id);
 }

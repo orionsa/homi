@@ -7,6 +7,7 @@ import type { Day } from "@/lib/months";
 import { listLoginsForJobs } from "@/modules/identity";
 import type { PersonalCalendarThing } from "@/modules/tasks";
 
+import { CALENDAR_UNSURE } from "../../rules/calendar-failure";
 import type { SentEntry } from "../../rules/calendar-diff";
 
 /**
@@ -98,6 +99,9 @@ export async function readKeptFromBefore(
   return rows.map((row) => row.source_id);
 }
 
+/** How long the sync waits before making another calendar after an unsure answer. */
+const UNSURE_WAIT_MS = 60 * 60_000;
+
 /**
  * Takes the connection for 5 minutes, or answers null when another sync has it
  * or it ended (research R4). Forgets the last complete sync's fingerprint until
@@ -106,6 +110,7 @@ export async function readKeptFromBefore(
 export async function claimCalendar(
   tx: Transaction,
   connectionId: string,
+  now: Date,
 ): Promise<{ calendarId: string | null; secret: Buffer } | null> {
   const claimed = await tx
     .updateTable("google.calendar_connections")
@@ -115,6 +120,14 @@ export async function claimCalendar(
     .where("deleted_at", "is", null)
     .where((or) =>
       or.or([or("claimed_until", "is", null), or("claimed_until", "<=", sql<Date>`now()`)]),
+    )
+    // Google may have made a calendar already: the next try waits (research R5).
+    .where((or) =>
+      or.or([
+        or("calendar_id", "is not", null),
+        or("last_error", "is distinct from", CALENDAR_UNSURE),
+        or("updated_at", "<=", new Date(now.getTime() - UNSURE_WAIT_MS)),
+      ]),
     )
     .returning("calendar_id")
     .executeTakeFirst();
@@ -140,6 +153,15 @@ export async function isStillClaimed(tx: Transaction, connectionId: string): Pro
     .where("claimed_until", ">", sql<Date>`now()`)
     .executeTakeFirst();
   return row !== undefined;
+}
+
+/** Google may have made a calendar Homi knows nothing of. Kept also when the connection ended meanwhile. */
+export async function recordCalendarUnsure(tx: Transaction, connectionId: string): Promise<void> {
+  await tx
+    .updateTable("google.calendar_connections")
+    .set({ last_error: CALENDAR_UNSURE })
+    .where("id", "=", connectionId)
+    .execute();
 }
 
 /**
