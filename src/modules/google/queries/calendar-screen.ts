@@ -14,6 +14,8 @@ export type CalendarProgress =
 export type CalendarScreen = {
   /** The caller's own Google account, or null when none is connected. */
   connected: { email: string; progress: CalendarProgress } | null;
+  /** Why it stopped by itself, until they connect again (AC-5.1, AC-5.2). */
+  stopped: "calendar_gone" | "access_lost" | null;
 };
 
 /**
@@ -23,21 +25,28 @@ export type CalendarScreen = {
  */
 export async function getCalendarScreen(tx: Transaction): Promise<CalendarScreen> {
   const { member } = await requireAdult(tx);
-  const active = await tx
+  // The active one, or the one that ended last.
+  const latest = await tx
     .selectFrom("google.calendar_connections")
-    .select(["google_email", "last_synced_at", "failing_since"])
+    .select(["google_email", "last_synced_at", "failing_since", "ended_at", "ended_reason"])
     .where("member_id", "=", member.id)
-    .where("ended_at", "is", null)
     .where("deleted_at", "is", null)
+    .orderBy("ended_at", (order) => order.desc().nullsFirst())
+    .limit(1)
     .executeTakeFirst();
-  if (!active) return { connected: null };
+  if (!latest) return { connected: null, stopped: null };
+  if (latest.ended_at) return { connected: null, stopped: stoppedBy(latest.ended_reason) };
   return {
     connected: {
-      email: active.google_email,
-      progress: progressOf(active.last_synced_at, active.failing_since),
+      email: latest.google_email,
+      progress: progressOf(latest.last_synced_at, latest.failing_since),
     },
+    stopped: null,
   };
 }
+
+const stoppedBy = (reason: string | null) =>
+  reason === "calendar_gone" || reason === "access_lost" ? reason : null;
 
 function progressOf(workedAt: Date | null, failingSince: Date | null): CalendarProgress {
   if (failingSince) return { state: "failing", since: failingSince, workedAt };

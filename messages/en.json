@@ -158,7 +158,8 @@
         "bill_waiting": "Bills waiting to be paid",
         "budget_alert": "Budget alerts",
         "renewal_coming_up": "Renewals",
-        "sheets_export_failed": "Google Sheets export"
+        "sheets_export_failed": "Google Sheets export",
+        "calendar_sync_stopped": "Google Calendar"
       },
       "quiet": {
         "title": "Quiet hours",
@@ -684,6 +685,10 @@
       },
       "sheets_export_failed": {
         "title": "Your Homi spreadsheet couldn't be updated",
+        "body": "Open to see why, and what you can do."
+      },
+      "calendar_sync_stopped": {
+        "title": "Your Google Calendar stopped updating",
         "body": "Open to see why, and what you can do."
       }
     },
@@ -2404,6 +2409,9 @@
     "first": "Homi is adding your appointments and events to Google Calendar. This can take a minute, and you can leave this screen.",
     "worked": "Last updated on {date} at {time}. It worked.",
     "failing": "Homi hasn't been able to update Google Calendar since {date} at {time}. It keeps trying, and everything you save in Homi is safe.",
-    "lastWorked": "The calendar was last updated on {date} at {time}."
+    "lastWorked": "The calendar was last updated on {date} at {time}.",
+    "calendarGone": "The \"Homi\" calendar was deleted in Google Calendar, so Homi stopped updating it. You can start again, with a new \"Homi\" calendar.",
+    "startAgain": "Start again",
+    "accessLost": "Google no longer lets Homi into your calendar, so it stopped updating. If you connect again, Homi makes a new \"Homi\" calendar, and you can delete the old one in Google Calendar."
   }
 }

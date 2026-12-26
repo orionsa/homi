@@ -22,7 +22,12 @@ test("013 AC-6.8 with calendar off there is no Google Calendar in Profile, and i
   await expect(trace).toHaveCount(0);
   await expect(link).toHaveCount(0);
 
-  for (const path of ["/profile/google-calendar", "/profile/google-calendar?connect=cancelled"]) {
+  for (const path of [
+    "/profile/google-calendar",
+    "/profile/google-calendar?connect=cancelled",
+    // Where the setting would be, once notifications are on.
+    "/profile/notifications",
+  ]) {
     await page.goto(path);
     await expect(
       page.getByRole("heading", { name: /הדף לא נמצא|Page not found/ }),

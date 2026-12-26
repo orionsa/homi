@@ -277,7 +277,7 @@ No setup task. The plan (PR #169) and this list are the setup. No new package (p
 
 **Independent test**: quickstart, scenario 5.
 
-- [ ] T010 [US5] Stop and tell the adult once, with the new notification type and what the screen offers, in src/modules/google/commands/calendar/failures.ts and supabase/migrations/0047_calendar_notification.sql
+- [x] T010 [US5] Stop and tell the adult once, with the new notification type and what the screen offers, in src/modules/google/commands/calendar/failures.ts and supabase/migrations/0047_calendar_notification.sql
   - **Blocked by**: T009
   - **Covers**: AC-5.1, AC-5.2, AC-5.3, AC-5.5, AC-6.8 (setting part)
   - **Files**:

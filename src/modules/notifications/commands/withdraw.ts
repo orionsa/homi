@@ -8,7 +8,7 @@ import { notificationTypeSchema } from "../schemas";
 
 export const withdrawSchema = z.object({
   subject: z.object({
-    type: z.enum(["task", "event", "series", "trip", "bill_period", "spreadsheet"]),
+    type: z.enum(["task", "event", "series", "trip", "bill_period", "spreadsheet", "calendar"]),
     id: z.string().min(1).max(100),
   }),
   types: notificationTypeSchema.array().min(1).max(10),

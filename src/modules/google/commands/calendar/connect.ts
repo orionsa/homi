@@ -4,6 +4,7 @@ import type { Transaction } from "@/lib/db/transaction";
 
 import { requireAdult } from "../../current";
 import { GoogleError, refusalsAsGoogleErrors } from "../../errors";
+import { withdrawCalendarStopped } from "../../notify";
 import { seal } from "../../rules/token-crypto";
 import { connectGrantSchema, type ConnectGrant } from "../../schemas";
 
@@ -28,17 +29,29 @@ export async function connectCalendar(
   const { email, refreshToken } = parsed.data;
   const { member } = await requireAdult(tx);
 
-  await refusalsAsGoogleErrors(async () => {
+  const connectionId = await refusalsAsGoogleErrors(async () => {
     const found = await sql<{ id: string }>`
       select google.calendar_connection_for(${email}) as id`.execute(tx);
-    const connectionId = found.rows[0]!.id;
+    const { id } = found.rows[0]!;
     const secret = seal(refreshToken, tokenKey, {
       purpose: "calendar",
-      connectionId,
+      connectionId: id,
       memberId: member.id,
     });
-    await sql`select google.connect_calendar(${connectionId}::uuid, ${email}, ${secret}::bytea)`.execute(
-      tx,
-    );
+    await sql`select google.connect_calendar(${id}::uuid, ${email}, ${secret}::bytea)`.execute(tx);
+    return id;
   });
+
+  // "Stopped updating" no longer applies, if it's still waiting to be sent.
+  const told = await tx
+    .selectFrom("google.calendar_connections")
+    .select("id")
+    .where("member_id", "=", member.id)
+    .where("ended_reason", "in", ["access_lost", "calendar_gone"])
+    .orderBy("ended_at", "desc")
+    .limit(1)
+    .execute();
+  for (const id of [connectionId, ...told.map((row) => row.id)]) {
+    await withdrawCalendarStopped(tx, id);
+  }
 }

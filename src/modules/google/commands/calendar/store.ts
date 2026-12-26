@@ -248,16 +248,51 @@ export async function recordSynced(
     .execute();
 }
 
-/** The first failure in a row, and why the last one failed. */
+/** The lock that connecting, disconnecting and leaving take first (migration 0045). */
+export async function lockCalendar(tx: Transaction, memberId: string): Promise<void> {
+  await sql`select google.lock_calendar(${memberId}::uuid)`.execute(tx);
+}
+
+/** An active connection's failures in a row, and its access as stored; null once it ended. */
+export async function readFailing(tx: Transaction, connectionId: string) {
+  const row = await tx
+    .selectFrom("google.calendar_connections as c")
+    .innerJoin("google.calendar_tokens as t", "t.connection_id", "c.id")
+    .select(["c.failing_since", "c.told_at", "t.secret"])
+    .where("c.id", "=", connectionId)
+    .where("c.ended_at", "is", null)
+    .where("c.deleted_at", "is", null)
+    .executeTakeFirst();
+  return row ? { failingSince: row.failing_since, toldAt: row.told_at, secret: row.secret } : null;
+}
+
+/** The first failure in a row, whether the adult was told, and why the last one failed. */
 export async function recordFailing(
   tx: Transaction,
   connectionId: string,
-  { code, at }: { code: string; at: Date },
+  { code, failingSince, toldAt }: { code: string; failingSince: Date; toldAt: Date | null },
 ): Promise<void> {
   await tx
     .updateTable("google.calendar_connections")
-    .set({ failing_since: sql<Date>`coalesce(failing_since, ${at})`, last_error: code })
+    .set({ failing_since: failingSince, told_at: toldAt, last_error: code })
     .where("id", "=", connectionId)
-    .where("ended_at", "is", null)
+    .execute();
+}
+
+/** Ends the connection and forgets its access. There's no calendar Homi could remove. */
+export async function endCalendar(
+  tx: Transaction,
+  connectionId: string,
+  reason: "access_lost" | "calendar_gone",
+): Promise<void> {
+  await tx
+    .updateTable("google.calendar_connections")
+    .set({ ended_at: sql<Date>`now()`, ended_reason: reason })
+    .where("id", "=", connectionId)
+    .execute();
+  await tx
+    .updateTable("google.calendar_tokens")
+    .set({ secret: null, cleared_at: sql<Date>`now()` })
+    .where("connection_id", "=", connectionId)
     .execute();
 }

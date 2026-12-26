@@ -33,6 +33,8 @@ const TEXT = {
     budgetAlerts: "התראות תקציב",
     renewals: "חידושים",
     sheetsExport: "ייצוא ל־Google Sheets",
+    calendar: "סנכרון ל־Google Calendar",
+    calendarStopped: "ה־Google Calendar שלך הפסיק להתעדכן",
     copyFailed: "לא הצלחנו לעדכן את הגיליון שלך מהומי",
     goingShopping: "אני יוצא/ת לקניות",
     isGoing: "יוצא/ת לקניות",
@@ -50,6 +52,8 @@ const TEXT = {
     budgetAlerts: "Budget alerts",
     renewals: "Renewals",
     sheetsExport: "Google Sheets export",
+    calendar: "Google Calendar",
+    calendarStopped: "Your Google Calendar stopped updating",
     copyFailed: "Your Homi spreadsheet couldn't be updated",
     goingShopping: "I'm going shopping",
     isGoing: "is going shopping",
@@ -236,6 +240,31 @@ test("011 AC-4.4 Google Sheets export can be turned off and still shows in the l
   await page.goto("/notifications");
   await page.getByText(text.copyFailed).click();
   await expect(page).toHaveURL(/\/money\/export\?/);
+});
+
+test("013 AC-5.5 Google Calendar can be turned off and still shows in the list", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = TEXT[languageOf(testInfo)];
+  const house = await houseOfTwo("Calendar setting", newcomer, outsider, languageOf(testInfo));
+  await signInTo(page, newcomer, "/profile/notifications");
+  await hydrated(page);
+  const setting = page.getByRole("checkbox", { name: text.calendar, exact: true });
+  await expect(setting).toBeChecked();
+  await setting.click();
+  await expect(page.getByText(text.saved).first()).toBeVisible();
+  await page.reload();
+  await expect(setting).not.toBeChecked();
+
+  await addNotificationTo(house.houseId, house.adminId, {
+    type: "calendar_sync_stopped",
+    link: "/profile/google-calendar",
+  });
+  await page.goto("/notifications");
+  await page.getByText(text.calendarStopped).click();
+  await expect(page).toHaveURL(/\/profile\/google-calendar\?/);
 });
 
 test("008 AC-5.3 a quiet period is added and removed", async ({

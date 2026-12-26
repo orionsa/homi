@@ -23,6 +23,10 @@ const TEXT = {
     worked: /העדכון האחרון היה ב־\d\d\/\d\d\/\d{4} בשעה \d\d:\d\d, והוא הצליח/,
     failing: /לא מצליחה לעדכן את Google Calendar מאז \d\d\/\d\d\/\d{4} בשעה \d\d:\d\d/,
     markDone: /^סימון כבוצע/,
+    stopped: "ה־Google Calendar שלך הפסיק להתעדכן",
+    calendarGone: /היומן "Homi" נמחק/,
+    startAgain: "להתחיל מחדש",
+    accessLost: /Google כבר לא נותן להומי גישה ליומן/,
     notFound: "הדף לא נמצא",
   },
   en: {
@@ -40,6 +44,10 @@ const TEXT = {
     worked: /Last updated on \d\d\/\d\d\/\d{4} at \d\d:\d\d\. It worked/,
     failing: /hasn't been able to update Google Calendar since \d\d\/\d\d\/\d{4} at \d\d:\d\d/,
     markDone: /^Mark done$/,
+    stopped: "Your Google Calendar stopped updating",
+    calendarGone: /The "Homi" calendar was deleted/,
+    startAgain: "Start again",
+    accessLost: /Google no longer lets Homi into your calendar/,
     notFound: "Page not found",
   },
 };
@@ -74,6 +82,20 @@ async function connect(page: Page, label: string, mode?: "waiting"): Promise<str
   await page.waitForURL(`**${PAGE}`);
   return account;
 }
+/** A change in Homi: the appointment is marked done, which its entry follows. */
+async function markDone(page: Page, id: string, label: RegExp) {
+  await page.goto(`/tasks/${id}`);
+  await hydrated(page);
+  const button = page.getByRole("button", { name: label });
+  await button.click();
+  await expect(button).toHaveCount(0);
+}
+/** The screen shows it once the sync after the answer is over. */
+const showsSoon = (page: Page, text: RegExp) =>
+  expect(async () => {
+    await page.goto(PAGE);
+    await expect(page.getByText(text)).toBeVisible({ timeout: 1_000 });
+  }).toPass({ timeout: 30_000 });
 /** An accepted appointment of the admin's, tomorrow. */
 const appointmentFor = ({ houseId, adminId }: { houseId: string; adminId: string }) =>
   addTaskTo(houseId, {
@@ -233,14 +255,56 @@ test("013 AC-5.3 while Google can't be reached saving works, and the screen says
   await expect(page.getByText(text.worked)).toBeVisible({ timeout: 20_000 });
 
   await inGoogle(page, { account, accountMode: "failing" });
-  await page.goto(`/tasks/${id}`);
-  await hydrated(page);
-  const button = page.getByRole("button", { name: text.markDone });
-  await button.click();
-  await expect(button).toHaveCount(0);
+  await markDone(page, id, text.markDone);
+  await showsSoon(page, text.failing);
+});
 
-  await expect(async () => {
-    await page.goto(PAGE);
-    await expect(page.getByText(text.failing)).toBeVisible({ timeout: 1_000 });
-  }).toPass({ timeout: 30_000 });
+test("013 AC-5.1 after the Homi calendar is deleted a notification opens the screen, which offers to start again", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = await house(testInfo, newcomer, outsider);
+  const id = await appointmentFor(text);
+  await signInTo(page, newcomer, PAGE);
+  const account = await connect(page, text.connect);
+  await expect(page.getByText(text.worked)).toBeVisible({ timeout: 20_000 });
+  const [calendar] = await calendarsOf(page, account);
+  await inGoogle(page, {
+    deleteCalendar: /name="deleteCalendar" value="([^"]+)"/.exec(calendar!)![1]!,
+  });
+  await markDone(page, id, text.markDone);
+  await showsSoon(page, text.calendarGone);
+
+  await page.goto("/notifications");
+  await page.getByText(text.stopped).click();
+  await page.waitForURL(`**${PAGE}?**`);
+  await expect(page.getByText(text.calendarGone)).toBeVisible();
+  await page.getByRole("link", { name: text.startAgain }).click();
+  await page.getByLabel("Google account").fill(account);
+  await page.getByRole("button", { name: "Allow" }).click();
+  await expect(page.getByText(text.worked)).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(text.calendarGone)).toHaveCount(0);
+  const again = await calendarsOf(page, account);
+  expect(again).toHaveLength(1);
+  expect(again[0]).toContain("Dentist");
+});
+
+test("013 AC-5.2 after access is withdrawn the screen says so and offers Connect Google Calendar", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = await house(testInfo, newcomer, outsider);
+  const id = await appointmentFor(text);
+  await signInTo(page, newcomer, PAGE);
+  const account = await connect(page, text.connect);
+  await expect(page.getByText(text.worked)).toBeVisible({ timeout: 20_000 });
+  await inGoogle(page, { withdraw: account });
+  await markDone(page, id, text.markDone);
+  await showsSoon(page, text.accessLost);
+  await expect(page.getByText(text.notConnected, { exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: text.connect })).toBeVisible();
+  await page.goto("/notifications");
+  await expect(page.getByText(text.stopped)).toBeVisible();
 });

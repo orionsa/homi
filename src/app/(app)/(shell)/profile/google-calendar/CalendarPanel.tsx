@@ -9,8 +9,8 @@ import { SyncProgress } from "./SyncProgress";
 
 /**
  * The person's Google account on the Google Calendar screen (spec 013,
- * AC-1.2, AC-1.3, AC-1.6): connected as whom and how it's going, or "Not
- * connected" with the way to connect.
+ * AC-1.2, AC-1.3, AC-1.6, AC-5.1, AC-5.2): connected as whom and how it's
+ * going, or "Not connected", why it stopped if it did, and the way to connect.
  */
 export function CalendarPanel({
   screen,
@@ -24,7 +24,7 @@ export function CalendarPanel({
   cancelled: boolean;
 }) {
   const t = useTranslations("googleCalendar");
-  const { connected } = screen;
+  const { connected, stopped } = screen;
   return (
     <Card as="section" labelledBy="calendar-account">
       <div className="flex flex-col items-start gap-3">
@@ -44,10 +44,13 @@ export function CalendarPanel({
         ) : (
           <>
             <Text>{t("notConnected")}</Text>
+            {stopped ? (
+              <Text>{t(stopped === "calendar_gone" ? "calendarGone" : "accessLost")}</Text>
+            ) : null}
             {cancelled ? <Text tone="muted">{t("cancelled")}</Text> : null}
             {/* Out of the app: this address sends the person to Google. */}
             <Button href="/google/connect?for=calendar" external="same-tab">
-              {t("connect")}
+              {t(stopped === "calendar_gone" ? "startAgain" : "connect")}
             </Button>
           </>
         )}

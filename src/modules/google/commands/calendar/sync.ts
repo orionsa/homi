@@ -21,7 +21,9 @@ import { isGoogleError } from "../../errors";
 import { calendarDiff, type SentEntry, type WantedEntry } from "../../rules/calendar-diff";
 import { calendarEntry, calendarEntryHash } from "../../rules/calendar-entry";
 import { open } from "../../rules/token-crypto";
-import { failureCode } from "../runs";
+import { withdrawCalendarStopped } from "../../notify";
+import { failureCode, isAccessLost } from "../runs";
+import { countCalendarFailure } from "./failures";
 import {
   claimCalendar,
   confirmEntry,
@@ -31,7 +33,6 @@ import {
   readKeptFromBefore,
   readOwnCalendar,
   readSentEntries,
-  recordFailing,
   recordSynced,
   releaseCalendar,
   restartEntry,
@@ -155,13 +156,14 @@ async function syncClaimed(
     await sendDifference(run, calendar, claim, plan);
     await system(run, async (tx) => {
       await recordSynced(tx, calendar.id, { fingerprint: plan.fingerprint, at: run.clock() });
+      await withdrawCalendarStopped(tx, calendar.id);
       await releaseCalendar(tx, calendar.id);
     });
     return true;
   } catch (error) {
     await system(run, async (tx) => {
       if (!isStopped(error) && !(error instanceof OutOfTimeError)) {
-        await recordFailure(tx, run, calendar, error);
+        await recordFailure(tx, run, calendar, claim.secret, error);
       }
       await releaseCalendar(tx, calendar.id);
     });
@@ -173,12 +175,18 @@ async function recordFailure(
   tx: Transaction,
   run: Run,
   calendar: ActiveCalendar,
+  secret: Buffer,
   error: unknown,
 ): Promise<void> {
   const code = failureCode(error);
   if (code === "internal") log.error("A calendar sync broke", { error });
   else log.warn("A calendar sync failed", { code });
-  await recordFailing(tx, calendar.id, { code, at: run.clock() });
+  const kind = isAccessLost(error)
+    ? "access_lost"
+    : error instanceof CalendarGoneError
+      ? "calendar_gone"
+      : "temporary";
+  await countCalendarFailure(tx, calendar, { kind, code, secret, at: run.clock() });
 }
 
 type Plan = {

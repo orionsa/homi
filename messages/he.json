@@ -158,7 +158,8 @@
         "bill_waiting": "חשבונות שמחכים לתשלום",
         "budget_alert": "התראות תקציב",
         "renewal_coming_up": "חידושים",
-        "sheets_export_failed": "ייצוא ל־Google Sheets"
+        "sheets_export_failed": "ייצוא ל־Google Sheets",
+        "calendar_sync_stopped": "סנכרון ל־Google Calendar"
       },
       "quiet": {
         "title": "שעות שקטות",
@@ -684,6 +685,10 @@
       },
       "sheets_export_failed": {
         "title": "לא הצלחנו לעדכן את הגיליון שלך מהומי",
+        "body": "אפשר לפתוח כדי לראות למה, ומה אפשר לעשות."
+      },
+      "calendar_sync_stopped": {
+        "title": "ה־Google Calendar שלך הפסיק להתעדכן",
         "body": "אפשר לפתוח כדי לראות למה, ומה אפשר לעשות."
       }
     },
@@ -2404,6 +2409,9 @@
     "first": "הומי מוסיפה את הפגישות והאירועים שלכם ל־Google Calendar. זה יכול לקחת דקה, ואפשר לצאת מהמסך.",
     "worked": "העדכון האחרון היה ב־{date} בשעה {time}, והוא הצליח.",
     "failing": "הומי לא מצליחה לעדכן את Google Calendar מאז {date} בשעה {time}. היא ממשיכה לנסות, וכל מה שאתם שומרים בהומי נשמר.",
-    "lastWorked": "היומן עודכן לאחרונה ב־{date} בשעה {time}."
+    "lastWorked": "היומן עודכן לאחרונה ב־{date} בשעה {time}.",
+    "calendarGone": "היומן \"Homi\" נמחק ב־Google Calendar, ולכן הומי הפסיקה לעדכן אותו. אפשר להתחיל מחדש, עם יומן \"Homi\" חדש.",
+    "startAgain": "להתחיל מחדש",
+    "accessLost": "Google כבר לא נותן להומי גישה ליומן שלכם, ולכן הוא הפסיק להתעדכן. אם תחברו שוב, הומי תיצור יומן \"Homi\" חדש, ואת הישן אפשר למחוק ב־Google Calendar."
   }
 }

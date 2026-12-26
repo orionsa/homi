@@ -41,3 +41,11 @@ Connect the house's other adult too. Each change arrives within a minute.
 - [ ] The screen shows your account, when it was last updated, and that it worked. Change an appointment and reload after a minute: the time is newer. In Hebrew and English, at phone size and laptop width.
 - [ ] Open an entry's link from Google Calendar: it opens in Homi. As House B, the same link says "not found".
 - [ ] On your computer, with the fake Google ([quickstart.md](quickstart.md), scenario 5, step 4): set it to "busy" and change an appointment twice. Saving is as quick as ever, and the screen says it isn't getting through. Set it back and run `npm run job -- google-calendar-sync`: the fake's page shows the latest state, once.
+
+## When it stops (T010)
+
+With real Google, and **not the account that holds the nightly backup** ([quickstart.md](quickstart.md), scenario 5, steps 1–3). In Hebrew and English.
+
+- [ ] Delete the "Homi" calendar in Google Calendar, then change an appointment in Homi. You get one notification, "Your Google Calendar stopped updating". It opens the screen, which says why and offers "Start again". Starting again makes one new, filled "Homi" calendar.
+- [ ] Remove Homi's access in your Google account, then change an appointment. You get one notification, and the screen offers "Connect Google Calendar".
+- [ ] In Profile → Notifications, turn "Google Calendar" off: the box stays off after a reload.
