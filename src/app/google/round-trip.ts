@@ -1,13 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import type { Env } from "@/lib/env";
-import { isReleased } from "@/lib/release";
-import { isFixedTestHost, STATE_MINUTES } from "@/modules/google";
+import { isReleased, type Feature } from "@/lib/release";
+import { isFixedTestHost, STATE_MINUTES, type ConnectPurpose } from "@/modules/google";
 
 /**
  * What the two addresses of Google's round trip share (spec 011, research R3;
- * contracts/routes.md): `/google/connect` sends the person to Google's screen,
- * `/google/callback` takes them back.
+ * spec 013, research R2; contracts/routes.md of both): `/google/connect` sends
+ * the person to Google's screen, `/google/callback` takes them back.
  */
 
 /** Kept in the browser meanwhile: what proves the answer belongs to this visit. */
@@ -15,13 +15,26 @@ export const NONCE_COOKIE = "homi-google-nonce";
 export const VERIFIER_COOKIE = "homi-google-verifier";
 
 const CALLBACK_PATH = "/google/callback";
-export const EXPORT_PAGE = "/money/export";
-/** Cancelled, refused or gone wrong: nothing was saved (AC-1.3). */
-export const NOT_CONNECTED_PAGE = `${EXPORT_PAGE}?connect=cancelled`;
 
-/** The export's own switch, and money's: there's nothing to export without it. */
-export async function isExportReleased(): Promise<boolean> {
-  return (await isReleased("finance")) && (await isReleased("export"));
+/**
+ * The two kinds of visit: the screen each starts from and returns to, and its
+ * release switches. The export needs money's as well, and the calendar needs
+ * tasks': without them there's nothing to send.
+ */
+const VISITS: Record<ConnectPurpose, { page: string; features: readonly Feature[] }> = {
+  drive: { page: "/money/export", features: ["finance", "export"] },
+  calendar: { page: "/profile/google-calendar", features: ["tasks", "calendar"] },
+};
+
+/** Where a visit ends: connected, or not (cancelled, refused or gone wrong: nothing was saved, AC-1.3). */
+export const pageAfter = (purpose: ConnectPurpose, connected: boolean): string =>
+  connected ? VISITS[purpose].page : `${VISITS[purpose].page}?connect=cancelled`;
+
+export async function isVisitReleased(purpose: ConnectPurpose): Promise<boolean> {
+  for (const feature of VISITS[purpose].features) {
+    if (!(await isReleased(feature))) return false;
+  }
+  return true;
 }
 
 /**

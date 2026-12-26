@@ -62,8 +62,8 @@ export function signState(
   return `${payload}.${signatureOf(payload, tokenKey).toString("base64url")}`;
 }
 
-/** What a `state` says, or null when it's changed, expired or not ours. */
-export function readState(state: string, tokenKey: Buffer, now: Date): ConnectState | null {
+/** What a `state` of ours says, however old it is, or null when it's changed or not ours. */
+function readSigned(state: string, tokenKey: Buffer): z.infer<typeof payloadSchema> | null {
   const [payload, signature, ...rest] = state.split(".");
   if (!payload || !signature || rest.length > 0) return null;
   const given = Buffer.from(signature, "base64url");
@@ -75,13 +75,26 @@ export function readState(state: string, tokenKey: Buffer, now: Date): ConnectSt
   } catch {
     return null;
   }
-  const parsed = payloadSchema.safeParse(content);
-  if (!parsed.success) return null;
-  const age = now.getTime() - parsed.data.at;
+  return payloadSchema.safeParse(content).data ?? null;
+}
+
+/** What a `state` says, or null when it's changed, expired or not ours. */
+export function readState(state: string, tokenKey: Buffer, now: Date): ConnectState | null {
+  const signed = readSigned(state, tokenKey);
+  if (!signed) return null;
+  const age = now.getTime() - signed.at;
   // A little early is another server's clock; more than that isn't ours.
   if (age > STATE_MINUTES * 60_000 || age < -60_000) return null;
-  const { nonce, memberId, origin, purpose } = parsed.data;
+  const { nonce, memberId, origin, purpose } = signed;
   return { nonce, memberId, origin, purpose };
+}
+
+/**
+ * What a visit was for, also when it took too long: only to choose the screen
+ * the person returns to. A `state` that isn't ours counts as the export's.
+ */
+export function purposeOf(state: string, tokenKey: Buffer): ConnectPurpose {
+  return readSigned(state, tokenKey)?.purpose ?? "drive";
 }
 
 /** Whether two random values are the same, without showing how much of them matches. */

@@ -1,11 +1,12 @@
 // The google module: each adult's own connection to their Google Drive, the
-// spreadsheets Homi made for them and their runs (spec 011,
-// contracts/google-module.md). Other code imports only from here
+// spreadsheets Homi made for them and their runs (spec 011), and their own
+// connection to Google Calendar (spec 013; contracts/google-module.md of both). Other code imports only from here
 // ("@/modules/google").
 export { consentAddress } from "./client/consent";
 export { GoogleCallError, type GoogleClient, type GoogleGrant } from "./client/google-client";
 export { httpGoogleClient } from "./client/http";
 export { googleSettings, type GoogleSettings } from "./client/settings";
+export { connectCalendar } from "./commands/calendar/connect";
 export { connectDrive } from "./commands/connect";
 export { disconnectDrive } from "./commands/disconnect";
 export { eraseMember } from "./commands/erase";
@@ -24,8 +25,11 @@ export { GOOGLE_ERROR_CODES, GoogleError, isGoogleError, type GoogleErrorCode } 
 export {
   isFixedTestHost,
   isProjectPreview,
+  purposeOf,
   readState,
   sameValue,
   signState,
   STATE_MINUTES,
+  type ConnectPurpose,
+  type ConnectState,
 } from "./rules/state";

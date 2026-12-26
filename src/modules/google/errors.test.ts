@@ -10,12 +10,11 @@ describe("google errors", () => {
     expect(
       fromDatabaseError({ code: "23505", constraint_name: "export_runs_one_running" }),
     ).toEqual(new GoogleError("already_running"));
-    expect(
-      fromDatabaseError({
-        code: "23514",
-        constraint_name: "drive_connections_google_email_check",
-      }),
-    ).toEqual(new GoogleError("invalid"));
+    for (const table of ["drive_connections", "calendar_connections"]) {
+      expect(
+        fromDatabaseError({ code: "23514", constraint_name: `${table}_google_email_check` }),
+      ).toEqual(new GoogleError("invalid"));
+    }
     expect(new GoogleError("not_allowed").message).not.toMatch(/row-level|security/);
   });
 

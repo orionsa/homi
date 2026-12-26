@@ -88,6 +88,7 @@ describe("google access", () => {
         getExportScreen: await outcome(world.screenOf(user)),
         startExport: await outcome(world.start(user)),
         connectDrive: await outcome(as(user, (tx) => google.connectDrive(tx, grant, key))),
+        connectCalendar: await outcome(as(user, (tx) => google.connectCalendar(tx, grant, key))),
         setKeepUpToDate: await outcome(as(user, (tx) => google.setKeepUpToDate(tx, false))),
         disconnectDrive: await outcome(as(user, google.disconnectDrive)),
         releaseMember: await outcome(as(user, (tx) => google.releaseMember(tx, dana.memberId))),
@@ -136,6 +137,7 @@ describe("google access", () => {
 
   it("every function the module exports is in this sweep, or can't reach anyone's data", () => {
     const swept = [
+      "connectCalendar",
       "connectDrive",
       "disconnectDrive",
       "eraseMember",
@@ -158,6 +160,7 @@ describe("google access", () => {
       "isFixedTestHost",
       "isGoogleError",
       "isProjectPreview",
+      "purposeOf",
       "readState",
       "sameValue",
       "signState",

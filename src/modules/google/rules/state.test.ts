@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import {
   isFixedTestHost,
   isProjectPreview,
+  purposeOf,
   readState,
   sameValue,
   signState,
@@ -50,6 +51,14 @@ describe("the signed state", () => {
     const before = { nonce, memberId, origin, at: now.getTime() };
     expect(readState(signed(before), key, now)).toEqual({ nonce, memberId, origin, purpose });
     expect(readState(signed({ ...before, purpose: "photos" }), key, now)).toBeNull();
+
+    // Too late to connect, but the person still returns to the right screen.
+    const late = signState(calendar, key, minutesLater(-60));
+    expect(readState(late, key, now)).toBeNull();
+    expect(purposeOf(late, key)).toBe("calendar");
+    for (const notOurs of [signState(calendar, randomBytes(32), now), "", signed(before)]) {
+      expect(purposeOf(notOurs, key)).toBe("drive");
+    }
   });
 
   it("is refused when it's changed, cut, or signed with another key", () => {

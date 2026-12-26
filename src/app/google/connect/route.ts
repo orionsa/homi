@@ -5,10 +5,10 @@ import type { NextRequest } from "next/server";
 import { getMembership } from "@/lib/auth";
 import { parseEnv } from "@/lib/env";
 import { log } from "@/lib/log";
-import { consentAddress, googleSettings, signState } from "@/modules/google";
+import { consentAddress, googleSettings, signState, type ConnectPurpose } from "@/modules/google";
 
 import {
-  isExportReleased,
+  isVisitReleased,
   pageNotFound,
   redirectTo,
   requestHost,
@@ -16,26 +16,37 @@ import {
   setCookies,
 } from "../round-trip";
 
+/** What the visit is for: `?for=calendar`, or the export without it. Null for anything else. */
+function purposeAsked(request: NextRequest): ConnectPurpose | null {
+  const asked = request.nextUrl.searchParams.getAll("for");
+  if (asked.length === 0) return "drive";
+  return asked.length === 1 && asked[0] === "calendar" ? "calendar" : null;
+}
+
 /**
- * "Connect Google Drive" (spec 011, AC-1.2; contracts/routes.md): remembers
- * two random values in the browser and sends the person to Google's screen.
- * For a signed-in adult; anyone else gets "not found".
+ * "Connect Google Drive" (spec 011, AC-1.2) and "Connect Google Calendar"
+ * (spec 013, AC-1.2; contracts/routes.md of both): remembers two random values
+ * in the browser and sends the person to Google's screen, which asks for that
+ * one permission. For a signed-in adult; anyone else gets "not found".
  */
 export async function GET(request: NextRequest) {
   const env = parseEnv(process.env);
   const settings = googleSettings(env);
-  if (!settings || !(await isExportReleased())) return pageNotFound();
+  const purpose = purposeAsked(request);
+  if (!settings || !purpose || !(await isVisitReleased(purpose))) return pageNotFound();
   const membership = await getMembership();
   if (!membership || membership.member.role === "kid") return pageNotFound();
 
   // The cookies must be on the address Google's answer ends up at: a preview
   // also answers on addresses of its own for each deployment.
   if (requestHost(request) !== new URL(env.appUrl).host) {
-    return redirectTo(new URL("/google/connect", env.appUrl));
+    const own = new URL("/google/connect", env.appUrl);
+    if (purpose !== "drive") own.searchParams.set("for", purpose);
+    return redirectTo(own);
   }
   const redirectUri = returnAddress(env);
   if (!redirectUri) {
-    log.error("Google Drive can't be connected here: VAPID_SUBJECT isn't the fixed test address");
+    log.error("Google can't be connected here: VAPID_SUBJECT isn't the fixed test address");
     return pageNotFound();
   }
 
@@ -43,12 +54,12 @@ export async function GET(request: NextRequest) {
   const verifier = randomBytes(32).toString("base64url");
   const origin = new URL(env.appUrl).origin;
   const state = signState(
-    { nonce, memberId: membership.member.id, origin, purpose: "drive" },
+    { nonce, memberId: membership.member.id, origin, purpose },
     settings.tokenKey,
     new Date(),
   );
   const address = consentAddress(settings, {
-    purpose: "drive",
+    purpose,
     redirectUri,
     state,
     verifier,

@@ -5,6 +5,7 @@ import { withUserTransaction } from "@/lib/db/transaction";
 import { parseEnv, type Env } from "@/lib/env";
 import { log } from "@/lib/log";
 import {
+  connectCalendar,
   connectDrive,
   GoogleCallError,
   googleSettings,
@@ -12,18 +13,19 @@ import {
   isFixedTestHost,
   isGoogleError,
   isProjectPreview,
+  purposeOf,
   readState,
   sameValue,
+  type ConnectState,
   type GoogleSettings,
 } from "@/modules/google";
 
 import {
   callbackOn,
   clearCookies,
-  EXPORT_PAGE,
-  isExportReleased,
+  isVisitReleased,
   NONCE_COOKIE,
-  NOT_CONNECTED_PAGE,
+  pageAfter,
   pageNotFound,
   redirectTo,
   returnAddress,
@@ -31,11 +33,13 @@ import {
 } from "../round-trip";
 
 /**
- * Google sends the person back here (spec 011, AC-1.2, AC-1.3; research R3;
- * contracts/routes.md).
+ * Google sends the person back here (spec 011, AC-1.2, AC-1.3, research R3;
+ * spec 013, AC-1.2, AC-1.3, research R2; contracts/routes.md of both).
  *
  * - **Usually** it finishes the connection: every check below must pass, or
- *   nothing is saved and the export screen says "Not connected".
+ *   nothing is saved and the screen they came from says "Not connected".
+ *   The signed `state` says what the visit was for: which connection to save,
+ *   whose switches count, and which screen to return to.
  * - **On the fixed test address**, an answer for another preview is passed on
  *   to it unchanged. Nobody needs to be signed in to Homi there: the answer
  *   is useless without the cookies on the preview the person started from.
@@ -48,11 +52,8 @@ export async function GET(request: NextRequest) {
   const settings = googleSettings(env);
   if (!settings) return pageNotFound();
 
-  const state = readState(
-    request.nextUrl.searchParams.get("state") ?? "",
-    settings.tokenKey,
-    new Date(),
-  );
+  const signed = request.nextUrl.searchParams.get("state") ?? "";
+  const state = readState(signed, settings.tokenKey, new Date());
   const own = new URL(env.appUrl).origin;
   if (state && state.origin !== own && mayPassOnTo(state.origin, env)) {
     const preview = callbackOn(state.origin);
@@ -60,19 +61,17 @@ export async function GET(request: NextRequest) {
     return redirectTo(preview);
   }
 
-  if (!(await isExportReleased())) return pageNotFound();
+  const purpose = purposeOf(signed, settings.tokenKey);
+  if (!(await isVisitReleased(purpose))) return pageNotFound();
   const cookieNonce = request.cookies.get(NONCE_COOKIE)?.value;
   const isThisVisit =
     state !== null &&
     state.origin === own &&
     cookieNonce !== undefined &&
     sameValue(state.nonce, cookieNonce);
-  const connected = isThisVisit && (await finish(request, env, settings, state.memberId));
+  const connected = isThisVisit && (await finish(request, env, settings, state));
   // The two values work once, whatever happened.
-  return clearCookies(
-    redirectTo(new URL(connected ? EXPORT_PAGE : NOT_CONNECTED_PAGE, env.appUrl)),
-    env,
-  );
+  return clearCookies(redirectTo(new URL(pageAfter(purpose, connected), env.appUrl)), env);
 }
 
 /** Only the test environment's fixed address, and only to the project's own previews. */
@@ -84,12 +83,15 @@ function mayPassOnTo(origin: string, env: Env): boolean {
   );
 }
 
+/** What saves each kind of connection. */
+const SAVE = { drive: connectDrive, calendar: connectCalendar };
+
 /** Trades the code for access and saves it. False when anything is refused. */
 async function finish(
   request: NextRequest,
   env: Env,
   settings: GoogleSettings,
-  startedBy: string,
+  { memberId: startedBy, purpose }: ConnectState,
 ): Promise<boolean> {
   // Without a code, the person cancelled (`error=access_denied`).
   const code = request.nextUrl.searchParams.get("code");
@@ -109,16 +111,17 @@ async function finish(
       code,
       verifier,
       redirectUri,
+      purpose,
     );
-    // The Drive permission was unticked: that's a refusal too.
+    // The permission was unticked: that's a refusal too.
     if (!allowed) return false;
     await withUserTransaction(user, (tx) =>
-      connectDrive(tx, { email, refreshToken }, settings.tokenKey),
+      SAVE[purpose](tx, { email, refreshToken }, settings.tokenKey),
     );
     return true;
   } catch (error) {
     if (!(error instanceof GoogleCallError) && !isGoogleError(error)) throw error;
-    log.warn("Google Drive wasn't connected", { code: error.code });
+    log.warn("Google wasn't connected", { for: purpose, code: error.code });
     return false;
   }
 }

@@ -149,10 +149,10 @@ No setup task. The plan (PR #169) and this list are the setup. No new package (p
 
 **Independent test**: quickstart, scenarios 1 and 2.
 
-- [ ] T005 [US1] Connect Google Calendar on the server, through the export's round trip, in src/modules/google/commands/calendar/connect.ts
+- [x] T005 [US1] Connect Google Calendar on the server, through the export's round trip, in src/modules/google/commands/calendar/connect.ts
   - **Blocked by**: T001, T004
   - **Covers**: AC-1.2 (server part), AC-1.3 (server part), AC-6.4, AC-6.5 (connecting part)
-  - **Files**: src/modules/google/commands/calendar/connect.ts (new), src/modules/google/index.ts, src/app/google/connect/route.ts, callback/route.ts, round-trip.ts, tests/integration/google-calendar-connect.test.ts (new), tests/integration/google-connect.test.ts
+  - **Files**: src/modules/google/commands/calendar/connect.ts (new), src/modules/google/index.ts, src/app/google/connect/route.ts, callback/route.ts, round-trip.ts, tests/integration/google-calendar-connect.test.ts (new), tests/integration/google-connect.test.ts, tests/integration/google-access.test.ts (the sweep), src/modules/google/{schemas,errors}.ts and rules/state.ts (`purposeOf`: where someone returns to when they took too long)
   - **Acceptance criteria**:
     - Both addresses as in [contracts/routes.md](contracts/routes.md) ("Google's round trip"), each visit checked against its own switches. Without `for`, the export is unchanged.
     - Cancelling, refusing or leaving out the calendar permission saves nothing, and returns to `/profile/google-calendar`.
