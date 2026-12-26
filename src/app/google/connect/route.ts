@@ -47,6 +47,11 @@ export async function GET(request: NextRequest) {
     settings.tokenKey,
     new Date(),
   );
-  const address = consentAddress(settings, { redirectUri, state, verifier });
+  const address = consentAddress(settings, {
+    purpose: "drive",
+    redirectUri,
+    state,
+    verifier,
+  });
   return setCookies(redirectTo(address), env, { nonce, verifier });
 }

@@ -105,13 +105,13 @@ async function finish(
   if (membership.member.id !== startedBy) return false;
 
   try {
-    const { email, refreshToken, filesAllowed } = await httpGoogleClient(settings).exchangeCode(
+    const { email, refreshToken, allowed } = await httpGoogleClient(settings).exchangeCode(
       code,
       verifier,
       redirectUri,
     );
     // The Drive permission was unticked: that's a refusal too.
-    if (!filesAllowed) return false;
+    if (!allowed) return false;
     await withUserTransaction(user, (tx) =>
       connectDrive(tx, { email, refreshToken }, settings.tokenKey),
     );

@@ -1,16 +1,19 @@
 /**
- * A fake Google (spec 011, research R13): a small HTTP server that stands in
- * for Google's consent screen, token address, Sheets and Drive, so tests and
- * local runs never reach the real one. It keeps everything in memory.
+ * A fake Google (spec 011, research R13; spec 013, research R14): a small HTTP
+ * server that stands in for Google's consent screen, token address, Sheets,
+ * Drive and Calendar, so tests and local runs never reach the real one. It keeps everything in memory.
  *
  * - **Strict where Google is**: PKCE, one-time codes, files only their own
  *   account can see, unique tab names, and a `batchUpdate` that applies whole
- *   or not at all. A request in a shape Google wouldn't take is refused.
- * - **Told to misbehave**: `mode` makes every API call busy, failing or slow;
+ *   or not at all. A calendar entry's id can't be used twice, not even after it
+ *   was deleted. A request in a shape Google wouldn't take is refused.
+ * - **Told to misbehave**: `mode` makes every API call busy, failing or slow, or
+ *   (`losing`) does the work and hangs up without an answer;
  *   `setAccountMode` does so for one account, and can keep its calls waiting
  *   until told otherwise; `failNext` queues single answers; `withdraw`, `trash` and `remove` do what
- *   a person can do in their Google account.
- * - **Looked at**: `spreadsheets` in tests, and a plain page at `/`.
+ *   a person can do in their Google account, and `changeEntry`, `deleteEntry`,
+ *   `addOwnEntry` and `deleteCalendar` what they can do in Google Calendar.
+ * - **Looked at**: `spreadsheets` and `calendars` in tests, and a plain page at `/`.
  *
  * Started by tests, by Playwright, and by `npm run fake:google`. Written in
  * plain TypeScript that Node 24 runs directly (no build step).
@@ -22,6 +25,7 @@ import type { AddressInfo } from "node:net";
 import { z } from "zod";
 
 const DRIVE_FILE = "https://www.googleapis.com/auth/drive.file";
+const CALENDAR = "https://www.googleapis.com/auth/calendar.app.created";
 
 /** Text only the fake writes, so a test can prove it reached no log or screen. */
 export const FAKE_MESSAGE = "fake-google-message-text";
@@ -122,6 +126,55 @@ const batchSchema = z.strictObject({
     .min(1),
 });
 
+const zoneSchema = z.string().refine((zone) => {
+  try {
+    return Boolean(new Intl.DateTimeFormat("en-US", { timeZone: zone }));
+  } catch {
+    return false;
+  }
+});
+const newCalendarSchema = z.strictObject({ summary: z.string().min(1), timeZone: zoneSchema });
+const entryTimeSchema = z.union([
+  z.strictObject({ dateTime: z.iso.datetime({ offset: true }), timeZone: zoneSchema }),
+  z.strictObject({ date: z.iso.date() }),
+]);
+/** Only what Homi may send (contracts/calendar-entry.md): anything else is refused. */
+const entrySchema = z
+  .strictObject({
+    // Google's own rule for an id the app chooses.
+    id: z.string().regex(/^[a-v0-9]{5,1024}$/),
+    status: z.literal("confirmed"),
+    summary: z.string(),
+    location: z.string().optional(),
+    description: z.string(),
+    start: entryTimeSchema,
+    end: entryTimeSchema,
+    transparency: z.enum(["opaque", "transparent"]),
+    reminders: z.strictObject({ useDefault: z.boolean(), overrides: z.array(z.never()) }),
+  })
+  .refine(({ start, end }) => {
+    if ("date" in start && "date" in end) return start.date < end.date;
+    if ("dateTime" in start && "dateTime" in end) {
+      return Date.parse(start.dateTime) < Date.parse(end.dateTime);
+    }
+    return false;
+  });
+
+export type FakeEntry = Omit<z.infer<typeof entrySchema>, "status"> & {
+  /** Google keeps a deleted entry, as cancelled. */
+  status: "confirmed" | "cancelled";
+  /** Who made it: Homi, or the person in Google Calendar. */
+  madeBy: "homi" | "person";
+};
+export type FakeCalendar = {
+  id: string;
+  summary: string;
+  timeZone: string;
+  /** The Google account it's in. */
+  owner: string;
+  entries: Map<string, FakeEntry>;
+};
+
 export type FakeCell = z.infer<typeof cellSchema>;
 export type FakeTab = {
   sheetId: number;
@@ -143,8 +196,8 @@ export type FakeSpreadsheet = {
 
 type Grant = { email: string; scope: string };
 type Code = Grant & { redirectUri: string; challenge: string };
-export type FakeMode = "ok" | "busy" | "failing" | "slow";
-const MODES: readonly FakeMode[] = ["ok", "busy", "failing", "slow"];
+export type FakeMode = "ok" | "busy" | "failing" | "slow" | "losing";
+const MODES: readonly FakeMode[] = ["ok", "busy", "failing", "slow", "losing"];
 /** One answer to give instead of the real one: a status, with Google's reason. */
 export type FakeFailure = {
   status: number;
@@ -157,7 +210,9 @@ export type FakeFailure = {
 export type FakeGoogle = {
   url: string;
   spreadsheets: Map<string, FakeSpreadsheet>;
-  /** Every call to the token, Sheets and Drive addresses, for example "POST /token". */
+  /** Every calendar that wasn't deleted, by its id. */
+  calendars: Map<string, FakeCalendar>;
+  /** Every call to the token, Sheets, Drive and Calendar addresses, for example "POST /token". */
   calls: string[];
   setMode(mode: FakeMode): void;
   /** The same for one Google account, over `setMode`; "ok" ends it. */
@@ -173,12 +228,29 @@ export type FakeGoogle = {
     challenge: string;
     /** The Drive permission ticked. True when left out. */
     files?: boolean;
+    /** The Calendar permission ticked. False when left out. */
+    calendar?: boolean;
   }): string;
   /** The person takes Homi's access away in their Google account. */
   withdraw(email: string): void;
   trash(fileId: string): void;
   /** Deleted for good. */
   remove(fileId: string): void;
+  /** The person changes an entry in Google Calendar. */
+  changeEntry(
+    calendarId: string,
+    entryId: string,
+    changes: Partial<Pick<FakeEntry, "summary" | "location" | "start" | "end">>,
+  ): void;
+  deleteEntry(calendarId: string, entryId: string): void;
+  /** The person adds an entry of their own; returns its id. */
+  addOwnEntry(calendarId: string, summary: string): string;
+  deleteCalendar(calendarId: string): void;
+  /**
+   * What an update of a deleted entry does: brings it back (the default, as
+   * others report), answers "not found", or answers that it's still cancelled.
+   */
+  setRestoring(answer: "restores" | "refuses" | "stays_cancelled"): void;
   /** Forgets everything, and answers normally again. */
   reset(): void;
   close(): Promise<void>;
@@ -201,6 +273,8 @@ export async function startFakeGoogle({
   slowMs = 60_000,
 }: { port?: number; slowMs?: number } = {}): Promise<FakeGoogle> {
   const spreadsheets = new Map<string, FakeSpreadsheet>();
+  const calendars = new Map<string, FakeCalendar>();
+  let restoring: Parameters<FakeGoogle["setRestoring"]>[0] = "restores";
   const codes = new Map<string, Code>();
   const refreshTokens = new Map<string, Grant>();
   const accessTokens = new Map<string, Grant>();
@@ -211,13 +285,24 @@ export async function startFakeGoogle({
   let mode: FakeMode = "ok";
   const accountModes = new Map<string, FakeMode | "waiting">();
 
-  const issueCode: FakeGoogle["issueCode"] = ({ email, redirectUri, challenge, files = true }) => {
+  const issueCode: FakeGoogle["issueCode"] = ({
+    email,
+    redirectUri,
+    challenge,
+    files = true,
+    calendar = false,
+  }) => {
     const code = `fake-code-${random()}`;
     codes.set(code, {
       email,
       redirectUri,
       challenge,
-      scope: ["openid", "email", ...(files ? [DRIVE_FILE] : [])].join(" "),
+      scope: [
+        "openid",
+        "email",
+        ...(files ? [DRIVE_FILE] : []),
+        ...(calendar ? [CALENDAR] : []),
+      ].join(" "),
     });
     return code;
   };
@@ -234,6 +319,33 @@ export async function startFakeGoogle({
     const file = spreadsheets.get(fileId);
     if (!file) throw new Error(`The fake Google has no file ${fileId}`);
     return file;
+  };
+
+  const knownEntry = (calendarId: string, entryId: string) => {
+    const entry = calendars.get(calendarId)?.entries.get(entryId);
+    if (!entry) throw new Error(`The fake Google has no entry ${entryId} in ${calendarId}`);
+    return entry;
+  };
+  const addOwnEntry: FakeGoogle["addOwnEntry"] = (calendarId, summary) => {
+    const calendar = calendars.get(calendarId);
+    if (!calendar) throw new Error(`The fake Google has no calendar ${calendarId}`);
+    const id = randomBytes(13).toString("hex");
+    const start = new Date(Date.now() + 86_400_000);
+    calendar.entries.set(id, {
+      id,
+      status: "confirmed",
+      summary,
+      description: "",
+      start: { dateTime: start.toISOString(), timeZone: calendar.timeZone },
+      end: {
+        dateTime: new Date(start.getTime() + 3_600_000).toISOString(),
+        timeZone: calendar.timeZone,
+      },
+      transparency: "opaque",
+      reminders: { useDefault: true, overrides: [] },
+      madeBy: "person",
+    });
+    return id;
   };
 
   function answerToken(form: URLSearchParams): unknown {
@@ -287,9 +399,11 @@ export async function startFakeGoogle({
     const token = /^Bearer (.+)$/.exec(request.headers.authorization ?? "")?.[1] ?? "";
     const grant = accessTokens.get(token);
     if (!grant) throw new Refusal(401, "authError");
-    if (!grant.scope.split(" ").includes(DRIVE_FILE)) {
+    const forCalendar = url.pathname.startsWith("/calendar/");
+    if (!grant.scope.split(" ").includes(forCalendar ? CALENDAR : DRIVE_FILE)) {
       throw new Refusal(403, "ACCESS_TOKEN_SCOPE_INSUFFICIENT");
     }
+    if (forCalendar) return answerCalendar(request.method, url, body, grant.email);
     const own = (fileId: string) => {
       const file = spreadsheets.get(fileId);
       // Another account's file looks like no file at all.
@@ -347,6 +461,63 @@ export async function startFakeGoogle({
     throw new Refusal(404, "notFound");
   }
 
+  /** The six calls of Google Calendar that Homi makes. */
+  function answerCalendar(
+    method: string | undefined,
+    url: URL,
+    body: string,
+    account: string,
+  ): unknown {
+    if (method === "POST" && url.pathname === "/calendar/v3/calendars") {
+      const input = parse(newCalendarSchema, body);
+      const id = `${randomBytes(16).toString("hex")}@group.calendar.google.com`;
+      calendars.set(id, { id, ...input, owner: account, entries: new Map() });
+      return { id };
+    }
+    const match = /^\/calendar\/v3\/calendars\/([^/]+)(\/events)?(?:\/([^/]+))?$/.exec(
+      url.pathname,
+    );
+    const calendar = calendars.get(decodeURIComponent(match?.[1] ?? ""));
+    // Another account's calendar looks like no calendar at all.
+    if (!match || !calendar || calendar.owner !== account) throw new Refusal(404, "notFound");
+    const [, , events, entryId] = match;
+    if (!events) {
+      if (entryId) throw new Refusal(404, "notFound");
+      if (method === "GET") return { id: calendar.id };
+      if (method !== "DELETE") throw new Refusal(404, "notFound");
+      calendars.delete(calendar.id);
+      return undefined;
+    }
+
+    // Google's own default would email people about it.
+    if (url.searchParams.get("sendUpdates") !== "none") throw new Refusal(400, "badRequest");
+    if (method === "POST" && !entryId) {
+      const entry = parse(entrySchema, body);
+      // An id is taken for good, also by an entry that was deleted.
+      if (calendar.entries.has(entry.id)) throw new Refusal(409, "duplicate");
+      calendar.entries.set(entry.id, { ...entry, madeBy: "homi" });
+      return { status: "confirmed" };
+    }
+    const before = calendar.entries.get(entryId ?? "");
+    if (!before) throw new Refusal(404, "notFound");
+    if (method === "PUT") {
+      const entry = parse(entrySchema, body);
+      if (entry.id !== before.id) throw new Refusal(400, "badRequest");
+      if (before.status === "cancelled" && restoring !== "restores") {
+        if (restoring === "refuses") throw new Refusal(404, "notFound");
+        return { status: "cancelled" };
+      }
+      calendar.entries.set(entry.id, { ...entry, madeBy: before.madeBy });
+      return { status: "confirmed" };
+    }
+    if (method === "DELETE") {
+      if (before.status === "cancelled") throw new Refusal(410, "deleted");
+      before.status = "cancelled";
+      return undefined;
+    }
+    throw new Refusal(404, "notFound");
+  }
+
   /** Google's screen: who, which permissions, and Allow or Cancel. */
   function consentPage(url: URL, response: ServerResponse): void {
     const query = url.searchParams;
@@ -355,13 +526,24 @@ export async function startFakeGoogle({
     const hidden = ["redirect_uri", "state", "code_challenge"]
       .map((name) => `<input type="hidden" name="${name}" value="${escape(query.get(name)!)}">`)
       .join("");
+    const asked = query.get("scope")!.split(" ");
+    const permissions = [
+      { scope: DRIVE_FILE, name: "files", label: "Files Homi creates in Google Drive" },
+      { scope: CALENDAR, name: "calendar", label: "Calendars Homi creates in Google Calendar" },
+    ]
+      .filter(({ scope }) => asked.includes(scope))
+      .map(
+        ({ name, label }) =>
+          `<p><label><input name="${name}" type="checkbox" value="1" checked> ${label}</label></p>`,
+      )
+      .join("");
     page(
       response,
       "Fake Google",
       `<p>Homi asks for: ${escape(query.get("scope")!)}</p>
       <form action="/consent" method="get">${hidden}
         <p><label>Google account <input name="email" type="email" value="dana.drive@example.com" required></label></p>
-        <p><label><input name="files" type="checkbox" value="1" checked> Files Homi creates in Google Drive</label></p>
+        ${permissions}
         <button name="answer" value="allow">Allow</button>
         <button name="answer" value="cancel">Cancel</button>
       </form>`,
@@ -379,6 +561,7 @@ export async function startFakeGoogle({
         redirectUri,
         challenge: query.get("code_challenge") ?? "",
         files: query.get("files") === "1",
+        calendar: query.get("calendar") === "1",
       });
       back.searchParams.set("code", code);
     } else {
@@ -388,7 +571,7 @@ export async function startFakeGoogle({
     redirect(response, back.href);
   }
 
-  /** The plain page at `/`: how it answers, and every spreadsheet's tabs. */
+  /** The plain page at `/`: how it answers, every spreadsheet, and every calendar's entries. */
   function homePage(response: ServerResponse): void {
     const button = (action: string, value: string, label: string) =>
       `<button name="${action}" value="${escape(value)}">${escape(label)}</button>`;
@@ -398,12 +581,28 @@ export async function startFakeGoogle({
         (${escape(file.owner)}${file.trashed ? ", in the trash" : ""})
         ${button("trash", file.id, "Move to trash")} ${button("withdraw", file.owner, "Withdraw Homi's access")}</li>`,
     );
+    const withCalendars = [...calendars.values()].reverse().map((calendar) => {
+      const entries = [...calendar.entries.values()]
+        .filter((entry) => entry.status === "confirmed")
+        .map((entry) => {
+          const both = `${calendar.id}|${entry.id}`;
+          return `<li>${escape(entry.summary)}: ${escape(shownTimes(entry))}
+            ${entry.location ? `(${escape(entry.location)})` : ""} ${escape(entry.description)}
+            ${button("changeEntry", both, "Change it")} ${button("deleteEntry", both, "Delete it")}</li>`;
+        });
+      return `<li>${escape(calendar.summary)} (${escape(calendar.owner)}, ${escape(calendar.timeZone)})
+        ${button("addOwnEntry", calendar.id, "Add an entry of your own")}
+        ${button("deleteCalendar", calendar.id, "Delete the calendar")}
+        ${button("withdraw", calendar.owner, "Withdraw Homi's access")}
+        <ul>${entries.join("") || "<li>No entries</li>"}</ul></li>`;
+    });
     page(
       response,
       "Fake Google",
       `<form action="/control" method="post">
         <p>Answers now: <strong>${mode}</strong> ${MODES.map((each) => button("mode", each, each)).join(" ")}</p>
         <h2>Spreadsheets</h2><ul>${files.join("") || "<li>None yet</li>"}</ul>
+        <h2>Calendars</h2><ul>${withCalendars.join("") || "<li>None yet</li>"}</ul>
       </form>`,
     );
   }
@@ -431,6 +630,16 @@ export async function startFakeGoogle({
     if (account && accountMode) setAccountMode(account, accountMode);
     const email = form.get("withdraw");
     if (email) withdraw(email);
+    const [calendarId, entryId] = (form.get("changeEntry") ?? form.get("deleteEntry") ?? "").split(
+      "|",
+    );
+    const entry = calendars.get(calendarId ?? "")?.entries.get(entryId ?? "");
+    if (entry && form.has("changeEntry")) entry.summary = `${entry.summary} (changed in Google)`;
+    if (entry && form.has("deleteEntry")) entry.status = "cancelled";
+    if (calendars.has(form.get("addOwnEntry") ?? "")) {
+      addOwnEntry(form.get("addOwnEntry")!, "The person's own");
+    }
+    calendars.delete(form.get("deleteCalendar") ?? "");
     redirect(response, "/");
   }
 
@@ -484,7 +693,10 @@ export async function startFakeGoogle({
         ? answerToken(new URLSearchParams(body))
         : answerApi(request, url, body);
       if (refusal) throw refusal;
-      json(response, 200, answer);
+      // The work is done, and nobody hears of it.
+      if (now === "losing" && !isToken) return void response.destroy();
+      if (answer === undefined) response.writeHead(204).end();
+      else json(response, 200, answer);
     } catch (error) {
       if (!(error instanceof Refusal)) throw error;
       const { status, reason } = error;
@@ -513,6 +725,7 @@ export async function startFakeGoogle({
   return {
     url: `http://127.0.0.1:${(server.address() as AddressInfo).port}`,
     spreadsheets,
+    calendars,
     calls,
     setMode: (next) => {
       mode = next;
@@ -532,8 +745,26 @@ export async function startFakeGoogle({
     remove: (fileId) => {
       spreadsheets.delete(known(fileId).id);
     },
+    changeEntry: (calendarId, entryId, changes) => {
+      Object.assign(knownEntry(calendarId, entryId), changes);
+    },
+    deleteEntry: (calendarId, entryId) => {
+      knownEntry(calendarId, entryId).status = "cancelled";
+    },
+    addOwnEntry,
+    deleteCalendar: (calendarId) => {
+      if (!calendars.delete(calendarId)) {
+        throw new Error(`The fake Google has no calendar ${calendarId}`);
+      }
+    },
+    setRestoring: (answer) => {
+      restoring = answer;
+    },
     reset: () => {
-      for (const each of [spreadsheets, codes, refreshTokens, accessTokens]) each.clear();
+      for (const each of [spreadsheets, calendars, codes, refreshTokens, accessTokens]) {
+        each.clear();
+      }
+      restoring = "restores";
       calls.length = 0;
       failures = [];
       writeFailure = undefined;
@@ -642,6 +873,21 @@ function shown(cell: FakeCell): string {
   const moment = new Date(Math.round(Date.UTC(1899, 11, 30) + value.numberValue * 86_400_000));
   const iso = moment.toISOString();
   return type === "DATE" ? iso.slice(0, 10) : iso.slice(0, 16).replace("T", " ");
+}
+
+/** When an entry is, as the person would read it. */
+function shownTimes({ start, end }: FakeEntry): string {
+  const shownTime = (time: FakeEntry["start"]) =>
+    "date" in time
+      ? time.date
+      : new Date(time.dateTime).toLocaleString("en-GB", {
+          timeZone: time.timeZone,
+          dateStyle: "medium",
+          timeStyle: "short",
+        });
+  // Google's last day isn't part of the entry.
+  const until = "date" in end ? `before ${end.date}` : shownTime(end);
+  return `${shownTime(start)} – ${until}`;
 }
 
 function escape(text: string): string {

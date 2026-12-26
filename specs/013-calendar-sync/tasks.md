@@ -116,7 +116,7 @@ No setup task. The plan (PR #169) and this list are the setup. No new package (p
     - A kid, an outsider, a removed member and a member of a deleted house get nothing (tasks-access.test.ts).
   - **How to test manually**: `npm run db:reset && npm run test:integration -- tasks-personal-calendar`: passes. The app looks as before.
 
-- [ ] T004 Add the six calendar calls, the fake Google's calendars and the setup guide's part, in src/modules/google/client/http.ts and tests/fakes/google-server.ts
+- [x] T004 Add the six calendar calls, the fake Google's calendars and the setup guide's part, in src/modules/google/client/http.ts and tests/fakes/google-server.ts
   - **Blocked by**: T002
   - **Covers**: AC-6.4 (request part), AC-6.7 (log part)
   - **Files**:

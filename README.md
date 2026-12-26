@@ -153,15 +153,15 @@ It prints `heartbeat: done.`, or what went wrong. On the test project and produc
 
 Phone notifications are signed with a push key pair, one per environment. `npm run vapid-keys` prints a new pair and saves nothing; [docs/runbooks/push-keys.md](docs/runbooks/push-keys.md) says where each pair goes. Locally they're optional: without them the app prints a warning and sends no phone notifications.
 
-### Export to Google Sheets, without Google
+### Google Sheets and Google Calendar, without Google
 
-Locally, Homi talks to a fake Google, so the export can be tried without a Google account and nothing reaches a real Drive. Start it in its own terminal, next to `npm run dev`:
+Locally, Homi talks to a fake Google, so the export and Calendar sync can be tried without a Google account and nothing reaches a real Drive or calendar. Start it in its own terminal, next to `npm run dev`:
 
 ```bash
 npm run fake:google
 ```
 
-Its page, http://127.0.0.1:3010, shows the spreadsheets Homi made with their tabs, and can make it answer as busy, failing or slow. It forgets everything when it stops.
+Its page, http://127.0.0.1:3010, shows the spreadsheets Homi made with their tabs, and the calendars with their entries. Its buttons do what a person can do in Google (change or delete an entry, delete a calendar, withdraw Homi's access), and make it answer as busy, failing or slow, or do the work and lose the answer. It forgets everything when it stops.
 
 A spreadsheet kept up to date is refreshed once a night. To see it without waiting, with the app and the fake Google running, make every kept spreadsheet on this computer due again and run the job:
 
