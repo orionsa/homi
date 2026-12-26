@@ -19,6 +19,7 @@ export {
   type RefreshOptions,
 } from "./commands/refresh";
 export { releaseMember } from "./commands/release";
+export { getCalendarScreen, type CalendarScreen } from "./queries/calendar-screen";
 export { getExportScreen, type ExportScreen } from "./queries/export-screen";
 export { MAX_MONTHS } from "./rules/export-range";
 export { GOOGLE_ERROR_CODES, GoogleError, isGoogleError, type GoogleErrorCode } from "./errors";

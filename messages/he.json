@@ -2386,5 +2386,20 @@
       "confirm": "ניתוק",
       "cancel": "ביטול"
     }
+  },
+  "googleCalendar": {
+    "title": "סנכרון ל־Google Calendar",
+    "intro": "הפגישות והאירועים שלכם, ב־Google Calendar שלכם.",
+    "open": "הגדרות Google Calendar",
+    "what": "הפגישות שאישרתם והאירועים שאתם משתתפים בהם יופיעו ב־Google Calendar שלכם, מהיום והלאה.",
+    "where": "הם נכנסים ליומן חדש בשם \"Homi\", בחשבון Google שלכם.",
+    "access": "הומי לא יכולה לראות את היומנים האחרים שלכם.",
+    "changes": "את השינויים עושים בהומי. מה שתשנו ב־Google Calendar לא יגיע להומי.",
+    "account": "חשבון Google שלכם",
+    "notConnected": "לא מחובר",
+    "connectedAs": "מחובר בתור {email}",
+    "connect": "חיבור Google Calendar",
+    "cancelled": "Google Calendar לא חובר, ושום דבר לא נשמר. אפשר לנסות שוב.",
+    "notSetUp": "Google Calendar לא מוגדר כאן."
   }
 }

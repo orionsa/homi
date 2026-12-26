@@ -451,6 +451,11 @@ export async function startFakeGoogle({
         })),
       };
     }
+    // Only for scripts/check-google-calendar.ts: does the access still work?
+    if (request.method === "GET" && pathname === "/drive/v3/files") {
+      const files = [...spreadsheets.values()].filter((each) => each.owner === grant.email);
+      return { files: files.map(({ id }) => ({ id })) };
+    }
     const file = /^\/drive\/v3\/files\/([\w-]+)$/.exec(pathname);
     if (request.method === "GET" && file) return { trashed: own(file[1]!).trashed };
     if (request.method === "PATCH" && file) {
@@ -461,7 +466,7 @@ export async function startFakeGoogle({
     throw new Refusal(404, "notFound");
   }
 
-  /** The six calls of Google Calendar that Homi makes. */
+  /** The six calls of Google Calendar that Homi makes, and one its check makes. */
   function answerCalendar(
     method: string | undefined,
     url: URL,
@@ -489,6 +494,12 @@ export async function startFakeGoogle({
       return undefined;
     }
 
+    // Only for scripts/check-google-calendar.ts: was it deleted?
+    if (method === "GET" && entryId) {
+      const entry = calendar.entries.get(entryId);
+      if (!entry) throw new Refusal(404, "notFound");
+      return { status: entry.status };
+    }
     // Google's own default would email people about it.
     if (url.searchParams.get("sendUpdates") !== "none") throw new Refusal(400, "badRequest");
     if (method === "POST" && !entryId) {

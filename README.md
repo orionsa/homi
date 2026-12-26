@@ -172,6 +172,14 @@ npm run job -- google-sheets-refresh
 
 The first command only ever works on the local database. Between midnight and 03:00 the job still waits for 03:00, as it would for real.
 
+Three things about Google Calendar can only be checked with the real one. With real Google set up locally ([setup guide, 9.7](docs/runbooks/accounts-setup.md#97-trying-real-google-on-your-own-computer-optional)), and both Google Sheets and Google Calendar connected by the same adult in the local app, run:
+
+```bash
+npm run google:check-calendar
+```
+
+It makes a calendar called "Homi check", asks you to delete things in it by hand, and prints three answers. It never touches another calendar, removes its own at the end, and prints no address, id or token.
+
 If your `.env.local` is older than this, run `npm run setup:local` once to add its settings. The real Google settings are in the [setup guide, part 9](docs/runbooks/accounts-setup.md#9-google-sheets-export).
 
 ### Fixed test address

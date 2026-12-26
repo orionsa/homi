@@ -86,6 +86,7 @@ describe("google access", () => {
     ] as const) {
       const tried = {
         getExportScreen: await outcome(world.screenOf(user)),
+        getCalendarScreen: await outcome(as(user, google.getCalendarScreen)),
         startExport: await outcome(world.start(user)),
         connectDrive: await outcome(as(user, (tx) => google.connectDrive(tx, grant, key))),
         connectCalendar: await outcome(as(user, (tx) => google.connectCalendar(tx, grant, key))),
@@ -141,6 +142,7 @@ describe("google access", () => {
       "connectDrive",
       "disconnectDrive",
       "eraseMember",
+      "getCalendarScreen",
       "getExportScreen",
       "releaseMember",
       "runExport",

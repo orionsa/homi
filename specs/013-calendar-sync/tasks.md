@@ -167,7 +167,7 @@ No setup task. The plan (PR #169) and this list are the setup. No new package (p
     - Two connects at once give one connection. A `state` for the export can't finish a calendar visit, or the reverse. A kid, someone without a house and a signed-out caller are refused.
   - **How to test manually**: `npm run test:integration -- google`: passes. The screen that uses this comes in T006.
 
-- [ ] T006 [US1] Add the Google Calendar screen with connecting, its card in Profile, and the check with real Google, in src/app/(app)/(shell)/profile/google-calendar/page.tsx
+- [x] T006 [US1] Add the Google Calendar screen with connecting, its card in Profile, and the check with real Google, in src/app/(app)/(shell)/profile/google-calendar/page.tsx
   - **Blocked by**: T005
   - **Covers**: AC-1.1, AC-1.2 (screen part), AC-1.3, AC-6.8 (pages part)
   - **Files**:
@@ -175,7 +175,8 @@ No setup task. The plan (PR #169) and this list are the setup. No new package (p
     - src/modules/google/queries/calendar-screen.ts (new), src/modules/google/index.ts;
     - messages/he.json, messages/en.json (`googleCalendar.*`);
     - scripts/check-google-calendar.ts (new, + test), package.json (`google:check-calendar`), README.md;
-    - tests/e2e/google-calendar.spec.ts, tests/e2e/production/google-calendar.spec.ts, tests/integration/google-calendar-screen.test.ts (new).
+    - tests/e2e/google-calendar.spec.ts, tests/e2e/production/google-calendar.spec.ts, tests/integration/google-calendar-screen.test.ts (new);
+    - (shell)/profile/release-gate.test.ts (new: the page and the card ask for both switches), tests/e2e/look/addresses.ts (the new page, in both looks), tests/fakes/google-server.ts (two looks only the check makes), tests/integration/google-access.test.ts (the sweep), docs/architecture/architecture.md.
   - **Acceptance criteria**:
     - `getCalendarScreen` never returns a token. The screen has the "Not connected" state and the connected account; the other states come in T009, T010 and T011.
     - Without the Google settings the screen says it isn't set up here, and offers nothing else.
