@@ -5,6 +5,7 @@ The last check before documents and renewals go live, and then the `documents` r
 ## Change log
 
 - 2026-12-22: First version (task T024). Speed not measured yet (see "Speed and storage").
+- 2026-12-26: Section 2 closed on the product owner's overall result in production.
 
 ## What's new
 
@@ -54,7 +55,7 @@ After merging: turn on `documents` in production and open Documents there.
 
 New in [pre-production checks](../../docs/pre-production-checks.md), for your next round on a real phone: attaching a photo from the camera roll, and opening a document's PDF from the installed app.
 
-- Date and result: *(to fill in)*
+- Date and result: **2026-12-26, closed by the product owner:** the switch is on in production, and in the owner's testing there "everything seems to be working". This is an overall result: the scenarios weren't recorded one by one.
 
 ## 3. Follow-ups
 

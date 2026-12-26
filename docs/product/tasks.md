@@ -8,6 +8,7 @@ Tasks replace the WhatsApp group: every household job has a clear owner, a statu
 - 2026-12-14: Any adult can mark any task done; until notifications exist, a decline shows on the task, tasks waiting for an answer are listed first in Tasks, and reminders are added with notifications (spec 007) (product owner).
 - 2026-12-16: The reminder field arrives with notifications, starting from the house's default (spec 008) (product owner).
 - 2026-12-19: Renewal tasks from documents are ordinary to-dos; marking one done asks "Renewed until?" (spec 010, accepted with the spec; plan).
+- 2026-12-26: Google Calendar sync (phase 2): a separate "Homi" calendar, accepted appointments and events, one way (spec 013) (product owner).
 
 ## Two kinds of task
 
@@ -85,4 +86,4 @@ When a task is marked done, the app asks "Did this cost anything?" Yes opens a p
 
 ## Phase 2
 
-**Google Calendar sync:** appointments appear in the assignee's Google Calendar and update when changed in the app.
+**Google Calendar sync** ([spec 013](../../specs/013-calendar-sync/spec.md)): any adult can connect their own Google Calendar. Appointments they've accepted (or assigned to themselves) appear there in a separate "Homi" calendar and update when changed in the app, along with the [events](events.md#on-the-calendar) they take part in. To-dos don't. It goes one way: changes made in Google Calendar don't reach Homi, and the next change in Homi overwrites them.

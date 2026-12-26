@@ -5,6 +5,7 @@ The last check before the new look goes live, and then the `look` release switch
 ## Change log
 
 - 2026-12-25: First version (task T014). Speed not measured yet (see "Speed").
+- 2026-12-26: Section 2 closed on the product owner's overall result in production.
 
 ## What's new
 
@@ -58,7 +59,7 @@ SC-001 (it no longer looks like a generic application) and SC-002 (each main scr
 
 In [pre-production checks](../../docs/pre-production-checks.md), for your next round on a real phone: the status bar and loading screen in the new look, and Today's minutes after a break.
 
-- Date and result: *(to fill in)*
+- Date and result: **2026-12-26, closed by the product owner:** the switch is on in production, and in the owner's testing there "everything seems to be working". This is an overall result: the scenarios weren't recorded one by one. T015 and T016 (removing the old design) still wait for two weeks with `look` on, so 2027-01-09 at the earliest, and for the owner's agreement.
 
 ## 3. Follow-ups
 

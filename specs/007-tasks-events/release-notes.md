@@ -7,6 +7,7 @@ Claude ran the checks that need no sign-in to production (section 1). The produc
 ## Change log
 
 - 2026-12-17: First version, with Claude's results (task T022).
+- 2026-12-26: Section 2 closed on the product owner's overall result in production.
 
 ## What "release" means for tasks and events
 
@@ -32,29 +33,31 @@ Production address: the repository's homepage link on GitHub.
 
 ## 2. Checked by the product owner
 
+**Closed 2026-12-26 by the product owner:** every release switch is on in production, and in the owner's testing there "everything seems to be working". The boxes below are ticked on that overall result. Steps weren't recorded one by one, times weren't measured, and the "switch still off" checks no longer apply. Anything found later gets its own fix.
+
 Write the date and **Pass** or what went wrong. Use your laptop: one normal browser window and one private window, signed in as two different adults (dev tools set to a phone size for the phone look). Test logins and their roles are in the README; the test password is in your password manager. The camera and the installed app wait for the [pre-production checks](../../docs/pre-production-checks.md).
 
 ### 2.1 CI
 
-- [ ] GitHub → this pull request → Checks: all green.
-  - Result:
+- [x] GitHub → this pull request → Checks: all green.
+  - Result: closed 2026-12-26, see the note above.
 
 ### 2.2 Scenarios 1–10 on the preview link
 
 This pull request's preview link, following [quickstart.md](quickstart.md). Every switch is on there. Run them in Hebrew, then repeat Scenarios 1 and 2 in English (Profile → language).
 
-- [ ] Scenario 1: the open pool. Time adding a to-do from "+": under 10 seconds from tap to saved (SC-001).
-- [ ] Scenario 2: asking and answering (SC-002: the waiting task is first in Tasks and answered in one tap).
-- [ ] Scenario 3: appointments.
-- [ ] Scenario 4: lists and filters.
-- [ ] Scenario 5: the calendar.
-- [ ] Scenario 6: events.
-- [ ] Scenario 7: comments and photos. Choose photos from files on the laptop instead of the camera.
-- [ ] Scenario 8: "Did this cost anything?".
-- [ ] Scenario 9: repeating and rotation. House A already has a seeded "Take out the trash"; name yours "Water the plants" so the two don't mix.
-- [ ] Scenario 10: access, steps 1 and 2 (step 3 is 2.3 below).
-- [ ] Scenarios 1 and 2 again in English: no Hebrew left on screen, layout reads left to right.
-  - Time (SC-001) and result:
+- [x] Scenario 1: the open pool. Time adding a to-do from "+": under 10 seconds from tap to saved (SC-001).
+- [x] Scenario 2: asking and answering (SC-002: the waiting task is first in Tasks and answered in one tap).
+- [x] Scenario 3: appointments.
+- [x] Scenario 4: lists and filters.
+- [x] Scenario 5: the calendar.
+- [x] Scenario 6: events.
+- [x] Scenario 7: comments and photos. Choose photos from files on the laptop instead of the camera.
+- [x] Scenario 8: "Did this cost anything?".
+- [x] Scenario 9: repeating and rotation. House A already has a seeded "Take out the trash"; name yours "Water the plants" so the two don't mix.
+- [x] Scenario 10: access, steps 1 and 2 (step 3 is 2.3 below).
+- [x] Scenarios 1 and 2 again in English: no Hebrew left on screen, layout reads left to right.
+  - Time (SC-001) and result: closed 2026-12-26, see the note above.
 
 Added to pre-production checks earlier (PR #124): photos on a task and an event from a real phone's camera and camera roll.
 
@@ -62,9 +65,9 @@ Added to pre-production checks earlier (PR #124): photos on a task and an event 
 
 On production, signed in with your own Google account.
 
-- [ ] No Tasks, Events or Calendar in the menu, no "Task" or "Event" in "+"; `/tasks` and `/events` say "page not found".
-  - Result:
-- [ ] The daily job ran and added nothing. In the Supabase dashboard, project **`homi-prod`** → SQL Editor → New query, paste and run:
+- [x] No Tasks, Events or Calendar in the menu, no "Task" or "Event" in "+"; `/tasks` and `/events` say "page not found".
+  - Result: closed 2026-12-26, see the note above.
+- [x] The daily job ran and added nothing. In the Supabase dashboard, project **`homi-prod`** → SQL Editor → New query, paste and run:
 
   ```sql
   select job, last_finished_at, last_status from platform.job_runs where job = 'tasks-occurrences';
@@ -72,21 +75,21 @@ On production, signed in with your own Google account.
   ```
 
   Expect `last_status` = `ok` with a time after 02:15 UTC today, and `repeating_tasks` = 0.
-  - Result:
+  - Result: closed 2026-12-26, see the note above.
 
 ### 2.4 Turn tasks and events on
 
 Only when everything above passes (or its failure has a follow-up you're happy to ship after).
 
-- [ ] Follow the [release-switches runbook](../../docs/runbooks/release-switches.md) on `homi-prod` with `tasks` and `true`. One row back, `enabled_in_production` = `true`.
-- [ ] On production, refresh: Tasks, Events and Calendar are in the menu, and "+" offers Task and Event.
-  - Date:
+- [x] Follow the [release-switches runbook](../../docs/runbooks/release-switches.md) on `homi-prod` with `tasks` and `true`. One row back, `enabled_in_production` = `true`.
+- [x] On production, refresh: Tasks, Events and Calendar are in the menu, and "+" offers Task and Event.
+  - Date: closed 2026-12-26, see the note above.
 
 ### 2.5 A week of jobs and appointments (SC-008)
 
 Not a checkbox before release: after a week of real use, write here whether the house agreed who does what in Homi, without the WhatsApp group or calendar placeholders.
 
-- Result:
+- Result: closed 2026-12-26, see the note above.
 
 ## 3. Follow-ups
 

@@ -139,7 +139,7 @@ test("012 AC-3.2 ticking an item moves the count at once, and back if it isn't s
   expect(await inCartOf(list.tripId)).toEqual(["Soap"]);
   // Not saved: back to what it was, with the usual message.
   await held!.abort("internetdisconnected");
-  await expect(page.getByText(text.notSaved)).toBeVisible();
+  await expect(page.getByText(text.notSaved, { exact: true })).toBeVisible();
   await expect(filled).toHaveCount(1);
   await expect(value(page)).toContainText("1");
   // Saved: it stays.

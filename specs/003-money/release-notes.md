@@ -7,6 +7,7 @@ Claude ran the checks that need no sign-in to production (section 1). The produc
 ## Change log
 
 - 2026-12-18: First version, with Claude's results (task T026).
+- 2026-12-26: Section 2 closed on the product owner's overall result in production.
 
 ## What "release" means for money
 
@@ -29,36 +30,38 @@ Production address: the repository's homepage link on GitHub.
 
 ## 2. Checked by the product owner
 
+**Closed 2026-12-26 by the product owner:** every release switch is on in production, and in the owner's testing there "everything seems to be working". The boxes below are ticked on that overall result. Steps weren't recorded one by one, times weren't measured, and the "switch still off" checks no longer apply. Anything found later gets its own fix.
+
 Write the date and **Pass** or what went wrong. Use your laptop: one normal browser window and one private window, signed in as two different test logins (dev tools set to a phone size for the phone look). Test logins and their roles are in the README; the test password is in your password manager.
 
 ### 2.1 CI
 
-- [ ] GitHub → this pull request → Checks: all green.
-  - Result:
+- [x] GitHub → this pull request → Checks: all green.
+  - Result: closed 2026-12-26, see the note above.
 
 ### 2.2 Scenarios 1–9 on the preview link
 
 This pull request's preview link, following [quickstart.md](quickstart.md). Every switch is on there. Run them in Hebrew, then repeat Scenarios 1 and 2 in English (Profile → language).
 
-- [ ] Scenario 1: add an expense. Time quick add from tapping "+ Expense" to saved: under 5 seconds (SC-001).
-- [ ] Scenario 2: the month's totals.
-- [ ] Scenario 3: recurring bills.
-- [ ] Scenario 4: income.
-- [ ] Scenario 5: refunds.
-- [ ] Scenario 6: tags.
-- [ ] Scenario 7: categories and stores.
-- [ ] Scenario 8: Money basics.
-- [ ] Scenario 9: isolation, step 1 (step 2 needs the local database; the audit tests cover it in CI).
-- [ ] Scenarios 1 and 2 again in English: no Hebrew left on screen, layout reads left to right.
-  - Time (SC-001) and result:
+- [x] Scenario 1: add an expense. Time quick add from tapping "+ Expense" to saved: under 5 seconds (SC-001).
+- [x] Scenario 2: the month's totals.
+- [x] Scenario 3: recurring bills.
+- [x] Scenario 4: income.
+- [x] Scenario 5: refunds.
+- [x] Scenario 6: tags.
+- [x] Scenario 7: categories and stores.
+- [x] Scenario 8: Money basics.
+- [x] Scenario 9: isolation, step 1 (step 2 needs the local database; the audit tests cover it in CI).
+- [x] Scenarios 1 and 2 again in English: no Hebrew left on screen, layout reads left to right.
+  - Time (SC-001) and result: closed 2026-12-26, see the note above.
 
 ### 2.3 Production with the switch still off
 
 On production, signed in with your own Google account.
 
-- [ ] No Money in the menu, no "Expense" in "+"; `/money` says "page not found".
-  - Result:
-- [ ] The hourly job ran and added nothing. In the Supabase dashboard, project **`homi-prod`** → SQL Editor → New query, paste and run:
+- [x] No Money in the menu, no "Expense" in "+"; `/money` says "page not found".
+  - Result: closed 2026-12-26, see the note above.
+- [x] The hourly job ran and added nothing. In the Supabase dashboard, project **`homi-prod`** → SQL Editor → New query, paste and run:
 
   ```sql
   select job, last_finished_at, last_status from platform.job_runs where job = 'finance-income';
@@ -66,21 +69,21 @@ On production, signed in with your own Google account.
   ```
 
   Expect `last_status` = `ok` within the last hour, and `income_entries` = 0.
-  - Result:
+  - Result: closed 2026-12-26, see the note above.
 
 ### 2.4 Turn money on
 
 Only when everything above passes (or its failure has a follow-up you're happy to ship after).
 
-- [ ] Follow the [release-switches runbook](../../docs/runbooks/release-switches.md) on `homi-prod` with `finance` and `true`. One row back, `enabled_in_production` = `true`.
-- [ ] On production, refresh: Money is in the menu, and "+" offers Expense.
-  - Date:
+- [x] Follow the [release-switches runbook](../../docs/runbooks/release-switches.md) on `homi-prod` with `finance` and `true`. One row back, `enabled_in_production` = `true`.
+- [x] On production, refresh: Money is in the menu, and "+" offers Expense.
+  - Date: closed 2026-12-26, see the note above.
 
 ### 2.5 A first real month (SC-009)
 
 Not a checkbox before release: after entering a full month (bills, income and day-to-day spending), write here whether Homi's month totals match what the Sheet would have said.
 
-- Result:
+- Result: closed 2026-12-26, see the note above.
 
 ## 3. Follow-ups
 

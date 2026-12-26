@@ -7,6 +7,7 @@ The last check before the dashboard and monthly budgets go live, and then the `d
 - 2026-12-18: First version (task T019), without speed measurements at the product owner's request.
 - 2026-12-19: T020 built: the old month summary is removed in its own pull request, merged once `dashboard` is on in production.
 - 2026-12-19: The owner's first round (section 2) and its follow-up (section 3).
+- 2026-12-26: Section 2 closed on the product owner's overall result in production.
 
 ## What's new
 
@@ -50,7 +51,7 @@ After merging: turn on `dashboard` in production and open Money there.
   - **B3, B6** (the 100% alert, and a jump straight past 100%): the alert was in the notifications list, but no Chrome notification came. A real gap: money's actions left sending to the once-a-minute job, which never runs locally. Fixed, see section 3.
   - **B7** (a ₪500 expense dated last month): the checklist was unclear; it's an expense, not a budget. Budgets can't be set for past months by design (AC-1.2, AC-1.3). Quickstart reworded.
   - **C7** (the seeded refund): the quickstart named the wrong category. It's the winter coat in Clothes. Quickstart corrected.
-  - Still to do: B3, B6, B7, C7 again, and production after T020 (#142) was merged.
+  - B3, B6, B7, C7 again, and production after T020 (#142) was merged: **closed 2026-12-26** on the owner's overall result in production, without repeating each one on record.
 
 ## 3. Follow-ups
 
