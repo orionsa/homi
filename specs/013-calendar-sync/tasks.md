@@ -100,7 +100,7 @@ No setup task. The plan (PR #169) and this list are the setup. No new package (p
 - [x] T003 [P] [US3] Add the two reads of what belongs in an adult's calendar, in src/modules/tasks/queries/personal-calendar.ts
   - **Blocked by**: none
   - **Covers**: AC-1.4 (list part), AC-3.1 (list part), AC-3.2 (list part), AC-3.4 (list part), AC-3.5 (list part), AC-3.6 (list part), AC-3.7 (list part), AC-3.8 (list part)
-  - **Files**: src/modules/tasks/queries/personal-calendar.ts (new), src/modules/tasks/index.ts, tests/integration/tasks-personal-calendar.test.ts (new), tests/integration/tasks-access.test.ts
+  - **Files**: src/modules/tasks/queries/personal-calendar.ts (new), src/modules/tasks/index.ts, src/modules/tasks/schemas.ts, tests/integration/tasks-personal-calendar.test.ts (new), tests/integration/tasks-access.test.ts
   - **Acceptance criteria**:
     - `listForPersonalCalendar` and `personalCalendarFingerprint` as in [data-model.md](data-model.md) ("Reads in tasks") and research R3, under the caller's own row level security, for the caller only.
     - A done appointment counts only if it was accepted before. To-dos never count, renewal tasks included.

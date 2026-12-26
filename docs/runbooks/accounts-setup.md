@@ -560,7 +560,7 @@ Don't change the other two clients, "Homi web" (sign-in) and "Homi backup".
 
 ### 9.4 Make the token keys
 
-The key encrypts each person's access to their Drive before Homi stores it. Make one for Preview and **a different one** for Production: run this twice in a terminal, and save each result in your password manager with its name.
+The key encrypts each person's access to their Drive or calendar before Homi stores it. Make one for Preview and **a different one** for Production: run this twice in a terminal, and save each result in your password manager with its name.
 
 ```bash
 openssl rand -base64 32
@@ -596,6 +596,6 @@ If the backup does stop, reconnect it with [6.2](#62-google-drive-access-for-the
 
 ### 9.8 Changing the token key
 
-Only if you think a key leaked. Make a new one (9.4), replace `GOOGLE_TOKEN_KEY` in that environment and redeploy. Homi can't open what the old key encrypted, so **everyone in that environment has to connect Google Drive again**, and nightly copies wait until they do. The spreadsheets already in people's Drives aren't affected. See also [leaked-secret.md](leaked-secret.md).
+Only if you think a key leaked. Make a new one (9.4), replace `GOOGLE_TOKEN_KEY` in that environment and redeploy. Homi can't open what the old key encrypted, so **everyone in that environment has to connect Google Drive and Google Calendar again**, and nightly copies and Calendar sync wait until they do. The spreadsheets already in people's Drives aren't affected. See also [leaked-secret.md](leaked-secret.md).
 
 If the **client secret** leaked: **Clients → Homi Drive → Add secret**, put the new one in Vercel for both environments, redeploy, then disable and delete the old one. Nobody has to connect again.
