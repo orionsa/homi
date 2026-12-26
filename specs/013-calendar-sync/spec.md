@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-26
 
-**Status**: Draft, waiting for the product owner's approval
+**Status**: Approved by the product owner on 2026-12-26, with every "default assumed" point accepted
 
 **Input**: User description: "Google Calendar sync (phase 2, item 2)." Product owner's decisions on 2026-12-26: appointments and household events; in a separate "Homi" calendar; an appointment from someone else only after it's accepted; one way, Homi stays in charge.
 

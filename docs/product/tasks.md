@@ -9,6 +9,7 @@ Tasks replace the WhatsApp group: every household job has a clear owner, a statu
 - 2026-12-16: The reminder field arrives with notifications, starting from the house's default (spec 008) (product owner).
 - 2026-12-19: Renewal tasks from documents are ordinary to-dos; marking one done asks "Renewed until?" (spec 010, accepted with the spec; plan).
 - 2026-12-26: Google Calendar sync (phase 2): a separate "Homi" calendar, accepted appointments and events, one way (spec 013) (product owner).
+- 2026-12-26: Google Calendar sync in more detail: what an entry holds, which appointments it includes, and what happens when it stops or is disconnected (spec 013, accepted with the spec; plan).
 
 ## Two kinds of task
 
@@ -87,3 +88,8 @@ When a task is marked done, the app asks "Did this cost anything?" Yes opens a p
 ## Phase 2
 
 **Google Calendar sync** ([spec 013](../../specs/013-calendar-sync/spec.md)): any adult can connect their own Google Calendar. Appointments they've accepted (or assigned to themselves) appear there in a separate "Homi" calendar and update when changed in the app, along with the [events](events.md#on-the-calendar) they take part in. To-dos don't. It goes one way: changes made in Google Calendar don't reach Homi, and the next change in Homi overwrites them.
+
+- **What's included:** from the day they connect on. A done appointment stays; one that's cancelled, deleted, reassigned or returned to the open pool leaves. Each occurrence of a repeating appointment is its own entry.
+- **What an entry holds:** the title, time, location and a link to Homi, and nothing else. No Google reminders, since Homi sends its own. An appointment with no end time shows as 1 hour.
+- **When it stops:** if the "Homi" calendar was deleted or Homi's access withdrawn, or Google couldn't be reached for 24 hours, Homi [tells the adult once](notifications.md#catalog).
+- **Stopping:** disconnecting (in Profile), leaving or being removed from the house, deleting the house or erasing the account removes the "Homi" calendar from their Google account.
