@@ -2,25 +2,12 @@ import "server-only";
 
 import { after } from "next/server";
 
-import { getDb, type Database } from "@/lib/db/client";
-import { withSystemTransaction } from "@/lib/db/transaction";
-import { parseEnv, type Env } from "@/lib/env";
+import { getDb } from "@/lib/db/client";
+import { parseEnv } from "@/lib/env";
 import { log } from "@/lib/log";
-import { readReleaseSwitch } from "@/lib/release";
 import { googleSettings, httpGoogleClient, syncCalendars } from "@/modules/google";
 
-/**
- * Whether anything may be synced: always locally and on previews, and in
- * production only while both `calendar` and `tasks` are on (spec 013, AC-6.8).
- */
-export async function isCalendarReleased(db: Database, env: Env): Promise<boolean> {
-  if (env.HOMI_ENV !== "production") return true;
-  return withSystemTransaction(
-    async (tx) =>
-      (await readReleaseSwitch(tx, "tasks")) && (await readReleaseSwitch(tx, "calendar")),
-    db,
-  );
-}
+import { isCalendarReleased } from "./released";
 
 /**
  * Brings the house's connected calendars up to date right after the response

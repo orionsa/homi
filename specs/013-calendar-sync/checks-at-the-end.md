@@ -25,3 +25,13 @@ Use a preview link, or the fixed test address after a merge. For phone size, use
 
 - [ ] As an adult who isn't connected yet, connect with an accepted appointment next week, one from last week, and an event under way. In Google Calendar there's one "Homi" calendar, with next week's appointment and the event, and without last week's.
 - [ ] [quickstart.md](quickstart.md), scenario 2, steps 1–3: an entry has the title, times, place and a link, and no note, names, guests or reminder; one without an end lasts 1 hour, and still has no end in Homi; all-day events cover exactly their days.
+
+## Following Homi (T008)
+
+Connect the house's other adult too. Each change arrives within a minute.
+
+- [ ] [quickstart.md](quickstart.md), scenario 3, steps 1–3: an appointment arrives once it's accepted, the same entry changes when it's moved or renamed, and it leaves when it's reassigned.
+- [ ] Scenario 3, steps 4–5: a done one stays; a cancelled one and one made a to-do leave; one deleted and undone is there once.
+- [ ] Scenario 3, step 6: with rotation, each adult has only their own turns, and "just this one" and "from now on" change exactly those.
+- [ ] Scenario 3, step 7: an event appears for a participant, and leaves when they're taken off.
+- [ ] Scenario 4, steps 1–2: what you change or delete in Google changes nothing in Homi, and Homi's next change puts it back. Your own entry stays as it is.

@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { actOnNotification } from "@/app/(app)/(shell)/notifications/act";
 import { getMembership, getSession } from "@/lib/auth";
+import { syncHouseCalendarsAfterResponse } from "@/lib/calendar/sync-after";
 import { sendHouseAfterResponse } from "@/lib/notifications/send-after";
 import { isReleased } from "@/lib/release";
 import { isSameSitePost } from "@/lib/same-site";
@@ -43,7 +44,11 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
   if (outcome.status === "done") {
     // What the action notified (an answer to whoever asked) goes right away.
     const current = await getMembership();
-    if (current) sendHouseAfterResponse(current.house.id);
+    if (current) {
+      sendHouseAfterResponse(current.house.id);
+      // Accepting or taking an appointment puts it in their calendar (spec 013).
+      syncHouseCalendarsAfterResponse(current.house.id);
+    }
   }
   return NextResponse.json(
     { message: outcome.message },

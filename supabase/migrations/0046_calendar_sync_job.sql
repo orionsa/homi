@@ -1,0 +1,11 @@
+-- Spec 013, T008: the `google-calendar-sync` job (research R4).
+--
+-- Every 5 minutes, Supabase Cron asks the app to bring the connected Google
+-- calendars up to date (src/lib/jobs/googleCalendarSync.ts): what was cut off
+-- or failed after a change, and the occurrences the daily job made. Where
+-- nothing changed it asks Google nothing. In production it syncs nothing while
+-- the `calendar` or `tasks` switch is off.
+--
+-- Scheduling by name replaces an existing schedule of the same name, so this
+-- is safe to apply again.
+select cron.schedule('google-calendar-sync', '*/5 * * * *', $$select platform.call_job('google-calendar-sync')$$);

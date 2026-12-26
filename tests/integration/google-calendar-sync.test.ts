@@ -245,7 +245,7 @@ describe("Homi stays in charge", () => {
 
   it("013 AC-4.3 the next change in Homi brings a deleted entry back, once, also when Google won't restore it", async () => {
     for (const answer of ["restores", "refuses", "stays_cancelled"] as const) {
-      dana = await world.connectedAdult(`Calendar where Google ${answer}`);
+      dana = await world.connectedAdult(`Google ${answer}`);
       world.fake.setRestoring(answer);
       const { id, calendarId, entryId } = await synced();
       world.fake.deleteEntry(calendarId, entryId);

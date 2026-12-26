@@ -229,13 +229,14 @@ No setup task. The plan (PR #169) and this list are the setup. No new package (p
     2. In Google Calendar there's one "Homi" calendar, with next week's appointment and the event, and without last week's.
     3. Run [quickstart.md](quickstart.md), scenario 2, steps 1–3.
 
-- [ ] T008 [US3] Sync after every change in Homi, and every 5 minutes, in src/lib/calendar/sync-after.ts and supabase/migrations/0046_calendar_sync_job.sql
+- [x] T008 [US3] Sync after every change in Homi, and every 5 minutes, in src/lib/calendar/sync-after.ts and supabase/migrations/0046_calendar_sync_job.sql
   - **Blocked by**: T007
   - **Covers**: AC-3.1, AC-3.2, AC-3.4, AC-3.5, AC-3.6, AC-3.7, AC-3.8, AC-3.9, AC-5.3 (saving part), AC-6.8 (job part)
   - **Files**:
     - src/lib/calendar/sync-after.ts, (shell)/tasks/tasks-server.ts, (shell)/tasks/actions.ts, (shell)/events/actions.ts, (shell)/notifications/actions.ts, src/app/api/notifications/[id]/action/route.ts (+ route.test.ts);
     - src/lib/jobs/googleCalendarSync.ts (new), src/lib/jobs/registry.ts, supabase/migrations/0046_calendar_sync_job.sql (new), tests/integration/jobs.test.ts;
-    - src/app/calendar-sync-callers.test.ts, tests/integration/google-calendar-changes.test.ts, google-calendar-random.test.ts (new).
+    - src/lib/calendar/released.ts (new: the two switches, for the changes and the job);
+    - src/app/calendar-sync-callers.test.ts, tests/integration/google-calendar-changes.test.ts, google-calendar-random.test.ts (new), fixtures.ts and google-refresh.test.ts (setting the switches in a test is shared).
   - **Acceptance criteria**:
     - `syncHouseCalendarsAfterResponse` is called after every tasks and events action that can change an entry, and after a notification button that worked, in the app and on the phone ([contracts/routes.md](contracts/routes.md), "After a change"). It works after the answer, does nothing without the Google settings, and never throws into the action.
     - The job `google-calendar-sync` every 5 minutes, in its own transactions. It sends what was missed and the occurrences the daily job made. In production it syncs nothing while `calendar` or `tasks` is off.
