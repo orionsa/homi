@@ -4,13 +4,13 @@
 
 **Input**: Feature specification from `specs/013-calendar-sync/spec.md` (approved by the product owner 2026-12-26, with every "default assumed" point accepted).
 
-**Status**: Waiting for the product owner: the Google check (first row of "Owner actions") and approval of this plan.
+**Status**: Approved by the product owner on 2026-12-26, including flagged points 1–8.
 
 ## Summary
 
 An adult connects Google Calendar once. Homi makes a "Homi" calendar in their account and keeps it equal to their accepted appointments and the events they take part in. It goes one way.
 
-**The open question first (R1).** The spec asked whether Google counts this permission as "sensitive". Google's pages don't say; only your Google Cloud screen shows it. One developer reports that it's listed as non-sensitive, which would mean no review and no warning. **Please check it before we write the tasks.** The design is the same either way; the answer decides whether a Google review or a warning screen comes with it.
+**The open question is settled (R1).** The spec asked whether Google counts this permission as "sensitive". The product owner checked the Google Cloud screen on 2026-12-26: it's **non-sensitive**, so there's no Google review and no warning screen.
 
 **How:**
 
@@ -56,7 +56,7 @@ Details: [research.md](research.md), [data-model.md](data-model.md), [contracts/
 | II. Module boundaries | All new code and tables are in `google`, which the constitution already names for Calendar sync. It calls `tasks` and `notifications` through their index files. `tasks` doesn't know about Google. No event bus or queue. | Pass |
 | III. Data safety | House isolation, audit columns and soft delete on all three tables, with own-member rules on top. Hard delete only on the erasure path. Times in UTC, days in house time. | Pass, see the note |
 | IV. Every criterion tested | All 39 criteria get an automated test against the fake Google and a quickstart step. | Pass |
-| V. Simplicity and zero cost | No package, no new setting, one free service with a decision-log entry, one job. | Pass, if R1's check says non-sensitive |
+| V. Simplicity and zero cost | No package, no new setting, one free service with a decision-log entry, one job. | Pass |
 | VI. Mobile-first, Hebrew-first, one design system | One screen from `@/ui`, in he and en. | Pass |
 | VII. Reviewable by a human | One task per pull request, or a batch when you call `/batch-tasks`. | Pass |
 | VIII. Public repository, production-ready | Behind the `calendar` switch. No new secret. Migrations only add, or extend a function. | Pass |
@@ -137,8 +137,8 @@ Steps 1–2 can be tested without Google. Disconnecting (6) comes after connecti
 
 | When | What |
 | --- | --- |
-| **Now, about 5 minutes** | At console.cloud.google.com, with the **Homi** project selected: **APIs & Services → Library → Google Calendar API → Enable**. Then **Google Auth Platform → Data access → Add or remove scopes**, filter for `calendar.app.created`, tick it and choose **Update**. See which heading it appears under. **Non-sensitive:** choose **Save** and tell me. **Sensitive or restricted:** leave without saving and tell me (R1). |
-| With this plan | Approve it, including flagged points 1–8. |
+| **Before the tasks** (checked 2026-12-26: non-sensitive) | At console.cloud.google.com, with the **Homi** project selected: **APIs & Services → Library → Google Calendar API → Enable**. Then **Google Auth Platform → Data access → Add or remove scopes**, filter for `calendar.app.created`, tick it and choose **Update**. See which heading it appears under. **Non-sensitive:** choose **Save** and tell me. **Sensitive or restricted:** leave without saving and tell me (R1). |
+| With this plan (done 2026-12-26) | Approve it, including flagged points 1–8. |
 | Step 3 | Connect a real Google account on the preview, and run R14's three checks. |
 | Each task or batch | Run its "How to test", then merge. |
 | Step 8 | Run the quickstart, then turn on `calendar` in production. |
@@ -147,7 +147,7 @@ Steps 1–2 can be tested without Google. Disconnecting (6) comes after connecti
 
 | Risk | Mitigation |
 | --- | --- |
-| Google counts the permission as sensitive | Checked by you before any task is written (R1). |
+| Google counts the permission as sensitive | Settled: it's non-sensitive (R1). |
 | Google behaves differently from what other developers report | Three checks with real Google in step 3, before the sync is built. Restoring a deleted entry has a second way that doesn't depend on it (R5). |
 | Duplicates or missing entries | Ids saved before calling, one sync at a time per adult, and a random-sequence test (SC-003). |
 | The access leaks | The export's protection, with its tests extended to the calendar's token (R10). |

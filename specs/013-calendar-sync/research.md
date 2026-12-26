@@ -5,7 +5,9 @@ Decisions for [plan.md](plan.md), each with its reason and what else was conside
 - **[search]** a web search's summary of Google's page, not the page itself;
 - **[reported]** other developers' accounts only. Each of these is on R14's list to check with real Google.
 
-## R1. Is the permission "sensitive"? Not proven; one check by the owner decides
+## R1. Is the permission "sensitive"? No
+
+**Result (2026-12-26):** the product owner looked at the Homi project's "Data access" screen, and the permission is listed as **non-sensitive**. No review and no warning. What follows is how the question stood before that.
 
 - **The permission:** `https://www.googleapis.com/auth/calendar.app.created`, "Make secondary Google calendars, and see, create, change, and delete events on them" **[API]**. With `openid` and `email` for the account's address, it's everything Homi asks for (AC-6.4).
 - **It's enough for every call in R5**, removing the calendar included: the API description lists it for `calendars.insert`, `get` and `delete`, and `events.insert`, `update` and `delete` **[API]**. It isn't accepted for listing the person's calendars or for free/busy times, which fits "Homi can't see their other calendars".
