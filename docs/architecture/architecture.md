@@ -134,6 +134,7 @@ Homi is one Next.js app on Vercel, backed by Supabase, organised as a modular mo
 - 2026-12-25: The new look's last checks (spec 012, T014): browsers are told to fetch Google Sans early instead of Noto Sans. A browser test opens every `page.tsx` in both looks, so a new page needs an address in `tests/e2e/look/addresses.ts`. The Playwright project `production-look` turns the `look` switch on and off, after `production-mode` is done because they share the switches. An integration test compares each main screen's database transactions in the two designs.
 - 2026-12-26: Spec 013's plan: Google Calendar API as a new external service, called from the server only through the `google` module; calendars are kept equal by comparing what should be there with what was sent, after each change and in a `google-calendar-sync` job every 5 minutes; no new setting or package (decisions #107–#109).
 - 2026-12-26: Google Calendar sync's first part built (spec 013, T001–T006), behind the `calendar` switch, off: three tables (migration 0045), where only database functions change a connection or its token; `tasks.listForPersonalCalendar` and `personalCalendarFingerprint` say what belongs in an adult's calendar; six Calendar calls in the `google` module's client. `/google/connect?for=calendar` and the callback serve both connections, and the signed state says which. Profile → Google Calendar connects an account; nothing is sent to Google Calendar yet. `npm run google:check-calendar` asks real Google three questions before the sync is built (T007).
+- 2026-12-26: Google Calendar sync built (spec 013, T007–T014), still behind the `calendar` switch, off. After every tasks or events change `syncHouseCalendarsAfterResponse` (`src/lib/calendar/`) brings the house's calendars up to date once the answer is sent, and `google-calendar-sync` (migration 0046) does so every 5 minutes. One sync at a time holds a connection for 5 minutes, and looks again right before each write. A deleted calendar or lost access ends the connection and tells its adult once (`calendar_sync_stopped`, migration 0047). Disconnecting, leaving, being removed, deleting the house and erasing (migration 0048) end it in the same transaction; `removeCalendarsAfterResponse` then takes the calendar out of Google, and the job tries again for 24 hours, whether or not the switch is on.
 
 ## At a glance
 
@@ -146,7 +147,7 @@ Homi is one Next.js app on Vercel, backed by Supabase, organised as a modular mo
 | Supabase Realtime | Supabase | Live updates of the current shopping list on every phone |
 | Supabase Cron (pg_cron + pg_net) | Supabase | Calls the app's protected job endpoints every minute / daily |
 | Google Sheets and Drive APIs | Google (free standard tier) | An adult's money copied into a spreadsheet in their own Drive, created and refreshed only by Homi's server (spec 011) |
-| Google Calendar API (planned, spec 013) | Google (free standard tier) | An adult's accepted appointments and events in a "Homi" calendar of their own, made and changed only by Homi's server |
+| Google Calendar API (spec 013; `calendar` switch) | Google (free standard tier) | An adult's accepted appointments and events in a "Homi" calendar of their own, made and changed only by Homi's server |
 | Nightly backup | GitHub Actions (free) | A dump of the production database (Supabase CLI), encrypted with the product owner's public key, uploaded to a private folder in the product owner's Google Drive |
 
 ## Repository layout
@@ -177,7 +178,7 @@ One repository, one deployable app. No monorepo tooling until there is a second 
 | `shopping` | lists, regular items, cycles, cycle items | `shopping` |
 | `documents` | documents and their renewal link | `documents` |
 | `notifications` | push subscriptions, preferences, quiet hours, the notification queue and in-app list, weekly digest | `notifications` |
-| `google` | each adult's connection to Google and its encrypted token, the spreadsheets Homi made and their runs; later Calendar sync | `google` |
+| `google` | each adult's connection to Google and its encrypted token, the spreadsheets Homi made and their runs; each adult's Google Calendar connection and what was sent to it | `google` |
 
 Shared infrastructure (not a business module): the audit log (`platform` schema), the database client, auth helpers, i18n, money and date utilities in `src/lib/`.
 
@@ -250,7 +251,7 @@ Vercel Hobby only allows daily cron jobs, so Supabase Cron calls the app's job e
 | Add monthly income entries (`finance-income`; fills every missing month, so it runs hourly; built in spec 003, T015, migration 0013; nothing in production while `finance` is off) | Hourly, at minute 5 | finance |
 | Renewal tasks for documents whose window has started, and due snoozes of "Renewal coming up" (`documents-renewals`; from 09:00 house time; spec 010, migration 0038; nothing in production while `documents`, `tasks` or `notifications` is off) | Hourly, at minute 35 | documents |
 | Refresh the Google Sheets copies kept up to date (`google-sheets-refresh`; each once a night after 03:00 house time, up to 20 a run; spec 011, migration 0042; nothing in production while `export` or `finance` is off) | Hourly, at minute 45 | google |
-| Keep the "Homi" Google calendars equal to Homi, and remove those of people who disconnected or left (`google-calendar-sync`; planned, spec 013; nothing is synced in production while `calendar` or `tasks` is off) | Every 5 minutes | google |
+| Keep the "Homi" Google calendars equal to Homi, and remove those of people who disconnected or left (`google-calendar-sync`; spec 013; nothing is synced in production while `calendar` or `tasks` is off) | Every 5 minutes | google |
 | Weekly digest (phase 3) | Hourly check; sends at each house's Sunday-morning time | notifications |
 
 Every job is idempotent: running it twice produces the same result. Locally, each job can be triggered by hand with one command (`npm run job -- <name>`).

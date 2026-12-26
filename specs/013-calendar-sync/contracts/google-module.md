@@ -34,7 +34,7 @@ Names may be adjusted while building; the task's block is then updated.
 | `deleteCalendar(token, calendarId)` | done; already gone counts as done |
 | `insertEntry(token, calendarId, entry)` | `done` or `already_exists` |
 | `replaceEntry(token, calendarId, entry)` | `done` or `missing` (404, 410, or still cancelled) |
-| `deleteEntry(token, calendarId, entryId)` | done; already gone counts as done |
+| `deleteEntry(token, calendarId, entryId)` | `done` or `missing`: it was gone already, or its whole calendar is |
 
 Everything else is a `GoogleCallError`, as today: its kind and a short code, never Google's text, an address or a token.
 

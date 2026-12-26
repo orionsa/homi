@@ -212,3 +212,28 @@ test("012 AC-1.1 the export screen is in the new look at every step", async ({
   await expect(page.getByRole("checkbox")).toBeVisible();
   expect(await problemsOn(page, "ocean")).toEqual([]);
 });
+
+test("012 AC-1.1 the Google Calendar screen is in the new look at every step", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  skipsToday(testInfo);
+  const hebrew = languageOf(testInfo) === "he";
+  await houseWithScreens(newcomer, outsider, languageOf(testInfo));
+  await page.setViewportSize(NARROW);
+  await signInTo(page, newcomer, "/profile/google-calendar");
+  await page.locator('a[href="/google/connect?for=calendar"]').click();
+  await page.getByLabel("Google account").fill(`look-${crypto.randomUUID()}@example.com`);
+  await page.getByRole("button", { name: "Allow" }).click();
+  await expect(page.getByText(hebrew ? /והוא הצליח/ : /It worked/)).toBeVisible({
+    timeout: 30_000,
+  });
+  expect(await problemsOn(page, "ocean")).toEqual([]);
+
+  await page
+    .getByRole("button", { name: hebrew ? "ניתוק Google Calendar" : "Disconnect Google Calendar" })
+    .click();
+  await expect(page.getByRole("alertdialog").or(page.getByRole("dialog"))).toBeVisible();
+  expect(await problemsOn(page, "ocean")).toEqual([]);
+});

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import { getMembership } from "@/lib/auth";
+import { syncHouseCalendarsAfterResponse } from "@/lib/calendar/sync-after";
 import { withUserTransaction } from "@/lib/db/transaction";
 import { sendHouseAfterResponse } from "@/lib/notifications/send-after";
 import { markAllRead, markRead, type NotificationErrorCode } from "@/modules/notifications";
@@ -57,7 +58,11 @@ export async function actFromListAction(id: string, action: string): Promise<Lis
   if (outcome.status === "not-found") return { status: "not-found", message: null };
   if (outcome.status === "done") {
     const current = await getMembership();
-    if (current) sendHouseAfterResponse(current.house.id);
+    if (current) {
+      sendHouseAfterResponse(current.house.id);
+      // Accepting or taking an appointment puts it in their calendar (spec 013).
+      syncHouseCalendarsAfterResponse(current.house.id);
+    }
   }
   return outcome;
 }

@@ -158,7 +158,8 @@
         "bill_waiting": "Bills waiting to be paid",
         "budget_alert": "Budget alerts",
         "renewal_coming_up": "Renewals",
-        "sheets_export_failed": "Google Sheets export"
+        "sheets_export_failed": "Google Sheets export",
+        "calendar_sync_stopped": "Google Calendar"
       },
       "quiet": {
         "title": "Quiet hours",
@@ -684,6 +685,10 @@
       },
       "sheets_export_failed": {
         "title": "Your Homi spreadsheet couldn't be updated",
+        "body": "Open to see why, and what you can do."
+      },
+      "calendar_sync_stopped": {
+        "title": "Your Google Calendar stopped updating",
         "body": "Open to see why, and what you can do."
       }
     },
@@ -1921,7 +1926,7 @@
   },
   "privacy": {
     "title": "Privacy policy",
-    "updated": "Last updated: 25 December 2026",
+    "updated": "Last updated: 26 December 2026",
     "intro": "Homi is a household app. This page explains what it keeps about you, who can see it, and how to see, correct or erase it.",
     "home": "Back to Homi",
     "sections": {
@@ -1945,6 +1950,7 @@
         "vercel": "Vercel: hosts the app.",
         "google": "Google: sign-in, and Google Drive holds the encrypted nightly backups.",
         "export": "Google, if you export the money to Google Sheets: the spreadsheet in your own Google Drive holds all of the house's money (expenses, income, budgets and monthly totals). Homi can use only the files it creates there, never your other files, and keeps its access encrypted. To stop, disconnect Google Drive on the export screen. Homi forgets its access then, and also when you leave the house or erase your account. The spreadsheet is yours and stays in your Drive.",
+        "calendar": "Google, if you connect Google Calendar: Homi makes a calendar called \"Homi\" in your Google account and can use only that one, never your other calendars. It puts in the titles, times and locations of your appointments and events, with a link to Homi, and keeps its access encrypted. To stop, disconnect Google Calendar in your profile. Homi then removes that calendar and forgets its access, and also when you leave the house or erase your account. If Google can't be reached, it tries for up to 24 hours.",
         "github": "GitHub Actions: runs the nightly backup job.",
         "push": "Apple, Google, Mozilla or Microsoft push services: carry phone and browser notifications to your device, depending on which phone or browser you use. Each notification is encrypted for your device only, so they can't read it. A notification shows a short text (a task's title, a name, an amount), which can appear on your lock screen; you choose which notifications you get, in your settings."
       },
@@ -2400,6 +2406,25 @@
     "connectedAs": "Connected as {email}",
     "connect": "Connect Google Calendar",
     "cancelled": "Google Calendar wasn't connected, and nothing was saved. You can try again.",
-    "notSetUp": "Google Calendar isn't set up here."
+    "notSetUp": "Google Calendar isn't set up here.",
+    "first": "Homi is adding your appointments and events to Google Calendar. This can take a minute, and you can leave this screen.",
+    "worked": "Last updated on {date} at {time}. It worked.",
+    "failing": "Homi hasn't been able to update Google Calendar since {date} at {time}. It keeps trying, and everything you save in Homi is safe.",
+    "lastWorked": "The calendar was last updated on {date} at {time}.",
+    "calendarGone": "The \"Homi\" calendar was deleted in Google Calendar, so Homi stopped updating it. You can start again, with a new \"Homi\" calendar.",
+    "startAgain": "Start again",
+    "accessLost": "Google no longer lets Homi into your calendar, so it stopped updating. If you connect again, Homi makes a new \"Homi\" calendar, and you can delete the old one in Google Calendar.",
+    "disconnect": {
+      "button": "Disconnect Google Calendar",
+      "title": "Disconnect Google Calendar?",
+      "text": "Homi removes the \"Homi\" calendar from your Google account, with anything you added to it yourself, and forgets its access.",
+      "confirm": "Disconnect",
+      "cancel": "Cancel"
+    },
+    "removal": {
+      "going": "Homi is removing the \"Homi\" calendar from your Google account. You can leave this screen.",
+      "retrying": "Homi hasn't been able to remove the \"Homi\" calendar yet. It tries again for 24 hours. If it's still there after that, delete it yourself in Google Calendar.",
+      "gave_up": "Homi couldn't remove the \"Homi\" calendar. If it's still there, delete it yourself in Google Calendar."
+    }
   }
 }

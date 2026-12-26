@@ -158,6 +158,27 @@ test("011 AC-6.8 the privacy page says what Drive access allows, what is exporte
   }
 });
 
+test("013 AC-6.9 the privacy page says what calendar access allows, what is sent and how to stop it", async ({
+  page,
+}) => {
+  await page.goto("/privacy");
+  for (const part of [
+    /ויכולה להשתמש רק בו, ואף פעם לא ביומנים האחרים שלך/,
+    /את השמות, הזמנים והמקומות של הפגישות והאירועים שלך/,
+    /כדי להפסיק, מנתקים את Google Calendar/,
+  ]) {
+    await expect(page.getByText(part)).toBeVisible();
+  }
+  await page.getByRole("button", { name: "English" }).click();
+  for (const part of [
+    /can use only that one, never your other calendars/,
+    /the titles, times and locations of your appointments and events/,
+    /To stop, disconnect Google Calendar/,
+  ]) {
+    await expect(page.getByText(part)).toBeVisible();
+  }
+});
+
 test("the service worker is served to anyone, as JavaScript, never cached (spec 008, R2)", async ({
   request,
 }) => {

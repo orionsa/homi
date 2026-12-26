@@ -48,3 +48,10 @@ export function afterCalendarFailure(
   const notify = ends !== null || (lasted && toldAt === null);
   return { end: ends, failingSince: since, toldAt: notify ? now : toldAt, notify };
 }
+
+/**
+ * The code of a failure to make the calendar that may have made one all the
+ * same (research R5). The sync waits before trying again, and the screen says
+ * after disconnecting that a calendar may have to be deleted by hand.
+ */
+export const CALENDAR_UNSURE = "calendar_unsure";

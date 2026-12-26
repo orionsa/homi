@@ -141,7 +141,7 @@ Every night at 00:30 UTC the **Backup** workflow copies the production database,
 
 ### Scheduled jobs
 
-Jobs run on a timer: Supabase Cron calls the app's job endpoint (`POST /api/jobs/<name>`) with the job secret. `heartbeat` (every 10 minutes) records that the chain works in `platform.job_runs`; `finance-income`, `tasks-occurrences`, `notifications-send` (every minute: sends due phone notifications) `finance-bills-waiting` (hourly: "bill waiting" from 09:00 on a payment date) `tasks-unassigned-soon` (hourly: "nobody has taken" for open tasks due within 2 days) `tasks-reminders` (every 5 minutes: task and event reminders), `documents-renewals` (hourly: documents' renewal tasks and "Renewal coming up" from 09:00) and `google-sheets-refresh` (hourly: the Google spreadsheets kept up to date, once a night from 03:00) do their feature's work. Locally nothing calls them on a timer; to run one by hand, with the app running (`npm run dev`):
+Jobs run on a timer: Supabase Cron calls the app's job endpoint (`POST /api/jobs/<name>`) with the job secret. `heartbeat` (every 10 minutes) records that the chain works in `platform.job_runs`; `finance-income`, `tasks-occurrences`, `notifications-send` (every minute: sends due phone notifications) `finance-bills-waiting` (hourly: "bill waiting" from 09:00 on a payment date) `tasks-unassigned-soon` (hourly: "nobody has taken" for open tasks due within 2 days) `tasks-reminders` (every 5 minutes: task and event reminders), `documents-renewals` (hourly: documents' renewal tasks and "Renewal coming up" from 09:00) `google-sheets-refresh` (hourly: the Google spreadsheets kept up to date, once a night from 03:00) and `google-calendar-sync` (every 5 minutes: connected Google calendars, and removing those of people who stopped) do their feature's work. Locally nothing calls them on a timer; to run one by hand, with the app running (`npm run dev`):
 
 ```bash
 npm run job -- heartbeat
@@ -171,6 +171,12 @@ npm run job -- google-sheets-refresh
 ```
 
 The first command only ever works on the local database. Between midnight and 03:00 the job still waits for 03:00, as it would for real.
+
+Connected Google calendars follow each change within seconds. What was missed, for example while the fake Google answered as failing, is sent by the job, which nothing calls on a timer locally:
+
+```bash
+npm run job -- google-calendar-sync
+```
 
 Three things about Google Calendar can only be checked with the real one. With real Google set up locally ([setup guide, 9.7](docs/runbooks/accounts-setup.md#97-trying-real-google-on-your-own-computer-optional)), and both Google Sheets and Google Calendar connected by the same adult in the local app, run:
 

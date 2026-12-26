@@ -12,7 +12,11 @@ const session = vi.hoisted(() => ({ value: { id: "u1", email: null } as object |
 const outcome = vi.hoisted(() => ({
   value: { status: "done", message: "Accepted: Fix the gate" } as Record<string, unknown>,
 }));
-const calls = vi.hoisted(() => ({ act: [] as unknown[][], sent: [] as string[] }));
+const calls = vi.hoisted(() => ({
+  act: [] as unknown[][],
+  sent: [] as string[],
+  synced: [] as string[],
+}));
 
 vi.mock("@/lib/release", () => ({ isReleased: async () => released.value }));
 vi.mock("@/lib/auth", () => ({
@@ -24,6 +28,9 @@ vi.mock("@/app/(app)/(shell)/notifications/act", () => ({
     calls.act.push(args);
     return outcome.value;
   },
+}));
+vi.mock("@/lib/calendar/sync-after", () => ({
+  syncHouseCalendarsAfterResponse: (houseId: string) => calls.synced.push(houseId),
 }));
 vi.mock("@/lib/notifications/send-after", () => ({
   sendHouseAfterResponse: (houseId: string) => calls.sent.push(houseId),
@@ -50,6 +57,7 @@ beforeEach(() => {
   outcome.value = { status: "done", message: "Accepted: Fix the gate" };
   calls.act = [];
   calls.sent = [];
+  calls.synced = [];
 });
 
 describe("POST /api/notifications/[id]/action", () => {
@@ -60,6 +68,8 @@ describe("POST /api/notifications/[id]/action", () => {
     expect(calls.act).toEqual([[session.value, ID, "accept"]]);
     // What it notified goes right away.
     expect(calls.sent).toEqual(["h1"]);
+    // And the calendars follow (spec 013).
+    expect(calls.synced).toEqual(["h1"]);
   });
 
   it("008 AC-3.8 an action that no longer applies answers 409 with why", async () => {
@@ -68,6 +78,7 @@ describe("POST /api/notifications/[id]/action", () => {
     expect(response.status).toBe(409);
     expect(await response.json()).toEqual({ message: "Someone already took this task." });
     expect(calls.sent).toEqual([]);
+    expect(calls.synced).toEqual([]);
   });
 
   it("another person's notification, or a button it doesn't offer, answers 404", async () => {

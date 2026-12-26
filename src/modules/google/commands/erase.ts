@@ -9,6 +9,12 @@ import type { Transaction } from "@/lib/db/transaction";
  * Their connections, tokens, spreadsheets' records and runs are removed for
  * good, with their audit entries: the constitution's one exception to soft
  * delete. The spreadsheets in their own Google Drive stay.
+ *
+ * Their Google Calendar goes the same way (spec 013, AC-6.2; migration 0048),
+ * the "Homi" calendar in their Google account included. Until that's removed,
+ * at most 24 hours, its connection and access stay, marked, and are then
+ * deleted for good: follow this with `removeCalendarsAfterResponse`, or leave
+ * it to the `google-calendar-sync` job.
  */
 export async function eraseMember(tx: Transaction, memberId: string): Promise<void> {
   const member = z.uuid().parse(memberId);

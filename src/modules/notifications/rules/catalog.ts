@@ -4,7 +4,7 @@ import type { Feature } from "@/lib/release";
  * The notification catalog (spec 008, research R6; docs/product/notifications.md).
  * One type per catalog row and per personal setting, plus `test` ("Notifications
  * are on") and `summary` ("<n> new notifications in Homi"), which have no setting.
- * The same list as `notifications.is_type` (last changed by migration 0041).
+ * The same list as `notifications.is_type` (last changed by migration 0047).
  */
 export const NOTIFICATION_TYPES = [
   "task_asked",
@@ -18,6 +18,7 @@ export const NOTIFICATION_TYPES = [
   "budget_alert",
   "renewal_coming_up",
   "sheets_export_failed",
+  "calendar_sync_stopped",
   "test",
   "summary",
 ] as const;
@@ -37,6 +38,7 @@ export const SETTING_TYPES = [
   "budget_alert",
   "renewal_coming_up",
   "sheets_export_failed",
+  "calendar_sync_stopped",
 ] as const satisfies readonly NotificationType[];
 
 export type SettingType = (typeof SETTING_TYPES)[number];
@@ -78,6 +80,8 @@ const FEATURE_OF: Record<NotificationType, Feature | null> = {
   renewal_coming_up: "documents",
   // Spec 011 (research R10): "Google Sheets export" while the export is released.
   sheets_export_failed: "export",
+  // Spec 013 (research R8): "Google Calendar" while its sync is released.
+  calendar_sync_stopped: "calendar",
   test: null,
   summary: null,
 };
@@ -99,6 +103,7 @@ const ACTIONS_OF: Record<NotificationType, readonly NotificationAction[]> = {
   budget_alert: [],
   renewal_coming_up: ["take", "snooze_day", "snooze_week"],
   sheets_export_failed: [],
+  calendar_sync_stopped: [],
   test: [],
   summary: [],
 };

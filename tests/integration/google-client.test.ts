@@ -264,11 +264,11 @@ describe("calendars (spec 013)", () => {
       "done",
     );
     expect(entries.get(entry().id)!.summary).toBe("Doctor");
-    await client().deleteEntry(access, calendarId, entry().id);
+    expect(await client().deleteEntry(access, calendarId, entry().id)).toBe("done");
     expect(entries.get(entry().id)!.status).toBe("cancelled");
-    // Already gone counts as done, also for one that never was.
-    await client().deleteEntry(access, calendarId, entry().id);
-    await client().deleteEntry(access, calendarId, "b2".repeat(16));
+    // Already gone, or never there, is an answer too.
+    expect(await client().deleteEntry(access, calendarId, entry().id)).toBe("missing");
+    expect(await client().deleteEntry(access, calendarId, "b2".repeat(16))).toBe("missing");
   });
 
   it("an id that's taken is an answer, so a lost answer never makes a second entry", async () => {

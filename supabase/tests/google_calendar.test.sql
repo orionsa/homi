@@ -336,5 +336,54 @@ select ok(exists (select 1 from platform.audit_log
                     and before ->> 'secret' = '[secret]' and after ? 'secret' and after ->> 'secret' is null),
   '013 AC-6.7 emptying a token is still in the audit log, under its own table''s name');
 
+-- ---- Erasing a person (AC-6.2; migration 0048) --------------------------------------------------------------------------
+
+-- Admin B's calendar was made, so removing it needs Google; an earlier connection of theirs is over.
+insert into google.calendar_connections (id, house_id, member_id, google_email, syncs_from, ended_at, ended_reason) values
+  ('1b000000-0000-4000-8000-000000000139', '22222222-0000-4000-8000-000000000132', 'bbbbbbbb-0000-4000-8000-000000000131',
+   'earlier@example.com', '2026-01-01', now(), 'disconnected');
+create temporary table others on commit drop as
+  select count(*)::int as kept from google.calendar_connections where house_id = '11111111-0000-4000-8000-000000000131';
+
+select pg_temp.sign_in('d0000000-0000-4000-8000-000000000131');
+set local role authenticated;
+select throws_ok($$ select google.erase_member('bbbbbbbb-0000-4000-8000-000000000131') $$,
+  '42501', null, '013 AC-6.2 nobody signed in can erase, not even themself');
+select throws_ok($$ select google.erase_removed_calendar('1b000000-0000-4000-8000-000000000131') $$,
+  '42501', null, '013 AC-6.2 nor what the removal kept');
+reset role;
+select set_config('request.jwt.claims', '{"role": "service_role"}', true);
+set local role service_role;
+select throws_ok($$ select google.erase_calendars(array['1a000000-0000-4000-8000-000000000131'::uuid]) $$,
+  '42501', null, 'nobody calls the shared part directly');
+select lives_ok($$ select google.erase_member('bbbbbbbb-0000-4000-8000-000000000131') $$,
+  '013 AC-6.2 the erasure path erases a person''s calendar');
+reset role;
+select results_eq(
+  $$ select id, removal, erase_when_removed from google.calendar_connections
+     where member_id = 'bbbbbbbb-0000-4000-8000-000000000131' $$,
+  $$ values ('1b000000-0000-4000-8000-000000000131'::uuid, 'pending', true) $$,
+  '013 AC-6.2 only the connection whose calendar is still to be removed stays, marked');
+select is_empty($$ select id::text from google.calendar_entries where member_id = 'bbbbbbbb-0000-4000-8000-000000000131'
+                   union all select id::text from platform.audit_log where table_name = 'google.calendar_entries'
+                     and house_id = '22222222-0000-4000-8000-000000000132' $$,
+  '013 AC-6.2 what was sent is gone at once');
+
+set local role service_role;
+select google.erase_removed_calendar('1b000000-0000-4000-8000-000000000131');
+select isnt_empty($$ select id from google.calendar_connections where id = '1b000000-0000-4000-8000-000000000131' $$,
+  'it stays while the removal is waiting');
+update google.calendar_connections set removal = 'gave_up', removal_until = null
+where id = '1b000000-0000-4000-8000-000000000131';
+select google.erase_removed_calendar('1b000000-0000-4000-8000-000000000131');
+reset role;
+select is_empty($$ select id::text from google.calendar_connections where house_id = '22222222-0000-4000-8000-000000000132'
+                   union all select id::text from google.calendar_tokens where house_id = '22222222-0000-4000-8000-000000000132'
+                   union all select id::text from platform.audit_log where house_id = '22222222-0000-4000-8000-000000000132'
+                     and table_name like 'google.calendar%' $$,
+  '013 AC-6.2 once it''s over, the connection, its access and their audit entries are gone for good');
+select is((select count(*)::int from google.calendar_connections where house_id = '11111111-0000-4000-8000-000000000131'),
+  (select kept from others), '013 AC-6.2 another person''s are untouched');
+
 select * from finish();
 rollback;

@@ -144,6 +144,39 @@ export async function signIn(member: TestMember): Promise<string> {
   return ((await response.json()) as { access_token: string }).access_token;
 }
 
+/**
+ * Runs `work` with exactly these release switches on in production, in one
+ * transaction that's undone at the end: the switches are everyone's. The
+ * database it's given puts every transaction of `work` inside that one.
+ */
+export async function withSwitches(
+  db: Database,
+  on: readonly string[],
+  work: (db: Database) => Promise<void>,
+): Promise<void> {
+  const undo = new Error(`undo ${randomUUID()}`);
+  await db
+    .transaction()
+    .execute(async (tx) => {
+      await sql`
+        update platform.release_switches set enabled_in_production = feature = any(${on}::text[])`.execute(
+        tx,
+      );
+      const inside = {
+        transaction: () => ({
+          setIsolationLevel: () => ({
+            execute: (step: (inner: typeof tx) => Promise<unknown>) => step(tx),
+          }),
+        }),
+      } as unknown as Database;
+      await work(inside);
+      throw undo;
+    })
+    .catch((error: unknown) => {
+      if (error !== undo) throw error;
+    });
+}
+
 export class Fixtures {
   readonly db: Database = createDb({ connectionString: inject("databaseUrl") });
   private readonly houses: string[] = [];

@@ -140,17 +140,20 @@ describe("google access", () => {
     const swept = [
       "connectCalendar",
       "connectDrive",
+      "disconnectCalendar",
       "disconnectDrive",
       "eraseMember",
       "getCalendarScreen",
       "getExportScreen",
+      "releaseHouse",
       "releaseMember",
       "runExport",
       "setKeepUpToDate",
       "startExport",
     ];
-    // The job's own; only the service role finds what's due (google-refresh.test.ts).
-    const job = ["refreshDue"];
+    // Only the service role finds what's due (google-refresh.test.ts,
+    // google-calendar-sync.test.ts, google-calendar-remove.test.ts).
+    const job = ["refreshDue", "removeCalendars", "syncCalendars"];
     // Without the database: addresses, settings, Google's client, rules and errors.
     const without = [
       "consentAddress",
