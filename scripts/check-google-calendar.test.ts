@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { startFakeGoogle, type FakeGoogle } from "../tests/fakes/google-server";
 import { checkCalendar, realGoogle, type Google, type Tokens } from "./check-google-calendar.ts";
@@ -128,6 +128,42 @@ describe("google:check-calendar", () => {
     expect(asked[1]).toMatch(/still there/);
     expect(asked[3]).toMatch(/still there/);
     expect(said).toHaveLength(3);
+  });
+
+  it("gives no answer when Google's isn't about what was deleted", async () => {
+    // The whole calendar deleted at the first step, not the entry.
+    const wrongThing = await run([deleteCalendar]);
+    expect(wrongThing.failure).toMatch(/delete only the entry/);
+    expect(wrongThing.said).toEqual([]);
+
+    // Busy at the second look at the entry, after an update that worked.
+    const realFetch = globalThis.fetch;
+    const spy = vi.spyOn(globalThis, "fetch").mockImplementation(async (url, init) => {
+      const answer = await realFetch(url, init);
+      if (init?.method === "PUT") fake.failNext({ status: 503 });
+      return answer;
+    });
+    const busyLater = await run([deleteEntry]).finally(() => spy.mockRestore());
+    expect(busyLater.failure).toMatch(/after the update.*503/);
+    expect(busyLater.said).toEqual([]);
+
+    // Busy when looking at the deleted calendar.
+    const busy = await run([
+      deleteEntry,
+      (id) => {
+        deleteCalendar(id);
+        fake.failNext({ status: 429 });
+      },
+    ]);
+    expect(busy.failure).toMatch(/second question.*429/);
+    expect(busy.said).toHaveLength(1);
+    expect(fake.calendars.size).toBe(0);
+  });
+
+  it("doesn't call it an answer when the calendar may never have been deleted", async () => {
+    const { said } = await run([deleteEntry, nothing, nothing, nothing]);
+    expect(said[1]).toMatch(/If you did delete the calendar.*if not, run this again/);
+    expect(fake.calendars.size).toBe(0);
   });
 
   it("removes its calendar when it's stopped half way", async () => {

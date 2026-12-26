@@ -195,6 +195,9 @@ export async function checkCalendar(
       throw new Stopped(`Google didn't add the entry (it answered ${added.status}).`);
     }
 
+    /** So "not found" for the entry can't mean that the whole calendar is gone. */
+    const calendarStatus = async () => (await api("GET", `${calendar}?fields=id`)).status;
+
     let request =
       'In Google Calendar there\'s a new calendar, "Homi check". Tomorrow at this time it has "Homi check: delete me". Delete that entry.';
     for (;;) {
@@ -206,13 +209,25 @@ export async function checkCalendar(
         throw new Stopped(`Google didn't show the entry (it answered ${status}).`);
       request = "Google says the entry is still there. Delete it, wait a few seconds, and go on.";
     }
+    const stillThere = await calendarStatus();
+    if (stillThere !== 200) {
+      throw new Stopped(
+        `The calendar itself can't be opened any more (Google answered ${stillThere}). Run this again, and delete only the entry at the first step.`,
+      );
+    }
     const updated = await api("PUT", `${entryUrl}?sendUpdates=none`, entry);
-    const back =
-      updated.status === 200
-        ? (await api("GET", `${entryUrl}?fields=status`)).body.status === "confirmed"
-        : false;
     if (updated.status !== 200 && updated.status !== 404 && updated.status !== 410) {
       throw new Stopped(`Google didn't answer the first question (it answered ${updated.status}).`);
+    }
+    let back = false;
+    if (updated.status === 200) {
+      const again = await api("GET", `${entryUrl}?fields=status`);
+      if (again.status !== 200) {
+        throw new Stopped(
+          `Google didn't show the entry after the update (it answered ${again.status}). Run this again.`,
+        );
+      }
+      back = again.body.status === "confirmed";
     }
     say(
       `Answer 1: ${back ? "YES, an update brings back" : "NO, an update doesn't bring back"} an entry deleted by hand (Google answered ${updated.status}).`,
@@ -220,16 +235,26 @@ export async function checkCalendar(
 
     request =
       'Now delete the whole calendar: in Google Calendar on a computer, "Homi check" → Settings → Remove calendar → Delete.';
-    let looked: Answer;
+    let looked: number;
     for (let round = 1; ; round += 1) {
       await ask(request);
-      looked = await api("GET", `${calendar}?fields=id`);
+      looked = await calendarStatus();
       // Google may go on answering 200: after three looks, that's the answer.
-      if (looked.status !== 200 || round === 3) break;
+      if (looked !== 200 || round === 3) break;
       request =
         "Google says the calendar is still there. Check it was deleted, wait a few seconds, and go on.";
     }
-    say(`Answer 2: looking at a deleted calendar answers ${looked.status}.`);
+    // Being busy, or an access that ran out, says nothing about deleted calendars.
+    if (![200, 403, 404, 410].includes(looked)) {
+      throw new Stopped(
+        `Google didn't answer the second question (it answered ${looked}). Run this again.`,
+      );
+    }
+    say(
+      looked === 200
+        ? "Answer 2: Google still answers 200 after three looks. If you did delete the calendar, that's the answer; if not, run this again."
+        : `Answer 2: looking at a deleted calendar answers ${looked}.`,
+    );
   } finally {
     // Already gone when the person deleted it.
     const removed = await api("DELETE", calendar).catch(() => null);
@@ -266,8 +291,9 @@ async function main(): Promise<void> {
   if (typeof tokens === "string") return fail(tokens);
 
   const terminal = createInterface({ input: process.stdin, output: process.stdout });
-  // Ctrl+C stops the question, so the calendar is still removed on the way out.
+  // Ctrl+C and Ctrl+D stop the question, so the calendar is still removed on the way out.
   const stop = new AbortController();
+  terminal.on("close", () => stop.abort());
   terminal.on("SIGINT", () => stop.abort());
   try {
     await checkCalendar(
