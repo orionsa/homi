@@ -1,19 +1,24 @@
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 
 /**
- * Encrypting an adult's Google refresh token (spec 011, research R4;
- * AC-6.6). AES-256-GCM from Node's own crypto. Pure: the key is passed in,
+ * Encrypting an adult's Google refresh token (spec 011, research R4,
+ * AC-6.6; spec 013, research R10). AES-256-GCM from Node's own crypto. Pure: the key is passed in,
  * never read from the settings here.
  *
  * What's stored: key version (1 byte), IV (12), tag (16), ciphertext.
  *
- * The connection's and the member's ids are mixed in as "associated data":
+ * What the token is for and the connection's and the member's ids are mixed in as "associated data":
  * they aren't secret and aren't stored with it, but a value copied to
- * another person's row no longer opens.
+ * another person's row, or from the calendar's table to the export's, no
+ * longer opens.
  */
 
-/** Whose token it is. */
-export type TokenBinding = { connectionId: string; memberId: string };
+/** Whose token it is, and what it's for: the Sheets export's Drive, or the calendar. */
+export type TokenBinding = {
+  purpose: "drive" | "calendar";
+  connectionId: string;
+  memberId: string;
+};
 
 /** The only version so far. A changed key means everyone connects again (R4). */
 const KEY_VERSION = 1;
@@ -37,8 +42,8 @@ export function tokenKeyFrom(setting: string): Buffer {
   return key;
 }
 
-function associatedData({ connectionId, memberId }: TokenBinding): Buffer {
-  return Buffer.from(`homi-drive-token:${KEY_VERSION}:${connectionId}:${memberId}`, "utf8");
+function associatedData({ purpose, connectionId, memberId }: TokenBinding): Buffer {
+  return Buffer.from(`homi-${purpose}-token:${KEY_VERSION}:${connectionId}:${memberId}`, "utf8");
 }
 
 /** Encrypts a token for one connection. Every call gives a different value. */

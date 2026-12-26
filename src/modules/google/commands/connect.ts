@@ -41,7 +41,7 @@ export async function connectDrive(
     await saveToken(
       tx,
       connectionId,
-      seal(refreshToken, tokenKey, { connectionId, memberId: member.id }),
+      seal(refreshToken, tokenKey, { purpose: "drive", connectionId, memberId: member.id }),
     );
   });
 }

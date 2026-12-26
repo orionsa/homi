@@ -180,6 +180,7 @@ describe("connecting", () => {
     expect(rest).toEqual([]);
     expect(connection).toMatchObject({ member_id: adult.memberId, google_email: EMAIL });
     const token = open(connection!.secret!, KEY, {
+      purpose: "drive",
       connectionId: connection!.id,
       memberId: adult.memberId,
     });
@@ -295,10 +296,14 @@ describe("refusing", () => {
     const states = [
       `${address.searchParams.get("state")}x`,
       "",
-      signState({ nonce, memberId: adult.memberId, origin: APP }, KEY, old),
-      signState({ nonce, memberId: adult.memberId, origin: APP }, randomBytes(32), new Date()),
+      signState({ nonce, memberId: adult.memberId, origin: APP, purpose: "drive" }, KEY, old),
       signState(
-        { nonce, memberId: adult.memberId, origin: "https://elsewhere.example" },
+        { nonce, memberId: adult.memberId, origin: APP, purpose: "drive" },
+        randomBytes(32),
+        new Date(),
+      ),
+      signState(
+        { nonce, memberId: adult.memberId, origin: "https://elsewhere.example", purpose: "drive" },
         KEY,
         new Date(),
       ),
@@ -384,7 +389,7 @@ describe("refusing", () => {
 describe("previews", () => {
   const onPreview = `https://${PREVIEW_HOST}`;
   const stateFor = (origin: string) =>
-    signState({ nonce: "n".repeat(43), memberId: "m", origin }, KEY, new Date());
+    signState({ nonce: "n".repeat(43), memberId: "m", origin, purpose: "drive" }, KEY, new Date());
   const answerFor = (host: string, origin: string) =>
     requestTo(`https://${host}/google/callback?code=some-code&state=${stateFor(origin)}&scope=a+b`);
 
@@ -430,7 +435,7 @@ describe("previews", () => {
       expect(locationOf(await callback(answerFor(TEST_HOST, origin))).href).toBe(refusedAt);
     }
     const forged = signState(
-      { nonce: "n".repeat(43), memberId: "m", origin: onPreview },
+      { nonce: "n".repeat(43), memberId: "m", origin: onPreview, purpose: "drive" },
       randomBytes(32),
       new Date(),
     );

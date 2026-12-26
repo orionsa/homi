@@ -76,7 +76,7 @@ No setup task. The plan (PR #169) and this list are the setup. No new package (p
     - supabase/tests/google.test.sql passes unchanged.
   - **How to test manually**: `npm run db:reset && npm run test:db`: passes. In local Supabase Studio, `google` has the three new tables and the switch `calendar` is off.
 
-- [ ] T002 [P] Add the pure rules: an entry's fields, the difference to send, and what a failure means, in src/modules/google/rules/calendar-entry.ts
+- [x] T002 [P] Add the pure rules: an entry's fields, the difference to send, and what a failure means, in src/modules/google/rules/calendar-entry.ts
   - **Blocked by**: none
   - **Covers**: AC-2.1 (rule part), AC-2.2 (rule part), AC-2.3 (rule part), AC-2.4 (rule part), AC-2.5 (rule part), AC-5.3 (rule part), AC-6.7 (encryption part)
   - **Files**: src/modules/google/rules/calendar-entry.ts, calendar-diff.ts, calendar-failure.ts (new, + tests), rules/state.ts, rules/token-crypto.ts (+ tests), src/app/google/connect/route.ts and src/modules/google/commands/ (only where they call the two changed rules)

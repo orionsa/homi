@@ -43,7 +43,7 @@ export async function GET(request: NextRequest) {
   const verifier = randomBytes(32).toString("base64url");
   const origin = new URL(env.appUrl).origin;
   const state = signState(
-    { nonce, memberId: membership.member.id, origin },
+    { nonce, memberId: membership.member.id, origin, purpose: "drive" },
     settings.tokenKey,
     new Date(),
   );

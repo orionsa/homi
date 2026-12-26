@@ -1,11 +1,15 @@
-import { randomBytes, randomUUID } from "node:crypto";
+import { createCipheriv, randomBytes, randomUUID } from "node:crypto";
 
 import { describe, expect, it } from "vitest";
 
 import { open, seal, tokenKeyFrom, TokenUnreadableError } from "./token-crypto";
 
 const key = randomBytes(32);
-const binding = { connectionId: randomUUID(), memberId: randomUUID() };
+const binding = {
+  purpose: "drive" as const,
+  connectionId: randomUUID(),
+  memberId: randomUUID(),
+};
 const token = `made-up-${randomUUID()}`;
 
 describe("encrypting a Google token", () => {
@@ -20,6 +24,32 @@ describe("encrypting a Google token", () => {
     expect(() => open(secret, key, { ...binding, memberId: randomUUID() })).toThrow(
       TokenUnreadableError,
     );
+  });
+
+  it("013 AC-6.7 a calendar's token opens only as a calendar's, for its own connection and member", () => {
+    const calendar = { ...binding, purpose: "calendar" as const };
+    const secret = seal(token, key, calendar);
+    expect(open(secret, key, calendar)).toBe(token);
+    for (const other of [
+      binding,
+      { ...calendar, connectionId: randomUUID() },
+      { ...calendar, memberId: randomUUID() },
+    ]) {
+      expect(() => open(secret, key, other)).toThrow(TokenUnreadableError);
+    }
+    expect(() => open(seal(token, key, binding), key, calendar)).toThrow(TokenUnreadableError);
+  });
+
+  it("an export's token stored before spec 013 still opens", () => {
+    // Written out as the code did then, so a change of the format is noticed.
+    const iv = randomBytes(12);
+    const cipher = createCipheriv("aes-256-gcm", key, iv);
+    cipher.setAAD(
+      Buffer.from(`homi-drive-token:1:${binding.connectionId}:${binding.memberId}`, "utf8"),
+    );
+    const ciphertext = Buffer.concat([cipher.update(token, "utf8"), cipher.final()]);
+    const stored = Buffer.concat([Buffer.from([1]), iv, cipher.getAuthTag(), ciphertext]);
+    expect(open(stored, key, binding)).toBe(token);
   });
 
   it("011 AC-6.6 the sealed value never shows the token, and differs each time", () => {

@@ -7,7 +7,9 @@ import { z } from "zod";
  * research R3). It says where the person started from, so the fixed test
  * address can pass Google's code on to their preview, and it holds a random
  * value that must match a cookie in their browser, so a link from someone
- * else can't attach another Google account to their Homi.
+ * else can't attach another Google account to their Homi. It also says what the
+ * visit is for, so the one return address knows what to save (spec 013,
+ * research R2).
  *
  * It's signed, not encrypted: nothing in it is secret. Pure: the key and the
  * time are passed in.
@@ -16,6 +18,10 @@ import { z } from "zod";
 /** How long a person has on Google's screen. The two cookies last as long. */
 export const STATE_MINUTES = 10;
 
+/** What a visit to Google's screen is for: the Sheets export, or Calendar sync. */
+export const CONNECT_PURPOSES = ["drive", "calendar"] as const;
+export type ConnectPurpose = (typeof CONNECT_PURPOSES)[number];
+
 const payloadSchema = z.object({
   /** The random value that must match the cookie. */
   nonce: z.string().min(20).max(100),
@@ -23,11 +29,18 @@ const payloadSchema = z.object({
   memberId: z.string().min(1).max(100),
   /** The address the person started from: scheme and host only. */
   origin: z.url().max(300),
+  /** Left out before spec 013, when there was only the export. */
+  purpose: z.enum(CONNECT_PURPOSES).default("drive"),
   /** When it was signed, in milliseconds. */
   at: z.number().int(),
 });
 
-export type ConnectState = { nonce: string; memberId: string; origin: string };
+export type ConnectState = {
+  nonce: string;
+  memberId: string;
+  origin: string;
+  purpose: ConnectPurpose;
+};
 
 /** The signing key: made from the token key, but never the same as it. */
 function signingKey(tokenKey: Buffer): Buffer {
@@ -39,12 +52,12 @@ function signatureOf(payload: string, tokenKey: Buffer): Buffer {
 }
 
 export function signState(
-  { nonce, memberId, origin }: ConnectState,
+  { nonce, memberId, origin, purpose }: ConnectState,
   tokenKey: Buffer,
   now: Date,
 ): string {
   const payload = Buffer.from(
-    JSON.stringify({ nonce, memberId, origin, at: now.getTime() }),
+    JSON.stringify({ nonce, memberId, origin, purpose, at: now.getTime() }),
   ).toString("base64url");
   return `${payload}.${signatureOf(payload, tokenKey).toString("base64url")}`;
 }
@@ -67,8 +80,8 @@ export function readState(state: string, tokenKey: Buffer, now: Date): ConnectSt
   const age = now.getTime() - parsed.data.at;
   // A little early is another server's clock; more than that isn't ours.
   if (age > STATE_MINUTES * 60_000 || age < -60_000) return null;
-  const { nonce, memberId, origin } = parsed.data;
-  return { nonce, memberId, origin };
+  const { nonce, memberId, origin, purpose } = parsed.data;
+  return { nonce, memberId, origin, purpose };
 }
 
 /** Whether two random values are the same, without showing how much of them matches. */

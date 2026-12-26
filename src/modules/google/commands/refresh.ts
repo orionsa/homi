@@ -135,7 +135,7 @@ async function refreshOne(
     const source = await withUserSnapshot(user, (tx) => readForRefresh(tx, spreadsheetId, now), db);
     const { connectionId, memberId, fileId } = source;
     const accessToken = await client.accessToken(
-      open(source.secret, tokenKey, { connectionId, memberId }),
+      open(source.secret, tokenKey, { purpose: "drive", connectionId, memberId }),
     );
     // Google still lets a file in the trash be written, so this asks first (AC-4.1).
     const state = await client.fileState(accessToken, fileId);
