@@ -460,7 +460,9 @@ end;
 $$;
 
 -- Ends every calendar connection of the caller's house. Called in the same
--- transaction as the house's deletion, before it, by its admin.
+-- transaction as the house's deletion, before it, by its admin. It goes over
+-- every adult, connected or not: each one's lock makes someone who is
+-- connecting at this moment wait, and be refused once the house is gone.
 create function google.release_house()
 returns void
 language plpgsql
@@ -469,7 +471,7 @@ set search_path = ''
 as $$
 declare
   house uuid;
-  connected uuid;
+  adult uuid;
 begin
   select m.house_id into house
   from identity.members m where m.id = platform.current_member_id();
@@ -477,13 +479,13 @@ begin
     raise exception 'Only an admin of the house' using errcode = 'insufficient_privilege';
   end if;
 
-  for connected in
-    select c.member_id from google.calendar_connections c
-    where c.house_id = house and c.ended_at is null and c.deleted_at is null
+  for adult in
+    select m.id from identity.members m
+    where m.house_id = house and m.role <> 'kid' and m.removed_at is null
     -- Always in the same order, so two of these can't block one another.
-    order by c.member_id
+    order by m.id
   loop
-    perform google.end_calendar(connected, 'house_deleted');
+    perform google.end_calendar(adult, 'house_deleted');
   end loop;
 end;
 $$;

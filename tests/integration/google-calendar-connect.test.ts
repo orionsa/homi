@@ -8,7 +8,7 @@ import { withUserTransaction, type SignedInUser } from "@/lib/db/transaction";
 import { todayIn } from "@/lib/months";
 import { connectCalendar, GoogleError, signState } from "@/modules/google";
 import { open } from "@/modules/google/rules/token-crypto";
-import { getCurrentMember } from "@/modules/identity";
+import { deleteHouse, getCurrentMember } from "@/modules/identity";
 
 import { startFakeGoogle, type FakeGoogle } from "../fakes/google-server";
 import { Fixtures, requireSupabaseApi, type TestMember } from "./fixtures";
@@ -255,6 +255,33 @@ describe("connecting", () => {
     const active = (await connectionsOf("calendar")).filter((row) => row.ended_reason === null);
     expect(active).toHaveLength(1);
     expect(tokenOf(active[0]!)).toBe(`made-up-${active[0]!.google_email[0]}`);
+  });
+
+  it("someone who connects while their house is being deleted is refused", async () => {
+    const admin = await fixtures.memberWithLogin(adult.houseId, "admin", "Admin");
+    let connecting: Promise<unknown> = Promise.resolve();
+    await withUserTransaction(
+      admin.user,
+      async (tx) => {
+        // As deleting a house will do it (T012): first the calendars, then the house.
+        await sql`select google.release_house()`.execute(tx);
+        connecting = withUserTransaction(
+          adult.user,
+          (own) => connectCalendar(own, { email: EMAIL, refreshToken: "made-up" }, KEY),
+          fixtures.db,
+        ).catch((error: unknown) => error);
+        // Not over before the house is gone: it waits for this transaction.
+        const early = await Promise.race([
+          connecting.then(() => "over"),
+          new Promise((resolve) => setTimeout(() => resolve("waiting"), 500)),
+        ]);
+        expect(early).toBe("waiting");
+        await deleteHouse(tx, "Calendar connect house");
+      },
+      fixtures.db,
+    );
+    expect(await connecting).toEqual(new GoogleError("not_allowed"));
+    expect(await connectionsOf("calendar")).toEqual([]);
   });
 
   it("013 AC-6.5 connecting the calendar leaves the Google Sheets connection as it was, and the other way round", async () => {
