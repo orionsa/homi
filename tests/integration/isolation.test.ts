@@ -2,7 +2,7 @@ import { sql } from "kysely";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 
 import { restore, softDelete } from "@/lib/db/soft-delete";
-import { withUserTransaction } from "@/lib/db/transaction";
+import { withUserTransaction, type Transaction } from "@/lib/db/transaction";
 
 import {
   DOCUMENTS_TABLES,
@@ -799,7 +799,7 @@ describe("house isolation: documents (spec 010)", () => {
   });
 });
 
-// Spec 011, T001 (AC-6.1): every google table is isolated. A member of house A
+// Spec 011, T001 (AC-6.1): every table of the export is isolated. A member of house A
 // finds none of house B's connections, spreadsheets or runs, changes none,
 // soft deletes none, and can't add any. The token table refuses everyone,
 // whatever the row. (Spec 011's database tests check the per-person rule
@@ -807,7 +807,9 @@ describe("house isolation: documents (spec 010)", () => {
 describe("house isolation: google (spec 011)", () => {
   let rowsOfB: Record<GoogleTable, FinanceRow>;
   let removedFromB: TestMember;
-  const readable = GOOGLE_TABLES.filter((table) => table !== "google.drive_tokens");
+  const readable = GOOGLE_TABLES.filter(
+    (table) => table !== "google.drive_tokens" && !table.startsWith("google.calendar_"),
+  );
 
   beforeAll(async () => {
     rowsOfB = await fixtures.googleRowsIn(memberB.houseId, memberB.memberId);
@@ -905,5 +907,108 @@ describe("house isolation: google (spec 011)", () => {
     });
     expect(read.status).toBe(406);
     expect(((await read.json()) as { code: string }).code).toBe("PGRST106");
+  });
+});
+
+// Spec 013, T001 (AC-6.6): the calendar's tables. Nobody signed in writes them
+// directly, so every try is refused, whatever the row; and a member of house A
+// finds none of house B's connections or entries.
+describe("house isolation: google calendar (spec 013)", () => {
+  let rowsOfB: Record<GoogleTable, FinanceRow>;
+  let removedFromB: TestMember;
+  const calendarTables = [
+    "google.calendar_connections",
+    "google.calendar_tokens",
+    "google.calendar_entries",
+  ] as const;
+  const readable = ["google.calendar_connections", "google.calendar_entries"] as const;
+
+  beforeAll(async () => {
+    // Another adult of house B: its first one's rows are the export's tests'.
+    const other = await fixtures.memberWithLogin(memberB.houseId, "adult", "Calendar B");
+    rowsOfB = await fixtures.googleRowsIn(memberB.houseId, other.memberId);
+    removedFromB = await fixtures.removedMemberWithLogin(memberB.houseId, "Calendar B removed");
+  });
+
+  it("013 AC-6.6 a member of House A can't read or change House B's calendar connections or entries", async () => {
+    await withUserTransaction(
+      memberA.user,
+      async (tx) => {
+        for (const table of readable) {
+          const found = await sql`
+            select id from ${sql.table(table)}
+            where house_id = ${memberB.houseId} or id = ${rowsOfB[table].id}`.execute(tx);
+          expect(found.rows, table).toEqual([]);
+        }
+      },
+      fixtures.db,
+    );
+    for (const table of calendarTables) {
+      const attempts: ((tx: Transaction) => Promise<unknown>)[] = [
+        (tx: Transaction) =>
+          sql`update ${sql.table(table)} set deleted_at = now() where id = ${rowsOfB[table].id}`.execute(
+            tx,
+          ),
+        (tx: Transaction) =>
+          tx
+            .insertInto(table)
+            .values(rowsOfB[table].values as never)
+            .execute(),
+      ];
+      for (const attempt of attempts) {
+        await expect(
+          withUserTransaction(memberA.user, attempt, fixtures.db),
+          table,
+        ).rejects.toThrow(/permission denied/);
+      }
+      const [row] = (
+        await sql<{ deleted: boolean }>`
+          select deleted_at is not null as deleted from ${sql.table(table)}
+          where id = ${rowsOfB[table].id}`.execute(fixtures.db)
+      ).rows;
+      expect(row, table).toEqual({ deleted: false });
+    }
+  });
+
+  it("013 AC-6.6 a newcomer, a removed member and the house's other adult see no calendar rows", async () => {
+    const newcomer = await fixtures.loginWithoutHouse();
+    for (const user of [newcomer, removedFromB.user, memberA.user]) {
+      await withUserTransaction(
+        user,
+        async (tx) => {
+          for (const table of readable) {
+            const found = await sql`select id from ${sql.table(table)}`.execute(tx);
+            expect(found.rows, table).toEqual([]);
+          }
+        },
+        fixtures.db,
+      );
+    }
+    // House B's first adult sees only their own, never the other adult's.
+    await withUserTransaction(
+      memberB.user,
+      async (tx) => {
+        for (const table of readable) {
+          const found = await sql<{ id: string }>`select id from ${sql.table(table)}`.execute(tx);
+          expect(
+            found.rows.map((row) => row.id),
+            table,
+          ).not.toContain(rowsOfB[table].id);
+        }
+      },
+      fixtures.db,
+    );
+  });
+
+  it("013 AC-6.7 no signed-in person can read the calendar's token table", async () => {
+    for (const user of [memberA.user, memberB.user]) {
+      await expect(
+        withUserTransaction(
+          user,
+          (tx) => tx.selectFrom("google.calendar_tokens").select("id").execute(),
+          fixtures.db,
+        ),
+      ).rejects.toThrow(/permission denied/);
+    }
   });
 });

@@ -31,6 +31,7 @@ The tables behind Homi, one Postgres schema per module. This is the design-level
 - 2026-12-22: google, new for spec 011: `drive_connections`, `drive_tokens`, `spreadsheets`, `export_runs` (plan; decisions #97–#101).
 - 2026-12-25: `identity.houses.look` (`ocean` or `night`; every house starts on `ocean`), a second `identity.create_house` that takes it, the switch `look`, and a rule that lets signed-out visitors read that one switch's name and value (spec 012, T012, migration 0044; decision #104). No code reads them until T013.
 - 2026-12-26: google, planned for spec 013: `calendar_connections`, `calendar_tokens`, `calendar_entries` (plan; decisions #107–#109; not yet built).
+- 2026-12-26: google, built with spec 013 T001: `calendar_connections`, `calendar_tokens` and `calendar_entries` (migration 0045), with the `calendar` release switch. No signed-in person writes them directly: connecting and disconnecting go through the schema's own functions.
 
 ## Conventions (every table)
 
@@ -162,9 +163,9 @@ Where a renewal stands (later, open, waiting for a new date, cancelled) is worke
 | `drive_tokens` | connection, the encrypted refresh token (null once ended), cleared at. No grants to the signed-in role; audited as `[secret]` (decision #98) |
 | `spreadsheets` | member, connection, Google file id, language, keep up to date, last refreshed at, last result, failed nights, stopped at |
 | `export_runs` | member, spreadsheet, export or refresh, started and finished at, result, months written, a short error code |
-| `calendar_connections` (planned, spec 013) | member, Google account's email, Google calendar id, syncs from, last synced at, failing since, ended at and why, the calendar's removal |
-| `calendar_tokens` (planned, spec 013) | connection, the encrypted refresh token; the same rules as `drive_tokens` |
-| `calendar_entries` (planned, spec 013) | member, connection, the task or event, Google's entry id, a hash of what was sent |
+| `calendar_connections` | member, Google account's email, Google calendar id, syncs from, last synced at, failing since, ended at and why, the calendar's removal |
+| `calendar_tokens` | connection, the encrypted refresh token; the same rules as `drive_tokens` |
+| `calendar_entries` | member, connection, the task or event, Google's entry id, a hash of what was sent |
 
 Every google table is readable only by its own member. Exact rules: [spec 011 data-model.md](../../specs/011-sheets-export/data-model.md), [spec 013 data-model.md](../../specs/013-calendar-sync/data-model.md).
 

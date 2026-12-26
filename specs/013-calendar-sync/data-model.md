@@ -102,7 +102,8 @@ One appointment or event in one adult's "Homi" calendar.
 
 | Function | Who may call it | What |
 | --- | --- | --- |
-| `google.connect_calendar(...)` | the adult, for themself | ends or refreshes the current connection and saves the new one with its token (research R2) |
+| `google.calendar_connection_for(email)` | the adult, for themself | waits for their turn, and says which connection the new token is for, before it's encrypted for that one: the active one for the same account, otherwise a new id |
+| `google.connect_calendar(connection, email, secret)` | the adult, for themself | ends or refreshes the current connection and saves the new one with its token (research R2) |
 | `google.disconnect_calendar()` | the adult, for themself | ends their connection, with removal `pending` if a calendar was made |
 | `google.release_member(member)` (changed) | the member, or an admin of the house | also ends the calendar connection: `left` or `removed` |
 | `google.release_house()` | an admin, for their own house | ends every calendar connection of the house: `house_deleted` |

@@ -47,7 +47,7 @@ No setup task. The plan (PR #169) and this list are the setup. No new package (p
 
 **Independent test**: `npm run test:db && npm run test:unit && npm run test:integration` pass, including the new `013 AC-…` tests.
 
-- [ ] T001 Add the three calendar tables, their rules and functions, and the `calendar` switch, in supabase/migrations/0045_google_calendar.sql
+- [x] T001 Add the three calendar tables, their rules and functions, and the `calendar` switch, in supabase/migrations/0045_google_calendar.sql
   - **Blocked by**: none
   - **Covers**: AC-6.2 (database part), AC-6.6 (database part), AC-6.7 (database part)
   - **Files**:
@@ -63,7 +63,7 @@ No setup task. The plan (PR #169) and this list are the setup. No new package (p
       - `calendar_entries.member_id`, `calendar_entries.connection_id`, `calendar_entries.source_type`, `calendar_entries.source_id`, `calendar_entries.google_event_id`, `calendar_entries.last_day`, `calendar_entries.sent_hash`.
     - Connections and entries are readable only by their own member, and written by no signed-in role directly. `calendar_tokens` has no grants to `authenticated` or `anon`.
     - `google.is_own_row` covers the two readable tables; the token table's history is shown to nobody and holds `[secret]`. `google.write_token_audit` takes the table's name from its trigger, and still works for `drive_tokens`.
-    - `google.connect_calendar`, `google.disconnect_calendar`, the changed `google.release_member` and `google.release_house`, each with its own caller check (data-model.md, "Functions in the database"). Two connects of one member at the same moment wait for each other.
+    - `google.calendar_connection_for` (which connection a new token is encrypted for), `google.connect_calendar`, `google.disconnect_calendar`, the changed `google.release_member` and `google.release_house`, each with its own caller check (data-model.md, "Functions in the database"). Two connects of one member at the same moment wait for each other.
     - Ending a connection marks its calendar's removal `pending` for 24 hours when one was made or is being made, and otherwise empties the token at once (research R9).
     - `platform.release_switches` row `calendar`, off.
     - The export's rows and functions behave as before.

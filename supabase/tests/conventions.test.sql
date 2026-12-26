@@ -70,10 +70,12 @@ begin
       join pg_proc p on p.oid = tr.tgfoid
       join pg_namespace n on n.oid = p.pronamespace
       where tr.tgrelid = t and not tr.tgisinternal and tr.tgenabled <> 'D'
-        -- One exception by name (spec 011, research R4): the token table's audit
-        -- trigger is its own, which logs "[secret]" instead of the value.
+        -- Two exceptions by name (spec 011, research R4; spec 013, research R10):
+        -- the token tables' audit trigger is their own, which logs "[secret]"
+        -- instead of the value.
         and case
-          when t = to_regclass('google.drive_tokens') and trigger_name = 'write_audit_log' then
+          when t in (to_regclass('google.drive_tokens'), to_regclass('google.calendar_tokens'))
+               and trigger_name = 'write_audit_log' then
             n.nspname = 'google' and p.proname = 'write_token_audit'
           else
             n.nspname = 'platform' and p.proname = case trigger_name

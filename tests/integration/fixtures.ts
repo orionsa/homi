@@ -87,12 +87,15 @@ export const DOCUMENTS_TABLES = ["documents.documents", "documents.renewal_snooz
 
 export type DocumentsTable = (typeof DOCUMENTS_TABLES)[number];
 
-/** Every google table (spec 011, data-model.md), in an order that respects their references. */
+/** Every google table (specs 011 and 013, data-model.md), in an order that respects their references. */
 export const GOOGLE_TABLES = [
   "google.drive_connections",
   "google.drive_tokens",
   "google.spreadsheets",
   "google.export_runs",
+  "google.calendar_connections",
+  "google.calendar_tokens",
+  "google.calendar_entries",
 ] as const;
 
 export type GoogleTable = (typeof GOOGLE_TABLES)[number];
@@ -502,9 +505,9 @@ export class Fixtures {
   }
 
   /**
-   * One row in every google table of a house (spec 011), written directly,
+   * One row in every google table of a house (specs 011 and 013), written directly,
    * so tests can try to read and change them as someone else. They belong to
-   * `memberId`, an active adult of that house. The token is random bytes.
+   * `memberId`, an active adult of that house. The tokens are random bytes.
    */
   async googleRowsIn(houseId: string, memberId: string): Promise<Record<GoogleTable, FinanceRow>> {
     const rows = {} as Record<GoogleTable, FinanceRow>;
@@ -529,6 +532,21 @@ export class Fixtures {
       kind: "export",
       result: "ok",
       finished_at: new Date(),
+    });
+    const calendar = add("google.calendar_connections", {
+      member_id: memberId,
+      google_email: `calendar-${randomUUID()}@example.com`,
+      syncs_from: "2027-01-01",
+      calendar_id: `${randomBytes(16).toString("hex")}@group.calendar.google.com`,
+    });
+    add("google.calendar_tokens", { connection_id: calendar, secret: randomBytes(64) });
+    add("google.calendar_entries", {
+      member_id: memberId,
+      connection_id: calendar,
+      source_type: "task",
+      source_id: randomUUID(),
+      google_event_id: randomBytes(16).toString("hex"),
+      last_day: "2027-01-05",
     });
 
     await this.db.transaction().execute(async (tx) => {

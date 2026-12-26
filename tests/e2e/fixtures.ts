@@ -73,8 +73,11 @@ const DOCUMENTS_TABLES_REFERRING_FIRST = [
   "documents.documents",
 ] as const;
 
-/** Every google table (spec 011), the ones that refer to others first. Fixed names, never input. */
+/** Every google table (specs 011 and 013), the ones that refer to others first. Fixed names, never input. */
 const GOOGLE_TABLES_REFERRING_FIRST = [
+  "google.calendar_entries",
+  "google.calendar_tokens",
+  "google.calendar_connections",
   "google.export_runs",
   "google.spreadsheets",
   "google.drive_tokens",
@@ -148,6 +151,12 @@ export async function removeMember(member: E2eMember): Promise<void> {
         delete from google.drive_tokens where connection_id in (
           select id from google.drive_connections where member_id = ${member.memberId})`;
       await tx`delete from google.drive_connections where member_id = ${member.memberId}`;
+      // Spec 013: their calendar connections, tokens and entries.
+      await tx`delete from google.calendar_entries where member_id = ${member.memberId}`;
+      await tx`
+        delete from google.calendar_tokens where connection_id in (
+          select id from google.calendar_connections where member_id = ${member.memberId})`;
+      await tx`delete from google.calendar_connections where member_id = ${member.memberId}`;
       // Spec 010: their snoozes.
       await tx`delete from documents.renewal_snoozes where member_id = ${member.memberId}`;
       await tx`delete from identity.setup_steps where member_id = ${member.memberId}`;
