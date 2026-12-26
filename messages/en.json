@@ -2400,6 +2400,10 @@
     "connectedAs": "Connected as {email}",
     "connect": "Connect Google Calendar",
     "cancelled": "Google Calendar wasn't connected, and nothing was saved. You can try again.",
-    "notSetUp": "Google Calendar isn't set up here."
+    "notSetUp": "Google Calendar isn't set up here.",
+    "first": "Homi is adding your appointments and events to Google Calendar. This can take a minute, and you can leave this screen.",
+    "worked": "Last updated on {date} at {time}. It worked.",
+    "failing": "Homi hasn't been able to update Google Calendar since {date} at {time}. It keeps trying, and everything you save in Homi is safe.",
+    "lastWorked": "The calendar was last updated on {date} at {time}."
   }
 }

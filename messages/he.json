@@ -2400,6 +2400,10 @@
     "connectedAs": "מחובר בתור {email}",
     "connect": "חיבור Google Calendar",
     "cancelled": "Google Calendar לא חובר, ושום דבר לא נשמר. אפשר לנסות שוב.",
-    "notSetUp": "Google Calendar לא מוגדר כאן."
+    "notSetUp": "Google Calendar לא מוגדר כאן.",
+    "first": "הומי מוסיפה את הפגישות והאירועים שלכם ל־Google Calendar. זה יכול לקחת דקה, ואפשר לצאת מהמסך.",
+    "worked": "העדכון האחרון היה ב־{date} בשעה {time}, והוא הצליח.",
+    "failing": "הומי לא מצליחה לעדכן את Google Calendar מאז {date} בשעה {time}. היא ממשיכה לנסות, וכל מה שאתם שומרים בהומי נשמר.",
+    "lastWorked": "היומן עודכן לאחרונה ב־{date} בשעה {time}."
   }
 }

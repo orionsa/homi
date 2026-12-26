@@ -35,3 +35,9 @@ Connect the house's other adult too. Each change arrives within a minute.
 - [ ] Scenario 3, step 6: with rotation, each adult has only their own turns, and "just this one" and "from now on" change exactly those.
 - [ ] Scenario 3, step 7: an event appears for a participant, and leaves when they're taken off.
 - [ ] Scenario 4, steps 1–2: what you change or delete in Google changes nothing in Homi, and Homi's next change puts it back. Your own entry stays as it is.
+
+## The screen (T009)
+
+- [ ] The screen shows your account, when it was last updated, and that it worked. Change an appointment and reload after a minute: the time is newer. In Hebrew and English, at phone size and laptop width.
+- [ ] Open an entry's link from Google Calendar: it opens in Homi. As House B, the same link says "not found".
+- [ ] On your computer, with the fake Google ([quickstart.md](quickstart.md), scenario 5, step 4): set it to "busy" and change an appointment twice. Saving is as quick as ever, and the screen says it isn't getting through. Set it back and run `npm run job -- google-calendar-sync`: the fake's page shows the latest state, once.

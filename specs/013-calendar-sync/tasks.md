@@ -249,7 +249,7 @@ No setup task. The plan (PR #169) and this list are the setup. No new package (p
     - "013 AC-6.8 in production with calendar off the job and the changes sync nothing".
   - **How to test manually** (preview link, real Google, both adults connected): [quickstart.md](quickstart.md), scenario 3, steps 1–7, then scenario 4, steps 1–2. Each change arrives within a minute. (The 5-minute job runs the code in `main`, so on a preview only the sync after a change is tested.)
 
-- [ ] T009 [US1] [US2] Show the first sync, the last update and trouble reaching Google on the screen, in src/app/(app)/(shell)/profile/google-calendar/CalendarPanel.tsx
+- [x] T009 [US1] [US2] Show the first sync, the last update and trouble reaching Google on the screen, in src/app/(app)/(shell)/profile/google-calendar/CalendarPanel.tsx
   - **Blocked by**: T008
   - **Covers**: AC-1.2, AC-1.5, AC-1.6, AC-2.6, AC-5.3 (screen part)
   - **Files**: (shell)/profile/google-calendar/CalendarPanel.tsx, page.tsx, SyncProgress.tsx (new), src/modules/google/queries/calendar-screen.ts, messages/he.json, messages/en.json, tests/e2e/google-calendar.spec.ts, tests/integration/google-calendar-screen.test.ts

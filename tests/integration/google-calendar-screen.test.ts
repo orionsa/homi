@@ -40,26 +40,45 @@ describe("the Google Calendar screen", () => {
     expect(await screenOf(dana)).toEqual({ connected: null });
     await connect(dana, EMAIL);
     const screen = await screenOf(dana);
-    expect(screen).toEqual({ connected: { email: EMAIL } });
+    expect(screen).toEqual({ connected: { email: EMAIL, progress: { state: "first" } } });
     expect(JSON.stringify(screen)).not.toContain(TOKEN);
   });
 
   it("013 AC-6.6 another adult of the house, an admin too, never sees the first one's account", async () => {
     expect(await screenOf(housemate)).toEqual({ connected: null });
     await connect(housemate, "housemate@example.com");
-    expect(await screenOf(housemate)).toEqual({ connected: { email: "housemate@example.com" } });
-    expect(await screenOf(dana)).toEqual({ connected: { email: EMAIL } });
+    expect(await screenOf(housemate)).toMatchObject({
+      connected: { email: "housemate@example.com" },
+    });
+    expect(await screenOf(dana)).toMatchObject({ connected: { email: EMAIL } });
   });
 
   it("shows only the connection that's still active", async () => {
     await connect(dana, "second@example.com");
-    expect(await screenOf(dana)).toEqual({ connected: { email: "second@example.com" } });
+    expect(await screenOf(dana)).toMatchObject({ connected: { email: "second@example.com" } });
     await withUserTransaction(
       dana.user,
       (tx) => sql`select google.disconnect_calendar()`.execute(tx),
       fixtures.db,
     );
     expect(await screenOf(dana)).toEqual({ connected: null });
+  });
+
+  it("013 AC-1.6 says how the last update went, and since when Google can't be reached", async () => {
+    const member = await fixtures.houseWithMember("Calendar progress house");
+    await connect(member, EMAIL);
+    const set = (synced: Date | null, failing: Date | null) =>
+      sql`update google.calendar_connections set last_synced_at = ${synced}, failing_since = ${failing}
+        where member_id = ${member.memberId}`.execute(fixtures.db);
+    const progress = async () => (await screenOf(member)).connected!.progress;
+    const at = new Date("2027-01-05T10:00:00Z");
+    const since = new Date("2027-01-05T11:30:00Z");
+    await set(at, null);
+    expect(await progress()).toEqual({ state: "worked", at });
+    await set(at, since);
+    expect(await progress()).toEqual({ state: "failing", since, workedAt: at });
+    await set(null, since);
+    expect(await progress()).toEqual({ state: "failing", since, workedAt: null });
   });
 
   it("refuses a removed member and someone without a house", async () => {

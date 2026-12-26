@@ -1,7 +1,7 @@
-import type { TestInfo } from "@playwright/test";
+import type { Page, TestInfo } from "@playwright/test";
 
-import { expect, houseOfTwo, test, type E2eNewcomer } from "./fixtures";
-import { isHebrew, signInTo } from "./helpers";
+import { addTaskTo, expect, houseOfTwo, test, type E2eNewcomer } from "./fixtures";
+import { hydrated, isHebrew, signInTo } from "./helpers";
 
 // Spec 013: Profile → Google Calendar, with the fake Google
 // (scripts/fake-google.ts) in place of the real one. Every test uses a Google
@@ -19,6 +19,11 @@ const TEXT = {
     connectedAs: "מחובר בתור",
     notConnected: "לא מחובר",
     cancelled: /שום דבר לא נשמר/,
+    first: /הומי מוסיפה את הפגישות והאירועים/,
+    worked: /העדכון האחרון היה ב־\d\d\/\d\d\/\d{4} בשעה \d\d:\d\d, והוא הצליח/,
+    failing: /לא מצליחה לעדכן את Google Calendar מאז \d\d\/\d\d\/\d{4} בשעה \d\d:\d\d/,
+    markDone: /^סימון כבוצע/,
+    notFound: "הדף לא נמצא",
   },
   en: {
     title: "Google Calendar",
@@ -31,6 +36,11 @@ const TEXT = {
     connectedAs: "Connected as",
     notConnected: "Not connected",
     cancelled: /nothing was saved/,
+    first: /Homi is adding your appointments and events/,
+    worked: /Last updated on \d\d\/\d\d\/\d{4} at \d\d:\d\d\. It worked/,
+    failing: /hasn't been able to update Google Calendar since \d\d\/\d\d\/\d{4} at \d\d:\d\d/,
+    markDone: /^Mark done$/,
+    notFound: "Page not found",
   },
 };
 const PAGE = "/profile/google-calendar";
@@ -38,9 +48,40 @@ const PAGE = "/profile/google-calendar";
 /** A house of two adults in the project's language, and that language's texts. */
 async function house(testInfo: TestInfo, admin: E2eNewcomer, adult: E2eNewcomer) {
   const language = isHebrew(testInfo.project.use.locale) ? "he" : "en";
-  await houseOfTwo("Calendar house", admin, adult, language);
-  return TEXT[language];
+  const { houseId, adminId } = await houseOfTwo("Calendar house", admin, adult, language);
+  return { ...TEXT[language], houseId, adminId };
 }
+
+/** Where playwright.config.ts starts the fake Google. */
+const FAKE_GOOGLE = "http://127.0.0.1:3102";
+/** What a person does in Google, or how the fake answers from now on. */
+async function inGoogle(page: Page, form: Record<string, string>) {
+  expect((await page.request.post(`${FAKE_GOOGLE}/control`, { form })).ok()).toBe(true);
+}
+/** The fake's own page about each of this account's calendars, entries included. */
+async function calendarsOf(page: Page, account: string): Promise<string[]> {
+  const shown = await (await page.request.get(FAKE_GOOGLE)).text();
+  return shown.split("<li>Homi (").filter((part) => part.startsWith(`${account},`));
+}
+
+/** Agrees on the fake Google's screen, as an account made for this test. */
+async function connect(page: Page, label: string, mode?: "waiting"): Promise<string> {
+  const account = `calendar-${crypto.randomUUID()}@example.com`;
+  if (mode) await inGoogle(page, { account, accountMode: mode });
+  await page.getByRole("link", { name: label }).click();
+  await page.getByLabel("Google account").fill(account);
+  await page.getByRole("button", { name: "Allow" }).click();
+  await page.waitForURL(`**${PAGE}`);
+  return account;
+}
+/** An accepted appointment of the admin's, tomorrow. */
+const appointmentFor = ({ houseId, adminId }: { houseId: string; adminId: string }) =>
+  addTaskTo(houseId, {
+    title: "Dentist",
+    startsAt: new Date(Date.now() + 86_400_000).toISOString(),
+    status: "accepted",
+    assigneeId: adminId,
+  });
 
 test("013 AC-1.1 the screen says what will appear, where, that Homi can't see other calendars, and that changes are made in Homi", async ({
   page,
@@ -108,4 +149,98 @@ test("013 AC-1.3 after cancelling it shows Not connected, and connecting can be 
   await page.waitForURL(`**${PAGE}`);
   await expect(page.getByText(text.connectedAs)).toBeVisible();
   await expect(page.getByText(text.cancelled)).toHaveCount(0);
+});
+
+test("013 AC-1.2 013 AC-1.6 connecting ends with the account on the screen, when it was last updated, and one Homi calendar in Google", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = await house(testInfo, newcomer, outsider);
+  await appointmentFor(text);
+  await signInTo(page, newcomer, PAGE);
+  const account = await connect(page, text.connect);
+  await expect(page.getByText(`${text.connectedAs} ${account}`)).toBeVisible();
+  // The screen finds out by itself.
+  await expect(page.getByText(text.worked)).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(text.first)).toHaveCount(0);
+  const calendars = await calendarsOf(page, account);
+  expect(calendars).toHaveLength(1);
+  expect(calendars[0]).toContain("Dentist");
+});
+
+test("013 AC-1.5 the screen says it's working, and leaving doesn't stop the first sync", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = await house(testInfo, newcomer, outsider);
+  await signInTo(page, newcomer, PAGE);
+  const account = await connect(page, text.connect, "waiting");
+  await expect(page.getByText(text.first)).toBeVisible();
+  await page.goto("/tasks");
+  await inGoogle(page, { account, accountMode: "ok" });
+  await expect.poll(() => calendarsOf(page, account), { timeout: 20_000 }).toHaveLength(1);
+  await page.goto(PAGE);
+  await expect(page.getByText(text.worked)).toBeVisible({ timeout: 20_000 });
+});
+
+test("013 AC-2.6 an entry's link opens it for a member, asks a signed-out person to sign in, and is not found for another house", async ({
+  page,
+  browser,
+  member,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = await house(testInfo, newcomer, outsider);
+  const id = await appointmentFor(text);
+  await signInTo(page, newcomer, PAGE);
+  const account = await connect(page, text.connect);
+  await expect(page.getByText(text.worked)).toBeVisible({ timeout: 20_000 });
+  const [calendar] = await calendarsOf(page, account);
+  const link = /https?:\/\/\S+\/tasks\/[0-9a-f-]+/.exec(calendar!)![0];
+  expect(link).toContain(id);
+
+  await page.goto(link);
+  await expect(page.getByText("Dentist").first()).toBeVisible();
+
+  const { locale } = testInfo.project.use;
+  const visitor = await browser.newContext({ locale });
+  const elsewhere = await browser.newContext({ locale });
+  try {
+    const signedOut = await visitor.newPage();
+    await signedOut.goto(link);
+    await signedOut.waitForURL("**/sign-in?**");
+    const other = await elsewhere.newPage();
+    await signInTo(other, member, new URL(link).pathname);
+    await expect(other.getByText("Dentist")).toHaveCount(0);
+    await expect(other.getByRole("heading", { name: text.notFound })).toBeVisible();
+  } finally {
+    await visitor.close();
+    await elsewhere.close();
+  }
+});
+
+test("013 AC-5.3 while Google can't be reached saving works, and the screen says since when and that Homi keeps trying", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = await house(testInfo, newcomer, outsider);
+  const id = await appointmentFor(text);
+  await signInTo(page, newcomer, PAGE);
+  const account = await connect(page, text.connect);
+  await expect(page.getByText(text.worked)).toBeVisible({ timeout: 20_000 });
+
+  await inGoogle(page, { account, accountMode: "failing" });
+  await page.goto(`/tasks/${id}`);
+  await hydrated(page);
+  const button = page.getByRole("button", { name: text.markDone });
+  await button.click();
+  await expect(button).toHaveCount(0);
+
+  await expect(async () => {
+    await page.goto(PAGE);
+    await expect(page.getByText(text.failing)).toBeVisible({ timeout: 1_000 });
+  }).toPass({ timeout: 30_000 });
 });
