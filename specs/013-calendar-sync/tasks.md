@@ -366,7 +366,7 @@ No setup task. The plan (PR #169) and this list are the setup. No new package (p
 
 ## Phase 6: Polish and cross-cutting
 
-- [ ] T014 [US6] Sweep access, secrecy and the switch across the whole sync, and update the docs, in tests/integration/google-calendar-access.test.ts
+- [x] T014 [US6] Sweep access, secrecy and the switch across the whole sync, and update the docs, in tests/integration/google-calendar-access.test.ts
   - **Blocked by**: T012, T013
   - **Covers**: AC-6.6, AC-6.7, AC-6.8
   - **Files**: tests/integration/google-calendar-access.test.ts (new), tests/e2e/google-calendar.spec.ts, tests/e2e/production/google-calendar.spec.ts, tests/e2e/look/every-screen.spec.ts and addresses.ts (the new screen), README.md, docs/architecture/architecture.md and docs/architecture/data-model.md ("planned" goes, and anything built differently)

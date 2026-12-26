@@ -407,3 +407,33 @@ test("013 AC-6.2 leaving, and deleting the house, take the Homi calendar out of 
     await elsewhere.close();
   }
 });
+
+test("013 AC-6.6 013 AC-6.7 a housemate and another house see only their own state, and no page holds the access", async ({
+  page,
+  browser,
+  member,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = await house(testInfo, newcomer, outsider);
+  await signInTo(page, newcomer, PAGE);
+  const account = await connect(page, text.connect);
+  await expect(page.getByText(text.worked)).toBeVisible({ timeout: 20_000 });
+  // What the browser got, the data behind the page included.
+  const own = await (await page.request.get(PAGE)).text();
+  expect(own).toContain(account);
+  expect(own).not.toMatch(/fake-(refresh|access|code)-/);
+
+  for (const login of [outsider, member]) {
+    const context = await browser.newContext({ locale: testInfo.project.use.locale });
+    try {
+      const theirs = await context.newPage();
+      await signInTo(theirs, login, PAGE);
+      await expect(theirs.locator('a[href="/google/connect?for=calendar"]')).toBeVisible();
+      expect(await (await theirs.request.get(PAGE)).text()).not.toContain(account);
+    } finally {
+      await context.close();
+    }
+  }
+  expect(await calendarsOf(page, account)).toHaveLength(1);
+});

@@ -71,3 +71,10 @@ With real Google.
 
 - [ ] On the preview link, the privacy page says in Hebrew and English, in plain words: Homi can use only the "Homi" calendar, what goes into it, and how to stop.
 - [ ] Read "What google does for Calendar sync" in the [account-erasure runbook](../../docs/runbooks/account-erasure.md).
+
+## Who can reach it (T014)
+
+- [ ] On the preview link, as House B, open `/profile/google-calendar`: House B's own state, with nothing of House A's.
+- [ ] On your computer, `npm run test:e2e -- --project=production-mode` passes.
+
+On a real phone: the two Google Calendar checks in [pre-production-checks.md](../../docs/pre-production-checks.md).
