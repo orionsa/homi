@@ -450,7 +450,7 @@ No setup task. The plan (PR #157) and this list are the setup. No new package (p
     5. Show today's design on the preview (`/dev/ui`): House settings has the accent colours again, with your old one marked.
     6. Sign out: Ocean.
 
-- [ ] T014 [US6] Check every screen, the switch and the speed, and release the look, in tests/e2e/look/every-screen.spec.ts and specs/012-new-look/release-notes.md
+- [x] T014 [US6] Check every screen, the switch and the speed, and release the look, in tests/e2e/look/every-screen.spec.ts and specs/012-new-look/release-notes.md
   - **Blocked by**: T001–T013. If the export (spec 011) has screens on `main`, they're restyled here.
   - **Covers**: AC-1.1, AC-1.3, AC-1.6, AC-6.1, AC-6.2, AC-6.3, AC-6.4, AC-6.6
   - **Manual-only exception (constitution IV)**: AC-6.6's speed needs the real network and the test address. Closest automated check: a signed-in screen makes as many database transactions as before, and a visitor's one more.
@@ -459,6 +459,10 @@ No setup task. The plan (PR #157) and this list are the setup. No new package (p
     - src/ui/fonts.ts (Google Sans is preloaded instead of Noto Sans);
     - any screen the walk finds;
     - specs/012-new-look/release-notes.md (new), docs/product/ui-ux.md, docs/architecture/architecture.md, docs/architecture/ui-components.md, README.md.
+  - **As built**:
+    - The walk found no screen to fix, the export's included, so no screen changed.
+    - Each page's address, and the house they're opened in, are in tests/e2e/look/addresses.ts (new). T010's two tests that walked part of the screens (AC-1.1 and AC-4.1 in screens.spec.ts) are now this walk. Theirs measured sideways scrolling against `innerWidth`, which grows with the page on a phone, so it never failed; the walk measures against the 320 px it sets.
+    - The two checks that need no browser are tests/boundaries/both-designs.test.ts and tests/integration/look-transactions.test.ts (new).
   - **Acceptance criteria**:
     - **Every screen:** the test takes its addresses from the `page.tsx` files, so a new page without an address fails it. On each it fails on Noto Sans, on a card with today's outline, on sideways scrolling, and on two solid buttons in a card or form.
     - **The switch:** a new Playwright project, `production-look`, depends on `production-mode`, because all production tests share the switches. It turns `look` on and off in one file, one test at a time, and always puts it back off. The phone projects ignore its folder too (their pattern `/production\//` doesn't match it).

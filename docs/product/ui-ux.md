@@ -26,6 +26,7 @@ The app is designed for a phone held in one hand first, with a real layout on co
 - 2026-12-25: In the new look, "My tasks" opens with a card with how many of its tasks are due this week, by day (spec 012, T007).
 - 2026-12-25: In the new look, visitors' screens are in Ocean, in the device's mode; the logo inside the app takes the look's colour, with "Homi" in Google Sans Bold; the app icon stays teal (spec 012, T011).
 - 2026-12-25: In the new look, a house chooses one of two looks, Ocean or Night blue, in place of its accent colour (spec 012, T013).
+- 2026-12-25: The new look is ready to release: production shows it once the `look` switch is on ([release notes](../../specs/012-new-look/release-notes.md); spec 012, T014).
 - 2026-12-22: Small celebrations move to phase 3, after some real use ([overview](00-overview.md#phases)) (product owner).
 
 ## Navigation
