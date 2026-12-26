@@ -139,7 +139,7 @@ Steps 1–2 can be tested without Google. Disconnecting (6) comes after connecti
 | --- | --- |
 | **Before the tasks** (checked 2026-12-26: non-sensitive) | At console.cloud.google.com, with the **Homi** project selected: **APIs & Services → Library → Google Calendar API → Enable**. Then **Google Auth Platform → Data access → Add or remove scopes**, filter for `calendar.app.created`, tick it and choose **Update**. See which heading it appears under. **Non-sensitive:** choose **Save** and tell me. **Sensitive or restricted:** leave without saving and tell me (R1). |
 | With this plan (done 2026-12-26) | Approve it, including flagged points 1–8. |
-| Step 3 | Connect a real Google account on the preview, and run R14's three checks. |
+| Step 3 | Connect a real Google account on the preview, and run R14's three checks on your own computer with T006's script. |
 | Each task or batch | Run its "How to test", then merge. |
 | Step 8 | Run the quickstart, then turn on `calendar` in production. |
 

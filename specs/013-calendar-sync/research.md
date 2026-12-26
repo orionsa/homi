@@ -156,7 +156,7 @@ The exact fields are in [contracts/calendar-entry.md](contracts/calendar-entry.m
 
 - **Decision:** the fake Google (spec 011, R13) gets calendars: the six calls, consent for the calendar permission, its page showing each calendar's entries, and controls to change or delete an entry, delete a calendar, withdraw access, answer "busy", be slow, or do the work and lose the answer.
 - **SC-003 gets its own test:** long random sequences of changes (assign, accept, move, cancel, undo, restore, series edits, Google failing at random). After each, both adults' calendars must hold exactly what `listForPersonalCalendar` says, once each.
-- **To check with real Google** before the sync is built on it. Build step 3 does this on the owner's preview:
+- **To check with real Google** before the sync is built on it. Build step 3 does this with a small script the owner runs on their own computer (tasks.md, T006), because a preview has no screen for trying these:
   1. an update brings back an entry deleted by hand;
   2. looking at a deleted calendar answers 404 or 410;
   3. with both features connected, disconnecting one leaves the other working.
