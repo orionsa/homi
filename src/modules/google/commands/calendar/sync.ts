@@ -24,6 +24,7 @@ import { open } from "../../rules/token-crypto";
 import { withdrawCalendarStopped } from "../../notify";
 import { failureCode, isAccessLost } from "../runs";
 import { countCalendarFailure } from "./failures";
+import { removeCalendars } from "./remove";
 import {
   claimCalendar,
   confirmEntry,
@@ -83,16 +84,22 @@ export async function syncCalendars(db: Database, options: SyncOptions): Promise
 
   const houses = options.houseId ? [options.houseId] : options.houses;
   const calendars = await withSystemTransaction((tx) => findCalendars(tx, houses), db);
-  let synced = 0;
+  const worked: string[] = [];
   for (const calendar of calendars) {
-    if (run.isLate() || synced >= CALENDARS_PER_RUN) break;
+    if (run.isLate() || worked.length >= CALENDARS_PER_RUN) break;
     try {
-      if (await syncOne(run, calendar)) synced++;
+      if (await syncOne(run, calendar)) worked.push(calendar.id);
     } catch (error) {
       // They've just left, or their house was deleted: there's nothing to sync now.
       if (!isStopped(error)) log.error("A calendar sync couldn't be recorded", { error });
     }
   }
+
+  // Someone who disconnected or left while their sync was going: whoever came
+  // to remove the calendar found it taken, so it's removed now (research R9).
+  if (worked.length === 0) return;
+  const { client, tokenKey } = options;
+  await removeCalendars(db, { google: { client, tokenKey }, connections: worked, clock });
 }
 
 /**

@@ -8,8 +8,10 @@ import {
   connectCalendar,
   googleSettings,
   httpGoogleClient,
+  removeCalendars,
   syncCalendars,
   type GoogleClient,
+  type RemoveOptions,
   type SyncOptions,
 } from "@/modules/google";
 import { addDays, createEvent, createTask, updateEvent, updateTask } from "@/modules/tasks";
@@ -88,6 +90,14 @@ export async function startCalendarWorld(fixtures: Fixtures) {
       ...options,
     });
 
+  /** What runs after someone stops or leaves, for this member's house. */
+  const remove = (member: TestMember, options: Partial<RemoveOptions> = {}) =>
+    removeCalendars(fixtures.db, {
+      google: { client, tokenKey: key },
+      houses: [member.houseId],
+      ...options,
+    });
+
   /** The member's connections, the newest first. */
   const connectionsOf = async (member: TestMember) =>
     (
@@ -139,6 +149,7 @@ export async function startCalendarWorld(fixtures: Fixtures) {
     accountOf,
     connect,
     sync,
+    remove,
     connectionsOf,
     connectionOf: async (member: TestMember) => (await connectionsOf(member))[0]!,
     calendarsOf,

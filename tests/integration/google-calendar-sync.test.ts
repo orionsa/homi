@@ -361,18 +361,20 @@ describe("limits", () => {
         return answer;
       },
     });
+    world.fake.calls.length = 0;
     await world.sync(dana, { client });
-    expect(world.entriesOf(dana)).toHaveLength(1);
+    // One entry of the three; then only the calendar's own removal (T011).
+    expect(writes().map((call) => call.split(" ")[0])).toEqual(["POST", "POST", "DELETE"]);
     expect(await world.connectionOf(dana)).toMatchObject({
       ended_reason: "disconnected",
-      removal: "pending",
+      removal: "done",
       last_synced_at: null,
       last_error: null,
       claimed_until: null,
     });
   });
 
-  it("a calendar being made while they disconnect is still saved, for its removal", async () => {
+  it("a calendar being made while they disconnect is saved, and removed by the same run", async () => {
     const client = clientWith({
       createCalendar: async (...input) => {
         await world.as(dana, (tx) => sql`select google.disconnect_calendar()`.execute(tx));
@@ -381,9 +383,11 @@ describe("limits", () => {
     });
     await world.sync(dana, { client });
     expect(await world.connectionOf(dana)).toMatchObject({
-      calendar_id: world.calendarsOf(dana)[0]!.id,
-      removal: "pending",
+      calendar_id: expect.any(String),
+      removal: "done",
+      has_token: false,
     });
+    expect(world.calendarsOf(dana)).toEqual([]);
   });
 
   it.each([

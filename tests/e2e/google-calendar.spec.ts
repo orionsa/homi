@@ -26,6 +26,10 @@ const TEXT = {
     stopped: "ה־Google Calendar שלך הפסיק להתעדכן",
     calendarGone: /היומן "Homi" נמחק/,
     startAgain: "להתחיל מחדש",
+    disconnect: "ניתוק Google Calendar",
+    willRemove: /הומי תמחק את היומן "Homi".*כל מה שהוספתם אליו/,
+    confirm: "ניתוק",
+    byHand: /מחקו אותו בעצמכם ב־Google Calendar/,
     accessLost: /Google כבר לא נותן להומי גישה ליומן/,
     notFound: "הדף לא נמצא",
   },
@@ -47,6 +51,10 @@ const TEXT = {
     stopped: "Your Google Calendar stopped updating",
     calendarGone: /The "Homi" calendar was deleted/,
     startAgain: "Start again",
+    disconnect: "Disconnect Google Calendar",
+    willRemove: /Homi removes the "Homi" calendar.*anything you added to it/,
+    confirm: "Disconnect",
+    byHand: /delete it yourself in Google Calendar/,
     accessLost: /Google no longer lets Homi into your calendar/,
     notFound: "Page not found",
   },
@@ -307,4 +315,46 @@ test("013 AC-5.2 after access is withdrawn the screen says so and offers Connect
   await expect(page.getByRole("link", { name: text.connect })).toBeVisible();
   await page.goto("/notifications");
   await expect(page.getByText(text.stopped)).toBeVisible();
+});
+
+test("013 AC-6.1 disconnecting asks, removes the Homi calendar, stops syncing and forgets the access", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = await house(testInfo, newcomer, outsider);
+  await appointmentFor(text);
+  await signInTo(page, newcomer, PAGE);
+  const account = await connect(page, text.connect);
+  await expect(page.getByText(text.worked)).toBeVisible({ timeout: 20_000 });
+
+  await page.getByRole("button", { name: text.disconnect }).click();
+  const dialog = page.getByRole("alertdialog").or(page.getByRole("dialog"));
+  await expect(dialog.getByText(text.willRemove)).toBeVisible();
+  await dialog.getByRole("button", { name: text.confirm, exact: true }).click();
+  await expect(page.getByText(text.notConnected, { exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: text.connect })).toBeVisible();
+  await expect.poll(() => calendarsOf(page, account), { timeout: 20_000 }).toEqual([]);
+  // The screen finds out by itself, and has nothing more to say.
+  await expect(page.locator('[data-testid="page-body"] [role="status"]')).toHaveCount(0, {
+    timeout: 20_000,
+  });
+  await expect(page.getByText(text.byHand)).toHaveCount(0);
+});
+
+test("013 AC-6.3 while Google can't be reached disconnecting works at once, and the screen says the calendar may have to be deleted by hand", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = await house(testInfo, newcomer, outsider);
+  await signInTo(page, newcomer, PAGE);
+  const account = await connect(page, text.connect);
+  await expect(page.getByText(text.worked)).toBeVisible({ timeout: 20_000 });
+  await inGoogle(page, { account, accountMode: "failing" });
+  await page.getByRole("button", { name: text.disconnect }).click();
+  const dialog = page.getByRole("alertdialog").or(page.getByRole("dialog"));
+  await dialog.getByRole("button", { name: text.confirm, exact: true }).click();
+  await expect(page.getByText(text.notConnected, { exact: true })).toBeVisible();
+  await expect(page.getByText(text.byHand)).toBeVisible({ timeout: 30_000 });
 });

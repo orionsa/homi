@@ -85,7 +85,11 @@ describe("the calendar was deleted", () => {
       claimed_until: null,
     });
     expect(await toldOf(dana)).toMatchObject([{ link: "/profile/google-calendar" }]);
-    expect(await screenOf(dana)).toEqual({ connected: null, stopped: "calendar_gone" });
+    expect(await screenOf(dana)).toEqual({
+      connected: null,
+      stopped: "calendar_gone",
+      removal: null,
+    });
 
     // It's over: more changes call nobody and tell nobody.
     world.fake.calls.length = 0;
@@ -121,7 +125,11 @@ describe("the access was withdrawn", () => {
     });
     expect(await toldOf(dana)).toHaveLength(1);
     expect(await toldOf(yossi)).toEqual([]);
-    expect(await screenOf(dana)).toEqual({ connected: null, stopped: "access_lost" });
+    expect(await screenOf(dana)).toEqual({
+      connected: null,
+      stopped: "access_lost",
+      removal: null,
+    });
   });
 
   it("013 AC-5.2 so do a stored token that can't be read, and a permission that's missing", async () => {

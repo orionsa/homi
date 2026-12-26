@@ -16,6 +16,11 @@ export type CalendarScreen = {
   connected: { email: string; progress: CalendarProgress } | null;
   /** Why it stopped by itself, until they connect again (AC-5.1, AC-5.2). */
   stopped: "calendar_gone" | "access_lost" | null;
+  /**
+   * After disconnecting (AC-6.1, AC-6.3): the "Homi" calendar is being removed,
+   * it hasn't worked yet and Homi keeps trying, or Homi gave up. Null once it's gone.
+   */
+  removal: "going" | "retrying" | "gave_up" | null;
 };
 
 /**
@@ -28,21 +33,42 @@ export async function getCalendarScreen(tx: Transaction): Promise<CalendarScreen
   // The active one, or the one that ended last.
   const latest = await tx
     .selectFrom("google.calendar_connections")
-    .select(["google_email", "last_synced_at", "failing_since", "ended_at", "ended_reason"])
+    .select([
+      "google_email",
+      "last_synced_at",
+      "failing_since",
+      "last_error",
+      "ended_at",
+      "ended_reason",
+      "removal",
+    ])
     .where("member_id", "=", member.id)
     .where("deleted_at", "is", null)
     .orderBy("ended_at", (order) => order.desc().nullsFirst())
     .limit(1)
     .executeTakeFirst();
-  if (!latest) return { connected: null, stopped: null };
-  if (latest.ended_at) return { connected: null, stopped: stoppedBy(latest.ended_reason) };
+  if (!latest) return { connected: null, stopped: null, removal: null };
+  if (latest.ended_at) {
+    return {
+      connected: null,
+      stopped: stoppedBy(latest.ended_reason),
+      removal: removalOf(latest.removal, latest.last_error),
+    };
+  }
   return {
     connected: {
       email: latest.google_email,
       progress: progressOf(latest.last_synced_at, latest.failing_since),
     },
     stopped: null,
+    removal: null,
   };
+}
+
+/** A code left from a sync that was failing counts too: Google is away then as well. */
+function removalOf(removal: string | null, lastError: string | null): CalendarScreen["removal"] {
+  if (removal === "pending") return lastError ? "retrying" : "going";
+  return removal === "gave_up" ? "gave_up" : null;
 }
 
 const stoppedBy = (reason: string | null) =>

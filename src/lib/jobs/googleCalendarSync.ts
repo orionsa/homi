@@ -4,7 +4,7 @@ import { isCalendarReleased } from "@/lib/calendar/released";
 import type { Database } from "@/lib/db/client";
 import { parseEnv, type Env } from "@/lib/env";
 import { log } from "@/lib/log";
-import { googleSettings, httpGoogleClient, syncCalendars } from "@/modules/google";
+import { googleSettings, httpGoogleClient, removeCalendars, syncCalendars } from "@/modules/google";
 
 import type { OwnTransactionsJob } from "./types";
 
@@ -16,25 +16,30 @@ import type { OwnTransactionsJob } from "./types";
  * because it waits on Google.
  *
  * In production it syncs nothing while `calendar` or `tasks` is off (AC-6.8).
+ * What must not wait for a switch, it does first (research R9): removing the
+ * calendars of people who stopped or left, and forgetting their access after
+ * 24 hours, which needs no Google settings either.
  */
 export function googleCalendarSyncJob(
   env: () => Env = () => parseEnv(process.env),
   sync: typeof syncCalendars = syncCalendars,
+  remove: typeof removeCalendars = removeCalendars,
 ): OwnTransactionsJob {
   return {
     ownTransactions: async (db: Database) => {
       const now = env();
       const settings = googleSettings(now);
-      if (!settings) {
+      const google = settings && {
+        client: httpGoogleClient(settings),
+        tokenKey: settings.tokenKey,
+      };
+      await remove(db, { google });
+      if (!google) {
         log.warn("The Google settings aren't set: no calendar was synced");
         return;
       }
       if (!(await isCalendarReleased(db, now))) return;
-      await sync(db, {
-        client: httpGoogleClient(settings),
-        tokenKey: settings.tokenKey,
-        appUrl: now.appUrl,
-      });
+      await sync(db, { ...google, appUrl: now.appUrl });
     },
   };
 }

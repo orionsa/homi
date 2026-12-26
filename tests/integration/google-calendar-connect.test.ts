@@ -29,7 +29,10 @@ vi.mock("@/lib/auth", () => ({
   getMembership: () => membership.read(),
 }));
 // The first sync's own tests are in google-calendar-sync.test.ts.
-const syncAfter = vi.hoisted(() => ({ houses: [] as string[] }));
+const syncAfter = vi.hoisted(() => ({ houses: [] as string[], removals: 0 }));
+vi.mock("@/lib/calendar/remove-after", () => ({
+  removeCalendarsAfterResponse: () => void syncAfter.removals++,
+}));
 vi.mock("@/lib/calendar/sync-after", () => ({
   syncHouseCalendarsAfterResponse: (houseId: string) => void syncAfter.houses.push(houseId),
 }));
@@ -237,6 +240,7 @@ describe("connecting", () => {
 
   it("another account ends the first connection as replaced, and starts a new one", async () => {
     await visit("calendar");
+    syncAfter.removals = 0;
     await visit("calendar", { email: "other.account@example.com" });
     const rows = await connectionsOf("calendar");
     expect(rows.map((row) => [row.google_email, row.ended_reason])).toEqual([
@@ -244,6 +248,8 @@ describe("connecting", () => {
       ["other.account@example.com", null],
     ]);
     expect(tokenOf(rows[1]!)).toMatch(/^fake-refresh-/);
+    // The first account's calendar goes, after the answer.
+    expect(syncAfter.removals).toBe(1);
   });
 
   it("two connects at the same moment give one connection, whose token opens", async () => {

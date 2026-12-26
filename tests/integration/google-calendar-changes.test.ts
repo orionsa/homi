@@ -358,10 +358,15 @@ describe("the google-calendar-sync job", () => {
       GOOGLE_TOKEN_KEY: world.key.toString("base64"),
     }) as Env;
   async function synced(settings: Env, on: readonly string[]): Promise<number> {
-    const sync = vi.fn(async () => undefined);
+    const order: string[] = [];
+    const sync = vi.fn(async () => void order.push("sync"));
+    const remove = vi.fn(async () => void order.push("remove"));
     await withSwitches(fixtures.db, on, (db) =>
-      googleCalendarSyncJob(() => settings, sync).ownTransactions(db),
+      googleCalendarSyncJob(() => settings, sync, remove).ownTransactions(db),
     );
+    // Removals come first, whatever is switched on or set (013 AC-6.3).
+    expect(order[0]).toBe("remove");
+    expect(remove).toHaveBeenCalledTimes(1);
     return sync.mock.calls.length;
   }
 

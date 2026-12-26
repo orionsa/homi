@@ -296,3 +296,85 @@ export async function endCalendar(
     .where("connection_id", "=", connectionId)
     .execute();
 }
+
+/** An ended connection whose calendar is still to be removed, until when. */
+export type PendingRemoval = { id: string; memberId: string; until: Date };
+
+/** The removals that are waiting, the longest-untouched first, so each gets its turn. */
+export async function findRemovals(
+  tx: Transaction,
+  { connections, houses }: { connections?: readonly string[]; houses?: readonly string[] },
+): Promise<PendingRemoval[]> {
+  const rows = await tx
+    .selectFrom("google.calendar_connections")
+    .select(["id", "member_id", "removal_until"])
+    .where("removal", "=", "pending")
+    .$if(connections !== undefined, (query) => query.where("id", "in", connections!))
+    .$if(houses !== undefined, (query) => query.where("house_id", "in", houses!))
+    .orderBy("updated_at")
+    .orderBy("id")
+    .execute();
+  // `pending` always has its time (migration 0045).
+  return rows.map((row) => ({ id: row.id, memberId: row.member_id, until: row.removal_until! }));
+}
+
+/** Takes a waiting removal for 5 minutes, or answers null when a sync or another removal has it. */
+export async function claimRemoval(
+  tx: Transaction,
+  connectionId: string,
+): Promise<{ calendarId: string | null; secret: Buffer } | null> {
+  const claimed = await tx
+    .updateTable("google.calendar_connections")
+    .set({ claimed_until: sql<Date>`now() + interval '5 minutes'` })
+    .where("id", "=", connectionId)
+    .where("removal", "=", "pending")
+    .where((or) =>
+      or.or([or("claimed_until", "is", null), or("claimed_until", "<=", sql<Date>`now()`)]),
+    )
+    .returning("calendar_id")
+    .executeTakeFirst();
+  if (!claimed) return null;
+  const token = await tx
+    .selectFrom("google.calendar_tokens")
+    .select("secret")
+    .where("connection_id", "=", connectionId)
+    .executeTakeFirstOrThrow();
+  // Kept until the removal is over (data-model.md).
+  if (!token.secret) throw new Error("A calendar's removal has no token");
+  return { calendarId: claimed.calendar_id, secret: token.secret };
+}
+
+/** The removal is over, one way or the other: Homi forgets the access. */
+export async function finishRemoval(
+  tx: Transaction,
+  connectionId: string,
+  removal: "done" | "gave_up",
+): Promise<void> {
+  const finished = await tx
+    .updateTable("google.calendar_connections")
+    .set({ removal, removal_until: null, claimed_until: null })
+    .where("id", "=", connectionId)
+    .where("removal", "=", "pending")
+    .returning("id")
+    .executeTakeFirst();
+  if (!finished) return;
+  await tx
+    .updateTable("google.calendar_tokens")
+    .set({ secret: null, cleared_at: sql<Date>`now()` })
+    .where("connection_id", "=", connectionId)
+    .execute();
+}
+
+/** It didn't work this time; it stays waiting for the next run. */
+export async function recordRemovalFailed(
+  tx: Transaction,
+  connectionId: string,
+  code: string,
+): Promise<void> {
+  await tx
+    .updateTable("google.calendar_connections")
+    .set({ last_error: code, claimed_until: null })
+    .where("id", "=", connectionId)
+    .where("removal", "=", "pending")
+    .execute();
+}

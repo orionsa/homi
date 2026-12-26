@@ -2412,6 +2412,18 @@
     "lastWorked": "The calendar was last updated on {date} at {time}.",
     "calendarGone": "The \"Homi\" calendar was deleted in Google Calendar, so Homi stopped updating it. You can start again, with a new \"Homi\" calendar.",
     "startAgain": "Start again",
-    "accessLost": "Google no longer lets Homi into your calendar, so it stopped updating. If you connect again, Homi makes a new \"Homi\" calendar, and you can delete the old one in Google Calendar."
+    "accessLost": "Google no longer lets Homi into your calendar, so it stopped updating. If you connect again, Homi makes a new \"Homi\" calendar, and you can delete the old one in Google Calendar.",
+    "disconnect": {
+      "button": "Disconnect Google Calendar",
+      "title": "Disconnect Google Calendar?",
+      "text": "Homi removes the \"Homi\" calendar from your Google account, with anything you added to it yourself, and forgets its access.",
+      "confirm": "Disconnect",
+      "cancel": "Cancel"
+    },
+    "removal": {
+      "going": "Homi is removing the \"Homi\" calendar from your Google account. You can leave this screen.",
+      "retrying": "Homi hasn't been able to remove the \"Homi\" calendar yet. It tries again for 24 hours. If it's still there after that, delete it yourself in Google Calendar.",
+      "gave_up": "Homi couldn't remove the \"Homi\" calendar. If it's still there, delete it yourself in Google Calendar."
+    }
   }
 }

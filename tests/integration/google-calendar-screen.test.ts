@@ -37,18 +37,19 @@ afterAll(() => fixtures.cleanUp());
 
 describe("the Google Calendar screen", () => {
   it("013 AC-1.2 shows the adult's own account, and never a token", async () => {
-    expect(await screenOf(dana)).toEqual({ connected: null, stopped: null });
+    expect(await screenOf(dana)).toEqual({ connected: null, stopped: null, removal: null });
     await connect(dana, EMAIL);
     const screen = await screenOf(dana);
     expect(screen).toEqual({
       connected: { email: EMAIL, progress: { state: "first" } },
       stopped: null,
+      removal: null,
     });
     expect(JSON.stringify(screen)).not.toContain(TOKEN);
   });
 
   it("013 AC-6.6 another adult of the house, an admin too, never sees the first one's account", async () => {
-    expect(await screenOf(housemate)).toEqual({ connected: null, stopped: null });
+    expect(await screenOf(housemate)).toEqual({ connected: null, stopped: null, removal: null });
     await connect(housemate, "housemate@example.com");
     expect(await screenOf(housemate)).toMatchObject({
       connected: { email: "housemate@example.com" },
@@ -64,7 +65,7 @@ describe("the Google Calendar screen", () => {
       (tx) => sql`select google.disconnect_calendar()`.execute(tx),
       fixtures.db,
     );
-    expect(await screenOf(dana)).toEqual({ connected: null, stopped: null });
+    expect(await screenOf(dana)).toEqual({ connected: null, stopped: null, removal: null });
   });
 
   it("013 AC-1.6 says how the last update went, and since when Google can't be reached", async () => {

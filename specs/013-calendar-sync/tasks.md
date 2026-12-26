@@ -309,7 +309,7 @@ No setup task. The plan (PR #169) and this list are the setup. No new package (p
 
 **Independent test**: quickstart, scenario 6.
 
-- [ ] T011 [US6] Disconnect, and remove the "Homi" calendar with retries, in src/modules/google/commands/calendar/remove.ts
+- [x] T011 [US6] Disconnect, and remove the "Homi" calendar with retries, in src/modules/google/commands/calendar/remove.ts
   - **Blocked by**: T010
   - **Covers**: AC-6.1, AC-6.3, AC-6.5
   - **Files**: src/modules/google/commands/calendar/disconnect.ts, remove.ts (new), sync.ts, src/modules/google/index.ts, src/lib/calendar/remove-after.ts (new), src/lib/jobs/googleCalendarSync.ts, src/app/google/callback/route.ts (a replaced account's calendar), (shell)/profile/google-calendar/actions.ts, DisconnectCalendar.tsx (new), CalendarPanel.tsx, src/modules/google/queries/calendar-screen.ts, messages/he.json, messages/en.json, tests/integration/google-calendar-remove.test.ts (new), tests/e2e/google-calendar.spec.ts

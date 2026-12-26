@@ -49,3 +49,12 @@ With real Google, and **not the account that holds the nightly backup** ([quicks
 - [ ] Delete the "Homi" calendar in Google Calendar, then change an appointment in Homi. You get one notification, "Your Google Calendar stopped updating". It opens the screen, which says why and offers "Start again". Starting again makes one new, filled "Homi" calendar.
 - [ ] Remove Homi's access in your Google account, then change an appointment. You get one notification, and the screen offers "Connect Google Calendar".
 - [ ] In Profile → Notifications, turn "Google Calendar" off: the box stays off after a reload.
+
+## Stopping (T011)
+
+With real Google, in Hebrew and English.
+
+- [ ] With Google Sheets connected too, disconnect Google Calendar. It asks first, and says the calendar will be removed with anything you added to it. The "Homi" calendar is gone from Google, and "Export now" still works.
+- [ ] Connect again: one new "Homi" calendar, filled.
+
+If you have a second Google account: connect with it. The first account's "Homi" calendar is gone, and the second has one.

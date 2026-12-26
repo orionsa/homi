@@ -5,12 +5,14 @@ import { localDayAndTime } from "@/lib/zoned-time";
 import type { CalendarProgress, CalendarScreen } from "@/modules/google";
 import { Button, Card, Text } from "@/ui";
 
+import { DisconnectCalendar } from "./DisconnectCalendar";
 import { SyncProgress } from "./SyncProgress";
 
 /**
  * The person's Google account on the Google Calendar screen (spec 013,
- * AC-1.2, AC-1.3, AC-1.6, AC-5.1, AC-5.2): connected as whom and how it's
- * going, or "Not connected", why it stopped if it did, and the way to connect.
+ * AC-1.2, AC-1.3, AC-1.6, AC-5.1, AC-5.2, AC-6.1, AC-6.3): connected as whom, how it's
+ * going and the way to stop; or "Not connected", how removing the calendar is
+ * going or why it stopped, and the way to connect.
  */
 export function CalendarPanel({
   screen,
@@ -24,7 +26,7 @@ export function CalendarPanel({
   cancelled: boolean;
 }) {
   const t = useTranslations("googleCalendar");
-  const { connected, stopped } = screen;
+  const { connected, stopped, removal } = screen;
   return (
     <Card as="section" labelledBy="calendar-account">
       <div className="flex flex-col items-start gap-3">
@@ -40,10 +42,16 @@ export function CalendarPanel({
             <SyncProgress going={connected.progress.state === "first"}>
               <Progress progress={connected.progress} timeZone={timeZone} />
             </SyncProgress>
+            <DisconnectCalendar />
           </>
         ) : (
           <>
             <Text>{t("notConnected")}</Text>
+            {removal ? (
+              <SyncProgress going={removal !== "gave_up"}>
+                <Text>{t(`removal.${removal}`)}</Text>
+              </SyncProgress>
+            ) : null}
             {stopped ? (
               <Text>{t(stopped === "calendar_gone" ? "calendarGone" : "accessLost")}</Text>
             ) : null}
