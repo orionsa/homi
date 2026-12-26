@@ -79,20 +79,20 @@ export async function updateTask(
   const when = whenColumns(task, changes, house.timeZone);
 
   await refusalsAsTaskErrors(async () => {
-    await tx
-      .updateTable("tasks.tasks")
-      .set({
-        ...(changes.title !== undefined ? { title: changes.title } : {}),
-        ...(changes.description !== undefined ? { description: changes.description } : {}),
-        ...(changes.eventId !== undefined ? { event_id: changes.eventId } : {}),
-        ...when,
-        ...assignment,
-        ...(changes.reminder !== undefined ? { reminder: changes.reminder } : {}),
-        // Changed "just this one": "from now on" leaves it as it is (AC-9.6).
-        ...(isOccurrence(task) ? { detached: true } : {}),
-      })
-      .where("id", "=", taskId)
-      .execute();
+    const columns = {
+      ...(changes.title !== undefined ? { title: changes.title } : {}),
+      ...(changes.description !== undefined ? { description: changes.description } : {}),
+      ...(changes.eventId !== undefined ? { event_id: changes.eventId } : {}),
+      ...when,
+      ...assignment,
+      ...(changes.reminder !== undefined ? { reminder: changes.reminder } : {}),
+      // Changed "just this one": "from now on" leaves it as it is (AC-9.6).
+      ...(isOccurrence(task) ? { detached: true } : {}),
+    };
+    // Nothing on the task itself: the assignee it already has, or only who it's for.
+    if (Object.keys(columns).length > 0) {
+      await tx.updateTable("tasks.tasks").set(columns).where("id", "=", taskId).execute();
+    }
     // Spec 008 (AC-4.7): the reminder follows the date, time and choice.
     await refreshTaskReminders(tx, house.timeZone, [taskId]);
     if (changes.forWhom) await writeForWhom(tx, house.id, taskId, changes.forWhom);

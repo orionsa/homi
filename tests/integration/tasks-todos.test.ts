@@ -312,3 +312,18 @@ describe("who may act", () => {
     expect(rows[0]?.actor).toBe(partner.memberId);
   });
 });
+
+describe("saving what changes nothing on the task itself", () => {
+  it("the assignee it already has, or only who it's for, is saved without an error", async () => {
+    const id = await as(adult, (tx) =>
+      createTask(tx, { title: "Water the plants", assigneeId: adult.memberId }),
+    );
+    await as(adult, (tx) =>
+      updateTask(tx, id, { assigneeId: adult.memberId, seenStatus: "accepted" }),
+    );
+    await as(adult, (tx) => updateTask(tx, id, { forWhom: [kid] }));
+    const task = await as(adult, (tx) => getTask(tx, id));
+    expect(task).toMatchObject({ title: "Water the plants", status: "accepted" });
+    expect(task.forWhom.map((person) => person.id)).toEqual([kid]);
+  });
+});
