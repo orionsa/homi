@@ -30,6 +30,10 @@ const TEXT = {
     willRemove: /הומי תמחק את היומן "Homi".*כל מה שהוספתם אליו/,
     confirm: "ניתוק",
     byHand: /מחקו אותו בעצמכם ב־Google Calendar/,
+    leave: "עזיבת הבית",
+    leaveConfirm: "עזיבה",
+    deleteHouse: "מחיקת הבית",
+    typeName: "הקלדת שם הבית",
     accessLost: /Google כבר לא נותן להומי גישה ליומן/,
     notFound: "הדף לא נמצא",
   },
@@ -55,6 +59,10 @@ const TEXT = {
     willRemove: /Homi removes the "Homi" calendar.*anything you added to it/,
     confirm: "Disconnect",
     byHand: /delete it yourself in Google Calendar/,
+    leave: "Leave house",
+    leaveConfirm: "Leave",
+    deleteHouse: "Delete house",
+    typeName: "Type the house's name",
     accessLost: /Google no longer lets Homi into your calendar/,
     notFound: "Page not found",
   },
@@ -357,4 +365,45 @@ test("013 AC-6.3 while Google can't be reached disconnecting works at once, and 
   await dialog.getByRole("button", { name: text.confirm, exact: true }).click();
   await expect(page.getByText(text.notConnected, { exact: true })).toBeVisible();
   await expect(page.getByText(text.byHand)).toBeVisible({ timeout: 30_000 });
+});
+
+test("013 AC-6.2 leaving, and deleting the house, take the Homi calendar out of Google", async ({
+  page,
+  browser,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = await house(testInfo, newcomer, outsider);
+  const { locale } = testInfo.project.use;
+  const elsewhere = await browser.newContext({ locale });
+  try {
+    const adults = await elsewhere.newPage();
+    await signInTo(adults, outsider, PAGE);
+    const theirs = await connect(adults, text.connect);
+    await expect(adults.getByText(text.worked)).toBeVisible({ timeout: 20_000 });
+    await signInTo(page, newcomer, PAGE);
+    const admins = await connect(page, text.connect);
+    await expect(page.getByText(text.worked)).toBeVisible({ timeout: 20_000 });
+
+    await adults.goto("/profile");
+    await hydrated(adults);
+    await adults.getByRole("button", { name: text.leave }).click();
+    await adults
+      .getByRole("alertdialog")
+      .getByRole("button", { name: text.leaveConfirm, exact: true })
+      .click();
+    await adults.waitForURL("**/no-house");
+    await expect.poll(() => calendarsOf(page, theirs), { timeout: 20_000 }).toEqual([]);
+    expect(await calendarsOf(page, admins)).toHaveLength(1);
+
+    await page.goto("/settings/house");
+    await hydrated(page);
+    const section = page.getByRole("region", { name: text.deleteHouse });
+    await section.getByLabel(text.typeName).fill("Calendar house");
+    await section.getByRole("button", { name: text.deleteHouse }).click();
+    await page.waitForURL("**/no-house");
+    await expect.poll(() => calendarsOf(page, admins), { timeout: 20_000 }).toEqual([]);
+  } finally {
+    await elsewhere.close();
+  }
 });

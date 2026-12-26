@@ -145,6 +145,7 @@ describe("google access", () => {
       "eraseMember",
       "getCalendarScreen",
       "getExportScreen",
+      "releaseHouse",
       "releaseMember",
       "runExport",
       "setKeepUpToDate",

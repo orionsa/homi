@@ -331,7 +331,7 @@ No setup task. The plan (PR #169) and this list are the setup. No new package (p
     2. Connect again: one new "Homi" calendar, filled.
     3. If you have a second Google account, connect with it: the first account's "Homi" calendar is gone, and the second has one.
 
-- [ ] T012 [US6] Remove the calendar when someone leaves or is removed, or the house is deleted, in src/modules/google/commands/release.ts
+- [x] T012 [US6] Remove the calendar when someone leaves or is removed, or the house is deleted, in src/modules/google/commands/release.ts
   - **Blocked by**: T011
   - **Covers**: AC-6.2 (leaving, removal and deleting part)
   - **Files**: src/modules/google/commands/release.ts, src/modules/google/index.ts, (shell)/profile/actions.ts, (shell)/members/actions.ts, (shell)/settings/house/actions.ts, src/app/removal-callers.test.ts, tests/integration/google-calendar-release.test.ts (new), tests/e2e/google-calendar.spec.ts

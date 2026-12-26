@@ -58,3 +58,11 @@ With real Google, in Hebrew and English.
 - [ ] Connect again: one new "Homi" calendar, filled.
 
 If you have a second Google account: connect with it. The first account's "Homi" calendar is gone, and the second has one.
+
+## Leaving and deleting the house (T012)
+
+With real Google.
+
+- [ ] Connect as adult 2, then remove adult 2 as an admin: their "Homi" calendar is gone, and adult 1's still follows Homi.
+- [ ] Put adult 2 back with an invite: their Google Calendar screen says "Not connected".
+- [ ] In a spare house, connect and delete the house: the calendar is gone. Restore the house: the screen says "Not connected".

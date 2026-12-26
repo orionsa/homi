@@ -21,7 +21,7 @@ export {
   STOP_STARTING_MS,
   type RefreshOptions,
 } from "./commands/refresh";
-export { releaseMember } from "./commands/release";
+export { releaseHouse, releaseMember } from "./commands/release";
 export {
   getCalendarScreen,
   type CalendarProgress,
