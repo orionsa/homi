@@ -363,6 +363,8 @@ export async function finishRemoval(
     .set({ secret: null, cleared_at: sql<Date>`now()` })
     .where("connection_id", "=", connectionId)
     .execute();
+  // The person erased their account meanwhile: the rest of it goes for good (migration 0048).
+  await sql`select google.erase_removed_calendar(${connectionId}::uuid)`.execute(tx);
 }
 
 /** It didn't work this time; it stays waiting for the next run. */

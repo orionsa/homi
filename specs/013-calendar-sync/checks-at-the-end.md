@@ -66,3 +66,8 @@ With real Google.
 - [ ] Connect as adult 2, then remove adult 2 as an admin: their "Homi" calendar is gone, and adult 1's still follows Homi.
 - [ ] Put adult 2 back with an invite: their Google Calendar screen says "Not connected".
 - [ ] In a spare house, connect and delete the house: the calendar is gone. Restore the house: the screen says "Not connected".
+
+## Privacy (T013)
+
+- [ ] On the preview link, the privacy page says in Hebrew and English, in plain words: Homi can use only the "Homi" calendar, what goes into it, and how to stop.
+- [ ] Read "What google does for Calendar sync" in the [account-erasure runbook](../../docs/runbooks/account-erasure.md).

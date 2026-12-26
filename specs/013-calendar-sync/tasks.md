@@ -349,7 +349,7 @@ No setup task. The plan (PR #169) and this list are the setup. No new package (p
     2. Put adult 2 back with an invite: their Google Calendar screen says "Not connected".
     3. In a spare house, connect and delete the house: the calendar is gone. Restore the house: "Not connected".
 
-- [ ] T013 [US6] Erase a person's calendar records, and describe the sync on the privacy page, in supabase/migrations/0048_google_erase_calendar.sql
+- [x] T013 [US6] Erase a person's calendar records, and describe the sync on the privacy page, in supabase/migrations/0048_google_erase_calendar.sql
   - **Blocked by**: T011
   - **Covers**: AC-6.2, AC-6.9
   - **Files**: supabase/migrations/0048_google_erase_calendar.sql (new), supabase/tests/google_calendar.test.sql, src/modules/google/commands/erase.ts, calendar/remove.ts, src/app/(public)/privacy/page.tsx, messages/he.json, messages/en.json, docs/runbooks/account-erasure.md, tests/integration/google-calendar-erase.test.ts (new), tests/e2e/public-pages.spec.ts

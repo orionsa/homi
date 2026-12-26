@@ -4,6 +4,7 @@ Until erasing exists in the app, someone asks by email to the contact address on
 
 ## Change log
 
+- 2026-12-26: The Google Calendar part of erasing a member (spec 013, T013), for the in-app erasure to call.
 - 2026-12-25: The Google Sheets export part of erasing a member (spec 011, T016), for the in-app erasure to call.
 - 2026-12-21: The documents part of erasing a member (spec 010, T022), for the in-app erasure to call.
 - 2026-12-17: The notifications part of erasing a member (spec 008, T016), for the in-app erasure to call.
@@ -58,3 +59,9 @@ It answers every file path those documents ever had: the current file, every fil
 When erasing a member is built, its one path also calls `google.eraseMember(tx, memberId)` in the same system transaction (the database function `google.erase_member`, service role only; migration 0043). It removes for good the person's connections to Google Drive with Homi's encrypted access, the records of the spreadsheets Homi made for them, and their exports and nightly refreshes, with the audit entries of all of these. Other members' are untouched. "Your Homi spreadsheet couldn't be updated" notifications go with `notifications.eraseMember`.
 
 **The spreadsheets stay in the person's own Google Drive**: they're theirs, and Homi can't reach them any more. Say so in the reply. Google isn't asked to revoke Homi's access; if they want it gone there too, they can remove Homi in their Google account, under third-party connections. It's tested in `tests/integration/google-erase.test.ts` (`npm run test:integration -- google-erase`).
+
+### What google does for Calendar sync (spec 013)
+
+The same `google.eraseMember(tx, memberId)` also covers the person's Google Calendar (migration 0048). It removes for good Homi's encrypted access, the connection and the record of what was sent, with their audit entries. Other members' are untouched.
+
+**The "Homi" calendar in their Google account is removed too**, and that needs Google. So a connection that made a calendar stays, marked, until the calendar is gone: the erasure path calls `removeCalendarsAfterResponse()` once the transaction has committed, and the `google-calendar-sync` job tries again every 5 minutes. **This can take up to 24 hours.** After that Homi deletes the connection and its access either way. If Google couldn't be reached in all that time, the calendar is still there, and the person can delete it by hand in Google Calendar: say so in the reply. It's tested in `tests/integration/google-calendar-erase.test.ts` (`npm run test:integration -- google-calendar-erase`).

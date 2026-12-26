@@ -1926,7 +1926,7 @@
   },
   "privacy": {
     "title": "Privacy policy",
-    "updated": "Last updated: 25 December 2026",
+    "updated": "Last updated: 26 December 2026",
     "intro": "Homi is a household app. This page explains what it keeps about you, who can see it, and how to see, correct or erase it.",
     "home": "Back to Homi",
     "sections": {
@@ -1950,6 +1950,7 @@
         "vercel": "Vercel: hosts the app.",
         "google": "Google: sign-in, and Google Drive holds the encrypted nightly backups.",
         "export": "Google, if you export the money to Google Sheets: the spreadsheet in your own Google Drive holds all of the house's money (expenses, income, budgets and monthly totals). Homi can use only the files it creates there, never your other files, and keeps its access encrypted. To stop, disconnect Google Drive on the export screen. Homi forgets its access then, and also when you leave the house or erase your account. The spreadsheet is yours and stays in your Drive.",
+        "calendar": "Google, if you connect Google Calendar: Homi makes a calendar called \"Homi\" in your Google account and can use only that one, never your other calendars. It puts in the titles, times and locations of your appointments and events, with a link to Homi, and keeps its access encrypted. To stop, disconnect Google Calendar in your profile. Homi then removes that calendar and forgets its access, and also when you leave the house or erase your account. If Google can't be reached, it tries for up to 24 hours.",
         "github": "GitHub Actions: runs the nightly backup job.",
         "push": "Apple, Google, Mozilla or Microsoft push services: carry phone and browser notifications to your device, depending on which phone or browser you use. Each notification is encrypted for your device only, so they can't read it. A notification shows a short text (a task's title, a name, an amount), which can appear on your lock screen; you choose which notifications you get, in your settings."
       },
