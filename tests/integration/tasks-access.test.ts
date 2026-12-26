@@ -107,6 +107,10 @@ const lists: Record<string, (tx: Transaction, r: Records) => Promise<unknown>> =
   countWaitingForMe: (tx) => tasks.countWaitingForMe(tx),
   getCalendar: (tx) => tasks.getCalendar(tx, today(), tasks.addDays(today(), 41)),
   getCalendarLater: (tx) => tasks.getCalendar(tx, "2030-03-01", "2030-04-10"),
+  listForPersonalCalendar: (tx, r) =>
+    tasks.listForPersonalCalendar(tx, { from: "2000-01-01", keep: Object.values(r) }),
+  personalCalendarFingerprint: (tx, r) =>
+    tasks.personalCalendarFingerprint(tx, { from: "2000-01-01", keep: Object.values(r) }),
   listEvents: (tx) => tasks.listEvents(tx, { past: false }),
   listPastEvents: (tx) => tasks.listEvents(tx, { past: true }),
   listDeletedTasks: (tx) => tasks.listDeletedTasks(tx),

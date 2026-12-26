@@ -2386,5 +2386,20 @@
       "confirm": "Disconnect",
       "cancel": "Cancel"
     }
+  },
+  "googleCalendar": {
+    "title": "Google Calendar",
+    "intro": "See your appointments and events in your own Google Calendar.",
+    "open": "Google Calendar settings",
+    "what": "The appointments you've accepted and the events you take part in will appear in your Google Calendar, from today on.",
+    "where": "They go into a new calendar called \"Homi\", in your own Google account.",
+    "access": "Homi can't see your other calendars.",
+    "changes": "Make changes in Homi. What you change in Google Calendar doesn't reach Homi.",
+    "account": "Your Google account",
+    "notConnected": "Not connected",
+    "connectedAs": "Connected as {email}",
+    "connect": "Connect Google Calendar",
+    "cancelled": "Google Calendar wasn't connected, and nothing was saved. You can try again.",
+    "notSetUp": "Google Calendar isn't set up here."
   }
 }

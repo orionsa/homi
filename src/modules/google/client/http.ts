@@ -3,12 +3,12 @@ import { z } from "zod";
 import type { GoogleFailure } from "../rules/failure";
 import type { Workbook } from "../rules/workbook";
 import { GoogleCallError, type GoogleClient } from "./google-client";
-import { DRIVE_FILE_SCOPE, type GoogleSettings } from "./settings";
+import { PERMISSIONS, type GoogleSettings } from "./settings";
 import { newSpreadsheet, replaceTabsRequests, TAB_MARKER } from "./sheets-json";
 
 /**
- * Google over plain `fetch` (spec 011, research R5): the token, Sheets and
- * Drive addresses, each answer checked with Zod.
+ * Google over plain `fetch` (specs 011 and 013, research R5): the token, Sheets,
+ * Drive and Calendar addresses, each answer checked with Zod.
  *
  * - Each try has 20 seconds. A 429 or 5xx answer is tried twice more, after
  *   growing waits. A 5xx can hide work that was done, so what isn't safe to
@@ -56,6 +56,14 @@ const tabsSchema = z.object({
   ),
 });
 const fileSchema = z.object({ trashed: z.boolean().default(false) });
+/** The calendar's id is Google's to choose; the database checks the same shape. */
+const calendarSchema = z.object({
+  id: z
+    .string()
+    .max(300)
+    .regex(/^[^\s/?#]+$/),
+});
+const entrySchema = z.object({ status: z.string() });
 
 /** Google's two shapes of error: the token address's, and the APIs'. */
 const tokenErrorSchema = z.object({ error: z.string() });
@@ -142,7 +150,7 @@ export function httpGoogleClient(
 
   async function callApi(
     accessToken: string,
-    method: "GET" | "POST" | "PATCH",
+    method: "GET" | "POST" | "PATCH" | "PUT" | "DELETE",
     url: string,
     { body, repeat = "whenBusy" }: { body?: unknown; repeat?: Repeat } = {},
   ): Promise<unknown> {
@@ -158,12 +166,29 @@ export function httpGoogleClient(
       },
       repeat,
     );
-    if (answer.status === 200) return answer.body;
+    // 204: done, with nothing to say (a deletion).
+    if (answer.status === 200 || answer.status === 204) return answer.body;
     throw apiError(answer.status, answer.body);
   }
 
   const spreadsheetUrl = (fileId: string) => `${settings.sheetsUrl}/${encodeURIComponent(fileId)}`;
   const fileUrl = (fileId: string) => `${settings.filesUrl}/${encodeURIComponent(fileId)}`;
+  const calendarUrl = (calendarId: string) =>
+    `${settings.calendarsUrl}/${encodeURIComponent(calendarId)}`;
+  /** Every write says that nobody gets an email about it (AC-2.5). */
+  const entryUrl = (calendarId: string, entryId?: string) =>
+    `${calendarUrl(calendarId)}/events${entryId ? `/${encodeURIComponent(entryId)}` : ""}?sendUpdates=none`;
+
+  /** Whether it was there: "not found" is an answer here, not a failure. */
+  async function unlessGone(call: Promise<unknown>): Promise<boolean> {
+    try {
+      await call;
+      return true;
+    } catch (error) {
+      if (error instanceof GoogleCallError && error.kind === "gone") return false;
+      throw error;
+    }
+  }
 
   /** Looks at the tabs as they are now, then rewrites Homi's in one write. */
   async function replaceOnce(
@@ -197,7 +222,7 @@ export function httpGoogleClient(
   }
 
   return {
-    async exchangeCode(code, verifier, redirectUri) {
+    async exchangeCode(code, verifier, redirectUri, purpose = "drive") {
       const answer = check(
         exchangeSchema,
         await askForToken(
@@ -214,7 +239,7 @@ export function httpGoogleClient(
       return {
         email: check(idTokenSchema, idTokenContent(answer.id_token)).email,
         refreshToken: answer.refresh_token,
-        filesAllowed: answer.scope.split(" ").includes(DRIVE_FILE_SCOPE),
+        allowed: answer.scope.split(" ").includes(PERMISSIONS[purpose]),
       };
     },
 
@@ -268,12 +293,57 @@ export function httpGoogleClient(
         body: { trashed: true },
       });
     },
+
+    async createCalendar(accessToken, timeZone) {
+      const answer = await callApi(accessToken, "POST", `${settings.calendarsUrl}?fields=id`, {
+        body: { summary: "Homi", timeZone },
+        // Tried again after any 5xx, there could be two calendars.
+        repeat: "whenNothingWasDone",
+      });
+      return { calendarId: check(calendarSchema, answer).id };
+    },
+
+    async calendarExists(accessToken, calendarId) {
+      return unlessGone(callApi(accessToken, "GET", `${calendarUrl(calendarId)}?fields=id`));
+    },
+
+    async deleteCalendar(accessToken, calendarId) {
+      await unlessGone(callApi(accessToken, "DELETE", calendarUrl(calendarId)));
+    },
+
+    async insertEntry(accessToken, calendarId, entry) {
+      try {
+        await callApi(accessToken, "POST", `${entryUrl(calendarId)}&fields=status`, {
+          body: entry,
+        });
+        return "done";
+      } catch (error) {
+        if (error instanceof GoogleCallError && error.status === 409) return "already_exists";
+        throw error;
+      }
+    },
+
+    async replaceEntry(accessToken, calendarId, entry) {
+      let status = "";
+      const found = await unlessGone(
+        callApi(accessToken, "PUT", `${entryUrl(calendarId, entry.id)}&fields=status`, {
+          body: entry,
+        }).then((answer) => {
+          status = check(entrySchema, answer).status;
+        }),
+      );
+      return found && status !== "cancelled" ? "done" : "missing";
+    },
+
+    async deleteEntry(accessToken, calendarId, entryId) {
+      await unlessGone(callApi(accessToken, "DELETE", entryUrl(calendarId, entryId)));
+    },
   };
 }
 
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-/** What a refused Sheets or Drive call means (research R9). */
+/** What a refused Sheets, Drive or Calendar call means (spec 011, research R9; spec 013, R7). */
 function apiError(status: number, body: unknown): GoogleCallError {
   const error = apiErrorSchema.safeParse(body).data?.error;
   const reasons = [...(error?.errors ?? []), ...(error?.details ?? [])].flatMap(
@@ -281,7 +351,7 @@ function apiError(status: number, body: unknown): GoogleCallError {
   );
   const code = shortCode(reasons[0]) ?? `http_${status}`;
   let kind: GoogleFailure = "temporary";
-  if (status === 404) kind = "gone";
+  if (status === 404 || status === 410) kind = "gone";
   else if (status === 401) kind = "access_lost";
   else if (status === 403) {
     if (reasons.some((reason) => ACCESS_LOST.has(reason))) kind = "access_lost";

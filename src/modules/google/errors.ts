@@ -34,6 +34,12 @@ export function isGoogleError(error: unknown): error is GoogleError {
   return error instanceof GoogleError;
 }
 
+/** The two connection tables' checks that an account's address is one. */
+const EMAIL_CHECKS = new Set([
+  "drive_connections_google_email_check",
+  "calendar_connections_google_email_check",
+]);
+
 /**
  * The google error a database error stands for, or null for anything else,
  * which is then thrown as it is: a real fault, not a refusal.
@@ -50,7 +56,7 @@ export function fromDatabaseError(error: unknown): GoogleError | null {
   if (code === "23505" && constraint === "export_runs_one_running") {
     return new GoogleError("already_running");
   }
-  if (code === "23514" && constraint === "drive_connections_google_email_check") {
+  if (code === "23514" && constraint !== undefined && EMAIL_CHECKS.has(String(constraint))) {
     return new GoogleError("invalid");
   }
   return null;

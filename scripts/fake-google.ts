@@ -1,12 +1,13 @@
 /**
- * A stand-in for Google on this computer (spec 011, research R13), so the
- * export to Google Sheets can be tried without a Google account.
+ * A stand-in for Google on this computer (specs 011 and 013), so the export to
+ * Google Sheets and Google Calendar sync can be tried without a Google account.
  *
  *   npm run fake:google              (then npm run dev in another terminal)
  *   npm run fake:google -- --port 3102
  *
- * Its page lists the spreadsheets Homi made, with their tabs, and has buttons
- * to make it busy, failing or slow. Everything is forgotten when it stops.
+ * Its page lists the spreadsheets Homi made, with their tabs, and the calendars
+ * with their entries. It has buttons to do what a person can do in Google, and
+ * to make it busy, failing or slow, or lose its answers. Everything is forgotten when it stops.
  * Written in plain TypeScript that Node 24 runs directly (no build step).
  */
 import { parseArgs } from "node:util";

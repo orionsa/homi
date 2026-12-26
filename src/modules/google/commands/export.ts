@@ -57,7 +57,7 @@ export async function runExport(
     const source = await withUserSnapshot(user, (tx) => readForExport(tx, runId), db);
     connectionId = source.connectionId;
     accessToken = await client.accessToken(
-      open(source.secret, tokenKey, { connectionId, memberId: source.memberId }),
+      open(source.secret, tokenKey, { purpose: "drive", connectionId, memberId: source.memberId }),
     );
     // Disconnected, left or removed while Google was answering: no new spreadsheet (AC-6.3).
     await withUserTransaction(user, (tx) => requireStillConnected(tx, source.connectionId), db);

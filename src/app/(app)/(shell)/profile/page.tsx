@@ -23,13 +23,17 @@ const THEMES = ["system", "light", "dark"] as const;
  * spec 001's two settings only.
  *
  * Spec 008, while notifications are released: a way to Profile →
- * Notifications (AC-1.6, AC-7.4).
+ * Notifications (AC-1.6, AC-7.4). Spec 013, while Calendar sync is released:
+ * an adult's way to Profile → Google Calendar (AC-1.1, AC-6.8).
  */
 export default async function ProfilePage() {
   const { member, house } = await requireMember();
   const t = await getTranslations("profile");
   const housesOn = await isReleased("houses");
   const notificationsOn = await isReleased("notifications");
+  const calendarOn =
+    member.role !== "kid" && (await isReleased("tasks")) && (await isReleased("calendar"));
+  const calendar = await getTranslations("googleCalendar");
   return (
     <>
       <TopBar title={t("title")} />
@@ -67,6 +71,20 @@ export default async function ProfilePage() {
                 <Text tone="muted">{t("notifications.intro")}</Text>
                 <Button href="/profile/notifications" variant="secondary">
                   {t("notifications.open")}
+                </Button>
+              </div>
+            </Card>
+          ) : null}
+
+          {calendarOn ? (
+            <Card as="section" labelledBy="profile-calendar">
+              <div className="flex flex-col gap-3">
+                <Text variant="subtitle" as="h2" id="profile-calendar">
+                  {calendar("title")}
+                </Text>
+                <Text tone="muted">{calendar("intro")}</Text>
+                <Button href="/profile/google-calendar" variant="secondary">
+                  {calendar("open")}
                 </Button>
               </div>
             </Card>

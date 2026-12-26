@@ -204,6 +204,7 @@ export async function houseWithScreens(
     "/notifications": "/notifications",
     "/profile": "/profile",
     "/profile/notifications": "/profile/notifications",
+    "/profile/google-calendar": "/profile/google-calendar",
     "/settings/house": "/settings/house",
     "/settings/house/notifications": "/settings/house/notifications",
     "/setup/members": "/setup/members",

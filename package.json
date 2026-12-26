@@ -33,6 +33,7 @@
     "seed": "node --env-file-if-exists=.env.local scripts/seed.ts",
     "job": "node --env-file-if-exists=.env.local scripts/run-job.ts",
     "fake:google": "node scripts/fake-google.ts",
+    "google:check-calendar": "node --env-file-if-exists=.env.local scripts/check-google-calendar.ts",
     "google:next-night": "node --env-file-if-exists=.env.local scripts/google-next-night.ts",
     "db:reset": "supabase db reset && npm run seed",
     "icons": "node scripts/make-icons.ts",

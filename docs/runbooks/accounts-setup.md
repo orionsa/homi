@@ -22,6 +22,7 @@ The list of every setting and where it lives is the source of truth: [specs/001-
 - 2026-12-06: Part 6: the backup's Drive access can be set up now, while the Google app is still in Testing; until it's published, reconnect it every 7 days (6.3). Part 1.6 also covers the nightly backup's failure emails (task T036, decision #49).
 - 2026-12-13: Part 2.7: Realtime's "Allow public access to channels" is off on both projects, for shopping's live updates (spec 005, T003).
 - 2026-12-25: New part 9: the "Homi Drive" client, the two Google APIs and the token key for the export to Google Sheets (spec 011, T005).
+- 2026-12-26: Part 9 also covers Google Calendar sync: one more Google service and one more permission, with the same client and settings (spec 013, T004).
 
 ## Ground rules
 
@@ -524,21 +525,25 @@ Lets an adult connect their own Google Drive, so Homi can make a spreadsheet of 
 
 **Never commit any of these values**, and never paste them in a pull request or a chat. They go only in your password manager and in Vercel.
 
-### 9.1 Turn on the two Google services
+**Google Calendar sync uses the same setup** (spec 013), with one more service and one more permission: steps 9.1 and 9.2 include them. It needs no other client, setting or key.
+
+### 9.1 Turn on the three Google services
 
 1. Go to console.cloud.google.com and check the project picker at the top says **Homi**.
 2. Menu → **APIs & Services → Library**.
 3. Search for **Google Sheets API**, open it and click **Enable**.
 4. Go back to the Library, search for **Google Drive API** and open it. If it says **Manage**, it's already on (the backup uses it); otherwise click **Enable**.
+5. The same for **Google Calendar API** (for Calendar sync; done 2026-12-26).
 
 ### 9.2 Check the permissions
 
 1. Menu → **Google Auth Platform → Data access → Add or remove scopes**.
-2. Tick these three. Use the filter box to find each:
+2. Tick these four. Use the filter box to find each:
     - `openid`
     - `.../auth/userinfo.email`
     - `.../auth/drive.file` (already ticked, for the backup)
-3. **Update**, then **Save**. All three are under "non-sensitive scopes", so Google asks for no review. If one shows under "sensitive" or "restricted", stop: it's the wrong one.
+    - `.../auth/calendar.app.created` (for Calendar sync: only calendars Homi makes; done 2026-12-26)
+3. **Update**, then **Save**. All four are under "non-sensitive scopes", so Google asks for no review. If one shows under "sensitive" or "restricted", stop: it's the wrong one.
 
 ### 9.3 Create the "Homi Drive" client
 
@@ -555,7 +560,7 @@ Don't change the other two clients, "Homi web" (sign-in) and "Homi backup".
 
 ### 9.4 Make the token keys
 
-The key encrypts each person's access to their Drive before Homi stores it. Make one for Preview and **a different one** for Production: run this twice in a terminal, and save each result in your password manager with its name.
+The key encrypts each person's access to their Drive or calendar before Homi stores it. Make one for Preview and **a different one** for Production: run this twice in a terminal, and save each result in your password manager with its name.
 
 ```bash
 openssl rand -base64 32
@@ -591,6 +596,6 @@ If the backup does stop, reconnect it with [6.2](#62-google-drive-access-for-the
 
 ### 9.8 Changing the token key
 
-Only if you think a key leaked. Make a new one (9.4), replace `GOOGLE_TOKEN_KEY` in that environment and redeploy. Homi can't open what the old key encrypted, so **everyone in that environment has to connect Google Drive again**, and nightly copies wait until they do. The spreadsheets already in people's Drives aren't affected. See also [leaked-secret.md](leaked-secret.md).
+Only if you think a key leaked. Make a new one (9.4), replace `GOOGLE_TOKEN_KEY` in that environment and redeploy. Homi can't open what the old key encrypted, so **everyone in that environment has to connect Google Drive and Google Calendar again**, and nightly copies and Calendar sync wait until they do. The spreadsheets already in people's Drives aren't affected. See also [leaked-secret.md](leaked-secret.md).
 
 If the **client secret** leaked: **Clients → Homi Drive → Add secret**, put the new one in Vercel for both environments, redeploy, then disable and delete the old one. Nobody has to connect again.

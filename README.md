@@ -153,15 +153,15 @@ It prints `heartbeat: done.`, or what went wrong. On the test project and produc
 
 Phone notifications are signed with a push key pair, one per environment. `npm run vapid-keys` prints a new pair and saves nothing; [docs/runbooks/push-keys.md](docs/runbooks/push-keys.md) says where each pair goes. Locally they're optional: without them the app prints a warning and sends no phone notifications.
 
-### Export to Google Sheets, without Google
+### Google Sheets and Google Calendar, without Google
 
-Locally, Homi talks to a fake Google, so the export can be tried without a Google account and nothing reaches a real Drive. Start it in its own terminal, next to `npm run dev`:
+Locally, Homi talks to a fake Google, so the export and Calendar sync can be tried without a Google account and nothing reaches a real Drive or calendar. Start it in its own terminal, next to `npm run dev`:
 
 ```bash
 npm run fake:google
 ```
 
-Its page, http://127.0.0.1:3010, shows the spreadsheets Homi made with their tabs, and can make it answer as busy, failing or slow. It forgets everything when it stops.
+Its page, http://127.0.0.1:3010, shows the spreadsheets Homi made with their tabs, and the calendars with their entries. Its buttons do what a person can do in Google (change or delete an entry, delete a calendar, withdraw Homi's access), and make it answer as busy, failing or slow, or do the work and lose the answer. It forgets everything when it stops.
 
 A spreadsheet kept up to date is refreshed once a night. To see it without waiting, with the app and the fake Google running, make every kept spreadsheet on this computer due again and run the job:
 
@@ -171,6 +171,14 @@ npm run job -- google-sheets-refresh
 ```
 
 The first command only ever works on the local database. Between midnight and 03:00 the job still waits for 03:00, as it would for real.
+
+Three things about Google Calendar can only be checked with the real one. With real Google set up locally ([setup guide, 9.7](docs/runbooks/accounts-setup.md#97-trying-real-google-on-your-own-computer-optional)), and both Google Sheets and Google Calendar connected by the same adult in the local app, run:
+
+```bash
+npm run google:check-calendar
+```
+
+It makes a calendar called "Homi check", asks you to delete things in it by hand, and prints three answers. It never touches another calendar, removes its own at the end, and prints no address, id or token.
 
 If your `.env.local` is older than this, run `npm run setup:local` once to add its settings. The real Google settings are in the [setup guide, part 9](docs/runbooks/accounts-setup.md#9-google-sheets-export).
 

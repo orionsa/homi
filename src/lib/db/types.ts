@@ -321,6 +321,65 @@ export interface FinanceTags {
   updated_by: string | null;
 }
 
+export interface GoogleCalendarConnections {
+  calendar_id: string | null;
+  claimed_until: Timestamp | null;
+  connected_at: Generated<Timestamp>;
+  created_at: Generated<Timestamp>;
+  created_by: string | null;
+  deleted_at: Timestamp | null;
+  deleted_by: string | null;
+  ended_at: Timestamp | null;
+  ended_reason: string | null;
+  erase_when_removed: Generated<boolean>;
+  failing_since: Timestamp | null;
+  google_email: string;
+  house_id: string;
+  id: Generated<string>;
+  last_error: string | null;
+  last_synced_at: Timestamp | null;
+  member_id: string;
+  removal: string | null;
+  removal_until: Timestamp | null;
+  synced_fingerprint: string | null;
+  syncs_from: Timestamp;
+  told_at: Timestamp | null;
+  updated_at: Generated<Timestamp>;
+  updated_by: string | null;
+}
+
+export interface GoogleCalendarEntries {
+  connection_id: string;
+  created_at: Generated<Timestamp>;
+  created_by: string | null;
+  deleted_at: Timestamp | null;
+  deleted_by: string | null;
+  google_event_id: string;
+  house_id: string;
+  id: Generated<string>;
+  last_day: Timestamp;
+  member_id: string;
+  sent_hash: string | null;
+  source_id: string;
+  source_type: string;
+  updated_at: Generated<Timestamp>;
+  updated_by: string | null;
+}
+
+export interface GoogleCalendarTokens {
+  cleared_at: Timestamp | null;
+  connection_id: string;
+  created_at: Generated<Timestamp>;
+  created_by: string | null;
+  deleted_at: Timestamp | null;
+  deleted_by: string | null;
+  house_id: string;
+  id: Generated<string>;
+  secret: Buffer | null;
+  updated_at: Generated<Timestamp>;
+  updated_by: string | null;
+}
+
 export interface GoogleDriveConnections {
   connected_at: Generated<Timestamp>;
   created_at: Generated<Timestamp>;
@@ -887,6 +946,9 @@ export interface DB {
   "finance.refunds": FinanceRefunds;
   "finance.stores": FinanceStores;
   "finance.tags": FinanceTags;
+  "google.calendar_connections": GoogleCalendarConnections;
+  "google.calendar_entries": GoogleCalendarEntries;
+  "google.calendar_tokens": GoogleCalendarTokens;
   "google.drive_connections": GoogleDriveConnections;
   "google.drive_tokens": GoogleDriveTokens;
   "google.export_runs": GoogleExportRuns;

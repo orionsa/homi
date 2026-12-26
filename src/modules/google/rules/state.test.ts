@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import {
   isFixedTestHost,
   isProjectPreview,
+  purposeOf,
   readState,
   sameValue,
   signState,
@@ -17,19 +18,51 @@ const minutesLater = (minutes: number) => new Date(now.getTime() + minutes * 60_
 const nonce = randomBytes(24).toString("base64url");
 const memberId = "member-1";
 const origin = "https://homi-git-my-branch-scope.vercel.app";
+const purpose = "drive" as const;
 
 describe("the signed state", () => {
   it("comes back as it was signed, for ten minutes", () => {
-    const state = signState({ nonce, memberId, origin }, key, now);
-    expect(readState(state, key, now)).toEqual({ nonce, memberId, origin });
-    expect(readState(state, key, minutesLater(STATE_MINUTES))).toEqual({ nonce, memberId, origin });
+    const state = signState({ nonce, memberId, origin, purpose }, key, now);
+    expect(readState(state, key, now)).toEqual({ nonce, memberId, origin, purpose });
+    expect(readState(state, key, minutesLater(STATE_MINUTES))).toEqual({
+      nonce,
+      memberId,
+      origin,
+      purpose,
+    });
     expect(readState(state, key, minutesLater(STATE_MINUTES + 0.1))).toBeNull();
     // Signed in the future: not by our servers.
     expect(readState(state, key, minutesLater(-2))).toBeNull();
   });
 
+  it("says what the visit is for, and without it it's the export's", async () => {
+    const calendar = { nonce, memberId, origin, purpose: "calendar" as const };
+    expect(readState(signState(calendar, key, now), key, now)).toEqual(calendar);
+
+    // As it was signed before spec 013: a visit under way during a deploy still works.
+    const { createHmac, hkdfSync } = await import("node:crypto");
+    const signed = (content: object) => {
+      const payload = Buffer.from(JSON.stringify(content)).toString("base64url");
+      const signingKey = Buffer.from(
+        hkdfSync("sha256", key, Buffer.alloc(0), "homi-google-state-v1", 32),
+      );
+      return `${payload}.${createHmac("sha256", signingKey).update(payload).digest("base64url")}`;
+    };
+    const before = { nonce, memberId, origin, at: now.getTime() };
+    expect(readState(signed(before), key, now)).toEqual({ nonce, memberId, origin, purpose });
+    expect(readState(signed({ ...before, purpose: "photos" }), key, now)).toBeNull();
+
+    // Too late to connect, but the person still returns to the right screen.
+    const late = signState(calendar, key, minutesLater(-60));
+    expect(readState(late, key, now)).toBeNull();
+    expect(purposeOf(late, key)).toBe("calendar");
+    for (const notOurs of [signState(calendar, randomBytes(32), now), "", signed(before)]) {
+      expect(purposeOf(notOurs, key)).toBe("drive");
+    }
+  });
+
   it("is refused when it's changed, cut, or signed with another key", () => {
-    const state = signState({ nonce, memberId, origin }, key, now);
+    const state = signState({ nonce, memberId, origin, purpose }, key, now);
     const [payload, signature] = state.split(".") as [string, string];
     const other = Buffer.from(
       JSON.stringify({ nonce, memberId, origin: "https://evil.example", at: now.getTime() }),
@@ -41,7 +74,7 @@ describe("the signed state", () => {
       payload,
       `${state}.more`,
       "",
-      signState({ nonce, memberId, origin }, randomBytes(32), now),
+      signState({ nonce, memberId, origin, purpose }, randomBytes(32), now),
     ]) {
       expect(readState(changed, key, now), changed).toBeNull();
     }
@@ -49,10 +82,9 @@ describe("the signed state", () => {
 
   it("isn't signed with the token key itself", async () => {
     const { createHmac } = await import("node:crypto");
-    const [payload, signature] = signState({ nonce, memberId, origin }, key, now).split(".") as [
-      string,
-      string,
-    ];
+    const [payload, signature] = signState({ nonce, memberId, origin, purpose }, key, now).split(
+      ".",
+    ) as [string, string];
     expect(createHmac("sha256", key).update(payload).digest("base64url")).not.toBe(signature);
   });
 

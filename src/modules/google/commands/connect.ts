@@ -7,7 +7,7 @@ import type { Transaction } from "@/lib/db/transaction";
 import { requireAdult } from "../current";
 import { GoogleError, refusalsAsGoogleErrors } from "../errors";
 import { seal } from "../rules/token-crypto";
-import { driveGrantSchema, type DriveGrant } from "../schemas";
+import { connectGrantSchema, type ConnectGrant } from "../schemas";
 import { lockSpreadsheets } from "./runs";
 
 /**
@@ -17,10 +17,10 @@ import { lockSpreadsheets } from "./runs";
  */
 export async function connectDrive(
   tx: Transaction,
-  grant: DriveGrant,
+  grant: ConnectGrant,
   tokenKey: Buffer,
 ): Promise<void> {
-  const parsed = driveGrantSchema.safeParse(grant);
+  const parsed = connectGrantSchema.safeParse(grant);
   // Not Zod's own error: it could quote the token.
   if (!parsed.success) throw new GoogleError("invalid");
   const { email, refreshToken } = parsed.data;
@@ -41,7 +41,7 @@ export async function connectDrive(
     await saveToken(
       tx,
       connectionId,
-      seal(refreshToken, tokenKey, { connectionId, memberId: member.id }),
+      seal(refreshToken, tokenKey, { purpose: "drive", connectionId, memberId: member.id }),
     );
   });
 }

@@ -47,7 +47,7 @@ No setup task. The plan (PR #169) and this list are the setup. No new package (p
 
 **Independent test**: `npm run test:db && npm run test:unit && npm run test:integration` pass, including the new `013 AC-…` tests.
 
-- [ ] T001 Add the three calendar tables, their rules and functions, and the `calendar` switch, in supabase/migrations/0045_google_calendar.sql
+- [x] T001 Add the three calendar tables, their rules and functions, and the `calendar` switch, in supabase/migrations/0045_google_calendar.sql
   - **Blocked by**: none
   - **Covers**: AC-6.2 (database part), AC-6.6 (database part), AC-6.7 (database part)
   - **Files**:
@@ -63,7 +63,7 @@ No setup task. The plan (PR #169) and this list are the setup. No new package (p
       - `calendar_entries.member_id`, `calendar_entries.connection_id`, `calendar_entries.source_type`, `calendar_entries.source_id`, `calendar_entries.google_event_id`, `calendar_entries.last_day`, `calendar_entries.sent_hash`.
     - Connections and entries are readable only by their own member, and written by no signed-in role directly. `calendar_tokens` has no grants to `authenticated` or `anon`.
     - `google.is_own_row` covers the two readable tables; the token table's history is shown to nobody and holds `[secret]`. `google.write_token_audit` takes the table's name from its trigger, and still works for `drive_tokens`.
-    - `google.connect_calendar`, `google.disconnect_calendar`, the changed `google.release_member` and `google.release_house`, each with its own caller check (data-model.md, "Functions in the database"). Two connects of one member at the same moment wait for each other.
+    - `google.calendar_connection_for` (which connection a new token is encrypted for), `google.connect_calendar`, `google.disconnect_calendar`, the changed `google.release_member` and `google.release_house`, each with its own caller check (data-model.md, "Functions in the database"). Two connects of one member at the same moment wait for each other.
     - Ending a connection marks its calendar's removal `pending` for 24 hours when one was made or is being made, and otherwise empties the token at once (research R9).
     - `platform.release_switches` row `calendar`, off.
     - The export's rows and functions behave as before.
@@ -76,7 +76,7 @@ No setup task. The plan (PR #169) and this list are the setup. No new package (p
     - supabase/tests/google.test.sql passes unchanged.
   - **How to test manually**: `npm run db:reset && npm run test:db`: passes. In local Supabase Studio, `google` has the three new tables and the switch `calendar` is off.
 
-- [ ] T002 [P] Add the pure rules: an entry's fields, the difference to send, and what a failure means, in src/modules/google/rules/calendar-entry.ts
+- [x] T002 [P] Add the pure rules: an entry's fields, the difference to send, and what a failure means, in src/modules/google/rules/calendar-entry.ts
   - **Blocked by**: none
   - **Covers**: AC-2.1 (rule part), AC-2.2 (rule part), AC-2.3 (rule part), AC-2.4 (rule part), AC-2.5 (rule part), AC-5.3 (rule part), AC-6.7 (encryption part)
   - **Files**: src/modules/google/rules/calendar-entry.ts, calendar-diff.ts, calendar-failure.ts (new, + tests), rules/state.ts, rules/token-crypto.ts (+ tests), src/app/google/connect/route.ts and src/modules/google/commands/ (only where they call the two changed rules)
@@ -97,10 +97,10 @@ No setup task. The plan (PR #169) and this list are the setup. No new package (p
     - The difference: nothing changed gives no work; the same thing twice never gives two entries.
   - **How to test manually**: `npm run test:unit -- src/modules/google`: passes. Nothing visible changes.
 
-- [ ] T003 [P] [US3] Add the two reads of what belongs in an adult's calendar, in src/modules/tasks/queries/personal-calendar.ts
+- [x] T003 [P] [US3] Add the two reads of what belongs in an adult's calendar, in src/modules/tasks/queries/personal-calendar.ts
   - **Blocked by**: none
   - **Covers**: AC-1.4 (list part), AC-3.1 (list part), AC-3.2 (list part), AC-3.4 (list part), AC-3.5 (list part), AC-3.6 (list part), AC-3.7 (list part), AC-3.8 (list part)
-  - **Files**: src/modules/tasks/queries/personal-calendar.ts (new), src/modules/tasks/index.ts, tests/integration/tasks-personal-calendar.test.ts (new), tests/integration/tasks-access.test.ts
+  - **Files**: src/modules/tasks/queries/personal-calendar.ts (new), src/modules/tasks/index.ts, src/modules/tasks/schemas.ts, tests/integration/tasks-personal-calendar.test.ts (new), tests/integration/tasks-access.test.ts
   - **Acceptance criteria**:
     - `listForPersonalCalendar` and `personalCalendarFingerprint` as in [data-model.md](data-model.md) ("Reads in tasks") and research R3, under the caller's own row level security, for the caller only.
     - A done appointment counts only if it was accepted before. To-dos never count, renewal tasks included.
@@ -116,7 +116,7 @@ No setup task. The plan (PR #169) and this list are the setup. No new package (p
     - A kid, an outsider, a removed member and a member of a deleted house get nothing (tasks-access.test.ts).
   - **How to test manually**: `npm run db:reset && npm run test:integration -- tasks-personal-calendar`: passes. The app looks as before.
 
-- [ ] T004 Add the six calendar calls, the fake Google's calendars and the setup guide's part, in src/modules/google/client/http.ts and tests/fakes/google-server.ts
+- [x] T004 Add the six calendar calls, the fake Google's calendars and the setup guide's part, in src/modules/google/client/http.ts and tests/fakes/google-server.ts
   - **Blocked by**: T002
   - **Covers**: AC-6.4 (request part), AC-6.7 (log part)
   - **Files**:
@@ -149,10 +149,10 @@ No setup task. The plan (PR #169) and this list are the setup. No new package (p
 
 **Independent test**: quickstart, scenarios 1 and 2.
 
-- [ ] T005 [US1] Connect Google Calendar on the server, through the export's round trip, in src/modules/google/commands/calendar/connect.ts
+- [x] T005 [US1] Connect Google Calendar on the server, through the export's round trip, in src/modules/google/commands/calendar/connect.ts
   - **Blocked by**: T001, T004
   - **Covers**: AC-1.2 (server part), AC-1.3 (server part), AC-6.4, AC-6.5 (connecting part)
-  - **Files**: src/modules/google/commands/calendar/connect.ts (new), src/modules/google/index.ts, src/app/google/connect/route.ts, callback/route.ts, round-trip.ts, tests/integration/google-calendar-connect.test.ts (new), tests/integration/google-connect.test.ts
+  - **Files**: src/modules/google/commands/calendar/connect.ts (new), src/modules/google/index.ts, src/app/google/connect/route.ts, callback/route.ts, round-trip.ts, tests/integration/google-calendar-connect.test.ts (new), tests/integration/google-connect.test.ts, tests/integration/google-access.test.ts (the sweep), src/modules/google/{schemas,errors}.ts and rules/state.ts (`purposeOf`: where someone returns to when they took too long)
   - **Acceptance criteria**:
     - Both addresses as in [contracts/routes.md](contracts/routes.md) ("Google's round trip"), each visit checked against its own switches. Without `for`, the export is unchanged.
     - Cancelling, refusing or leaving out the calendar permission saves nothing, and returns to `/profile/google-calendar`.
@@ -167,7 +167,7 @@ No setup task. The plan (PR #169) and this list are the setup. No new package (p
     - Two connects at once give one connection. A `state` for the export can't finish a calendar visit, or the reverse. A kid, someone without a house and a signed-out caller are refused.
   - **How to test manually**: `npm run test:integration -- google`: passes. The screen that uses this comes in T006.
 
-- [ ] T006 [US1] Add the Google Calendar screen with connecting, its card in Profile, and the check with real Google, in src/app/(app)/(shell)/profile/google-calendar/page.tsx
+- [x] T006 [US1] Add the Google Calendar screen with connecting, its card in Profile, and the check with real Google, in src/app/(app)/(shell)/profile/google-calendar/page.tsx
   - **Blocked by**: T005
   - **Covers**: AC-1.1, AC-1.2 (screen part), AC-1.3, AC-6.8 (pages part)
   - **Files**:
@@ -175,7 +175,8 @@ No setup task. The plan (PR #169) and this list are the setup. No new package (p
     - src/modules/google/queries/calendar-screen.ts (new), src/modules/google/index.ts;
     - messages/he.json, messages/en.json (`googleCalendar.*`);
     - scripts/check-google-calendar.ts (new, + test), package.json (`google:check-calendar`), README.md;
-    - tests/e2e/google-calendar.spec.ts, tests/e2e/production/google-calendar.spec.ts, tests/integration/google-calendar-screen.test.ts (new).
+    - tests/e2e/google-calendar.spec.ts, tests/e2e/production/google-calendar.spec.ts, tests/integration/google-calendar-screen.test.ts (new);
+    - (shell)/profile/release-gate.test.ts (new: the page and the card ask for both switches), tests/e2e/look/addresses.ts (the new page, in both looks), tests/fakes/google-server.ts (two looks only the check makes), tests/integration/google-access.test.ts (the sweep), docs/architecture/architecture.md.
   - **Acceptance criteria**:
     - `getCalendarScreen` never returns a token. The screen has the "Not connected" state and the connected account; the other states come in T009, T010 and T011.
     - Without the Google settings the screen says it isn't set up here, and offers nothing else.

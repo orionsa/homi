@@ -101,7 +101,7 @@ describe("the look switch for visitors (spec 012, T013)", () => {
 });
 
 describe("the switches", () => {
-  it("every feature in FEATURES has its switch row (spec 005 adds shopping, spec 007 tasks, spec 008 notifications, spec 009 dashboard, spec 010 documents, spec 011 export, spec 012 look, off)", async () => {
+  it("every feature in FEATURES has its switch row (spec 005 adds shopping, spec 007 tasks, spec 008 notifications, spec 009 dashboard, spec 010 documents, spec 011 export, spec 012 look, spec 013 calendar, off)", async () => {
     const { rows } = await sql<{ feature: string; enabled: boolean }>`
       select feature, enabled_in_production as enabled from platform.release_switches`.execute(db);
     for (const feature of FEATURES) {
@@ -118,5 +118,6 @@ describe("the switches", () => {
     expect(rows.find((row) => row.feature === "documents")?.enabled).toBe(false);
     expect(rows.find((row) => row.feature === "export")?.enabled).toBe(false);
     expect(rows.find((row) => row.feature === "look")?.enabled).toBe(false);
+    expect(rows.find((row) => row.feature === "calendar")?.enabled).toBe(false);
   });
 });
