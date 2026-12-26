@@ -5,6 +5,7 @@ The last check before the export goes live, and then the `export` release switch
 ## Change log
 
 - 2026-12-25: First version (task T018). The nightly refresh hasn't run with real Google yet (see "Not checked yet").
+- 2026-12-26: Section 2 closed on the product owner's overall result in production.
 
 ## What's new
 
@@ -61,7 +62,7 @@ Only real Google can show these. Section 2 covers them.
 
 In [pre-production checks](../../docs/pre-production-checks.md), for your next round on a real phone: connecting Google Drive, and opening the spreadsheet, from the installed app.
 
-- Date and result: *(to fill in)*
+- Date and result: **2026-12-26, closed by the product owner:** the switch is on in production, and in the owner's testing there "everything seems to be working". This is an overall result: the scenarios weren't recorded one by one. The first nightly refresh in production hadn't run yet when this was written: the export screen shows a time after 03:00 the next morning if it worked.
 
 ## 3. Follow-ups
 

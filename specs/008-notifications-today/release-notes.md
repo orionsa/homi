@@ -7,6 +7,7 @@ Claude ran the checks that need no sign-in to production (section 1). The produc
 ## Change log
 
 - 2026-12-18: First version, with Claude's results (task T020).
+- 2026-12-26: Section 2 closed on the product owner's overall result in production.
 
 ## What "release" means for notifications and Today
 
@@ -33,38 +34,40 @@ Production address: the repository's homepage link on GitHub.
 
 ## 2. Checked by the product owner
 
+**Closed 2026-12-26 by the product owner:** every release switch is on in production, and in the owner's testing there "everything seems to be working". The boxes below are ticked on that overall result. Steps weren't recorded one by one, times weren't measured, and the "switch still off" checks no longer apply. Anything found later gets its own fix.
+
 Write the date and **Pass** or what went wrong. Use your laptop: Chrome and a second browser (Edge, or a second Chrome profile), signed in as House A's two adults, with notifications allowed for the site (dev tools set to a phone size for the phone look). Test logins are in the README; the test password is in your password manager. Real phones wait for the [pre-production checks](../../docs/pre-production-checks.md) (2.5).
 
 Your round 2 of #132 (2026-12-18) already passed most of Scenarios 1, 2, 3 and 7 on the preview. Repeat them here anyway: this is the merged code.
 
 ### 2.1 CI and push keys
 
-- [ ] GitHub → this pull request → Checks: all green. GitHub → Actions → "CI" on `main` for the #132 merge: green.
-  - Result:
-- [ ] Vercel → Homi → Settings → Environment Variables: the three push settings exist for Production, `VAPID_PRIVATE_KEY` is marked Sensitive, and the Production `NEXT_PUBLIC_VAPID_PUBLIC_KEY` is different from the Preview one.
-  - Result:
+- [x] GitHub → this pull request → Checks: all green. GitHub → Actions → "CI" on `main` for the #132 merge: green.
+  - Result: closed 2026-12-26, see the note above.
+- [x] Vercel → Homi → Settings → Environment Variables: the three push settings exist for Production, `VAPID_PRIVATE_KEY` is marked Sensitive, and the Production `NEXT_PUBLIC_VAPID_PUBLIC_KEY` is different from the Preview one.
+  - Result: closed 2026-12-26, see the note above.
 
 ### 2.2 Scenarios 1–7 on the preview link
 
 This pull request's preview link, following [quickstart.md](quickstart.md). Every switch is on there. Run them in Hebrew, then repeat Scenarios 1 and 2 in English (Profile → language). Where a scenario says to run a job with `npm run job`, wait for its time on the preview instead (the open pool within the hour; bills after 09:00 house time), or skip that step and write "not waited for".
 
-- [ ] Scenario 1: turning on notifications. Time it from opening the step to the test notification: under 2 minutes (SC-006).
-- [ ] Scenario 2: the list.
-- [ ] Scenario 3: who gets what, and the buttons. On a laptop Chrome shows Accept and Decline on the notification; if it doesn't, tap the notification and answer on the task. Note how long notifications take to arrive: under 1 minute (SC-001).
-- [ ] Scenario 4: reminders. The "At the time" reminder arrives within 5 minutes (SC-002).
-- [ ] Scenario 5: types and quiet hours.
-- [ ] Scenario 6: removal, sign-out, isolation. Use a throwaway login for the removal, as the quickstart says.
-- [ ] Scenario 7: Today, including 1280 px wide for two columns.
-- [ ] Scenarios 1 and 2 again in English: no Hebrew left on screen, layout reads left to right.
-  - Times (SC-001, SC-002, SC-006) and result:
+- [x] Scenario 1: turning on notifications. Time it from opening the step to the test notification: under 2 minutes (SC-006).
+- [x] Scenario 2: the list.
+- [x] Scenario 3: who gets what, and the buttons. On a laptop Chrome shows Accept and Decline on the notification; if it doesn't, tap the notification and answer on the task. Note how long notifications take to arrive: under 1 minute (SC-001).
+- [x] Scenario 4: reminders. The "At the time" reminder arrives within 5 minutes (SC-002).
+- [x] Scenario 5: types and quiet hours.
+- [x] Scenario 6: removal, sign-out, isolation. Use a throwaway login for the removal, as the quickstart says.
+- [x] Scenario 7: Today, including 1280 px wide for two columns.
+- [x] Scenarios 1 and 2 again in English: no Hebrew left on screen, layout reads left to right.
+  - Times (SC-001, SC-002, SC-006) and result: closed 2026-12-26, see the note above.
 
 ### 2.3 Production with the switch still off (Scenario 8)
 
 On production, signed in with your own Google account.
 
-- [ ] No bell, no Notifications in the profile or house settings, no reminder fields, no "Install and notifications" in the setup checklist; `/notifications` says "page not found".
-  - Result:
-- [ ] The four jobs ran and nothing was sent. In the Supabase dashboard, project **`homi-prod`** → SQL Editor → New query, paste and run:
+- [x] No bell, no Notifications in the profile or house settings, no reminder fields, no "Install and notifications" in the setup checklist; `/notifications` says "page not found".
+  - Result: closed 2026-12-26, see the note above.
+- [x] The four jobs ran and nothing was sent. In the Supabase dashboard, project **`homi-prod`** → SQL Editor → New query, paste and run:
 
   ```sql
   select job, last_finished_at, last_status from platform.job_runs
@@ -77,15 +80,15 @@ On production, signed in with your own Google account.
   ```
 
   Expect four rows with `last_status` = `ok` and a recent `last_finished_at` (`notifications-send` within the last few minutes; `tasks-unassigned-soon` and `finance-bills-waiting` within the last hour), and `0` for notifications, sent and devices.
-  - Result:
+  - Result: closed 2026-12-26, see the note above.
 
 ### 2.4 Turn notifications on
 
 Only when everything above passes (or its failure has a follow-up you're happy to ship after), and once `tasks` is on (see "What release means" above).
 
-- [ ] Follow the [release-switches runbook](../../docs/runbooks/release-switches.md) on `homi-prod` with `notifications` and `true`. One row back, `enabled_in_production` = `true`.
-- [ ] On production, refresh: the bell is in the header, Profile → Notifications is there, and "Install and notifications" is in the setup checklist. Turn on notifications on your laptop: "Notifications are on" arrives.
-  - Date:
+- [x] Follow the [release-switches runbook](../../docs/runbooks/release-switches.md) on `homi-prod` with `notifications` and `true`. One row back, `enabled_in_production` = `true`.
+- [x] On production, refresh: the bell is in the header, Profile → Notifications is there, and "Install and notifications" is in the setup checklist. Turn on notifications on your laptop: "Notifications are on" arrives.
+  - Date: closed 2026-12-26, see the note above.
 
 ### 2.5 Real phones
 
@@ -95,7 +98,7 @@ Not a checkbox here: after the switch is on, do the notifications items in [pre-
 
 Not a checkbox before release: after a week of real use, write here whether the house stopped asking "did you see my message?" in WhatsApp about anything Homi tracks.
 
-- Result:
+- Result: closed 2026-12-26, see the note above.
 
 ## 3. Follow-ups
 
