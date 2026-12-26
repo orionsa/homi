@@ -132,6 +132,7 @@ Homi is one Next.js app on Vercel, backed by Supabase, organised as a modular mo
 - 2026-12-25: The rest of the export (spec 011, T012–T017): a copy that can't be updated stops or is tried again, and its adult is told in the same transaction (`sheets_export_failed`); disconnecting, leaving and being removed forget the access, and work already going looks again right before it writes; `google.erase_member` (migration 0043) for account erasure; the delete-house screen offers an export. All behind the `export` switch, still off in production.
 - 2026-12-25: The house's look (spec 012, T013): `getMembership()` also returns `house.look`, and `getDesign()` uses it once `look` is on. For signed-out visitors in production, `getDesign()` reads that one switch itself, once per request, in a visitor transaction; if it can't be read, the page is drawn in today's design. The house forms send the look or, in today's design, the accent colour, and never change the other one.
 - 2026-12-25: The new look's last checks (spec 012, T014): browsers are told to fetch Google Sans early instead of Noto Sans. A browser test opens every `page.tsx` in both looks, so a new page needs an address in `tests/e2e/look/addresses.ts`. The Playwright project `production-look` turns the `look` switch on and off, after `production-mode` is done because they share the switches. An integration test compares each main screen's database transactions in the two designs.
+- 2026-12-26: Spec 013's plan: Google Calendar API as a new external service, called from the server only through the `google` module; calendars are kept equal by comparing what should be there with what was sent, after each change and in a `google-calendar-sync` job every 5 minutes; no new setting or package (decisions #107–#109).
 
 ## At a glance
 
@@ -144,6 +145,7 @@ Homi is one Next.js app on Vercel, backed by Supabase, organised as a modular mo
 | Supabase Realtime | Supabase | Live updates of the current shopping list on every phone |
 | Supabase Cron (pg_cron + pg_net) | Supabase | Calls the app's protected job endpoints every minute / daily |
 | Google Sheets and Drive APIs | Google (free standard tier) | An adult's money copied into a spreadsheet in their own Drive, created and refreshed only by Homi's server (spec 011) |
+| Google Calendar API (planned, spec 013) | Google (free standard tier) | An adult's accepted appointments and events in a "Homi" calendar of their own, made and changed only by Homi's server |
 | Nightly backup | GitHub Actions (free) | A dump of the production database (Supabase CLI), encrypted with the product owner's public key, uploaded to a private folder in the product owner's Google Drive |
 
 ## Repository layout
@@ -247,6 +249,7 @@ Vercel Hobby only allows daily cron jobs, so Supabase Cron calls the app's job e
 | Add monthly income entries (`finance-income`; fills every missing month, so it runs hourly; built in spec 003, T015, migration 0013; nothing in production while `finance` is off) | Hourly, at minute 5 | finance |
 | Renewal tasks for documents whose window has started, and due snoozes of "Renewal coming up" (`documents-renewals`; from 09:00 house time; spec 010, migration 0038; nothing in production while `documents`, `tasks` or `notifications` is off) | Hourly, at minute 35 | documents |
 | Refresh the Google Sheets copies kept up to date (`google-sheets-refresh`; each once a night after 03:00 house time, up to 20 a run; spec 011, migration 0042; nothing in production while `export` or `finance` is off) | Hourly, at minute 45 | google |
+| Keep the "Homi" Google calendars equal to Homi, and remove those of people who disconnected or left (`google-calendar-sync`; planned, spec 013; nothing is synced in production while `calendar` or `tasks` is off) | Every 5 minutes | google |
 | Weekly digest (phase 3) | Hourly check; sends at each house's Sunday-morning time | notifications |
 
 Every job is idempotent: running it twice produces the same result. Locally, each job can be triggered by hand with one command (`npm run job -- <name>`).

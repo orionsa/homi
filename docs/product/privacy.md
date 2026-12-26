@@ -4,6 +4,7 @@ Anyone with a Google account can sign in to Homi. This document covers the pages
 
 ## Change log
 
+- 2026-12-26: Google Calendar sync: Homi can use only the calendar it makes, what it puts there, how to stop, and what erasing removes (spec 013, accepted with the spec; plan).
 - 2026-12-22: Export to Google Sheets: an adult who connects Google Drive lets Homi use only the files it creates there; the house's money goes into a spreadsheet in their own Drive; how to stop; erasing removes Homi's access (spec 011, accepted with the spec; plan).
 - 2026-12-19: Documents: what Homi keeps (never a scan of an ID document), and erasing removes a person's own documents (spec 010, accepted with the spec; plan).
 - 2026-12-17: The privacy page names the push services (spec 008, T005).
@@ -39,7 +40,7 @@ The product owner approves the final wording. The page must state these facts, a
 
 - **Supabase:** the database and sign-in, stored in the EU (Frankfurt).
 - **Vercel:** hosts the app.
-- **Google:** sign-in, and Google Drive holds the encrypted nightly backups. If an adult exports the money to Google Sheets, Google also stores that spreadsheet in their own Drive: Homi can use only the files it created there, never their other files. Homi keeps its access encrypted, and forgets it when they disconnect, leave the house or erase their account; the spreadsheet is theirs and stays in their Drive.
+- **Google:** sign-in, and Google Drive holds the encrypted nightly backups. If an adult exports the money to Google Sheets, Google also stores that spreadsheet in their own Drive: Homi can use only the files it created there, never their other files. Homi keeps its access encrypted, and forgets it when they disconnect, leave the house or erase their account; the spreadsheet is theirs and stays in their Drive. If an adult connects Google Calendar (phase 2, once released), Homi can use only the "Homi" calendar it makes there, never their other calendars. It puts in the titles, times and locations of their appointments and events, with a link to Homi. When they disconnect, leave the house or erase their account, Homi removes that calendar and forgets its access; if Google can't be reached, it tries for up to 24 hours.
 - **GitHub Actions:** runs the nightly backup job.
 - **Apple, Google, Mozilla or Microsoft push services:** carry phone and browser notifications to your device, depending on which phone or browser you use. Each notification is encrypted for your device only, so they can't read it. A notification shows a short text (a task's title, a name, an amount), which can appear on your lock screen; you choose which notifications you get, in your settings.
 
@@ -88,6 +89,7 @@ Someone asks by email to the contact address. The product owner erases the accou
 
 - **The account and profile:** sign-in, name, email, photo, colour and settings.
 - **Their Google Sheets export:** Homi's access to their Drive and its record of their spreadsheets. The spreadsheets in their own Drive aren't Homi's and stay.
+- **Their Google Calendar connection:** the "Homi" calendar in their Google account, Homi's access and its record of what it sent. If Google can't be reached, this takes up to 24 hours.
 - **Their own documents:** documents that were theirs (their passport, their driving licence) are removed with their files. Renewal tasks already done stay, anonymised like other tasks.
 - **Records in a house others still use stay, anonymised.** Tasks they created or were assigned, events, shopping items, and expenses or income they paid stay, but show **"Deleted member"** instead of their name and photo. House totals and history stay correct.
 - **"Who changed what" history:** the entries stay, showing "Deleted member", and their name, email and photo are removed from the saved before-and-after copies.
