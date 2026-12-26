@@ -15,8 +15,8 @@ Each lands with the task that first needs it. Numbers are the next free ones whe
 | Migration | What |
 | --- | --- |
 | `0045_google_calendar.sql` | the three tables, their rules and functions; `release_member` also ends the calendar connection; `release_house`; the `calendar` switch, off |
-| `0046_calendar_notification.sql` | the type `calendar_sync_stopped`; a notification can be about a `calendar` |
-| `0047_calendar_sync_job.sql` | the schedule of `google-calendar-sync`, every 5 minutes |
+| `0046_calendar_sync_job.sql` | the schedule of `google-calendar-sync`, every 5 minutes |
+| `0047_calendar_notification.sql` | the type `calendar_sync_stopped`; a notification can be about a `calendar` |
 | `0048_google_erase_calendar.sql` | `google.erase_member` covers the three tables |
 
 All of them only add, or replace a function with one that does more, so the code running during a deploy keeps working.
