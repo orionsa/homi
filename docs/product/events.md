@@ -8,6 +8,7 @@ Events are things the household attends, such as a vacation, dinner at a parent'
 - 2026-12-04: An event's total cost comes from tags on expenses, in phase 1, instead of linking expenses to the event in phase 2 (product owner).
 - 2026-12-14: The reminder is added with notifications, not with events themselves (spec 007) (product owner).
 - 2026-12-16: Event reminders go to the adult participants, from the house's default; Today shows events up to 3 days ahead (spec 008) (product owner).
+- 2026-12-26: Events also go to Google Calendar in phase 2, for the adults who take part (spec 013) (product owner).
 
 ## Events vs. appointments
 
@@ -32,6 +33,8 @@ Events are things the household attends, such as a vacation, dinner at a parent'
 ## On the calendar
 
 One-time events show at their time. All-day and multi-day events show as a bar across their days. Today shows today's events, and upcoming ones from tomorrow to 3 days ahead.
+
+In phase 2, events also appear in the Google Calendar of each adult who takes part and has connected it ([tasks.md](tasks.md#phase-2)).
 
 ## An event's cost
 
