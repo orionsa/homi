@@ -48,11 +48,17 @@ export async function notifyAsked(
  * every adult with an occurrence waiting for them, about their earliest one,
  * keyed `series:<id>:asked`, so later occurrences and turns of the rotation
  * ask nobody again. Safe to call after any change to the series.
+ *
+ * `changedBy` is the person making the change, or null for the daily job. They
+ * are the one who asks, even if someone else made the task: a person notifies
+ * others only as themself. They're never asked about their own change
+ * (AC-3.7). For the job, whoever assigned the turn asks.
  */
 export async function notifyAskedInSeries(
   tx: Transaction,
   houseId: string,
   seriesId: string,
+  changedBy: string | null,
 ): Promise<void> {
   const { rows } = await sql<{
     id: string;
@@ -67,10 +73,12 @@ export async function notifyAskedInSeries(
     order by assignee_id, occurs_on, id
   `.execute(tx);
   for (const row of rows) {
+    // Nobody is asked about a turn they gave themself.
+    if (row.assignee_id === row.assigned_by) continue;
     await enqueue(tx, {
       houseId,
       recipients: [row.assignee_id],
-      actorMemberId: row.assigned_by,
+      actorMemberId: changedBy ?? row.assigned_by,
       type: "task_asked",
       subject: { type: "task", id: row.id },
       params: { title: row.title },

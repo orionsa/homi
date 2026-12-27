@@ -179,7 +179,7 @@ async function createSeries(
       first > ahead ? first : ahead,
     );
     // Spec 008 (AC-3.1): each adult whose turns wait is asked once.
-    await notifyAskedInSeries(tx, house.id, seriesId);
+    await notifyAskedInSeries(tx, house.id, seriesId, callerId);
     return made[0]!;
   });
 }
