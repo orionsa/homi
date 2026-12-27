@@ -10,7 +10,7 @@ import {
   test,
   type E2eNewcomer,
 } from "./fixtures";
-import { isHebrew, signInTo } from "./helpers";
+import { hydrated, isHebrew, signInTo } from "./helpers";
 import { isolate } from "../../src/lib/format.ts";
 
 // Spec 002, T017: deleting a house and restoring it (US5). Each test has a
@@ -63,6 +63,8 @@ async function otherPhone(
 /** The admin deletes the house from House settings, typing its name. */
 async function deleteTheHouse(page: Page, text: (typeof TEXT)["he"]) {
   const section = page.getByRole("region", { name: text.deleteTitle });
+  // Typed before the page's scripts run, the name is there but the button stays disabled.
+  await hydrated(page);
   await section.getByLabel(text.typeName).fill(HOUSE);
   await section.getByRole("button", { name: text.deleteButton }).click();
   await page.waitForURL("**/no-house");
@@ -81,6 +83,7 @@ test("002 AC-5.1 delete stays disabled until the name matches", async ({
   const button = section.getByRole("button", { name: text.deleteButton });
   const field = section.getByLabel(text.typeName);
   await expect(button).toBeDisabled();
+  await hydrated(page);
   for (const typed of ["בית", "בית למחיקה!", "בית  למחיקה"]) {
     await field.fill(typed);
     await expect(button).toBeDisabled();
