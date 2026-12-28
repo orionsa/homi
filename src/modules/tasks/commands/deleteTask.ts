@@ -51,7 +51,7 @@ export async function deleteTask(tx: Transaction, id: string, scope?: unknown): 
  * (`not-found`): nobody deleted it, and its date belongs to the new series.
  */
 export async function restoreTask(tx: Transaction, id: string): Promise<void> {
-  const { house } = await requireMember(tx);
+  const { house, member } = await requireMember(tx);
   const taskId = idSchema.parse(id);
   const task = await lockTask(tx, house.id, taskId, { deleted: true });
   if (!task.seriesId) {
@@ -93,7 +93,7 @@ export async function restoreTask(tx: Transaction, id: string): Promise<void> {
       from,
       addDays(today, OCCURRENCES_AHEAD_DAYS),
     );
-    await notifyAskedInSeries(tx, house.id, deleted.series_id);
+    await notifyAskedInSeries(tx, house.id, deleted.series_id, member.id);
     return;
   }
   if (!task.detached) throw new TaskError("not-found");

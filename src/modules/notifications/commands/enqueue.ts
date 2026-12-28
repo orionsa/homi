@@ -12,7 +12,15 @@ import { typeActions } from "../rules/catalog";
 import { quietUntil, type QuietPeriodRule } from "../rules/quiet";
 import { actionsSchema, idSchema, linkSchema, notificationTypeSchema } from "../schemas";
 
-const SUBJECT_TYPES = ["task", "event", "series", "trip", "bill_period", "spreadsheet"] as const;
+const SUBJECT_TYPES = [
+  "task",
+  "event",
+  "series",
+  "trip",
+  "bill_period",
+  "spreadsheet",
+  "calendar",
+] as const;
 
 export const enqueueSchema = z
   .object({

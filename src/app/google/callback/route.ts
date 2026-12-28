@@ -1,6 +1,8 @@
 import type { NextRequest } from "next/server";
 
 import { getMembership, getSession } from "@/lib/auth";
+import { removeCalendarsAfterResponse } from "@/lib/calendar/remove-after";
+import { syncHouseCalendarsAfterResponse } from "@/lib/calendar/sync-after";
 import { withUserTransaction } from "@/lib/db/transaction";
 import { parseEnv, type Env } from "@/lib/env";
 import { log } from "@/lib/log";
@@ -31,6 +33,9 @@ import {
   returnAddress,
   VERIFIER_COOKIE,
 } from "../round-trip";
+
+/** The first sync goes on after the answer (spec 013, AC-1.5). */
+export const maxDuration = 300;
 
 /**
  * Google sends the person back here (spec 011, AC-1.2, AC-1.3, research R3;
@@ -118,6 +123,11 @@ async function finish(
     await withUserTransaction(user, (tx) =>
       SAVE[purpose](tx, { email, refreshToken }, settings.tokenKey),
     );
+    if (purpose === "calendar") {
+      // Another Google account than before: the first one's calendar goes (research R2).
+      removeCalendarsAfterResponse();
+      syncHouseCalendarsAfterResponse(membership.house.id);
+    }
     return true;
   } catch (error) {
     if (!(error instanceof GoogleCallError) && !isGoogleError(error)) throw error;

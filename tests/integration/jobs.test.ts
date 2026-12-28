@@ -255,3 +255,14 @@ describe("google-sheets-refresh (spec 011)", () => {
     ]);
   });
 });
+
+describe("google-calendar-sync (spec 013)", () => {
+  it("013 AC-3.7 is registered, runs its own transactions, and is scheduled every 5 minutes", async () => {
+    expect(JOBS["google-calendar-sync"]).toHaveProperty("ownTransactions");
+    const { rows } = await sql<{ schedule: string; command: string }>`
+      select schedule, command from cron.job where jobname = 'google-calendar-sync'`.execute(db);
+    expect(rows).toEqual([
+      { schedule: "*/5 * * * *", command: "select platform.call_job('google-calendar-sync')" },
+    ]);
+  });
+});

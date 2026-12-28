@@ -32,6 +32,7 @@ The tables behind Homi, one Postgres schema per module. This is the design-level
 - 2026-12-25: `identity.houses.look` (`ocean` or `night`; every house starts on `ocean`), a second `identity.create_house` that takes it, the switch `look`, and a rule that lets signed-out visitors read that one switch's name and value (spec 012, T012, migration 0044; decision #104). No code reads them until T013.
 - 2026-12-26: google, planned for spec 013: `calendar_connections`, `calendar_tokens`, `calendar_entries` (plan; decisions #107–#109; not yet built).
 - 2026-12-26: google, built with spec 013 T001: `calendar_connections`, `calendar_tokens` and `calendar_entries` (migration 0045), with the `calendar` release switch. No signed-in person writes them directly: connecting and disconnecting go through the schema's own functions.
+- 2026-12-26: Calendar sync's later migrations (spec 013, T008–T013): the job's timer (0046); the `calendar_sync_stopped` notification type, about a `calendar` (0047); and `google.erase_member` for the calendar's tables, with `google.erase_removed_calendar` for a connection that waited for its calendar's removal (0048).
 
 ## Conventions (every table)
 

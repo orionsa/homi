@@ -10,7 +10,9 @@ import { describe, expect, it } from "vitest";
 // (AC-10.3; decision #76) adds tasks: their tasks go back to the open pool
 // first too. Spec 008 (AC-6.1; research R10) adds notifications: their
 // waiting notifications are dropped and their devices turned off. Spec 011
-// (AC-6.3; research R11) adds google: Homi forgets their Google Drive.
+// (AC-6.3; research R11) adds google: Homi forgets their Google Drive. Spec 013
+// (AC-6.2; research R9): their Google Calendar goes too, and so does everyone's
+// when the house is deleted.
 
 const APP = join(process.cwd(), "src/app");
 
@@ -77,4 +79,30 @@ describe("removing a member", () => {
       expect(releasing, path).toBeLessThan(call);
     }
   });
+
+  it("013 AC-6.2 every caller of deleteHouse releases the house's calendars first", () => {
+    const callers = callersOf(/\bdeleteHouse\(/);
+    expect(callers.length).toBeGreaterThanOrEqual(1);
+    for (const { path, source } of callers) {
+      const releasing = source.indexOf("releaseHouse(");
+      expect(releasing, path).toBeGreaterThan(-1);
+      expect(releasing, path).toBeLessThan(source.search(/\bdeleteHouse\(/));
+    }
+  });
+
+  it("013 AC-6.2 each of them removes the Homi calendars from Google once it's done", () => {
+    const callers = callersOf(/\b(removeMember|leaveHouse|deleteHouse)\(/);
+    expect(callers.length).toBeGreaterThanOrEqual(3);
+    for (const { path, source } of callers) {
+      const call = source.search(/\b(removeMember|leaveHouse|deleteHouse)\(/);
+      expect(source.indexOf("removeCalendarsAfterResponse();", call), path).toBeGreaterThan(call);
+    }
+  });
 });
+
+function callersOf(call: RegExp) {
+  return filesUnder(APP)
+    .filter((path) => /\.(ts|tsx)$/.test(path) && !path.endsWith(".test.ts"))
+    .map((path) => ({ path, source: readFileSync(path, "utf8") }))
+    .filter(({ source }) => call.test(source));
+}

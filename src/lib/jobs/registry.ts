@@ -9,6 +9,7 @@ import { log } from "@/lib/log";
 import { documentsRenewals } from "./documentsRenewals";
 import { financeBillsWaiting } from "./financeBillsWaiting";
 import { financeIncome } from "./financeIncome";
+import { googleCalendarSync } from "./googleCalendarSync";
 import { googleSheetsRefresh } from "./googleSheetsRefresh";
 import { heartbeat } from "./heartbeat";
 import { notificationsSend } from "./notificationsSend";
@@ -49,6 +50,8 @@ export const JOBS: Readonly<Record<string, Job>> = {
   "documents-renewals": documentsRenewals,
   // Spec 011: Google spreadsheets kept up to date, every hour at minute 45 (migration 0042). Its own transactions.
   "google-sheets-refresh": googleSheetsRefresh,
+  // Spec 013: connected Google calendars, every 5 minutes (migration 0046). Its own transactions.
+  "google-calendar-sync": googleCalendarSync,
 };
 
 /** The job with this name, or undefined. Only the registry's own names count. */

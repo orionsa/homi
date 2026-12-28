@@ -45,6 +45,7 @@ Claude adds a check here, in the same pull request, whenever a task has a manual
 ## Google Calendar
 
 - [ ] **Connecting Google Calendar from the installed app.** In the installed app, Profile → "Google Calendar settings" → "Connect Google Calendar". After you allow it on Google's screen you're back in the installed app, not in a browser tab, and it says "Connected as" with your address. *(spec 013, T006, AC-1.2; switches: `tasks` and `calendar`)*
+- [ ] **Opening an entry from the Google Calendar app.** In the phone's Google Calendar app, open an entry of the "Homi" calendar and tap its link: the appointment or event opens in Homi, and you can come back to the calendar. *(spec 013, T009, AC-2.6; switches: `tasks` and `calendar`)*
 
 ## Photos
 

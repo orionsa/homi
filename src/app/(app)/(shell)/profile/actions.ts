@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { notFound, redirect } from "next/navigation";
 
 import { getSession } from "@/lib/auth";
+import { removeCalendarsAfterResponse } from "@/lib/calendar/remove-after";
 import { withUserTransaction } from "@/lib/db/transaction";
 import { formErrorOf, type FormError } from "@/lib/form-errors";
 import { log } from "@/lib/log";
@@ -67,13 +68,15 @@ export async function leaveHouseAction(): Promise<LeaveState> {
       // Spec 008 (AC-6.1): nothing more reaches their phones.
       if (me) await releaseMember(tx, me.member.id);
       // Spec 011 (AC-6.3): Homi forgets their Google Drive, even while the
-      // export's switch is off, so nothing is left behind.
+      // export's switch is off, so nothing is left behind. Spec 013 (AC-6.2):
+      // their Google Calendar stops too.
       if (me) await releaseDriveAccess(tx, me.member.id);
       await leaveHouse(tx);
     });
   } catch (error) {
     return { error: formErrorOf(error) };
   }
+  removeCalendarsAfterResponse();
   revalidatePath("/", "layout");
   redirect("/no-house");
 }

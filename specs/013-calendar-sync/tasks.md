@@ -28,7 +28,7 @@ description: "Tasks for spec 013 — Google Calendar sync"
 **Owner first**:
 - **Done already:** the Google Calendar API is on and its permission is saved in Google Cloud (2026-12-26). No new setting in Vercel.
 - **T001–T006 need nothing from you before they're built.**
-- **T007 can't start until you've run T006's check with real Google** and its three answers are written in research R14. So a batch must end at T006.
+- **T007 was to wait for T006's check with real Google.** On 2026-12-26 you chose to go on with the three answers assumed (research R14) and to do every manual check at the end: [checks-at-the-end.md](checks-at-the-end.md).
 - **Use a Google account other than the one that holds the nightly backup.** One of the later checks removes Homi's access, which stops the backup too.
 
 **How to read a task**: the checklist line says what and where. The indented block says what must be merged first (**Blocked by**), which acceptance criteria it covers, the files, its own acceptance criteria, its tests, and the steps you run before ticking the pull request's checklist. `(shell)/` stands for `src/app/(app)/(shell)/`.
@@ -200,10 +200,10 @@ No setup task. The plan (PR #169) and this list are the setup. No new package (p
     6. On your computer, set up real Google as in accounts-setup.md, 9.7. Connect both Google Sheets and Google Calendar, run `npm run google:check-calendar` and follow it. Send Claude its three answers.
   - **Before T007 starts**: the three answers are written in research R14, and R5 or R7 is changed if Google behaves differently.
 
-- [ ] T007 [US1] [US2] [US3] [US4] Make the "Homi" calendar and send the difference to it, in src/modules/google/commands/calendar/sync.ts
-  - **Blocked by**: T003, T006, and the owner's three answers from T006's check
+- [x] T007 [US1] [US2] [US3] [US4] Make the "Homi" calendar and send the difference to it, in src/modules/google/commands/calendar/sync.ts
+  - **Blocked by**: T003, T006. The owner's three answers from T006's check are assumed for now (research R14)
   - **Covers**: AC-1.2 (calendar part), AC-1.4, AC-2.1, AC-2.2, AC-2.3, AC-2.4, AC-2.5, AC-3.3, AC-4.1, AC-4.2, AC-4.3, AC-4.4, AC-5.4
-  - **Files**: src/modules/google/commands/calendar/sync.ts, store.ts (new: claims, entries and the connection's state), src/modules/google/index.ts, src/lib/calendar/sync-after.ts (new: starting one house's sync after the answer), src/app/google/callback/route.ts (starts the first sync), tests/integration/google-calendar-sync.test.ts, google-calendar-world.ts (new: what this spec's tests share)
+  - **Files**: src/modules/google/commands/calendar/sync.ts, store.ts (new: claims, entries and the connection's state), src/modules/google/index.ts, src/lib/calendar/sync-after.ts (new: starting one house's sync after the answer), src/app/google/callback/route.ts (starts the first sync), src/modules/google/client/http.ts and google-client.ts (deleting an entry says when it was gone already), tests/integration/google-calendar-sync.test.ts, google-calendar-connect.test.ts, google-client.test.ts, google-calendar-world.ts (new: what this spec's tests share)
   - **Acceptance criteria**:
     - `syncCalendars` as in [contracts/google-module.md](contracts/google-module.md) and research R3–R5, for one house or for all: compare the fingerprint first, and stop there when it's equal.
     - It finds connections as the system, and reads appointments and events **as each adult**, never as the service role.
@@ -229,13 +229,14 @@ No setup task. The plan (PR #169) and this list are the setup. No new package (p
     2. In Google Calendar there's one "Homi" calendar, with next week's appointment and the event, and without last week's.
     3. Run [quickstart.md](quickstart.md), scenario 2, steps 1–3.
 
-- [ ] T008 [US3] Sync after every change in Homi, and every 5 minutes, in src/lib/calendar/sync-after.ts and supabase/migrations/0046_calendar_sync_job.sql
+- [x] T008 [US3] Sync after every change in Homi, and every 5 minutes, in src/lib/calendar/sync-after.ts and supabase/migrations/0046_calendar_sync_job.sql
   - **Blocked by**: T007
   - **Covers**: AC-3.1, AC-3.2, AC-3.4, AC-3.5, AC-3.6, AC-3.7, AC-3.8, AC-3.9, AC-5.3 (saving part), AC-6.8 (job part)
   - **Files**:
     - src/lib/calendar/sync-after.ts, (shell)/tasks/tasks-server.ts, (shell)/tasks/actions.ts, (shell)/events/actions.ts, (shell)/notifications/actions.ts, src/app/api/notifications/[id]/action/route.ts (+ route.test.ts);
     - src/lib/jobs/googleCalendarSync.ts (new), src/lib/jobs/registry.ts, supabase/migrations/0046_calendar_sync_job.sql (new), tests/integration/jobs.test.ts;
-    - src/app/calendar-sync-callers.test.ts, tests/integration/google-calendar-changes.test.ts, google-calendar-random.test.ts (new).
+    - src/lib/calendar/released.ts (new: the two switches, for the changes and the job);
+    - src/app/calendar-sync-callers.test.ts, tests/integration/google-calendar-changes.test.ts, google-calendar-random.test.ts (new), fixtures.ts and google-refresh.test.ts (setting the switches in a test is shared).
   - **Acceptance criteria**:
     - `syncHouseCalendarsAfterResponse` is called after every tasks and events action that can change an entry, and after a notification button that worked, in the app and on the phone ([contracts/routes.md](contracts/routes.md), "After a change"). It works after the answer, does nothing without the Google settings, and never throws into the action.
     - The job `google-calendar-sync` every 5 minutes, in its own transactions. It sends what was missed and the occurrences the daily job made. In production it syncs nothing while `calendar` or `tasks` is off.
@@ -248,7 +249,7 @@ No setup task. The plan (PR #169) and this list are the setup. No new package (p
     - "013 AC-6.8 in production with calendar off the job and the changes sync nothing".
   - **How to test manually** (preview link, real Google, both adults connected): [quickstart.md](quickstart.md), scenario 3, steps 1–7, then scenario 4, steps 1–2. Each change arrives within a minute. (The 5-minute job runs the code in `main`, so on a preview only the sync after a change is tested.)
 
-- [ ] T009 [US1] [US2] Show the first sync, the last update and trouble reaching Google on the screen, in src/app/(app)/(shell)/profile/google-calendar/CalendarPanel.tsx
+- [x] T009 [US1] [US2] Show the first sync, the last update and trouble reaching Google on the screen, in src/app/(app)/(shell)/profile/google-calendar/CalendarPanel.tsx
   - **Blocked by**: T008
   - **Covers**: AC-1.2, AC-1.5, AC-1.6, AC-2.6, AC-5.3 (screen part)
   - **Files**: (shell)/profile/google-calendar/CalendarPanel.tsx, page.tsx, SyncProgress.tsx (new), src/modules/google/queries/calendar-screen.ts, messages/he.json, messages/en.json, tests/e2e/google-calendar.spec.ts, tests/integration/google-calendar-screen.test.ts
@@ -276,7 +277,7 @@ No setup task. The plan (PR #169) and this list are the setup. No new package (p
 
 **Independent test**: quickstart, scenario 5.
 
-- [ ] T010 [US5] Stop and tell the adult once, with the new notification type and what the screen offers, in src/modules/google/commands/calendar/failures.ts and supabase/migrations/0047_calendar_notification.sql
+- [x] T010 [US5] Stop and tell the adult once, with the new notification type and what the screen offers, in src/modules/google/commands/calendar/failures.ts and supabase/migrations/0047_calendar_notification.sql
   - **Blocked by**: T009
   - **Covers**: AC-5.1, AC-5.2, AC-5.3, AC-5.5, AC-6.8 (setting part)
   - **Files**:
@@ -308,7 +309,7 @@ No setup task. The plan (PR #169) and this list are the setup. No new package (p
 
 **Independent test**: quickstart, scenario 6.
 
-- [ ] T011 [US6] Disconnect, and remove the "Homi" calendar with retries, in src/modules/google/commands/calendar/remove.ts
+- [x] T011 [US6] Disconnect, and remove the "Homi" calendar with retries, in src/modules/google/commands/calendar/remove.ts
   - **Blocked by**: T010
   - **Covers**: AC-6.1, AC-6.3, AC-6.5
   - **Files**: src/modules/google/commands/calendar/disconnect.ts, remove.ts (new), sync.ts, src/modules/google/index.ts, src/lib/calendar/remove-after.ts (new), src/lib/jobs/googleCalendarSync.ts, src/app/google/callback/route.ts (a replaced account's calendar), (shell)/profile/google-calendar/actions.ts, DisconnectCalendar.tsx (new), CalendarPanel.tsx, src/modules/google/queries/calendar-screen.ts, messages/he.json, messages/en.json, tests/integration/google-calendar-remove.test.ts (new), tests/e2e/google-calendar.spec.ts
@@ -330,7 +331,7 @@ No setup task. The plan (PR #169) and this list are the setup. No new package (p
     2. Connect again: one new "Homi" calendar, filled.
     3. If you have a second Google account, connect with it: the first account's "Homi" calendar is gone, and the second has one.
 
-- [ ] T012 [US6] Remove the calendar when someone leaves or is removed, or the house is deleted, in src/modules/google/commands/release.ts
+- [x] T012 [US6] Remove the calendar when someone leaves or is removed, or the house is deleted, in src/modules/google/commands/release.ts
   - **Blocked by**: T011
   - **Covers**: AC-6.2 (leaving, removal and deleting part)
   - **Files**: src/modules/google/commands/release.ts, src/modules/google/index.ts, (shell)/profile/actions.ts, (shell)/members/actions.ts, (shell)/settings/house/actions.ts, src/app/removal-callers.test.ts, tests/integration/google-calendar-release.test.ts (new), tests/e2e/google-calendar.spec.ts
@@ -348,7 +349,7 @@ No setup task. The plan (PR #169) and this list are the setup. No new package (p
     2. Put adult 2 back with an invite: their Google Calendar screen says "Not connected".
     3. In a spare house, connect and delete the house: the calendar is gone. Restore the house: "Not connected".
 
-- [ ] T013 [US6] Erase a person's calendar records, and describe the sync on the privacy page, in supabase/migrations/0048_google_erase_calendar.sql
+- [x] T013 [US6] Erase a person's calendar records, and describe the sync on the privacy page, in supabase/migrations/0048_google_erase_calendar.sql
   - **Blocked by**: T011
   - **Covers**: AC-6.2, AC-6.9
   - **Files**: supabase/migrations/0048_google_erase_calendar.sql (new), supabase/tests/google_calendar.test.sql, src/modules/google/commands/erase.ts, calendar/remove.ts, src/app/(public)/privacy/page.tsx, messages/he.json, messages/en.json, docs/runbooks/account-erasure.md, tests/integration/google-calendar-erase.test.ts (new), tests/e2e/public-pages.spec.ts
@@ -365,7 +366,7 @@ No setup task. The plan (PR #169) and this list are the setup. No new package (p
 
 ## Phase 6: Polish and cross-cutting
 
-- [ ] T014 [US6] Sweep access, secrecy and the switch across the whole sync, and update the docs, in tests/integration/google-calendar-access.test.ts
+- [x] T014 [US6] Sweep access, secrecy and the switch across the whole sync, and update the docs, in tests/integration/google-calendar-access.test.ts
   - **Blocked by**: T012, T013
   - **Covers**: AC-6.6, AC-6.7, AC-6.8
   - **Files**: tests/integration/google-calendar-access.test.ts (new), tests/e2e/google-calendar.spec.ts, tests/e2e/production/google-calendar.spec.ts, tests/e2e/look/every-screen.spec.ts and addresses.ts (the new screen), README.md, docs/architecture/architecture.md and docs/architecture/data-model.md ("planned" goes, and anything built differently)

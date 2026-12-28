@@ -2,7 +2,7 @@
 -- research R8, R10, R11). Rows are this test's own, so it passes with or
 -- without the seed data.
 begin;
-select plan(98);
+select plan(100);
 
 insert into auth.users (id, email) values
   ('a0000000-0000-4000-8000-000000000081', 'notif-admin-a@example.com'),
@@ -423,6 +423,15 @@ select throws_ok($$ insert into notifications.queue (house_id, member_id, type, 
                     values ('11111111-0000-4000-8000-000000000081', 'aaaaaaaa-0000-4000-8000-000000000081', 'sheets_export_failed',
                             'document', '3a000000-0000-4000-8000-000000000099', '/money/export') $$,
   '23514', null, 'an unknown subject is still refused');
+
+-- Spec 013, T010: "Google Calendar", about a calendar connection (migration 0047).
+select lives_ok($$ insert into notifications.preferences (house_id, member_id, type, enabled)
+                   values ('11111111-0000-4000-8000-000000000081', 'aaaaaaaa-0000-4000-8000-000000000081', 'calendar_sync_stopped', false) $$,
+  '013 AC-5.5 Google Calendar can be turned off');
+select lives_ok($$ insert into notifications.queue (house_id, member_id, type, subject_type, subject_id, link)
+                   values ('11111111-0000-4000-8000-000000000081', 'aaaaaaaa-0000-4000-8000-000000000081', 'calendar_sync_stopped',
+                           'calendar', '3a000000-0000-4000-8000-000000000098', '/profile/google-calendar') $$,
+  'a stopped Google Calendar can be queued, about its connection');
 
 select * from finish();
 rollback;

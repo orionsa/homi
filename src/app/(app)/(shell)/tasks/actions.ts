@@ -18,13 +18,7 @@ import {
 } from "@/modules/tasks";
 
 import { parseRepeatChoice, ruleFromChoice } from "./repeat-form";
-import {
-  revalidateTasks,
-  sendTaskNotifications,
-  taskErrorOf,
-  tasksAction,
-  type TaskFormError,
-} from "./tasks-server";
+import { afterTasksChange, taskErrorOf, tasksAction, type TaskFormError } from "./tasks-server";
 
 /**
  * The task screens' actions (spec 007, T006; contracts/routes.md
@@ -121,8 +115,7 @@ export async function saveTaskAction(
   } catch (error) {
     return { error: taskErrorOf(error) };
   }
-  revalidateTasks();
-  await sendTaskNotifications();
+  await afterTasksChange();
   return { done: taskId ? "saved" : "added", to: back };
 }
 
@@ -139,8 +132,7 @@ async function change(
   } catch (error) {
     return { error: taskErrorOf(error) };
   }
-  revalidateTasks();
-  await sendTaskNotifications();
+  await afterTasksChange();
   return null;
 }
 

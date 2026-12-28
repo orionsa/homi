@@ -1,4 +1,5 @@
 import { expect, test } from "../fixtures";
+import { runJob } from "../notifications-browser";
 import { signInMember } from "./sign-in-member";
 
 // Spec 013 (AC-6.8): on the production-mode build, with `calendar` off as it
@@ -7,7 +8,7 @@ import { signInMember } from "./sign-in-member";
 // src/app/(app)/(shell)/profile/release-gate.test.ts. This copy has no Google
 // settings either; that the switches alone close the Google addresses is in
 // tests/integration/google-calendar-connect.test.ts.
-test("013 AC-6.8 with calendar off there is no Google Calendar in Profile, and its addresses are not found", async ({
+test("013 AC-6.8 with calendar off there is no trace of it, and nothing is synced", async ({
   page,
   context,
   member,
@@ -22,7 +23,12 @@ test("013 AC-6.8 with calendar off there is no Google Calendar in Profile, and i
   await expect(trace).toHaveCount(0);
   await expect(link).toHaveCount(0);
 
-  for (const path of ["/profile/google-calendar", "/profile/google-calendar?connect=cancelled"]) {
+  for (const path of [
+    "/profile/google-calendar",
+    "/profile/google-calendar?connect=cancelled",
+    // Where the setting would be, once notifications are on.
+    "/profile/notifications",
+  ]) {
     await page.goto(path);
     await expect(
       page.getByRole("heading", { name: /הדף לא נמצא|Page not found/ }),
@@ -34,4 +40,7 @@ test("013 AC-6.8 with calendar off there is no Google Calendar in Profile, and i
     const answer = await context.request.get(path, { maxRedirects: 0 });
     expect(answer.status(), path).toBe(404);
   }
+  // The job still answers: removing calendars doesn't wait for a switch. That it
+  // syncs nothing is in tests/integration/google-calendar-changes.test.ts.
+  await runJob(baseURL!, "google-calendar-sync");
 });

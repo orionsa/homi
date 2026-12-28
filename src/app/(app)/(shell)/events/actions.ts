@@ -5,7 +5,7 @@ import { safeNext } from "@/lib/safe-next";
 import { createEvent, deleteEvent, restoreEvent, updateEvent, updateTask } from "@/modules/tasks";
 
 import {
-  revalidateTasks,
+  afterTasksChange,
   taskErrorOf,
   tasksAction,
   type TaskFormError,
@@ -77,7 +77,7 @@ export async function saveEventAction(
   } catch (error) {
     return { error: taskErrorOf(error) };
   }
-  revalidateTasks();
+  await afterTasksChange();
   // A new event opens on its own page, where its tasks are added.
   const to = eventId ? safeNext(formData.get("back"), `/events/${eventId}`) : `/events/${id}`;
   return { done: eventId ? "saved" : "added", to };
@@ -94,7 +94,7 @@ async function change(
   } catch (error) {
     return { error: taskErrorOf(error) };
   }
-  revalidateTasks();
+  await afterTasksChange();
   return null;
 }
 

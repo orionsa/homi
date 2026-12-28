@@ -63,8 +63,12 @@ export type GoogleClient = {
     calendarId: string,
     entry: CalendarEntry,
   ): Promise<"done" | "missing">;
-  /** Removes an entry. One that's already gone counts as done. */
-  deleteEntry(accessToken: string, calendarId: string, entryId: string): Promise<void>;
+  /** Removes an entry. `missing`: it was gone already, or its whole calendar is. */
+  deleteEntry(
+    accessToken: string,
+    calendarId: string,
+    entryId: string,
+  ): Promise<"done" | "missing">;
 };
 
 export type GoogleGrant = {

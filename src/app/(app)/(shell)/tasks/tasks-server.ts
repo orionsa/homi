@@ -5,6 +5,7 @@ import { notFound, redirect } from "next/navigation";
 import { ZodError } from "zod";
 
 import { getMembership, getSession, requireMember } from "@/lib/auth";
+import { syncHouseCalendarsAfterResponse } from "@/lib/calendar/sync-after";
 import type { SignedInUser } from "@/lib/db/transaction";
 import { sendHouseAfterResponse } from "@/lib/notifications/send-after";
 import { isReleased, requireReleased } from "@/lib/release";
@@ -33,18 +34,21 @@ export async function tasksAction(path: string): Promise<SignedInUser> {
 }
 
 /**
- * After any tasks or events change: every tasks and events page, and the
- * frame (the menu's count), show it on the next visit.
+ * After any tasks or events change that was saved: the pages show it, and
+ * right after the response, not at the next job's run,
+ * - the notifications it made (asked, answered, a comment) go (spec 008,
+ *   research R4);
+ * - the house's connected Google calendars follow it (spec 013, research R4).
  */
-/**
- * Spec 008 (research R4): the notifications a change made (asked, answered,
- * a comment) go right after the response, not at the next minute's job.
- */
-export async function sendTaskNotifications(): Promise<void> {
+export async function afterTasksChange(): Promise<void> {
+  revalidateTasks();
   const current = await getMembership();
-  if (current) sendHouseAfterResponse(current.house.id);
+  if (!current) return;
+  sendHouseAfterResponse(current.house.id);
+  syncHouseCalendarsAfterResponse(current.house.id);
 }
 
+/** Every tasks and events page, and the frame (the menu's count), show it on the next visit. */
 export function revalidateTasks(): void {
   revalidatePath("/tasks", "layout");
   revalidatePath("/events", "layout");

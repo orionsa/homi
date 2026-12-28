@@ -19,7 +19,8 @@ type SettingType =
   | "bill_waiting"
   | "budget_alert"
   | "renewal_coming_up"
-  | "sheets_export_failed";
+  | "sheets_export_failed"
+  | "calendar_sync_stopped";
 
 /**
  * Which types come to the person's devices (spec 008, AC-5.1, AC-5.2): one

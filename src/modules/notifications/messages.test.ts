@@ -39,6 +39,7 @@ const EXAMPLES: Record<NotificationType, unknown> = {
   },
   renewal_coming_up: { name: "Passport", kind: "renew", expiresOn: "2028-08-14", owner: "Noam" },
   sheets_export_failed: {},
+  calendar_sync_stopped: {},
   test: {},
   summary: { count: 4 },
 };
@@ -283,6 +284,22 @@ describe("Google Sheets export (spec 011)", () => {
     expect(write("he").title).toBe("לא הצלחנו לעדכן את הגיליון שלך מהומי");
     // Nothing else is kept with it: not the account, the file or an amount.
     expect(PARAMS_SCHEMAS.sheets_export_failed.parse({ email: "x@example.com" })).toEqual({});
+  });
+});
+
+describe("Google Calendar (spec 013)", () => {
+  it("013 AC-5.1 it says the calendar stopped updating, and nothing about what's in it", () => {
+    const write = (language: "he" | "en") =>
+      writeNotification(
+        { type: "calendar_sync_stopped", actorMemberId: null, params: {} },
+        jerusalem(language),
+      );
+    expect(write("en")).toEqual({
+      title: "Your Google Calendar stopped updating",
+      body: "Open to see why, and what you can do.",
+    });
+    expect(write("he").title).toBe("ה־Google Calendar שלך הפסיק להתעדכן");
+    expect(PARAMS_SCHEMAS.calendar_sync_stopped.parse({ email: "x@example.com" })).toEqual({});
   });
 });
 

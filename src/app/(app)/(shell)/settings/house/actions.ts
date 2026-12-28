@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { notFound, redirect } from "next/navigation";
 
 import { getSession } from "@/lib/auth";
+import { removeCalendarsAfterResponse } from "@/lib/calendar/remove-after";
 import { withUserTransaction } from "@/lib/db/transaction";
 import { formErrorOf, type FormError } from "@/lib/form-errors";
 import { log } from "@/lib/log";
@@ -14,6 +15,7 @@ import { houseCoverPath, isPhotoType } from "@/lib/photos/paths";
 import { uploadPhoto } from "@/lib/photos/storage";
 import { isReleased } from "@/lib/release";
 import { signInUrl } from "@/lib/safe-next";
+import { isGoogleError, releaseHouse } from "@/modules/google";
 import { deleteHouse, getCurrentMember, setHouseCover, updateHouse } from "@/modules/identity";
 
 export type HouseSettingsState =
@@ -98,12 +100,18 @@ export async function deleteHouseAction(
   const user = await getSession();
   if (!user) redirect(signInUrl("/settings/house"));
   try {
-    await withUserTransaction(user, (tx) =>
-      deleteHouse(tx, String(formData.get("typedName") ?? "")),
-    );
+    await withUserTransaction(user, async (tx) => {
+      // Spec 013 (AC-6.2): every adult's Google Calendar stops, even while its
+      // switch is off. A name that doesn't match undoes this too.
+      await releaseHouse(tx);
+      await deleteHouse(tx, String(formData.get("typedName") ?? ""));
+    });
   } catch (error) {
+    // Not an admin (any more): the same answer as identity's own.
+    if (isGoogleError(error)) return { error: "not-allowed" };
     return { error: formErrorOf(error) };
   }
+  removeCalendarsAfterResponse();
   revalidatePath("/", "layout");
   redirect("/no-house");
 }

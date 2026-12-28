@@ -4,6 +4,7 @@ import type { Transaction } from "@/lib/db/transaction";
 
 import { requireAdult } from "../../current";
 import { GoogleError, refusalsAsGoogleErrors } from "../../errors";
+import { withdrawCalendarStopped } from "../../notify";
 import { seal } from "../../rules/token-crypto";
 import { connectGrantSchema, type ConnectGrant } from "../../schemas";
 
@@ -31,14 +32,28 @@ export async function connectCalendar(
   await refusalsAsGoogleErrors(async () => {
     const found = await sql<{ id: string }>`
       select google.calendar_connection_for(${email}) as id`.execute(tx);
-    const connectionId = found.rows[0]!.id;
+    const { id } = found.rows[0]!;
     const secret = seal(refreshToken, tokenKey, {
       purpose: "calendar",
-      connectionId,
+      connectionId: id,
       memberId: member.id,
     });
-    await sql`select google.connect_calendar(${connectionId}::uuid, ${email}, ${secret}::bytea)`.execute(
-      tx,
-    );
+    await sql`select google.connect_calendar(${id}::uuid, ${email}, ${secret}::bytea)`.execute(tx);
   });
+
+  await withdrawOwnStopped(tx, member.id);
+}
+
+/**
+ * "Your Google Calendar stopped updating" no longer applies once someone
+ * connects again, the same account or another, or disconnects: one that's
+ * still waiting to be sent is taken back.
+ */
+export async function withdrawOwnStopped(tx: Transaction, memberId: string): Promise<void> {
+  const own = await tx
+    .selectFrom("google.calendar_connections")
+    .select("id")
+    .where("member_id", "=", memberId)
+    .execute();
+  for (const { id } of own) await withdrawCalendarStopped(tx, id);
 }

@@ -101,6 +101,8 @@ export const PARAMS_SCHEMAS = {
   }),
   /** Spec 011 (research R10): why it failed is on the export screen, which it opens. */
   sheets_export_failed: z.object({}),
+  /** Spec 013 (research R8): which of the three cases it is, is on the screen it opens. */
+  calendar_sync_stopped: z.object({}),
   test: z.object({}),
   summary: z.object({ count: z.number().int().min(1) }),
 } satisfies Record<NotificationType, z.ZodType>;
@@ -265,6 +267,12 @@ export function writeNotification(
       return {
         title: t("text.sheets_export_failed.title"),
         body: t("text.sheets_export_failed.body"),
+      };
+    case "calendar_sync_stopped":
+      PARAMS_SCHEMAS.calendar_sync_stopped.parse(notification.params);
+      return {
+        title: t("text.calendar_sync_stopped.title"),
+        body: t("text.calendar_sync_stopped.body"),
       };
     case "test":
       PARAMS_SCHEMAS.test.parse(notification.params);

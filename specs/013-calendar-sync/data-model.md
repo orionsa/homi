@@ -107,7 +107,8 @@ One appointment or event in one adult's "Homi" calendar.
 | `google.disconnect_calendar()` | the adult, for themself | ends their connection, with removal `pending` if a calendar was made |
 | `google.release_member(member)` (changed) | the member, or an admin of the house | also ends the calendar connection: `left` or `removed` |
 | `google.release_house()` | an admin, for their own house | ends every calendar connection of the house: `house_deleted`. It locks every adult, connected or not, so nobody finishes connecting while the house is being deleted |
-| `google.erase_member(member)` (changed) | the service role | deletes the three tables' rows and their audit entries, except a connection with a pending removal, which gets `erase_when_removed` |
+| `google.erase_member(member)` (changed) | the service role | deletes the three tables' rows and their audit entries, except a connection with a pending removal, which gets `erase_when_removed` and keeps its token |
+| `google.erase_removed_calendar(connection)` | the service role | deletes such a connection for good, with its token and audit entries, once its removal is `done` or `gave_up` |
 
 The sync and the removal write as the service role, only from the module's own sync code.
 

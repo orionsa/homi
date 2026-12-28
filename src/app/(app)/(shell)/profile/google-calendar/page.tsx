@@ -22,7 +22,7 @@ export default async function GoogleCalendarPage({
 }: {
   searchParams: Promise<{ connect?: string | string[] }>;
 }) {
-  const { user, member } = await tasksPage();
+  const { user, member, house } = await tasksPage();
   await requireReleased("calendar");
   if (member.role === "kid") notFound();
   const t = await getTranslations("googleCalendar");
@@ -46,7 +46,8 @@ export default async function GoogleCalendarPage({
           </Card>
           {screen ? (
             <CalendarPanel
-              email={screen.connected?.email ?? null}
+              screen={screen}
+              timeZone={house.timeZone}
               cancelled={(await searchParams).connect === "cancelled"}
             />
           ) : (

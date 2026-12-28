@@ -22,6 +22,7 @@ describe("the catalog (research R6)", () => {
       "budget_alert",
       "renewal_coming_up",
       "sheets_export_failed",
+      "calendar_sync_stopped",
       "test",
       "summary",
     ]);
@@ -44,6 +45,7 @@ describe("the catalog (research R6)", () => {
         budget_alert: "dashboard",
         renewal_coming_up: "documents",
         sheets_export_failed: "export",
+        calendar_sync_stopped: "calendar",
         test: null,
         summary: null,
       },
@@ -64,6 +66,7 @@ describe("the catalog (research R6)", () => {
         budget_alert: [],
         renewal_coming_up: ["take", "snooze_day", "snooze_week"],
         sheets_export_failed: [],
+        calendar_sync_stopped: [],
         test: [],
         summary: [],
       },
@@ -95,5 +98,13 @@ describe("Google Sheets export (spec 011, research R10)", () => {
     expect(SETTING_TYPES).toContain("sheets_export_failed");
     expect(typeFeature("sheets_export_failed")).toBe("export");
     expect(typeActions("sheets_export_failed")).toEqual([]);
+  });
+});
+
+describe("Google Calendar (spec 013, research R8)", () => {
+  it("013 AC-5.5 Google Calendar is a setting type that follows the calendar switch, without buttons", () => {
+    expect(SETTING_TYPES).toContain("calendar_sync_stopped");
+    expect(typeFeature("calendar_sync_stopped")).toBe("calendar");
+    expect(typeActions("calendar_sync_stopped")).toEqual([]);
   });
 });

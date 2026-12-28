@@ -80,40 +80,46 @@ describe("personal notification settings", () => {
     ).rejects.toThrow();
   });
 
-  it("011 AC-4.4 Google Sheets export can be turned off and still shows in the list", async () => {
-    /** "Your Homi spreadsheet couldn't be updated" for Ben, as the nightly job makes it. */
-    const copyFailed = async () => {
-      const spreadsheet = randomUUID();
-      const added = await withSystemTransaction(
-        (tx) =>
-          enqueue(tx, {
-            houseId: anna.houseId,
-            recipients: [ben.memberId],
-            type: "sheets_export_failed",
-            subject: { type: "spreadsheet", id: spreadsheet },
-            params: {},
-            link: "/money/export",
-          }),
-        fixtures.db,
-      );
-      expect(added).toBe(1);
-      const { rows } = await sql<{ deliver_after: Date | null }>`
-        select deliver_after from notifications.queue
-        where subject_id = ${spreadsheet}`.execute(fixtures.db);
-      return rows[0]!.deliver_after;
-    };
-    expect(await copyFailed()).not.toBeNull();
-    await as(ben, (tx) => setTypeEnabled(tx, { type: "sheets_export_failed", enabled: false }));
-    expect((await settingsOf(ben)).typesOff).toEqual(["sheets_export_failed"]);
-    expect(await copyFailed()).toBeNull();
-    // Both are in Ben's list, and none in Anna's.
-    const listed = async (member: TestMember) =>
-      (await as(member, (tx) => listMine(tx))).notifications.filter(
-        (item) => item.type === "sheets_export_failed",
-      ).length;
-    expect(await listed(ben)).toBe(2);
-    expect(await listed(anna)).toBe(0);
-    await as(ben, (tx) => setTypeEnabled(tx, { type: "sheets_export_failed", enabled: true }));
+  it("011 AC-4.4 013 AC-5.5 Google Sheets export and Google Calendar can be turned off and still show in the list", async () => {
+    const types = [
+      ["sheets_export_failed", "spreadsheet", "/money/export"],
+      ["calendar_sync_stopped", "calendar", "/profile/google-calendar"],
+    ] as const;
+    for (const [type, about, link] of types) {
+      /** Tells Ben, as Homi does when it goes wrong; answers when it may be sent. */
+      const goneWrong = async () => {
+        const id = randomUUID();
+        const added = await withSystemTransaction(
+          (tx) =>
+            enqueue(tx, {
+              houseId: anna.houseId,
+              recipients: [ben.memberId],
+              type,
+              subject: { type: about, id },
+              params: {},
+              link,
+            }),
+          fixtures.db,
+        );
+        expect(added).toBe(1);
+        const { rows } = await sql<{ deliver_after: Date | null }>`
+          select deliver_after from notifications.queue where subject_id = ${id}`.execute(
+          fixtures.db,
+        );
+        return rows[0]!.deliver_after;
+      };
+      expect(await goneWrong()).not.toBeNull();
+      await as(ben, (tx) => setTypeEnabled(tx, { type, enabled: false }));
+      expect((await settingsOf(ben)).typesOff).toEqual([type]);
+      expect(await goneWrong()).toBeNull();
+      // Both are in Ben's list, and none in Anna's.
+      const listed = async (member: TestMember) =>
+        (await as(member, (tx) => listMine(tx))).notifications.filter((item) => item.type === type)
+          .length;
+      expect(await listed(ben)).toBe(2);
+      expect(await listed(anna)).toBe(0);
+      await as(ben, (tx) => setTypeEnabled(tx, { type, enabled: true }));
+    }
   });
 
   it("008 AC-5.3 quiet periods are added and removed, at most 10", async () => {

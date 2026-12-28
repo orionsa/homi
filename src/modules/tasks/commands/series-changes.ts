@@ -218,7 +218,7 @@ export async function changeFromNow(
     if (first === null) throw new TaskError("invalid");
     await makeOccurrences(tx, house.id, house.timeZone, after, day, first > until ? first : until);
     // Spec 008 (AC-3.1): each adult whose turns now wait is asked once.
-    await notifyAskedInSeries(tx, house.id, after.id);
+    await notifyAskedInSeries(tx, house.id, after.id, callerId);
     return;
   }
 
@@ -265,7 +265,7 @@ export async function changeFromNow(
       tx,
       changing.filter((row) => !finished(row.status)).map((row) => row.id),
     );
-    await notifyAskedInSeries(tx, house.id, after.id);
+    await notifyAskedInSeries(tx, house.id, after.id, callerId);
   }
 }
 

@@ -336,7 +336,8 @@ export function httpGoogleClient(
     },
 
     async deleteEntry(accessToken, calendarId, entryId) {
-      await unlessGone(callApi(accessToken, "DELETE", entryUrl(calendarId, entryId)));
+      const found = await unlessGone(callApi(accessToken, "DELETE", entryUrl(calendarId, entryId)));
+      return found ? "done" : "missing";
     },
   };
 }

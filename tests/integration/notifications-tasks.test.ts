@@ -15,7 +15,9 @@ import {
   cancelTask,
   createTask,
   createUpcomingOccurrences,
+  deleteTask,
   getTaskState,
+  restoreTask,
   takeTask,
   updateTask,
 } from "@/modules/tasks";
@@ -135,6 +137,63 @@ describe("task notifications", () => {
       answerTask(tx, another.rows[0]!.id, { answer: "accept", seenStatus: "waiting" }),
     );
     expect((await rowsOf(ben, "task_asked"))[0]!.withdrawn_at).not.toBeNull();
+  });
+
+  /** Anna's daily task, Ben's and Dana's in turn: both are asked. */
+  const annasSeries = async (ben: TestMember, dana: TestMember) => {
+    const first = await as(anna, (tx) =>
+      createTask(tx, {
+        title: "Water the plants",
+        dueOn: today(),
+        rotation: [ben.memberId, dana.memberId],
+        repeat: { frequency: "daily", interval: 1, startsOn: today() },
+      }),
+    );
+    const { rows } = await sql<{ id: string }>`
+      select id from tasks.tasks
+      where series_id = (select series_id from tasks.tasks where id = ${first})
+      order by occurs_on`.execute(fixtures.db);
+    return rows.map((row) => row.id);
+  };
+
+  it("008 AC-3.1, AC-3.7 someone else can undo deleting a repeating task that waits for an answer", async () => {
+    const ben = await person("Ben");
+    const dana = await person("Dana");
+    const third = (await annasSeries(ben, dana))[2]!;
+
+    await as(ben, (tx) => deleteTask(tx, third, "later"));
+    await as(ben, (tx) => restoreTask(tx, third));
+
+    expect(await as(ben, (tx) => getTaskState(tx, third))).toMatchObject({ status: "waiting" });
+    // Ben brought it back: Dana is asked by him, and he isn't told about his own change.
+    expect((await rowsOf(dana, "task_asked")).map((row) => row.actor_member_id)).toEqual([
+      anna.memberId,
+      ben.memberId,
+    ]);
+    expect(await rowsOf(ben, "task_asked")).toHaveLength(1);
+  });
+
+  it("008 AC-3.1, AC-3.7 someone else can change the turns of a repeating task that waits for an answer", async () => {
+    const ben = await person("Ben");
+    const dana = await person("Dana");
+    const [first, second] = await annasSeries(ben, dana);
+    // Dana's first turn, changed on its own: "from now on" leaves it as Anna asked.
+    await as(anna, (tx) => updateTask(tx, second!, { title: "Water the roses" }, "one"));
+
+    await as(ben, (tx) =>
+      updateTask(
+        tx,
+        first!,
+        { rotation: [ben.memberId, dana.memberId], seenStatus: "waiting" },
+        "later",
+      ),
+    );
+
+    expect((await rowsOf(dana, "task_asked")).map((row) => row.actor_member_id)).toEqual([
+      anna.memberId,
+      ben.memberId,
+    ]);
+    expect(await rowsOf(ben, "task_asked")).toHaveLength(1);
   });
 
   it("008 AC-3.2 whoever assigned it hears the answer and the reason", async () => {

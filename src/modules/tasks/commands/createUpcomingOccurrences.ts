@@ -41,7 +41,7 @@ export async function createUpcomingOccurrences(
       if (!row) continue;
       added += (await makeOccurrences(tx, house.id, house.timeZone, row, today, ahead)).length;
       // Spec 008 (AC-3.1): someone whose first turn just arrived is asked, once per series.
-      await notifyAskedInSeries(tx, house.id, id);
+      await notifyAskedInSeries(tx, house.id, id, null);
     }
   }
   return added;

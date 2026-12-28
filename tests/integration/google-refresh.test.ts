@@ -1,4 +1,4 @@
-import { randomBytes, randomUUID } from "node:crypto";
+import { randomBytes } from "node:crypto";
 
 import { sql } from "kysely";
 import postgres from "postgres";
@@ -22,7 +22,7 @@ import { GoogleError, REFRESH_LIMIT, STOP_STARTING_MS, type GoogleClient } from 
 
 import { letANightPass } from "../../scripts/google-next-night.ts";
 import type { FakeGoogle, FakeSpreadsheet } from "../fakes/google-server";
-import { Fixtures, requireSupabaseApi, type TestMember } from "./fixtures";
+import { Fixtures, requireSupabaseApi, withSwitches, type TestMember } from "./fixtures";
 import { addDays, night, startGoogleWorld, valuesOf, type GoogleWorld } from "./google-world";
 
 /**
@@ -417,30 +417,12 @@ describe("the google-sheets-refresh job", () => {
       GOOGLE_DRIVE_CLIENT_SECRET: "fake-client-secret",
       GOOGLE_TOKEN_KEY: randomBytes(32).toString("base64"),
     }) as Env;
-  /** Runs the job with these switches, in a transaction that's undone. */
+  /** How many times the job refreshes with these switches. */
   async function started(settings: Env, on: readonly string[]): Promise<number> {
     const refresh = vi.fn(async () => undefined);
-    const undo = new Error(`undo ${randomUUID()}`);
-    await fixtures.db
-      .transaction()
-      .execute(async (tx) => {
-        await sql`
-          update platform.release_switches set enabled_in_production = feature = any(${on}::text[])`.execute(
-          tx,
-        );
-        const db = {
-          transaction: () => ({
-            setIsolationLevel: () => ({
-              execute: (work: (inner: typeof tx) => Promise<unknown>) => work(tx),
-            }),
-          }),
-        } as unknown as typeof fixtures.db;
-        await googleSheetsRefreshJob(() => settings, refresh).ownTransactions(db);
-        throw undo;
-      })
-      .catch((error: unknown) => {
-        if (error !== undo) throw error;
-      });
+    await withSwitches(fixtures.db, on, (db) =>
+      googleSheetsRefreshJob(() => settings, refresh).ownTransactions(db),
+    );
     return refresh.mock.calls.length;
   }
 
