@@ -1,7 +1,7 @@
 import type { Locator } from "@playwright/test";
 
 import { expect, test } from "./fixtures";
-import { openAsMember, watchCspViolations } from "./helpers";
+import { hydrated, openAsMember, watchCspViolations } from "./helpers";
 
 // Spec 001, T011: the first components in the /dev/ui gallery. The gallery-wide
 // checks (direction, accessibility, tap sizes) are in gallery.spec.ts. Tests that
@@ -105,7 +105,7 @@ test("AC-3.6 the bottom sheet keeps focus inside, closes on Escape and gives foc
   const violations = watchCspViolations(page);
   await openAsMember(page, member, "/dev/ui");
   // Only what opening the overlays adds counts here.
-  await page.waitForLoadState("networkidle");
+  await hydrated(page);
   violations.length = 0;
   const opener = page.getByRole("button", { name: hebrew ? "הוספה מהירה" : "Quick add" });
   await opener.click();
@@ -149,7 +149,7 @@ test("AC-3.6 dialogs start on Cancel, keep focus inside, close on Escape and giv
   const violations = watchCspViolations(page);
   await openAsMember(page, member, "/dev/ui");
   // Only what opening the overlays adds counts here.
-  await page.waitForLoadState("networkidle");
+  await hydrated(page);
   violations.length = 0;
 
   const leaveOpener = page.getByRole("button", {
@@ -208,7 +208,7 @@ test("AC-3.6 toasts show each tone, and Undo runs its action", async ({
   const violations = watchCspViolations(page);
   await openAsMember(page, member, "/dev/ui");
   // Only what opening the overlays adds counts here.
-  await page.waitForLoadState("networkidle");
+  await hydrated(page);
   violations.length = 0;
   const region = page.getByRole("region", { name: hebrew ? /התראות/ : /Notifications/ });
   await expect(region.getByRole("list")).toHaveAttribute("dir", hebrew ? "rtl" : "ltr");

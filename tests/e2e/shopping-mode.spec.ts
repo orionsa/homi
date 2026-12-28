@@ -12,7 +12,7 @@ import {
   type E2eNewcomer,
   type E2eShoppingList,
 } from "./fixtures";
-import { firstJoin, hydrated, isHebrew, signInTo } from "./helpers";
+import { firstJoin, hydrated, isHebrew, quietNetwork, signInTo } from "./helpers";
 
 // Spec 005, T012: shopping mode (AC-2.1–2.3, AC-1.7's checking part), on
 // both phone profiles and in both languages. Each test has a house of its
@@ -93,7 +93,7 @@ async function openShop(page: Page, login: E2eNewcomer, house: E2eHouse, list: E
   await signInTo(page, login, `/shopping/lists/${list.listId}/shop`);
   await hydrated(page);
   expect(await joined).toBe("ok");
-  await page.waitForLoadState("networkidle");
+  await quietNetwork(page);
 }
 
 const group = (page: Page, name: string) => page.getByRole("region", { name, exact: true });

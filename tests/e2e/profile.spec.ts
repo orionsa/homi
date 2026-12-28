@@ -2,6 +2,7 @@ import type { Browser, Page, TestInfo } from "@playwright/test";
 
 import { createMember, expect, removeMember, test } from "./fixtures";
 import {
+  hydrated,
   isHebrew,
   openNavigation,
   pageBackgrounds,
@@ -148,7 +149,7 @@ test("002 AC-4.2 my name, photo and colour show in members", async ({ page, memb
   await page.goto("/sign-in");
   await signInWithForm(page, member.email, member.password);
   await page.goto("/profile");
-  await page.waitForLoadState("networkidle");
+  await hydrated(page);
 
   await page.getByLabel(text.name).fill(newName);
   await page

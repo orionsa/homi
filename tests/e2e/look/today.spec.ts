@@ -16,7 +16,7 @@ import {
   test,
   type E2eHouse,
 } from "../fixtures";
-import { designOf, hydrated, isHebrew, signInTo } from "../helpers";
+import { designOf, hydrated, isHebrew, quietNetwork, signInTo } from "../helpers";
 import { dayIn, todayAt } from "../house-clock";
 import { thisMonth } from "../money-dates";
 
@@ -172,7 +172,7 @@ test("012 AC-3.3 a new day is asked for once there's internet, and again if it i
   // One more comes from the live updates, which also read Today when the internet is back.
   const minutes = async (count: number) => {
     for (let each = 0; each < count; each += 1) await page.clock.runFor("01:00");
-    await page.waitForLoadState("networkidle");
+    await quietNetwork(page);
   };
   await minutes(8);
   await expect.poll(() => asked.length).toBeGreaterThanOrEqual(5);

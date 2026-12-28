@@ -3,7 +3,7 @@ import type { Locator, Page } from "@playwright/test";
 import en from "../../../messages/en.json" with { type: "json" };
 import he from "../../../messages/he.json" with { type: "json" };
 import { addKidTo, expect, houseOfTwo, slowNetwork, test, type E2eNewcomer } from "../fixtures";
-import { isHebrew, isWide, signInWithForm } from "../helpers";
+import { hydrated, isHebrew, isWide, signInWithForm } from "../helpers";
 import { moneyHouse, seededExpensePath } from "./money-screens";
 
 // Spec 006, T005 (AC-3.1, AC-3.2): on a slow connection, every tap shows it's
@@ -29,7 +29,7 @@ async function signIn(page: Page, who: E2eNewcomer, path = "/") {
 /** Opens a screen and waits until its scripts run, so a tap isn't lost. */
 async function open(page: Page, path: string) {
   await page.goto(path);
-  await page.waitForLoadState("networkidle");
+  await hydrated(page);
 }
 
 /**
@@ -142,7 +142,7 @@ test.describe("006 feedback on a slow connection", () => {
       isHebrew(testInfo.project.use.locale) ? "he" : "en",
     );
     await signIn(page, newcomer);
-    await page.waitForLoadState("networkidle");
+    await hydrated(page);
 
     for (const { id, name, title } of [
       { id: "members", name: t.navigation.members, title: t.members.title },
@@ -173,7 +173,7 @@ test.describe("006 feedback on a slow connection", () => {
         timeout: 15_000,
       });
       await stop();
-      await page.waitForLoadState("networkidle");
+      await hydrated(page);
     }
   });
 
@@ -254,7 +254,7 @@ test.describe("006 feedback on a slow connection", () => {
     // The other member leaves the house.
     const other = await browser.newPage({ viewport: page.viewportSize()!, locale });
     await signIn(other, outsider, "/profile");
-    await other.waitForLoadState("networkidle");
+    await hydrated(other);
     const otherCounter = countActions(other);
     const leave = other.getByRole("button", { name: t.profile.leaveButton });
     await leave.click();
@@ -277,7 +277,7 @@ test.describe("006 feedback on a slow connection", () => {
     test.setTimeout(60_000);
     const hebrew = isHebrew(testInfo.project.use.locale);
     await page.goto(`/dev/ui?lang=${hebrew ? "he" : "en"}`);
-    await page.waitForLoadState("networkidle");
+    await hydrated(page);
     const stop = await slowNetwork(page, DELAY_MS);
     await page
       .getByRole("button", { name: hebrew ? "הודעה עם ביטול איטי" : "Message with a slow Undo" })
@@ -308,7 +308,7 @@ test.describe("006 feedback on a slow connection", () => {
     const house = await moneyHouse("בית הביטול", newcomer, outsider, hebrew ? "he" : "en");
     const expense = seededExpensePath(house);
     await signIn(page, newcomer, expense);
-    await page.waitForLoadState("networkidle");
+    await hydrated(page);
     await page.getByRole("button", { name: hebrew ? "מחיקת ההוצאה" : "Delete expense" }).click();
     await page.waitForURL((url) => url.pathname === "/money");
     const row = page
