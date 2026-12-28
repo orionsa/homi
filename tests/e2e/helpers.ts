@@ -155,7 +155,8 @@ const QUIET_WITHIN_MS = 3_000;
 /**
  * Waits until the page's scripts run, so a tap or a choice isn't lost before
  * React takes over the page (hydration): React has marked every control on it
- * as its own. Then waits for a quiet network.
+ * as its own (never the hidden fields it adds to forms). Then waits for a quiet
+ * network.
  */
 export async function hydrated(page: Page): Promise<void> {
   await page.waitForFunction(() => {
@@ -163,9 +164,9 @@ export async function hydrated(page: Page): Promise<void> {
     return (
       document.readyState === "complete" &&
       has(document, "__reactContainer$") &&
-      [...document.querySelectorAll("a[href], button, input, select, textarea")].every((control) =>
-        has(control, "__reactProps$"),
-      )
+      [
+        ...document.querySelectorAll("a[href], button, input:not([type=hidden]), select, textarea"),
+      ].every((control) => has(control, "__reactProps$"))
     );
   });
   await quietNetwork(page);
