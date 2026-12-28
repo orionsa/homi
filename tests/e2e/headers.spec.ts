@@ -1,7 +1,13 @@
 import { expect, test } from "@playwright/test";
 
 import { addDocumentFile, addDocumentTo, houseOfTwo, test as withPeople } from "./fixtures";
-import { clearCookiesKeepingDesign, signInTo, signInWithForm, watchCspViolations } from "./helpers";
+import {
+  clearCookiesKeepingDesign,
+  hydrated,
+  signInTo,
+  signInWithForm,
+  watchCspViolations,
+} from "./helpers";
 
 // Spec 001, T027: security headers and the Content Security Policy (AC-7.4),
 // on the production build these tests run against (playwright.config.ts).
@@ -58,7 +64,7 @@ test("AC-7.4 no CSP violations in the component gallery", async ({ page }) => {
   // The Checkbox's server HTML carries Radix's style attributes (decision #46).
   await page.goto("/dev/ui");
   await expect(page.getByRole("checkbox").first()).toBeVisible();
-  await page.waitForLoadState("networkidle");
+  await hydrated(page);
   expect(violations).toEqual([]);
 });
 

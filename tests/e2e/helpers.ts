@@ -1,4 +1,5 @@
 import {
+  errors,
   expect,
   type BrowserContext,
   type Locator,
@@ -148,13 +149,40 @@ export async function bigPicture(page: Page, width: number, height: number): Pro
   return Buffer.from(base64, "base64");
 }
 
+/** How long to wait for a quiet network before going on without it. */
+const QUIET_WITHIN_MS = 3_000;
+
 /**
  * Waits until the page's scripts run, so a tap or a choice isn't lost before
- * React takes over the page (hydration). The same wait as house-settings.spec.ts.
+ * React takes over the page (hydration): React has marked every control on it
+ * as its own. Then waits for a quiet network.
  */
 export async function hydrated(page: Page): Promise<void> {
-  await page.waitForFunction(() => document.readyState === "complete");
-  await page.waitForLoadState("networkidle");
+  await page.waitForFunction(() => {
+    const has = (node: Node, mark: string) => Object.keys(node).some((key) => key.startsWith(mark));
+    return (
+      document.readyState === "complete" &&
+      has(document, "__reactContainer$") &&
+      [...document.querySelectorAll("a[href], button, input, select, textarea")].every((control) =>
+        has(control, "__reactProps$"),
+      )
+    );
+  });
+  await quietNetwork(page);
+}
+
+/**
+ * Waits until the page has asked for nothing for half a second, for 3 seconds
+ * at most. Never a test's only sign that something happened: in Safari's
+ * engine, Playwright sometimes never reports a quiet network, though the page
+ * is ready and every request has finished (6 of 89 openings of the gallery).
+ */
+export async function quietNetwork(page: Page): Promise<void> {
+  try {
+    await page.waitForLoadState("networkidle", { timeout: QUIET_WITHIN_MS });
+  } catch (error) {
+    if (!(error instanceof errors.TimeoutError)) throw error;
+  }
 }
 
 /** Whether the page is computer-sized (1024 px and up), where the sidebar replaces the drawer (spec 006). */
@@ -251,7 +279,7 @@ export async function gotoPastRefreshes<T>(page: Page, go: () => Promise<T>): Pr
       if (attempt === 4 || !String(error).includes("is interrupted by another navigation")) {
         throw error;
       }
-      await page.waitForLoadState("networkidle").catch(() => undefined);
+      await quietNetwork(page).catch(() => undefined);
     }
   }
 }

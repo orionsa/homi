@@ -116,7 +116,6 @@ test("012 AC-3.2 ticking an item moves the count at once, and back if it isn't s
   });
   await signInTo(page, outsider, `/shopping/lists/${list.listId}/shop`);
   await hydrated(page);
-  await page.waitForLoadState("networkidle");
   const filled = card(page).locator('[data-bar="filled"]');
   await expect(card(page)).toContainText(text.inCart);
   await expect(card(page)).toContainText(text.of(3));

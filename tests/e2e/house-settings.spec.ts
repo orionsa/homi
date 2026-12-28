@@ -1,7 +1,15 @@
 import type { Browser, Page, TestInfo } from "@playwright/test";
 
 import { addKidTo, expect, houseOfTwo, storedPhotoBytes, test, type E2eNewcomer } from "./fixtures";
-import { bigPicture, designOf, goTo, isHebrew, signInTo, watchCspViolations } from "./helpers";
+import {
+  bigPicture,
+  designOf,
+  goTo,
+  hydrated,
+  isHebrew,
+  signInTo,
+  watchCspViolations,
+} from "./helpers";
 
 // Spec 002, T016: house settings, the full profile, and who may change whose
 // profile (US4). Each test has a house of its own: `newcomer` is its admin
@@ -58,12 +66,6 @@ async function otherPhone(
   const page = await context.newPage();
   await signInTo(page, login, path);
   return page;
-}
-
-/** Waits until the page's scripts run, so a pick isn't lost before hydration. */
-async function hydrated(page: Page) {
-  await page.waitForFunction(() => document.readyState === "complete");
-  await page.waitForLoadState("networkidle");
 }
 
 test("002 AC-4.1 house changes show for the other member", async ({
