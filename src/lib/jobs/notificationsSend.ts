@@ -12,8 +12,9 @@ import { CLAIM_LIMIT, sendDue } from "@/modules/notifications";
 import type { OwnTransactionsJob } from "./types";
 
 /**
- * The `notifications-send` job (spec 008, research R4): every minute it
- * sends every due phone notification. It's the safety net: most go out
+ * The `notifications-send` job (spec 008, research R4): sends every due
+ * phone notification. The timer looks every minute, and calls it only when one
+ * is due (migration 0049). It's the safety net: most go out
  * right after the action that made them (src/lib/notifications/send-after.ts).
  * It runs its own transactions, because it waits on the push services.
  *

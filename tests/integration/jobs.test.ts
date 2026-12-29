@@ -4,7 +4,7 @@
  *
  * Calls the job endpoint's handler the way Supabase Cron calls the app, and
  * reads `platform.job_runs` afterwards. Also checks the schedule itself:
- * `heartbeat` every 10 minutes, sending nothing until the project's Vault
+ * `heartbeat` every hour, sending nothing until the project's Vault
  * settings exist (they never do locally).
  */
 import { randomBytes, randomUUID } from "node:crypto";
@@ -139,11 +139,15 @@ describe("job endpoint", () => {
 });
 
 describe("heartbeat schedule", () => {
-  it("FR-033 heartbeat is scheduled every 10 minutes through platform.call_job", async () => {
+  it("FR-033 heartbeat is scheduled every hour through platform.call_job_when_due", async () => {
     const { rows } = await sql<{ schedule: string; command: string; active: boolean }>`
       select schedule, command, active from cron.job where jobname = 'heartbeat'`.execute(db);
     expect(rows).toEqual([
-      { schedule: "*/10 * * * *", command: "select platform.call_job('heartbeat')", active: true },
+      {
+        schedule: "0 * * * *",
+        command: "select platform.call_job_when_due('heartbeat')",
+        active: true,
+      },
     ]);
   });
 
@@ -173,7 +177,7 @@ describe("notifications-send (spec 008)", () => {
     const { rows } = await sql<{ schedule: string; command: string }>`
       select schedule, command from cron.job where jobname = 'notifications-send'`.execute(db);
     expect(rows).toEqual([
-      { schedule: "* * * * *", command: "select platform.call_job('notifications-send')" },
+      { schedule: "* * * * *", command: "select platform.call_job_when_due('notifications-send')" },
     ]);
   });
 
@@ -203,7 +207,7 @@ describe("finance-bills-waiting (spec 008)", () => {
     expect(rows).toEqual([
       {
         schedule: "25 * * * *",
-        command: "select platform.call_job('finance-bills-waiting')",
+        command: "select platform.call_job_when_due('finance-bills-waiting')",
       },
     ]);
   });
@@ -217,7 +221,7 @@ describe("tasks-unassigned-soon (spec 008)", () => {
     expect(rows).toEqual([
       {
         schedule: "20 * * * *",
-        command: "select platform.call_job('tasks-unassigned-soon')",
+        command: "select platform.call_job_when_due('tasks-unassigned-soon')",
       },
     ]);
   });
@@ -229,7 +233,7 @@ describe("tasks-reminders (spec 008)", () => {
     const { rows } = await sql<{ schedule: string; command: string }>`
       select schedule, command from cron.job where jobname = 'tasks-reminders'`.execute(db);
     expect(rows).toEqual([
-      { schedule: "*/5 * * * *", command: "select platform.call_job('tasks-reminders')" },
+      { schedule: "*/5 * * * *", command: "select platform.call_job_when_due('tasks-reminders')" },
     ]);
   });
 });
@@ -240,7 +244,10 @@ describe("documents-renewals (spec 010)", () => {
     const { rows } = await sql<{ schedule: string; command: string }>`
       select schedule, command from cron.job where jobname = 'documents-renewals'`.execute(db);
     expect(rows).toEqual([
-      { schedule: "35 * * * *", command: "select platform.call_job('documents-renewals')" },
+      {
+        schedule: "35 * * * *",
+        command: "select platform.call_job_when_due('documents-renewals')",
+      },
     ]);
   });
 });
@@ -251,7 +258,10 @@ describe("google-sheets-refresh (spec 011)", () => {
     const { rows } = await sql<{ schedule: string; command: string }>`
       select schedule, command from cron.job where jobname = 'google-sheets-refresh'`.execute(db);
     expect(rows).toEqual([
-      { schedule: "45 * * * *", command: "select platform.call_job('google-sheets-refresh')" },
+      {
+        schedule: "45 * * * *",
+        command: "select platform.call_job_when_due('google-sheets-refresh')",
+      },
     ]);
   });
 });
@@ -262,7 +272,10 @@ describe("google-calendar-sync (spec 013)", () => {
     const { rows } = await sql<{ schedule: string; command: string }>`
       select schedule, command from cron.job where jobname = 'google-calendar-sync'`.execute(db);
     expect(rows).toEqual([
-      { schedule: "*/5 * * * *", command: "select platform.call_job('google-calendar-sync')" },
+      {
+        schedule: "*/5 * * * *",
+        command: "select platform.call_job_when_due('google-calendar-sync')",
+      },
     ]);
   });
 });

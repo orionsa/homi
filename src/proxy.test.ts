@@ -168,4 +168,11 @@ describe("which addresses go through the proxy", () => {
     expect(runsFor("/sw.jsx")).toBe(true);
     expect(runsFor("/api/notifications/x/action")).toBe(true);
   });
+
+  it("FR-033 not the scheduled jobs, which check their own secret", () => {
+    expect(runsFor("/api/jobs/heartbeat")).toBe(false);
+    expect(runsFor("/api/jobs/notifications-send")).toBe(false);
+    expect(runsFor("/api/health")).toBe(true);
+    expect(runsFor("/api/jobsearch")).toBe(true);
+  });
 });

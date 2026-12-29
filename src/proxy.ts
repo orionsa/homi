@@ -29,7 +29,8 @@ import { contentSecurityPolicy, createNonce } from "@/lib/security-headers";
  *
  * A document's file (`/document-files/...`, spec 010, AC-8.2) gets neither
  * "no-store" nor the page policy: it sets its own private cache and, for a
- * PDF, a "sandbox" policy. Photos don't pass here at all, by their extension.
+ * PDF, a "sandbox" policy. Photos don't pass here at all, by their extension,
+ * and neither do the scheduled jobs (`config` below).
  */
 
 /** Reachable without signing in (contracts/routes.md). */
@@ -44,7 +45,6 @@ const PUBLIC_PATHS = [
   // the one-time code is never put in a sign-in address.
   /^\/google\/callback$/,
   /^\/api\/health$/,
-  /^\/api\/jobs\//,
   /^\/dev\//, // developer pages; page-not-found in production (below)
 ];
 
@@ -167,8 +167,10 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   // Everything except Next.js's own files and static files (images, icons, the
-  // manifest), and the service worker, which a signed-out phone must still get (spec 008, R2).
+  // manifest), the service worker, which a signed-out phone must still get (spec 008, R2), and
+  // the scheduled jobs: nobody is signed in there, they check their own secret, and they run
+  // often enough for this to count against Vercel's free plan (decision #110).
   matcher: [
-    "/((?!_next/static|_next/image|favicon\\.ico|sw\\.js$|.*\\.(?:png|jpg|jpeg|svg|ico|webp|webmanifest|txt)$).*)",
+    "/((?!api/jobs/|_next/static|_next/image|favicon\\.ico|sw\\.js$|.*\\.(?:png|jpg|jpeg|svg|ico|webp|webmanifest|txt)$).*)",
   ],
 };

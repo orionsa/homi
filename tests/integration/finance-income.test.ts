@@ -335,7 +335,7 @@ describe("the job's switch and schedule", () => {
     expect(rows).toEqual([
       {
         schedule: "5 * * * *",
-        command: "select platform.call_job('finance-income')",
+        command: "select platform.call_job_when_due('finance-income')",
         active: true,
       },
     ]);

@@ -28,6 +28,10 @@ import type { Job } from "./types";
  * transactions instead (spec 008, research R4): a transaction must not stay
  * open while it waits on the network. Later specs add their jobs here,
  * calling their module's index.ts.
+ *
+ * The timer calls three of them only when the database finds something for
+ * them to do (migration 0049): whoever changes what such a job looks for
+ * changes its question there too.
  */
 export type { Job, OwnTransactionsJob, TransactionJob } from "./types";
 
