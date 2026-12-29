@@ -136,6 +136,7 @@ Homi is one Next.js app on Vercel, backed by Supabase, organised as a modular mo
 - 2026-12-26: Google Calendar sync's first part built (spec 013, T001–T006), behind the `calendar` switch, off: three tables (migration 0045), where only database functions change a connection or its token; `tasks.listForPersonalCalendar` and `personalCalendarFingerprint` say what belongs in an adult's calendar; six Calendar calls in the `google` module's client. `/google/connect?for=calendar` and the callback serve both connections, and the signed state says which. Profile → Google Calendar connects an account; nothing is sent to Google Calendar yet. `npm run google:check-calendar` asks real Google three questions before the sync is built (T007).
 - 2026-12-26: Google Calendar sync built (spec 013, T007–T014), still behind the `calendar` switch, off. After every tasks or events change `syncHouseCalendarsAfterResponse` (`src/lib/calendar/`) brings the house's calendars up to date once the answer is sent, and `google-calendar-sync` (migration 0046) does so every 5 minutes. One sync at a time holds a connection for 5 minutes, and looks again right before each write. A deleted calendar or lost access ends the connection and tells its adult once (`calendar_sync_stopped`, migration 0047). Disconnecting, leaving, being removed, deleting the house and erasing (migration 0048) end it in the same transaction; `removeCalendarsAfterResponse` then takes the calendar out of Google, and the job tries again for 24 hours, whether or not the switch is on.
 - 2026-12-29: Fewer calls from the timer to the app (decision #110, migration 0049), after Vercel paused the account for using more than its free processor time: `platform.call_job_when_due` calls the app only when a job may have something to do, the test project's jobs get fewer turns, `heartbeat` runs hourly, and job calls skip the request proxy.
+- 2026-12-29: "Processor-time budget": rules for anything that calls the app by itself, with two checks in `supabase/tests/job_calls.test.sql` (decision #111), and a runbook for a paused Vercel account.
 
 ## At a glance
 
@@ -281,6 +282,18 @@ Every call starts the app on Vercel, whose free plan includes 4 hours of process
 A question may answer "yes" too often, never "no" while there's work: **changing what one of these jobs looks for means changing its question in a new migration too.**
 
 On the test project (the one with `homi_vercel_bypass` in its Vault) jobs also get fewer turns (`platform.is_job_turn`): the three above every 15 minutes, the hourly ones and `heartbeat` every 6 hours (from 00:00 UTC), the daily one as usual. To run a job at once there, run `select platform.call_job('<name>');` in the project's SQL editor.
+
+### Processor-time budget
+
+Vercel's free 4 hours a month are about 8 minutes a day, shared by production, the test site and previews. Going over pauses everything; it happened on 2026-12-29 ([runbook](../runbooks/vercel-paused.md)). So anything that calls the app without a person asking for it (a scheduled job, a screen that reloads by itself, a webhook) follows these rules:
+
+1. **Count first.** The plan says how many calls a day it makes when nothing is happening, on production and test together. For a screen, count every open phone.
+2. **Ask in the database.** A job that runs more than once an hour gets its own question in `platform.has_job_work`, so an empty turn never reaches the app.
+3. **Slow it down on the test project,** in `platform.is_job_turn`.
+4. **No polling from the browser.** Use Realtime, as the shopping list does, or reload when the person comes back to the screen.
+5. **Keep the request proxy light,** and leave out of it paths that don't need a session.
+
+`supabase/tests/job_calls.test.sql` fails when a schedule skips `platform.call_job_when_due`, when a job that runs more than once an hour has no question, or when all the schedules together would call the app more than 200 times on a day with nothing due (145 today). Raising the 200 is a decision for the product owner, with a decision-log entry. Rules 1, 4 and 5 have no automated check: they're for the plan and the review.
 
 ## Realtime shopping list
 
