@@ -135,6 +135,7 @@ Homi is one Next.js app on Vercel, backed by Supabase, organised as a modular mo
 - 2026-12-26: Spec 013's plan: Google Calendar API as a new external service, called from the server only through the `google` module; calendars are kept equal by comparing what should be there with what was sent, after each change and in a `google-calendar-sync` job every 5 minutes; no new setting or package (decisions #107–#109).
 - 2026-12-26: Google Calendar sync's first part built (spec 013, T001–T006), behind the `calendar` switch, off: three tables (migration 0045), where only database functions change a connection or its token; `tasks.listForPersonalCalendar` and `personalCalendarFingerprint` say what belongs in an adult's calendar; six Calendar calls in the `google` module's client. `/google/connect?for=calendar` and the callback serve both connections, and the signed state says which. Profile → Google Calendar connects an account; nothing is sent to Google Calendar yet. `npm run google:check-calendar` asks real Google three questions before the sync is built (T007).
 - 2026-12-26: Google Calendar sync built (spec 013, T007–T014), still behind the `calendar` switch, off. After every tasks or events change `syncHouseCalendarsAfterResponse` (`src/lib/calendar/`) brings the house's calendars up to date once the answer is sent, and `google-calendar-sync` (migration 0046) does so every 5 minutes. One sync at a time holds a connection for 5 minutes, and looks again right before each write. A deleted calendar or lost access ends the connection and tells its adult once (`calendar_sync_stopped`, migration 0047). Disconnecting, leaving, being removed, deleting the house and erasing (migration 0048) end it in the same transaction; `removeCalendarsAfterResponse` then takes the calendar out of Google, and the job tries again for 24 hours, whether or not the switch is on.
+- 2026-12-29: Fewer calls from the timer to the app (decision #110, migration 0049), after Vercel paused the account for using more than its free processor time: `platform.call_job_when_due` calls the app only when a job may have something to do, the test project's jobs get fewer turns, `heartbeat` runs hourly, and job calls skip the request proxy.
 
 ## At a glance
 
@@ -243,6 +244,7 @@ Vercel Hobby only allows daily cron jobs, so Supabase Cron calls the app's job e
 
 | Job | Schedule | Module |
 | --- | --- | --- |
+| Check that the chain works (`heartbeat`; spec 001) | Hourly, at minute 0 | none |
 | Send queued notifications (`notifications-send`; spec 008) | Every minute | notifications |
 | Due task and event reminders (`tasks-reminders`; once per reminder time, more than a day late is skipped; built in spec 008, T014, migration 0027; nothing in production while `tasks` or `notifications` is off) | Every 5 minutes | tasks |
 | Unassigned tasks due within 2 days (`tasks-unassigned-soon`; once per task; built in spec 008, T011, migration 0025; nothing in production while `tasks` or `notifications` is off) | Hourly, at minute 20 | tasks |
@@ -258,12 +260,27 @@ Every job is idempotent: running it twice produces the same result. Locally, eac
 
 How a call travels (spec 001, T026, decision #43):
 
-1. A `cron.schedule` in a migration runs `select platform.call_job('<name>')` on its schedule.
+1. A `cron.schedule` in a migration runs `select platform.call_job_when_due('<name>')` on its schedule. It stops there, without calling the app, when it isn't the job's turn or there's nothing for it to do (below). Otherwise it runs `platform.call_job`.
 2. `platform.call_job` reads `homi_app_url` and `homi_job_secret` (and, on the test project only, `homi_vercel_bypass`) from Supabase Vault and sends `POST <app>/api/jobs/<name>` with `Authorization: Bearer <secret>` through pg_net, in the background. Without those Vault values (always, locally) it sends nothing. Only the database owner can run it.
 3. The endpoint (`src/app/api/jobs/[job]/route.ts` → `src/lib/jobs/handler.ts`) checks the secret in constant time (401), then finds the job in `src/lib/jobs/registry.ts` (404).
 4. The runner records the start in `platform.job_runs`, runs the job in its own `withSystemTransaction` (a failure undoes the job's changes), then records the finish and `ok` or `error`. Failures are logged, redacted; the answer says only `ok` or `error`.
 
-On the test project the address is the fixed test address, which is behind Vercel's sign-in; the call carries Vercel's Protection Bypass for Automation secret (`x-vercel-protection-bypass`). Production isn't behind the sign-in. Adding a job: a function in its module, an entry in the registry, and a `cron.schedule` line in that spec's migration. Setup: setup guide, part 4.6.
+On the test project the address is the fixed test address, which is behind Vercel's sign-in; the call carries Vercel's Protection Bypass for Automation secret (`x-vercel-protection-bypass`). Production isn't behind the sign-in. Job calls don't pass the request proxy (`src/proxy.ts`): nobody is signed in there, and the endpoint checks the job secret itself. Adding a job: a function in its module, an entry in the registry, and a `cron.schedule` line in that spec's migration, through `platform.call_job_when_due`. Setup: setup guide, part 4.6.
+
+### Calling the app only when needed
+
+Every call starts the app on Vercel, whose free plan includes 4 hours of processor time a month, so the database asks itself first whether a call is worth it (decision #110, migration 0049). The schedules in the table above are when it asks.
+
+| Job | The app is called when |
+| --- | --- |
+| `notifications-send` | a phone notification is due (`notifications.has_due`) |
+| `tasks-reminders` | a reminder's time has come (`tasks.has_due_reminders`) |
+| `google-calendar-sync` | a calendar waits to be removed, was never completely synced or failed last time, or something in its house was saved in the last 15 minutes; and every whole hour while anyone is connected (`google.has_calendar_work`) |
+| the others | always: they run once an hour or less |
+
+A question may answer "yes" too often, never "no" while there's work: **changing what one of these jobs looks for means changing its question in a new migration too.**
+
+On the test project (the one with `homi_vercel_bypass` in its Vault) jobs also get fewer turns (`platform.is_job_turn`): the three above every 15 minutes, the hourly ones and `heartbeat` every 6 hours (from 00:00 UTC), the daily one as usual. To run a job at once there, run `select platform.call_job('<name>');` in the project's SQL editor.
 
 ## Realtime shopping list
 
@@ -374,3 +391,5 @@ Every change keeps the app production-ready:
 ## Free-tier limits to watch
 
 Checked 2026-11-30 against [Supabase pricing](https://supabase.com/pricing): 500 MB database, 1 GB file storage (50 MB max per file), 5 GB egress plus 5 GB cached egress per month, 50,000 monthly active users, 200 concurrent realtime connections, 2 million realtime messages per month, 500,000 Edge Function invocations, 2 active projects, pause after one week of inactivity, no automatic backups, 1-day logs.
+
+Checked 2026-12-29 against [Vercel's function pricing](https://vercel.com/docs/functions/usage-and-pricing): 4 hours of Fluid Active CPU per month on Hobby. The request proxy counts; waiting for the database doesn't. Going over pauses every project of the account, and it doesn't resume by itself. Usage is in Vercel under **Usage → Fluid Active CPU**.

@@ -43,7 +43,7 @@ Every setting the app and its workflows read. Values never appear in the reposit
 | Email + password sign-in | On | **Off** |
 | Google sign-in | Optional on test | On |
 | Redirect URLs | localhost, `*.vercel.app` previews of this project | production URL only |
-| Cron jobs | `heartbeat` every 10 minutes (test; the schedule exists locally but sends nothing) | `heartbeat` every 10 minutes |
+| Cron jobs | `heartbeat` every 6 hours (test; the schedule exists locally but sends nothing) | `heartbeat` every hour |
 | Vault `homi_app_url` | the fixed test address (test); not set locally | production URL |
 | Vault `homi_job_secret` | same value as Vercel Preview `JOB_SECRET` (test); not set locally | same value as Vercel Production `JOB_SECRET` |
 | Vault `homi_vercel_bypass` | Vercel's Protection Bypass for Automation secret (test); not set locally | **not set** |

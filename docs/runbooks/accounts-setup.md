@@ -7,6 +7,7 @@ The list of every setting and where it lives is the source of truth: [specs/001-
 ## Change log
 
 - 2026-12-01: First version (task T001).
+- 2026-12-29: Part 4.6: `heartbeat` runs every hour (every 6 on the test project), so the check runs it by hand (decision #110).
 - 2026-12-02: Corrections from the first walkthrough: Supabase sign-in options, the new-project "Data access" choices, which API keys to use, the test project's Site URL, the redirect list's checkboxes, the hosted sign-in rate limit, using an existing Vercel account, and adding Vercel variables per environment.
 - 2026-12-03: The preview and branch-rules checks (task T023): what they check, the two new required checks, and the Vercel token also as a Dependabot secret.
 - 2026-12-03: Part 3 corrected: publishing the Google app needs a public homepage, a privacy policy page and an authorised domain, so it waits for those pages; until then the app stays in Testing with you as a test user. Google's consent screen names the Supabase address, not Homi.
@@ -357,7 +358,7 @@ Optional, a nicer name: Vercel → Homi → **Settings → Domains → Add Domai
 
 ### 4.6 Scheduled jobs
 
-Needed once task T026 is merged. Every 10 minutes, each Supabase project calls the app's `heartbeat` job (`POST /api/jobs/heartbeat`). The schedule arrives with the migrations; it sends nothing until the project knows the app's address and the job secret, which you store in its **Vault** (Supabase's encrypted store for secrets). Later specs add more jobs that use the same settings.
+Needed once task T026 is merged. Every hour (on the test project every 6 hours), each Supabase project calls the app's `heartbeat` job (`POST /api/jobs/heartbeat`). The schedule arrives with the migrations; it sends nothing until the project knows the app's address and the job secret, which you store in its **Vault** (Supabase's encrypted store for secrets). Later specs add more jobs that use the same settings.
 
 Every test address is behind Vercel's sign-in (4.2), so the test project's call also carries Vercel's **Protection Bypass for Automation** secret, which lets that one caller through. It's free on every plan.
 
@@ -373,7 +374,7 @@ Every test address is behind Vercel's sign-in (4.2), so the test project's call 
 
 Add them in the dashboard, not by typing SQL, so the values don't end up in the SQL editor's history.
 
-**3. Check it.** Within 10 minutes: Supabase → the project → **Table Editor** → schema `platform` → table `job_runs` has a `heartbeat` row whose `last_finished_at` is recent and `last_status` is `ok`.
+**3. Check it.** Supabase → the project → **SQL Editor**, run `select platform.call_job('heartbeat');`, and wait a minute. Then **Table Editor** → schema `platform` → table `job_runs` has a `heartbeat` row whose `last_finished_at` is recent and `last_status` is `ok`.
 
 If it doesn't appear, open **SQL Editor** and run:
 

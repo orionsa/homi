@@ -389,7 +389,7 @@ describe("the tasks-occurrences job (AC-9.2)", () => {
     expect(rows).toEqual([
       {
         schedule: "15 2 * * *",
-        command: "select platform.call_job('tasks-occurrences')",
+        command: "select platform.call_job_when_due('tasks-occurrences')",
         active: true,
       },
     ]);
