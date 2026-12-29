@@ -23,6 +23,22 @@ insert into identity.members (id, house_id, user_id, display_name, color, role) 
   ('aaaaaaaa-0000-4000-8000-000000000491', '11111111-0000-4000-8000-000000000491',
    'a0000000-0000-4000-8000-000000000491', 'Admin', 1, 'admin');
 
+-- ---- The budget for a day with nothing due (decision #111) ----------------------------------------
+-- See "Processor-time budget" in docs/architecture/architecture.md before changing these.
+
+select is_empty(
+  $$ select jobname, schedule from cron.job
+     where schedule !~ '^[0-9]+ [^ ]+ [^ ]+ [^ ]+ [^ ]+$' and platform.has_job_work(jobname) $$,
+  'a job that runs more than once an hour has a question in platform.has_job_work');
+
+-- Counts every day as a full one, and any hour field but a single hour as every hour.
+select cmp_ok(
+  (select sum(
+     case when schedule ~ '^[0-9]+ [^ ]+ [^ ]+ [^ ]+ [^ ]+$' then 1 else 60 end
+     * case when split_part(schedule, ' ', 2) ~ '^[0-9]+$' then 1 else 24 end)
+   from cron.job where platform.has_job_work(jobname)),
+  '<=', 200::bigint, 'with nothing due, the timer calls the app at most 200 times a day');
+
 -- ---- notifications-send -----------------------------------------------------------------
 
 select ok(not platform.has_job_work('notifications-send'), 'no notification: no call');
