@@ -34,7 +34,7 @@ Every setting the app and its workflows read. Values never appear in the reposit
 | `TEST_USER_PASSWORD` | Secret | seeding the test project and checking its logins | Same value as on Vercel Preview |
 | `BACKUP_AGE_PUBLIC_KEY` | Variable | backup | Public key; the private key never leaves the owner |
 | `BACKUP_RCLONE_CONFIG` | Secret | backup | rclone config with the Drive token (`drive.file` scope) |
-| `VERCEL_READ_TOKEN` | Secret (Actions and Dependabot) | preview checks (T023) | Vercel token used only for read calls to confirm Preview settings point at `homi-test`; never prints secret values. Vercel tokens can't be restricted to read-only, so it's limited by account scope and expiry instead |
+| `VERCEL_READ_TOKEN` | Secret | preview checks (T023) | Vercel token used only for read calls to confirm Preview settings point at `homi-test`; never prints secret values. Vercel tokens can't be restricted to read-only, so it's limited by account scope and expiry instead |
 
 ## Supabase project settings (not variables, configured once per project)
 
