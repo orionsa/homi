@@ -10,7 +10,7 @@ import type { ShoppingErrorCode, Suggestion } from "@/modules/shopping";
 import { SuggestingTextArea } from "@/ui";
 
 import { addItemAction, addItemsAction, suggestAction } from "./actions";
-import { completeLine, linesLeft, shortened } from "./add-lines";
+import { completeLine, linesLeft, quantityBeside, shortened } from "./add-lines";
 import { useNotSaved } from "./not-saved";
 
 /** How long typing pauses before suggestions are fetched (spec 005, research R3: at most every 200 ms). */
@@ -24,6 +24,12 @@ export type Added = {
   name?: string;
   /** What Add did, in words: "2 added · 1 updated" (AC-1.3). */
   summary?: string;
+};
+
+type Target = {
+  listId: string;
+  tripId: string;
+  onAdded: (added: Added) => Promise<"done" | void> | "done" | void;
 };
 
 type Refusal = { code: ShoppingErrorCode; line?: string };
@@ -42,15 +48,7 @@ type Refusal = { code: ShoppingErrorCode; line?: string };
  * drawn again, so the next Add goes to the list's new current list.
  * Used on a list's page, in shopping mode and in quick add.
  */
-export function AddItemField({
-  listId,
-  tripId,
-  onAdded,
-}: {
-  listId: string;
-  tripId: string;
-  onAdded: (added: Added) => Promise<"done" | void> | "done" | void;
-}) {
+export function AddItemField({ listId, tripId, onAdded }: Target) {
   const t = useTranslations("shopping");
   const router = useRouter();
   const notSaved = useNotSaved();
@@ -68,7 +66,13 @@ export function AddItemField({
   // An add in progress: a second tap does nothing.
   const adding = useRef(false);
 
+  // The list chosen now: "Try again" on an older message adds to this one.
+  const target = useRef<Target>({ listId, tripId, onAdded });
+
   useEffect(() => () => clearTimeout(typing.current ?? undefined), []);
+  useEffect(() => {
+    target.current = { listId, tripId, onAdded };
+  });
 
   const lines = itemLines(text);
   const typed = typedName.toLocaleLowerCase();
@@ -126,7 +130,7 @@ export function AddItemField({
   /** Sends one add, and once it's saved takes `sent` out of the field. */
   async function save(
     sent: string,
-    send: () => Promise<Added | { error: Refusal }>,
+    send: (to: Target) => Promise<Added | { error: Refusal }>,
     retry: () => void,
   ) {
     if (adding.current) return;
@@ -135,14 +139,15 @@ export function AddItemField({
     setError(undefined);
     noSuggestions();
     let done = false;
+    const to = target.current;
     try {
-      const result = await send();
+      const result = await send(to);
       if ("error" in result) {
         refused(result.error);
         return;
       }
       write(linesLeft(latestText.current, sent));
-      done = (await onAdded(result)) === "done";
+      done = (await to.onAdded(result)) === "done";
     } catch {
       notSaved(retry);
     } finally {
@@ -159,8 +164,8 @@ export function AddItemField({
     if (toAdd.length === 0) return;
     void save(
       sent,
-      async () => {
-        const result = await addItemsAction(listId, { tripId, lines: toAdd });
+      async (to) => {
+        const result = await addItemsAction(to.listId, { tripId: to.tripId, lines: toAdd });
         if ("error" in result) return result;
         if (result.existingId) return { existingId: result.existingId };
         const { added, updated, unchanged } = result;
@@ -176,21 +181,23 @@ export function AddItemField({
   }
 
   /** Adds the one line's suggestion, with the quantity typed on the line (AC-1.6). */
-  function addSuggestion(suggestion: Suggestion, sent: string) {
-    const quantity = readLine(itemLines(sent)[0] ?? "").quantity;
+  function addSuggestion(suggestion: Suggestion, sent: string, suggestedOn = listId) {
+    const quantity = quantityBeside(itemLines(sent)[0] ?? "", suggestion.name);
     void save(
       sent,
-      async () => {
-        const result = await addItemAction(listId, {
-          tripId,
+      async (to) => {
+        // Another list was chosen since: its name still works there, its regular item doesn't.
+        const regularItemId = to.listId === suggestedOn ? suggestion.regularItemId : null;
+        const result = await addItemAction(to.listId, {
+          tripId: to.tripId,
           name: suggestion.name,
-          ...(suggestion.regularItemId ? { regularItemId: suggestion.regularItemId } : {}),
+          ...(regularItemId ? { regularItemId } : {}),
           ...(quantity ? { quantity } : {}),
         });
         if ("error" in result) return result;
         return result.existing ? { existingId: result.itemId } : { name: result.name };
       },
-      () => addSuggestion(suggestion, sent),
+      () => addSuggestion(suggestion, sent, suggestedOn),
     );
   }
 

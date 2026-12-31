@@ -56,7 +56,14 @@ export async function addItemAction(
 ): Promise<{ itemId: string; existing: boolean; name: string } | ShoppingActionError> {
   const user = await shoppingAction(`/shopping/lists/${listId}`);
   try {
-    const added = await withUserTransaction(user, (tx) => addItem(tx, input));
+    const added = await withUserTransaction(user, async (tx) => {
+      const result = await addItem(tx, input);
+      // Someone else added it a moment ago: the quantity typed still counts (spec 014, AC-3.1).
+      if (result.existing && input.quantity) {
+        await updateItem(tx, { itemId: result.item.id, quantity: input.quantity });
+      }
+      return result;
+    });
     revalidateShopping();
     // The name as stored: "milk" typed may be "Milk" already on the list.
     return { itemId: added.item.id, existing: added.existing, name: added.item.name };

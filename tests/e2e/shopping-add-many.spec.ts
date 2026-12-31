@@ -335,6 +335,75 @@ test("014 AC-3.5 with no connection nothing is added and the text stays, to try 
   expect(Object.keys(await quantities(list.tripId))).toHaveLength(2);
 });
 
+test("014 AC-1.5 a suggestion with a number in its name brings no quantity", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = textOf(testInfo);
+  const { list } = await shoppingHouse(newcomer, outsider, testInfo, {
+    regulars: [{ name: "7 up", group: "drinks" }],
+  });
+  await open(page, newcomer, `/shopping/lists/${list.listId}`);
+  const suggestion = page.getByRole("option", { name: "7 up", exact: true });
+  await shoppingField(page).pressSequentially(`${text.rice}\n7 up`);
+  await suggestion.click();
+  await expect(shoppingField(page)).toHaveValue(`${text.rice}\n7 up`);
+  await shoppingField(page).fill("");
+  await shoppingField(page).pressSequentially("7 up");
+  await suggestion.click();
+  await expect(row(page, "7 up")).toBeVisible();
+  expect(await quantities(list.tripId)).toEqual({ "7 up": null });
+});
+
+test("014 AC-3.1 a suggestion someone else just added gets the quantity typed", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = textOf(testInfo);
+  const { list } = await shoppingHouse(newcomer, outsider, testInfo, {
+    regulars: [{ name: text.yoghurt, group: "dairy", quantity: "6" }],
+  });
+  await open(page, newcomer, `/shopping/lists/${list.listId}`);
+  await shoppingField(page).pressSequentially(`3 ${text.yoghurtTyped}`);
+  const suggestion = page.getByRole("option", { name: text.yoghurt, exact: true });
+  await expect(suggestion).toBeVisible();
+  const elsewhere = await page.context().newPage();
+  await elsewhere.goto(`/shopping/lists/${list.listId}`);
+  await hydrated(elsewhere);
+  await addToShopping(elsewhere, text.yoghurt);
+  await expect(row(elsewhere, text.yoghurt)).toBeVisible();
+  await elsewhere.close();
+
+  await suggestion.click();
+  await expect(page.getByRole("dialog").getByText(text.alreadyOnList)).toBeVisible();
+  expect(await quantities(list.tripId)).toEqual({ [text.yoghurt]: "3" });
+});
+
+test("014 AC-3.5 in plus, trying again adds to the list chosen now", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = textOf(testInfo);
+  const { list } = await shoppingHouse(newcomer, outsider, testInfo, {
+    otherLists: [text.pharmacy],
+  });
+  await signInTo(page, newcomer, "/shopping/add?back=%2Fshopping", "/shopping/add");
+  await hydrated(page);
+  const reconnect = await dropConnection(page);
+  await addToShopping(page, `${text.milk}\n${text.rice}`);
+  await expect(page.getByText(text.notSaved).first()).toBeVisible();
+  await page.getByLabel(text.list, { exact: true }).selectOption({ label: text.pharmacy });
+  await reconnect();
+  await page.getByRole("button", { name: text.tryAgain }).click();
+  await page.waitForURL((url) => url.pathname === "/shopping");
+  await expect.poll(() => messages(page)).toContain(`${text.pharmacy}: ${text.added(2)}`);
+  expect(Object.keys(await quantities(list.others[0]!.tripId))).toHaveLength(2);
+  expect(await tripItemsOf(list.tripId)).toEqual([]);
+});
+
 test("014 a second tap while saving does nothing, and lines typed meanwhile stay", async ({
   page,
   newcomer,

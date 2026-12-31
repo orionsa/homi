@@ -19,6 +19,7 @@ Decisions for [plan.md](plan.md), from reading the code on 2026-12-31.
 - **"Knows"** means a regular item of this list or an item on any of the house's lists that wasn't removed, the same names the suggestions use.
 - **Why step 4 looks at the rest too**: today's field saves "2 pita bread" as a name. With AC-1.5 alone, such a leftover would win for good. "7 up" keeps working, because "up" isn't an item.
 - **Why the weights and volumes**: AC-1.4 keeps "1 kg tomatoes" as a name. By the number alone it would become 1 of "kg tomatoes". "2 packs of rice" isn't on the list of words, so it becomes 2 of "packs of rice".
+- **A suggestion picked for a line**: when its name has the whole typed line in it ("7 up" for `7 up`), the number is part of the name, not a quantity.
 - **Hebrew**: the text is stored in reading order, so first and last word need no special case.
 - **Where**: the number rule is a pure function with unit tests, in `src/lib/item-lines.ts` so the field can use it in the browser too; step 4 needs the database, so it's in the command.
 - **Alternatives**: reading lines on the phone (it doesn't know the house's names); units such as "1 kg" (out of scope).
