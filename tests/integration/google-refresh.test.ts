@@ -224,7 +224,9 @@ describe("Keep it up to date (spec 011, User Story 3)", () => {
     const rewritten = file.tabs.find((tab) => tab.sheetId === about.sheetId)!;
     expect(rewritten.title).toBe("About");
     expect(valuesOf(rewritten)[0]).toEqual(["Made by Homi"]);
-    expect(file.tabs).toHaveLength(5);
+    // On the last day of a month, tomorrow's refresh also adds the new month's tab.
+    const newMonth = monthOf(todayIn(ZONE, night(1))) === T ? 0 : 1;
+    expect(file.tabs).toHaveLength(5 + newMonth);
   });
 
   it("011 AC-3.5 turned off, the spreadsheet isn't touched", async () => {
@@ -273,6 +275,11 @@ describe("Keep it up to date (spec 011, User Story 3)", () => {
     await sql`
       update identity.houses set time_zone = 'America/New_York'
       where id = ${abroad.houseId}`.execute(fixtures.db);
+    // Both exported just before the first run. Otherwise, when the tests run
+    // before 03:00 in New York, that house is rightly due once more today.
+    await sql`
+      update google.spreadsheets set last_refreshed_at = ${night(1, "00:00")}
+      where member_id in (${member.memberId}, ${abroad.memberId})`.execute(fixtures.db);
     // From 00:45 in Jerusalem, two nights.
     for (let hour = 0; hour < 48; hour++) {
       await runJob(new Date(night(1, "00:45").getTime() + hour * 3_600_000), [member, abroad]);
