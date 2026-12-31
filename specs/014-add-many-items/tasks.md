@@ -96,13 +96,13 @@ No separate task: each task below stands on what exists.
   - **How to test manually**: nothing to see yet.
     1. On the preview, add, change and check one item as before: nothing is different, except that items added at the same moment (a new list's regular items) are in alphabetical order within their group.
 
-- [ ] T003 [P] [US1] Add a text box with suggestions and a button, in src/ui/components/SuggestingTextArea.tsx
+- [x] T003 [P] [US1] Add a text box with suggestions and a button, in src/ui/components/SuggestingTextArea.tsx
   - **Blocked by**: none
   - **Covers**: AC-1.1 (component part), AC-1.7 (component part)
   - **Files**:
     - src/ui/components/SuggestingTextArea.tsx and SuggestingTextArea.test.tsx (new), src/ui/index.ts;
     - src/app/dev/ui/sections/InputSection.tsx, messages/he.json, messages/en.json (gallery samples);
-    - tests/e2e/gallery.spec.ts or gallery-checks.ts, as the other components do;
+    - tests/e2e/suggesting-text-area.spec.ts (new: typing, pasting, the keys and picking, in a real browser), tests/e2e/gallery.spec.ts;
     - docs/architecture/ui-components.md (the component, a change-log line).
   - **Acceptance criteria**:
     - The props in [contracts/shopping.md](contracts/shopping.md#component), and the behaviour in [research R5](research.md#r5-the-field): it grows from one line to about eight and then scrolls; Enter makes a line; suggestions are for the line the cursor is on and open below the button; the arrow keys, Enter and Escape as R5 says.

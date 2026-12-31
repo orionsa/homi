@@ -354,7 +354,8 @@
       "listSection": "רשימה עם כותרת, על כרטיס אחד",
       "listSectionCards": "רשימה עם כרטיס לכל שורה",
       "rowEmoji": "אימוג׳י בתחילת שורה",
-      "totalRow": "סך הכול מתחת לרשימה"
+      "totalRow": "סך הכול מתחת לרשימה",
+      "manyLines": "הרבה שורות עם הצעות, ריק ועם שגיאה"
     },
     "samples": {
       "text": "שלום, בית",
@@ -507,7 +508,15 @@
       "newLookOnly": "רק בעיצוב החדש.",
       "sectionTitle": "מי בבית",
       "sectionTitleCards": "כולם, כרטיס לכל אחד",
-      "total": "סך הכול"
+      "total": "סך הכול",
+      "lines": "פריטים, אחד בכל שורה",
+      "linesHint": "הקלדת \"לח\" מציגה הצעות",
+      "linesValue": "שורה ארוכה מדי",
+      "linesError": "השורה הזאת ארוכה מדי",
+      "addLines": "{count, plural, =0 {הוספה} one {הוספת שורה אחת} other {הוספת # שורות}}",
+      "lineBread": "לחם",
+      "lineBreadcrumbs": "לחמניות",
+      "lineRice": "אורז מלא"
     },
     "summary": {
       "nextIn": "הבא בעוד",

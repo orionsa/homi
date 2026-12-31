@@ -354,7 +354,8 @@
       "listSection": "A list with its heading, on one card",
       "listSectionCards": "A list with a card per row",
       "rowEmoji": "An emoji at a row's start",
-      "totalRow": "The total under a list"
+      "totalRow": "The total under a list",
+      "manyLines": "Many lines with suggestions, empty and with an error"
     },
     "samples": {
       "text": "Hello, home",
@@ -507,7 +508,15 @@
       "newLookOnly": "Only in the new look.",
       "sectionTitle": "People at home",
       "sectionTitleCards": "Everyone, a card each",
-      "total": "Total"
+      "total": "Total",
+      "lines": "Items, one per line",
+      "linesHint": "Type \"br\" to see suggestions",
+      "linesValue": "A line that is too long",
+      "linesError": "This line is too long",
+      "addLines": "{count, plural, =0 {Add} one {Add 1 line} other {Add # lines}}",
+      "lineBread": "Bread",
+      "lineBreadcrumbs": "Breadcrumbs",
+      "lineRice": "Brown rice"
     },
     "summary": {
       "nextIn": "Next in",
