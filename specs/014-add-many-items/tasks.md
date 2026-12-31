@@ -41,15 +41,15 @@ No separate task: each task below stands on what exists.
 
 **Independent test**: give a new item a group, remove it and add it again: it has the group.
 
-- [ ] T001 [US2] Remember an item's group for good, in src/modules/shopping/known-items.ts
+- [x] T001 [US2] Remember an item's group for good, in src/modules/shopping/known-items.ts
   - **Blocked by**: none
   - **Covers**: AC-2.4, AC-2.5
   - **Files**:
     - src/modules/shopping/known-items.ts (new), commands/addItem.ts, commands/updateItem.ts, queries/suggestItems.ts;
-    - tests/integration/shopping-groups.test.ts (new), tests/integration/shopping-items.test.ts (only where it expects the old rule).
+    - tests/integration/shopping-groups.test.ts (new); docs/architecture/architecture.md (change-log line), specs/005-shopping/spec.md (a note at AC-1.3).
   - **Acceptance criteria**:
     - `known-items.ts` answers, for many names in one call, which group each one gets by [research R4](research.md#r4-remembering-a-group). It takes the regular items of one list and the house's items, removed ones included, and skips "Other".
-    - `addItem` for a typed name and `suggestItems` use the same rule. A removed item is still not suggested.
+    - `addItem`, for a typed name or a tapped regular item, and `suggestItems` use the same rule. A removed item is still not suggested.
     - `updateItem` with a group other than "Other" also sets it on that list's regular item of the same name when that one is under "Other" ([data-model.md](data-model.md#a-group-given-to-an-item)), in the same transaction. A regular item with another group, or on another list, doesn't change.
     - No migration.
   - **Tests**:

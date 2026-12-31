@@ -139,6 +139,7 @@ Homi is one Next.js app on Vercel, backed by Supabase, organised as a modular mo
 - 2026-12-31: The two preview checks are skipped for Dependabot's pull requests (decision #112).
 - 2026-12-29: In CI's browser tests, installing the browsers has its own limit: 5 minutes for the system packages and 5 for the browsers, each with one retry. On 2026-12-28 a slow package mirror took 15 minutes and left too little of the part's 35 minutes for its tests, so the run on `main` was cancelled.
 - 2026-12-29: "Processor-time budget": rules for anything that calls the app by itself, with two checks in `supabase/tests/job_calls.test.sql` (decision #111), and a runbook for a paused Vercel account.
+- 2026-12-31: A shopping item's group is remembered for its name (spec 014, T001): `groupsOfNames` in `src/modules/shopping/known-items.ts` is the one rule for adding and suggesting (the list's regular item, else the newest item of that name not under "Other", removed ones included). A group given on a list also reaches that list's regular item while it's under "Other". No migration.
 
 ## At a glance
 
