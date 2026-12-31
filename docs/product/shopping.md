@@ -7,6 +7,7 @@ The shopping list is shared and live, always starts from your regular items, and
 - 2026-11-30: Created from the agreed product plan.
 - 2026-12-12: Spec 005 answers: until notifications exist, "I'm going shopping" shows a live sign; lists work online only in phase 1; a quick list's trip defaults to the Supermarket category.
 - 2026-12-14: After the first manual tests: only the person going shopping finishes the trip; each expense gets a description (default "קניות" and "קניות שטויות"); a trip of ₪0 can't be finished; history's list filter offers every list and applies on choosing.
+- 2026-12-31: Several items can be added at once, one per line; a group given to an item is remembered (spec 014).
 
 ## Kinds of list
 
@@ -22,7 +23,7 @@ The shopping list is shared and live, always starts from your regular items, and
 ## The cycle of a recurring list
 
 1. A new current list starts with all the regular items on it.
-2. During the week, anyone adds items (with an optional quantity or note) or removes items not needed this time. It updates live on every phone. Past items are suggested as you type. Changes need a connection: a change that couldn't be saved says so and can be tried again (working offline and syncing later isn't planned yet).
+2. During the week, anyone adds items (with an optional quantity or note) or removes items not needed this time. It updates live on every phone. Past items are suggested as you type. Several items can be typed or pasted at once, one per line, with a number at the start or end as the quantity; an item already on the list gets the new quantity. Each item gets the group the house last gave it, or "Other" until someone gives it one. Changes need a connection: a change that couldn't be saved says so and can be tried again (working offline and syncing later isn't planned yet).
 3. "I'm going shopping" notifies the other adults so they can add last-minute items. Until notifications exist, the list and the home screen show "<name> is going shopping" instead, until the trip ends or they cancel it.
 4. **Shopping mode:** big checkboxes, items grouped by type. Checked items move down into an "in the cart" section.
 5. **Finish shopping:** only the person who tapped "I'm going shopping" can finish, so tap it first.

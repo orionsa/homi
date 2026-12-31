@@ -260,8 +260,27 @@ jobs:
         run: node scripts/ci-app-settings.ts
       - name: Seed the test houses and logins
         run: npm run seed
+      # Each download gets 5 minutes and one retry: it normally takes under a
+      # minute, but a slow package mirror once took 15 and used up the time the
+      # tests needed. The system packages are installed as root, limit included,
+      # because a limit outside sudo couldn't stop them. Before the retry, the
+      # stopped try's apt-get must be gone, since it holds a lock the retry
+      # needs; `dpkg --configure -a` finishes anything it left half installed.
       - name: Install browsers
-        run: npx playwright install --with-deps chromium webkit
+        run: |
+          packages() { sudo env "PATH=$PATH" timeout --kill-after=30s 5m npx playwright install-deps chromium webkit; }
+          browsers() { timeout --kill-after=30s 5m npx playwright install chromium webkit; }
+          packages || {
+            echo "::warning::Installing the browsers' system packages failed or took over 5 minutes. Trying once more."
+            sudo pkill -KILL -x 'apt-get|dpkg' || true
+            sleep 2
+            sudo dpkg --configure -a
+            packages
+          }
+          browsers || {
+            echo "::warning::Downloading the browsers failed or took over 5 minutes. Trying once more."
+            browsers
+          }
       - name: End-to-end tests (part ${{ matrix.part }} of 4)
         run: npm run test:e2e -- --shard=${{ matrix.part }}/4
 
