@@ -153,7 +153,38 @@ No separate task: each task below stands on what exists.
 
 ---
 
-## Phase 5: Polish
+## Phase 5: User Story 3 - Text typed into a list that ends (Priority: P2)
+
+**Goal**: a pasted list isn't lost when the other adult finishes or deletes the quick list it was typed into. Found by the review of #182; agreed by the product owner on 2026-12-31.
+
+**Independent test**: type three lines into a quick list, delete it in another browser, and copy the lines from the screen that says so.
+
+- [ ] T005 [US3] Keep the typed text on screen when a quick list ends, in (shell)/shopping/lists/[id]/ListEnded.tsx
+  - **Blocked by**: T004 (#182 merged)
+  - **Covers**: AC-3.6
+  - **Files**:
+    - (shell)/shopping/lists/[id]/ListEnded.tsx, AddItemField.tsx, page.tsx, shop/page.tsx;
+    - messages/he.json, messages/en.json (one label for the kept text);
+    - tests/e2e/shopping-add-many.spec.ts;
+    - docs/architecture/architecture.md (change-log line), docs/product/shopping.md (one sentence).
+  - **Acceptance criteria**:
+    - When a quick list is finished or deleted while its add field has text, "This quick list is finished" or "This list was deleted" also shows that text, with its lines, and it can be selected and copied. This is the same on the list's page and in shopping mode.
+    - It's the same whether the screen changes by itself (live update) or after Add is refused.
+    - With an empty field, the screen is as it is today.
+    - The text stays in the browser, for that list only: it isn't sent or stored on the server, and it's gone once the person leaves the screen.
+    - Recurring lists don't change: their text stays in the field and goes to the new list.
+  - **Tests**:
+    - Browser "014 AC-3.6 text typed into a quick list stays when the list is finished", after a refused Add, on the list's page and in shopping mode; and the same when it's deleted.
+    - Browser "014 AC-3.6 text stays when the screen changes by itself" (live update; runs in CI).
+    - Browser: with an empty field nothing extra shows; another list never shows the text.
+  - **How to test manually** (preview link, laptop, two browsers as House A's two adults):
+    1. Create a quick list and type three lines into it without adding. In the other browser delete the list: the first browser says it was deleted and still shows the three lines. Copy them and paste them into Supermarket.
+    2. The same in shopping mode, with the other adult finishing the list instead.
+    3. Repeat step 1 with nothing typed: the screen is as it was before.
+
+---
+
+## Phase 6: Polish
 
 No task: documents, texts and tests are part of each task above.
 
@@ -167,6 +198,7 @@ No task: documents, texts and tests are part of each task above.
 | T002 `addItems` (US1, US2, US3) | T001 |
 | T003 the text box (US1) | — |
 | T004 the three screens (US1, US2, US3) | T002, T003 |
+| T005 text kept when a quick list ends (US3) | T004 |
 
 ## Parallel opportunities
 
@@ -175,6 +207,6 @@ T003 can be built beside T001 or T002. T002 and T003 both add texts to the messa
 ## Implementation strategy
 
 - **First value:** T001 alone fixes forgotten groups.
-- **The feature:** all four tasks. No smaller part of it is worth showing.
-- **Batch:** all four fit in one pull request with `/batch-tasks` (about 25 manual checks).
+- **The feature:** T001 to T004. T005 is an improvement after it, in its own pull request. No smaller part of it is worth showing.
+- **Batch:** those four fit in one pull request with `/batch-tasks` (about 25 manual checks).
 - **Undoing it:** revert T004. No data changes shape.
