@@ -4,6 +4,7 @@ import { requireMember } from "../current";
 import { refusalsAsShoppingErrors, ShoppingError } from "../errors";
 import { DEFAULT_GROUP, type GroupKey } from "../groups";
 import { currentTripOf, TRIP_ITEM_COLUMNS, toTripItem, type TripItem } from "../items";
+import { groupsOfNames } from "../known-items";
 import { nameKey } from "../names";
 import { addItemSchema } from "../schemas";
 
@@ -18,11 +19,12 @@ export type AddedItem = {
  * R3).
  *
  * - From a regular item of the list (a suggestion): its name, group, default
- *   quantity and not-must mark. The name and group given are not used; a
+ *   quantity and not-must mark. The name and group given are not used (one
+ *   under "Other" gets the group the house knows for its name); a
  *   quantity given wins over the default, and "" means none.
- * - A typed name: the group given, else the group that name had last in the
- *   house, else "Other". It isn't linked to a regular item of the same name
- *   (only a picked suggestion is).
+ * - A typed name: the group given, else the one the house knows for that name
+ *   (spec 014, research R4), else "Other". It isn't linked to a regular item
+ *   of the same name (only a picked suggestion is).
  * - A name already on the trip (ignoring case and extra spaces): nothing is
  *   added and the existing item comes back with `existing: true`, also when
  *   two adults add it at the same moment (the database keeps one).
@@ -34,6 +36,16 @@ export async function addItem(tx: Transaction, input: unknown): Promise<AddedIte
   const add = addItemSchema.parse(input);
   const trip = await currentTripOf(tx, house.id, add.tripId);
 
+  const knownGroup = async (name: string): Promise<GroupKey> => {
+    const key = nameKey(name);
+    const groups = await groupsOfNames(tx, {
+      houseId: house.id,
+      listId: trip.listId,
+      nameKeys: [key],
+    });
+    return groups.get(key) ?? DEFAULT_GROUP;
+  };
+
   let values: {
     name: string;
     group_key: GroupKey;
@@ -44,7 +56,7 @@ export async function addItem(tx: Transaction, input: unknown): Promise<AddedIte
   if (add.regularItemId) {
     const regular = await tx
       .selectFrom("shopping.regular_items")
-      .select(["id", "name", "group_key", "default_quantity", "is_not_must"])
+      .select(["id", "name", "default_quantity", "is_not_must"])
       .where("id", "=", add.regularItemId)
       .where("house_id", "=", house.id)
       .where("list_id", "=", trip.listId)
@@ -53,7 +65,7 @@ export async function addItem(tx: Transaction, input: unknown): Promise<AddedIte
     if (!regular) throw new ShoppingError("not-found");
     values = {
       name: regular.name,
-      group_key: regular.group_key as GroupKey,
+      group_key: await knownGroup(regular.name),
       quantity: add.quantity !== undefined ? add.quantity : regular.default_quantity,
       is_not_must: regular.is_not_must,
       regular_item_id: regular.id,
@@ -61,7 +73,7 @@ export async function addItem(tx: Transaction, input: unknown): Promise<AddedIte
   } else {
     values = {
       name: add.name,
-      group_key: add.group ?? (await lastGroupOf(tx, house.id, add.name)),
+      group_key: add.group ?? (await knownGroup(add.name)),
       quantity: add.quantity ?? null,
       is_not_must: false,
       regular_item_id: null,
@@ -101,19 +113,4 @@ export async function addItem(tx: Transaction, input: unknown): Promise<AddedIte
     // Added and removed again by others, twice in a moment: let the person retry.
     throw new ShoppingError("not-current");
   });
-}
-
-/** The group a name had the last time it was on a list in this house, or "Other" (AC-1.3). */
-async function lastGroupOf(tx: Transaction, houseId: string, name: string): Promise<GroupKey> {
-  const last = await tx
-    .selectFrom("shopping.trip_items")
-    .select("group_key")
-    .where("house_id", "=", houseId)
-    .where("name_key", "=", nameKey(name))
-    .where("deleted_at", "is", null)
-    .orderBy("created_at", "desc")
-    .orderBy("id", "desc")
-    .limit(1)
-    .executeTakeFirst();
-  return (last?.group_key as GroupKey | undefined) ?? DEFAULT_GROUP;
 }

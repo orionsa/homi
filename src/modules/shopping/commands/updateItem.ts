@@ -2,7 +2,9 @@ import type { Transaction } from "@/lib/db/transaction";
 
 import { requireMember } from "../current";
 import { refusalsAsShoppingErrors } from "../errors";
-import { changeItem, lockCurrentItem, type TripItem } from "../items";
+import { DEFAULT_GROUP } from "../groups";
+import { changeItem, currentTripOf, lockCurrentItem, type TripItem } from "../items";
+import { nameKey } from "../names";
 import { updateItemSchema } from "../schemas";
 
 /**
@@ -10,6 +12,10 @@ import { updateItemSchema } from "../schemas";
  * note or group. A field left out stays as it is; an empty quantity or note
  * clears it. When two adults change it at the same moment, the later change
  * wins (spec, edge cases). A finished trip: `not-current`.
+ *
+ * A group also reaches the list's regular item of the same name while that one
+ * is under "Other", so the next list starts with it (spec 014, AC-2.5). A
+ * regular item that has a group changes only in the list's settings.
  */
 export async function updateItem(tx: Transaction, input: unknown): Promise<TripItem> {
   const { house } = await requireMember(tx);
@@ -22,5 +28,20 @@ export async function updateItem(tx: Transaction, input: unknown): Promise<TripI
   };
   // Nothing to change: the item as it is.
   if (Object.keys(values).length === 0) return item;
-  return refusalsAsShoppingErrors(() => changeItem(tx, item.id, values));
+  return refusalsAsShoppingErrors(async () => {
+    const changed = await changeItem(tx, item.id, values);
+    if (change.group !== undefined && change.group !== DEFAULT_GROUP) {
+      const { listId } = await currentTripOf(tx, house.id, item.tripId);
+      await tx
+        .updateTable("shopping.regular_items")
+        .set({ group_key: change.group })
+        .where("house_id", "=", house.id)
+        .where("list_id", "=", listId)
+        .where("name_key", "=", nameKey(item.name))
+        .where("group_key", "=", DEFAULT_GROUP)
+        .where("deleted_at", "is", null)
+        .execute();
+    }
+    return changed;
+  });
 }

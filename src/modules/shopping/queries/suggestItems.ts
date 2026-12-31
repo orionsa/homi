@@ -5,7 +5,8 @@ import type { Transaction } from "@/lib/db/transaction";
 
 import { requireMember } from "../current";
 import { ShoppingError } from "../errors";
-import type { GroupKey } from "../groups";
+import { DEFAULT_GROUP, type GroupKey } from "../groups";
+import { groupsOfNames } from "../known-items";
 import { nameKey } from "../names";
 import { idSchema } from "../schemas";
 
@@ -32,7 +33,8 @@ const MAX_SUGGESTIONS = 8;
  * list's current trip are left out. At most 8; none under 2 characters.
  *
  * A regular item is suggested as it is set up now; another name with its
- * most recent spelling and group in the house.
+ * most recent spelling. The group is the one adding it gives (spec 014,
+ * research R4).
  */
 export async function suggestItems(
   tx: Transaction,
@@ -66,7 +68,6 @@ export async function suggestItems(
   // strpos, not LIKE: the typed text needs no escaping.
   const { rows } = await sql<{
     name: string;
-    group_key: string;
     default_quantity: string | null;
     is_not_must: boolean;
     regular_item_id: string | null;
@@ -79,13 +80,13 @@ export async function suggestItems(
       group by i.name_key
     ),
     regular as (
-      select r.id, r.name, r.name_key, r.group_key, r.default_quantity, r.is_not_must
+      select r.id, r.name, r.name_key, r.default_quantity, r.is_not_must
       from shopping.regular_items r
       where r.list_id = ${list.id} and r.house_id = ${house.id} and r.deleted_at is null
         and strpos(r.name_key, ${typed}) > 0
     ),
     latest as (
-      select distinct on (i.name_key) i.name_key, i.name, i.group_key
+      select distinct on (i.name_key) i.name_key, i.name
       from shopping.trip_items i
       where i.house_id = ${house.id} and i.deleted_at is null
         and strpos(i.name_key, ${typed}) > 0
@@ -96,7 +97,6 @@ export async function suggestItems(
     )
     select
       coalesce(r.name, l.name) as name,
-      coalesce(r.group_key, l.group_key) as group_key,
       r.default_quantity,
       coalesce(r.is_not_must, false) as is_not_must,
       r.id as regular_item_id
@@ -111,10 +111,14 @@ export async function suggestItems(
     order by coalesce(u.trips, 0) desc, (r.id is not null) desc, k.name_key
     limit ${MAX_SUGGESTIONS}`.execute(tx);
 
+  const groups = await groupsOfNames(tx, {
+    houseId: house.id,
+    listId: list.id,
+    nameKeys: rows.map((row) => nameKey(row.name)),
+  });
   return rows.map((row) => ({
     name: row.name,
-    // The database allows only the 12 keys (shopping.group_key).
-    group: row.group_key as GroupKey,
+    group: groups.get(nameKey(row.name)) ?? DEFAULT_GROUP,
     defaultQuantity: row.default_quantity,
     isNotMust: row.is_not_must,
     regularItemId: row.regular_item_id,
