@@ -98,7 +98,7 @@ export async function addItems(tx: Transaction, input: unknown): Promise<AddedIt
       result.added.push(...added.map(toTripItem));
       left = without(left, result.added);
 
-      const existing = await changeQuantities(tx, trip.id, left);
+      const existing = await changeQuantities(tx, house.id, trip.id, left);
       result.updated.push(...existing.updated);
       result.unchanged.push(...existing.unchanged);
       left = without(left, [...existing.updated, ...existing.unchanged]);
@@ -147,6 +147,7 @@ async function wantedItems(
 /** Gives the items already on the trip the quantities the lines have for them. */
 async function changeQuantities(
   tx: Transaction,
+  houseId: string,
   tripId: string,
   wanted: Wanted[],
 ): Promise<{ updated: TripItem[]; unchanged: TripItem[] }> {
@@ -156,6 +157,7 @@ async function changeQuantities(
     await tx
       .selectFrom("shopping.trip_items")
       .select(TRIP_ITEM_COLUMNS)
+      .where("house_id", "=", houseId)
       .where("trip_id", "=", tripId)
       .where("name_key", "in", [...quantities.keys()])
       .where("deleted_at", "is", null)
@@ -174,7 +176,7 @@ async function changeQuantities(
   await sql`
     update shopping.trip_items as i set quantity = change.quantity
     from (values ${rows}) as change (id, quantity)
-    where i.id = change.id`.execute(tx);
+    where i.id = change.id and i.house_id = ${houseId}`.execute(tx);
   const newQuantity = new Map(changes.map(({ id, quantity }) => [id, quantity]));
   return {
     updated: existing

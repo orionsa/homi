@@ -81,8 +81,8 @@ specs/014-add-many-items/
 ### Source Code
 
 ```text
+src/lib/item-lines.ts (+ test)      # new: splits text into lines, reads name and quantity
 src/modules/shopping/
-├── item-lines.ts (+ test)          # new: splits text into lines, reads name and quantity
 ├── known-items.ts                  # new: regular items and remembered groups, for many names
 ├── commands/addItems.ts            # new
 ├── commands/addItem.ts             # uses known-items for the group
