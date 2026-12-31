@@ -65,6 +65,19 @@ export const addItemSchema = z.object({
 });
 export type AddItemInput = z.input<typeof addItemSchema>;
 
+/** The most items that can be added at once (spec 014, AC-3.4). */
+export const MAX_LINES = 100;
+
+/**
+ * addItems (spec 014): a list's lines as typed. The command counts them and
+ * checks each name, so its refusals can say which line is the problem.
+ */
+export const addItemsSchema = z.object({
+  tripId: idSchema,
+  lines: z.string().array(),
+});
+export type AddItemsInput = z.input<typeof addItemsSchema>;
+
 /** updateItem: only the fields given change; "" clears a quantity or note. */
 export const updateItemSchema = z.object({
   itemId: idSchema,

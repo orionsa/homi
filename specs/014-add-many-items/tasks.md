@@ -71,11 +71,11 @@ No separate task: each task below stands on what exists.
 
 **Independent test**: quickstart scenarios 1 and 3.
 
-- [ ] T002 [US1] Add a whole list in one transaction with `addItems`, in src/modules/shopping/commands/addItems.ts
+- [x] T002 [US1] Add a whole list in one transaction with `addItems`, in src/modules/shopping/commands/addItems.ts
   - **Blocked by**: T001
   - **Covers**: AC-1.4, AC-1.5, AC-2.1, AC-2.2, AC-2.3 (server part), AC-3.1, AC-3.2 (server part), AC-3.3, AC-3.4 (server part), AC-3.5 (server part)
   - **Files**:
-    - src/modules/shopping/item-lines.ts and item-lines.test.ts (new), commands/addItems.ts (new);
+    - src/lib/item-lines.ts and item-lines.test.ts (new; in `src/lib` because the field uses it in the browser, where the module's `index.ts` can't be loaded), src/modules/shopping/commands/addItems.ts (new);
     - src/modules/shopping/known-items.ts, schemas.ts, schemas.test.ts, errors.ts, errors.test.ts, index.ts, queries/getCurrentTrip.ts;
     - messages/he.json, messages/en.json ("shoppingErrors": the two new codes);
     - tests/integration/shopping-add-many.test.ts (new), tests/integration/shopping-access.test.ts (the new command).
@@ -83,7 +83,7 @@ No separate task: each task below stands on what exists.
     - `itemLines` and `readLine` follow [research R2](research.md#r2-reading-a-line), including the weight and volume words in both languages. `Line.name` and `Line.quantity` keep the rules in [data-model.md](data-model.md#a-line-not-stored).
     - The known-name rule (R2, step 4) is in the command: a whole line that's a known name wins, unless the rest of the line is known too.
     - `addItems` has the input, result and refusals in [contracts/shopping.md](contracts/shopping.md#module), and stores what [data-model.md](data-model.md#what-an-added-line-stores) says.
-    - Everything is in one transaction, with the trip locked first. The number of queries doesn't grow with the number of lines.
+    - Everything is in one transaction, and two lists added at once never block each other ([research R3](research.md#r3-saving)). The number of queries doesn't grow with the number of lines.
     - `line-too-long` names the line. After any refusal, nothing has changed.
     - `getCurrentTrip` orders items added at the same moment by name.
   - **Tests**:

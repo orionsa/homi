@@ -33,7 +33,8 @@ export type CurrentTrip = {
 
 /**
  * A list and its current items (spec 005, AC-1.1, AC-2.1): grouped in
- * AC-3.3's order, and inside a group in the order they were added. Removed
+ * AC-3.3's order, and inside a group in the order they were added,
+ * those added at the same moment by name. Removed
  * items are left out. Former members keep their name, marked (spec 002,
  * AC-3.7). A list of another house, a deleted or finished one, or an id
  * that isn't one: `not-found`.
@@ -74,7 +75,9 @@ export async function getCurrentTrip(tx: Transaction, listId: unknown): Promise<
       .where("trip_id", "=", found.trip_id)
       .where("deleted_at", "is", null)
       .orderBy("created_at")
-      .orderBy("id")
+      // Added at the same moment (a list added at once, a new trip's regular
+      // items): by name (spec 014, research R3).
+      .orderBy("name_key")
       .execute()
   ).map(toTripItem);
 

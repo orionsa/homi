@@ -27,7 +27,7 @@ A name given on several lines counts once.
 
 **Refusals** (`ShoppingError`): `not-found`, `not-current`, and two new codes: `line-too-long` with the line's text, and `too-many-lines`. Each has a text in "shoppingErrors", he and en.
 
-Also exported, for the field: `itemLines(text)` (the lines that aren't empty) and `readLine(line)` (name and quantity by the number rule alone).
+In `src/lib/item-lines.ts`, for the field and the command: `itemLines(text)` (the lines that aren't empty) and `readLine(line)` (name and quantity by the number rule alone).
 
 ## Action
 

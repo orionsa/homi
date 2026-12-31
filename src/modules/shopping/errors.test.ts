@@ -20,6 +20,13 @@ describe("shopping errors", () => {
     expect(Object.keys(he.shoppingErrors).sort()).toEqual([...SHOPPING_ERROR_CODES].sort());
   });
 
+  it("014 AC-3.4 a line that's too long comes with its text", () => {
+    const error = new ShoppingError("line-too-long", "2 a very long name");
+    expect(error.code).toBe("line-too-long");
+    expect(error.line).toBe("2 a very long name");
+    expect(new ShoppingError("invalid").line).toBeUndefined();
+  });
+
   it("turns the database's refusals into codes", () => {
     expect(fromDatabaseError({ code: "42501", message: "row-level security" })).toEqual(
       new ShoppingError("not-allowed"),

@@ -110,6 +110,7 @@ const changes: [
   (tx: Transaction, r: Records, cats: Record<string, string>) => Promise<unknown>,
 ][] = [
   ["addItem", (tx, r) => shopping.addItem(tx, { tripId: r.trip, name: "Bandages" })],
+  ["addItems", (tx, r) => shopping.addItems(tx, { tripId: r.trip, lines: ["Gauze", "2 Tape"] })],
   ["updateItem", (tx, r) => shopping.updateItem(tx, { itemId: r.item, quantity: "2" })],
   ["setChecked", (tx, r) => shopping.setChecked(tx, r.item, true)],
   ["setCheckedOff", (tx, r) => shopping.setChecked(tx, r.item, false)],

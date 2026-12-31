@@ -611,6 +611,8 @@
     "not-current": "This list was finished in the meantime, so it can't change anymore.",
     "someone-going": "Someone else is going shopping already. Refresh to see who.",
     "not-going": "Only the one who tapped \"I'm going shopping\" can finish this trip.",
+    "line-too-long": "One of the lines is too long (up to 60 characters).",
+    "too-many-lines": "Up to 100 items at a time.",
     "invalid": "Something here isn't right. Check it and try again."
   },
   "tasksErrors": {
