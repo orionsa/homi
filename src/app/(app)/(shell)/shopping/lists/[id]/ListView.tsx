@@ -11,6 +11,7 @@ import {
   type SelectOption,
   ShoppingItemRow,
   Text,
+  toast,
 } from "@/ui";
 
 import { refreshScreen } from "../../../screen-refresh";
@@ -47,13 +48,14 @@ export function ListView({
   const items = groups.flatMap((group) => group.items);
   const open = items.find((item) => item.id === openId) ?? null;
 
-  async function added({ itemId, existing: already }: Added) {
+  async function added({ existingId: existingItem, summary }: Added) {
+    if (summary) toast({ message: summary, tone: "success" });
     // Done once the list shows it.
     await refreshScreen();
-    if (already) {
+    if (existingItem) {
       // The name is on the list already: open it, so its quantity can change (AC-1.8).
       setExisting(true);
-      setOpenId(itemId);
+      setOpenId(existingItem);
     }
   }
 

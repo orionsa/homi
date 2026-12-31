@@ -9,7 +9,7 @@ import {
   removeNewcomer,
   test,
 } from "./fixtures";
-import { firstJoin, hydrated, isHebrew, signInTo } from "./helpers";
+import { addToShopping, firstJoin, hydrated, isHebrew, shoppingField, signInTo } from "./helpers";
 
 // Spec 005, T009 (AC-1.6): a change on one phone shows on another phone of
 // the house without refreshing, through the house's private Realtime channel
@@ -21,7 +21,6 @@ const SHOWS_WITHIN = 3_000;
 
 const TEXT = {
   he: {
-    add: "הוספת פריט",
     quantity: "כמות",
     save: "שמירה",
     remove: "הסרה מהרשימה",
@@ -30,7 +29,6 @@ const TEXT = {
     other: "אחר",
   },
   en: {
-    add: "Add an item",
     quantity: "Quantity",
     save: "Save",
     remove: "Remove from the list",
@@ -120,8 +118,7 @@ test("005 AC-1.6 an item added on one phone shows on the other without refreshin
     const secondRefreshes = countRefreshes(second);
 
     // Adding.
-    await page.getByRole("combobox", { name: text.add }).fill(text.milk);
-    await page.getByRole("combobox", { name: text.add }).press("Enter");
+    await addToShopping(page, text.milk);
     await expect(row(second, text.milk)).toBeVisible({ timeout: SHOWS_WITHIN });
 
     // Changing.
@@ -138,8 +135,7 @@ test("005 AC-1.6 an item added on one phone shows on the other without refreshin
     await expect(row(second, text.bread)).toHaveCount(0, { timeout: SHOWS_WITHIN });
 
     // And the other way round: phone 2 adds, phone 1 sees it.
-    await second.getByRole("combobox", { name: text.add }).fill(text.bread);
-    await second.getByRole("combobox", { name: text.add }).press("Enter");
+    await addToShopping(second, text.bread);
     await expect(row(page, text.bread)).toBeVisible({ timeout: SHOWS_WITHIN });
 
     // The other house's phone, on its own house's channel, never refreshed
@@ -180,8 +176,7 @@ test("005 AC-1.6 Shopping's counts and a list reached by tapping follow changes 
     await expect(card).toContainText(language === "he" ? "אין פריטים" : "No items");
 
     await openLive(page, newcomer, house.houseId, list.listId);
-    await page.getByRole("combobox", { name: text.add }).fill(text.milk);
-    await page.getByRole("combobox", { name: text.add }).press("Enter");
+    await addToShopping(page, text.milk);
     await expect(row(page, text.milk)).toBeVisible();
     await expect(card).toContainText(language === "he" ? "פריט אחד" : "1 item", {
       timeout: SHOWS_WITHIN,
@@ -192,14 +187,12 @@ test("005 AC-1.6 Shopping's counts and a list reached by tapping follow changes 
     await second.waitForURL((url) => url.pathname === `/shopping/lists/${list.listId}`);
     await expect(row(second, text.milk)).toBeVisible();
     await second.waitForTimeout(1_000);
-    await page.getByRole("combobox", { name: text.add }).fill(text.bread);
-    await page.getByRole("combobox", { name: text.add }).press("Enter");
+    await addToShopping(page, text.bread);
     await expect(row(second, text.bread)).toBeVisible({ timeout: SHOWS_WITHIN });
     // And back on Shopping by tapping Back, the count follows again.
     await second.getByRole("link", { name: language === "he" ? "חזרה" : "Back" }).click();
     await second.waitForURL((url) => url.pathname === "/shopping");
-    await page.getByRole("combobox", { name: text.add }).fill(text.other);
-    await page.getByRole("combobox", { name: text.add }).press("Enter");
+    await addToShopping(page, text.other);
     await expect(second.getByRole("main").getByRole("listitem").first()).toContainText(
       language === "he" ? "3 פריטים" : "3 items",
       { timeout: SHOWS_WITHIN },
@@ -229,14 +222,13 @@ test("005 AC-1.6 a phone that was offline catches up when it's back online", asy
 
     // Phone 2 loses its connection; phone 1 adds meanwhile.
     await secondContext.setOffline(true);
-    await page.getByRole("combobox", { name: text.add }).fill(text.milk);
-    await page.getByRole("combobox", { name: text.add }).press("Enter");
+    await addToShopping(page, text.milk);
     await expect(row(page, text.milk)).toBeVisible();
     await second.waitForTimeout(1_000);
     await expect(row(second, text.milk)).toHaveCount(0);
 
     // Still the list, not the browser's "no internet" page.
-    await expect(second.getByRole("combobox", { name: text.add })).toBeVisible();
+    await expect(shoppingField(second)).toBeVisible();
     // Back online: it refreshes by itself.
     await secondContext.setOffline(false);
     await expect(row(second, text.milk)).toBeVisible({ timeout: SHOWS_WITHIN });

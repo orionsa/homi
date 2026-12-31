@@ -136,6 +136,7 @@ export {
   type DocumentRowProps,
 } from "./components/DocumentRow";
 export { TaskRow, type TaskRowMark, type TaskRowProps } from "./components/TaskRow";
+export { SuggestingTextArea, type SuggestingTextAreaProps } from "./components/SuggestingTextArea";
 export { TextArea, type TextAreaProps } from "./components/TextArea";
 export {
   TrendChart,

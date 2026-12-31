@@ -13,6 +13,7 @@ import {
   type SelectOption,
   ShoppingItemRow,
   Text,
+  toast,
   useDesign,
 } from "@/ui";
 
@@ -122,12 +123,14 @@ export function ShopView({
     });
   }
 
-  async function added({ itemId, existing: already }: Added) {
+  async function added({ existingId: existingItem, summary }: Added) {
+    if (summary) toast({ message: summary, tone: "success" });
+    // Done once the list shows it.
     await refreshScreen();
-    if (already) {
-      // On the list already: open it, so its quantity can change (AC-1.8).
+    if (existingItem) {
+      // The name is on the list already: open it, so its quantity can change (AC-1.8).
       setExisting(true);
-      setOpenId(itemId);
+      setOpenId(existingItem);
     }
   }
 

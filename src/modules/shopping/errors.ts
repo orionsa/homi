@@ -23,6 +23,10 @@ export const SHOPPING_ERROR_CODES = [
   "someone-going",
   /** Finishing a trip without being the one going shopping on it (AC-2.4). */
   "not-going",
+  /** Adding a list with a name over 60 characters; `line` says which (spec 014, AC-3.4). */
+  "line-too-long",
+  /** Adding more than 100 items at once (spec 014, AC-3.4). */
+  "too-many-lines",
   /** The input doesn't meet the rules (a length, a group, an amount …). */
   "invalid",
 ] as const;
@@ -30,7 +34,11 @@ export const SHOPPING_ERROR_CODES = [
 export type ShoppingErrorCode = (typeof SHOPPING_ERROR_CODES)[number];
 
 export class ShoppingError extends Error {
-  constructor(readonly code: ShoppingErrorCode) {
+  constructor(
+    readonly code: ShoppingErrorCode,
+    /** The line that is the problem (`line-too-long`). */
+    readonly line?: string,
+  ) {
     super(`Shopping: ${code}`);
     this.name = "ShoppingError";
   }

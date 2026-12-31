@@ -112,10 +112,11 @@ test.describe("gallery", () => {
     // Card: static paddings and a pressable one.
     await expect(section(page, "Card").getByRole("button")).toHaveCount(1);
 
-    // Input: empty, filled, with an error, disabled; and a TextArea (spec 007, T006).
+    // Input: empty, filled, with an error, disabled; a TextArea (spec 007, T006); and two
+    // SuggestingTextAreas, one with an error (spec 014, T003).
     const inputs = section(page, "Input");
-    await expect(inputs.getByRole("textbox")).toHaveCount(5);
-    await expect(inputs.locator("textarea")).toHaveCount(1);
+    await expect(inputs.getByRole("textbox")).toHaveCount(7);
+    await expect(inputs.locator("textarea")).toHaveCount(3);
     await expect(inputs.locator("input[aria-invalid=true]")).toHaveCount(1);
     await expect(inputs.locator("input:disabled")).toHaveCount(1);
 

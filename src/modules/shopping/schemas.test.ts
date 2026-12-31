@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  addItemsSchema,
   groupKeySchema,
   itemNameSchema,
   listNameSchema,
@@ -34,6 +35,13 @@ describe("shopping input checks (data-model.md)", () => {
     expect(noteSchema.parse("The blue one")).toBe("The blue one");
     expect(noteSchema.parse("   ")).toBeNull();
     expect(() => noteSchema.parse("n".repeat(101))).toThrow();
+  });
+
+  it("a list to add is lines of text and a trip", () => {
+    const tripId = "4b1c1f0e-6a55-4d0e-9d6b-0f6f0a3f2f11";
+    expect(addItemsSchema.parse({ tripId, lines: ["milk", ""] }).lines).toEqual(["milk", ""]);
+    expect(() => addItemsSchema.parse({ tripId, lines: "milk" })).toThrow();
+    expect(() => addItemsSchema.parse({ tripId: "1", lines: [] })).toThrow();
   });
 
   it("a group is one of the 12", () => {

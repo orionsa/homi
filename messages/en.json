@@ -354,7 +354,8 @@
       "listSection": "A list with its heading, on one card",
       "listSectionCards": "A list with a card per row",
       "rowEmoji": "An emoji at a row's start",
-      "totalRow": "The total under a list"
+      "totalRow": "The total under a list",
+      "manyLines": "Many lines with suggestions, empty and with an error"
     },
     "samples": {
       "text": "Hello, home",
@@ -507,7 +508,15 @@
       "newLookOnly": "Only in the new look.",
       "sectionTitle": "People at home",
       "sectionTitleCards": "Everyone, a card each",
-      "total": "Total"
+      "total": "Total",
+      "lines": "Items, one per line",
+      "linesHint": "Type \"br\" to see suggestions",
+      "linesValue": "A line that is too long",
+      "linesError": "This line is too long",
+      "addLines": "{count, plural, =0 {Add} one {Add 1 line} other {Add # lines}}",
+      "lineBread": "Bread",
+      "lineBreadcrumbs": "Breadcrumbs",
+      "lineRice": "Brown rice"
     },
     "summary": {
       "nextIn": "Next in",
@@ -611,6 +620,8 @@
     "not-current": "This list was finished in the meantime, so it can't change anymore.",
     "someone-going": "Someone else is going shopping already. Refresh to see who.",
     "not-going": "Only the one who tapped \"I'm going shopping\" can finish this trip.",
+    "line-too-long": "One of the lines is too long (up to 60 characters).",
+    "too-many-lines": "Up to 100 items at a time.",
     "invalid": "Something here isn't right. Check it and try again."
   },
   "tasksErrors": {
@@ -784,7 +795,12 @@
     "back": "Back",
     "add": {
       "label": "Add an item",
-      "create": "Add {name}"
+      "submit": "{count, plural, =0 {Add} one {Add 1 item} other {Add # items}}",
+      "added": "{count} added",
+      "updated": "{count} updated",
+      "unchanged": "{count} already on the list",
+      "tooLong": "Too long (up to 60 characters): {line}",
+      "tooMany": "Up to 100 items at a time."
     },
     "empty": {
       "title": "Nothing on the list yet",
@@ -796,6 +812,7 @@
     "quickAdd": {
       "list": "List",
       "added": "Added to {list}: {name}",
+      "summary": "In {list}: {summary}",
       "noLists": "There's no list to add to."
     },
     "shop": {

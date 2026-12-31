@@ -71,11 +71,11 @@ No separate task: each task below stands on what exists.
 
 **Independent test**: quickstart scenarios 1 and 3.
 
-- [ ] T002 [US1] Add a whole list in one transaction with `addItems`, in src/modules/shopping/commands/addItems.ts
+- [x] T002 [US1] Add a whole list in one transaction with `addItems`, in src/modules/shopping/commands/addItems.ts
   - **Blocked by**: T001
   - **Covers**: AC-1.4, AC-1.5, AC-2.1, AC-2.2, AC-2.3 (server part), AC-3.1, AC-3.2 (server part), AC-3.3, AC-3.4 (server part), AC-3.5 (server part)
   - **Files**:
-    - src/modules/shopping/item-lines.ts and item-lines.test.ts (new), commands/addItems.ts (new);
+    - src/lib/item-lines.ts and item-lines.test.ts (new; in `src/lib` because the field uses it in the browser, where the module's `index.ts` can't be loaded), src/modules/shopping/commands/addItems.ts (new);
     - src/modules/shopping/known-items.ts, schemas.ts, schemas.test.ts, errors.ts, errors.test.ts, index.ts, queries/getCurrentTrip.ts;
     - messages/he.json, messages/en.json ("shoppingErrors": the two new codes);
     - tests/integration/shopping-add-many.test.ts (new), tests/integration/shopping-access.test.ts (the new command).
@@ -83,7 +83,7 @@ No separate task: each task below stands on what exists.
     - `itemLines` and `readLine` follow [research R2](research.md#r2-reading-a-line), including the weight and volume words in both languages. `Line.name` and `Line.quantity` keep the rules in [data-model.md](data-model.md#a-line-not-stored).
     - The known-name rule (R2, step 4) is in the command: a whole line that's a known name wins, unless the rest of the line is known too.
     - `addItems` has the input, result and refusals in [contracts/shopping.md](contracts/shopping.md#module), and stores what [data-model.md](data-model.md#what-an-added-line-stores) says.
-    - Everything is in one transaction, with the trip locked first. The number of queries doesn't grow with the number of lines.
+    - Everything is in one transaction, and two lists added at once never block each other ([research R3](research.md#r3-saving)). The number of queries doesn't grow with the number of lines.
     - `line-too-long` names the line. After any refusal, nothing has changed.
     - `getCurrentTrip` orders items added at the same moment by name.
   - **Tests**:
@@ -96,13 +96,13 @@ No separate task: each task below stands on what exists.
   - **How to test manually**: nothing to see yet.
     1. On the preview, add, change and check one item as before: nothing is different, except that items added at the same moment (a new list's regular items) are in alphabetical order within their group.
 
-- [ ] T003 [P] [US1] Add a text box with suggestions and a button, in src/ui/components/SuggestingTextArea.tsx
+- [x] T003 [P] [US1] Add a text box with suggestions and a button, in src/ui/components/SuggestingTextArea.tsx
   - **Blocked by**: none
   - **Covers**: AC-1.1 (component part), AC-1.7 (component part)
   - **Files**:
     - src/ui/components/SuggestingTextArea.tsx and SuggestingTextArea.test.tsx (new), src/ui/index.ts;
     - src/app/dev/ui/sections/InputSection.tsx, messages/he.json, messages/en.json (gallery samples);
-    - tests/e2e/gallery.spec.ts or gallery-checks.ts, as the other components do;
+    - tests/e2e/suggesting-text-area.spec.ts (new: typing, pasting, the keys and picking, in a real browser), tests/e2e/gallery.spec.ts;
     - docs/architecture/ui-components.md (the component, a change-log line).
   - **Acceptance criteria**:
     - The props in [contracts/shopping.md](contracts/shopping.md#component), and the behaviour in [research R5](research.md#r5-the-field): it grows from one line to about eight and then scrolls; Enter makes a line; suggestions are for the line the cursor is on and open below the button; the arrow keys, Enter and Escape as R5 says.
@@ -119,14 +119,14 @@ No separate task: each task below stands on what exists.
     2. Type a word that has a suggestion: the list opens under the button and doesn't cover it. Pick one with a click, and one with the arrow keys and Enter.
     3. Repeat step 1 in Hebrew at 320 px wide.
 
-- [ ] T004 [US1] Switch the add field to many lines on the list, in shopping mode and in "+", in (shell)/shopping/lists/[id]/AddItemField.tsx
+- [x] T004 [US1] Switch the add field to many lines on the list, in shopping mode and in "+", in (shell)/shopping/lists/[id]/AddItemField.tsx
   - **Blocked by**: T002, T003
   - **Covers**: AC-1.1, AC-1.2, AC-1.3, AC-1.6, AC-1.7, AC-1.8, AC-2.3, AC-3.2, AC-3.4, AC-3.5
   - **Files**:
-    - (shell)/shopping/lists/[id]/AddItemField.tsx, actions.ts, ListView.tsx, shop/ShopView.tsx, (shell)/shopping/add/QuickAddItem.tsx;
+    - (shell)/shopping/lists/[id]/AddItemField.tsx, add-lines.ts and add-lines.test.ts (new: completing a line, and what stays in the field after saving), actions.ts, ListView.tsx, shop/ShopView.tsx, (shell)/shopping/add/QuickAddItem.tsx, (shell)/shopping/shopping-server.ts (a refusal carries its line);
     - src/ui/components/Combobox.tsx (remove `createFirst`, `keepTypedOnBlur`, `onTextChange` and `maxSuggestions` if nothing else uses them), src/ui/components/MoneyDisplay.test.tsx (their tests), docs/architecture/ui-components.md;
     - messages/he.json, messages/en.json;
-    - tests/e2e/shopping-add-many.spec.ts (new); tests/e2e/shopping-list.spec.ts, shopping-live.spec.ts, shopping-quick.spec.ts, shopping-mode.spec.ts, shopping-add.spec.ts (the Add button instead of Enter);
+    - tests/e2e/shopping-add-many.spec.ts (new), tests/e2e/helpers.ts (the field and its button); tests/e2e/shopping-list.spec.ts, shopping-live.spec.ts, shopping-quick.spec.ts, shopping-mode.spec.ts, shopping-add.spec.ts (the Add button instead of Enter);
     - docs/architecture/architecture.md (change-log line), docs/pre-production-checks.md, specs/005-shopping/spec.md (a note that spec 014 changed AC-1.2, AC-1.3 and AC-1.8).
   - **Acceptance criteria**:
     - `addItemsAction` as in [contracts/shopping.md](contracts/shopping.md#action), and the texts there, in he and en with the right plurals.
@@ -153,7 +153,38 @@ No separate task: each task below stands on what exists.
 
 ---
 
-## Phase 5: Polish
+## Phase 5: User Story 3 - Text typed into a list that ends (Priority: P2)
+
+**Goal**: a pasted list isn't lost when the other adult finishes or deletes the quick list it was typed into. Found by the review of #182; agreed by the product owner on 2026-12-31.
+
+**Independent test**: type three lines into a quick list, delete it in another browser, and copy the lines from the screen that says so.
+
+- [ ] T005 [US3] Keep the typed text on screen when a quick list ends, in (shell)/shopping/lists/[id]/ListEnded.tsx
+  - **Blocked by**: T004 (#182 merged)
+  - **Covers**: AC-3.6
+  - **Files**:
+    - (shell)/shopping/lists/[id]/ListEnded.tsx, AddItemField.tsx, page.tsx, shop/page.tsx;
+    - messages/he.json, messages/en.json (one label for the kept text);
+    - tests/e2e/shopping-add-many.spec.ts;
+    - docs/architecture/architecture.md (change-log line), docs/product/shopping.md (one sentence).
+  - **Acceptance criteria**:
+    - When a quick list is finished or deleted while its add field has text, "This quick list is finished" or "This list was deleted" also shows that text, with its lines, and it can be selected and copied. This is the same on the list's page and in shopping mode.
+    - It's the same whether the screen changes by itself (live update) or after Add is refused.
+    - With an empty field, the screen is as it is today.
+    - The text stays in the browser, for that list only: it isn't sent or stored on the server, and it's gone once the person leaves the screen.
+    - Recurring lists don't change: their text stays in the field and goes to the new list.
+  - **Tests**:
+    - Browser "014 AC-3.6 text typed into a quick list stays when the list is finished", after a refused Add, on the list's page and in shopping mode; and the same when it's deleted.
+    - Browser "014 AC-3.6 text stays when the screen changes by itself" (live update; runs in CI).
+    - Browser: with an empty field nothing extra shows; another list never shows the text.
+  - **How to test manually** (preview link, laptop, two browsers as House A's two adults):
+    1. Create a quick list and type three lines into it without adding. In the other browser delete the list: the first browser says it was deleted and still shows the three lines. Copy them and paste them into Supermarket.
+    2. The same in shopping mode, with the other adult finishing the list instead.
+    3. Repeat step 1 with nothing typed: the screen is as it was before.
+
+---
+
+## Phase 6: Polish
 
 No task: documents, texts and tests are part of each task above.
 
@@ -167,6 +198,7 @@ No task: documents, texts and tests are part of each task above.
 | T002 `addItems` (US1, US2, US3) | T001 |
 | T003 the text box (US1) | — |
 | T004 the three screens (US1, US2, US3) | T002, T003 |
+| T005 text kept when a quick list ends (US3) | T004 |
 
 ## Parallel opportunities
 
@@ -175,6 +207,6 @@ T003 can be built beside T001 or T002. T002 and T003 both add texts to the messa
 ## Implementation strategy
 
 - **First value:** T001 alone fixes forgotten groups.
-- **The feature:** all four tasks. No smaller part of it is worth showing.
-- **Batch:** all four fit in one pull request with `/batch-tasks` (about 25 manual checks).
+- **The feature:** T001 to T004. T005 is an improvement after it, in its own pull request. No smaller part of it is worth showing.
+- **Batch:** those four fit in one pull request with `/batch-tasks` (about 25 manual checks).
 - **Undoing it:** revert T004. No data changes shape.

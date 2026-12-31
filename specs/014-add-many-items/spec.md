@@ -96,6 +96,7 @@ Lettuce is already on the list. Pasting "lettuce 2" sets its quantity to 2 inste
 3. **AC-3.3** — **Given** the same name on two lines, **When** they're added, **Then** there's one item, with the last quantity given. *(default assumed; confirm or change)*
 4. **AC-3.4** — **Given** a line whose name is over 60 characters, or more than 100 items, **When** the adult taps Add, **Then** nothing is added, Homi says which line or limit is the problem, and the text stays to be fixed. *(100: default assumed; confirm or change)*
 5. **AC-3.5** — **Given** a list that couldn't be saved, **When** it fails, **Then** none of it is added, Homi says it wasn't saved, and the text stays in the field to try again.
+6. **AC-3.6** — **Given** text in the add field of a quick list, on its page or in shopping mode, **When** the other adult finishes or deletes that list, **Then** the screen says so, as today, and still shows the typed text so it can be copied. Nothing is added. With no text, the screen is as today. *(added 2026-12-31 after the review of #182, agreed by the product owner; built in T005)*
 
 ### Edge Cases
 
@@ -116,7 +117,7 @@ Lettuce is already on the list. Pasting "lettuce 2" sets its quantity to 2 inste
 - **FR-005**: An added item MUST get the group the house knows for its name, or "Other" (AC-2.1 to AC-2.3).
 - **FR-006**: A group given to an item MUST be remembered for its name in that house (AC-2.4, AC-2.5).
 - **FR-007**: A name MUST never be on one list twice; a quantity given for an item already there MUST update it (AC-3.1 to AC-3.3).
-- **FR-008**: A list MUST be saved whole or not at all, and the text MUST NOT be lost when it isn't saved (AC-3.4, AC-3.5).
+- **FR-008**: A list MUST be saved whole or not at all, and the text MUST NOT be lost when it isn't saved (AC-3.4 to AC-3.6).
 
 ### Key Entities
 

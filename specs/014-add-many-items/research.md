@@ -19,20 +19,21 @@ Decisions for [plan.md](plan.md), from reading the code on 2026-12-31.
 - **"Knows"** means a regular item of this list or an item on any of the house's lists that wasn't removed, the same names the suggestions use.
 - **Why step 4 looks at the rest too**: today's field saves "2 pita bread" as a name. With AC-1.5 alone, such a leftover would win for good. "7 up" keeps working, because "up" isn't an item.
 - **Why the weights and volumes**: AC-1.4 keeps "1 kg tomatoes" as a name. By the number alone it would become 1 of "kg tomatoes". "2 packs of rice" isn't on the list of words, so it becomes 2 of "packs of rice".
+- **A suggestion picked for a line**: when its name has the whole typed line in it ("7 up" for `7 up`), the number is part of the name, not a quantity.
 - **Hebrew**: the text is stored in reading order, so first and last word need no special case.
-- **Where**: the number rule is a pure function with unit tests; step 4 needs the database, so it's in the command.
+- **Where**: the number rule is a pure function with unit tests, in `src/lib/item-lines.ts` so the field can use it in the browser too; step 4 needs the database, so it's in the command.
 - **Alternatives**: reading lines on the phone (it doesn't know the house's names); units such as "1 kg" (out of scope).
 
 ## R3. Saving
 
 - **Decision**, in one transaction:
-  1. Check the member, the input and that the trip is current, and lock the trip's row.
+  1. Check the member, the input and that the trip is current.
   2. Read the regular items and remembered groups for all the names, one query each.
-  3. Merge repeated names; the last quantity given wins (AC-3.3).
+  3. Merge repeated names; the last quantity given wins (AC-3.3). Put the names in one fixed order.
   4. Insert all the items in one statement, skipping names already there.
   5. Read those already there, and change the quantity where the line gave a different one.
 - **Quantity order**: the line's, else a regular item's default for a new item, else none. An item already there never gets the default (AC-3.2).
-- **The lock** (`for no key update` on the trip) makes a second list added at that moment wait, so two overlapping lists can't block each other. The database's "one name per trip" rule stays as the last guard.
+- **Two lists at once**: names are always inserted and locked in the same order, so two overlapping lists wait for each other instead of blocking each other. The database's "one name per trip" rule decides who adds a name. (Changed while building T002: the plan locked the trip's row first. Every item change already takes a shared lock on that row after locking its item, so a stronger lock here could have blocked against someone checking an item at that moment.)
 - **A checked item** keeps its check: only the quantity changes (AC-3.1).
 - **Live updates**: the database announces each row, but all at the commit, and phones combine announcements within 500 ms into one refresh (`live-refresh.ts`). A trigger for whole statements isn't needed.
 - **Order on screen**: the database sets the time an item was added to the transaction's time, the same for the whole list, and ties are now broken by a random id. `getCurrentTrip` breaks them by name instead, so the order is steady and easy to scan. This also applies to regular items when a new list starts.

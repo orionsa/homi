@@ -2,6 +2,7 @@
 // contracts/shopping-module.md). Other code imports only from here
 // ("@/modules/shopping").
 export { addItem, type AddedItem } from "./commands/addItem";
+export { addItems, type AddedItems } from "./commands/addItems";
 export { createQuickList } from "./commands/createQuickList";
 export { finishTrip, type FinishedTrip } from "./commands/finishTrip";
 export {
@@ -48,13 +49,16 @@ export { DEFAULT_GROUP, GROUP_KEYS, groupOrder, isGroupKey, type GroupKey } from
 export { nameKey, normalizeName } from "./names";
 export {
   addItemSchema,
+  addItemsSchema,
   createListSchema,
   createQuickListSchema,
   finishTripSchema,
   saveRegularItemSchema,
   updateListSchema,
+  MAX_LINES,
   updateItemSchema,
   type AddItemInput,
+  type AddItemsInput,
   type CreateListInput,
   type CreateQuickListInput,
   type FinishTripInput,

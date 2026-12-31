@@ -58,6 +58,7 @@ Every screen is built from one shared library in `src/ui/`. Screens never restyl
 - 2026-12-01: `Button` takes an optional `href` (T021).
 - 2026-12-01: The Homi logo files and the browser-tab icon (decision #35).
 - 2026-12-01: `Loader`, the Homi loader, shown while members-only screens load.
+- 2026-12-31: `SuggestingTextArea` (spec 014, T003): a text box for many lines with suggestions for the line the cursor is on and a button under it, for adding a whole shopping list. Shopping's three add fields use it (T004), so `Combobox` loses `onTextChange`, `keepTypedOnBlur`, `createFirst` and `maxSuggestions`, which only they used.
 
 ## Foundation
 
@@ -149,6 +150,7 @@ While the new look is built, every component can be drawn in two designs: today'
 | `CoverPhoto` | `src` | The house's cover on the home screen |
 | `MemberRow` | `name` (full: the avatar), `label` (the text next to it, from `memberLabels`; defaults to `name`), `color`, `photoUrl`, `detail` (for example the role, on the same line), `href` (the whole row becomes a link) | The members screen |
 | `Input`, `TextArea` | `label`, `hint`, `error` | Forms |
+| `SuggestingTextArea` | `label`, `hint`, `error`, `value`, `onChange`, `suggestions` (names), `onPick` (which one, for which line), `onLineChange` (the line the cursor is on), `submitLabel`, `onSubmit`, `submitDisabled`, `busy` | Shopping's add field (spec 014): many lines, one per item, with a button under it. Enter makes a line; it grows to eight lines, then scrolls; suggestions for the cursor's line open below the button, reached with the down arrow from the last line |
 | `Loader` | `label` (required, read out by screen readers) | While a screen loads (`src/app/(app)/(shell)/loading.tsx`) |
 | `AmountInput` | `label`, `errorMessage` (one per `parseShekels` reason), `defaultValue` (agorot), `onValueChange` (agorot or null), `name`, `required`, `autoFocus` | Money entry: the decimal keypad, "₪" at the start, typed left to right; never a fraction. A refused amount says why once the person leaves the field |
 | `CategoryPicker` | `legend`, `categories` (`id`, `name`, `emoji`, `color`), `value`, `onChange`, `name` | Choosing an expense's category: a grid of emoji and name, radio buttons; hidden categories are left out by the caller |
@@ -156,7 +158,7 @@ While the new look is built, every component can be drawn in two designs: today'
 | `PeriodSwitcher` | `title` (already formatted), `previousHref`, `nextHref`, `label`, `previousLabel`, `nextLabel` | Previous, the period's name, next (a week or a month on the calendar); links, so the period is in the address |
 | `NotificationBell` | `href`, `count`, `label` (the count in words: "3 unread notifications") | The bell with the unread count, 1–9 or "9+", none at 0; a 44 px link to the notification list (spec 008) |
 | `NotificationRow` | `title`, `body`, `when` (formatted), `unread`, `unreadLabel`, `href` | One notification in the list: a link at least 44 px tall, with an unread dot at the start and a bold title while unread (spec 008) |
-| `Combobox` | `label`, `options`, `value` (chosen: an id and name, or a new name with id null), `onChange`, `multiple`, `createLabel`, `removeLabel`, `maxLength`, `name`, `onTextChange`, `keepTypedOnBlur`, `createFirst`, `maxSuggestions` | Tags (several), a store (one) and shopping's add field: suggests as you type, or "Create …" (first with `createFirst`). The form gets ids under `name` and new names under `${name}New`. A name typed but not picked is kept when the person leaves the field, unless `keepTypedOnBlur` is off |
+| `Combobox` | `label`, `options`, `value` (chosen: an id and name, or a new name with id null), `onChange`, `multiple`, `createLabel`, `removeLabel`, `maxLength`, `name` | Tags (several) and a store (one): suggests as you type, or "Create …". The form gets ids under `name` and new names under `${name}New`. A name typed but not picked is kept when the person leaves the field |
 | `ShoppingItemRow` | `mode` (list / shop), `name`, `quantity`, `note`, `notMustLabel`, `carriedOverLabel`, `addedBy` (avatar and "Added by …"), `onOpen`; in shop mode `checked`, `onCheckedChange`, `openLabel` | One item of a shopping list: on the list the whole row opens it; in shopping mode the large checkbox ticks it and a pencil button opens it |
 | `CalendarWeek` | `label`, `days` (`day`, `label`, `bars`, `todos`, `timed`), `rows`, `today`, `todayLabel`, `emptyLabel` | A week of the calendar (spec 007): bars, to-dos, then timed things in order, each a link; a list on a phone, seven columns from 1024 px with bars lined up across them |
 | `CalendarMonth` | `label`, `weekdays`, `weeks` (`start`, `rows`, `days`: `day`, `label`, `inMonth`, `bars`, `barRows`, `shown`, `moreLabel`, `all`, `summary`), `today`, `todayLabel`, `closeLabel`, `emptyLabel` | A month of the calendar (spec 007): each day a button showing up to two things and "+N more"; it opens the day's list, where each thing is a link |
@@ -212,7 +214,7 @@ While the new look is built, every component can be drawn in two designs: today'
 | Members (`/members`) | `TopBar`, `PageBody`, `MemberRow` with `memberLabels`: first names, full name on the avatar |
 | Profile, house settings, add a kid, a member (`/members/[id]`) | `TopBar` (Back inside Members), `PageBody`, `FormWidth` |
 | Money (`/money/…`) | `MoneyScreen` in the money folder: `TopBar` (menu on a section's own screen, Back inside it), `PageBody`, `SectionTabs` (month, bills, income, tags, settings). The month and a tag add `Columns` (totals beside the list; on phones the month's totals come first); forms (an expense, a bill, income, a refund, a category) add `FormWidth`; `MoneyRow` with `memberLabels` |
-| Shopping (`/shopping`, `/shopping/lists/[id]`) | `TopBar` (menu on Shopping, Back on a list), `PageBody`; the lists as `Card`s; a list's groups as sections with `ShoppingItemRow` (list mode), the add field a `Combobox`, an item in a `BottomSheet`, "Undo" and "Not saved" as toasts |
+| Shopping (`/shopping`, `/shopping/lists/[id]`) | `TopBar` (menu on Shopping, Back on a list), `PageBody`; the lists as `Card`s; a list's groups as sections with `ShoppingItemRow` (list mode), the add field a `SuggestingTextArea`, an item in a `BottomSheet`, "Undo" and "Not saved" as toasts |
 | Guided setup, sign-in, joining, `/new-house`, `/no-house`, the homepage | `CenteredCard`, which is narrower than `FormWidth` already, so setup's forms need no `FormWidth` |
 | Privacy, terms | `CenteredCard` with `width="reading"` |
 

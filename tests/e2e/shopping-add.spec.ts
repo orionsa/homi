@@ -9,7 +9,7 @@ import {
   tripItemsOf,
   type E2eNewcomer,
 } from "./fixtures";
-import { hydrated, isHebrew, quickAdd, signInTo } from "./helpers";
+import { addToShopping, hydrated, isHebrew, quickAdd, shoppingField, signInTo } from "./helpers";
 
 // Spec 005, T010 (AC-1.9): "+" → "Shopping item" adds to the Supermarket
 // list from any screen, with the same suggestions as the list, or to another
@@ -21,13 +21,13 @@ const TEXT = {
   he: {
     title: "הוספת פריט לקנייה",
     list: "רשימה",
-    add: "הוספת פריט",
     supermarket: "סופרמרקט",
     pharmacy: "בית מרקחת",
     milk: "חלב",
     milkTyped: "חל",
     plasters: "פלסטרים",
     added: (list: string, name: string) => `נוסף לרשימה ${list}: ${name}`,
+    oneAdded: (list: string) => `${list}: נוסף פריט אחד`,
     alreadyOnList: "הפריט כבר ברשימה. אפשר לשנות כאן את הכמות.",
     members: "בני הבית",
     close: "סגירה",
@@ -35,13 +35,13 @@ const TEXT = {
   en: {
     title: "Add shopping item",
     list: "List",
-    add: "Add an item",
     supermarket: "Supermarket",
     pharmacy: "Pharmacy",
     milk: "Milk",
     milkTyped: "Mi",
     plasters: "Plasters",
     added: (list: string, name: string) => `Added to ${list}: ${name}`,
+    oneAdded: (list: string) => `${list}: 1 added`,
     alreadyOnList: "This is already on the list. You can change its quantity here.",
     members: "Members",
     close: "Close",
@@ -89,7 +89,7 @@ test("005 AC-1.9 plus adds a shopping item to Supermarket, or to the list picked
   await expect(picker.locator("option")).toHaveText([text.supermarket, text.pharmacy]);
 
   // The same suggestions as on the list: one tap adds it, with its quantity.
-  const field = page.getByRole("combobox", { name: text.add });
+  const field = shoppingField(page);
   await field.pressSequentially(text.milkTyped);
   await page.getByRole("option", { name: text.milk, exact: true }).click();
   // Back on Members, with a message saying where it went.
@@ -104,8 +104,7 @@ test("005 AC-1.9 plus adds a shopping item to Supermarket, or to the list picked
   await page.waitForURL((url) => url.pathname === "/shopping/add");
   await hydrated(page);
   await page.getByLabel(text.list).selectOption({ label: text.pharmacy });
-  await page.getByRole("combobox", { name: text.add }).fill(text.plasters);
-  await page.getByRole("combobox", { name: text.add }).press("Enter");
+  await addToShopping(page, text.plasters);
   await page.waitForURL((url) => url.pathname === "/members");
   expect((await tripItemsOf(pharmacy.tripId)).map((item) => item.name)).toEqual([text.plasters]);
   expect((await tripItemsOf(list.tripId)).map((item) => item.name)).toEqual([text.milk]);
@@ -124,18 +123,16 @@ test("005 AC-1.8 quick add opens on the list given, and a name already there ope
   await hydrated(page);
   // AC-1.9: the list given is the one chosen.
   await expect(page.getByLabel(text.list).locator("option:checked")).toHaveText(text.pharmacy);
-  await page.getByRole("combobox", { name: text.add }).fill(text.plasters);
-  await page.getByRole("combobox", { name: text.add }).press("Enter");
+  await addToShopping(page, text.plasters);
   await page.waitForURL((url) => url.pathname === "/shopping");
-  await expect.poll(() => messages(page)).toContain(text.added(text.pharmacy, text.plasters));
+  await expect.poll(() => messages(page)).toContain(text.oneAdded(text.pharmacy));
   // Shopping has settled (on iOS its arrival can still be finishing, and would cut the next visit short).
   await hydrated(page);
 
   // The same name again: not added twice; Pharmacy opens with it showing.
   await page.goto(path);
   await hydrated(page);
-  await page.getByRole("combobox", { name: text.add }).fill(text.plasters);
-  await page.getByRole("combobox", { name: text.add }).press("Enter");
+  await addToShopping(page, text.plasters);
   await page.waitForURL((url) => url.pathname === `/shopping/lists/${pharmacy.listId}`);
   const sheet = page.getByRole("dialog", { name: text.plasters });
   await expect(sheet).toBeVisible();
@@ -152,7 +149,6 @@ test("005 AC-1.8 quick add opens on the list given, and a name already there ope
   // An address on another site is never followed back.
   await page.goto(`/shopping/add?back=${encodeURIComponent("https://example.com/")}`);
   await hydrated(page);
-  await page.getByRole("combobox", { name: text.add }).fill(text.milk);
-  await page.getByRole("combobox", { name: text.add }).press("Enter");
+  await addToShopping(page, text.milk);
   await page.waitForURL((url) => url.pathname === "/shopping");
 });

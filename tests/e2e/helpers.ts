@@ -297,3 +297,17 @@ export async function toastsGone(page: Page): Promise<void> {
     page.getByRole("region", { name: /התראות|Notifications/ }).getByRole("listitem"),
   ).toHaveCount(0, { timeout: 15_000 });
 }
+
+/** Shopping's add field (spec 014): a text box, one item per line. */
+export const shoppingField = (page: Page): Locator =>
+  page.getByRole("textbox", { name: /^(Add an item|הוספת פריט)$/ });
+
+/** The button under it, once something is typed: "Add 1 item", "Add 6 items". */
+export const shoppingAddButton = (page: Page): Locator =>
+  page.getByRole("button", { name: /^(Add \d+ items?|הוספת (פריט אחד|\d+ פריטים))$/ });
+
+/** Types these lines into the add field and taps Add. */
+export async function addToShopping(page: Page, lines: string): Promise<void> {
+  await shoppingField(page).fill(lines);
+  await shoppingAddButton(page).click();
+}

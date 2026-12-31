@@ -12,7 +12,15 @@ import {
   type E2eNewcomer,
   type E2eShoppingList,
 } from "./fixtures";
-import { firstJoin, hydrated, isHebrew, quietNetwork, signInTo } from "./helpers";
+import {
+  addToShopping,
+  firstJoin,
+  hydrated,
+  isHebrew,
+  quietNetwork,
+  shoppingField,
+  signInTo,
+} from "./helpers";
 
 // Spec 005, T012: shopping mode (AC-2.1–2.3, AC-1.7's checking part), on
 // both phone profiles and in both languages. Each test has a house of its
@@ -22,7 +30,6 @@ const TEXT = {
   he: {
     shoppingMode: "מצב קנייה",
     backToList: "חזרה לרשימה",
-    add: "הוספת פריט",
     inCart: /^בעגלה/,
     inCartChip: "בעגלה",
     notMust: "לא הכרחי",
@@ -41,7 +48,6 @@ const TEXT = {
   en: {
     shoppingMode: "Shopping mode",
     backToList: "Back to the list",
-    add: "Add an item",
     inCart: /^In the cart/,
     inCartChip: "In the cart",
     notMust: "Not-must",
@@ -242,18 +248,16 @@ test("005 AC-2.3 an item can be added in shopping mode", async ({
   const { house, list } = await shoppingHouse(newcomer, outsider, text, testInfo);
   await openShop(page, newcomer, house, list);
 
-  const field = page.getByRole("combobox", { name: text.add });
+  const field = shoppingField(page);
   // A typed name (AC-1.3): under Other.
-  await field.fill(text.batteries);
-  await field.press("Enter");
+  await addToShopping(page, text.batteries);
   await expect(box(group(page, text.groups.other), text.batteries)).not.toBeChecked();
   // A suggestion (AC-1.2): one tap, with its quantity.
   await field.pressSequentially(text.eggsTyped);
   await page.getByRole("option", { name: text.eggs, exact: true }).click();
   await expect(box(group(page, text.groups.dairy), text.eggs)).not.toBeChecked();
   // A name already there (AC-1.8): its sheet opens.
-  await field.fill(text.milk);
-  await field.press("Enter");
+  await addToShopping(page, text.milk);
   const sheet = page.getByRole("dialog", { name: new RegExp(text.milk) });
   await expect(sheet.getByText(text.alreadyOnList)).toBeVisible();
   await sheet.getByRole("button", { name: text.close }).first().click();

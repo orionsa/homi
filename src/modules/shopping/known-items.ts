@@ -51,3 +51,32 @@ export async function groupsOfNames(
   }
   return groups;
 }
+
+/**
+ * Which of these names the house uses (spec 014, AC-1.5; research R2): a
+ * regular item of the list, or an item on any of the house's lists that wasn't
+ * removed. The names the suggestions use.
+ */
+export async function namesInUse(
+  tx: Transaction,
+  { houseId, listId, nameKeys }: { houseId: string; listId: string; nameKeys: string[] },
+): Promise<Set<string>> {
+  if (nameKeys.length === 0) return new Set();
+  const rows = await tx
+    .selectFrom("shopping.trip_items")
+    .select("name_key")
+    .where("house_id", "=", houseId)
+    .where("name_key", "in", nameKeys)
+    .where("deleted_at", "is", null)
+    .union(
+      tx
+        .selectFrom("shopping.regular_items")
+        .select("name_key")
+        .where("house_id", "=", houseId)
+        .where("list_id", "=", listId)
+        .where("name_key", "in", nameKeys)
+        .where("deleted_at", "is", null),
+    )
+    .execute();
+  return new Set(rows.flatMap((row) => (row.name_key === null ? [] : [row.name_key])));
+}

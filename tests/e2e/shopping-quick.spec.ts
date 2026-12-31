@@ -15,7 +15,7 @@ import {
   type E2eHouse,
   type E2eNewcomer,
 } from "./fixtures";
-import { firstJoin, hydrated, isHebrew, openAfterSave, signInTo } from "./helpers";
+import { addToShopping, firstJoin, hydrated, isHebrew, openAfterSave, signInTo } from "./helpers";
 
 // Spec 005, T016: quick lists (AC-4.1–4.4), on both phone profiles and in
 // both languages. Each test has a house of its own.
@@ -26,7 +26,6 @@ const TEXT = {
     create: "יצירת רשימה מהירה",
     name: "שם (לא חובה)",
     lists: "רשימות",
-    add: "הוספת פריט",
     finish: "סיום קנייה",
     store: "חנות",
     must: "סכום הכרחי",
@@ -59,7 +58,6 @@ const TEXT = {
     create: "Create quick list",
     name: "Name (optional)",
     lists: "Lists",
-    add: "Add an item",
     finish: "Finish shopping",
     store: "Store",
     must: "Must amount",
@@ -208,12 +206,10 @@ test("005 AC-4.2 a quick list's items are shared live like any list", async ({
       expect(await joined).toBe("ok");
     }
 
-    await page.getByRole("combobox", { name: text.add }).fill(text.candles);
-    await page.getByRole("combobox", { name: text.add }).press("Enter");
+    await addToShopping(page, text.candles);
     await expect(row(second, text.candles)).toBeVisible({ timeout: 3_000 });
 
-    await second.getByRole("combobox", { name: text.add }).fill(text.balloons);
-    await second.getByRole("combobox", { name: text.add }).press("Enter");
+    await addToShopping(second, text.balloons);
     await expect(row(page, text.balloons)).toBeVisible({ timeout: 3_000 });
 
     // Changing and removing show on the other phone too.

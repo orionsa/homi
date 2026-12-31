@@ -27,7 +27,7 @@ A name given on several lines counts once.
 
 **Refusals** (`ShoppingError`): `not-found`, `not-current`, and two new codes: `line-too-long` with the line's text, and `too-many-lines`. Each has a text in "shoppingErrors", he and en.
 
-Also exported, for the field: `itemLines(text)` (the lines that aren't empty) and `readLine(line)` (name and quantity by the number rule alone).
+In `src/lib/item-lines.ts`, for the field and the command: `itemLines(text)` (the lines that aren't empty) and `readLine(line)` (name and quantity by the number rule alone).
 
 ## Action
 
@@ -48,5 +48,5 @@ Also exported, for the field: `itemLines(text)` (the lines that aren't empty) an
 ## Texts (he and en)
 
 - The button: "Add" with nothing typed (disabled), "Add 1 item", "Add {count} items".
-- The message: "{count} added", "{count} updated", "{count} already on the list", only the parts that aren't 0. In "+", with the list's name.
-- Errors: "Too long (up to 60 characters): {line}" and "Up to 100 items at a time."
+- The message: "{count} added", "{count} updated", "{count} already on the list", only the parts that aren't 0, joined with " · ". In "+", after the list's name: "In Supermarket: 2 added". A tapped suggestion there still says "Added to {list}: {name}".
+- Errors, under the field: "Too long (up to 60 characters): {line}" (the line's first 40 characters) and "Up to 100 items at a time."
