@@ -6,6 +6,7 @@ import { LiveRefresh } from "../../../LiveRefresh";
 import { shoppingPage } from "../../../shopping-server";
 import { hasChecked, loadList, notGoingText } from "../load";
 import { ListEnded } from "../ListEnded";
+import { TypedTextKeeper } from "../TypedText";
 import { ShopView } from "./ShopView";
 
 /**
@@ -21,11 +22,18 @@ export default async function ShopPage({ params }: { params: Promise<{ id: strin
   const { id } = await params;
   const t = await getTranslations("shopping");
   const loaded = await loadList(user, { memberId: member.id, timeZone: house.timeZone }, id);
-  if ("ended" in loaded) return <ListEnded ended={loaded.ended} />;
+  // The keeper is around both screens, so typed text outlives the add field (spec 014, AC-3.6).
+  if ("ended" in loaded) {
+    return (
+      <TypedTextKeeper key={id}>
+        <ListEnded ended={loaded.ended} />
+      </TypedTextKeeper>
+    );
+  }
   const list = loaded;
 
   return (
-    <>
+    <TypedTextKeeper key={id}>
       <TopBar
         title={list.title}
         back={{ href: `/shopping/lists/${list.list.id}`, label: t("shop.back") }}
@@ -49,6 +57,6 @@ export default async function ShopPage({ params }: { params: Promise<{ id: strin
           <Text tone="muted">{notGoingText(t, list.shopper)}</Text>
         )}
       </PageBody>
-    </>
+    </TypedTextKeeper>
   );
 }

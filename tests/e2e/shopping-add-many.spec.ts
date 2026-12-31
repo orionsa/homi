@@ -3,18 +3,22 @@ import type { Page, TestInfo } from "@playwright/test";
 import {
   addDefaultCategories,
   addFinishedTrip,
+  addQuickListTo,
   addShoppingTo,
   currentTripOf,
   expect,
   houseOfTwo,
   test,
   tripItemsOf,
+  type E2eHouse,
   type E2eNewcomer,
 } from "./fixtures";
 import {
   addToShopping,
+  firstJoin,
   hydrated,
   isHebrew,
+  quietNetwork,
   quickAdd,
   shoppingAddButton,
   shoppingField,
@@ -44,6 +48,11 @@ const TEXT = {
     notSaved: "לא נשמר. אפשר לנסות שוב.",
     tryAgain: "לנסות שוב",
     ended: "הרשימה הזאת הסתיימה בינתיים",
+    notFound: "לא מצאנו את זה. ייתכן שזה נמחק.",
+    finishedHere: "הרשימה המהירה הזאת הסתיימה",
+    deletedHere: "הרשימה הזאת נמחקה",
+    deleteList: "מחיקת הרשימה",
+    typedToCopy: "מה שהקלדת, להעתקה",
     alreadyOnList: "הפריט כבר ברשימה. אפשר לשנות כאן את הכמות.",
     dairy: "מוצרי חלב וביצים",
     other: "אחר",
@@ -70,6 +79,11 @@ const TEXT = {
     notSaved: "Not saved. Try again.",
     tryAgain: "Try again",
     ended: "This list was finished in the meantime",
+    notFound: "This wasn't found. It may have been deleted.",
+    finishedHere: "This quick list is finished",
+    deletedHere: "This list was deleted",
+    deleteList: "Delete list",
+    typedToCopy: "What you typed, to copy",
     alreadyOnList: "This is already on the list. You can change its quantity here.",
     dairy: "Dairy and eggs",
     other: "Other",
@@ -81,7 +95,9 @@ const TEXT = {
   },
 };
 
-const textOf = (testInfo: TestInfo) => TEXT[isHebrew(testInfo.project.use.locale) ? "he" : "en"];
+type Text = (typeof TEXT)["he" | "en"];
+const textOf = (testInfo: TestInfo): Text =>
+  TEXT[isHebrew(testInfo.project.use.locale) ? "he" : "en"];
 
 async function shoppingHouse(
   newcomer: E2eNewcomer,
@@ -462,6 +478,182 @@ test("014 a list finished while typing: the text stays, and Add goes to the new 
   }).toPass();
   expect(Object.keys(await quantities(newTrip))).toHaveLength(2);
   expect(Object.keys(await quantities(list.tripId))).toEqual([text.names.eggs]);
+});
+
+/** Finishes a quick list as the other adult, with one thing bought. */
+const finishQuick = (house: E2eHouse, listId: string, text: Text) =>
+  addFinishedTrip(house.houseId, listId, {
+    finishedBy: house.adultId,
+    storeName: text.pharmacy,
+    must: 1000,
+    notMust: 0,
+    finishedAt: new Date(),
+    items: [{ name: text.names.eggs, group: "dairy", bought: true }],
+  });
+
+/** Deletes a list with its button, in another tab. A recurring list has it in its settings. */
+async function deleteElsewhere(page: Page, listId: string, text: Text, settings = "") {
+  const elsewhere = await page.context().newPage();
+  await elsewhere.goto(`/shopping/lists/${listId}${settings}`);
+  await hydrated(elsewhere);
+  await elsewhere.getByRole("button", { name: text.deleteList }).click();
+  await elsewhere.waitForURL((url) => url.pathname === "/shopping");
+  await elsewhere.close();
+}
+
+/** The screen draws itself again, as when the phone wakes: no tap on Add. */
+const wake = (page: Page) =>
+  page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+
+/** The kept text as a person copies it: selected, with its line breaks. */
+async function expectToCopy(page: Page, text: Text, typed: string) {
+  await expect(page.getByRole("heading", { name: text.typedToCopy })).toBeVisible();
+  const kept = page.getByRole("main").getByText(typed.split("\n")[0]!);
+  await expect(kept).toBeVisible();
+  const selected = await kept.evaluate((element) => {
+    const selection = window.getSelection()!;
+    selection.selectAllChildren(element);
+    return selection.toString();
+  });
+  expect(selected.trim()).toBe(typed);
+}
+
+for (const [where, path] of [
+  ["on its page", ""],
+  ["in shopping mode", "/shop"],
+] as const) {
+  test(`014 AC-3.6 text typed into a quick list stays when the list is finished, ${where}`, async ({
+    page,
+    newcomer,
+    outsider,
+  }, testInfo) => {
+    const text = textOf(testInfo);
+    const { house } = await shoppingHouse(newcomer, outsider, testInfo);
+    const quick = await addQuickListTo(house.houseId);
+    // No live updates here, or the screen could change before the tap.
+    await page.routeWebSocket(/realtime/, () => {});
+    await open(page, newcomer, `/shopping/lists/${quick.listId}${path}`);
+    const typed = `${text.milk}\n${text.lines[4]}\n${text.rice}`;
+    await shoppingField(page).fill(typed);
+    await finishQuick(house, quick.listId, text);
+    await shoppingAddButton(page).click();
+    await expect(page.getByText(text.finishedHere)).toBeVisible();
+    await expectToCopy(page, text, typed);
+    // Nothing was added.
+    expect(Object.keys(await quantities(quick.tripId))).toEqual([text.names.eggs]);
+  });
+
+  test(`014 AC-3.6 text typed into a quick list stays when the list is deleted, ${where}`, async ({
+    page,
+    newcomer,
+    outsider,
+  }, testInfo) => {
+    const text = textOf(testInfo);
+    const { house } = await shoppingHouse(newcomer, outsider, testInfo);
+    const quick = await addQuickListTo(house.houseId);
+    await page.routeWebSocket(/realtime/, () => {});
+    await open(page, newcomer, `/shopping/lists/${quick.listId}${path}`);
+    const typed = `${text.milk}\n${text.lines[4]}\n${text.rice}`;
+    await shoppingField(page).fill(typed);
+    await deleteElsewhere(page, quick.listId, text);
+    await shoppingAddButton(page).click();
+    await expect(page.getByText(text.deletedHere)).toBeVisible();
+    await expectToCopy(page, text, typed);
+    expect(await tripItemsOf(quick.tripId)).toEqual([]);
+  });
+}
+
+test("014 AC-3.6 text stays when the screen changes by itself, and goes once the person leaves", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = textOf(testInfo);
+  const { house } = await shoppingHouse(newcomer, outsider, testInfo);
+  const quick = await addQuickListTo(house.houseId);
+  const other = await addQuickListTo(house.houseId);
+  await page.routeWebSocket(/realtime/, () => {});
+  await open(page, newcomer, `/shopping/lists/${quick.listId}`);
+  await shoppingField(page).fill(`${text.milk}\n${text.rice}`);
+  await finishQuick(house, quick.listId, text);
+  await wake(page);
+  await expect(page.getByText(text.finishedHere)).toBeVisible();
+  await expectToCopy(page, text, `${text.milk}\n${text.rice}`);
+
+  // Leaving and coming back: the text is gone.
+  await page.getByRole("main").getByRole("link").click();
+  await page.waitForURL((url) => url.pathname === "/shopping");
+  await page.goBack();
+  await expect(page.getByText(text.finishedHere)).toBeVisible();
+  await expect(page.getByText(text.typedToCopy)).toHaveCount(0);
+
+  // Another list, reached by tapping, never shows it; with nothing typed the screen is as before.
+  await page.getByRole("main").getByRole("link").click();
+  await page.waitForURL((url) => url.pathname === "/shopping");
+  // Supermarket first, then the quick list that's left.
+  await page.getByRole("main").getByRole("listitem").nth(1).getByRole("button").click();
+  await page.waitForURL((url) => url.pathname === `/shopping/lists/${other.listId}`);
+  await expect(shoppingField(page)).toHaveValue("");
+  await shoppingField(page).fill("\n  \n");
+  await finishQuick(house, other.listId, text);
+  await wake(page);
+  await expect(page.getByText(text.finishedHere)).toBeVisible();
+  await expect(page.getByText(text.typedToCopy)).toHaveCount(0);
+});
+
+test("014 AC-3.6 text typed into a recurring list that's deleted stays too; plus stays on its list", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = textOf(testInfo);
+  const { list } = await shoppingHouse(newcomer, outsider, testInfo, {
+    otherLists: [text.pharmacy],
+  });
+  const pharmacy = list.others[0]!;
+  await page.routeWebSocket(/realtime/, () => {});
+  await open(page, newcomer, `/shopping/lists/${pharmacy.listId}`);
+  // "+" is open on the same list, in another tab.
+  const plus = await page.context().newPage();
+  await plus.goto(`/shopping/add?list=${pharmacy.listId}`);
+  await hydrated(plus);
+  // Hebrew and English lines together.
+  const typed = `${TEXT.he.milk}\n2 pita bread`;
+  await shoppingField(page).fill(typed);
+  await shoppingField(plus).fill(typed);
+  await deleteElsewhere(page, pharmacy.listId, text, "/settings");
+  await shoppingAddButton(page).click();
+  await expect(page.getByText(text.deletedHere)).toBeVisible();
+  await expectToCopy(page, text, typed);
+
+  // "+" says it wasn't found, and doesn't move to another list by itself.
+  await shoppingAddButton(plus).click();
+  await expect(plus.getByText(text.notFound).first()).toBeVisible();
+  await quietNetwork(plus);
+  await expect(plus.getByLabel(text.list, { exact: true }).locator("option:checked")).toHaveText(
+    text.pharmacy,
+  );
+  await expect(shoppingField(plus)).toHaveValue(typed);
+  expect(await tripItemsOf(list.tripId)).toEqual([]);
+});
+
+test("014 AC-3.6 text stays when a live update says the quick list was deleted", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = textOf(testInfo);
+  const { house } = await shoppingHouse(newcomer, outsider, testInfo);
+  const quick = await addQuickListTo(house.houseId);
+  const joined = firstJoin(page, house.houseId);
+  await open(page, newcomer, `/shopping/lists/${quick.listId}`);
+  expect(await joined).toBe("ok");
+  // The refresh that joining brings is done: a later change can only come live.
+  await quietNetwork(page);
+  await shoppingField(page).fill(`${text.milk}\n${text.rice}`);
+  await deleteElsewhere(page, quick.listId, text);
+  await expect(page.getByText(text.deletedHere)).toBeVisible();
+  await expectToCopy(page, text, `${text.milk}\n${text.rice}`);
 });
 
 test("014 SC-002 thirty pasted items show within 2 seconds", async ({

@@ -159,11 +159,11 @@ No separate task: each task below stands on what exists.
 
 **Independent test**: type three lines into a quick list, delete it in another browser, and copy the lines from the screen that says so.
 
-- [ ] T005 [US3] Keep the typed text on screen when a quick list ends, in (shell)/shopping/lists/[id]/ListEnded.tsx
+- [x] T005 [US3] Keep the typed text on screen when a quick list ends, in (shell)/shopping/lists/[id]/ListEnded.tsx
   - **Blocked by**: T004 (#182 merged)
   - **Covers**: AC-3.6
   - **Files**:
-    - (shell)/shopping/lists/[id]/ListEnded.tsx, AddItemField.tsx, page.tsx, shop/page.tsx;
+    - (shell)/shopping/lists/[id]/TypedText.tsx (new: keeps the text while the screen changes), ListEnded.tsx, AddItemField.tsx, page.tsx, shop/page.tsx;
     - messages/he.json, messages/en.json (one label for the kept text);
     - tests/e2e/shopping-add-many.spec.ts;
     - docs/architecture/architecture.md (change-log line), docs/product/shopping.md (one sentence).
@@ -172,7 +172,8 @@ No separate task: each task below stands on what exists.
     - It's the same whether the screen changes by itself (live update) or after Add is refused.
     - With an empty field, the screen is as it is today.
     - The text stays in the browser, for that list only: it isn't sent or stored on the server, and it's gone once the person leaves the screen.
-    - Recurring lists don't change: their text stays in the field and goes to the new list.
+    - A recurring list that's finished doesn't change: its text stays in the field and goes to the new list. One that's deleted has no new list, so it shows the text too, on the same screen.
+    - After Add is refused because the list was deleted, the screen says so (before, it stayed as it was, with only a message). In "+", nothing changes: it doesn't move to another list by itself.
   - **Tests**:
     - Browser "014 AC-3.6 text typed into a quick list stays when the list is finished", after a refused Add, on the list's page and in shopping mode; and the same when it's deleted.
     - Browser "014 AC-3.6 text stays when the screen changes by itself" (live update; runs in CI).
