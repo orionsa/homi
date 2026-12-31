@@ -24,6 +24,7 @@ The list of every setting and where it lives is the source of truth: [specs/001-
 - 2026-12-13: Part 2.7: Realtime's "Allow public access to channels" is off on both projects, for shopping's live updates (spec 005, T003).
 - 2026-12-25: New part 9: the "Homi Drive" client, the two Google APIs and the token key for the export to Google Sheets (spec 011, T005).
 - 2026-12-26: Part 9 also covers Google Calendar sync: one more Google service and one more permission, with the same client and settings (spec 013, T004).
+- 2026-12-31: Part 4.4: the Vercel token is no longer needed as a Dependabot secret; the preview checks are skipped for Dependabot's pull requests (decision #112).
 
 ## Ground rules
 
@@ -300,7 +301,7 @@ Project → **Settings → Environment Variables** (on the Homi project, never a
 
 Never put a production value in the Preview environment.
 
-The `preview-environment` check (task T023) runs on every pull request and fails, naming what to fix, if:
+The `preview-environment` check (task T023) runs on every pull request except Dependabot's (4.4) and fails, naming what to fix, if:
 
 - a Preview setting above is missing, or `NEXT_PUBLIC_APP_URL` is set for Preview;
 - Preview's `HOMI_ENV` isn't `test`, or its `NEXT_PUBLIC_SUPABASE_URL` isn't the `homi-test` URL;
@@ -318,8 +319,8 @@ Task T023 adds a check that previews really point at `homi-test`. It needs a Ver
 - Vercel tokens can't be limited to read-only. The check script only reads, and the token lives only in GitHub secrets. If Vercel offers a read-only option when you create it, choose it.
 - On a Hobby account the token reaches every project in the account, not just Homi, because separate teams need a paid plan. If the account also holds other projects, a leaked token would expose them too. Keep the expiry short, or use a separate Vercel account for Homi if that's not acceptable.
 - Save it in your password manager, then add it as the GitHub secret `VERCEL_READ_TOKEN`.
-- Add the same value as a **Dependabot** secret named `VERCEL_READ_TOKEN`: Repository → **Settings → Secrets and variables → Dependabot → New repository secret**. Dependabot's pull requests can't read Actions secrets, so without it their preview checks fail.
-- When you renew the token, update both secrets.
+- Dependabot's pull requests can't read this secret, so both preview checks are skipped for them (decision #112). No Dependabot secret is needed.
+- When you renew the token, update the secret.
 
 ### 4.5 Fixed test address
 
@@ -501,7 +502,7 @@ Tick as you go (in your own notes, not in this file).
 | `SUPABASE_TEST_PROJECT_REF`, `SUPABASE_PROD_PROJECT_REF` | GitHub variables | T024 |
 | `SUPABASE_TEST_DB_PASSWORD`, `SUPABASE_PROD_DB_PASSWORD` | GitHub secrets | T024 |
 | `TEST_USER_PASSWORD` | GitHub secret + Vercel Preview | T023 |
-| `VERCEL_READ_TOKEN` | GitHub secret + Dependabot secret | T023 |
+| `VERCEL_READ_TOKEN` | GitHub secret | T023 |
 | `VERCEL_TEST_DEPLOY_HOOK` (4.5) | GitHub secret | Fixed test address |
 | Vercel automation bypass secret (4.6) | Password manager, then `homi-test` Vault `homi_vercel_bypass` | T026 |
 | Vault `homi_app_url`, `homi_job_secret` (4.6) | `homi-test` and `homi-prod` Vault | T026 |

@@ -5,8 +5,11 @@
 # Vercel. They run on the pull request (not on Vercel's events), so they show
 # up as checks on it; the protection check waits for the preview to be ready.
 #
-# They need the VERCEL_READ_TOKEN secret (accounts-setup.md, part 4.4). For
-# Dependabot's pull requests it must also be a Dependabot secret.
+# They need the VERCEL_READ_TOKEN secret (accounts-setup.md, part 4.4).
+#
+# Both are skipped (which counts as passing) for Dependabot's pull requests,
+# which can't read that secret (decision #112). They check Vercel's settings,
+# which a package update can't change, and every other pull request checks them.
 
 name: Preview
 
@@ -25,6 +28,7 @@ concurrency:
 jobs:
   preview-environment:
     name: preview-environment
+    if: github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -44,6 +48,7 @@ jobs:
 
   preview-protection:
     name: preview-protection
+    if: github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
     # The script waits up to 15 minutes for Vercel to finish the preview.
     timeout-minutes: 20
