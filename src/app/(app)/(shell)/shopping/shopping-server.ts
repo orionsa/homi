@@ -48,8 +48,10 @@ export function revalidateShopping(): void {
  * module's refusal code ("shoppingErrors" in messages/*.json), or "invalid"
  * for input that fails its checks. Anything else is a real fault, thrown on.
  */
-export function shoppingErrorOf(error: unknown): { code: ShoppingErrorCode } {
-  if (isShoppingError(error)) return { code: error.code };
+export function shoppingErrorOf(error: unknown): { code: ShoppingErrorCode; line?: string } {
+  if (isShoppingError(error)) {
+    return { code: error.code, ...(error.line === undefined ? {} : { line: error.line }) };
+  }
   if (error instanceof ZodError) return { code: "invalid" };
   throw error;
 }

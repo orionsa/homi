@@ -118,6 +118,8 @@ export function SuggestingTextArea({
   function changed(event: ChangeEvent<HTMLTextAreaElement>) {
     completed.current = null;
     onChange(event.target.value);
+    // Always told: the same text can be typed again after the field was emptied.
+    told.current = "";
     cursorOn(event.target.value, event.target.selectionStart);
     setActive(null);
     setOpen(true);
@@ -205,7 +207,7 @@ export function SuggestingTextArea({
         </p>
       ) : null}
       {/* The list hangs from the button's bottom edge, so it never covers it. */}
-      <div className="relative">
+      <div className="relative mt-1.5">
         <Button
           fullWidth
           loading={busy}

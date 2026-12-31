@@ -5,26 +5,42 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { isolate } from "@/lib/format";
-import type { Suggestion } from "@/modules/shopping";
-import { Combobox, type ComboboxChoice } from "@/ui";
+import { itemLines, readLine } from "@/lib/item-lines";
+import type { ShoppingErrorCode, Suggestion } from "@/modules/shopping";
+import { SuggestingTextArea } from "@/ui";
 
-import { addItemAction, suggestAction } from "./actions";
+import { addItemAction, addItemsAction, suggestAction } from "./actions";
+import { completeLine, linesLeft, shortened } from "./add-lines";
 import { useNotSaved } from "./not-saved";
 
-/** How long typing pauses before suggestions are fetched (research R3: at most every 200 ms). */
+/** How long typing pauses before suggestions are fetched (spec 005, research R3: at most every 200 ms). */
 const SUGGEST_AFTER_MS = 200;
 
-export type Added = { itemId: string; existing: boolean; name: string };
+/** What one add did. One of the three is set. */
+export type Added = {
+  /** The name was on the list already and nothing changed: that item, to show (AC-3.2). */
+  existingId?: string;
+  /** A tapped suggestion's name, now on the list. */
+  name?: string;
+  /** What Add did, in words: "2 added · 1 updated" (AC-1.3). */
+  summary?: string;
+};
+
+type Refusal = { code: ShoppingErrorCode; line?: string };
 
 /**
- * The add field (spec 005, AC-1.2, AC-1.3, AC-1.8, AC-1.9): suggestions as
- * you type (one tap adds one), Enter adds what was typed. Adding waits for
- * the server; `onAdded` runs once it's saved (the list page shows it, quick
- * add goes back). `onAdded` returns "done" when the field is finished with
- * (quick add leaves the screen): it then takes no more adds. If an add isn't
- * saved, it says so (AC-1.7); when the list was finished meanwhile, the
- * screen is drawn again, so the next add goes to the list's new current list.
- * Used on a list's page and in quick add.
+ * The add field (spec 014): one item per line, typed or pasted, and one tap
+ * on Add saves them all. Suggestions are for the line the cursor is on: with
+ * one line a tap adds it at once (AC-1.6), with several it completes its line
+ * (AC-1.7).
+ *
+ * Adding waits for the server. The text goes only once it's saved, so nothing
+ * typed is ever lost (AC-3.5); what's typed meanwhile stays. `onAdded` runs
+ * once it's saved (the list page shows it, quick add goes back). It returns
+ * "done" when the field is finished with (quick add leaves the screen): it
+ * then takes no more adds. When the list was finished meanwhile, the screen is
+ * drawn again, so the next Add goes to the list's new current list.
+ * Used on a list's page, in shopping mode and in quick add.
  */
 export function AddItemField({
   listId,
@@ -38,81 +54,170 @@ export function AddItemField({
   const t = useTranslations("shopping");
   const router = useRouter();
   const notSaved = useNotSaved();
-  const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
+  const [text, setText] = useState("");
+  // The name on the cursor's line, without its number.
+  const [typedName, setTypedName] = useState("");
+  // Suggestions are one list's: quick add can switch lists under the text.
+  const [found, setFound] = useState<{ listId: string; suggestions: Suggestion[] } | null>(null);
+  const [error, setError] = useState<string>();
+  const [busy, setBusy] = useState(false);
   const typing = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const latest = useRef("");
-  // An add in progress: a second Enter waits for it. The field stays enabled,
-  // so the phone's keyboard stays open for the next item.
+  const latestName = useRef("");
+  // The text now, for "Try again" on an older message.
+  const latestText = useRef("");
+  // An add in progress: a second tap does nothing.
   const adding = useRef(false);
 
   useEffect(() => () => clearTimeout(typing.current ?? undefined), []);
 
-  function typed(text: string) {
-    latest.current = text;
+  const lines = itemLines(text);
+  const typed = typedName.toLocaleLowerCase();
+  // The last answer, narrowed to what's typed since.
+  const suggestions =
+    found?.listId === listId && typed.length >= 2
+      ? found.suggestions.filter((each) => each.name.toLocaleLowerCase().includes(typed))
+      : [];
+
+  function write(next: string) {
+    latestText.current = next;
+    setText(next);
+  }
+
+  function onLine(line: string) {
+    const name = readLine(itemLines(line)[0] ?? "").name;
+    latestName.current = name;
+    setTypedName(name);
     clearTimeout(typing.current ?? undefined);
-    if (text.trim().length < 2) {
-      setSuggestions([]);
+    if (name.length < 2) {
+      setFound(null);
       return;
     }
     typing.current = setTimeout(async () => {
       try {
-        const found = await suggestAction(listId, text);
-        // An answer for text that's no longer in the field is dropped.
-        if (latest.current === text) setSuggestions(found);
+        const answer = await suggestAction(listId, name);
+        // An answer for a name that's no longer on the line is dropped.
+        if (latestName.current === name) setFound({ listId, suggestions: answer });
       } catch {
         // Suggestions are a help: without them, a typed name can still be added.
       }
     }, SUGGEST_AFTER_MS);
   }
 
-  async function add(choice: ComboboxChoice) {
-    const suggestion = choice.id === null ? undefined : suggestions[Number(choice.id)];
-    const name = suggestion?.name ?? choice.name;
-    const input = {
-      tripId,
-      name,
-      ...(suggestion?.regularItemId ? { regularItemId: suggestion.regularItemId } : {}),
-    };
-    if (adding.current) return;
-    adding.current = true;
-    setSuggestions([]);
-    let done = false;
-    try {
-      const result = await addItemAction(listId, input);
-      if ("error" in result) {
-        notSaved(() => add(choice), result.error.code);
-        // Finished in the meantime: fetch the list's new current list.
-        if (result.error.code === "not-current") router.refresh();
-        return;
-      }
-      done = (await onAdded(result)) === "done";
-    } catch {
-      notSaved(() => add(choice));
-    } finally {
-      // Once done, the field stays blocked: a second tap can't add again.
-      adding.current = done;
+  function noSuggestions() {
+    clearTimeout(typing.current ?? undefined);
+    latestName.current = "";
+    setTypedName("");
+    setFound(null);
+  }
+
+  /** Says why it wasn't saved: what's wrong with the text under the field, anything else as a message. */
+  function refused({ code, line }: Refusal) {
+    if (code === "line-too-long" && line) {
+      setError(t("add.tooLong", { line: isolate(shortened(line)) }));
+    } else if (code === "too-many-lines") {
+      setError(t("add.tooMany"));
+    } else {
+      notSaved(() => {}, code);
+      // Finished in the meantime: fetch the list's new current list.
+      if (code === "not-current") router.refresh();
     }
   }
 
+  /** Sends one add, and once it's saved takes `sent` out of the field. */
+  async function save(
+    sent: string,
+    send: () => Promise<Added | { error: Refusal }>,
+    retry: () => void,
+  ) {
+    if (adding.current) return;
+    adding.current = true;
+    setBusy(true);
+    setError(undefined);
+    noSuggestions();
+    let done = false;
+    try {
+      const result = await send();
+      if ("error" in result) {
+        refused(result.error);
+        return;
+      }
+      write(linesLeft(latestText.current, sent));
+      done = (await onAdded(result)) === "done";
+    } catch {
+      notSaved(retry);
+    } finally {
+      // Once done, the field stays blocked: a second tap can't add again.
+      adding.current = done;
+      setBusy(done);
+    }
+  }
+
+  /** Adds every line there is now, also when it's tried again. */
+  function addAll() {
+    const sent = latestText.current;
+    const toAdd = itemLines(sent);
+    if (toAdd.length === 0) return;
+    void save(
+      sent,
+      async () => {
+        const result = await addItemsAction(listId, { tripId, lines: toAdd });
+        if ("error" in result) return result;
+        if (result.existingId) return { existingId: result.existingId };
+        const { added, updated, unchanged } = result;
+        const parts = [
+          added > 0 ? t("add.added", { count: added }) : null,
+          updated > 0 ? t("add.updated", { count: updated }) : null,
+          unchanged > 0 ? t("add.unchanged", { count: unchanged }) : null,
+        ];
+        return { summary: parts.filter((part) => part !== null).join(" · ") };
+      },
+      addAll,
+    );
+  }
+
+  /** Adds the one line's suggestion, with the quantity typed on the line (AC-1.6). */
+  function addSuggestion(suggestion: Suggestion, sent: string) {
+    const quantity = readLine(itemLines(sent)[0] ?? "").quantity;
+    void save(
+      sent,
+      async () => {
+        const result = await addItemAction(listId, {
+          tripId,
+          name: suggestion.name,
+          ...(suggestion.regularItemId ? { regularItemId: suggestion.regularItemId } : {}),
+          ...(quantity ? { quantity } : {}),
+        });
+        if ("error" in result) return result;
+        return result.existing ? { existingId: result.itemId } : { name: result.name };
+      },
+      () => addSuggestion(suggestion, sent),
+    );
+  }
+
   return (
-    <Combobox
+    <SuggestingTextArea
       label={t("add.label")}
-      // Each suggestion's place in the list stands in for its id.
-      options={suggestions.map((suggestion, index) => ({
-        id: String(index),
-        name: suggestion.name,
-      }))}
-      value={[]}
-      onChange={(chosen) => {
-        if (chosen[0]) void add(chosen[0]);
+      error={error}
+      value={text}
+      onChange={(next) => {
+        write(next);
+        setError(undefined);
       }}
-      onTextChange={typed}
-      keepTypedOnBlur={false}
-      createFirst
-      createLabel={(name) => t("add.create", { name: isolate(name) })}
-      removeLabel={(name) => name}
-      maxLength={60}
-      maxSuggestions={8}
+      onLineChange={onLine}
+      suggestions={suggestions.map((suggestion) => suggestion.name)}
+      onPick={(index, line) => {
+        const suggestion = suggestions[index]!;
+        if (lines.length > 1) {
+          write(completeLine(text, line, suggestion.name));
+          noSuggestions();
+        } else {
+          addSuggestion(suggestion, text);
+        }
+      }}
+      submitLabel={t("add.submit", { count: lines.length })}
+      submitDisabled={lines.length === 0}
+      onSubmit={addAll}
+      busy={busy}
     />
   );
 }

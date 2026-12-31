@@ -119,14 +119,14 @@ No separate task: each task below stands on what exists.
     2. Type a word that has a suggestion: the list opens under the button and doesn't cover it. Pick one with a click, and one with the arrow keys and Enter.
     3. Repeat step 1 in Hebrew at 320 px wide.
 
-- [ ] T004 [US1] Switch the add field to many lines on the list, in shopping mode and in "+", in (shell)/shopping/lists/[id]/AddItemField.tsx
+- [x] T004 [US1] Switch the add field to many lines on the list, in shopping mode and in "+", in (shell)/shopping/lists/[id]/AddItemField.tsx
   - **Blocked by**: T002, T003
   - **Covers**: AC-1.1, AC-1.2, AC-1.3, AC-1.6, AC-1.7, AC-1.8, AC-2.3, AC-3.2, AC-3.4, AC-3.5
   - **Files**:
-    - (shell)/shopping/lists/[id]/AddItemField.tsx, actions.ts, ListView.tsx, shop/ShopView.tsx, (shell)/shopping/add/QuickAddItem.tsx;
+    - (shell)/shopping/lists/[id]/AddItemField.tsx, add-lines.ts and add-lines.test.ts (new: completing a line, and what stays in the field after saving), actions.ts, ListView.tsx, shop/ShopView.tsx, (shell)/shopping/add/QuickAddItem.tsx, (shell)/shopping/shopping-server.ts (a refusal carries its line);
     - src/ui/components/Combobox.tsx (remove `createFirst`, `keepTypedOnBlur`, `onTextChange` and `maxSuggestions` if nothing else uses them), src/ui/components/MoneyDisplay.test.tsx (their tests), docs/architecture/ui-components.md;
     - messages/he.json, messages/en.json;
-    - tests/e2e/shopping-add-many.spec.ts (new); tests/e2e/shopping-list.spec.ts, shopping-live.spec.ts, shopping-quick.spec.ts, shopping-mode.spec.ts, shopping-add.spec.ts (the Add button instead of Enter);
+    - tests/e2e/shopping-add-many.spec.ts (new), tests/e2e/helpers.ts (the field and its button); tests/e2e/shopping-list.spec.ts, shopping-live.spec.ts, shopping-quick.spec.ts, shopping-mode.spec.ts, shopping-add.spec.ts (the Add button instead of Enter);
     - docs/architecture/architecture.md (change-log line), docs/pre-production-checks.md, specs/005-shopping/spec.md (a note that spec 014 changed AC-1.2, AC-1.3 and AC-1.8).
   - **Acceptance criteria**:
     - `addItemsAction` as in [contracts/shopping.md](contracts/shopping.md#action), and the texts there, in he and en with the right plurals.

@@ -56,6 +56,7 @@ Claude adds a check here, in the same pull request, whenever a task has a manual
 
 ## Keyboard and sharing
 
+- [ ] **Pasting a shopping list.** Copy a list with one item per line from WhatsApp or Notes and paste it into a shopping list's add field: every line is its own item, and "Add … items" counts them. Then type two items: the keyboard's Enter key makes a new line and adds nothing. On iPhone and on Android. *(spec 014, T004, AC-1.1; switches: `shopping` and `finance`)*
 - [x] **Amount keypad.** In money's quick add, tap the amount field: the keypad has a decimal point, on iPhone and on Android. *(spec 003, T006; switch: `finance`)*
 - [x] **Sharing an invite link.** Members → invite: "Share" opens the phone's share sheet with the link, and sending it in a chat app works. *(spec 002, T011; switch: none)*
 

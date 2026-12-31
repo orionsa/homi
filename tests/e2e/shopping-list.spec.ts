@@ -11,7 +11,7 @@ import {
   type E2eNewcomer,
   type E2eShoppingList,
 } from "./fixtures";
-import { hydrated, isHebrew, signInTo } from "./helpers";
+import { addToShopping, hydrated, isHebrew, shoppingField, signInTo } from "./helpers";
 
 // Spec 005, T008: Shopping, a list's page, the add field and the item sheet
 // (User Story 1), on both phone profiles and in both languages. Each test has
@@ -22,7 +22,6 @@ const TEXT = {
     title: "קניות",
     supermarket: "סופרמרקט",
     lists: "רשימות",
-    add: "הוספת פריט",
     count: (n: number) => (n === 1 ? "פריט אחד" : `${n} פריטים`),
     quantity: "כמות",
     note: "הערה",
@@ -57,7 +56,6 @@ const TEXT = {
     title: "Shopping",
     supermarket: "Supermarket",
     lists: "Lists",
-    add: "Add an item",
     count: (n: number) => (n === 1 ? "1 item" : `${n} items`),
     quantity: "Quantity",
     note: "Note",
@@ -90,8 +88,6 @@ const TEXT = {
   },
 };
 
-type Text = (typeof TEXT)["en"];
-
 const languageOf = (testInfo: TestInfo) => (isHebrew(testInfo.project.use.locale) ? "he" : "en");
 
 /** A house of its own, with its money categories and a Supermarket list. */
@@ -119,8 +115,6 @@ const groupOf = (page: Page, group: string) => page.getByRole("region", { name: 
 /** An item's row on the list: a button named by everything on it. */
 const itemRow = (page: Page, name: string) =>
   page.getByRole("main").getByRole("button", { name: new RegExp(`^\\W*${name}`) });
-
-const addField = (page: Page, text: Text) => page.getByRole("combobox", { name: text.add });
 
 const sheet = (page: Page) => page.getByRole("dialog");
 
@@ -207,7 +201,7 @@ test("005 AC-1.2 a suggestion adds an item in one tap", async ({
     regulars: [{ name: text.milk, group: "dairy", quantity: "2" }],
   });
   await openList(page, newcomer, list);
-  await addField(page, text).pressSequentially(text.milkTyped);
+  await shoppingField(page).pressSequentially(text.milkTyped);
   const suggestion = page.getByRole("option", { name: text.milk, exact: true });
   await expect(suggestion).toBeVisible();
   await suggestion.click();
@@ -228,13 +222,12 @@ test("005 AC-1.3 a new typed item lands in Other and its group can change", asyn
   const text = TEXT[languageOf(testInfo)];
   const { list } = await shoppingHouse(newcomer, outsider, testInfo);
   await openList(page, newcomer, list);
-  // Enter adds what was typed.
-  await addField(page, text).fill(text.batteries);
-  await addField(page, text).press("Enter");
+  // Add adds what was typed (spec 014).
+  await addToShopping(page, text.batteries);
   await expect(groupOf(page, text.groups.other)).toContainText(text.batteries);
-  await expect(addField(page, text)).toHaveValue("");
+  await expect(shoppingField(page)).toHaveValue("");
   // Ready for the next item: the field keeps the focus (and a phone its keyboard).
-  await expect(addField(page, text)).toBeFocused();
+  await expect(shoppingField(page)).toBeFocused();
 
   await itemRow(page, text.batteries).click();
   await sheet(page).getByLabel(text.group).selectOption({ label: text.groups.cleaning });
@@ -318,8 +311,7 @@ test("005 AC-1.7 an add, change, remove or undo that fails says it wasn't saved"
   let allowActions = await failActions(page);
 
   // Adding.
-  await addField(page, text).fill(text.batteries);
-  await addField(page, text).press("Enter");
+  await addToShopping(page, text.batteries);
   await expect(notSaved).toHaveCount(1);
   await expect(tryAgain).toBeVisible();
   await expect(itemRow(page, text.batteries)).toHaveCount(0);
@@ -374,8 +366,7 @@ test("005 AC-1.8 adding the same name opens the existing item", async ({
   });
   await openList(page, newcomer, list);
   // The same name, in other letters' case and with extra spaces.
-  await addField(page, text).fill(`  ${text.batteries.toUpperCase()} `);
-  await addField(page, text).press("Enter");
+  await addToShopping(page, `  ${text.batteries.toUpperCase()} `);
   await expect(sheet(page)).toBeVisible();
   await expect(sheet(page).getByRole("status")).toHaveText(text.alreadyOnList);
   await expect(sheet(page).getByLabel(text.quantity)).toHaveValue("4");
