@@ -942,7 +942,8 @@
       "finishedText": "It's no longer on Shopping.",
       "deleted": "This list was deleted",
       "deletedText": "It can be restored from Shopping settings → Deleted.",
-      "toShopping": "Back to Shopping"
+      "toShopping": "Back to Shopping",
+      "typed": "What you typed, to copy"
     },
     "history": {
       "open": "History",

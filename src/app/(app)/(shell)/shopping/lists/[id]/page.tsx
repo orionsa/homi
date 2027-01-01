@@ -11,6 +11,7 @@ import { ListView } from "./ListView";
 import { DeleteListButton } from "./settings/DeleteListButton";
 import { hasChecked, loadList } from "./load";
 import { ListEnded } from "./ListEnded";
+import { TypedTextKeeper } from "./TypedText";
 
 /**
  * A list (spec 005, AC-1.1–1.5, AC-1.8, AC-3.3; contracts/routes.md
@@ -33,7 +34,14 @@ export default async function ListPage({
   const { existing } = await searchParams;
   const t = await getTranslations("shopping");
   const loaded = await loadList(user, { memberId: member.id, timeZone: house.timeZone }, id);
-  if ("ended" in loaded) return <ListEnded ended={loaded.ended} />;
+  // The keeper is around both screens, so typed text outlives the add field (spec 014, AC-3.6).
+  if ("ended" in loaded) {
+    return (
+      <TypedTextKeeper key={id}>
+        <ListEnded ended={loaded.ended} />
+      </TypedTextKeeper>
+    );
+  }
   const list = loaded;
   const inNewLook = (await getDesign()).kind === "look";
   // An empty list has no card, so the sign says who is going.
@@ -48,7 +56,7 @@ export default async function ListPage({
   ) : null;
 
   return (
-    <>
+    <TypedTextKeeper key={id}>
       <TopBar
         title={list.title}
         back={{ href: "/shopping", label: t("back") }}
@@ -104,6 +112,6 @@ export default async function ListPage({
           existingId={typeof existing === "string" ? existing : undefined}
         />
       </PageBody>
-    </>
+    </TypedTextKeeper>
   );
 }

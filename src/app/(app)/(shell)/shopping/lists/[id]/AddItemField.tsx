@@ -12,6 +12,7 @@ import { SuggestingTextArea } from "@/ui";
 import { addItemAction, addItemsAction, suggestAction } from "./actions";
 import { completeLine, linesLeft, quantityBeside, shortened } from "./add-lines";
 import { useNotSaved } from "./not-saved";
+import { useTypedText } from "./TypedText";
 
 /** How long typing pauses before suggestions are fetched (spec 005, research R3: at most every 200 ms). */
 const SUGGEST_AFTER_MS = 200;
@@ -45,14 +46,16 @@ type Refusal = { code: ShoppingErrorCode; line?: string };
  * once it's saved (the list page shows it, quick add goes back). It returns
  * "done" when the field is finished with (quick add leaves the screen): it
  * then takes no more adds. When the list was finished meanwhile, the screen is
- * drawn again, so the next Add goes to the list's new current list.
+ * drawn again, so the next Add goes to the list's new current list; if there is
+ * none (a quick list, or a deleted one), a list's own screens say so and show
+ * the text to copy (AC-3.6, `TypedTextKeeper`).
  * Used on a list's page, in shopping mode and in quick add.
  */
 export function AddItemField({ listId, tripId, onAdded }: Target) {
   const t = useTranslations("shopping");
   const router = useRouter();
   const notSaved = useNotSaved();
-  const [text, setText] = useState("");
+  const { text, setText, kept } = useTypedText();
   // The name on the cursor's line, without its number.
   const [typedName, setTypedName] = useState("");
   // Suggestions are one list's: quick add can switch lists under the text.
@@ -62,7 +65,7 @@ export function AddItemField({ listId, tripId, onAdded }: Target) {
   const typing = useRef<ReturnType<typeof setTimeout> | null>(null);
   const latestName = useRef("");
   // The text now, for "Try again" on an older message.
-  const latestText = useRef("");
+  const latestText = useRef(text);
   // An add in progress: a second tap does nothing.
   const adding = useRef(false);
 
@@ -122,8 +125,10 @@ export function AddItemField({ listId, tripId, onAdded }: Target) {
       setError(t("add.tooMany"));
     } else {
       notSaved(() => {}, code);
-      // Finished in the meantime: fetch the list's new current list.
-      if (code === "not-current") router.refresh();
+      // Finished in the meantime: fetch the list's new current list, or that it ended.
+      // Deleted: a list's own screens say so. Quick add doesn't refresh then: its
+      // picker would move to another list by itself, and the next Add would go there.
+      if (code === "not-current" || (code === "not-found" && kept)) router.refresh();
     }
   }
 
