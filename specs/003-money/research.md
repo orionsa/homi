@@ -119,6 +119,7 @@ Money is the feature where a small mistake is silently wrong for months. So the 
   - **Entries:** recurring income has one `income_entries` row per month, unique per income and month, deleted rows included. So a deleted month isn't added again, and two runs can't add it twice (AC-4.2, SC-004). One-off income is an entry with no income, with its date, counting in its date's month (AC-4.3).
   - **Adding them:** `addDueIncome(tx, house, today)` adds every missing entry for every active recurring income of the house, from its start month (or `resumes_on`) up to this month and its end month, with that month's version amount. It runs:
     - right after a recurring income is created or restored, in the same transaction, so this month shows at once;
+    - before a screen with income or the balance is read (`addMissingIncome`: the money screen, Income and the year view), so a job that didn't run can't leave a month without its income (added 2027-01-01, decision #113);
     - in the **daily job**, `finance-income`, for every house.
   - **The job:**
     - **When:** hourly, at minute 5 (`5 * * * *`), so entries appear within an hour of midnight in the house's time zone whatever the season. Running often is harmless: it only fills gaps.

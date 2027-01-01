@@ -559,6 +559,29 @@ export async function seedMoneyIn(house: E2eHouse): Promise<void> {
   }
 }
 
+/**
+ * The household's recurring income from `startsMonth` ("2027-01"), written
+ * straight in the database without any month's entry, as when the
+ * `finance-income` job hasn't run (spec 003, AC-4.2). `amount` in agorot.
+ */
+export async function addIncomeWithoutEntries(
+  houseId: string,
+  { name, amount, startsMonth }: { name: string; amount: number; startsMonth: string },
+): Promise<void> {
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    await sql`
+      with income as (
+        insert into finance.incomes (house_id, name, starts_month)
+        values (${houseId}, ${name}, ${`${startsMonth}-01`})
+        returning id)
+      insert into finance.income_versions (house_id, income_id, effective_month, amount)
+      select ${houseId}, id, ${`${startsMonth}-01`}, ${amount} from income`;
+  } finally {
+    await sql.end();
+  }
+}
+
 /** One refund, one income entry and one recurring income of a house: ids for their screens (spec 012). */
 export async function moneyRecordsOf(
   houseId: string,

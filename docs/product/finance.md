@@ -14,6 +14,7 @@ Finance replaces the monthly Google Sheet: every expense and income takes second
 - 2026-12-19: From the first test round of spec 009: the description and tags are always shown on an expense's form (still optional); must is green and nice-to-have red; each category has a colour of its own, so a house has at most 24 categories; moving to another month keeps the expense list's category filter and the comparison (product owner).
 - 2026-12-25: The export covers up to 10 years; older money is explained, not cut off (spec 011) (product owner). A spreadsheet kept up to date then stays as it was until the date is corrected, and the adult is told after 3 nights (product owner). "Keep it up to date" moves over to a new export (product owner).
 - 2026-12-22: Export to Google Sheets: Export now and Keep it up to date, per adult, money only, every month (spec 011) (product owner); its layout and the accepted defaults (spec 011, accepted with the spec; plan).
+- 2027-01-01: Recurring income is in a new month's income and balance as soon as the month begins, whenever a money screen is opened (product owner).
 
 ## Expenses
 
@@ -56,7 +57,7 @@ Mortgage, rent, city tax, bills, insurance and loans are set up once.
 
 ## Income
 
-- **Recurring income:** each adult's monthly contribution to the household, plus regular household income such as child allowance (קצבת ילדים). Added every month automatically; can be changed for "just this month" or "from now on." When an adult leaves or is removed from the house, their recurring income stops after that month; bills they paid keep running and ask for a new payer.
+- **Recurring income:** each adult's monthly contribution to the household, plus regular household income such as child allowance (קצבת ילדים). Added automatically as soon as the month begins, so the month's income and balance always include it; can be changed for "just this month" or "from now on." When an adult leaves or is removed from the house, their recurring income stops after that month; bills they paid keep running and ask for a new payer.
 - **One-off income:** bonuses, gifts. Each has an amount, date, member and description.
 - Refunds aren't income: they belong to the expense they refund ([Refunds](#refunds)).
 

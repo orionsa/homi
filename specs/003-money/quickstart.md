@@ -58,7 +58,7 @@ npm run test:e2e
 1. Income → "+ Income", recurring: "Salary share", ₪8,000, Adult A, from this month. **Expect:** this month's income has ₪8,000 at once.
 2. Add one-off ₪500 "Bonus", household, today. **Expect:** income up by ₪500.
 3. Open this month's Salary share entry, change to ₪8,500 "just this month". **Expect:** next month (after the job runs, `npm run job -- finance-income` locally) is ₪8,000 again. Change it "from now on". **Expect:** later months ₪8,500, earlier months unchanged.
-4. Run the job twice. **Expect:** no duplicate entries.
+4. Run the job twice, and open Money and Income a few times. **Expect:** no duplicate entries. (When a month begins, opening Money is enough for its income to show, without the job.)
 5. As **Admin A**, Members → remove **Adult A** (undo afterwards with `npm run db:reset`, or rejoin with a link). **Expect:**
    - Adult A's recurring income ends with this month;
    - the bills Adult A paid show "former member" and the "Choose a new payer" card;

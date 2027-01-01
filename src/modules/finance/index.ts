@@ -38,6 +38,7 @@ export { createExpense } from "./commands/createExpense";
 export { createShoppingExpenses, type ShoppingExpenses } from "./commands/createShoppingExpenses";
 export {
   addDueIncomeForAllHouses,
+  addMissingIncome,
   createRecurringIncome,
   deleteRecurringIncome,
   endIncomeOf,

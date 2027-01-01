@@ -74,6 +74,7 @@ Errors: functions throw `FinanceError` with a `code`, which pages and actions tr
 
 | Function | Run by | Does | Covers |
 | --- | --- | --- | --- |
+| `addMissingIncome(tx)` | the money screen, Income and the year view, before they read | `addDueIncome` for the caller's house; adds nothing when every month is there. An entry it adds has the person who opened the screen as its author | AC-4.2 |
 | `addDueIncomeForAllHouses(tx)` | `finance-income` job (`src/lib/jobs/registry.ts`), hourly | for each house that isn't deleted (none in production while `finance` is off): `addDueIncome` for its "today"; skips income of members who aren't active | AC-4.2, 9.5, SC-004 |
 
 ## Uses from other modules

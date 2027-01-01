@@ -195,6 +195,19 @@ export async function restoreRecurringIncome(tx: Transaction, id: string): Promi
 }
 
 /**
+ * Adds the house's recurring income that is due and missing (AC-4.2). Every
+ * screen that shows income or the balance calls it before reading, so a new
+ * month's income is there even when the job hasn't run. Adds nothing when
+ * every month is there.
+ *
+ * @returns how many entries were added
+ */
+export async function addMissingIncome(tx: Transaction): Promise<number> {
+  const { house } = await requireMember(tx);
+  return addDueIncome(tx, house.id, todayIn(house.timeZone));
+}
+
+/**
  * The `finance-income` job's work (AC-4.2, AC-9.5; research R8): the due
  * entries of every house that isn't deleted, each for its own today. Runs
  * in the job's system transaction; its rows have no member as author, which
