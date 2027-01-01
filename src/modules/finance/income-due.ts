@@ -18,8 +18,12 @@ import { listActiveMemberIds } from "@/modules/identity";
  * caught up. Income of a member who is no longer in the house gets nothing
  * (a safety net under ending it on removal, research R9).
  *
- * Runs right after recurring income is created or restored (the person's
- * own transaction), and in the hourly job for every house.
+ * Runs right after recurring income is created or restored, and before a
+ * screen with income or the balance is read (`addMissingIncome`), both in the
+ * person's own transaction; and in the hourly job for every house.
+ *
+ * Since it runs each time such a screen opens, it reads which months are
+ * there first and adds only the missing ones: usually it writes nothing.
  *
  * @returns how many entries were added
  */
@@ -36,6 +40,8 @@ export async function addDueIncome(tx: Transaction, houseId: string, today: Day)
     ])
     .where("house_id", "=", houseId)
     .where("deleted_at", "is", null)
+    // The same order every time, so two runs at once can't block each other.
+    .orderBy("id")
     .execute();
   if (incomes.length === 0) return 0;
 
@@ -55,6 +61,17 @@ export async function addDueIncome(tx: Transaction, houseId: string, today: Day)
     .orderBy("effective_month")
     .execute();
   const active = await listActiveMemberIds(tx, houseId);
+  // Deleted entries count as there, so a deleted month isn't added again.
+  const entries = await tx
+    .selectFrom("finance.income_entries")
+    .select(["income_id", sql<string>`to_char(month, 'YYYY-MM')`.as("month")])
+    .where(
+      "income_id",
+      "in",
+      incomes.map((income) => income.id),
+    )
+    .execute();
+  const there = new Set(entries.map((entry) => `${entry.income_id} ${entry.month}`));
 
   let added = 0;
   for (const income of incomes) {
@@ -67,6 +84,7 @@ export async function addDueIncome(tx: Transaction, houseId: string, today: Day)
     const to: Month =
       income.ends_month !== null && income.ends_month < thisMonth ? income.ends_month : thisMonth;
     for (let month = from; month <= to; month = addMonths(month, 1)) {
+      if (there.has(`${income.id} ${month}`)) continue;
       const version = own.filter((each) => each.effective_month <= month).at(-1);
       if (!version) continue;
       const result = await tx

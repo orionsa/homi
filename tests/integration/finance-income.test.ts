@@ -10,6 +10,7 @@ import { financeIncomeJob } from "@/lib/jobs/financeIncome";
 import { addMonths, firstDayOf, monthOf, todayIn, type Month } from "@/lib/months";
 import {
   addDueIncomeForAllHouses,
+  addMissingIncome,
   addOneOffIncome,
   createRecurringIncome,
   deleteIncomeEntry,
@@ -157,6 +158,45 @@ describe("recurring income", () => {
       amount: 5000,
       deleted: false,
     });
+  });
+
+  it("003 AC-4.2 a screen adds the months the job missed, once, and never a deleted one", async () => {
+    // A house of its own, with a salary since last month and no entries: the
+    // job didn't run.
+    const house = await fixtures.moneyHouse("Missing income house");
+    const { rows } = await sql<{ id: string }>`
+      insert into finance.incomes (house_id, name, member_id, starts_month)
+      values (${house.houseId}, 'Salary', ${house.memberId}, ${firstDayOf(addMonths(T, -1))})
+      returning id`.execute(fixtures.db);
+    const id = rows[0]!.id;
+    await sql`
+      insert into finance.income_versions (house_id, income_id, effective_month, amount)
+      values (${house.houseId}, ${id}, ${firstDayOf(addMonths(T, -1))}, 5000)`.execute(fixtures.db);
+
+    // Two screens opened at once add each month once between them.
+    const added = await Promise.all([
+      as(house.user, addMissingIncome),
+      as(house.user, addMissingIncome),
+    ]);
+    expect(added[0] + added[1]).toBe(2);
+    expect(await entriesOf(id)).toEqual(
+      [addMonths(T, -1), T].map((month) => ({ month, amount: 5000, deleted: false })),
+    );
+    expect((await as(house.user, (tx) => getMonthSummary(tx, T))).income).toBe(5000);
+
+    // Nothing missing: nothing added, and a deleted month stays deleted.
+    const entry = (await as(house.user, (tx) => listMonthIncome(tx, T)))[0]!;
+    await as(house.user, (tx) => deleteIncomeEntry(tx, entry.id));
+    expect(await as(house.user, addMissingIncome)).toBe(0);
+    expect((await entriesOf(id)).at(-1)).toEqual({ month: T, amount: 5000, deleted: true });
+
+    // Only the caller's own house is touched.
+    await expect(
+      as(adult.user, async (tx) => {
+        await addMissingIncome(tx);
+        return (await listRecurringIncome(tx)).some((income) => income.id === id);
+      }),
+    ).resolves.toBe(false);
   });
 
   it("003 AC-4.4 just this month and from now on", async () => {

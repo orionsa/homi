@@ -2,6 +2,7 @@ import type { Page, TestInfo } from "@playwright/test";
 
 import {
   addDefaultCategories,
+  addIncomeWithoutEntries,
   expect,
   houseOfTwo,
   leaveHouse,
@@ -124,6 +125,28 @@ test("003 AC-4.1 setting up a contribution", async ({ page, newcomer, outsider }
   await expect(monthRows(page, "Salary share")).toContainText(made.adultName);
   await expect(recurringRows(page, "Salary share")).toContainText("₪8,000.00");
 });
+
+// Each address is opened first in a house of its own, so each proves it adds the income itself.
+for (const address of ["/money", "/money/income", "/money/year"]) {
+  test(`003 AC-4.2 ${address} has this month's recurring income when the job hasn't run`, async ({
+    page,
+    newcomer,
+    outsider,
+  }, testInfo) => {
+    const made = await house(newcomer, outsider, testInfo);
+    await addIncomeWithoutEntries(made.houseId, {
+      name: "Salary",
+      amount: 800000,
+      startsMonth: thisMonth(),
+    });
+    await signInTo(page, newcomer, address);
+    const shown =
+      address === "/money/income"
+        ? monthRows(page, "Salary")
+        : page.getByRole("main").getByText("₪8,000.00").first();
+    await expect(shown).toContainText("₪8,000.00");
+  });
+}
 
 test("003 AC-4.3 adding a bonus", async ({ page, newcomer, outsider }, testInfo) => {
   const text = TEXT[languageOf(testInfo)];

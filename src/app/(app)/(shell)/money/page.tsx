@@ -7,6 +7,7 @@ import { isMonth, monthOf, todayIn } from "@/lib/months";
 import { photoUrl } from "@/lib/photos/paths";
 import { isReleased } from "@/lib/release";
 import {
+  addMissingIncome,
   getDashboard,
   listCategories,
   listBillsNeedingPayer,
@@ -91,6 +92,8 @@ export default async function MoneyPage({
     async (tx) => {
       // Spec 009 (AC-9.2): `&compare=year` compares with the same month last year.
       const compare = params.compare === "year" ? "year" : "month";
+      // First, so the balance has this month's recurring income (spec 003, AC-4.2).
+      await addMissingIncome(tx);
       return {
         items: await listMonthExpenses(tx, month),
         categories: await listCategories(tx, { includeHidden: true }),

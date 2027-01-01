@@ -120,7 +120,7 @@ Each adult's monthly contribution to the household and the child allowance are s
 **Acceptance Scenarios**:
 
 1. **AC-4.1** — **Given** an adult, **When** they set up recurring income, **Then** they give a name, monthly amount, who it belongs to (one adult or admin of the house, or "household" for income like child allowance), start month and optional end month.
-2. **AC-4.2** — **Given** recurring income, **When** a month it covers begins, **Then** the daily job adds that month's income entry with the current amount, exactly once even if the job runs twice.
+2. **AC-4.2** — **Given** recurring income, **When** a month it covers begins, **Then** that month's income entry is there with the current amount, exactly once: the hourly job adds it, and so does opening a screen that shows income or the balance, if it's missing (changed 2027-01-01, product owner).
 3. **AC-4.3** — **Given** an adult, **When** they add one-off income, **Then** they give an amount, date (default today), who it belongs to (an adult or "household") and an optional description, and it counts in the month of its date.
 4. **AC-4.4** — **Given** a month's income entry from recurring income, **When** an adult changes its amount, **Then** they are asked "just this month" or "from now on"; earlier months never change.
 5. **AC-4.5** — **Given** the money screen, **When** an adult opens a month's income, **Then** they see each entry with its amount, who it belongs to and whether it is recurring or one-off, and can edit or delete it (with restore from "Deleted", as in AC-1.7).

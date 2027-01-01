@@ -4,7 +4,7 @@ import { withUserTransaction } from "@/lib/db/transaction";
 import { formatDay, formatMonth } from "@/lib/format";
 import { isMonth, monthOf, todayIn } from "@/lib/months";
 import { photoUrl } from "@/lib/photos/paths";
-import { listMonthIncome, listRecurringIncome } from "@/modules/finance";
+import { addMissingIncome, listMonthIncome, listRecurringIncome } from "@/modules/finance";
 import { listMembers } from "@/modules/identity";
 import {
   Banknote,
@@ -42,11 +42,15 @@ export default async function IncomePage({
     typeof params.month === "string" && isMonth(params.month) ? params.month : thisMonth;
   const t = await getTranslations("money");
   const locale = await getLocale();
-  const { entries, recurring, members } = await withUserTransaction(user, async (tx) => ({
-    entries: await listMonthIncome(tx, month),
-    recurring: await listRecurringIncome(tx),
-    members: await listMembers(tx),
-  }));
+  const { entries, recurring, members } = await withUserTransaction(user, async (tx) => {
+    // First, so this month's recurring income is in the list (spec 003, AC-4.2).
+    await addMissingIncome(tx);
+    return {
+      entries: await listMonthIncome(tx, month),
+      recurring: await listRecurringIncome(tx),
+      members: await listMembers(tx),
+    };
+  });
   // Spec 006 (AC-4.1): the owner's first name next to their avatar.
   const labelOf = memberLabeler(members);
   const person = (owner: (typeof entries)[number]["owner"]) =>

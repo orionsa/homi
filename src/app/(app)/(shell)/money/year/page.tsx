@@ -4,7 +4,7 @@ import { withUserTransaction } from "@/lib/db/transaction";
 import { formatMoney } from "@/lib/format";
 import { monthOf, todayIn } from "@/lib/months";
 import { requireReleased } from "@/lib/release";
-import { getYear, listCategories, yearSchema } from "@/modules/finance";
+import { addMissingIncome, getYear, listCategories, yearSchema } from "@/modules/finance";
 import {
   Card,
   MoneyRow,
@@ -46,10 +46,14 @@ export default async function YearPage({
   const locale = await getLocale();
   const nameOf = await categoryNamer();
   const labels = await chartLabels();
-  const { view, categories } = await withUserTransaction(user, async (tx) => ({
-    view: await getYear(tx, year),
-    categories: await listCategories(tx, { includeHidden: true }),
-  }));
+  const { view, categories } = await withUserTransaction(user, async (tx) => {
+    // First, so the year has this month's recurring income (spec 003, AC-4.2).
+    await addMissingIncome(tx);
+    return {
+      view: await getYear(tx, year),
+      categories: await listCategories(tx, { includeHidden: true }),
+    };
+  });
   const categoryById = new Map(categories.map((category) => [category.id, category]));
   const notYetReal = view.totals.expected + view.totals.estimated;
   const current = monthOf(todayIn(house.timeZone));
