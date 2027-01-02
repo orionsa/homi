@@ -24,7 +24,8 @@ const THEMES = ["system", "light", "dark"] as const;
  *
  * Spec 008, while notifications are released: a way to Profile →
  * Notifications (AC-1.6, AC-7.4). Spec 013, while Calendar sync is released:
- * an adult's way to Profile → Google Calendar (AC-1.1, AC-6.8).
+ * an adult's way to Profile → Google Calendar (AC-1.1, AC-6.8). Spec 016, while
+ * the assistant is released: an adult's way to Profile → Telegram (AC-1.3).
  */
 export default async function ProfilePage() {
   const { member, house } = await requireMember();
@@ -34,6 +35,8 @@ export default async function ProfilePage() {
   const calendarOn =
     member.role !== "kid" && (await isReleased("tasks")) && (await isReleased("calendar"));
   const calendar = await getTranslations("googleCalendar");
+  const assistantOn = member.role !== "kid" && (await isReleased("assistant"));
+  const assistant = await getTranslations("assistant.profile");
   return (
     <>
       <TopBar title={t("title")} />
@@ -85,6 +88,20 @@ export default async function ProfilePage() {
                 <Text tone="muted">{calendar("intro")}</Text>
                 <Button href="/profile/google-calendar" variant="secondary">
                   {calendar("open")}
+                </Button>
+              </div>
+            </Card>
+          ) : null}
+
+          {assistantOn ? (
+            <Card as="section" labelledBy="profile-telegram">
+              <div className="flex flex-col gap-3">
+                <Text variant="subtitle" as="h2" id="profile-telegram">
+                  {assistant("title")}
+                </Text>
+                <Text tone="muted">{assistant("intro")}</Text>
+                <Button href="/profile/telegram" variant="secondary">
+                  {assistant("open")}
                 </Button>
               </div>
             </Card>

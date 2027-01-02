@@ -15,6 +15,7 @@ import { isPhotoType, memberPhotoPath } from "@/lib/photos/paths";
 import { uploadPhoto } from "@/lib/photos/storage";
 import { isReleased } from "@/lib/release";
 import { signInUrl } from "@/lib/safe-next";
+import { releaseMember as releaseTelegram } from "@/modules/assistant";
 import { endIncomeOf } from "@/modules/finance";
 import { releaseMember as releaseDriveAccess } from "@/modules/google";
 import { releaseMember } from "@/modules/notifications";
@@ -71,6 +72,8 @@ export async function leaveHouseAction(): Promise<LeaveState> {
       // export's switch is off, so nothing is left behind. Spec 013 (AC-6.2):
       // their Google Calendar stops too.
       if (me) await releaseDriveAccess(tx, me.member.id);
+      // Spec 016 (AC-5.5): their Telegram is disconnected.
+      if (me) await releaseTelegram(tx, me.member.id);
       await leaveHouse(tx);
     });
   } catch (error) {

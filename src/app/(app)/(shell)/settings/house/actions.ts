@@ -15,6 +15,7 @@ import { houseCoverPath, isPhotoType } from "@/lib/photos/paths";
 import { uploadPhoto } from "@/lib/photos/storage";
 import { isReleased } from "@/lib/release";
 import { signInUrl } from "@/lib/safe-next";
+import { isAssistantError, releaseHouse as releaseTelegrams } from "@/modules/assistant";
 import { isGoogleError, releaseHouse } from "@/modules/google";
 import { deleteHouse, getCurrentMember, setHouseCover, updateHouse } from "@/modules/identity";
 
@@ -104,11 +105,13 @@ export async function deleteHouseAction(
       // Spec 013 (AC-6.2): every adult's Google Calendar stops, even while its
       // switch is off. A name that doesn't match undoes this too.
       await releaseHouse(tx);
+      // Spec 016 (AC-5.5): every adult's Telegram is disconnected too.
+      await releaseTelegrams(tx);
       await deleteHouse(tx, String(formData.get("typedName") ?? ""));
     });
   } catch (error) {
     // Not an admin (any more): the same answer as identity's own.
-    if (isGoogleError(error)) return { error: "not-allowed" };
+    if (isGoogleError(error) || isAssistantError(error)) return { error: "not-allowed" };
     return { error: formErrorOf(error) };
   }
   removeCalendarsAfterResponse();
