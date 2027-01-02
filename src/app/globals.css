@@ -175,6 +175,8 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-overlay: var(--overlay);
+  --color-scan-paper: var(--scan-paper);
+  --color-scan-ink: var(--scan-ink);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   /* The new look only (spec 012): the summary card, and the bright colour. */

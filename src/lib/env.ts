@@ -74,6 +74,27 @@ const envSchema = z.object({
   /** The fake Google's addresses (npm run fake:google). Local runs only. */
   GOOGLE_ACCOUNTS_URL: optional(z.url({ error: "must be a full URL" })),
   GOOGLE_API_URL: optional(z.url({ error: "must be a full URL" })),
+  /**
+   * The assistant (spec 016, contracts/assistant.md; docs/runbooks/assistant.md):
+   * the Telegram bot, and the AI that reads its messages. Optional everywhere,
+   * all seven together: without them there's no assistant. The bot's token, the
+   * webhook's secret and the AI's key are secret.
+   */
+  TELEGRAM_BOT_TOKEN: optional(
+    z.string().regex(/^\d{3,20}:[A-Za-z0-9_-]{20,100}$/, "must be the token BotFather gave"),
+  ),
+  TELEGRAM_BOT_USERNAME: optional(
+    z.string().regex(/^[A-Za-z0-9_]{5,32}$/, "must be the bot's username, without @"),
+  ),
+  TELEGRAM_WEBHOOK_SECRET: optional(
+    z.string().regex(/^[A-Za-z0-9_-]{32,256}$/, "must be at least 32 letters and digits"),
+  ),
+  AI_BASE_URL: optional(z.url({ protocol: /^https?$/, error: "must be a full URL" })),
+  AI_API_KEY: optional(z.string().trim().min(1)),
+  AI_MODEL: optional(z.string().trim().min(1)),
+  AI_PROVIDER_NAME: optional(z.string().trim().min(1).max(60)),
+  /** The fake Telegram's address (npm run fake:telegram). Local runs only. */
+  TELEGRAM_API_URL: optional(z.url({ error: "must be a full URL" })),
 });
 
 /** The export's settings, all three set together. */
@@ -85,6 +106,17 @@ export const GOOGLE_SETTINGS = [
 
 /** Where the fake Google is: both, or neither. */
 const FAKE_GOOGLE_SETTINGS = ["GOOGLE_ACCOUNTS_URL", "GOOGLE_API_URL"] as const;
+
+/** The assistant's settings, all seven set together. */
+export const ASSISTANT_SETTINGS = [
+  "TELEGRAM_BOT_TOKEN",
+  "TELEGRAM_BOT_USERNAME",
+  "TELEGRAM_WEBHOOK_SECRET",
+  "AI_BASE_URL",
+  "AI_API_KEY",
+  "AI_MODEL",
+  "AI_PROVIDER_NAME",
+] as const;
 
 /** The push key settings, all three set together. */
 export const PUSH_KEY_SETTINGS = [
@@ -130,6 +162,21 @@ function crossSettingProblems(source: Record<string, string | undefined>): strin
       if (!source[name]) {
         problems.push(`${name}: required with the other Google settings (set all three, or none)`);
       }
+    }
+  }
+  if (ASSISTANT_SETTINGS.some((name) => source[name])) {
+    for (const name of ASSISTANT_SETTINGS) {
+      if (!source[name]) {
+        problems.push(`${name}: required with the other assistant settings (set all, or none)`);
+      }
+    }
+  }
+  if (source.HOMI_ENV !== "local") {
+    if (source.TELEGRAM_API_URL) {
+      problems.push("TELEGRAM_API_URL: only for local runs (the fake Telegram)");
+    }
+    if (source.AI_BASE_URL && !source.AI_BASE_URL.startsWith("https://")) {
+      problems.push("AI_BASE_URL: must start with https:// outside local runs");
     }
   }
   if (FAKE_GOOGLE_SETTINGS.some((name) => source[name])) {

@@ -252,3 +252,45 @@ describe("Google settings (spec 011)", () => {
     ]);
   });
 });
+
+describe("assistant settings (spec 016)", () => {
+  // Made here, so nothing in the source looks like a real key.
+  const assistant = {
+    TELEGRAM_BOT_TOKEN: `12345678:${"Ab3-xyz_".repeat(5)}`,
+    TELEGRAM_BOT_USERNAME: "homi_made_up_bot",
+    TELEGRAM_WEBHOOK_SECRET: "made-up-".repeat(8),
+    AI_BASE_URL: "https://ai.example.com/v1/",
+    AI_API_KEY: "made-up-key",
+    AI_MODEL: "made-up-model",
+    AI_PROVIDER_NAME: "Made up",
+  };
+  const live = (HOMI_ENV: string) => ({ ...valid, ...push, HOMI_ENV });
+  const namesOf = (problems: string[]) => problems.map((problem) => problem.split(":")[0]);
+
+  it.each(["local", "test", "production"])(
+    "016 FR-014 %s starts without them, or with all seven",
+    (name) => {
+      expect(problemsFor({ ...live(name), ...assistant })).toEqual([]);
+      const empty = Object.fromEntries(
+        [...Object.keys(assistant), "TELEGRAM_API_URL"].map((each) => [each, ""]),
+      );
+      expect(problemsFor({ ...live(name), ...empty })).toEqual([]);
+    },
+  );
+
+  it("016 FR-014 refuses some of them without the others, naming what's missing, never a value", () => {
+    for (const name of Object.keys(assistant)) {
+      const problems = problemsFor({ ...valid, ...assistant, [name]: "" });
+      expect(namesOf(problems)).toEqual([name]);
+      for (const value of Object.values(assistant)) expect(problems.join()).not.toContain(value);
+    }
+  });
+
+  it("016 FR-014 the fake Telegram is for local runs only", () => {
+    const fake = { ...assistant, TELEGRAM_API_URL: "http://127.0.0.1:3011" };
+    expect(problemsFor({ ...valid, ...fake })).toEqual([]);
+    for (const name of ["test", "production"]) {
+      expect(namesOf(problemsFor({ ...live(name), ...fake }))).toContain("TELEGRAM_API_URL");
+    }
+  });
+});

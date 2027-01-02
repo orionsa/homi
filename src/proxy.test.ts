@@ -169,6 +169,12 @@ describe("which addresses go through the proxy", () => {
     expect(runsFor("/api/notifications/x/action")).toBe(true);
   });
 
+  it("016 AC-5.3 not Telegram's calls, which carry their own secret", () => {
+    expect(runsFor("/api/telegram")).toBe(false);
+    expect(runsFor("/api/telegram/x")).toBe(true);
+    expect(runsFor("/profile/telegram")).toBe(true);
+  });
+
   it("FR-033 not the scheduled jobs, which check their own secret", () => {
     expect(runsFor("/api/jobs/heartbeat")).toBe(false);
     expect(runsFor("/api/jobs/notifications-send")).toBe(false);

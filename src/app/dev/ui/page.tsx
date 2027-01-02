@@ -56,6 +56,7 @@ import {
   CalendarWeekSection,
   PeriodSwitcherSection,
 } from "./sections/CalendarSection";
+import { QrCodeSection } from "./sections/QrCodeSection";
 import { RowListSection } from "./sections/RowListSection";
 import { SelectSection } from "./sections/SelectSection";
 import {
@@ -152,6 +153,7 @@ export default async function ComponentGalleryPage() {
       <SummaryCardSection />
       <SummaryBarsSection />
       <HeroPanelSection />
+      <QrCodeSection />
       <RowListSection />
       <ShoppingItemRowSection />
       <TaskRowSection />

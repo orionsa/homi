@@ -77,6 +77,8 @@ export const COMPONENTS = [
   "SummaryCard",
   "SummaryBars",
   "HeroPanel",
+  // Spec 016.
+  "QrCode",
 ] as const;
 
 /** Runs the axe accessibility checks on the page; returns what failed, readably. */

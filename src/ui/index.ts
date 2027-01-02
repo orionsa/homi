@@ -118,6 +118,7 @@ export {
   type SegmentedControlProps,
   type SegmentedOption,
 } from "./components/SegmentedControl";
+export { QrCode, type QrCodeProps } from "./components/QrCode";
 export { Select, type SelectOption, type SelectProps } from "./components/Select";
 export {
   ShoppingItemRow,

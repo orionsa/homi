@@ -221,6 +221,7 @@
       "toast": "Toast",
       "emptyState": "Empty state",
       "loader": "Loader",
+      "qrCode": "QR code",
       "colorPicker": "Colour picker",
       "palettePicker": "Palette picker",
       "lookPicker": "Look picker",
@@ -1949,7 +1950,7 @@
   },
   "privacy": {
     "title": "Privacy policy",
-    "updated": "Last updated: 26 December 2026",
+    "updated": "Last updated: 2 January 2027",
     "intro": "Homi is a household app. This page explains what it keeps about you, who can see it, and how to see, correct or erase it.",
     "home": "Back to Homi",
     "sections": {
@@ -1957,6 +1958,7 @@
         "title": "What Homi collects",
         "google": "From Google, when you sign in: your name, email address and profile picture.",
         "household": "What your household enters: tasks, events, shopping lists, money (expenses, income, budgets) and documents (names, expiry dates, notes and an optional file such as a policy PDF; for passports, ID cards and driving licences only the expiry date, never a scan).",
+        "telegram": "If you connect Telegram: your Telegram account's number and name, and which messages you sent the bot (when, and what each one added). Not the messages themselves: their words are kept only while the bot waits for your answer to a question, for under an hour.",
         "cookies": "Cookies: only the ones that keep you signed in."
       },
       "see": {
@@ -1965,7 +1967,7 @@
       },
       "never": {
         "title": "What Homi never does",
-        "ads": "Homi doesn't show ads, sell or share your data, or run analytics or tracking."
+        "ads": "Homi doesn't show ads, sell your data, or run analytics or tracking. It shares data only with the services listed here, and only to do what you use it for."
       },
       "processors": {
         "title": "Who stores and processes it",
@@ -1975,7 +1977,9 @@
         "export": "Google, if you export the money to Google Sheets: the spreadsheet in your own Google Drive holds all of the house's money (expenses, income, budgets and monthly totals). Homi can use only the files it creates there, never your other files, and keeps its access encrypted. To stop, disconnect Google Drive on the export screen. Homi forgets its access then, and also when you leave the house or erase your account. The spreadsheet is yours and stays in your Drive.",
         "calendar": "Google, if you connect Google Calendar: Homi makes a calendar called \"Homi\" in your Google account and can use only that one, never your other calendars. It puts in the titles, times and locations of your appointments and events, with a link to Homi, and keeps its access encrypted. To stop, disconnect Google Calendar in your profile. Homi then removes that calendar and forgets its access, and also when you leave the house or erase your account. If Google can't be reached, it tries for up to 24 hours.",
         "github": "GitHub Actions: runs the nightly backup job.",
-        "push": "Apple, Google, Mozilla or Microsoft push services: carry phone and browser notifications to your device, depending on which phone or browser you use. Each notification is encrypted for your device only, so they can't read it. A notification shows a short text (a task's title, a name, an amount), which can appear on your lock screen; you choose which notifications you get, in your settings."
+        "push": "Apple, Google, Mozilla or Microsoft push services: carry phone and browser notifications to your device, depending on which phone or browser you use. Each notification is encrypted for your device only, so they can't read it. A notification shows a short text (a task's title, a name, an amount), which can appear on your lock screen; you choose which notifications you get, in your settings.",
+        "telegram": "Telegram, if you connect it: carries the messages between you and the Homi bot, and keeps them in your chat under its own rules. They aren't end-to-end encrypted, so Telegram can read them. To stop, disconnect Telegram in your profile. You can delete the chat in Telegram.",
+        "assistant": "{provider}, if an admin of your house turned the assistant on and you connected Telegram: an AI service that reads each message you send the bot. With it go the date and time, the names of the people in the house, and the names of its shopping lists, expense categories and stores. Nothing else you keep in Homi is sent. People at {provider} may read what is sent, and use it to improve its products. An admin can turn the assistant off at any time."
       },
       "logs": {
         "title": "Logs and backups",
@@ -1984,7 +1988,7 @@
       },
       "rights": {
         "title": "Your rights",
-        "purpose": "Your data is used only to run Homi for your household, and it's stored in the EU.",
+        "purpose": "Homi uses your data only to run the app for your household, and stores it in the EU.",
         "law": "Under Israel's Privacy Protection Law and the EU's GDPR, you can ask to see, correct or erase your data.",
         "erase": "Erasing your account is permanent. Your account and profile are removed. Records in a house others still use stay, showing \"Deleted member\" instead of your name. Documents that were yours (your passport, your driving licence) are removed with their files. Your data leaves the backups within 30 days.",
         "howTo": "Until this can be done in the app, email the address below. Requests are handled within 30 days."
@@ -2472,6 +2476,136 @@
       "going": "Homi is removing the \"Homi\" calendar from your Google account. You can leave this screen.",
       "retrying": "Homi hasn't been able to remove the \"Homi\" calendar yet. It tries again for 24 hours. If it's still there after that, delete it yourself in Google Calendar.",
       "gave_up": "Homi couldn't remove the \"Homi\" calendar. If it's still there, delete it yourself in Google Calendar."
+    }
+  },
+  "assistant": {
+    "title": "Assistant",
+    "intro": "Write to Homi in Telegram, and it adds tasks, shopping and expenses by itself.",
+    "open": "Assistant settings",
+    "note": {
+      "title": "Before you turn it on",
+      "what": "Every adult in the house can connect their own Telegram and write in their own words: \"milk and eggs\", \"dentist for Noam Tuesday at 4\", \"paid 85 for pizza\".",
+      "telegram": "Messages to the bot pass through Telegram.",
+      "ai": "Homi sends each message to an AI service by {provider}, with the date and time, the names of the people in the house, and the names of its shopping lists, expense categories and stores. Nothing else you keep in Homi is sent.",
+      "people": "People at {provider} may read what is sent, and use it to improve its products.",
+      "secrets": "Don't write passwords, ID numbers or card numbers to the bot."
+    },
+    "on": "The assistant is on for this house.",
+    "off": "The assistant is off for this house.",
+    "changed": "Changed by {name} on {date}.",
+    "turnOn": "Turn on",
+    "turnOff": "Turn off",
+    "adminOnly": "Only an admin can turn it on or off.",
+    "afterOn": "Now each adult connects their own Telegram, in Profile.",
+    "notSetUp": "The assistant isn't set up here.",
+    "failed": "That didn't work. Please try again.",
+    "profile": {
+      "title": "Telegram",
+      "intro": "Write to Homi in Telegram, and it's added.",
+      "open": "Telegram settings",
+      "houseOff": "The assistant is off for your house. An admin can turn it on in House settings.",
+      "how": "Connecting opens Telegram. Tap \"Start\" there, and write to Homi whatever you want to add.",
+      "connect": "Connect Telegram",
+      "replace": "Connect another Telegram account",
+      "account": "Your Telegram account",
+      "linked": "Connected: {name}, since {date}.",
+      "scan": "Scan this code with your phone's camera, then tap \"Start\" in Telegram. It works for 10 minutes.",
+      "qrLabel": "Code that opens the Homi bot in Telegram",
+      "openTelegram": "Open Telegram on this computer",
+      "check": "I tapped Start",
+      "disconnect": {
+        "button": "Disconnect Telegram",
+        "title": "Disconnect Telegram?",
+        "text": "Homi stops listening to this Telegram account at once. What you added stays.",
+        "confirm": "Disconnect",
+        "cancel": "Cancel"
+      }
+    },
+    "bot": {
+      "hello": "Hi {name}! You're connected to {house}.\n\nWrite what you want to add, for example:\n• milk, 2 breads and eggs\n• dentist for Noam Tuesday at 4",
+      "unknown": "Hi! I work with Homi, a household app. To connect, open Homi and go to Profile → Telegram → \"Connect Telegram\".",
+      "off": "The assistant is off for your house, so I didn't add anything. An admin can turn it on in Homi, in House settings.",
+      "unavailable": "The assistant isn't available right now, so I didn't add anything.",
+      "expired": "This link doesn't work any more. In Homi, tap \"Connect Telegram\" again.",
+      "taken": "This Telegram account is already connected to Homi. Disconnect it there first, and then try again.",
+      "openHomi": "Open Homi",
+      "openThing": "Open in Homi",
+      "openNamed": "Open: {name}",
+      "undo": "Undo",
+      "added": "Added:",
+      "undone": "Undone.",
+      "stayed": "These stayed, because something happened to them since:",
+      "removedSince": "Deleted in Homi since",
+      "undoneAlready": "This was already undone.",
+      "undoTooLate": "It's been more than 24 hours, so this can't be undone here. You can delete it in Homi.",
+      "questionClosed": "This question isn't open any more.",
+      "task": {
+        "todo": "To-do: {title}",
+        "appointment": "Appointment: {title}",
+        "due": "by {weekday}, {day}",
+        "at": "{weekday}, {day}, {time}",
+        "noDate": "no date",
+        "mine": "yours",
+        "waiting": "waiting for {name} to accept",
+        "assigned": "{name} does it",
+        "open": "nobody has taken it yet",
+        "forWhom": "for {names}"
+      },
+      "expense": {
+        "title": "Expense: {amount}",
+        "must": "must",
+        "notMust": "nice to have",
+        "paidByMe": "paid by you",
+        "paidBy": "paid by {name}",
+        "paidOn": "on {day}",
+        "store": "at {store}"
+      },
+      "items": {
+        "added": "{list}: {items}",
+        "updated": "{list}, new quantity: {items}",
+        "unchanged": "Already on {list}: {items}"
+      },
+      "ask": {
+        "amount": "How much was it, in shekels? ({what})",
+        "amountOther": "I only add shekels. How much was it in shekels? ({what})",
+        "amountNoName": "How much was it, in shekels?",
+        "amountOtherNoName": "I only add shekels. How much was it in shekels?",
+        "confirm_amount": "Was it {amount}? If not, write the right amount.",
+        "yes": "Yes, {amount}",
+        "category": "Which category? ({what})",
+        "categoryNoName": "Which category is this expense?",
+        "assignee": "Who does it? ({what})",
+        "forWhom": "Who is it for? ({what})",
+        "paidBy": "Who paid? ({what})",
+        "paidByNoName": "Who paid?",
+        "unknownName": "I don't know anyone called {name} in the house.",
+        "nobody": "Nobody",
+        "everyone": "Not for anyone in particular",
+        "time": "What time? ({what})",
+        "noTime": "No time",
+        "list": "Which list? ({what})"
+      },
+      "notes": {
+        "examples": "Write what you want to add, for example:\n• milk, 2 breads and eggs\n• dentist for Noam Tuesday at 4",
+        "cannot": "I can add tasks, appointments, shopping items and expenses. Nothing was added.",
+        "cannot_event": "I can't add events such as holidays and trips yet. You can add them in Homi.",
+        "cannot_question": "I can't answer questions about what's in Homi yet. I can add tasks, appointments, shopping items and expenses.",
+        "cannot_change": "I can't change or delete things. You can do that in Homi.",
+        "cannot_repeat": "I can't add things that repeat yet. You can add them in Homi.",
+        "no_tasks": "I can't add tasks right now.",
+        "no_shopping": "I can't add shopping items right now.",
+        "no_money": "I can't add expenses right now.",
+        "no_list": "The house has no shopping list yet. Make one in Homi, in Shopping.",
+        "not_understood": "I didn't understand all of it, so I didn't add that part. Please write it again in other words.",
+        "not_understood_what": "I didn't understand \"{what}\", so I didn't add it. Please write it again in other words.",
+        "dropped": "The one I asked about before wasn't added.",
+        "dropped_what": "Not added: {what}. I asked about it and got something else.",
+        "late": "Too much time has passed since I asked, so nothing was added. Please write it again in one message.",
+        "only_text": "I only read text for now, so nothing was added. You can speak with the microphone on your phone's keyboard.",
+        "too_many": "That's too much for one message, so nothing was added. Please split it: up to 10 tasks and expenses, or 100 shopping items, in each.",
+        "failed": "I couldn't read this right now, so it wasn't added. Try again later, or add it in Homi.",
+        "limit": "You've reached today's limit for messages to the assistant, so this wasn't added. It starts again at midnight. Homi itself works as usual."
+      }
     }
   }
 }
