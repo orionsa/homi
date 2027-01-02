@@ -410,6 +410,16 @@ export async function leaveHouse(memberId: string): Promise<void> {
   }
 }
 
+/** The assistant turned on for a house, straight in the database (spec 016). */
+export async function turnOnAssistantFor(houseId: string): Promise<void> {
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    await sql`insert into assistant.house_settings (house_id, is_on) values (${houseId}, true)`;
+  } finally {
+    await sql.end();
+  }
+}
+
 /** The default money categories for a house made straight in the database (spec 003). */
 export async function addDefaultCategories(houseId: string): Promise<void> {
   const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });

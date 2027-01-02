@@ -212,7 +212,7 @@ describe("repeats and refusals (spec 014, User Story 3)", () => {
     const checked = await as(partner, (tx) => setChecked(tx, lettuce.id, true));
     const result = await addMany(adult, list, "LETTUCE 4\nrice");
     expect(names(result.added)).toEqual(["rice"]);
-    expect(result.updated).toEqual([{ ...checked, quantity: "4" }]);
+    expect(result.updated).toEqual([{ ...checked, quantity: "4", previousQuantity: null }]);
     expect((await onList(adult, list)).find((item) => item.id === lettuce.id)).toMatchObject({
       name: "Lettuce",
       quantity: "4",
