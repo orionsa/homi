@@ -2,7 +2,7 @@
 
 **Branch**: `claude/hopeful-carson-z5af17` (planning); then each task or batch into `main` | **Date**: 2027-01-02 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `specs/016-telegram-assistant/spec.md`, approved by the product owner on 2027-01-02. **This plan waits for the product owner's approval.**
+**Input**: Feature specification from `specs/016-telegram-assistant/spec.md`, approved by the product owner on 2027-01-02. Plan approved by the product owner on 2027-01-02, with its flagged points.
 
 ## Summary
 
@@ -98,19 +98,21 @@ src/
 │   └── queries/  settings, my-telegram
 ├── modules/tasks, finance, shopping         # "untouched" reads; restoreQuantity
 ├── app/api/telegram/route.ts                # and its exception in src/proxy.ts
-├── app/(app)/(shell)/settings/assistant/, profile/telegram/
+├── app/(app)/(shell)/settings/house/assistant/, profile/telegram/
 └── lib/env.ts, lib/release-switches.ts      # 7 settings; FEATURES += "assistant"
 
 messages/he.json, en.json                    # assistant.*, and the privacy page
-scripts/assistant-check.ts, telegram-webhook.ts
+scripts/telegram-webhook.ts, fake-telegram.ts; src/modules/assistant/check/
 tests/assistant/messages.ts; tests/fakes/telegram-server.ts, ai-server.ts
-tests/integration/assistant-*.test.ts; tests/e2e/assistant-*.spec.ts
+tests/integration/assistant-*.test.ts; tests/e2e/assistant.spec.ts, production/assistant.spec.ts
 docs/                                        # product, architecture, decisions, constitution, runbook
 ```
 
 **Structure Decision**: a new module, because the links, messages and questions belong to none of the existing ones, and it's the only code that talks to Telegram and the AI.
 
 ## Build order (input for `/speckit-tasks`)
+
+**Changed by the product owner on 2027-01-02:** everything is built in one go, and the keys come afterwards. So the check of the free model's Hebrew (step 1) and of Telegram reaching the test address (step 2) happen once the code is ready, with the [runbook](../../docs/runbooks/assistant.md). If the model isn't good enough, the settings change, not the code. The assistant stays off until then.
 
 1. **Reading messages:** the AI client, what it gets and returns, the day, time and amount rules, the message set and `npm run assistant:check`. No screens, no database. **You create the AI test key and run the check. Stop here if Hebrew isn't good enough.**
 2. **The bot answers:** settings, the `assistant` switch, the webhook with its secret, the Telegram client, the two webhook commands, the fake Telegram. The bot says "connect from Homi" to everyone. **You create the test bot and check it on a preview.**

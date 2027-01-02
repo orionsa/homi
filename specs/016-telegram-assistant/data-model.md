@@ -1,6 +1,6 @@
 # Data model: An assistant in Telegram
 
-One new schema, `assistant`, in the next free migrations (0050 is planned for spec 015). Every table is an ordinary household table (`platform.enable_household_table`): house isolation, audit, soft delete, keys on `(house_id, id)`. The standard columns aren't repeated.
+One new schema, `assistant`, in migration 0051. Every table is an ordinary household table (`platform.enable_household_table`): house isolation, audit, soft delete, keys on `(house_id, id)`. The standard columns aren't repeated.
 
 ## assistant.house_settings
 
@@ -29,7 +29,7 @@ A member reads only their own. Nobody signed in writes it directly; the function
 | --- | --- | --- |
 | member_id | uuid | |
 | code_hash | text | SHA-256 of the code. The code itself is never stored |
-| expires_at | timestamptz | 10 minutes after it's made. Making a new one ends the older one |
+| expires_at | timestamptz | 10 minutes after it's made. Making a new one, or turning the assistant off, ends the older one |
 | used_at | timestamptz | |
 
 ## assistant.messages
@@ -42,6 +42,7 @@ One handled message. **Never its text.**
 | chat_id, message_id | bigint | Together unique, so a message is handled once |
 | state | text | `working`, `saved`, `answered` (research R6) |
 | outcome | text | `added`, `asked`, `nothing`, `failed`, `limit`; null while working |
+| notes | text[] | What else the answer says, as fixed codes (`src/modules/assistant/schemas.ts`). Only lower-case letters, so no words of a message fit |
 | used_ai | boolean | Counts towards the daily limits |
 | attempts | smallint | 1 or 2 |
 | claimed_at | timestamptz | When reading it began |
@@ -67,8 +68,9 @@ What a message added, for the answer and Undo.
 | --- | --- | --- |
 | member_id | uuid | One open question per member |
 | message_id | uuid | The message it came from |
+| question_message_id | bigint | Telegram's number of the question, to take its buttons away once it's closed |
 | asks_for | text | `amount`, `confirm_amount`, `category`, `person`, `time`, `list` |
-| waiting | jsonb | The thing being asked about, its options, and any others still to ask about, one at a time (AC-3.3). Checked with Zod. **Null once answered, dropped or expired** |
+| waiting | jsonb | The thing being asked about, its options, and any others still to ask about, one at a time (AC-3.3). A list; checked with Zod. **Null once answered, dropped or expired** |
 | expires_at | timestamptz | 55 minutes after asking |
 | closed_at | timestamptz | |
 

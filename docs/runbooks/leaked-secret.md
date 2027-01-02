@@ -4,6 +4,7 @@ Use this when a password, key, token or connection string has ended up somewhere
 
 ## Change log
 
+- 2027-01-02: The assistant's keys (spec 016).
 - 2026-12-25: The export's Google client secret and token key (spec 011).
 - 2026-12-17: The push private key (spec 008).
 - 2026-12-01: First version (task T004).
@@ -34,6 +35,7 @@ Use this when a password, key, token or connection string has ended up somewhere
 | `VAPID_PRIVATE_KEY` (push) | Make a new pair for that environment and replace both keys: [push-keys.md](push-keys.md#if-a-private-key-leaks). Devices there turn notifications on again. |
 | Google OAuth client secret | Google Cloud → APIs & Services → Credentials → the client → Reset secret. Then update it in Supabase → Authentication → Sign In / Providers → Google. |
 | `GOOGLE_DRIVE_CLIENT_SECRET`, `GOOGLE_TOKEN_KEY` (export to Google Sheets) | [accounts-setup.md, 9.8](accounts-setup.md#98-changing-the-token-key). A new token key means everyone in that environment connects Google Drive again. |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `AI_API_KEY` (the assistant) | [assistant.md](assistant.md#if-a-key-leaks). Nobody has to connect their Telegram again. |
 | Supabase access token (CI) | Supabase → Account → Access Tokens: revoke it, create a new one, update the GitHub Actions secret. |
 | Vercel token | Vercel → Account Settings → Tokens: delete it, create a new one, update the GitHub Actions secret. |
 | Backup Google Drive credentials | Google Account → Security → Third-party apps: remove access for the backup app, then repeat [accounts-setup.md, 6.2](accounts-setup.md#62-google-drive-access-for-the-backup-job). |

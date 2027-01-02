@@ -26,6 +26,7 @@ The list of every setting and where it lives is the source of truth: [specs/001-
 - 2026-12-26: Part 9 also covers Google Calendar sync: one more Google service and one more permission, with the same client and settings (spec 013, T004).
 - 2026-12-31: Part 4.4: the Vercel token is no longer needed as a Dependabot secret; the preview checks are skipped for Dependabot's pull requests (decision #112).
 - 2027-01-02: Part 9.1: "Google Picker API", for importing from Google Sheets, only if Google asks for it (spec 015, T002).
+- 2027-01-02: The assistant's bot and AI key have their own runbook, [assistant.md](assistant.md) (spec 016).
 
 ## Ground rules
 
@@ -519,6 +520,7 @@ Tick as you go (in your own notes, not in this file).
 | Realtime public access off (2.7) | `homi-test` and `homi-prod` | Spec 005, T003 |
 | Security features and `main` ruleset | GitHub | When going public |
 | "Homi Drive" client and `GOOGLE_TOKEN_KEY` (9) | Vercel Preview, later Production | Spec 011, before testing T007 |
+| The assistant's bot and AI key ([assistant.md](assistant.md)) | Vercel Preview, later Production | Spec 016, before testing it |
 
 ---
 

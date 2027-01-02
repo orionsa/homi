@@ -51,6 +51,12 @@ Claude adds a check here, in the same pull request, whenever a task has a manual
 - [ ] **Connecting Google Calendar from the installed app.** In the installed app, Profile → "Google Calendar settings" → "Connect Google Calendar". After you allow it on Google's screen you're back in the installed app, not in a browser tab, and it says "Connected as" with your address. *(spec 013, T006, AC-1.2; switches: `tasks` and `calendar`)*
 - [ ] **Opening an entry from the Google Calendar app.** In the phone's Google Calendar app, open an entry of the "Homi" calendar and tap its link: the appointment or event opens in Homi, and you can come back to the calendar. *(spec 013, T009, AC-2.6; switches: `tasks` and `calendar`)*
 
+## Telegram
+
+- [ ] **Connecting Telegram from the installed app.** In the installed app, Profile → "Telegram settings" → "Connect Telegram": the Telegram app opens on the Homi bot. Tap Start, and it greets you by name. Back in Homi the screen says "Connected". On iPhone and on Android. *(spec 016, AC-1.4; switch: `assistant`)*
+- [ ] **Scanning the code from a computer.** On a computer, "Connect Telegram" shows a code. Scan it with the phone's camera: Telegram opens on the bot, and Start connects. *(spec 016, AC-1.4; switch: `assistant`)*
+- [ ] **Opening Homi from the bot.** Write something to the bot on the phone and tap "Open in Homi": the thing you added opens, after signing in if you're asked. *(spec 016, AC-2.10; switch: `assistant`)*
+
 ## Photos
 
 - [x] **Profile and house photos.** In Profile and in house settings, choose a large photo from the camera roll, then take one with the camera. Each shows quickly, and is sharp but small once saved. *(spec 002, T006 and T008; switch: none)*

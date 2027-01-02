@@ -188,6 +188,24 @@ It makes a calendar called "Homi check", asks you to delete things in it by hand
 
 If your `.env.local` is older than this, run `npm run setup:local` once to add its settings. The real Google settings are in the [setup guide, part 9](docs/runbooks/accounts-setup.md#9-google-sheets-export).
 
+### The assistant, without Telegram or an AI
+
+Locally, Homi talks to a fake Telegram and a fake AI, so the assistant can be tried without a bot, a key or a phone. Run `npm run setup:local` once if your `.env.local` is older than this, then start both fakes in their own terminal, next to `npm run dev`:
+
+```bash
+npm run fake:telegram
+```
+
+Its page, http://127.0.0.1:3011, is a chat with the bot. Turn the assistant on in House settings, tap Connect Telegram in Profile, and paste the link's address into the chat. The fake AI understands the example messages the page suggests, and nothing else.
+
+With real keys in `.env.local` ([assistant runbook](docs/runbooks/assistant.md)):
+
+```bash
+npm run assistant:check
+```
+
+sends about 50 made-up messages to the AI in your settings and prints how many it read right. `npm run telegram:connect -- https://<address>` points the bot at an address, and `npm run telegram:stop` makes Telegram stop calling Homi.
+
 ### Fixed test address
 
 Besides each pull request's preview link, there's one test address that never changes and always shows the latest `main`, with test data: `https://homi-git-test-<your-vercel-scope>.vercel.app`. Use it to try merged features that aren't released yet. After each merge the **Sync test branch** workflow moves the `test` branch to `main` and asks Vercel to build it through a deploy hook; Vercel deploys it as a preview on the test database, behind the same Vercel sign-in. Nobody commits to `test` by hand. Setup and checks: [setup guide, part 4.5](docs/runbooks/accounts-setup.md#45-fixed-test-address).

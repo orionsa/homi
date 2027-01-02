@@ -28,6 +28,7 @@ The app is designed for a phone held in one hand first, with a real layout on co
 - 2026-12-25: In the new look, a house chooses one of two looks, Ocean or Night blue, in place of its accent colour (spec 012, T013).
 - 2026-12-25: The new look is ready to release: production shows it once the `look` switch is on ([release notes](../../specs/012-new-look/release-notes.md); spec 012, T014).
 - 2026-12-22: Small celebrations move to phase 3, after some real use ([overview](00-overview.md#phases)) (product owner).
+- 2027-01-02: On a computer, connecting Telegram shows a QR code to scan with the phone; on a phone it opens Telegram (spec 016).
 
 ## Navigation
 

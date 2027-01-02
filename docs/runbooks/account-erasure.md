@@ -4,6 +4,7 @@ Until erasing exists in the app, someone asks by email to the contact address on
 
 ## Change log
 
+- 2027-01-02: The assistant part of erasing a member (spec 016), for the in-app erasure to call.
 - 2026-12-26: The Google Calendar part of erasing a member (spec 013, T013), for the in-app erasure to call.
 - 2026-12-25: The Google Sheets export part of erasing a member (spec 011, T016), for the in-app erasure to call.
 - 2026-12-21: The documents part of erasing a member (spec 010, T022), for the in-app erasure to call.
@@ -65,3 +66,9 @@ When erasing a member is built, its one path also calls `google.eraseMember(tx, 
 The same `google.eraseMember(tx, memberId)` also covers the person's Google Calendar (migration 0048). It removes for good Homi's encrypted access, the connection and the record of what was sent, with their audit entries. Other members' are untouched.
 
 **The "Homi" calendar in their Google account is removed too**, and that needs Google. So a connection that made a calendar stays, marked, until the calendar is gone: the erasure path calls `removeCalendarsAfterResponse()` once the transaction has committed, and the `google-calendar-sync` job tries again every 5 minutes. **This can take up to 24 hours.** After that Homi deletes the connection and its access either way. If Google couldn't be reached in all that time, the calendar is still there, and the person can delete it by hand in Google Calendar: say so in the reply. It's tested in `tests/integration/google-calendar-erase.test.ts` (`npm run test:integration -- google-calendar-erase`).
+
+### What assistant already does (spec 016)
+
+When erasing a member is built, its one path also calls `assistant.eraseMember(tx, memberId)` in the same system transaction (the database function `assistant.erase_member`, service role only; migration 0051). It removes for good the person's Telegram account number and name, their connect links, the record of their messages and what each added, and any open question, with the audit entries of all of these. Other members' are untouched. The tasks, items and expenses they added stay, under each module's own erasure rules.
+
+**The chat itself is in Telegram**, and Homi can't delete it: say in the reply that they can delete it there. What was sent to the AI service is under that service's own rules. It's tested in `tests/integration/assistant-safety.test.ts` (`npm run test:integration -- assistant-safety`).

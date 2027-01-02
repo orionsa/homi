@@ -113,7 +113,7 @@ Noa writes "paid for the plumber". The bot asks "How much was it?". She answers 
 2. **AC-3.2** — **Given** an expense whose category isn't clear, or a name that fits two members or nobody in the house, **When** the message is read, **Then** the bot asks, with a button for each likely answer.
 3. **AC-3.3** — **Given** a message where some things are complete and one isn't, **When** it's read, **Then** the complete ones are added at once and the bot asks only about the other. With several incomplete ones it asks one question at a time.
 4. **AC-3.4** — **Given** an open question, **When** the adult answers it with text or a button, **Then** the thing is added with the answer. **When** they write something new instead, **Then** the new message is handled, the question is dropped, and the bot says what wasn't added.
-5. **AC-3.5** — **Given** an open question, **When** an hour passes with no answer, **Then** it's dropped and nothing is added; an answer that comes later gets "Please write it again in one message". *(an hour: default assumed; confirm or change)*
+5. **AC-3.5** — **Given** an open question, **When** 55 minutes pass with no answer, **Then** it's dropped and nothing is added; an answer that comes later gets "Please write it again in one message". *(55 minutes instead of an hour, so that nothing is kept for more than an hour: approved with the plan)*
 6. **AC-3.6** — **Given** a message that asks for nothing Homi can add (a greeting, "what's on tomorrow?", "delete the dentist", an event such as a vacation), **When** it's read, **Then** nothing is added or changed, and the bot says briefly what it can do, with a link to Homi.
 
 ---

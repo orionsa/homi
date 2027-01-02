@@ -145,6 +145,7 @@ Homi is one Next.js app on Vercel, backed by Supabase, organised as a modular mo
 - 2027-01-01: Opening the money screen, Income or the year view first adds recurring income that's missing (`addMissingIncome`, decision #113); the hourly `finance-income` job stays for what reads money without a screen, such as the spreadsheet. `addDueIncome` now reads which months are there and writes only the missing ones. No migration, and no new scheduled calls.
 - 2027-01-02: Import from Google Sheets, first part (spec 015, T001), behind the `import` switch, off (migration 0050): `/google/connect?for=import` opens Google's file chooser, and the callback puts access to the chosen file in an encrypted cookie for under an hour; nothing is saved on the server (decisions #114, #115). The import reads through `sheetReader`, which can only send GET (#116). How a request to Google is sent and its errors sorted moved from `http.ts` to `send.ts`, for both clients.
 - 2027-01-02: The import's first screens (spec 015, T002), behind `import`, off: Money → Settings → "Import from Google Sheets" opens Google's file chooser, and `/money/import/new` shows the chosen spreadsheet's name and tabs. The steps of the import wait until the product owner has tried the chooser with real Google.
+- 2027-01-02: The assistant in Telegram (spec 016), behind the `assistant` switch, off: an eighth module, `assistant` (constitution 3.2.0, migration 0051). Telegram calls `POST /api/telegram` once per message, with a secret; one call to an AI service with an OpenAI-style interface reads it; Homi's code works out days and amounts and saves with the same commands as its forms, as the person behind the linked Telegram account. Nothing calls the app when nobody writes. Expired questions are emptied by a schedule inside the database. Decisions #117–#122; [runbook](../runbooks/assistant.md).
 
 ## At a glance
 
@@ -158,6 +159,8 @@ Homi is one Next.js app on Vercel, backed by Supabase, organised as a modular mo
 | Supabase Cron (pg_cron + pg_net) | Supabase | Calls the app's protected job endpoints every minute / daily |
 | Google Sheets and Drive APIs | Google (free standard tier) | An adult's money copied into a spreadsheet in their own Drive, created and refreshed only by Homi's server (spec 011) |
 | Google Calendar API (spec 013; `calendar` switch) | Google (free standard tier) | An adult's accepted appointments and events in a "Homi" calendar of their own, made and changed only by Homi's server |
+| Telegram Bot API (spec 016; `assistant` switch) | Telegram (free) | Carries the messages between an adult and the Homi bot; calls `/api/telegram` once per message. One bot for testing and one for production |
+| An AI service with an OpenAI-style interface (spec 016; `assistant` switch) | Google's Gemini, free tier, to begin with; any other by settings | Reads one message and says what was written. It has no access to Homi |
 | Nightly backup | GitHub Actions (free) | A dump of the production database (Supabase CLI), encrypted with the product owner's public key, uploaded to a private folder in the product owner's Google Drive |
 
 ## Repository layout
@@ -170,7 +173,7 @@ homi/
   specs/               one folder per feature: spec.md, plan.md, tasks.md
   supabase/            migrations, seed data, local config
   src/app/             Next.js routes: screens, server actions, API and job endpoints
-  src/modules/         identity, tasks, finance, shopping, documents, notifications, google
+  src/modules/         identity, tasks, finance, shopping, documents, notifications, google, assistant
   src/ui/              shared component library (design system)
   src/lib/             cross-cutting helpers: db client, auth, i18n, money, dates
   tests/e2e/           Playwright end-to-end tests
@@ -189,6 +192,7 @@ One repository, one deployable app. No monorepo tooling until there is a second 
 | `documents` | documents and their renewal link | `documents` |
 | `notifications` | push subscriptions, preferences, quiet hours, the notification queue and in-app list, weekly digest | `notifications` |
 | `google` | each adult's connection to Google and its encrypted token, the spreadsheets Homi made and their runs; each adult's Google Calendar connection and what was sent to it | `google` |
+| `assistant` | whether the assistant is on for a house, each adult's linked Telegram account, which messages were handled and what they added (never their text), the open question | `assistant` |
 
 Shared infrastructure (not a business module): the audit log (`platform` schema), the database client, auth helpers, i18n, money and date utilities in `src/lib/`.
 
@@ -216,6 +220,7 @@ Modules with pure rules (no database) keep them in `rules/`, each with its unit 
     - The hourly documents job, and saving a document inside its renewal window, call `tasks.createRenewalTask()`. Tasks never call documents: a document reads its task's state (`tasks.getRenewalTasks`) when it's shown (decision #93).
     - `identity.removeMember()` calls `tasks.returnOpenTasksToPool()`.
     - The Sheets export reads the money through `finance.getMonthsForExport()`, as the adult; the leave and remove actions call `google.releaseMember()` next to `notifications.releaseMember()`, and a copy that can't be updated is told through `notifications.enqueue()` (spec 011).
+    - The assistant saves with `tasks.createTask()`, `shopping.addItems()` and `finance.createExpense()` in one transaction, as the person who wrote, and undoes with their ordinary delete commands after asking each `is…Untouched()`. The leave, remove and delete-house actions call its `releaseMember()` or `releaseHouse()` (spec 016).
 4. Screens that combine modules (Today, the weekly digest) compose public query functions, never tables.
 
 ## The app frame
@@ -301,6 +306,8 @@ Vercel's free 4 hours a month are about 8 minutes a day, shared by production, t
 4. **No polling from the browser.** Use Realtime, as the shopping list does, or reload when the person comes back to the screen.
 5. **Keep the request proxy light,** and leave out of it paths that don't need a session.
 
+The assistant's webhook (spec 016) makes **no calls when nobody writes**, and one per message or button press: about 40 to 60 a day for one house. Telegram is told to make at most 4 at once, each person and house has a daily limit, and `npm run telegram:stop` ends all calls ([runbook](../runbooks/assistant.md)). One schedule, `assistant-forget`, runs every 5 minutes inside the database and never calls the app; the test below names it as the only exception.
+
 `supabase/tests/job_calls.test.sql` fails when a schedule skips `platform.call_job_when_due`, when a job that runs more than once an hour has no question, or when all the schedules together would call the app more than 200 times on a day with nothing due (145 today). Raising the 200 is a decision for the product owner, with a decision-log entry. Rules 1, 4 and 5 have no automated check: they're for the plan and the review.
 
 ## Realtime shopping list
@@ -372,7 +379,7 @@ The repository is public, so backups never touch it (not even encrypted, and not
 5. Nothing is written to the workflow log except step names and success or failure. A failure emails the repository owner (GitHub's standard failure notification). `scripts/check-backup.ts` fails the run if the workflow could upload or cache a build output, turn on detailed logging or hide a failure, and its last step fails if any copy was left on the runner.
 6. It also runs on a pull request that changes the backup, so changes are tried on a real backup before they're merged (not for Dependabot or forks, which don't get the secrets).
 
-**Not in the backup:** files in Supabase Storage (photos). The product owner accepted this for phase 1 (decision #57): after a restore, a member or house whose photo file is missing shows initials or no cover.
+**Not in the backup:** the assistant's open questions (`assistant.open_questions`), since they hold words people wrote, for under an hour (spec 016); and files in Supabase Storage (photos). The product owner accepted this for phase 1 (decision #57): after a restore, a member or house whose photo file is missing shows initials or no cover.
 
 Restoring from a backup is rehearsed once before real data goes in. This is required before production launch. The [restore runbook](../runbooks/restore-backup.md) covers opening a copy, the rehearsal (`npm run backup:verify` restores it into a throwaway local Supabase database and compares every table's row count with the copy and with production) and a real restore into a new Supabase project.
 
@@ -389,6 +396,7 @@ The repository is treated as public (constitution, principle VIII).
 - Only values meant to be public reach the browser: the app URL, and the Supabase URL and publishable (anon) key, which are designed to be public and are safe because every table is protected by Row Level Security.
 - The service-role key, job secret, Google client secrets, the Google token key, backup credentials and test passwords exist only server-side.
 - **Google Drive access (spec 011):** `GOOGLE_DRIVE_CLIENT_ID` and `GOOGLE_DRIVE_CLIENT_SECRET` (the "Homi Drive" client) and `GOOGLE_TOKEN_KEY` (a different value per environment) are in Vercel. The app starts without them; the export screen then says it isn't set up. Refresh tokens are stored only encrypted with that key (decision #98).
+- **The assistant (spec 016):** seven settings, all or none: the bot's key, username and webhook secret, and the AI service's address, key, model and name. Different bots and keys for Preview and Production. Without them the webhook answers "not found" and the screens say the assistant isn't set up. The bot's key is part of every Telegram address, so those addresses are never logged.
 - CI runs a secret scanner (gitleaks) on every change and its full history; GitHub secret scanning with push protection is enabled on the repository.
 
 ## Security baseline
@@ -400,7 +408,7 @@ Every change keeps the app production-ready:
 - **Output:** errors shown to users are generic and translated; details go to server logs without personal data. Server code logs through `log` (`src/lib/log.ts`), never by printing values itself; `src/instrumentation.ts` logs unexpected errors and redacts everything the server prints.
 - **HTTP:** HTTPS only, HSTS, a Content Security Policy, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, frame-ancestors none. All defined in `src/lib/security-headers.ts`: the policy, with a per-request nonce, is set by the request proxy, and the fixed headers by `next.config.ts`. Scripts and `<style>` tags run only with the nonce (Radix's scroll-lock style for sheets and dialogs gets it through `src/ui/style-nonce.ts`, decision #45); `style` attributes on elements are allowed (`style-src-attr`, decision #46); the browser connects only to the app and Supabase. A new outside service (images, fonts, an API) needs its address added to the policy there.
 - **Sign-in:** production has Google sign-in only. Password sign-in (test logins, outside production) is limited by Homi itself: after 5 failures for one email within 15 minutes, that email is refused, even with the right password, until those failures are 15 minutes old, with the translated "too many attempts" message (`src/lib/sign-in-limit.ts`, `platform.sign_in_failures`, decision #44). Only a hash of the email is stored; unknown emails count the same, so nothing reveals who has an account. Supabase's own limits stay on as a second layer, but they count the caller's address, which is Homi's server. Sessions in secure, HTTP-only cookies.
-- **Developer pages** (`/dev/*`) and test sign-in exist only outside production: in production the request proxy answers page-not-found for every `/dev/` address, each developer page checks again, the sign-in screen and its action refuse email and password, the app refuses to start with `TEST_USER_PASSWORD` set, and the seed refuses to run (AC-7.5, FR-045). Job endpoints require the job secret.
+- **Developer pages** (`/dev/*`) and test sign-in exist only outside production: in production the request proxy answers page-not-found for every `/dev/` address, each developer page checks again, the sign-in screen and its action refuse email and password, the app refuses to start with `TEST_USER_PASSWORD` set, and the seed refuses to run (AC-7.5, FR-045). Job endpoints require the job secret, and the Telegram webhook its own (`X-Telegram-Bot-Api-Secret-Token`, compared in constant time before the body is read).
 - **Dependencies:** Dependabot proposes fixes for known vulnerabilities (routine updates are made on purpose, decision #52); CI fails on known high-severity vulnerabilities. Only versions published at least 14 days ago are installed or proposed (`.npmrc` `min-release-age`, Dependabot `cooldown`).
 - **Previews:** preview links require Vercel sign-in (Vercel deployment protection), so only the product owner can open them. Confirmed available on the Hobby plan when setting up. Every pull request except Dependabot's checks this, and that the preview's settings point at the test database (`preview-protection`, `preview-environment`; decision #112).
 - **Branch rules:** `main` takes changes only through pull requests with every check passing and blocks force pushes; the `branch-rules` check confirms these rules are on (from going public; GitHub's free plan has no rules on private repositories).

@@ -14,7 +14,7 @@ All seven together, or none. Without them the assistant isn't set up: its screen
 | `AI_MODEL` | The model's name | No |
 | `AI_PROVIDER_NAME` | The company's name, shown in the note and on the privacy page ("Google") | No |
 
-Local only: `TELEGRAM_API_URL`, the fake Telegram's address. The fake AI uses `AI_BASE_URL`.
+Local only: `TELEGRAM_API_URL`, the fake Telegram's address. The fake AI uses `AI_BASE_URL`. `npm run fake:telegram` runs both.
 
 ## Screens
 
@@ -22,7 +22,7 @@ Behind the `assistant` switch, for adults and admins.
 
 | Address | What |
 | --- | --- |
-| `/settings/assistant` | The note, on or off, who changed it last. Only an admin sees the button |
+| `/settings/house/assistant` | The note, on or off, who changed it last. Only an admin sees the button |
 | `/profile/telegram` | Connect; or the linked account, since when, and Disconnect; or "an admin can turn it on" |
 
 "Connect Telegram" makes the link and goes to Telegram. From 1024 px it shows the QR code and the link instead, and the screen shows the connection when the person comes back to it. It doesn't poll.
@@ -53,22 +53,23 @@ One system text (fixed, in the repository) and one user text with: now, as date,
 
 ## What it must return
 
+The exact shape is `src/modules/assistant/reading/schema.ts`. Every field is always there. In short:
+
 ```ts
 Reading = {
   answersQuestion: boolean,
   things: Array<Job | Items | Expense | NotSupported>   // in the order written
 }
-Job = { kind: "job", title, day: Day, time: Time, isVisit: boolean,
-        assignee: Who, forWhom: Who[] }
-Items = { kind: "items", list: Label | "not-said", lines: string[] }   // "bread 2"
-Expense = { kind: "expense", amountWritten, amount, currency: "ILS" | "other" | "not-said",
-            category: Label | "unsure", must: "yes" | "no" | "not-said",
-            paidBy: Who, day: Day, store: Label | "none", description }
-NotSupported = { kind: "not-supported", what: "event" | "question" | "change" | "repeat" | "other" }
+Job = { title, day: Day, time: Time, isVisit: boolean, assignee: Who, forWhom: Who }
+Items = { list: Label | "not-said" | "unknown", lines: string[] }   // "bread 2"
+Expense = { amountWritten, amount, currency: "ILS" | "other" | "not-said",
+            categories: Label[],   // one when it's clear, the likely ones when it isn't
+            must: "yes" | "no" | "not-said", paidBy: Who, day: Day, store: Label | "none", description }
+NotSupported = { what: "event" | "question" | "change" | "repeat" | "other" }
 
-Day  = not said | in N days | weekday (and "next week" or not) | day and month (and year)
-Time = not said | hour, minute, part of day (morning, afternoon, evening, not said)
-Who  = Label | "me" | "not-said" | { unknownName }
+Day  = not said | in N days | weekday (and "next week" or not) | day, month and year
+Time = not said | hour, minute, part of day (morning, afternoon, evening, night, not said) | in N minutes
+Who  = not said | me | members: Label[]   // every member the name could mean | unknown name
 ```
 
 ## Module `assistant`
@@ -77,7 +78,7 @@ Who  = Label | "me" | "not-said" | { unknownName }
 getAssistantSettings(tx), setAssistant(tx, { on })
 getMyTelegram(tx), createConnectLink(tx), disconnectTelegram(tx)
 releaseMember(tx, memberId), releaseHouse(tx), eraseMember(tx, memberId)
-handleUpdate(db, update, { telegram, ai, now }): Promise<Handled>   // the webhook's whole work
+handleUpdate(bot, update): Promise<Handled>   // the webhook's whole work; bot = { telegram, ai, appUrl, onlyReleased }
 ```
 
 - `telegram` and `ai` are small interfaces, so tests pass fakes.
@@ -89,13 +90,13 @@ handleUpdate(db, update, { telegram, ai, now }): Promise<Handled>   // the webho
 | --- | --- |
 | tasks | `isTaskUntouched(tx, id, since)` |
 | finance | `isExpenseUntouched(tx, id, since)` |
-| shopping | `isItemUntouched(tx, id, since)`, `restoreQuantity(tx, id, quantity)` |
+| shopping | `isItemUntouched(tx, id, since)`, `restoreQuantity(tx, id, quantity)`, `getItems(tx, ids)` |
 | identity | none; leaving, removal and house deletion call `assistant.release...` from their actions, as they do for `google` |
 
 ## Commands
 
 | Command | What |
 | --- | --- |
-| `npm run assistant:check` | Sends the message set to the AI in your settings and prints the score |
+| `npm run assistant:check` | Sends the message set to the AI in your settings and prints the score (`src/modules/assistant/check/`, on the test runner, never in CI) |
 | `npm run telegram:connect -- <address>` | Points the bot in your settings at this address |
 | `npm run telegram:stop` | Tells Telegram to stop calling Homi |

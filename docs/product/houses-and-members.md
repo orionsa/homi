@@ -15,6 +15,7 @@ The house is the container for everything: members, tasks, events, money, shoppi
 - 2026-12-16: The house's notification defaults are the default reminder times for new tasks and events (spec 008) (product owner).
 - 2026-12-25: In the new look, the house chooses its colours, Ocean or Night blue, in place of an accent colour (spec 012, T013).
 - 2026-12-22: Deleting a house offers exporting the money to Google Sheets first (spec 011, accepted with the spec).
+- 2027-01-02: The assistant in House settings (only admins turn it on or off), and Telegram in personal settings (spec 016) (product owner).
 
 ## Roles
 
@@ -30,6 +31,8 @@ The house is the container for everything: members, tasks, events, money, shoppi
 | Get budget alerts | Yes | Yes | No |
 | Manage members, roles and invites | Yes | No | No |
 | Change house settings, categories and theme | Yes | Yes | No |
+| Turn the assistant on or off | Yes | No | No |
+| Connect their Telegram and write to the assistant | Yes | Yes | No |
 
 **Money is visible to all adults.** Income means each adult's contribution to the household, not their full salary (someone earning ₪20,000 who puts ₪15,000 into the household enters ₪15,000).
 
@@ -76,8 +79,8 @@ Admins only:
 
 ## Settings
 
-**House settings (admins and adults):** name, emoji, cover photo, accent colour (in the new look, the house's colours), categories, stores, shopping lists and their regular items, budgets, tags, notification defaults (the default reminder for new tasks and events, [notifications.md](notifications.md#preferences-and-quiet-hours)).
+**House settings (admins and adults):** name, emoji, cover photo, accent colour (in the new look, the house's colours), categories, stores, shopping lists and their regular items, budgets, tags, notification defaults (the default reminder for new tasks and events, [notifications.md](notifications.md#preferences-and-quiet-hours)), and the [assistant](assistant.md#turning-it-on), which only admins turn on or off.
 
-**Personal settings (everyone):** name, photo, colour, language (Hebrew or English), dark mode, which notifications to receive, quiet hours, and **Delete my account** ([privacy.md](privacy.md#erasing-your-account)).
+**Personal settings (everyone):** name, photo, colour, language (Hebrew or English), dark mode, which notifications to receive, quiet hours, connecting [Telegram](assistant.md#turning-it-on), and **Delete my account** ([privacy.md](privacy.md#erasing-your-account)).
 
 **Deleting a house:** admins only, with a strong confirmation (typing the house name). It's a soft delete, so the house can be restored: for 30 days by any of its admins at the time, from the screen they see without a house; after that by the product owner, on request. Members who joined or created another house in the meantime come back as "former member". Before the typed confirmation, the app offers "Export the money to Google Sheets first" ([finance.md](finance.md#export-to-google-sheets)); it doesn't block deleting. The exception: when a house's only member erases their account, the house is erased with it, for good.
