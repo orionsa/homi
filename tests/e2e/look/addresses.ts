@@ -187,6 +187,9 @@ export async function houseWithScreens(
     "/money/expenses/[id]/refund": `/money/expenses/${expense}/refund`,
     "/money/expenses/new": "/money/expenses/new",
     "/money/export": "/money/export",
+    "/money/import": "/money/import",
+    // Opens only after a spreadsheet is chosen: every-screen.spec.ts walks it on its own.
+    "/money/import/new": [],
     "/money/income": "/money/income",
     "/money/income/entries/[id]": `/money/income/entries/${records.entry}`,
     "/money/income/new": "/money/income/new",

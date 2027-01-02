@@ -213,6 +213,43 @@ test("012 AC-1.1 the export screen is in the new look at every step", async ({
   expect(await problemsOn(page, "ocean")).toEqual([]);
 });
 
+test("012 AC-1.1 the import's screens are in the new look at every step", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  skipsToday(testInfo);
+  await houseWithScreens(newcomer, outsider, languageOf(testInfo));
+  await page.setViewportSize(NARROW);
+  // The fake Google, with a spreadsheet and an account of this test's own.
+  const id = crypto.randomUUID();
+  const sheet = { title: `Old money ${id}`, account: `look-${id}@example.com` };
+  const inGoogle = async (form: Record<string, string>) =>
+    expect((await page.request.post("http://127.0.0.1:3102/control", { form })).ok()).toBe(true);
+  await inGoogle({ sample: "1", ...sheet });
+  await signInTo(page, newcomer, "/money/import");
+
+  const choose = page.locator('a[href="/google/connect?for=import"]');
+  await choose.click();
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await page.waitForURL("**/money/import?connect=cancelled");
+  await expect(choose).toBeVisible();
+  expect(await problemsOn(page, "ocean")).toEqual([]);
+
+  await choose.click();
+  await page.getByLabel(sheet.title).check();
+  await page.getByRole("button", { name: "Choose" }).click();
+  await page.waitForURL("**/money/import/new");
+  await expect(page.getByRole("heading", { name: sheet.title })).toBeVisible();
+  expect(await problemsOn(page, "ocean")).toEqual([]);
+
+  // Google doesn't answer: the message, with Try again.
+  await inGoogle({ account: sheet.account, accountMode: "failing" });
+  await page.reload();
+  await expect(page.locator('a[href="/money/import/new"]')).toBeVisible();
+  expect(await problemsOn(page, "ocean")).toEqual([]);
+});
+
 test("012 AC-1.1 the Google Calendar screen is in the new look at every step", async ({
   page,
   newcomer,

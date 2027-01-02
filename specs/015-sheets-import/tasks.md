@@ -76,7 +76,7 @@ No setup task: no new package, secret or Vercel setting.
   - **Files**:
     - (shell)/money/import/page.tsx, new/page.tsx, import-server.ts, actions.ts (new; `leaveImport`), (shell)/money/settings/page.tsx;
     - messages/he.json, messages/en.json ("import");
-    - tests/e2e/import.spec.ts (new), src/app/(app)/(shell)/money/release-gate.test.ts;
+    - tests/e2e/import.spec.ts (new), look/addresses.ts, look/every-screen.spec.ts (every page is in the list, and the import's screens have a walk of their own), src/app/(app)/(shell)/money/release-gate.test.ts;
     - docs/runbooks/accounts-setup.md (turning on "Google Picker API", if it's needed), docs/pre-production-checks.md, docs/architecture/architecture.md (change-log line).
   - **Acceptance criteria**:
     - The addresses and refusals in [contracts/import.md](contracts/import.md#addresses). Money settings has the row "Import from Google Sheets".
