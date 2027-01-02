@@ -22,7 +22,10 @@ import { gotoPastRefreshes, isHebrew } from "./helpers";
 const FINANCE_TABLES_REFERRING_FIRST = [
   "finance.budget_alerts_sent",
   "finance.budgets",
+  "finance.import_matches",
+  "finance.import_layouts",
   "finance.income_entries",
+  "finance.imports",
   "finance.income_versions",
   "finance.incomes",
   "finance.recurring_periods",

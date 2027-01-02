@@ -4,6 +4,7 @@ Until erasing exists in the app, someone asks by email to the contact address on
 
 ## Change log
 
+- 2027-01-02: What the import from Google Sheets remembers about a person (spec 015, T003), for the in-app erasure to delete.
 - 2026-12-26: The Google Calendar part of erasing a member (spec 013, T013), for the in-app erasure to call.
 - 2026-12-25: The Google Sheets export part of erasing a member (spec 011, T016), for the in-app erasure to call.
 - 2026-12-21: The documents part of erasing a member (spec 010, T022), for the in-app erasure to call.
@@ -65,3 +66,7 @@ When erasing a member is built, its one path also calls `google.eraseMember(tx, 
 The same `google.eraseMember(tx, memberId)` also covers the person's Google Calendar (migration 0048). It removes for good Homi's encrypted access, the connection and the record of what was sent, with their audit entries. Other members' are untouched.
 
 **The "Homi" calendar in their Google account is removed too**, and that needs Google. So a connection that made a calendar stays, marked, until the calendar is gone: the erasure path calls `removeCalendarsAfterResponse()` once the transaction has committed, and the `google-calendar-sync` job tries again every 5 minutes. **This can take up to 24 hours.** After that Homi deletes the connection and its access either way. If Google couldn't be reached in all that time, the calendar is still there, and the person can delete it by hand in Google Calendar: say so in the reply. It's tested in `tests/integration/google-calendar-erase.test.ts` (`npm run test:integration -- google-calendar-erase`).
+
+### What finance keeps from an import (spec 015) — not built yet
+
+An adult who imports old months tells Homi whose each income line is, and Homi remembers it for the next month. The old line can hold the person's name ("Salary Dana"). **The erasure procedure must delete for good the rows of `finance.import_matches` with `kind = 'income'` whose `member_id` is the person, with their audit entries.** Nothing does this yet; it's part of building the erasure of a member.

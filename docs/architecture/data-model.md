@@ -33,6 +33,7 @@ The tables behind Homi, one Postgres schema per module. This is the design-level
 - 2026-12-26: google, planned for spec 013: `calendar_connections`, `calendar_tokens`, `calendar_entries` (plan; decisions #107–#109; not yet built).
 - 2026-12-26: google, built with spec 013 T001: `calendar_connections`, `calendar_tokens` and `calendar_entries` (migration 0045), with the `calendar` release switch. No signed-in person writes them directly: connecting and disconnecting go through the schema's own functions.
 - 2026-12-26: Calendar sync's later migrations (spec 013, T008–T013): the job's timer (0046); the `calendar_sync_stopped` notification type, about a `calendar` (0047); and `google.erase_member` for the calendar's tables, with `google.erase_removed_calendar` for a connection that waited for its calendar's removal (0048).
+- 2027-01-02: finance, for importing past months (spec 015, T003, migration 0051): `imports`, `import_layouts` and `import_matches`; an expense's source can be `import`; a one-off income can name its import. No existing row changed. Exact rules: [spec 015 data-model.md](../../specs/015-sheets-import/data-model.md).
 
 ## Conventions (every table)
 
@@ -93,7 +94,7 @@ How repeating tasks work:
 | --- | --- |
 | `categories` | default key (nullable; its name is translated) or the house's own name, emoji, colour (1–24, one per category in the house, so at most 24 not deleted; decision #91), sort order, hidden. Seeded per house from the default list by `finance.add_default_categories` |
 | `stores` | name (unique in the house, ignoring case), hidden |
-| `expenses` | amount, category, is must, paid on (date), paid by, payment method, description, store (nullable), source (`manual` / `shopping` / `task` / `recurring`) + source id (a recurring period for `recurring`), covers from + covers months (nullable, for an expense spread over months) |
+| `expenses` | amount, category, is must, paid on (date), paid by, payment method, description, store (nullable), source (`manual` / `shopping` / `task` / `recurring` / `import`) + source id (a recurring period for `recurring`, the import for `import`), covers from + covers months (nullable, for an expense spread over months) |
 | `expense_months` | expense, month (first day), amount, refunded (this month's share of the expense's refunds) |
 | `expense_for_whom` | expense, member (saved in phase 1, shown in phase 2) |
 | `recurring_expenses` | name, frequency (`monthly` / `bimonthly` / `yearly`), counting mode (`paid_month` / `spread`), spread side (`before` / `from_payment`), fixed amount (bool), first due on, ends on (nullable), resumes on (nullable, set on restore) |
@@ -101,12 +102,15 @@ How repeating tasks work:
 | `recurring_periods` | recurring expense, due month (unique per bill), status (`expected` / `confirmed`), expense (set when confirmed), "just this one" amount, category, is must, payer, payment method. Only periods that differ from the bill; soft-deleted = skipped |
 | `incomes` | member (nullable = household), name, starts month, ends month, resumes month |
 | `income_versions` | income, effective month, monthly amount |
-| `income_entries` | member (nullable), month, received on, amount, description, source (`recurring` / `one_off`), income (nullable; unique with month) |
+| `income_entries` | member (nullable), month, received on, amount, description, source (`recurring` / `one_off`), income (nullable; unique with month), import (nullable; one-off only) |
 | `tags` | name (unique in the house, ignoring case), archived at (nullable) |
 | `expense_tags` | expense, tag |
 | `refunds` | expense, amount, received on (date), description |
 | `budgets` | category, starts on (a month), monthly amount (empty = no budget from that month on); one live row per category and month |
 | `budget_alerts_sent` | category, month, threshold (80 / 100); unique, so each is sent once |
+| `imports` | spreadsheet's name and Google file id (display only), month, number of expenses and of incomes; its id is made by the page, so sending it twice adds nothing; soft-deleted = undone |
+| `import_layouts` | a table's column titles, what the table was (`expenses` / `income` / `skip`), which column held what |
+| `import_matches` | kind (`category` / `must` / `income`), old name, and what it became: a category, must or not, a member, or "don't import" |
 
 **`expense_months` is the heart of finance.** Every expense has one row per month it counts in:
 

@@ -108,7 +108,7 @@ No setup task: no new package, secret or Vercel setting.
 
 **Independent test**: `npm run test:db && npm run test:unit && npm run test:integration -- import` pass.
 
-- [ ] T003 Add the three import tables and the import's mark on expenses and income, in supabase/migrations/0051_import.sql
+- [x] T003 Add the three import tables and the import's mark on expenses and income, in supabase/migrations/0051_import.sql
   - **Blocked by**: T002 (merged, and the chooser confirmed)
   - **Covers**: AC-7.1 (database part)
   - **Files**:

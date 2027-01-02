@@ -38,7 +38,10 @@ export const FINANCE_TABLES = [
   "finance.recurring_periods",
   "finance.incomes",
   "finance.income_versions",
+  "finance.imports",
   "finance.income_entries",
+  "finance.import_layouts",
+  "finance.import_matches",
   "finance.budgets",
   "finance.budget_alerts_sent",
 ] as const;
@@ -342,6 +345,23 @@ export class Fixtures {
       month: "2027-01-01",
       received_on: "2027-01-01",
       amount: 800000,
+    });
+    add("finance.imports", {
+      google_file_id: "made-up-file-for-isolation",
+      spreadsheet_name: "Isolation money",
+      month: "2026-01-01",
+      expense_count: 1,
+      income_count: 0,
+    });
+    add("finance.import_layouts", {
+      titles: `isolation ${randomUUID()}`,
+      kind: "expenses",
+      columns: { amount: 1, category: 0 },
+    });
+    add("finance.import_matches", {
+      kind: "category",
+      old_name: `isolation ${randomUUID()}`,
+      category_id: category,
     });
     add("finance.budgets", { category_id: category, starts_on: "2027-03-01", amount: 80000 });
     add("finance.budget_alerts_sent", {
