@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 import { sql } from "kysely";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -5,6 +7,7 @@ import { withUserTransaction, type SignedInUser, type Transaction } from "@/lib/
 import { addMonths, monthOf, todayIn } from "@/lib/months";
 import * as finance from "@/modules/finance";
 import { FinanceError } from "@/modules/finance";
+import { getCurrentMember } from "@/modules/identity";
 
 import { Fixtures, requireSupabaseApi, type TestMember } from "./fixtures";
 
@@ -197,6 +200,24 @@ const creates: [string, (tx: Transaction, cats: Record<string, string>) => Promi
         color: await freeColour(tx),
       }),
   ],
+  // Spec 015, T006: a past month from an old spreadsheet.
+  [
+    "importMoney",
+    async (tx, cats) =>
+      finance.importMoney(tx, {
+        id: randomUUID(),
+        spreadsheet: { fileId: "made-up-spreadsheet-id-0001", name: "Made up" },
+        month: addMonths(T, -1),
+        payerId: (await getCurrentMember(tx))?.member.id ?? randomUUID(),
+        newCategories: [],
+        expenses: [
+          { amount: 100, day: 1, category: { id: cats.car! }, isMust: true, description: "" },
+        ],
+        incomes: [],
+        layouts: [],
+        matches: [],
+      }),
+  ],
   ["setUpHouseMoney", (tx) => finance.setUpHouseMoney(tx)],
 ];
 
@@ -215,6 +236,9 @@ async function fingerprint(houseId: string): Promise<string> {
       union all select 't' || id || name || coalesce(archived_at::text, '') from finance.tags where house_id = ${houseId}
       union all select 's' || id || name || hidden from finance.stores where house_id = ${houseId}
       union all select 'c' || id || coalesce(name, '') || emoji || hidden || sort_order from finance.categories where house_id = ${houseId}
+      union all select 'g' || id || month || coalesce(deleted_at::text, '') from finance.imports where house_id = ${houseId}
+      union all select 'l' || id || titles || kind || columns from finance.import_layouts where house_id = ${houseId}
+      union all select 'o' || id || kind || old_name || skip from finance.import_matches where house_id = ${houseId}
     ) everything`.execute(fixtures.db);
   return rows[0]?.t ?? "";
 }

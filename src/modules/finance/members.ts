@@ -10,12 +10,19 @@ import { FinanceError } from "./errors";
  */
 
 /** A payer (or an income's owner): an active adult or admin of the house. */
-export async function assertActiveAdult(tx: Transaction, memberId: string): Promise<void> {
+export const assertActiveAdult = (tx: Transaction, memberId: string): Promise<void> =>
+  assertActiveAdults(tx, [memberId]);
+
+/** As `assertActiveAdult`, for several people at once. */
+export async function assertActiveAdults(
+  tx: Transaction,
+  memberIds: readonly string[],
+): Promise<void> {
   const members = await listMembers(tx);
-  const member = members.find((each) => each.id === memberId);
-  if (!member || !member.hasLogin || member.role === "kid") {
-    throw new FinanceError("invalid-member");
-  }
+  const adults = new Set(
+    members.filter((member) => member.hasLogin && member.role !== "kid").map(({ id }) => id),
+  );
+  if (memberIds.some((id) => !adults.has(id))) throw new FinanceError("invalid-member");
 }
 
 /** "For whom": active members of the house, kids included. */

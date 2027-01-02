@@ -22,6 +22,8 @@ const MOVES_ROWS = /\.updateTable\(table\)/;
 const NOT_CHECKED: Record<string, string> = {
   // Ends a budget: with no budget there's nothing to alert about.
   removeBudget: "no budget from this month on",
+  // Spec 015, FR-007: only a month that's over, and alerts are about this month.
+  importMoney: "only past months",
 };
 
 /** Each exported command's name and its body, up to the closing brace at the start of a line. */
@@ -54,6 +56,7 @@ describe("budget alerts are checked after every money change (research R3)", () 
         "deleteCategory",
         "deleteExpense",
         "deleteRefund",
+        "importMoney",
         "removeBudget",
         "restoreExpense",
         "restoreRefund",

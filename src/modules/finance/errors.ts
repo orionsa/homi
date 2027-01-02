@@ -30,6 +30,14 @@ export const FINANCE_ERROR_CODES = [
   "color-taken",
   /** The house already has 24 categories, one per colour (decision #91). */
   "too-many-categories",
+  /** An import's month isn't over yet (spec 015, AC-1.5). */
+  "month-not-over",
+  /** An import's month is more than ten years back (spec 015, FR-006). */
+  "too-old",
+  /** More rows than one import can hold (spec 015, research R6). */
+  "too-many-rows",
+  /** An import's category was deleted meanwhile; carries which (spec 015). */
+  "category-gone",
   /** The input doesn't meet the rules (an amount, a length, a date …). */
   "invalid",
 ] as const;
@@ -41,6 +49,8 @@ export class FinanceError extends Error {
     readonly code: FinanceErrorCode,
     /** For "refund-too-large": how much can still be refunded, in agorot. */
     readonly remaining?: number,
+    /** For "category-gone": the ids of the categories that aren't there. */
+    readonly categoryIds?: readonly string[],
   ) {
     super(`Finance: ${code}`);
     this.name = "FinanceError";

@@ -38,7 +38,7 @@ Every input is checked with Zod. Each returns `{ ok: true, ... }` or `{ ok: fals
 | `readTab` | tab id | the tab's cells and merges | `access-ended`, `file-gone`, `too-big`, `google-unavailable` |
 | `loadAnswers` | tables' titles, old names by kind | remembered layouts and matches | |
 | `findRepeats` | month | counts by category and amount; and by member and amount; when the month was last imported | |
-| `importRows` | `ImportInput` | counts; the cookie stays, for "Import another month" | `category-gone` (with names), `member-gone`, `too-many-categories`, `name-taken`, `too-many-rows`, `month-not-over`, `too-old`, `invalid` |
+| `importRows` | `ImportInput` | counts; the cookie stays, for "Import another month" | `category-gone` (with names), `invalid-member`, `too-many-categories`, `name-taken`, `too-many-rows`, `month-not-over`, `too-old`, `invalid` |
 | `leaveImport` | | clears the cookie ("Finish", or leaving) | |
 | `undoImport` | import id | | `not-found` |
 
@@ -78,10 +78,11 @@ findImportRepeats(tx, month): Promise<ImportRepeats>
 | `spreadsheet` | `{ fileId, name }`; the action takes `fileId` from the cookie, not from the page |
 | `month` | the chosen month: over, and within 120 months |
 | `payerId` | an active adult |
-| `newCategories` | `{ ref, name }[]`, at most 24 |
+| `newCategories` | `{ ref, name }[]`; each needed by an expense, and at most 24 in the house |
 | `expenses` | `{ amount, day, category: { id } or { ref }, isMust, description }[]` |
 | `incomes` | `{ amount, memberId or null, description }[]` |
-| `layouts`, `matches` | the answers to remember |
+| `layouts` | `{ titles, kind, columns }[]`, the tables' answers to remember |
+| `matches` | the names' answers: `{ kind: "category", oldName, to: "skip" or { id } or { ref } }`, `{ kind: "must", oldName, isMust }`, `{ kind: "income", oldName, to: "skip" or { memberId } }` |
 
 `getExpense` and the income queries also say that a row came from an import. `listDeleted`, `restoreExpense` and `restoreIncomeEntry` follow [research R8](../research.md#r8-undo).
 

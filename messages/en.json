@@ -592,7 +592,11 @@
     "no-budget": "This category has no budget this month.",
     "invalid": "Something here isn't right. Check it and try again.",
     "color-taken": "Another category already has this colour. Pick another.",
-    "too-many-categories": "A house can have up to 24 categories. To add one, delete another first."
+    "too-many-categories": "A house can have up to 24 categories. To add one, delete another first.",
+    "month-not-over": "Only a month that's over can be imported.",
+    "too-old": "That month is too far back. You can import up to ten years back.",
+    "too-many-rows": "That's too many rows for one import. The most is 1,000.",
+    "category-gone": "These categories were deleted in the meantime: {names}. Choose others for them."
   },
   "financeCategories": {
     "housing": "Housing",

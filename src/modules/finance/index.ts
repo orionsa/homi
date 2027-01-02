@@ -35,6 +35,7 @@ export {
 export { confirmBillPeriod, type ConfirmResult } from "./commands/confirmBillPeriod";
 export { createBill } from "./commands/createBill";
 export { confirmPastBillPeriods } from "./commands/confirmPastBillPeriods";
+export { importMoney, type ImportResult } from "./commands/importMoney";
 export { createExpense } from "./commands/createExpense";
 export { createShoppingExpenses, type ShoppingExpenses } from "./commands/createShoppingExpenses";
 export {
@@ -199,6 +200,9 @@ export {
   typedAmountSchema,
   type DefaultCategoryKey,
   type PaymentMethodInput,
+  importSchema,
+  MAX_IMPORT_ROWS,
+  type ImportInput,
   EXPENSE_SOURCES,
   expenseOriginSchema,
   type ExpenseOrigin,

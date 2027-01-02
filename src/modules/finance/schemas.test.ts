@@ -9,6 +9,7 @@ import {
   daySchema,
   DEFAULT_CATEGORY_KEYS,
   descriptionSchema,
+  importSchema,
   monthSchema,
   normaliseName,
   paymentMethodSchema,
@@ -73,5 +74,59 @@ describe("finance schemas", () => {
     expect(setBudgetSchema.safeParse({ categoryId, amount: 0 }).success).toBe(false);
     expect(setBudgetSchema.safeParse({ categoryId: "nope", amount: 100 }).success).toBe(false);
     expect(removeBudgetSchema.parse({ categoryId })).toEqual({ categoryId });
+  });
+});
+
+describe("an import (spec 015)", () => {
+  const id = "3f2b8a10-1111-4222-8333-444455556666";
+  const input = {
+    id,
+    spreadsheet: { fileId: "made-up-spreadsheet-id-0001", name: "Made up" },
+    month: "2026-01",
+    payerId: id,
+    newCategories: [{ ref: "n1", name: " Pets  and plants " }],
+    expenses: [
+      { amount: 100, day: 31, category: { ref: "n1" }, isMust: true, description: "  " },
+      { amount: 100, day: 1, category: { id }, isMust: false, description: "Milk" },
+    ],
+    incomes: [],
+    layouts: [{ titles: "date|sum", kind: "expenses", columns: { date: 0, amount: 1 } }],
+    matches: [
+      { kind: "category", oldName: " The  DOG ", to: { ref: "n1" } },
+      { kind: "income", oldName: "", to: { memberId: null } },
+    ],
+  };
+  const isFine = (change: object) => importSchema.safeParse({ ...input, ...change }).success;
+
+  it("015 AC-1.9 reads names and descriptions as they're kept", () => {
+    const read = importSchema.parse(input);
+    expect(read.newCategories[0]?.name).toBe("Pets and plants");
+    expect(read.expenses.map(({ description }) => description)).toEqual([null, "Milk"]);
+    expect(read.matches.map(({ oldName }) => oldName)).toEqual(["the dog", ""]);
+  });
+
+  it("refuses what an import can't be", () => {
+    const [expense] = input.expenses;
+    expect(isFine({})).toBe(true);
+    for (const wrong of [
+      { amount: 0 },
+      { amount: 1.5 },
+      { day: 0 },
+      { day: 32 },
+      { category: {} },
+      { category: { id, ref: "n1" } },
+      { description: "x".repeat(201) },
+    ]) {
+      const expenses = [{ ...expense, ...wrong }, expense];
+      expect(isFine({ expenses }), JSON.stringify(wrong)).toBe(false);
+    }
+    expect(isFine({ month: "2026-13" })).toBe(false);
+    expect(isFine({ spreadsheet: { fileId: "../files", name: "Made up" } })).toBe(false);
+    expect(isFine({ expenses: [], newCategories: [] })).toBe(false);
+    // A new category twice, or one that no expense needs.
+    expect(isFine({ newCategories: [...input.newCategories, ...input.newCategories] })).toBe(false);
+    expect(isFine({ expenses: [input.expenses[1]] })).toBe(false);
+    const layout = { titles: "date", kind: "expenses", columns: { colour: 1 } };
+    expect(isFine({ layouts: [layout] })).toBe(false);
   });
 });

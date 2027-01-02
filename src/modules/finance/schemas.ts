@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { isSingleEmoji } from "@/lib/emoji";
+import { COLUMN_ROLES, nameKey, TABLE_KINDS } from "@/lib/sheet-import";
 import { MAX_AGOROT, parseShekels } from "@/lib/money";
 import { isDay, isMonth } from "@/lib/months";
 
@@ -365,3 +366,92 @@ export type SetBudgetInput = z.input<typeof setBudgetSchema>;
 
 /** Ending a category's budget from this month on (spec 009, AC-1.4). */
 export const removeBudgetSchema = z.object({ categoryId: idSchema });
+
+/** The most rows one import can hold (spec 015, research R6); a month has about 100. */
+export const MAX_IMPORT_ROWS = 1_000;
+
+/** One of the house's categories, or one of the import's new ones. */
+const importCategorySchema = z.union([
+  z.strictObject({ id: idSchema }),
+  z.strictObject({ ref: z.string().min(1).max(50) }),
+]);
+export type ImportCategory = z.infer<typeof importCategorySchema>;
+
+/** An old name as it's remembered, and the same however it was typed. */
+const oldNameSchema = z.string().transform(nameKey);
+const skippedSchema = z.literal("skip");
+
+const importLayoutSchema = z.object({
+  titles: z.string().min(1).max(2_000),
+  kind: z.enum(TABLE_KINDS),
+  columns: importColumnsSchema(),
+});
+export type ImportLayout = z.infer<typeof importLayoutSchema>;
+
+/** finance.import_layouts.columns: which column of a table holds what. Checked when written and read. */
+export function importColumnsSchema() {
+  return z.partialRecord(z.enum(COLUMN_ROLES), z.number().int().min(0).max(1_000));
+}
+
+const importMatchSchema = z.discriminatedUnion("kind", [
+  z.object({
+    kind: z.literal("category"),
+    oldName: oldNameSchema,
+    to: z.union([skippedSchema, importCategorySchema]),
+  }),
+  z.object({ kind: z.literal("must"), oldName: oldNameSchema, isMust: z.boolean() }),
+  z.object({
+    kind: z.literal("income"),
+    oldName: oldNameSchema,
+    to: z.union([skippedSchema, z.strictObject({ memberId: idSchema.nullable() })]),
+  }),
+]);
+export type ImportMatch = z.infer<typeof importMatchSchema>;
+
+/**
+ * One past month from an old spreadsheet (spec 015, contracts/import.md). A row
+ * has only a day, so it can't be in another month; whether the month has that
+ * day, and whether it's over, `importMoney` checks, as it knows today's date.
+ */
+export const importSchema = z
+  .object({
+    /** Made by the page, so that sending it twice adds nothing. */
+    id: idSchema,
+    spreadsheet: z.object({
+      fileId: z.string().regex(/^[A-Za-z0-9_-]{20,100}$/),
+      name: z.string().trim().min(1).max(200),
+    }),
+    month: monthSchema,
+    payerId: idSchema,
+    newCategories: z.object({ ref: z.string().min(1).max(50), name: categoryNameSchema }).array(),
+    expenses: z
+      .object({
+        amount: agorotSchema,
+        day: z.number().int().min(1).max(31),
+        category: importCategorySchema,
+        isMust: z.boolean(),
+        description: descriptionSchema,
+      })
+      .array(),
+    incomes: z
+      .object({
+        amount: agorotSchema,
+        /** Whose, or null for the household's. */
+        memberId: idSchema.nullable(),
+        description: descriptionSchema,
+      })
+      .array(),
+    layouts: importLayoutSchema.array().max(50),
+    matches: importMatchSchema.array().max(3_000),
+  })
+  .refine(({ expenses, incomes }) => expenses.length + incomes.length > 0, { message: "No rows" })
+  .refine(
+    ({ newCategories, expenses }) => {
+      // Each new category has one ref, and is there because an expense needs it.
+      const used = new Set(expenses.map(({ category }) => ("ref" in category ? category.ref : "")));
+      const refs = new Set(newCategories.map(({ ref }) => ref));
+      return refs.size === newCategories.length && [...refs].every((ref) => used.has(ref));
+    },
+    { message: "New categories and their expenses don't fit" },
+  );
+export type ImportInput = z.input<typeof importSchema>;

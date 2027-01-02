@@ -168,11 +168,11 @@ No setup task: no new package, secret or Vercel setting.
     - Unit: every row of the three made-up sheets is counted once; 1,000 rows are read within a second.
   - **How to test manually**: nothing to see; the tests are the check.
 
-- [ ] T006 [US1] Save an import whole or not at all, in src/modules/finance/commands/importMoney.ts
+- [x] T006 [US1] Save an import whole or not at all, in src/modules/finance/commands/importMoney.ts
   - **Blocked by**: T003, T005
   - **Covers**: AC-1.9 (server part), AC-1.11 (server part), AC-2.3 (server part), AC-2.5 (server part), AC-4.3 (server part), AC-7.2
   - **Files**:
-    - src/modules/finance/commands/importMoney.ts, import-answers.ts (new), schemas.ts, schemas.test.ts, errors.ts, errors.test.ts, index.ts, budget-alert-callers.test.ts;
+    - src/modules/finance/commands/importMoney.ts, import-answers.ts (new), schemas.ts, schemas.test.ts, errors.ts, errors.test.ts, categories.ts (new categories by name), members.ts, index.ts, budget-alert-callers.test.ts;
     - messages/he.json, messages/en.json (the new refusals);
     - tests/integration/import-save.test.ts (new), tests/integration/finance-access.test.ts.
   - **Acceptance criteria**:
