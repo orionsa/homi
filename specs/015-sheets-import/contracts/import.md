@@ -92,8 +92,12 @@ findImportRepeats(tx, month): Promise<ImportRepeats>
 | `findTables(tab)` | Tables, titles, merged values | AC-1.3, AC-1.7 |
 | `suggestColumns(table)` | Kind and columns from titles | AC-1.4 |
 | `readDay(cell, month)`, `readAmount(cell)` | One cell: the value, or why it's unsure | AC-1.5, AC-1.6, AC-3.4 |
-| `oldNames(tables)` | Distinct names with rows and sums | AC-2.1, AC-2.4 |
+| `readRows(tables, month)` | Every row with something in it, read once by its columns | AC-3.2, AC-3.3 |
+| `oldCategories(rows)`, `incomeLines(rows)`, `mustValues(rows)` | Distinct names with rows and sums | AC-1.8, AC-2.1, AC-2.4, AC-4.1 |
 | `suggestMust(value)` | Must or nice-to-have, where clear | AC-1.8 |
-| `findUnsure(rows, repeats)` | The review's groups | AC-3.7, AC-3.9 |
-| `applyDecision(row, decision)` | Import, correct or leave out; refuses an invalid amount or day | AC-3.10, AC-3.11 |
-| `buildPreview(tables, answers, decisions, month)` | Rows to import, rows left out with reasons, totals | AC-3.1 to AC-3.3, AC-3.6, AC-3.8 |
+| `matchRows(rows, matches)`, `markRepeats(rows, repeats)` | The rows with their matches, and the likely repeats marked | AC-3.7 |
+| `findUnsure(rows)` | The review's groups | AC-3.9 |
+| `applyDecision(row, decision, month)` | Import, correct or leave out; refuses an invalid amount or day | AC-3.10, AC-3.11 |
+| `buildPreview({ tables, month, matches, repeats, decisions })` | Rows to import, rows left out with reasons, rows still undecided, totals | AC-3.1 to AC-3.3, AC-3.6, AC-3.8 |
+
+An income table's totals are listed as lines too, never ticked by themselves: only the adult knows whether "Total salaries" is the one line to import (AC-3.3, AC-4.1).

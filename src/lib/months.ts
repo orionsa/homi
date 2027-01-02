@@ -87,6 +87,25 @@ export function lastDayOf(month: Month): Day {
   return `${month}-${String(daysIn(year, number)).padStart(2, "0")}`;
 }
 
+/**
+ * Ten years of months, this one included: what the export puts in one
+ * spreadsheet (spec 011, AC-1.5), and so how far back an import may go (spec
+ * 015, FR-006). One number for both, or an import could make the house's money
+ * too long to export.
+ */
+export const MAX_MONTHS = 120;
+
+/** Whether past money can be imported into a month: it's over, and not too far back (spec 015, AC-1.5). */
+export function canImportInto(month: Month, today: Day): "ok" | "not-over" | "too-old" {
+  const monthsAgo = monthsBetween(month, monthOf(today));
+  if (monthsAgo < 1) return "not-over";
+  return monthsAgo + 1 > MAX_MONTHS ? "too-old" : "ok";
+}
+
+/** Every month that can be imported into, the latest first. */
+export const importableMonths = (today: Day): Month[] =>
+  Array.from({ length: MAX_MONTHS - 1 }, (_, index) => addMonths(monthOf(today), -index - 1));
+
 function readMonth(month: Month): { year: number; month: number } {
   if (!isMonth(month)) throw new RangeError(`Not a month: ${month}`);
   return { year: Number(month.slice(0, 4)), month: Number(month.slice(5, 7)) };

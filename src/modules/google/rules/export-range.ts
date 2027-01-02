@@ -1,16 +1,13 @@
-import { monthsBetween, type Month } from "@/lib/months";
+import { MAX_MONTHS, monthsBetween, type Month } from "@/lib/months";
 
 /**
  * Whether the house's money can be exported (spec 011, AC-1.5; research R8).
  * Pure: the months are passed in.
+ *
+ * An expense typed with the year 0026 would make thousands of tabs, which no
+ * spreadsheet holds; past `MAX_MONTHS` Homi stops and says where the money
+ * starts, instead of leaving months out (product owner, 2026-12-25).
  */
-
-/**
- * Ten years of month tabs. An expense typed with the year 0026 would make
- * thousands of tabs, which no spreadsheet holds; Homi stops and says where
- * the money starts, instead of leaving months out (product owner, 2026-12-25).
- */
-export const MAX_MONTHS = 120;
 
 export type ExportRange =
   | { kind: "ok" }

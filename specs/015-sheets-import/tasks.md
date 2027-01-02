@@ -146,12 +146,13 @@ No setup task: no new package, secret or Vercel setting.
     - Unit: one simple table; unused drop-downs are empty rows; a table without titles; a cell with an error.
   - **How to test manually**: nothing to see; the tests are the check.
 
-- [ ] T005 [US1] [US3] Read the rows, find the unsure ones and build the preview, in src/lib/sheet-import/build-preview.ts
+- [x] T005 [US1] [US3] Read the rows, find the unsure ones and build the preview, in src/lib/sheet-import/build-preview.ts
   - **Blocked by**: T004
   - **Covers**: AC-1.5 (rules part), AC-1.6, AC-1.8 (rules part), AC-2.1 (rules part), AC-2.4 (rules part), AC-3.2, AC-3.3, AC-3.4, AC-3.6 (rules part), AC-3.7 (rules part), AC-3.8 (rules part), AC-3.9 (rules part), AC-3.10 (rules part)
   - **Files**:
-    - src/lib/sheet-import/read-cells.ts, old-names.ts, unsure.ts, build-preview.ts, index.ts and their tests (new);
-    - src/lib/months.ts and months.test.ts (the 120-month limit and the months that can be imported), src/modules/google/rules/export-range.ts (uses it).
+    - src/lib/sheet-import/read-rows.ts, old-names.ts, unsure.ts, build-preview.ts, index.ts and their tests (new; the rows' and decisions' tests are in build-preview.test.ts), and read-cells.test.ts for T004's read-cells.ts;
+    - src/lib/months.ts and months.test.ts (the 120-month limit and the months that can be imported), src/modules/google/rules/export-range.ts, src/modules/google/index.ts and src/app/(app)/(shell)/money/export/page.tsx (use it);
+    - specs/015-sheets-import/contracts/import.md (the functions as built).
   - **Acceptance criteria**:
     - The functions in [contracts/import.md](contracts/import.md#pure-functions-srclibsheet-import), by [research R3, R5](research.md#r3-reading-the-sheet), [R13 and R14](research.md#r13-one-month-chosen-by-the-adult).
     - Every row that isn't empty ends up in exactly one place: to import, to review, or left out with a reason (SC-003).

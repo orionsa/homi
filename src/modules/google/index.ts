@@ -29,7 +29,6 @@ export {
   type CalendarScreen,
 } from "./queries/calendar-screen";
 export { getExportScreen, type ExportScreen } from "./queries/export-screen";
-export { MAX_MONTHS } from "./rules/export-range";
 export { GOOGLE_ERROR_CODES, GoogleError, isGoogleError, type GoogleErrorCode } from "./errors";
 export {
   isFixedTestHost,

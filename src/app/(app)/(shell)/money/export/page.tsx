@@ -4,10 +4,10 @@ import { notFound } from "next/navigation";
 import { withUserTransaction } from "@/lib/db/transaction";
 import { parseEnv } from "@/lib/env";
 import { formatDate, formatMonth } from "@/lib/format";
-import type { Month } from "@/lib/months";
+import { MAX_MONTHS, type Month } from "@/lib/months";
 import { requireReleased } from "@/lib/release";
 import { localDayAndTime } from "@/lib/zoned-time";
-import { getExportScreen, googleSettings, MAX_MONTHS } from "@/modules/google";
+import { getExportScreen, googleSettings } from "@/modules/google";
 import { Card, Text } from "@/ui";
 
 import { moneyPage } from "../money-server";
