@@ -25,6 +25,7 @@ The list of every setting and where it lives is the source of truth: [specs/001-
 - 2026-12-25: New part 9: the "Homi Drive" client, the two Google APIs and the token key for the export to Google Sheets (spec 011, T005).
 - 2026-12-26: Part 9 also covers Google Calendar sync: one more Google service and one more permission, with the same client and settings (spec 013, T004).
 - 2026-12-31: Part 4.4: the Vercel token is no longer needed as a Dependabot secret; the preview checks are skipped for Dependabot's pull requests (decision #112).
+- 2027-01-02: Part 9.1: "Google Picker API", for importing from Google Sheets, only if Google asks for it (spec 015, T002).
 
 ## Ground rules
 
@@ -536,6 +537,8 @@ Lets an adult connect their own Google Drive, so Homi can make a spreadsheet of 
 3. Search for **Google Sheets API**, open it and click **Enable**.
 4. Go back to the Library, search for **Google Drive API** and open it. If it says **Manage**, it's already on (the backup uses it); otherwise click **Enable**.
 5. The same for **Google Calendar API** (for Calendar sync; done 2026-12-26).
+
+**For importing from Google Sheets** (spec 015), only if Google's page says an API isn't enabled when you choose a spreadsheet: search the Library for **Google Picker API**, open it and click **Enable**. It's free. Wait a few minutes and try again. Nothing else changes: the import uses the same client, settings and permission as the export.
 
 ### 9.2 Check the permissions
 

@@ -1,6 +1,6 @@
 import type { CalendarEntry } from "../rules/calendar-entry";
 import type { GoogleFailure } from "../rules/failure";
-import type { ConnectPurpose } from "../rules/state";
+import type { ConnectionPurpose } from "../rules/state";
 import type { Workbook } from "../rules/workbook";
 
 /**
@@ -19,8 +19,14 @@ export type GoogleClient = {
     code: string,
     verifier: string,
     redirectUri: string,
-    purpose?: ConnectPurpose,
+    purpose?: ConnectionPurpose,
   ): Promise<GoogleGrant>;
+  /**
+   * Trades the one-time code of an import for access of about an hour (spec
+   * 015, research R2). A lasting permission isn't asked for, and if Google
+   * sent one it would be dropped here.
+   */
+  exchangeForVisit(code: string, verifier: string, redirectUri: string): Promise<VisitGrant>;
   /** A one-hour token from the lasting one. Never stored. */
   accessToken(refreshToken: string): Promise<string>;
   /** Makes a new spreadsheet with every tab, in one call. */
@@ -75,6 +81,13 @@ export type GoogleGrant = {
   /** The connected Google account's address. */
   email: string;
   refreshToken: string;
+  /** False when the person unticked the permission on Google's screen. */
+  allowed: boolean;
+};
+
+export type VisitGrant = {
+  accessToken: string;
+  expiresAt: Date;
   /** False when the person unticked the permission on Google's screen. */
   allowed: boolean;
 };

@@ -173,4 +173,24 @@ describe("the money release switch", () => {
       /if \(!\(await isReleased\("finance"\)\) \|\| !\(await isReleased\("export"\)\)\) return false;/,
     );
   });
+
+  // Spec 015 (FR-012): the import needs the `import` switch as well.
+  it("015 with import off there is no settings row, and its pages are page not found", () => {
+    for (const path of [["page.tsx"], ["new", "page.tsx"]]) {
+      const page = source(join(MONEY, "import", ...path));
+      expect(page).toMatch(/await moneyPage\(\);\s+await requireReleased\("import"\);/);
+    }
+    const exported = source(join(MONEY, "import", "actions.ts"))
+      .split(/\nexport async function /)
+      .slice(1);
+    expect(exported.length).toBeGreaterThan(0);
+    for (const action of exported) {
+      expect(action).toMatch(
+        /await moneyAction\(IMPORT_PATH\);\s+if \(!\(await isReleased\("import"\)\)\) notFound\(\);/,
+      );
+    }
+    const settings = source(join(MONEY, "settings", "page.tsx"));
+    expect(settings).toMatch(/const importing = await isReleased\("import"\);/);
+    expect(settings).toMatch(/\{importing \? \(\s+<Card as="section">[\s\S]*?\/money\/import/);
+  });
 });

@@ -61,6 +61,20 @@ describe("the signed state", () => {
     }
   });
 
+  it("015 AC-1.1 an import's visit is its own kind, and code from before it can still pass it on", () => {
+    const choosing = { nonce, memberId, origin, purpose: "import" as const };
+    const state = signState(choosing, key, now);
+    expect(readState(state, key, now)).toEqual(choosing);
+    expect(purposeOf(state, key)).toBe("import");
+
+    // The fixed test address runs the last merge's code, which knows only these
+    // two purposes and ignores a field it doesn't know. If it couldn't read
+    // this, no preview could try the chooser before it's merged.
+    const content = JSON.parse(Buffer.from(state.split(".")[0]!, "base64url").toString("utf8"));
+    expect(["drive", "calendar"]).toContain(content.purpose);
+    expect(content.origin).toBe(origin);
+  });
+
   it("is refused when it's changed, cut, or signed with another key", () => {
     const state = signState({ nonce, memberId, origin, purpose }, key, now);
     const [payload, signature] = state.split(".") as [string, string];

@@ -2,11 +2,16 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import type { Env } from "@/lib/env";
 import { isReleased, type Feature } from "@/lib/release";
-import { isFixedTestHost, STATE_MINUTES, type ConnectPurpose } from "@/modules/google";
+import {
+  isFixedTestHost,
+  STATE_MINUTES,
+  VISIT_MINUTES,
+  type ConnectPurpose,
+} from "@/modules/google";
 
 /**
  * What the two addresses of Google's round trip share (spec 011, research R3;
- * spec 013, research R2; contracts/routes.md of both): `/google/connect` sends
+ * spec 013, research R2; spec 015, research R1; the contracts of all three): `/google/connect` sends
  * the person to Google's screen, `/google/callback` takes them back.
  */
 
@@ -16,19 +21,30 @@ export const VERIFIER_COOKIE = "homi-google-verifier";
 
 const CALLBACK_PATH = "/google/callback";
 
+/** The import's short access to the spreadsheet the adult chose (spec 015, research R2). */
+export const IMPORT_COOKIE = "homi-import-visit";
+const IMPORT_PATH = "/money/import";
+
 /**
- * The two kinds of visit: the screen each starts from and returns to, and its
- * release switches. The export needs money's as well, and the calendar needs
- * tasks': without them there's nothing to send.
+ * The three kinds of visit: the screen each starts from and returns to
+ * (`next`, when it goes on to another), and its release switches. The export
+ * and the import need money's as well, and the calendar needs tasks': without
+ * them there's nothing to send, or nowhere to put it.
  */
-const VISITS: Record<ConnectPurpose, { page: string; features: readonly Feature[] }> = {
+const VISITS: Record<
+  ConnectPurpose,
+  { page: string; next?: string; features: readonly Feature[] }
+> = {
   drive: { page: "/money/export", features: ["finance", "export"] },
   calendar: { page: "/profile/google-calendar", features: ["tasks", "calendar"] },
+  import: { page: IMPORT_PATH, next: `${IMPORT_PATH}/new`, features: ["finance", "import"] },
 };
 
-/** Where a visit ends: connected, or not (cancelled, refused or gone wrong: nothing was saved, AC-1.3). */
+/** Where a visit ends: connected (or a file chosen), or not (cancelled, refused or gone wrong: nothing was saved, AC-1.3). */
 export const pageAfter = (purpose: ConnectPurpose, connected: boolean): string =>
-  connected ? VISITS[purpose].page : `${VISITS[purpose].page}?connect=cancelled`;
+  connected
+    ? (VISITS[purpose].next ?? VISITS[purpose].page)
+    : `${VISITS[purpose].page}?connect=cancelled`;
 
 export async function isVisitReleased(purpose: ConnectPurpose): Promise<boolean> {
   for (const feature of VISITS[purpose].features) {
@@ -72,9 +88,9 @@ function uncached(response: NextResponse): NextResponse {
 export const redirectTo = (address: string | URL) => uncached(NextResponse.redirect(address, 303));
 export const pageNotFound = () => uncached(new NextResponse(null, { status: 404 }));
 
-/** Only the callback gets the cookies, and no script can read them. */
-const cookieOptions = (env: Env) => ({
-  path: CALLBACK_PATH,
+/** Only the address named gets the cookie, and no script can read it. */
+const cookieOptions = (env: Env, path = CALLBACK_PATH) => ({
+  path,
   httpOnly: true,
   sameSite: "lax" as const,
   // Secure wherever the app is served over https (everywhere but locally).
@@ -98,3 +114,20 @@ export function clearCookies(response: NextResponse, env: Env): NextResponse {
   }
   return response;
 }
+
+/** Only the import's pages get it, and the browser forgets it when the access ends. */
+export function setImportCookie(response: NextResponse, env: Env, value: string): NextResponse {
+  response.cookies.set(IMPORT_COOKIE, value, {
+    ...cookieOptions(env, IMPORT_PATH),
+    maxAge: VISIT_MINUTES * 60,
+  });
+  return response;
+}
+
+/** What takes the cookie back: the same settings, already over. */
+export const forgottenImportCookie = (env: Env) => ({
+  name: IMPORT_COOKIE,
+  value: "",
+  ...cookieOptions(env, IMPORT_PATH),
+  maxAge: 0,
+});
