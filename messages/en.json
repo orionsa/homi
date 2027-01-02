@@ -1424,7 +1424,8 @@
         "manual": "Added by hand",
         "recurring": "From a recurring bill",
         "shopping": "From a shopping trip",
-        "task": "From a task"
+        "task": "From a task",
+        "import": "Came from an import"
       },
       "formerPayer": "{name} (former member)",
       "scopeHint": "This expense came from a recurring bill. Change the bill too?"
@@ -1585,7 +1586,8 @@
       "stopSave": "Save end month",
       "stopped": "End month saved",
       "sourceRecurring": "Every month",
-      "sourceOneOff": "One-off"
+      "sourceOneOff": "One-off",
+      "sourceImport": "Came from an import"
     },
     "refunds": {
       "add": "Refund",
@@ -2434,7 +2436,6 @@
     "again": "Homi's access to the spreadsheet is over. Choose it again to go on.",
     "notSetUp": "Import from Google Sheets isn't set up here.",
     "hiddenTab": "(hidden)",
-    "comingNext": "The next steps of the import aren't ready yet.",
     "cantRead": "Homi can't read the spreadsheet",
     "tryAgain": "Try again",
     "leave": "Leave the import",
@@ -2599,7 +2600,36 @@
     "description": "Description",
     "saveCorrection": "Save the correction",
     "previewTitle": "Preview",
-    "alsoUnsure": "Also: {reasons}"
+    "alsoUnsure": "Also: {reasons}",
+    "previewText": "This is what will be added. Nothing is saved yet. Press a row to correct it or leave it out.",
+    "leftOver": "What's left",
+    "shortened": "{count, plural, one {One description is longer than 200 characters and will be shortened.} other {# descriptions are longer than 200 characters and will be shortened.}}",
+    "totalsTitle": "The sheet's own totals",
+    "tableTotal": "Table {table}: the sheet says {sheet}, and its rows add up to {rows}.",
+    "totalsMatch": "They match",
+    "totalsDiffer": "They differ. You can still import.",
+    "expensesTitle": "Expenses ({count})",
+    "incomesTitle": "Income ({count})",
+    "leftOutTitle": "Won't be imported ({count})",
+    "outReasons": {
+      "no-amount": "no amount",
+      "zero": "the amount is 0",
+      "total": "a total",
+      "name-skipped": "its category isn't imported",
+      "not-ticked": "this line isn't ticked as income",
+      "left-out": "you left it out"
+    },
+    "importAfterAll": "Import row {number} after all",
+    "corrected": "Corrected",
+    "nothingToImport": "There's nothing to import. Go back to change your answers.",
+    "importNow": "Import {expenses, plural, =0 {} one {one expense} other {# expenses}}{expenses, plural, =0 {} other {{incomes, plural, =0 {} other { and }}}}{incomes, plural, =0 {} one {one income} other {# incomes}} into {month}",
+    "doneTitle": "{month} was imported",
+    "doneText": "{expenses, plural, =0 {No expenses} one {One expense} other {# expenses}} and {incomes, plural, =0 {no income} one {one income} other {# incomes}} were added.",
+    "finish": "Finish",
+    "noAnswerTitle": "Homi doesn't know if it was saved",
+    "noAnswerText": "The connection was lost after you tapped Import. Try again: nothing can be imported twice.",
+    "chooseInNewTab": "Your answers are still here. Choose the same spreadsheet again in the new window, close it, come back here and try again.",
+    "leaveUnknownText": "It may already have been saved. You'll see it in that month in Money."
   },
   "googleCalendar": {
     "title": "Google Calendar",

@@ -321,6 +321,15 @@ export function MoneyRowSection() {
             />
           </li>
           <li>
+            {/* A button: a row with no page of its own yet. */}
+            <MoneyRow
+              amount={31050}
+              label={t("samples.groceries")}
+              detail={detail("supermarket")}
+              onPress={() => {}}
+            />
+          </li>
+          <li>
             <MoneyRow
               amount={42000}
               label={t("samples.electricity")}

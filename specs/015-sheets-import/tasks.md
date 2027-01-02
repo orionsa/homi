@@ -282,11 +282,12 @@ No setup task: no new package, secret or Vercel setting.
     3. Correct one, leave one out, import one as it is: now you can continue.
     4. Repeat in Hebrew at phone size.
 
-- [ ] T011 [US1] [US3] Add the preview and Import, in (shell)/money/import/new/PreviewStep.tsx
+- [x] T011 [US1] [US3] Add the preview and Import, in (shell)/money/import/new/PreviewStep.tsx
   - **Blocked by**: T010
   - **Covers**: AC-1.9, AC-1.10, AC-2.5, AC-3.1, AC-3.6, AC-3.8, AC-3.11, AC-4.3
   - **Files**:
-    - (shell)/money/import/new/PreviewStep.tsx, Done.tsx (new), ImportSteps.tsx, import-answers.ts and its test, page.tsx (the 60-second limit); actions.ts (`importRows`);
+    - (shell)/money/import/new/PreviewStep.tsx, Done.tsx, NoAnswer.tsx (a lost connection, or ended access), use-save-import.ts, import-to-save.ts (what's sent) and its test (new), ImportSteps.tsx, RowEditor.tsx, MatchStep.tsx, StepNav.tsx, page.tsx (the 60-second limit); actions.ts (`importRows`);
+    - src/ui/components/MoneyRow.tsx (a row can be a button), its gallery entry and docs/architecture/ui-components.md;
     - src/modules/finance/queries/getExpense.ts, queries/income.ts and the expense and income pages ("Came from an import");
     - messages/he.json, messages/en.json; tests/e2e/import-save.spec.ts (new); docs/product/finance.md, docs/architecture/architecture.md (change-log lines).
   - **Acceptance criteria**:

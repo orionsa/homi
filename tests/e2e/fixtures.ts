@@ -1490,3 +1490,44 @@ export const test = base.extend<{
 });
 
 export { expect } from "@playwright/test";
+
+/** What's in a house's money in one month, and its own categories (spec 015). */
+export async function moneyIn(houseId: string, month: string) {
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    const expenses = await sql<
+      { id: string; amount: number; day: number; description: string | null; paidBy: string }[]
+    >`
+      select id, amount::int as amount, extract(day from paid_on)::int as day, description,
+             paid_by as "paidBy"
+      from finance.expenses
+      where house_id = ${houseId} and to_char(paid_on, 'YYYY-MM') = ${month} and deleted_at is null
+      order by paid_on, amount`;
+    const incomes = await sql<{ id: string; amount: number; memberId: string | null }[]>`
+      select id, amount::int as amount, member_id as "memberId" from finance.income_entries
+      where house_id = ${houseId} and to_char(month, 'YYYY-MM') = ${month} and deleted_at is null
+      order by amount`;
+    const categories = await sql<{ name: string }[]>`
+      select name from finance.categories
+      where house_id = ${houseId} and name is not null and deleted_at is null`;
+    return {
+      expenses: [...expenses],
+      incomes: [...incomes],
+      newCategories: categories.map(({ name }) => name),
+    };
+  } finally {
+    await sql.end();
+  }
+}
+
+/** Someone else deletes a default category that has nothing in it, straight in the database. */
+export async function deleteCategory(houseId: string, key: string): Promise<void> {
+  const sql = postgres(setting("DATABASE_URL"), { max: 1, onnotice: () => {} });
+  try {
+    await sql`
+      update finance.categories set deleted_at = now()
+      where house_id = ${houseId} and default_key = ${key}`;
+  } finally {
+    await sql.end();
+  }
+}

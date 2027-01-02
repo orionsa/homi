@@ -43,7 +43,11 @@ export default async function IncomeEntryPage({ params }: { params: Promise<{ id
     >
       <div className="flex flex-col gap-1">
         <Text tone="muted">
-          {entry.source === "recurring" ? t("income.sourceRecurring") : t("income.sourceOneOff")}
+          {entry.source === "recurring"
+            ? t("income.sourceRecurring")
+            : entry.imported
+              ? t("income.sourceImport")
+              : t("income.sourceOneOff")}
         </Text>
       </div>
       <Card as="section">

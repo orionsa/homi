@@ -21,6 +21,7 @@ export function MatchStep({
   onNext,
   loading,
   failed,
+  notice,
   ...props
 }: Omit<MatchProps, "showErrors"> & {
   onBack: () => void;
@@ -28,6 +29,8 @@ export function MatchStep({
   /** Going on looks up what's already in Homi in that month. */
   loading: boolean;
   failed: boolean;
+  /** Why it came back here after Import, for example a category that was deleted meanwhile. */
+  notice: string | undefined;
 }) {
   const t = useTranslations("import");
   const [asked, setAsked] = useState(false);
@@ -44,6 +47,11 @@ export function MatchStep({
         <div role="status">
           <Text tone="muted">{t("namesLeft", { count: left })}</Text>
         </div>
+        {notice ? (
+          <div role="alert">
+            <Text tone="danger">{notice}</Text>
+          </div>
+        ) : null}
       </div>
 
       {categories.length > 0 ? <CategoryMatches {...shared} /> : null}

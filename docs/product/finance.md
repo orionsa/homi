@@ -16,6 +16,7 @@ Finance replaces the monthly Google Sheet: every expense and income takes second
 - 2026-12-22: Export to Google Sheets: Export now and Keep it up to date, per adult, money only, every month (spec 011) (product owner); its layout and the accepted defaults (spec 011, accepted with the spec; plan).
 - 2027-01-01: Recurring income is in a new month's income and balance as soon as the month begins, whenever a money screen is opened (product owner).
 - 2027-01-02: The month's expenses are in two cards, the recurring ones at the bottom; the recurring bills screen shows what the bills cost per month by category (product owner).
+- 2027-01-02: Import from Google Sheets: a past month at a time, with a check of unsure rows and a preview before anything is saved (spec 015) (product owner).
 
 ## Expenses
 
@@ -155,7 +156,19 @@ Any adult can copy the house's money into a spreadsheet in their own Google Driv
 - **Keep it up to date:** the latest spreadsheet is refreshed every night after 03:00 house time. Homi replaces its own tabs each time (edits inside them are lost); tabs the adult adds are kept. A new "Export now" takes it over: from then on the new spreadsheet is refreshed, and the earlier one stays as it was. Each adult has their own copy; the others don't see it.
 - **When it can't be updated:** a deleted spreadsheet or removed access stops the refresh and tells the adult once; when Google is only unavailable, Homi keeps trying and tells them after 3 nights in a row ([notifications.md](notifications.md#catalog)).
 - **Stopping:** turning it off, disconnecting, leaving or being removed from the house stops the refresh and Homi forgets its access; the spreadsheets stay in the adult's Drive.
-- Money only: tasks, events, shopping and documents aren't exported. Importing from Google Sheets is a later spec.
+- Money only: tasks, events, shopping and documents aren't exported. Bringing old money in is the next section.
+
+## Import from Google Sheets
+
+Any adult can bring a past month from an old spreadsheet in their own Google Drive into the house's money (spec 015). Each month is imported by itself. Homi only reads the spreadsheet and never changes it.
+
+1. **Choose the spreadsheet** on Google's own page, then the month and the tab. Homi doesn't guess the month, and only one that's over, in the last 10 years, can be chosen.
+2. **Tables:** Homi finds the tables in the tab and suggests which hold expenses or income and what each column is. The adult confirms or corrects.
+3. **Categories:** each old name goes to one of the house's categories, to a new one, or nowhere. Only an equal name is matched by itself. Then what each must or nice-to-have word means, which income lines to import and whose they are, and one payer for all the expenses.
+4. **Rows to check:** rows Homi isn't sure about (an amount it can't read, below zero or in another currency; a day that isn't in the month; an amount with nothing beside it; something that looks like it's already in Homi) each need a decision: import, correct or leave out. With none, the step is skipped.
+5. **Preview:** the month's totals, every row that will be imported, and every one that won't, with the reason. Any row can still be corrected or left out. Import saves all of it, or nothing.
+
+Imported expenses and income are ordinary ones, marked "Came from an import". They start no recurring bill or income and send no budget alerts.
 
 ## Phase 2
 

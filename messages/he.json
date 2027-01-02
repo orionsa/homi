@@ -1424,7 +1424,8 @@
         "manual": "נוספה ידנית",
         "recurring": "מתשלום קבוע",
         "shopping": "מקנייה",
-        "task": "ממשימה"
+        "task": "ממשימה",
+        "import": "הגיעה מייבוא"
       },
       "formerPayer": "{name} (כבר לא בבית)",
       "scopeHint": "ההוצאה הזו הגיעה מתשלום קבוע. לשנות גם את התשלום הקבוע?"
@@ -1585,7 +1586,8 @@
       "stopSave": "שמירת חודש הסיום",
       "stopped": "חודש הסיום נשמר",
       "sourceRecurring": "כל חודש",
-      "sourceOneOff": "חד־פעמית"
+      "sourceOneOff": "חד־פעמית",
+      "sourceImport": "הגיעה מייבוא"
     },
     "refunds": {
       "add": "החזר",
@@ -2434,7 +2436,6 @@
     "again": "הגישה של הומי לגיליון הסתיימה. כדי להמשיך, צריך לבחור אותו שוב.",
     "notSetUp": "הייבוא מ־Google Sheets לא מוגדר כאן.",
     "hiddenTab": "(מוסתרת)",
-    "comingNext": "השלבים הבאים של הייבוא עוד לא מוכנים.",
     "cantRead": "הומי לא יכולה לקרוא את הגיליון",
     "tryAgain": "לנסות שוב",
     "leave": "יציאה מהייבוא",
@@ -2599,7 +2600,36 @@
     "description": "תיאור",
     "saveCorrection": "שמירת התיקון",
     "previewTitle": "תצוגה מקדימה",
-    "alsoUnsure": "וגם: {reasons}"
+    "alsoUnsure": "וגם: {reasons}",
+    "previewText": "זה מה שיתווסף. עוד לא נשמר כלום. לחיצה על שורה פותחת אותה, כדי לתקן או להשאיר בחוץ.",
+    "leftOver": "נשאר",
+    "shortened": "{count, plural, one {תיאור אחד ארוך מ־200 תווים, והוא יקוצר.} other {# תיאורים ארוכים מ־200 תווים, והם יקוצרו.}}",
+    "totalsTitle": "הסיכומים של הגיליון",
+    "tableTotal": "טבלה {table}: בגיליון כתוב {sheet}, וסכום השורות שלה הוא {rows}.",
+    "totalsMatch": "הסכומים זהים",
+    "totalsDiffer": "יש הבדל. אפשר לייבא בכל זאת.",
+    "expensesTitle": "הוצאות ({count})",
+    "incomesTitle": "הכנסות ({count})",
+    "leftOutTitle": "לא ייובאו ({count})",
+    "outReasons": {
+      "no-amount": "אין סכום",
+      "zero": "הסכום הוא 0",
+      "total": "סיכום",
+      "name-skipped": "הקטגוריה שלה לא מיובאת",
+      "not-ticked": "השורה לא סומנה כהכנסה",
+      "left-out": "השארתם אותה בחוץ"
+    },
+    "importAfterAll": "לייבא בכל זאת את שורה {number}",
+    "corrected": "תוקן",
+    "nothingToImport": "אין מה לייבא. אפשר לחזור ולשנות את התשובות.",
+    "importNow": "ייבוא {expenses, plural, =0 {} one {הוצאה אחת} other {# הוצאות}}{expenses, plural, =0 {} other {{incomes, plural, =0 {} other { ו־}}}}{incomes, plural, =0 {} one {הכנסה אחת} other {# הכנסות}} ל{month}",
+    "doneTitle": "{month} יובא",
+    "doneText": "נוספו {expenses, plural, =0 {0 הוצאות} one {הוצאה אחת} other {# הוצאות}} ו־{incomes, plural, =0 {0 הכנסות} one {הכנסה אחת} other {# הכנסות}}.",
+    "finish": "סיום",
+    "noAnswerTitle": "הומי לא יודעת אם זה נשמר",
+    "noAnswerText": "החיבור נפל אחרי שלחצתם על ייבוא. נסו שוב: שום דבר לא יכול להיכנס פעמיים.",
+    "chooseInNewTab": "התשובות שלכם עדיין כאן. בחרו שוב את אותו גיליון בחלון החדש, סגרו אותו, חזרו לכאן ונסו שוב.",
+    "leaveUnknownText": "ייתכן שזה כבר נשמר. תראו את זה בכסף, בחודש הזה."
   },
   "googleCalendar": {
     "title": "סנכרון ל־Google Calendar",

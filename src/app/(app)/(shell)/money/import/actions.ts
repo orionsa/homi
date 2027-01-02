@@ -8,10 +8,19 @@ import { forgottenImportCookie } from "@/app/google/round-trip";
 import { withUserTransaction } from "@/lib/db/transaction";
 import { parseEnv } from "@/lib/env";
 import { formatDate } from "@/lib/format";
-import type { ImportRepeats, SheetTab } from "@/lib/sheet-import";
-import { findImportRepeats, monthSchema } from "@/modules/finance";
+import { cut, type ImportRepeats, type SheetTab } from "@/lib/sheet-import";
+import {
+  findImportRepeats,
+  importMoney,
+  isFinanceError,
+  monthSchema,
+  type FinanceErrorCode,
+  type ImportInput,
+  type ImportResult,
+} from "@/modules/finance";
 import { TabTooBigError } from "@/modules/google";
 
+import { afterMoneyChange, moneyErrorOf } from "../money-server";
 import { currentVisit, IMPORT_PATH, importAction, whyUnreadable } from "./import-server";
 
 /**
@@ -61,9 +70,49 @@ export async function findRepeatsAction(
   };
 }
 
-/** Leaves the import: Homi forgets its access to the spreadsheet, and nothing was saved (AC-7.3). */
-export async function leaveImportAction(): Promise<void> {
+/** What the page sends: everything but the spreadsheet's id, which comes from the cookie. */
+export type ImportToSave = Omit<ImportInput, "spreadsheet"> & { fileId: string; name: string };
+export type ImportAnswer =
+  | { ok: true; result: ImportResult }
+  /** Not read or saved: this browser has no access to that spreadsheet any more. */
+  | { ok: false; problem: "ended" | "otherFile" }
+  /** Refused by money's rules, so nothing was saved. */
+  | { ok: false; error: FinanceErrorCode; categoryIds: string[] };
+
+/**
+ * Saves the previewed rows, all or none (AC-1.9). The page made the import's
+ * id, so sending it again after a lost answer adds nothing.
+ */
+export async function importRowsAction(input: ImportToSave): Promise<ImportAnswer> {
+  const { user, member } = await importAction();
+  const visit = await currentVisit(member.id);
+  if (!visit) return { ok: false, problem: "ended" };
+  const { fileId, name, ...wanted } = input;
+  if (visit.fileId !== fileId) return { ok: false, problem: "otherFile" };
+  let result: ImportResult;
+  try {
+    result = await withUserTransaction(user, (tx) =>
+      importMoney(tx, {
+        ...wanted,
+        // A name in Google can be longer than what the list of imports keeps.
+        spreadsheet: { fileId: visit.fileId, name: cut(String(name).trim(), 200) || "–" },
+      }),
+    );
+  } catch (error) {
+    const categoryIds = isFinanceError(error) ? [...(error.categoryIds ?? [])] : [];
+    return { ok: false, error: moneyErrorOf(error).code, categoryIds };
+  }
+  await afterMoneyChange();
+  return { ok: true, result };
+}
+
+/**
+ * Ends the import, finished or not: Homi forgets its access to the spreadsheet
+ * (AC-7.3). After an import it goes to the month that was filled.
+ */
+export async function leaveImportAction(month?: string | FormData): Promise<void> {
   await importAction();
   (await cookies()).set(forgottenImportCookie(parseEnv(process.env)));
-  redirect(IMPORT_PATH);
+  const filled = monthSchema.safeParse(month);
+  redirect(filled.success ? `/money?month=${filled.data}` : IMPORT_PATH);
 }

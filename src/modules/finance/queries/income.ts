@@ -24,6 +24,8 @@ export type IncomeEntry = {
   /** Whose: a member, or null for the household. */
   memberId: string | null;
   owner: MemberLabel | null;
+  /** It came from an import of an old spreadsheet (spec 015, AC-1.10). */
+  imported: boolean;
 };
 
 type EntryRow = {
@@ -36,6 +38,7 @@ type EntryRow = {
   received_on: string;
   description: string | null;
   member_id: string | null;
+  import_id: string | null;
 };
 
 function entriesQuery(tx: Transaction, houseId: string) {
@@ -52,6 +55,7 @@ function entriesQuery(tx: Transaction, houseId: string) {
       sql<string>`e.received_on::text`.as("received_on"),
       "e.description",
       "e.member_id",
+      "e.import_id",
     ])
     .where("e.house_id", "=", houseId);
 }
@@ -72,6 +76,7 @@ async function withOwners(tx: Transaction, rows: EntryRow[]): Promise<IncomeEntr
     description: row.description,
     memberId: row.member_id,
     owner: row.member_id ? (labels.get(row.member_id) ?? null) : null,
+    imported: row.import_id !== null,
   }));
 }
 

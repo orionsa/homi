@@ -30,7 +30,7 @@ export function StepNav({
             {t("back")}
           </Button>
         ) : null}
-        <Button onClick={onNext} loading={loading}>
+        <Button onClick={onNext} loading={loading} wrap>
           {next ?? t("next")}
         </Button>
       </div>

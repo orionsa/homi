@@ -40,8 +40,8 @@ The page also sends the id of the spreadsheet it shows. It's only compared with 
 | `readTab` | spreadsheet id, tab id | the tab's cells and merges | `ended`, `gone`, `tooBig`, `unavailable`, `otherFile` |
 | `loadAnswers` | tables' titles, old names by kind | remembered layouts and matches | |
 | `findRepeats` | month | counts by category and amount; and by member and amount; when the month was last imported | |
-| `importRows` | `ImportInput` | counts; the cookie stays, for "Import another month" | `category-gone` (with names), `invalid-member`, `too-many-categories`, `name-taken`, `too-many-rows`, `month-not-over`, `too-old`, `invalid` |
-| `leaveImport` | | clears the cookie ("Finish", or leaving) | |
+| `importRows` | `ImportInput`, with the spreadsheet's id to compare | counts; the cookie stays, for "Import another month" | `ended` and `otherFile`; money's own, which save nothing: `category-gone` (with names), `invalid-member`, `too-many-categories`, `name-taken`, `too-many-rows`, `month-not-over`, `too-old`, `invalid` |
+| `leaveImport` | the month, after an import | clears the cookie ("Finish", or leaving) and goes to that month, or to the import's first screen | |
 | `undoImport` | import id | | `not-found` |
 
 ## Module `google`

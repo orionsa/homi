@@ -51,7 +51,8 @@ export default async function ExpensePage({ params }: { params: Promise<{ id: st
   if (!loaded) notFound();
   const { expense, data } = loaded;
   const back = `/money?month=${monthOf(expense.paidOn)}`;
-  const source = EXPENSE_SOURCES.find((each) => each === expense.source) ?? "manual";
+  const source =
+    [...EXPENSE_SOURCES, "import" as const].find((each) => each === expense.source) ?? "manual";
   const tripHref =
     source === "shopping" && expense.sourceId && (await isReleased("shopping"))
       ? `/shopping/trips/${expense.sourceId}`

@@ -160,3 +160,19 @@ export const decideRow = (
   number: number,
   what: "asItIs" | "correct" | "leaveOut",
 ) => unsureRow(page, number).getByText(messagesOf(testInfo).import[what], { exact: true }).click();
+
+/** The names answered, on to the preview: for a month with no unsure rows. */
+export async function toPreview(page: Page, testInfo: TestInfo): Promise<void> {
+  await goOn(page, testInfo);
+  await expect(
+    page.getByRole("heading", { name: messagesOf(testInfo).import.previewTitle }),
+  ).toBeVisible();
+}
+
+/** The Import button, with its counts and month. */
+export const importButton = (page: Page): Locator =>
+  page.getByRole("button", { name: /^(Import|ייבוא) .*20\d\d$/ });
+
+/** After Import: "… was imported". */
+export const done = (page: Page): Locator =>
+  page.getByRole("heading", { name: /(was imported|יובא)$/ });

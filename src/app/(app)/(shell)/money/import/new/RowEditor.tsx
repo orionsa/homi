@@ -33,6 +33,8 @@ type Props = {
   house: ImportHouse;
   matching: Matching;
   onSave: (row: ImportRow, values: Correction) => void;
+  /** Offers leaving it out as well, for a row that's in the import. */
+  onLeave?: ((row: ImportRow) => void) | undefined;
   onClose: () => void;
 };
 
@@ -60,6 +62,7 @@ function EditorForm({
   house,
   matching,
   onSave,
+  onLeave,
 }: Omit<Props, "row" | "onClose"> & { row: ImportRow }) {
   const t = useTranslations("import");
   const amountErrors = useTranslations("amountErrors");
@@ -167,6 +170,11 @@ function EditorForm({
       <Button type="submit" fullWidth>
         {t("saveCorrection")}
       </Button>
+      {onLeave ? (
+        <Button variant="secondary" fullWidth onClick={() => onLeave(row)}>
+          {t("leaveOut")}
+        </Button>
+      ) : null}
     </form>
   );
 }

@@ -14,8 +14,9 @@ export function RowSays({ row }: { row: ImportRow }) {
           <dt className="shrink-0 text-muted-foreground">
             <bdi>{title || t("untitled")}</bdi>:
           </dt>
+          {/* A number alone is read left to right: -20, not 20-. */}
           <dd className="min-w-0 text-foreground [overflow-wrap:anywhere]">
-            <bdi>{text}</bdi>
+            <bdi dir={/\p{L}/u.test(text) ? "auto" : "ltr"}>{text}</bdi>
           </dd>
         </div>
       ))}
