@@ -44,9 +44,11 @@ export async function moneyAction(path: string): Promise<SignedInUser> {
  *   reaches the adults' phones within seconds, not at the next minute's
  *   `notifications-send` job, which also never runs locally.
  */
-export async function afterMoneyChange(): Promise<void> {
-  revalidatePath("/money", "layout");
-  revalidatePath("/");
+export async function afterMoneyChange({ refresh = true } = {}): Promise<void> {
+  if (refresh) {
+    revalidatePath("/money", "layout");
+    revalidatePath("/");
+  }
   const current = await getMembership();
   if (current) sendHouseAfterResponse(current.house.id);
 }

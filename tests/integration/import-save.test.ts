@@ -139,6 +139,28 @@ describe("saving an import", () => {
     await refusedWithNothingSaved(importOf({ expenses: broken }), new FinanceError("invalid"));
   });
 
+  it("015 AC-1.10 an imported expense is changed, tagged, refunded and deleted like any other", async () => {
+    const input = importOf();
+    await save(input);
+    const { id } = await fixtures.db
+      .selectFrom("finance.expenses")
+      .select("id")
+      .where("source_id", "=", input.id)
+      .executeTakeFirstOrThrow();
+    await as(partner, async (tx) => {
+      await finance.updateExpense(tx, id, { amount: 2_000, description: "Changed" });
+      await finance.setExpenseTags(tx, id, [
+        await finance.createTag(tx, `Imported ${id.slice(0, 8)}`),
+      ]);
+      await finance.addRefund(tx, id, { amount: 500 });
+    });
+    const detail = await as(house, (tx) => finance.getExpense(tx, id));
+    expect(detail).toMatchObject({ amount: 2_000, description: "Changed" });
+    expect([detail.tags.length, detail.refunds.length]).toEqual([1, 1]);
+    await as(house, (tx) => finance.deleteExpense(tx, id));
+    await expect(as(house, (tx) => finance.getExpense(tx, id))).rejects.toThrow();
+  });
+
   it("015 AC-1.11 all its expenses have the chosen payer", async () => {
     const input = importOf({
       payerId: partner.memberId,

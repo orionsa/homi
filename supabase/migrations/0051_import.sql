@@ -44,7 +44,7 @@ create index imports_list on finance.imports (house_id, created_at desc);
 create table finance.import_layouts (
   id uuid primary key default gen_random_uuid(),
   house_id uuid not null references identity.houses (id),
-  titles text not null check (char_length(titles) between 1 and 2000),
+  titles text not null check (char_length(titles) between 1 and 1000),
   kind text not null check (kind in ('expenses', 'income', 'skip')),
   -- Which column holds what: {"amount": 3, "category": 1, ...}. Checked with
   -- Zod when written and read.

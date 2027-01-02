@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import { date, ERROR } from "../../../tests/fakes/old-sheets";
-import { daysIn, readAmount, readDay } from "./read-cells";
+import type { Month } from "@/lib/months";
+
+import { dateOrders, daysIn, readAmount, readDay } from "./read-cells";
 import type { SheetCell } from "./types";
 
 const text = (value: string): SheetCell => ({ text: value, kind: "text" });
@@ -65,9 +67,16 @@ describe("reading a day", () => {
 
   it("015 AC-1.6 only the day of a full date is used, and another month is unsure", () => {
     for (const cell of [text("03/04"), text("3.4.26"), text("03-04-2026"), date("2026-04-03")]) {
-      // 3 April and 4 March are both ways to read it; May is neither.
       expect(readDay(cell, "2026-04"), cell.text).toEqual({ ok: true, day: 3 });
-      expect(readDay(cell, "2026-03"), cell.text).toEqual({ ok: true, day: 4 });
+      // 4 March only if it's written the other way round: sure when its column says so.
+      const swapped = { dates: "swapped", texts: "swapped" } as const;
+      expect(readDay(cell, "2026-03", swapped), cell.text).toEqual({ ok: true, day: 4 });
+      expect(readDay(cell, "2026-04", swapped), cell.text).toMatchObject({ why: "other-month" });
+      expect(readDay(cell, "2026-03"), cell.text).toEqual({
+        ok: false,
+        why: "other-month",
+        day: 4,
+      });
       expect(readDay(cell, "2026-05"), cell.text).toMatchObject({ ok: false, why: "other-month" });
     }
     expect(readDay(text("2026-04-14"), "2026-04")).toEqual({ ok: true, day: 14 });
@@ -76,5 +85,24 @@ describe("reading a day", () => {
     // Day 31 doesn't exist in April.
     expect(readDay(date("2026-05-31"), "2026-04")).toMatchObject({ why: "other-month", day: null });
     expect(readDay(text("45/13"), "2026-04")).toEqual({ ok: false, why: "impossible" });
+  });
+
+  it("015 AC-1.6 a column's own dates say which way round they are", () => {
+    const days = (month: Month, cells: SheetCell[]) =>
+      cells.map((cell) => {
+        const read = readDay(cell, month, dateOrders(cells, month));
+        return read.ok ? read.day : read.why;
+      });
+    // Month first, as in America.
+    expect(days("2026-03", ["3/4", "3/15", "4/3"].map(text))).toEqual([4, 15, "other-month"]);
+    // Typed day first into an American sheet: Google turned 3/4 round and left 20/4 as text.
+    expect(days("2026-04", [date("2026-03-04"), text("20/4/2026")])).toEqual([3, 20]);
+    // A date over the 12th is the right way round, and so are the others.
+    expect(days("2026-01", [date("2026-02-01"), date("2026-02-20")])).toEqual([
+      "other-month",
+      "other-month",
+    ]);
+    // The year first is never turned round.
+    expect(days("2026-03", ["2026-04-03", "3/15"].map(text))).toEqual(["other-month", 15]);
   });
 });

@@ -247,6 +247,6 @@ export const PROBLEMS: SheetTab = tabOf([
   [11, "Home", LONG_TEXT, "Luxury", 400],
   [12, "Groceries", "Already in Homi", "Must", 45],
   [13, "Old loan", "Not for Homi", "Must", 10],
-  // Google read 03/04 as 4 March; in April it's the 3rd.
-  [date("2026-03-04"), "Groceries", "Read both ways", "Must", 64],
+  // A full date typed as text.
+  ["3/4", "Groceries", "With a slash", "Must", 64],
 ]);

@@ -9,30 +9,33 @@ import {
   type ImportMatch,
 } from "../schemas";
 
+/** A house has a few; this only keeps the answer small. */
+const MAX_LAYOUTS = 500;
+
 export type ImportAnswers = {
   layouts: ImportLayout[];
   matches: ImportMatch[];
 };
 
 /**
- * What the house answered in an earlier import about these tables and old names
+ * What the house answered in an earlier import about tables, and about these old names
  * (spec 015, AC-6.1, AC-6.2; research R9). A match to a category that was
  * deleted, or to someone who left, isn't there: it has to be matched again.
  */
 export async function getImportAnswers(tx: Transaction, asked: unknown): Promise<ImportAnswers> {
   const { house } = await requireAdult(tx);
-  const { titles, names } = importAnswersAskedSchema.parse(asked);
+  const { names } = importAnswersAskedSchema.parse(asked);
 
-  const layouts =
-    titles.length === 0
-      ? []
-      : await tx
-          .selectFrom("finance.import_layouts")
-          .select(["titles", "kind", "columns"])
-          .where("house_id", "=", house.id)
-          .where("deleted_at", "is", null)
-          .where("titles", "in", titles)
-          .execute();
+  // All of the house's, the latest first: only the page knows what the tab's
+  // tables could be.
+  const layouts = await tx
+    .selectFrom("finance.import_layouts")
+    .select(["titles", "kind", "columns"])
+    .where("house_id", "=", house.id)
+    .where("deleted_at", "is", null)
+    .orderBy("updated_at", "desc")
+    .limit(MAX_LAYOUTS)
+    .execute();
 
   const known =
     names.length === 0

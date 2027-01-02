@@ -111,6 +111,40 @@ describe("the review", () => {
     expect(review(home, { ...HOUSE, categories: [HOUSE.categories[0]!] }).decisions.size).toBe(0);
   });
 
+  it("015 AC-3.5 a correction whose category is gone is asked about again, and keeps the rest", () => {
+    // Row 3 isn't unsure by itself.
+    const answers = decide(start, [row(3)], {
+      kind: "correct",
+      values: values(row(3), { amount: 90, category: { id: "home" } }),
+    });
+    const without = { ...HOUSE, categories: [HOUSE.categories[0]!] };
+    const { groups, preview, rows } = review(answers, without);
+    expect(groups[0]).toMatchObject({ reason: "category-gone", canImport: false });
+    const again = preview.undecided.find(({ number }) => number === 3)!;
+    expect(again).toMatchObject({ amount: 90, category: null });
+    expect(preview.expenses.map(({ number }) => number)).not.toContain(3);
+
+    const fixed = decide(answers, [rows.get(again.key)!], {
+      kind: "correct",
+      values: values(again, { category: { id: "food" } }),
+    });
+    expect(
+      review(fixed, without).preview.expenses.find(({ number }) => number === 3),
+    ).toMatchObject({ amount: 90, category: { id: "food" } });
+  });
+
+  it("015 AC-3.11 a row Homi took for a total can be imported after all", () => {
+    const total = row(2);
+    expect(total.out).toBe("total");
+    const answers = decide(start, [total], {
+      kind: "correct",
+      values: values(total, { category: { id: "food" } }),
+    });
+    const { preview } = review(answers);
+    expect(preview.expenses.find(({ number }) => number === 2)?.amount).toBe(total.amount);
+    expect(preview.leftOut.map(({ number }) => number)).not.toContain(2);
+  });
+
   it("015 AC-3.11 any other row can be corrected or left out", () => {
     const answers = decide(decide(start, [row(13)], { kind: "leave" }), [row(3)], {
       kind: "correct",

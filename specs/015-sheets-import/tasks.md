@@ -113,7 +113,7 @@ No setup task: no new package, secret or Vercel setting.
   - **Covers**: AC-7.1 (database part)
   - **Files**:
     - supabase/migrations/0051_import.sql, supabase/tests/import.test.sql (new), src/lib/db/types.ts (regenerated with `npm run db:types`);
-    - tests/integration/isolation.test.ts, tests/integration/fixtures.ts, tests/e2e/fixtures.ts (the three tables and their clean-up);
+    - tests/integration/fixtures.ts (isolation.test.ts takes its tables from there), tests/e2e/fixtures.ts (the three tables and their clean-up);
     - docs/architecture/data-model.md, docs/runbooks/account-erasure.md (the line in [data-model.md](data-model.md#erasure)).
   - **Acceptance criteria**:
     - `finance.imports`, each field as data-model.md says: `imports.id`, `imports.google_file_id`, `imports.spreadsheet_name`, `imports.month`, `imports.expense_count`, `imports.income_count`.

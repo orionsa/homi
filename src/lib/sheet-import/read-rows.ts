@@ -1,7 +1,7 @@
 import type { Month } from "@/lib/months";
 
 import { saysTotal, type FoundTable, type TableRow } from "./find-tables";
-import { readAmount, readDay, type ReadAmount, type ReadDay } from "./read-cells";
+import { dateOrders, readAmount, readDay, type ReadAmount, type ReadDay } from "./read-cells";
 import type { TableAnswer } from "./suggest-columns";
 import { nameKey, tidy } from "./text";
 
@@ -48,6 +48,10 @@ export function readRows(tables: readonly ImportTable[], month: Month): ReadRow[
       column === undefined ? null : (row.cells[column] ?? null);
     const text = (row: TableRow, column: number | undefined) => tidy(cell(row, column)?.text ?? "");
     const isIncome = kind === "income";
+    const orders = dateOrders(
+      table.rows.map((row) => cell(row, columns.date)),
+      month,
+    );
     // A drop-down nobody used, or an area merged over empty rows, isn't a row.
     const content = isIncome
       ? [columns.amount, columns.label]
@@ -78,7 +82,7 @@ export function readRows(tables: readonly ImportTable[], month: Month): ReadRow[
             each === null ? [] : [{ title: table.titles[column] ?? "", text: tidy(each.text) }],
           ),
           amount,
-          day: isIncome ? { ok: true, day: 1 } : readDay(cell(row, columns.date), month),
+          day: isIncome ? { ok: true, day: 1 } : readDay(cell(row, columns.date), month, orders),
           name,
           nameKey: nameKey(name),
           must: isIncome ? "" : text(row, columns.must),

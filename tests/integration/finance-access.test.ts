@@ -132,7 +132,7 @@ const lists: Record<string, (tx: Transaction) => Promise<unknown>> = {
   findImportRepeats: (tx) => finance.findImportRepeats(tx, T),
   listImports: (tx) => finance.listImports(tx),
   getImportAnswers: (tx) =>
-    finance.getImportAnswers(tx, { titles: ["date"], names: [{ kind: "income", oldName: "a" }] }),
+    finance.getImportAnswers(tx, { names: [{ kind: "income", oldName: "a" }] }),
 };
 
 /**

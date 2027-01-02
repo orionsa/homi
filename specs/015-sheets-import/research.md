@@ -92,6 +92,7 @@ Decisions for [plan.md](plan.md), each with its reason and what else was conside
   - They're saved with the import, in the same transaction. Leaving saves nothing.
   - The latest answer wins. Names ignore case and extra spaces.
   - A match whose category was deleted, or whose member isn't active, isn't offered (AC-6.2).
+- **Corrected tables (T012):** a table is saved under its titles as corrected. The next time, a table Homi finds is filled in also when its titles are in another row, or when it's several remembered tables side by side, provided that every titled column belongs to one.
 - **Erasure:** an income label can hold a person's name. There's no procedure yet for erasing a house member; the runbook gets a line that it must delete that person's matches for good.
 
 ## R10. Testing

@@ -38,6 +38,8 @@ export const FINANCE_ERROR_CODES = [
   "too-many-rows",
   /** An import's category was deleted meanwhile; carries which (spec 015). */
   "category-gone",
+  /** An import that was saved already, and undone since (spec 015). */
+  "import-undone",
   /** The input doesn't meet the rules (an amount, a length, a date …). */
   "invalid",
 ] as const;

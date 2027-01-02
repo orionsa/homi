@@ -77,13 +77,19 @@ function OneImport({
   const inHomi = houseNow ?? atFirst;
   const [remembering, setRemembering] = useState<"no" | "yes" | "failed">("no");
   const [lookingUp, setLookingUp] = useState<"no" | "yes" | "failed">("no");
-  const [id] = useState(() => crypto.randomUUID());
+  const [id, setId] = useState(() => crypto.randomUUID());
   const { saving, unanswered, send } = useSaveImport();
   /** Categories Import found deleted: their old names have to be matched again (AC-1.9). */
   const refusal = saving.phase === "open" ? saving.refusal : undefined;
   const [gone, setGone] = useState<readonly string[]>([]);
   const newlyGone = refusal?.categoryIds.filter((each) => !gone.includes(each)) ?? [];
   if (newlyGone.length > 0) setGone([...gone, ...newlyGone]);
+  // That one was saved and undone: importing again is another import.
+  const [undone, setUndone] = useState<typeof refusal>();
+  if (refusal?.error === "import-undone" && refusal !== undone) {
+    setUndone(refusal);
+    setId(crypto.randomUUID());
+  }
   const house = useMemo(
     () => ({ ...inHomi, categories: inHomi.categories.filter((each) => !gone.includes(each.id)) }),
     [inHomi, gone],
@@ -106,7 +112,9 @@ function OneImport({
   });
 
   const isDirty = !left && saving.phase !== "done" && (month !== null || answers.tab !== null);
-  useUnsavedChanges(isDirty, `${t("leaveTitle")} ${t("leaveText")}`);
+  // Once it was sent it may be saved, whatever happens here.
+  const leaveText = t(unanswered || saving.phase === "sending" ? "leaveUnknownText" : "leaveText");
+  useUnsavedChanges(isDirty, `${t("leaveTitle")} ${leaveText}`);
 
   // A new step starts at its top, and a screen reader goes on from there.
   const top = useRef<HTMLDivElement>(null);
@@ -140,7 +148,7 @@ function OneImport({
       ...matching.must.map(({ key }) => ({ kind: "must" as const, oldName: key })),
       ...matching.incomes.map(({ key }) => ({ kind: "income" as const, oldName: key })),
     ].slice(0, MAX_NAMES);
-    const known = await loadAnswersAction({ titles: [], names }).catch(() => null);
+    const known = await loadAnswersAction({ names }).catch(() => null);
     setRemembering(known ? "no" : "failed");
     if (!known) return;
     setHouseNow(known.house);
@@ -282,7 +290,7 @@ function OneImport({
         open={leaving}
         onOpenChange={setLeaving}
         title={t("leaveTitle")}
-        description={t(unanswered ? "leaveUnknownText" : "leaveText")}
+        description={leaveText}
         confirmLabel={t("leaveConfirm")}
         cancelLabel={t("stay")}
         onConfirm={() => void leave()}

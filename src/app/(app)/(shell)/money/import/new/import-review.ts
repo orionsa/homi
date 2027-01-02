@@ -2,6 +2,7 @@ import type { Month } from "@/lib/months";
 import {
   applyDecision,
   buildPreview,
+  canDecide,
   findUnsure,
   markRepeats,
   matchRows,
@@ -41,21 +42,27 @@ export function reviewOf(
   if (repeats === null || repeats.month !== month) return null;
   const { matches } = matching;
   const rows = markRepeats(matchRows(matching.rows, matches), repeats);
-  const decisions = new Map(
-    rows.flatMap((row): [string, Decision][] => {
-      const made = answers.decisions.get(row.key);
-      if (!made || row.out !== null || made.seen !== looksOf(row, made.decision)) return [];
-      const { decision } = made;
-      return applyDecision(row, decision, month).ok && categoryThere(decision, house, matching)
-        ? [[row.key, decision]]
-        : [];
-    }),
-  );
+  const decisions = new Map<string, Decision>();
+  /** Corrected to a category that's gone: asked about again, with the rest of the correction. */
+  const again = new Map<string, ImportRow>();
+  for (const row of rows) {
+    const made = answers.decisions.get(row.key);
+    if (!made || row.unanswered || made.seen !== looksOf(row, made.decision)) continue;
+    const { decision } = made;
+    if (!canDecide(row, decision)) continue;
+    const decided = applyDecision(row, decision, month);
+    if (!decided.ok) continue;
+    if (categoryThere(decision, house, matching)) decisions.set(row.key, decision);
+    else again.set(row.key, { ...decided.row, category: null, reasons: ["category-gone"] });
+  }
+  const shown = rows.map((row) => again.get(row.key) ?? row);
   return {
-    rows: new Map(rows.map((row) => [row.key, row])),
-    groups: findUnsure(rows),
+    rows: new Map(shown.map((row) => [row.key, row])),
+    groups: findUnsure(shown),
     decisions,
-    preview: buildPreview({ tables: importTables(answers), month, matches, repeats, decisions }),
+    preview: buildPreview({
+      ...{ tables: importTables(answers), month, matches, repeats, decisions, again },
+    }),
   };
 }
 

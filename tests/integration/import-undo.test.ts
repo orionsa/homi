@@ -40,7 +40,7 @@ const importNow = async (id: string) =>
 
 /** Imports three expenses and one income into a month. */
 async function importInto(month: Month, change: Partial<ImportInput> = {}): Promise<string> {
-  const id = randomUUID();
+  const id = change.id ?? randomUUID();
   const row = (amount: number, day: number) => ({
     amount,
     day,
@@ -270,6 +270,13 @@ describe("undoing an import", () => {
         stillThere: { expenses: 0, incomes: 0 },
       });
     }
+  });
+
+  it("sending an import again after it was undone says so, and saves nothing", async () => {
+    const id = await importInto(LAST);
+    await undo(id);
+    await expect(importInto(LAST, { id })).rejects.toEqual(new FinanceError("import-undone"));
+    expect(await importNow(id)).toMatchObject({ stillThere: { expenses: 0, incomes: 0 } });
   });
 
   it("a month imported twice keeps the other import", async () => {

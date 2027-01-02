@@ -382,7 +382,7 @@ const oldNameSchema = z.string().transform(nameKey);
 const skippedSchema = z.literal("skip");
 
 const importLayoutSchema = z.object({
-  titles: z.string().min(1).max(2_000),
+  titles: z.string().min(1).max(1_000),
   kind: z.enum(TABLE_KINDS),
   columns: importColumnsSchema(),
 });
@@ -408,9 +408,8 @@ const importMatchSchema = z.discriminatedUnion("kind", [
 ]);
 export type ImportMatch = z.infer<typeof importMatchSchema>;
 
-/** What the page asks to be reminded of: its tables' titles and its old names (spec 015, AC-6.1, AC-6.2). */
+/** What the page asks to be reminded of: its old names (spec 015, AC-6.2). */
 export const importAnswersAskedSchema = z.object({
-  titles: z.string().max(2_000).array().max(50),
   names: z
     .object({ kind: z.enum(["category", "must", "income"]), oldName: oldNameSchema })
     .array()

@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { isolate } from "@/lib/format";
-import { saysTotal, tableAt, TABLE_KINDS, type FoundTable } from "@/lib/sheet-import";
+import { saysTotal, tableAt, TABLE_KINDS, TITLE_ROWS, type FoundTable } from "@/lib/sheet-import";
 import { Button, Card, SegmentedControl, Select, Text } from "@/ui";
 
 import {
@@ -19,9 +19,8 @@ import {
 } from "./import-answers";
 import { StepNav } from "./StepNav";
 
-/** How many example values a column shows, and how far down its titles can be. */
+/** How many example values a column shows. */
 const EXAMPLES = 3;
-const TITLE_ROWS = 15;
 
 /**
  * Step 2 (spec 015, AC-1.3, AC-1.4): the tables Homi found, each with its
@@ -56,9 +55,9 @@ export function TablesStep({
         </Text>
         <Text tone="muted">{t("tablesText", { count: answers.tables.length })}</Text>
       </div>
-      {answers.tables.map((_, index) => (
+      {answers.tables.map(({ id }, index) => (
         <TableCard
-          key={index}
+          key={id}
           answers={answers}
           onChange={onChange}
           index={index}

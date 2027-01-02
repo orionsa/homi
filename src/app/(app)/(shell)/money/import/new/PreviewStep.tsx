@@ -141,7 +141,7 @@ export function PreviewStep({
                   {t(`outReasons.${row.out ?? "left-out"}`)}
                 </Text>
                 <RowSays row={row} />
-                {row.out === "left-out" ? (
+                {row.out === "left-out" || (row.out === "total" && row.kind === "expense") ? (
                   <Button variant="ghost" size="sm" onClick={() => edit(row)} disabled={sending}>
                     {t("importAfterAll", { number: row.number })}
                   </Button>

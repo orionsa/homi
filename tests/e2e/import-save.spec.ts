@@ -6,14 +6,17 @@ import { axeViolations } from "./gallery-checks";
 import {
   addSheet,
   answerNames,
+  chooseMonthAndTab,
   changeSheet,
   done,
   expectFitsNarrowPhone,
   goOn,
   importButton,
+  inGoogle,
   messagesOf,
   moneyHouse,
   oldName,
+  startImport,
   toNames,
   toPreview,
   type Sheet,
@@ -152,6 +155,53 @@ test("015 AC-1.9 with a lost connection, trying again can't import twice", async
   await page.getByRole("button", { name: t.tryAgain, exact: true }).click();
   await expect(done(page)).toBeVisible();
   expect((await moneyIn(house.houseId, JANUARY)).expenses).toHaveLength(1);
+});
+
+test("015 AC-1.9 what was imported is said also when Google doesn't answer just then", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const { house, sheet } = await januaryPreview(page, testInfo, newcomer, outsider);
+  await inGoogle(page, { account: sheet.account, accountMode: "failing" });
+  await importButton(page).click();
+  await expect(done(page)).toBeVisible();
+  // Nothing takes it away afterwards either.
+  await page.waitForLoadState("networkidle");
+  await expect(done(page)).toBeVisible();
+  expect((await moneyIn(house.houseId, JANUARY)).expenses).toHaveLength(10);
+});
+
+test("015 AC-1.3 a table split off another one is imported as its own", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const t = messagesOf(testInfo).import;
+  const house = await moneyHouse(testInfo, newcomer, outsider);
+  const sheet = await addSheet(page, {
+    Month: tabOf([
+      ["Date", "Category", "Amount", "Summary", "Amount"],
+      [3, "Car", 50, "Salary", 900],
+    ]),
+  });
+  await startImport(page, testInfo, newcomer, sheet);
+  await chooseMonthAndTab(page, testInfo, JANUARY);
+  await page.getByRole("button", { name: t.correctTable }).click();
+  await page.getByLabel(t.lastColumn).selectOption("2");
+  await expect(page.getByRole("button", { name: t.correctTable })).toHaveCount(2);
+  const second = page.getByRole("region").filter({ hasText: "Summary" }).last();
+  await second.getByText(t.kinds.income, { exact: true }).click();
+  await second.getByLabel(t.roles.label).selectOption("0");
+  await second.getByLabel(t.roles.amount, { exact: true }).selectOption("1");
+  await goOn(page, testInfo);
+  await page.getByRole("checkbox", { name: "Salary" }).click();
+  await toPreview(page, testInfo);
+  await importButton(page).click();
+  await expect(done(page)).toBeVisible();
+  const saved = await moneyIn(house.houseId, JANUARY);
+  expect(saved.expenses).toMatchObject([{ amount: 5000, day: 3 }]);
+  expect(saved.incomes).toMatchObject([{ amount: 90000 }]);
 });
 
 test("015 AC-1.10 an imported expense is an ordinary one that says where it came from", async ({

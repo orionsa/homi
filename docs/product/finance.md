@@ -165,7 +165,7 @@ Any adult can bring a past month from an old spreadsheet in their own Google Dri
 1. **Choose the spreadsheet** on Google's own page, then the month and the tab. Homi doesn't guess the month, and only one that's over, in the last 10 years, can be chosen.
 2. **Tables:** Homi finds the tables in the tab and suggests which hold expenses or income and what each column is. The adult confirms or corrects.
 3. **Categories:** each old name goes to one of the house's categories, to a new one, or nowhere. Only an equal name is matched by itself. Then what each must or nice-to-have word means, which income lines to import and whose they are, and one payer for all the expenses.
-4. **Rows to check:** rows Homi isn't sure about (an amount it can't read, below zero or in another currency; a day that isn't in the month; an amount with nothing beside it; something that looks like it's already in Homi) each need a decision: import, correct or leave out. With none, the step is skipped.
+4. **Rows to check:** rows Homi isn't sure about (an amount it can't read, below zero or in another currency; a day that isn't in the month, or a date such as 3/4 that could be another month's; an amount with nothing beside it; something that looks like it's already in Homi) each need a decision: import, correct or leave out. With none, the step is skipped.
 5. **Preview:** the month's totals, every row that will be imported, and every one that won't, with the reason. Any row can still be corrected or left out. Import saves all of it, or nothing.
 
 Imported expenses and income are ordinary ones, marked "Came from an import". They start no recurring bill or income and send no budget alerts.

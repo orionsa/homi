@@ -2,12 +2,13 @@ import { describe, expect, it } from "vitest";
 
 import { titlesKey } from "@/lib/sheet-import";
 
-import { FIRST_MONTH, SECOND_MONTH } from "../../../../../../../tests/fakes/old-sheets";
+import { FIRST_MONTH, SECOND_MONTH, tabOf } from "../../../../../../../tests/fakes/old-sheets";
 import {
   chooseColumn,
+  chooseKind,
   firstAnswers,
   importTables,
-  titlesIn,
+  correctShape,
   withRemembered,
   withTab,
   type KnownMatch,
@@ -41,7 +42,6 @@ describe("remembered answers", () => {
       kind: index === 2 ? ("skip" as const) : kind,
       columns: index === 0 ? { amount: columns.amount, category: columns.category } : columns,
     }));
-    expect(titlesIn(SECOND_MONTH)).toEqual(layouts.map(({ titles }) => titles));
     const next = withTab(start, SECOND_MONTH, layouts as never);
     expect(next.tables.map(({ kind, remembered }) => [kind, remembered])).toEqual([
       ["expenses", true],
@@ -56,6 +56,29 @@ describe("remembered answers", () => {
     expect(withTab(start, SECOND_MONTH, []).tables.some(({ remembered }) => remembered)).toBe(
       false,
     );
+  });
+
+  it("015 AC-6.1 a table that was corrected is found the same way the next time", () => {
+    const month = (day: number) =>
+      tabOf([
+        ["Our money", "2026", null, null, null],
+        ["Date", "Category", "Amount", "Who", "Salary"],
+        [day, "Home", 20, "Dana", 900],
+      ]);
+    const wrong = withTab(start, month(1));
+    expect(wrong.tables).toHaveLength(1);
+    const row = chooseKind(correctShape(wrong, 0, { titleRow: 1 }), 0, "expenses");
+    const right = chooseKind(correctShape(row, 0, { lastColumn: 2 }), 1, "skip");
+    const layouts = importTables(right).map(({ table, kind, columns }) => ({
+      ...{ titles: titlesKey(table)!, kind, columns },
+    }));
+    const next = withTab(start, month(2), layouts);
+    expect(next.tables).toMatchObject([
+      { firstColumn: 0, lastColumn: 2, titleRow: 1, kind: "expenses", remembered: true },
+      { firstColumn: 3, lastColumn: 4, titleRow: 1, kind: "skip", remembered: true },
+    ]);
+    // With a part that wasn't there then, nothing is split: it would be easy to miss.
+    expect(withTab(start, month(2), layouts.slice(0, 1)).tables).toHaveLength(1);
   });
 
   it("015 AC-6.2 a remembered answer comes before an equal name, and after what's chosen now", () => {

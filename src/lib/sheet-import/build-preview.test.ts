@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  date,
   FIRST_MONTH,
   PROBLEMS,
   SECOND_MONTH,
@@ -265,6 +266,34 @@ describe("the rows Homi isn't sure about", () => {
     expect(after.expenses.find((row) => row.number === 8)?.day).toBe(20);
     expect(numbers(after.undecided)).toEqual([5, 6, 7, 9, 12]);
     expect(after.leftOut.find((row) => row.number === 15)?.out).toBe("name-skipped");
+  });
+
+  it("015 AC-3.9 in a table of a whole year, every row of another month is unsure", () => {
+    const months = Array.from({ length: 12 }, (_, index) => String(index + 1).padStart(2, "0"));
+    const year = (days: string[]) => {
+      const tables = tablesOf(
+        tabOf([
+          ["Date", "Category", "Amount"],
+          ...months.flatMap((month) =>
+            days.map((day): Typed[] => [date(`2026-${month}-${day}`), "Home", 50]),
+          ),
+        ]),
+      );
+      return buildPreview({
+        tables,
+        month: "2026-01",
+        matches: matchesFor(tables, "2026-01"),
+        repeats: NONE,
+        decisions: new Map(),
+      });
+    };
+    const both = year(["01", "20"]);
+    expect(both.expenses.map(({ day }) => day)).toEqual([1, 20]);
+    expect(findUnsure(both.undecided).map(({ reason, rows }) => [reason, rows.length])).toEqual([
+      ["other-month", 22],
+    ]);
+    // Also when nothing says which way round the dates are.
+    expect(year(["01"]).expenses).toHaveLength(1);
   });
 
   it("015 AC-3.10 a row whose old name has no answer yet isn't to import either", () => {

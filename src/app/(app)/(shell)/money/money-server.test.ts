@@ -73,7 +73,7 @@ describe("after a money change", () => {
         const name = action.slice(0, action.indexOf("("));
         if (reading.includes(name)) continue;
         saving += 1;
-        expect(action, `${file} ${name}`).toMatch(/await afterMoneyChange\(\);/);
+        expect(action, `${file} ${name}`).toMatch(/await afterMoneyChange\(/);
       }
     }
     expect(saving).toBeGreaterThan(20);

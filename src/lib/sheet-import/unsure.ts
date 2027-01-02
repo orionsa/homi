@@ -11,6 +11,8 @@ import type { ReadRow } from "./read-rows";
 
 /** Why a row is unsure, in the review's order. */
 export const UNSURE_REASONS = [
+  /** Corrected to a category that isn't there any more. */
+  "category-gone",
   "unreadable-amount",
   "negative",
   "currency",
@@ -99,7 +101,16 @@ export function findUnsure(rows: readonly ImportRow[]): UnsureGroup[] {
 }
 
 /** Only a row with a valid amount and day (AC-3.10). */
-export const canImportAsItIs = (row: ImportRow): boolean => row.amount !== null && row.day !== null;
+export const canImportAsItIs = (row: ImportRow): boolean =>
+  row.amount !== null && row.day !== null && !row.reasons.includes("category-gone");
+
+/**
+ * Whether the adult can decide about it. One that's out by itself has nothing
+ * to decide, except a row Homi took for a total: that can be a mistake.
+ */
+export const canDecide = (row: ImportRow, decision: Decision): boolean =>
+  row.out === null ||
+  (row.out === "total" && row.kind === "expense" && decision.kind === "correct");
 
 /** What a correction sets: everything that can be changed about the row. */
 export type Correction = {

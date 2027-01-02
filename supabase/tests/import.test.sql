@@ -83,7 +83,7 @@ select lives_ok($$ select pg_temp.add_layout('date|category|amount', 'skip') $$,
 select lives_ok($$ select pg_temp.add_layout('label|amount', 'income') $$, 'a table can be income');
 select throws_ok($$ select pg_temp.add_layout('other', 'budget') $$, '23514', null, 'and nothing else');
 select throws_ok($$ select pg_temp.add_layout('') $$, '23514', null, 'a table without titles isn''t remembered');
-select throws_ok($$ select pg_temp.add_layout(repeat('a', 2001)) $$, '23514', null, 'titles have a limit');
+select throws_ok($$ select pg_temp.add_layout(repeat('a', 1001)) $$, '23514', null, 'titles have a limit');
 select throws_ok($$ select pg_temp.add_layout('list', columns => '[1]') $$,
   '23514', null, 'the columns are named, not a list');
 

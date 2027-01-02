@@ -1,6 +1,6 @@
 import { type Month } from "@/lib/months";
 import {
-  findTables,
+  findKnownTables,
   suggestColumns,
   tableAt,
   titlesKey,
@@ -32,8 +32,8 @@ export type ImportFile = SpreadsheetTabs & { fileId: string };
 export const STEPS = ["start", "tables", "match", "review", "preview"] as const;
 export type Step = (typeof STEPS)[number];
 
-/** `remembered`: filled in as in an earlier import (AC-6.1), and not changed since. */
-export type TableDraft = TableShape & TableAnswer & { remembered: boolean };
+/** `id`: the same table while others come and go. `remembered`: filled in as in an earlier import (AC-6.1), and not changed since. */
+export type TableDraft = TableShape & TableAnswer & { id: number; remembered: boolean };
 
 /** What an earlier import answered about the names in these tables (AC-6.2). */
 export type Remembered = {
@@ -151,10 +151,6 @@ export const wouldLoseByTab = (answers: Answers): boolean =>
 /** How many tables' answers can be remembered at once. */
 export const MAX_TABLES = 50;
 
-/** The column titles of the tables Homi finds in a tab, to ask whether they were imported before. */
-export const titlesIn = (tab: SheetTab): string[] =>
-  [...new Set(findTables(tab).flatMap((table) => titlesKey(table) ?? []))].slice(0, MAX_TABLES);
-
 /**
  * The tab's cells, with the tables Homi finds in it and what each is: as in an
  * earlier import of a table with the same titles (AC-6.1), or what it probably is.
@@ -166,12 +162,12 @@ export const withTab = (
 ): Answers => ({
   ...answers,
   tab,
-  tables: findTables(tab).map((table) => {
+  tables: findKnownTables(tab, new Set(known.map(({ titles }) => titles))).map((table, id) => {
     const titles = titlesKey(table);
     const before = titles === null ? undefined : known.find((each) => each.titles === titles);
     return before
-      ? { ...draftOf(table), kind: before.kind, columns: before.columns, remembered: true }
-      : draftOf(table);
+      ? { ...draftOf(table, id), kind: before.kind, columns: before.columns, remembered: true }
+      : draftOf(table, id);
   }),
   tablesChanged: false,
 });
@@ -192,7 +188,8 @@ export const withRemembered = (answers: Answers, known: readonly KnownMatch[]): 
   },
 });
 
-const draftOf = (table: FoundTable): TableDraft => ({
+const draftOf = (table: FoundTable, id: number): TableDraft => ({
+  id,
   firstColumn: table.firstColumn,
   lastColumn: table.lastColumn,
   titleRow: table.titleRow,
@@ -236,7 +233,12 @@ export function chooseColumn(
   return replace(answers, index, { ...table, columns });
 }
 
-/** Corrects where a table is (AC-1.3). Its columns are then suggested again. */
+/**
+ * Corrects where a table is (AC-1.3). Its columns are then suggested again.
+ * Columns taken out of it that no other table has become a table of their own,
+ * so nothing in the sheet is left aside unseen (SC-003); a table that's now
+ * wholly inside this one is gone.
+ */
 export function correctShape(
   answers: Answers,
   index: number,
@@ -248,10 +250,35 @@ export function correctShape(
     lastColumn: Math.max(firstColumn, lastColumn),
     titleRow,
   };
-  const draft = draftOf(tableAt(answers.tab!, shape));
-  const corrected = replace(answers, index, { ...draft, kind });
+  const before = answers.tables[index]!;
+  const draft = draftOf(tableAt(answers.tab!, shape), before.id);
+  const others = answers.tables.filter((_, at) => at !== index);
+  const inOthers = others.filter(
+    (each) => each.firstColumn < shape.firstColumn || each.lastColumn > shape.lastColumn,
+  );
+  const inShape = (column: number, { firstColumn, lastColumn }: TableShape) =>
+    column >= firstColumn && column <= lastColumn;
+  const free: [number, number][] = [];
+  for (let column = before.firstColumn; column <= before.lastColumn; column += 1) {
+    if ([shape, ...inOthers].some((each) => inShape(column, each))) continue;
+    const run = free.at(-1);
+    if (run && run[1] === column - 1) run[1] = column;
+    else free.push([column, column]);
+  }
+  const nextId = Math.max(...answers.tables.map(({ id }) => id)) + 1;
+  const taken = free
+    .map(([firstColumn, lastColumn]) =>
+      tableAt(answers.tab!, { firstColumn, lastColumn, titleRow: before.titleRow }),
+    )
+    .filter((table) => table.rows.length > 0)
+    .map((table, at) => draftOf(table, nextId + at));
+  const tables = answers.tables.flatMap((each) =>
+    each === before ? [before, ...taken] : inOthers.includes(each) ? [each] : [],
+  );
+  const at = tables.indexOf(before);
+  const corrected = replace({ ...answers, tables }, at, { ...draft, kind });
   // Suggested for another kind: only what fits stays.
-  return kind === draft.kind ? corrected : chooseKind(corrected, index, kind);
+  return kind === draft.kind ? corrected : chooseKind(corrected, at, kind);
 }
 
 export type TableProblem = { missing: ColumnRole[]; overlaps: number | null };

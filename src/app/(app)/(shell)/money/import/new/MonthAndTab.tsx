@@ -14,7 +14,6 @@ import {
   chooseYear,
   monthChosen,
   monthsIn,
-  titlesIn,
   withTab,
   wouldLoseByMonth,
   wouldLoseByTab,
@@ -95,11 +94,9 @@ export function MonthAndTab({
       () => null,
     );
     // Whether tables like these were imported before (AC-6.1).
-    const titles = read?.ok ? titlesIn(read.tab) : [];
-    const known =
-      titles.length === 0
-        ? { layouts: [] }
-        : await loadAnswersAction({ titles, names: [] }).catch(() => null);
+    const known = read?.ok
+      ? await loadAnswersAction({ names: [] }).catch(() => null)
+      : { layouts: [] };
     setReading(false);
     if (read === null || known === null) return setProblem("offline");
     if (!read.ok) return setProblem(read.problem);

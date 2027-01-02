@@ -4,6 +4,7 @@ import { readRows, type ImportTable, type ReadRow } from "./read-rows";
 import { cut, nameKey } from "./text";
 import {
   applyDecision,
+  canDecide,
   markRepeats,
   MAX_DESCRIPTION,
   type CategoryTarget,
@@ -143,6 +144,7 @@ export function buildPreview({
   matches,
   repeats,
   decisions,
+  again = new Map(),
 }: {
   tables: readonly ImportTable[];
   month: Month;
@@ -150,12 +152,14 @@ export function buildPreview({
   repeats: ImportRepeats;
   /** By the row's key. */
   decisions: ReadonlyMap<string, Decision>;
+  /** Corrected rows that need an answer again, as they were corrected. */
+  again?: ReadonlyMap<string, ImportRow>;
 }): ImportPreview {
   const read = readRows(tables, month);
   const rows = markRepeats(matchRows(read, matches), repeats).map((row) => {
     const decision = decisions.get(row.key);
-    // A row that's out by itself has nothing to decide.
-    if (decision === undefined || row.out !== null || row.unanswered) return row;
+    if (again.has(row.key)) return again.get(row.key)!;
+    if (decision === undefined || row.unanswered || !canDecide(row, decision)) return row;
     const decided = applyDecision(row, decision, month);
     return decided.ok ? decided.row : row;
   });

@@ -38,9 +38,9 @@ The page also sends the id of the spreadsheet it shows. It's only compared with 
 | Action | Input | Result | Refusals |
 | --- | --- | --- | --- |
 | `readTab` | spreadsheet id, tab id | the tab's cells and merges | `ended`, `gone`, `tooBig`, `unavailable`, `otherFile` |
-| `loadAnswers` | tables' titles, old names by kind | remembered layouts and matches; the house's categories and adults as they are now | |
+| `loadAnswers` | old names by kind | every remembered layout, and the names' matches; the house's categories and adults as they are now | |
 | `findRepeats` | month | counts by category and amount; and by member and amount; when the month was last imported | |
-| `importRows` | `ImportInput`, with the spreadsheet's id to compare | counts; the cookie stays, for "Import another month" | `ended` and `otherFile`; money's own, which save nothing: `category-gone` (with names), `invalid-member`, `too-many-categories`, `name-taken`, `too-many-rows`, `month-not-over`, `too-old`, `invalid` |
+| `importRows` | `ImportInput`, with the spreadsheet's id to compare | counts; the cookie stays, for "Import another month" | `ended` and `otherFile`; money's own, which save nothing: `category-gone` (with names), `invalid-member`, `too-many-categories`, `name-taken`, `too-many-rows`, `month-not-over`, `too-old`, `import-undone`, `invalid` |
 | `leaveImport` | the month, after an import | clears the cookie ("Finish", or leaving) and goes to that month, or to the import's first screen | |
 | `undoImport` | import id | | `not-found` |
 
@@ -93,8 +93,9 @@ findImportRepeats(tx, month): Promise<ImportRepeats & { lastImportedAt }>
 | Function | Does | Criteria |
 | --- | --- | --- |
 | `findTables(tab)` | Tables, titles, merged values | AC-1.3, AC-1.7 |
+| `findKnownTables(tab, known)` | The same, as corrected in an earlier import | AC-6.1 |
 | `suggestColumns(table)` | Kind and columns from titles | AC-1.4 |
-| `readDay(cell, month)`, `readAmount(cell)` | One cell: the value, or why it's unsure | AC-1.5, AC-1.6, AC-3.4 |
+| `dateOrders(cells, month)`, `readDay(cell, month, orders)`, `readAmount(cell)` | Which way round a column's dates are; one cell's value, or why it's unsure | AC-1.5, AC-1.6, AC-3.4 |
 | `readRows(tables, month)` | Every row with something in it, read once by its columns | AC-3.2, AC-3.3 |
 | `oldCategories(rows)`, `incomeLines(rows)`, `mustValues(rows)` | Distinct names with rows and sums | AC-1.8, AC-2.1, AC-2.4, AC-4.1 |
 | `suggestMust(value)` | Must or nice-to-have, where clear | AC-1.8 |

@@ -144,12 +144,13 @@ export async function importMoney(tx: Transaction, input: unknown): Promise<Impo
 async function firstResult(tx: Transaction, houseId: string, id: string): Promise<ImportResult> {
   const first = await tx
     .selectFrom("finance.imports")
-    .select(["expense_count", "income_count"])
+    .select(["expense_count", "income_count", "deleted_at"])
     .where("id", "=", id)
     .where("house_id", "=", houseId)
     .executeTakeFirst();
   // Another house's id: nothing of ours.
   if (!first) throw new FinanceError("invalid");
+  if (first.deleted_at !== null) throw new FinanceError("import-undone");
   return { expenses: first.expense_count, incomes: first.income_count };
 }
 

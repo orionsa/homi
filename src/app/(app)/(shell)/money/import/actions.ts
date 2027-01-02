@@ -122,7 +122,10 @@ export async function importRowsAction(input: ImportToSave): Promise<ImportAnswe
     const categoryIds = isFinanceError(error) ? [...(error.categoryIds ?? [])] : [];
     return { ok: false, error: moneyErrorOf(error).code, categoryIds };
   }
-  await afterMoneyChange();
+  // Without refreshing this page: that reads the spreadsheet again, and if
+  // Google doesn't answer just then, "imported" would turn into a problem.
+  // Every other money page is read anew when it's opened.
+  await afterMoneyChange({ refresh: false });
   return { ok: true, result };
 }
 

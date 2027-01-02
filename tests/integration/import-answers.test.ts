@@ -119,7 +119,7 @@ describe("what's already in Homi", () => {
 describe("remembered answers", () => {
   const NAMES = ["pets", "market", "loan", ""].map((oldName) => ({ kind: "category", oldName }));
   const ask = (person: TestMember, names: object[]) =>
-    as(person, (tx) => finance.getImportAnswers(tx, { titles: ["date|sum", "unknown"], names }));
+    as(person, (tx) => finance.getImportAnswers(tx, { names }));
 
   it("015 AC-6.2 a match is remembered for the house, unless its category or member is gone", async () => {
     const partner = await fixtures.memberWithLogin(house.houseId, "adult", "Answers partner");

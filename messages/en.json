@@ -596,7 +596,8 @@
     "month-not-over": "Only a month that's over can be imported.",
     "too-old": "That month is too far back. You can import up to ten years back.",
     "too-many-rows": "That's too many rows for one import. The most is 1,000.",
-    "category-gone": "These categories were deleted in the meantime: {names}. Choose others for them."
+    "category-gone": "These categories were deleted in the meantime: {names}. Choose others for them.",
+    "import-undone": "This import was already saved, and then undone. To bring it back, tap Import again."
   },
   "financeCategories": {
     "housing": "Housing",
@@ -2508,7 +2509,7 @@
     "noTables": "There's nothing here that Homi can read as a table. Go back and choose another tab.",
     "overlap": "Table {number} already has some of these columns. Correct one of them, or don't import it.",
     "correctTable": "Correct where the table is",
-    "correctTableText": "Use this if Homi joined two tables, or took the wrong row for the titles.",
+    "correctTableText": "Use this if Homi joined two tables, or took the wrong row for the titles. Columns you take out become a table of their own.",
     "firstColumn": "First column",
     "lastColumn": "Last column",
     "titleRow": "Row with the titles",
@@ -2568,7 +2569,7 @@
       },
       "other-month": {
         "title": "A date in another month",
-        "text": "Imported as it is, it goes into the chosen month, on the same day."
+        "text": "Imported as it is, it goes into the chosen month. Check the day: a date such as 3/4 can be read in two ways."
       },
       "lone": {
         "title": "Only an amount",
@@ -2577,6 +2578,10 @@
       "repeat": {
         "title": "Already in Homi?",
         "text": "Homi has something with the same amount, in the same place, in this month."
+      },
+      "category-gone": {
+        "title": "Its category is gone",
+        "text": "You corrected this row, and its category isn't there any more. Correct it again to choose another one. The rest of your correction is kept."
       }
     },
     "importAll": "Import all {count} as they are",
@@ -2627,7 +2632,7 @@
     "doneText": "{expenses, plural, =0 {No expenses} one {One expense} other {# expenses}} and {incomes, plural, =0 {no income} one {one income} other {# incomes}} were added.",
     "finish": "Finish",
     "noAnswerTitle": "Homi doesn't know if it was saved",
-    "noAnswerText": "The connection was lost after you tapped Import. Try again: nothing can be imported twice.",
+    "noAnswerText": "Homi got no answer after you tapped Import. Try again: nothing can be imported twice.",
     "chooseInNewTab": "Your answers are still here. Choose the same spreadsheet again in the new window, close it, come back here and try again.",
     "leaveUnknownText": "It may already have been saved. You'll see it in that month in Money.",
     "rememberedTable": "Filled in as last time. You can change it.",

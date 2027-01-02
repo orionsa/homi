@@ -19,6 +19,7 @@ import {
   tablesReady,
   withTab,
   wouldLoseByTab,
+  type Answers,
 } from "./import-answers";
 
 const MONTHS = importableMonths("2026-05-10");
@@ -96,6 +97,25 @@ describe("the tables", () => {
     const income = correctShape(chooseKind(answers, 0, "income"), 0, { firstColumn: 1 });
     expect(income.tables[0]?.kind).toBe("income");
     expect(Object.keys(income.tables[0]!.columns)).not.toContain("category");
+  });
+
+  it("015 AC-1.3 columns taken out of a table become a table of their own, so no row is unseen", () => {
+    const tab = tabOf([
+      ["Date", "Category", "Amount", "Who", "Salary"],
+      [1, "Home", 20, "Dana", 900],
+    ]);
+    const places = (answers: Answers) =>
+      answers.tables.map(({ firstColumn, lastColumn }) => [firstColumn, lastColumn]);
+    const answers = withTab(firstAnswers([{ id: 0 }], "dana"), tab);
+    const split = correctShape(answers, 0, { lastColumn: 2 });
+    expect(places(split)).toEqual([
+      [0, 2],
+      [3, 4],
+    ]);
+    expect(importTables(split)[1]?.table.titles).toEqual(["Who", "Salary"]);
+    expect(new Set(split.tables.map(({ id }) => id)).size).toBe(2);
+    // Taken back in, they aren't there twice.
+    expect(places(correctShape(split, 0, { lastColumn: 4 }))).toEqual([[0, 4]]);
   });
 
   it("two tables can't import the same columns", () => {

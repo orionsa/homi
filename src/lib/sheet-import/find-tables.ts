@@ -57,15 +57,64 @@ export const tableAt = (tab: SheetTab, shape: TableShape): FoundTable =>
   tableIn(spreadMerges(tab), tab, shape);
 
 /** What a table is remembered by: its titles in order, or null when it has none (research R9). */
-export function titlesKey(table: FoundTable): string | null {
-  const key = table.titles.map(nameKey).join("|");
-  return key.replaceAll("|", "") === "" || key.length > 2_000 ? null : key;
-}
+export const titlesKey = (table: FoundTable): string | null => keyOfTitles(table.titles);
+
+const keyOfTitles = (titles: readonly string[]): string | null => {
+  const key = titles.map(nameKey).join("|");
+  return key.replaceAll("|", "") === "" || key.length > 1_000 ? null : key;
+};
+const keyOf = (cells: readonly (SheetCell | null)[]) =>
+  keyOfTitles(cells.map((cell) => tidy(cell?.text ?? "")));
 
 /** Whether a cell says its row is a total: סה״כ, סך הכל or "Total", in any spelling of the quotes. */
 export const saysTotal = (cell: SheetCell | null): boolean =>
   cell?.kind === "text" &&
   /^(סהכ|סך ?הכו?ל|total)(?![\p{L}\p{N}])/iu.test(withoutQuotes(cell.text));
+
+/** How far down a table's titles are looked for, or can be chosen. */
+export const TITLE_ROWS = 15;
+
+/**
+ * The tab's tables as an earlier import described them (AC-6.1). `known` holds
+ * the titles that were remembered. A table Homi finds is one of them as it is,
+ * or with its titles in another row, or it's several of them side by side: then
+ * every column with a title has to be in one, so nothing is left aside unseen.
+ */
+export function findKnownTables(tab: SheetTab, known: ReadonlySet<string>): FoundTable[] {
+  const grid = spreadMerges(tab);
+  const first15 = Array.from({ length: Math.min(TITLE_ROWS, grid.length) }, (_, row) => row);
+  return findTables(tab).flatMap((found) => {
+    if (known.size === 0) return [found];
+    const rows = [...new Set([...(found.titleRow === null ? [] : [found.titleRow]), ...first15])];
+    const match = (firstColumn: number, lastColumn: number): TableShape | null => {
+      const titleRow = rows.find((row) => {
+        const key = keyOf(cellsOf(grid[row]!, { firstColumn, lastColumn }));
+        return key !== null && known.has(key);
+      });
+      return titleRow === undefined ? null : { firstColumn, lastColumn, titleRow };
+    };
+    const nowhere = new Set<number>();
+    const from = (column: number): TableShape[] | null => {
+      if (column > found.lastColumn) return [];
+      if (nowhere.has(column)) return null;
+      for (let last = found.lastColumn; last >= column; last -= 1) {
+        const shape = match(column, last);
+        const rest = shape && from(last + 1);
+        if (rest) return [shape, ...rest];
+      }
+      if (found.titles[column - found.firstColumn] === "") {
+        const rest = from(column + 1);
+        const alone = { firstColumn: column, lastColumn: column, titleRow: found.titleRow };
+        // Only beside something that was remembered.
+        if (rest && rest.length > 0) return [alone, ...rest];
+      }
+      nowhere.add(column);
+      return null;
+    };
+    const shapes = from(found.firstColumn);
+    return shapes ? shapes.map((shape) => tableIn(grid, tab, shape)) : [found];
+  });
+}
 
 /** A merged area holds its value once; here it's in every row the area covers (AC-1.7). */
 function spreadMerges({ rows, merges }: SheetTab): Grid {
