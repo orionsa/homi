@@ -42,17 +42,22 @@ export type DeletedRecord = {
 
 type Row = Omit<DeletedRecord, "deletedBy"> & { deletedById: string | null };
 
+/** Leaves out the rows of imports that were undone. */
+const notOfUndoneImport = (importId: "x.source_id" | "e.import_id") => sql<boolean>`not exists (
+  select 1 from finance.imports i where i.id = ${sql.ref(importId)} and i.deleted_at is not null)`;
+
 /**
  * The house's deleted money records, newest first, with who deleted them and
  * when (spec 003, AC-1.7, AC-3.10; research R10). Any adult can restore
- * each one.
+ * each one. What an undone import brought isn't listed, also what was deleted
+ * before the undo: it comes back by importing again (spec 015, AC-5.4).
  */
 export async function listDeleted(tx: Transaction): Promise<DeletedRecord[]> {
   const { house } = await requireMember(tx);
   const rows: Row[] = [];
 
   const expenses = await tx
-    .selectFrom("finance.expenses")
+    .selectFrom("finance.expenses as x")
     .select([
       "id",
       "description",
@@ -64,6 +69,7 @@ export async function listDeleted(tx: Transaction): Promise<DeletedRecord[]> {
     ])
     .where("house_id", "=", house.id)
     .where("deleted_at", "is not", null)
+    .where(notOfUndoneImport("x.source_id"))
     .orderBy("deleted_at", "desc")
     .limit(200)
     .execute();
@@ -167,6 +173,7 @@ export async function listDeleted(tx: Transaction): Promise<DeletedRecord[]> {
     ])
     .where("e.house_id", "=", house.id)
     .where("e.deleted_at", "is not", null)
+    .where(notOfUndoneImport("e.import_id"))
     .orderBy("e.deleted_at", "desc")
     .limit(200)
     .execute();

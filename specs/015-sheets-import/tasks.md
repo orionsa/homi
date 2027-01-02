@@ -340,11 +340,12 @@ No setup task: no new package, secret or Vercel setting.
 
 **Independent test**: quickstart scenario 4.
 
-- [ ] T013 [US5] Undo an import on the server, in src/modules/finance/commands/undoImport.ts
+- [x] T013 [US5] Undo an import on the server, in src/modules/finance/commands/undoImport.ts
   - **Blocked by**: T011
   - **Covers**: AC-5.2 (server part), AC-5.3 (server part), AC-5.4
   - **Files**:
     - src/modules/finance/commands/undoImport.ts, queries/listImports.ts (new), queries/listDeleted.ts, commands/restoreExpense.ts, commands/incomeEntries.ts, errors.ts, index.ts;
+    - budget-alert-callers.test.ts; docs/architecture/architecture.md (change-log line);
     - tests/integration/import-undo.test.ts (new), tests/integration/finance-access.test.ts.
   - **Acceptance criteria**:
     - [Research R8](research.md#r8-undo): one transaction, soft delete, a second undo does nothing.

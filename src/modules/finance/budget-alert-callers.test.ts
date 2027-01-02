@@ -61,6 +61,7 @@ describe("budget alerts are checked after every money change (research R3)", () 
         "restoreExpense",
         "restoreRefund",
         "setBudget",
+        "undoImport",
         "updateExpense",
         "updateRefund",
       ].sort(),

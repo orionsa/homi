@@ -39,6 +39,7 @@ type Records = {
   tag: string;
   store: string;
   category: string;
+  imported: string;
 };
 
 /** The first colour none of the caller's categories has (decision #91: a colour each). */
@@ -81,7 +82,21 @@ async function recordsIn(
       startsMonth: T,
     });
     const entry = await finance.addOneOffIncome(tx, { amount: 500, memberId: null });
-    return { expense, refund, bill, income, entry, tag, store, category };
+    const imported = randomUUID();
+    await finance.importMoney(tx, {
+      id: imported,
+      spreadsheet: { fileId: "made-up-spreadsheet-id-0002", name: "Access import" },
+      month: addMonths(T, -2),
+      payerId: (await getCurrentMember(tx))!.member.id,
+      newCategories: [],
+      expenses: [
+        { amount: 100, day: 1, category: { id: categories.car! }, isMust: true, description: "" },
+      ],
+      incomes: [],
+      layouts: [],
+      matches: [],
+    });
+    return { expense, refund, bill, income, entry, tag, store, category, imported };
   });
 }
 
@@ -115,6 +130,7 @@ const lists: Record<string, (tx: Transaction) => Promise<unknown>> = {
   getMonthsForExport: (tx) => finance.getMonthsForExport(tx, { to: T }),
   // Spec 015, T007: what an import asks about its month, and its remembered answers.
   findImportRepeats: (tx) => finance.findImportRepeats(tx, T),
+  listImports: (tx) => finance.listImports(tx),
   getImportAnswers: (tx) =>
     finance.getImportAnswers(tx, { titles: ["date"], names: [{ kind: "income", oldName: "a" }] }),
 };
@@ -166,6 +182,8 @@ const changes: [
   ["setCategoryHidden", (tx, r) => finance.setCategoryHidden(tx, r.category, true)],
   ["deleteCategory", (tx, r) => finance.deleteCategory(tx, r.category)],
   ["restoreCategory", (tx, r) => finance.restoreCategory(tx, r.category)],
+  // Spec 015, T013.
+  ["undoImport", (tx, r) => finance.undoImport(tx, r.imported)],
   ["endIncomeOf", (tx, _r, me) => finance.endIncomeOf(tx, me)],
 ];
 

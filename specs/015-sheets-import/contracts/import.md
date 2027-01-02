@@ -66,7 +66,7 @@ openVisit(value, { memberId, now }, key): { accessToken; fileId } | null
 
 ```ts
 importMoney(tx, input: ImportInput): Promise<ImportResult>
-undoImport(tx, importId): Promise<void>
+undoImport(tx, importId): Promise<void>        // a second one does nothing; another house's is `not-found`
 listImports(tx): Promise<ImportSummary[]>        // newest first, undone ones included, with "changed since"
 getImportAnswers(tx, asked): Promise<ImportAnswers>
 findImportRepeats(tx, month): Promise<ImportRepeats & { lastImportedAt }>
