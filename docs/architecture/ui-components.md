@@ -5,6 +5,7 @@ Every screen is built from one shared library in `src/ui/`. Screens never restyl
 ## Change log
 
 - 2026-11-30: First version.
+- 2027-01-02: New `--hover` colour (`bg-hover`) behind every hovered or pressed row and card (`rowLook`, a pressable `Card`, chart rows, calendar days), because `--muted` also fills their chips and icon tiles, which disappeared. Buttons, tabs, the menu and the trend chart's columns keep `--muted`. `/money/bills` has `Columns`, with the category pie beside the list.
 - 2026-12-25: Google Sans is preloaded instead of Noto Sans (spec 012, T014).
 - 2026-12-25: `LookPicker` (spec 012, T013): the house's two looks as one choice, native radio buttons like `PalettePicker`, each a small page in its own colours with a check on the chosen one. The house forms show it in the new look, and `PalettePicker` in today's design.
 - 2026-12-25: Events, Documents and Notifications in the new look (spec 012, T009): each notification is a card, for its buttons. A fact on `SummaryCard` with no letters in it, such as "18:00–19:30", runs in the page's direction, as it does on a row.
@@ -75,7 +76,7 @@ All colours, radii, spacing and type sizes are CSS variables, so themes change w
 
 | Token group | Examples | Source |
 | --- | --- | --- |
-| Surface and text | `--background`, `--foreground`, `--muted`, `--border` | Light and dark sets |
+| Surface and text | `--background`, `--foreground`, `--muted`, `--hover`, `--border` | Light and dark sets. `--hover` is behind a hovered or pressed row or card, never `--muted`, which fills its chips and icon tile |
 | House accent | `--accent`, `--accent-foreground` | The house's chosen palette (ready-made palettes that pass contrast checks in both modes) |
 | Member colours | `--member-1` … `--member-12` | A fixed palette; each member picks one |
 | Status | `--success`, `--warning`, `--danger`, `--info` | Fixed |
@@ -213,7 +214,7 @@ While the new look is built, every component can be drawn in two designs: today'
 | Today (`/`) | `TopBar`, `PageBody`, `Columns`: the house card in the main column, the setup checklist beside it |
 | Members (`/members`) | `TopBar`, `PageBody`, `MemberRow` with `memberLabels`: first names, full name on the avatar |
 | Profile, house settings, add a kid, a member (`/members/[id]`) | `TopBar` (Back inside Members), `PageBody`, `FormWidth` |
-| Money (`/money/…`) | `MoneyScreen` in the money folder: `TopBar` (menu on a section's own screen, Back inside it), `PageBody`, `SectionTabs` (month, bills, income, tags, settings). The month and a tag add `Columns` (totals beside the list; on phones the month's totals come first); forms (an expense, a bill, income, a refund, a category) add `FormWidth`; `MoneyRow` with `memberLabels` |
+| Money (`/money/…`) | `MoneyScreen` in the money folder: `TopBar` (menu on a section's own screen, Back inside it), `PageBody`, `SectionTabs` (month, bills, income, tags, settings). The month, bills and a tag add `Columns` (totals beside the list; on phones the month's totals come first); forms (an expense, a bill, income, a refund, a category) add `FormWidth`; `MoneyRow` with `memberLabels` |
 | Shopping (`/shopping`, `/shopping/lists/[id]`) | `TopBar` (menu on Shopping, Back on a list), `PageBody`; the lists as `Card`s; a list's groups as sections with `ShoppingItemRow` (list mode), the add field a `SuggestingTextArea`, an item in a `BottomSheet`, "Undo" and "Not saved" as toasts |
 | Guided setup, sign-in, joining, `/new-house`, `/no-house`, the homepage | `CenteredCard`, which is narrower than `FormWidth` already, so setup's forms need no `FormWidth` |
 | Privacy, terms | `CenteredCard` with `width="reading"` |

@@ -1,7 +1,17 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 
-import { addKidTo, expect, houseOfTwo, test, type E2eHouse, type E2eNewcomer } from "../fixtures";
+import {
+  addDocumentTo,
+  addKidTo,
+  addTaskTo,
+  expect,
+  houseOfTwo,
+  test,
+  type E2eHouse,
+  type E2eNewcomer,
+} from "../fixtures";
 import { isHebrew, signInWithForm } from "../helpers";
+import { dayIn } from "../house-clock";
 import { moneyHouse, moneyScreensOf, seededExpensePath } from "./money-screens";
 
 // Spec 006, T004: the screens at phone and computer widths (AC-2.2–AC-2.5,
@@ -333,10 +343,10 @@ test.describe("006 money's layouts", () => {
       ]) {
         await page.goto(path);
         await screenReady(page, path);
-        // The screen's own lists, not the section bar.
+        // The screen's own lists, not the section bar or the bills' chart.
         const rows = page
           .getByTestId("page-body")
-          .locator('ul:not([data-testid="section-tabs"]) > li, ol > li');
+          .locator('ul:not([data-testid="section-tabs"]) > li:not([data-slice]), ol > li');
         await expect(rows.first(), path).toBeVisible();
         if (width < 1024) continue;
         // One row per item, using the width: its facts on one or two short lines.
@@ -346,7 +356,10 @@ test.describe("006 money's layouts", () => {
           if (box.height === 0) continue;
           // Stores and deleted items are cards (a rename field, a Restore
           // button): one line of controls inside the card's padding.
-          const most = /\/(stores|deleted)$/.test(path) ? 128 : 80;
+          // Bills share the width with their chart (2027-01-02), so at 1024 px
+          // a row's chip may go onto a third line.
+          const beside = path === "/money/bills" && width === 1024;
+          const most = /\/(stores|deleted)$/.test(path) ? 128 : beside ? 104 : 80;
           expect(box.height, `${path} at ${width}`).toBeLessThan(most);
           expect(box.width, `${path} at ${width}`).toBeGreaterThan(Math.min(body.width, 640) / 2);
         }
@@ -401,6 +414,51 @@ test.describe("006 money's layouts", () => {
         await expectNoOverflow(page, path, width);
       }
     }
+  });
+
+  test("2027-01-02 a hovered row keeps its chips and icon visible, on Money and on Today", async ({
+    page,
+    newcomer,
+    outsider,
+  }, testInfo) => {
+    test.skip(!testInfo.project.name.startsWith("desktop"), "Phones have no pointer to hover.");
+    const hebrew = isHebrew(testInfo.project.use.locale);
+    const house = await moneyHouse("בית הריחוף", newcomer, outsider, hebrew ? "he" : "en");
+    await addTaskTo(house.houseId, {
+      title: "Overdue task",
+      dueOn: "2026-01-01",
+      status: "accepted",
+      assigneeId: house.adminId,
+    });
+    await addDocumentTo(house.houseId, {
+      name: "Home insurance",
+      type: "insurance",
+      expiresOn: dayIn(10),
+    });
+    const fill = (target: Locator) =>
+      target.evaluate((element) => getComputedStyle(element).backgroundColor);
+    const seen: string[] = [];
+    await signIn(page, newcomer, "/money");
+    for (const [path, name] of [
+      ["/money", "Falafel"],
+      ["/", "Overdue task"],
+      ["/", "Home insurance"],
+    ] as const) {
+      await page.goto(path);
+      await screenReady(page, path);
+      const row = page.getByTestId("page-body").getByRole("link").filter({ hasText: name }).first();
+      const atRest = await fill(row);
+      await row.hover();
+      await expect.poll(() => fill(row), name).not.toBe(atRest);
+      const hovered = await fill(row);
+      seen.push(hovered);
+      const inside = await row
+        .locator("span")
+        .evaluateAll((spans) => spans.map((span) => getComputedStyle(span).backgroundColor));
+      expect(inside, name).not.toContain(hovered);
+    }
+    // The same colour everywhere.
+    expect(new Set(seen).size).toBe(1);
   });
 
   test("006 AC-4.1 money rows show the payer's first name", async ({

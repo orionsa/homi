@@ -157,6 +157,7 @@ export function TrendChart(props: TrendChartProps) {
                 <a
                   href={month.href}
                   aria-label={month.fullLabel}
+                  // Not the rows' `hover`: red ("Over budget") isn't readable on it in dark.
                   className={cn(
                     cellClass,
                     "rounded-sm hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",

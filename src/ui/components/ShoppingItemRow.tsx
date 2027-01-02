@@ -119,7 +119,7 @@ export function ShoppingItemRow(props: ShoppingItemRowProps) {
         onClick={onOpen}
         disabled={disabled}
         className={cn(
-          "flex min-h-11 w-full flex-col items-start gap-1 rounded-md px-1 py-2 text-start hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+          "flex min-h-11 w-full flex-col items-start gap-1 rounded-md px-1 py-2 text-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
           rowLook,
           disabled && "cursor-not-allowed opacity-50",
         )}

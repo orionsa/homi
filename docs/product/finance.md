@@ -15,6 +15,7 @@ Finance replaces the monthly Google Sheet: every expense and income takes second
 - 2026-12-25: The export covers up to 10 years; older money is explained, not cut off (spec 011) (product owner). A spreadsheet kept up to date then stays as it was until the date is corrected, and the adult is told after 3 nights (product owner). "Keep it up to date" moves over to a new export (product owner).
 - 2026-12-22: Export to Google Sheets: Export now and Keep it up to date, per adult, money only, every month (spec 011) (product owner); its layout and the accepted defaults (spec 011, accepted with the spec; plan).
 - 2027-01-01: Recurring income is in a new month's income and balance as soon as the month begins, whenever a money screen is opened (product owner).
+- 2027-01-02: The month's expenses are in two cards, the recurring ones at the bottom; the recurring bills screen shows what the bills cost per month by category (product owner).
 
 ## Expenses
 
@@ -54,6 +55,7 @@ Mortgage, rent, city tax, bills, insurance and loans are set up once.
 - **Changes** ask "just this one" or "from now on."
 - **Loans and mortgage** are recurring expenses with an end date. Remaining balance comes in phase 2.
 - Estimates are always marked as estimates, in lists and on the dashboard.
+- **By category:** beside the list of recurring bills, the same pie chart as the dashboard's, with each category's average per month: ₪840 every 2 months counts as ₪420, and a yearly ₪3,600 as ₪300. Variable amounts are drawn as estimates, and bills that have ended don't count. Tapping a category shows only its bills.
 
 ## Income
 
@@ -123,6 +125,8 @@ An optional monthly budget per category. All adults get an alert at **80% and 10
 ## Dashboard
 
 At the top of the money screen, in place of the month summary, with the month's expenses listed under it. One month at a time, with a month picker. Moving to another month (the picker, a trend column) keeps the expense list's category filter and what the month is compared with; "All" clears the filter.
+
+**The expense list is in two cards:** "Other expenses" first, and "Recurring expenses" at the bottom: everything from a recurring bill, whether it's paid, expected or an estimate. A card with nothing in it isn't shown.
 
 - **Income vs. expenses**, and what's left.
 - **Spending by category** (pie chart).

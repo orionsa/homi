@@ -101,7 +101,7 @@ export function ComparisonBars({ label, rows, labels }: ComparisonBarsProps) {
                   href={row.href}
                   className={cn(
                     rowClass,
-                    "rounded-md hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                    "rounded-md hover:bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                   )}
                 >
                   {content}

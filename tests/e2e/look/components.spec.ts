@@ -211,7 +211,7 @@ test("012 AC-4.3 everything pressable is 44 × 44 and shows focus, pressed, chos
     };
     await press(buttons.locator('button[data-variant="secondary"]').first(), "opacity", "0.8");
     const row = section(page, "TaskRow").getByRole("link").first();
-    await press(row, "background-color", await token(page, "--muted"));
+    await press(row, "background-color", await token(page, "--hover"));
     // Busy has a spinner; unavailable is faded, without one.
     const busy = buttons.locator('button[aria-busy="true"]').first();
     await expect(busy.locator("svg")).toHaveCount(1);

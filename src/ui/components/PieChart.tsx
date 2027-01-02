@@ -142,7 +142,7 @@ export function PieChart({ label, slices, labels }: PieChartProps) {
                   href={slice.href}
                   className={cn(
                     rowClass,
-                    "hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                    "hover:bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                   )}
                 >
                   {row}

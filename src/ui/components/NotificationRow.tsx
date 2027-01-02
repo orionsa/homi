@@ -38,7 +38,7 @@ export function NotificationRow({
       data-testid="notification-row"
       data-unread={unread ? "true" : "false"}
       className={cn(
-        "flex min-h-11 items-start gap-3 rounded-md px-1 py-2 hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+        "flex min-h-11 items-start gap-3 rounded-md px-1 py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         rowLook,
       )}
     >

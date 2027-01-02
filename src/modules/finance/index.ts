@@ -13,6 +13,7 @@ export {
   type SpreadSide,
   type StoredPeriod,
 } from "./arithmetic/billPeriods";
+export { billsByCategory, type BillCategoryTotal } from "./arithmetic/billsByCategory";
 export { refundShares } from "./arithmetic/refundShares";
 export { splitOverMonths } from "./arithmetic/splitOverMonths";
 export {
