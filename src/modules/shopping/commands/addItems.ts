@@ -11,10 +11,13 @@ import { groupsOfNames, namesInUse } from "../known-items";
 import { nameKey } from "../names";
 import { addItemsSchema, itemNameSchema, MAX_LINES } from "../schemas";
 
+/** `previousQuantity` is what it was before, for "Undo" (spec 016, AC-4.1). */
+export type ChangedItem = TripItem & { previousQuantity: string | null };
+
 export type AddedItems = {
   added: TripItem[];
   /** On the list already; the line's quantity replaced theirs. */
-  updated: TripItem[];
+  updated: ChangedItem[];
   /** On the list already, and left as they were. */
   unchanged: TripItem[];
 };
@@ -150,7 +153,7 @@ async function changeQuantities(
   houseId: string,
   tripId: string,
   wanted: Wanted[],
-): Promise<{ updated: TripItem[]; unchanged: TripItem[] }> {
+): Promise<{ updated: ChangedItem[]; unchanged: TripItem[] }> {
   if (wanted.length === 0) return { updated: [], unchanged: [] };
   const quantities = new Map(wanted.map((item) => [item.key, item.quantity]));
   const existing = (
@@ -181,7 +184,11 @@ async function changeQuantities(
   return {
     updated: existing
       .filter((item) => newQuantity.has(item.id))
-      .map((item) => ({ ...item, quantity: newQuantity.get(item.id)! })),
+      .map((item) => ({
+        ...item,
+        quantity: newQuantity.get(item.id)!,
+        previousQuantity: item.quantity,
+      })),
     unchanged: existing.filter((item) => !newQuantity.has(item.id)),
   };
 }

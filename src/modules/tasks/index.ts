@@ -39,6 +39,7 @@ export type { TaskPhoto } from "./queries/photo-rows";
 export { getCalendar, type CalendarThing } from "./queries/getCalendar";
 export { getEvent, type EventDetail } from "./queries/getEvent";
 export { getHouseDefaults } from "./queries/getHouseDefaults";
+export { isTaskUntouched } from "./queries/isTaskUntouched";
 export { getTask, type TaskComment, type TaskDetail } from "./queries/getTask";
 export { getTaskForExpense, type TaskForExpense } from "./queries/getTaskForExpense";
 export { listDeletedEvents, type DeletedEvent } from "./queries/listDeletedEvents";
