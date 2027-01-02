@@ -42,6 +42,10 @@ Claude adds a check here, in the same pull request, whenever a task has a manual
 - [x] **Connecting Google Drive from the installed app.** In the installed app, Money → Settings → "Export to Google Sheets" → "Connect Google Drive". After you allow it on Google's screen you're back in the installed app, not in a browser tab, and it says "Connected as" with your address. *(spec 011, T007, AC-1.2; switch: `finance` and `export`)*
 - [x] **Opening the spreadsheet from the installed app.** Tap "Export now", then "Open in Google Sheets": the spreadsheet opens in the Google Sheets app or the browser, and you can come back to Homi. *(spec 011, T009, AC-1.4; switch: `finance` and `export`)*
 
+## Google Sheets import
+
+- [ ] **Choosing a spreadsheet from the installed app.** In the installed app, Money → Settings → "Import from Google Sheets" → "Choose a spreadsheet". After you choose one on Google's page you're back in the installed app, not in a browser tab, and it shows the spreadsheet's name and tabs. *(spec 015, T002, AC-1.1; switches: `finance` and `import`)*
+
 ## Google Calendar
 
 - [ ] **Connecting Google Calendar from the installed app.** In the installed app, Profile → "Google Calendar settings" → "Connect Google Calendar". After you allow it on Google's screen you're back in the installed app, not in a browser tab, and it says "Connected as" with your address. *(spec 013, T006, AC-1.2; switches: `tasks` and `calendar`)*

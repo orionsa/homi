@@ -2416,6 +2416,30 @@
       "cancel": "Cancel"
     }
   },
+  "import": {
+    "title": "Import from Google Sheets",
+    "row": "Import from Google Sheets",
+    "rowText": "Bring in past months from the spreadsheet where you kept the house's money.",
+    "what": "Choose your old spreadsheet, and bring its expenses and income into Homi, one month at a time.",
+    "readsOnly": "Homi only reads the spreadsheet. It never changes it.",
+    "access": "Homi can read only the spreadsheet you choose, for less than an hour.",
+    "googleScreen": "You choose the file on Google's page. Google may say that Homi can also edit it, because it has no read-only choice here. Homi doesn't.",
+    "choose": "Choose a spreadsheet",
+    "chooseAnother": "Choose another spreadsheet",
+    "cancelled": "No spreadsheet was chosen, and nothing was saved. You can try again.",
+    "again": "Homi's access to the spreadsheet is over. Choose it again to go on.",
+    "notSetUp": "Import from Google Sheets isn't set up here.",
+    "chosen": "Your spreadsheet",
+    "tabs": "{count, plural, =0 {It has no tabs to import from.} one {It has one tab:} other {It has # tabs:}}",
+    "hiddenTab": "(hidden)",
+    "comingNext": "Homi can read this spreadsheet. The next steps of the import aren't ready yet.",
+    "cantRead": "Homi can't read the spreadsheet",
+    "ended": "Google no longer lets Homi read it. Choose it again to go on.",
+    "gone": "It was deleted, or Homi can't open it any more. You can choose another one.",
+    "unavailable": "Google didn't answer. Try again in a moment.",
+    "tryAgain": "Try again",
+    "leave": "Leave the import"
+  },
   "googleCalendar": {
     "title": "Google Calendar",
     "intro": "See your appointments and events in your own Google Calendar.",

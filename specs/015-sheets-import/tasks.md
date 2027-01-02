@@ -70,7 +70,7 @@ No setup task: no new package, secret or Vercel setting.
   - **How to test manually**: nothing to see yet.
     1. On the preview, connect Google Drive in "Export to Google Sheets" and export once: it works as before.
 
-- [ ] T002 [US1] Choose a spreadsheet on Google's page and show its tabs, in src/app/google/callback/route.ts and (shell)/money/import/new/page.tsx
+- [x] T002 [US1] Choose a spreadsheet on Google's page and show its tabs, in src/app/google/callback/route.ts and (shell)/money/import/new/page.tsx
   - **Blocked by**: T001
   - **Covers**: AC-1.1, AC-7.1 (pages part), AC-7.3 (screen part)
   - **Files**:
