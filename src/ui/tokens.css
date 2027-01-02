@@ -38,6 +38,9 @@
   --card-foreground: light-dark(#111827, #f3f4f6);
   --muted: light-dark(#f3f4f6, #23272f);
   --muted-foreground: light-dark(#4b5563, #a8afbb);
+  /* A row under the pointer, when it has chips or an emoji's tile filled with
+     --muted: a colour of its own, so they stay visible. */
+  --hover: light-dark(#e5e7eb, #2e333d);
   /* Lines: --border separates areas; --input outlines form fields, so it
      must be visible (3:1) against the page. */
   --border: light-dark(#e5e7eb, #2e333d);
@@ -190,6 +193,8 @@
   --card-foreground: light-dark(#0a2230, #eef6f9);
   --muted: light-dark(#dfe9ed, #1a323e);
   --muted-foreground: light-dark(#4c6470, #9db7c3);
+  /* The card with a little of --bright (20% light, 18% dark). */
+  --hover: light-dark(#e5fcf8, #23474c);
   --border: light-dark(#d3e0e5, #1f3642);
   --input: light-dark(#647b87, #6b8895);
   --accent: light-dark(#0a4e6b, #7cf2dc);
@@ -219,6 +224,8 @@
   --card-foreground: light-dark(#15162b, #f3f3fa);
   --muted: light-dark(#e2e2ee, #252849);
   --muted-foreground: light-dark(#56587a, #aeb0d0);
+  /* The card with a little of --bright (20% light, 15% dark). */
+  --hover: light-dark(#ffefe8, #3a303e);
   --border: light-dark(#d8d8e7, #2a2d50);
   --input: light-dark(#6f7194, #7c7fa8);
   --accent: light-dark(#23255a, #ffb08a);

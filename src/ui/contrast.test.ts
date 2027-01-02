@@ -148,6 +148,28 @@ describe("palettes and member colours meet AA contrast in light and dark", () =>
     expect(failures(pairs, TEXT)).toEqual([]);
   });
 
+  it("2027-01-02 text is readable on a hovered row, whose chips stay visible", () => {
+    const text = ["--foreground", "--muted-foreground"];
+    const pairs = text.map((each) => ({ text: each, on: "--hover" }));
+    expect(
+      failures(
+        [...pairs, ...looks.flatMap((look) => pairs.map((each) => ({ ...each, look })))],
+        TEXT,
+      ),
+    ).toEqual([]);
+    const channels = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+    for (const design of ["teal", ...looks]) {
+      for (const mode of MODES) {
+        const hover = channels(colour("--hover", mode, design));
+        for (const other of ["--muted", "--card"]) {
+          const from = channels(colour(other, mode, design));
+          const apart = hover.reduce((sum, value, i) => sum + Math.abs(value - from[i]!), 0);
+          expect(apart, `${design} ${mode}: --hover and ${other}`).toBeGreaterThanOrEqual(30);
+        }
+      }
+    }
+  });
+
   it("FR-014 text on status colours is readable", () => {
     const pairs = ["success", "warning", "danger", "info"].map((status) => ({
       text: `--${status}-foreground`,

@@ -57,8 +57,10 @@ export function MoneyRow({
     <Link
       href={href}
       className={cn(
-        "flex min-h-11 items-center gap-3 rounded-md px-1 py-2 hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+        "flex min-h-11 items-center gap-3 rounded-md px-1 py-2 hover:bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         rowLook,
+        // Not `muted`, which fills the chips and the emoji's tile: they'd disappear.
+        "look:active:bg-hover",
       )}
     >
       {emoji ? <RowEmoji emoji={emoji} /> : null}

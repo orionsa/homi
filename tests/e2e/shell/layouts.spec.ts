@@ -333,10 +333,10 @@ test.describe("006 money's layouts", () => {
       ]) {
         await page.goto(path);
         await screenReady(page, path);
-        // The screen's own lists, not the section bar.
+        // The screen's own lists, not the section bar or the bills' chart.
         const rows = page
           .getByTestId("page-body")
-          .locator('ul:not([data-testid="section-tabs"]) > li, ol > li');
+          .locator('ul:not([data-testid="section-tabs"]) > li:not([data-slice]), ol > li');
         await expect(rows.first(), path).toBeVisible();
         if (width < 1024) continue;
         // One row per item, using the width: its facts on one or two short lines.
@@ -346,7 +346,10 @@ test.describe("006 money's layouts", () => {
           if (box.height === 0) continue;
           // Stores and deleted items are cards (a rename field, a Restore
           // button): one line of controls inside the card's padding.
-          const most = /\/(stores|deleted)$/.test(path) ? 128 : 80;
+          // Bills share the width with their chart (2027-01-02), so at 1024 px
+          // a row's chip may go onto a third line.
+          const beside = path === "/money/bills" && width === 1024;
+          const most = /\/(stores|deleted)$/.test(path) ? 128 : beside ? 104 : 80;
           expect(box.height, `${path} at ${width}`).toBeLessThan(most);
           expect(box.width, `${path} at ${width}`).toBeGreaterThan(Math.min(body.width, 640) / 2);
         }
@@ -401,6 +404,31 @@ test.describe("006 money's layouts", () => {
         await expectNoOverflow(page, path, width);
       }
     }
+  });
+
+  test("2027-01-02 a hovered expense keeps its chips and emoji visible", async ({
+    page,
+    newcomer,
+    outsider,
+  }, testInfo) => {
+    test.skip(!testInfo.project.name.startsWith("desktop"), "Phones have no pointer to hover.");
+    const hebrew = isHebrew(testInfo.project.use.locale);
+    await moneyHouse("בית הריחוף", newcomer, outsider, hebrew ? "he" : "en");
+    await signIn(page, newcomer, "/money");
+    const row = page
+      .locator("#other-expenses")
+      .locator("xpath=..")
+      .getByRole("link")
+      .filter({ hasText: hebrew ? "לא הכרחי" : "Nice-to-have" })
+      .first();
+    const fill = (target: typeof row) =>
+      target.evaluate((element) => getComputedStyle(element).backgroundColor);
+    const atRest = await fill(row);
+    await row.hover();
+    await expect.poll(() => fill(row)).not.toBe(atRest);
+    const chip = row.getByText(hebrew ? "לא הכרחי" : "Nice-to-have", { exact: true }).locator("..");
+    expect(await fill(chip)).not.toBe(await fill(row));
+    expect(await fill(row.locator("span").first())).not.toBe(await fill(row));
   });
 
   test("006 AC-4.1 money rows show the payer's first name", async ({

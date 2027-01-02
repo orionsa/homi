@@ -52,7 +52,7 @@ export async function Dashboard({
         <>
           <MonthTiles summary={summary} withExpenses={!withSummary} />
           <CategoryPie
-            summary={summary}
+            categories={summary.categories}
             categoryOf={categoryOf}
             categoryHref={categoryHref}
             labels={labels}

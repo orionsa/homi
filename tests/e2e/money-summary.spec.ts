@@ -28,6 +28,9 @@ const TEXT = {
     estimate: "הערכה",
     byCategory: "לפי קטגוריה",
     supermarket: "סופר ופארם",
+    housing: "דיור",
+    other: "הוצאות שונות",
+    recurring: "הוצאות קבועות",
     all: "הכול",
     must: "הכרחי",
     nice: "לא הכרחי",
@@ -42,6 +45,9 @@ const TEXT = {
     estimate: "Estimate",
     byCategory: "By category",
     supermarket: "Supermarket and pharmacy",
+    housing: "Housing",
+    other: "Other expenses",
+    recurring: "Recurring expenses",
     all: "All",
     must: "Must",
     nice: "Nice-to-have",
@@ -118,6 +124,35 @@ test("003 AC-1.5 unpaid bills are listed with their mark", async ({
   const shop = listItems(page).filter({ hasText: "Weekly shop" });
   await expect(shop).not.toContainText(text.expected);
   await expect(shop).not.toContainText(text.estimate);
+});
+
+test("2027-01-02 recurring expenses have a card of their own, at the bottom", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = TEXT[languageOf(testInfo)];
+  await seededHouse(newcomer, outsider, testInfo);
+  await signInTo(page, newcomer, "/money");
+  const other = page.locator("section[aria-labelledby=other-expenses]");
+  const recurring = page.locator("section[aria-labelledby=recurring-expenses]");
+  await expect(other.getByRole("heading")).toHaveText(text.other);
+  await expect(recurring.getByRole("heading")).toHaveText(text.recurring);
+  await expect(recurring).toContainText("Mortgage");
+  await expect(recurring).toContainText("Electricity");
+  await expect(recurring).not.toContainText("Weekly shop");
+  await expect(other).toContainText("Weekly shop");
+  await expect(other).not.toContainText("Mortgage");
+  const above = (await other.boundingBox())!;
+  expect((await recurring.boundingBox())!.y).toBeGreaterThanOrEqual(above.y + above.height);
+  // Filtered to a category with only recurring expenses, the other card isn't drawn.
+  await page
+    .locator("section[aria-labelledby=by-category]")
+    .getByRole("link", { name: new RegExp(text.housing) })
+    .click();
+  await expect(page).toHaveURL(/category=/);
+  await expect(recurring.getByRole("listitem")).toHaveCount(1);
+  await expect(other).toHaveCount(0);
 });
 
 test("003 AC-2.4 tapping a category filters the list", async ({
