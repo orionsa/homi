@@ -7,6 +7,7 @@ import { requireMember } from "../current";
 import { FinanceError, refusalsAsFinanceErrors } from "../errors";
 import { assertActiveAdult } from "../members";
 import { idSchema, oneOffIncomeSchema, updateIncomeEntrySchema } from "../schemas";
+import { assertImportNotUndone } from "./undoImport";
 
 /**
  * Income entries (spec 003, AC-4.3–4.5): one-off income, and changing,
@@ -46,7 +47,7 @@ async function lockEntry(tx: Transaction, houseId: string, id: string, deleted =
   if (!parsed.success) throw new FinanceError("not-found");
   const row = await tx
     .selectFrom("finance.income_entries")
-    .select(["id", "source", "deleted_at"])
+    .select(["id", "source", "import_id", "deleted_at"])
     .where("id", "=", parsed.data)
     .where("house_id", "=", houseId)
     .forUpdate()
@@ -98,10 +99,11 @@ export async function deleteIncomeEntry(tx: Transaction, id: string): Promise<vo
     .execute();
 }
 
-/** Brings a deleted entry back unchanged (AC-4.5). */
+/** Brings a deleted entry back unchanged (AC-4.5), unless its import was undone (spec 015, AC-5.4). */
 export async function restoreIncomeEntry(tx: Transaction, id: string): Promise<void> {
   const { house } = await requireMember(tx);
   const entry = await lockEntry(tx, house.id, id, true);
+  if (entry.import_id !== null) await assertImportNotUndone(tx, house.id, entry.import_id);
   await tx
     .updateTable("finance.income_entries")
     .set({ deleted_at: null })

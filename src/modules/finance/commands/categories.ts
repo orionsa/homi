@@ -89,25 +89,61 @@ export async function createCategory(tx: Transaction, input: unknown): Promise<s
   const used = await coloursInUse(tx, house.id);
   if (used.length >= CATEGORY_COLOR_COUNT) throw new FinanceError("too-many-categories");
   if (used.includes(category.color)) throw new FinanceError("color-taken");
+  return refusalsAsFinanceErrors(() =>
+    insertCategory(tx, house.id, { name, emoji: category.emoji, color: category.color }),
+  );
+}
+
+/** Saves a checked category at the end of the house's order. */
+async function insertCategory(
+  tx: Transaction,
+  houseId: string,
+  category: { name: string | null; emoji: string; color: number },
+): Promise<string> {
   const { next } = await tx
     .selectFrom("finance.categories")
     .select(sql<number>`coalesce(max(sort_order), 0)::int + 1`.as("next"))
-    .where("house_id", "=", house.id)
+    .where("house_id", "=", houseId)
     .executeTakeFirstOrThrow();
-  return refusalsAsFinanceErrors(async () => {
-    const { id } = await tx
-      .insertInto("finance.categories")
-      .values({
-        house_id: house.id,
-        name,
-        emoji: category.emoji,
-        color: category.color,
-        sort_order: next,
-      })
-      .returning("id")
-      .executeTakeFirstOrThrow();
-    return id;
-  });
+  const { id } = await tx
+    .insertInto("finance.categories")
+    .values({ house_id: houseId, ...category, sort_order: next })
+    .returning("id")
+    .executeTakeFirstOrThrow();
+  return id;
+}
+
+/** What a category gets until someone picks an emoji for it. */
+const NEW_EMOJI = "🏷️";
+
+/**
+ * Adds categories by name alone, for an import (spec 015, AC-2.3): each gets
+ * the first free colour and a plain emoji, which can be changed later.
+ *
+ * @returns their ids, in the names' order
+ */
+export async function addCategoriesNamed(
+  tx: Transaction,
+  houseId: string,
+  names: readonly string[],
+): Promise<string[]> {
+  if (names.length === 0) return [];
+  // Once to wait for anyone else adding categories now, and again to see
+  // theirs: a query that waited still shows the house as it was before.
+  await coloursInUse(tx, houseId);
+  const used = await coloursInUse(tx, houseId);
+  if (used.length + names.length > CATEGORY_COLOR_COUNT) {
+    throw new FinanceError("too-many-categories");
+  }
+  const ids: string[] = [];
+  for (const typed of names) {
+    const name = await nameToStore(tx, houseId, typed, null);
+    let color = 1;
+    while (used.includes(color)) color += 1;
+    used.push(color);
+    ids.push(await insertCategory(tx, houseId, { name, emoji: NEW_EMOJI, color }));
+  }
+  return ids;
 }
 
 /** Renames a category or changes its emoji or colour (AC-7.2), for everyone, everywhere. */

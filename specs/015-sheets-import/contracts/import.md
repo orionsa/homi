@@ -31,15 +31,17 @@ On a phone, a table is shown as one card per column, with its title and three ex
 
 ## Server actions (`money/import/actions.ts`)
 
-Every input is checked with Zod. Each returns `{ ok: true, ... }` or `{ ok: false, error }`, where `error` is a key in the message files.
+Every input is checked with Zod. An action that can be refused returns `{ ok: true, ... }` or `{ ok: false, problem }`, where `problem` is a key in the message files.
+
+The page also sends the id of the spreadsheet it shows. It's only compared with the cookie's: if another one was chosen in a second window, the answer is `otherFile`. What's read and saved always comes from the cookie.
 
 | Action | Input | Result | Refusals |
 | --- | --- | --- | --- |
-| `readTab` | tab id | the tab's cells and merges | `access-ended`, `file-gone`, `too-big`, `google-unavailable` |
-| `loadAnswers` | tables' titles, old names by kind | remembered layouts and matches | |
+| `readTab` | spreadsheet id, tab id | the tab's cells and merges | `ended`, `gone`, `tooBig`, `unavailable`, `otherFile` |
+| `loadAnswers` | old names by kind | every remembered layout, and the names' matches; the house's categories and adults as they are now | |
 | `findRepeats` | month | counts by category and amount; and by member and amount; when the month was last imported | |
-| `importRows` | `ImportInput` | counts; the cookie stays, for "Import another month" | `category-gone` (with names), `member-gone`, `too-many-categories`, `name-taken`, `too-many-rows`, `month-not-over`, `too-old`, `invalid` |
-| `leaveImport` | | clears the cookie ("Finish", or leaving) | |
+| `importRows` | `ImportInput`, with the spreadsheet's id to compare | counts; the cookie stays, for "Import another month" | `ended` and `otherFile`; money's own, which save nothing: `category-gone` (with names), `invalid-member`, `too-many-categories`, `name-taken`, `too-many-rows`, `month-not-over`, `too-old`, `import-undone`, `invalid` |
+| `leaveImport` | the month, after an import | clears the cookie ("Finish", or leaving) and goes to that month, or to the import's first screen | |
 | `undoImport` | import id | | `not-found` |
 
 ## Module `google`
@@ -64,10 +66,10 @@ openVisit(value, { memberId, now }, key): { accessToken; fileId } | null
 
 ```ts
 importMoney(tx, input: ImportInput): Promise<ImportResult>
-undoImport(tx, importId): Promise<void>
+undoImport(tx, importId): Promise<void>        // a second one does nothing; another house's is `not-found`
 listImports(tx): Promise<ImportSummary[]>        // newest first, undone ones included, with "changed since"
 getImportAnswers(tx, asked): Promise<ImportAnswers>
-findImportRepeats(tx, month): Promise<ImportRepeats>
+findImportRepeats(tx, month): Promise<ImportRepeats & { lastImportedAt }>
 ```
 
 `ImportInput`:
@@ -78,10 +80,11 @@ findImportRepeats(tx, month): Promise<ImportRepeats>
 | `spreadsheet` | `{ fileId, name }`; the action takes `fileId` from the cookie, not from the page |
 | `month` | the chosen month: over, and within 120 months |
 | `payerId` | an active adult |
-| `newCategories` | `{ ref, name }[]`, at most 24 |
+| `newCategories` | `{ ref, name }[]`; each needed by an expense, and at most 24 in the house |
 | `expenses` | `{ amount, day, category: { id } or { ref }, isMust, description }[]` |
 | `incomes` | `{ amount, memberId or null, description }[]` |
-| `layouts`, `matches` | the answers to remember |
+| `layouts` | `{ titles, kind, columns }[]`, the tables' answers to remember |
+| `matches` | the names' answers: `{ kind: "category", oldName, to: "skip" or { id } or { ref } }`, `{ kind: "must", oldName, isMust }`, `{ kind: "income", oldName, to: "skip" or { memberId } }` |
 
 `getExpense` and the income queries also say that a row came from an import. `listDeleted`, `restoreExpense` and `restoreIncomeEntry` follow [research R8](../research.md#r8-undo).
 
@@ -90,10 +93,15 @@ findImportRepeats(tx, month): Promise<ImportRepeats>
 | Function | Does | Criteria |
 | --- | --- | --- |
 | `findTables(tab)` | Tables, titles, merged values | AC-1.3, AC-1.7 |
+| `findKnownTables(tab, known)` | The same, as corrected in an earlier import | AC-6.1 |
 | `suggestColumns(table)` | Kind and columns from titles | AC-1.4 |
-| `readDay(cell, month)`, `readAmount(cell)` | One cell: the value, or why it's unsure | AC-1.5, AC-1.6, AC-3.4 |
-| `oldNames(tables)` | Distinct names with rows and sums | AC-2.1, AC-2.4 |
+| `dateOrders(cells, month)`, `readDay(cell, month, orders)`, `readAmount(cell)` | Which way round a column's dates are; one cell's value, or why it's unsure | AC-1.5, AC-1.6, AC-3.4 |
+| `readRows(tables, month)` | Every row with something in it, read once by its columns | AC-3.2, AC-3.3 |
+| `oldCategories(rows)`, `incomeLines(rows)`, `mustValues(rows)` | Distinct names with rows and sums | AC-1.8, AC-2.1, AC-2.4, AC-4.1 |
 | `suggestMust(value)` | Must or nice-to-have, where clear | AC-1.8 |
-| `findUnsure(rows, repeats)` | The review's groups | AC-3.7, AC-3.9 |
-| `applyDecision(row, decision)` | Import, correct or leave out; refuses an invalid amount or day | AC-3.10, AC-3.11 |
-| `buildPreview(tables, answers, decisions, month)` | Rows to import, rows left out with reasons, totals | AC-3.1 to AC-3.3, AC-3.6, AC-3.8 |
+| `matchRows(rows, matches)`, `markRepeats(rows, repeats)` | The rows with their matches, and the likely repeats marked | AC-3.7 |
+| `findUnsure(rows)` | The review's groups | AC-3.9 |
+| `applyDecision(row, decision, month)` | Import, correct or leave out; refuses an invalid amount or day | AC-3.10, AC-3.11 |
+| `buildPreview({ tables, month, matches, repeats, decisions })` | Rows to import, rows left out with reasons, rows still undecided, totals | AC-3.1 to AC-3.3, AC-3.6, AC-3.8 |
+
+An income table's totals are listed as lines too, never ticked by themselves: only the adult knows whether "Total salaries" is the one line to import (AC-3.3, AC-4.1).

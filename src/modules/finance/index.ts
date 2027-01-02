@@ -35,6 +35,8 @@ export {
 export { confirmBillPeriod, type ConfirmResult } from "./commands/confirmBillPeriod";
 export { createBill } from "./commands/createBill";
 export { confirmPastBillPeriods } from "./commands/confirmPastBillPeriods";
+export { importMoney, type ImportResult } from "./commands/importMoney";
+export { defaultCategoryNames } from "./default-names";
 export { createExpense } from "./commands/createExpense";
 export { createShoppingExpenses, type ShoppingExpenses } from "./commands/createShoppingExpenses";
 export {
@@ -90,6 +92,10 @@ export {
   type RecurringIncome,
 } from "./queries/income";
 export { getRefund, type RefundDetails } from "./queries/getRefund";
+export { undoImport } from "./commands/undoImport";
+export { listImports, type ImportSummary } from "./queries/listImports";
+export { findImportRepeats } from "./queries/findImportRepeats";
+export { getImportAnswers, type ImportAnswers } from "./queries/getImportAnswers";
 export { listBills } from "./queries/listBills";
 export { getBillLinks, type BillLink } from "./queries/getBillLinks";
 export {
@@ -199,6 +205,13 @@ export {
   typedAmountSchema,
   type DefaultCategoryKey,
   type PaymentMethodInput,
+  importSchema,
+  MAX_IMPORT_ROWS,
+  type ImportInput,
+  type ImportAnswersAsked,
+  type ImportLayout,
+  type ImportMatch,
+  importAnswersAskedSchema,
   EXPENSE_SOURCES,
   expenseOriginSchema,
   type ExpenseOrigin,

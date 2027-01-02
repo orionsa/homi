@@ -34,13 +34,22 @@ export type MoneyRowProps = {
   person?: { name: string; label?: string; color: MemberColor; photoUrl?: string };
   /** Status chips under the label. */
   statuses?: readonly MoneyRowStatus[];
-  /** Where pressing the row goes, for example the expense's page. */
-  href: string;
-};
+} & (
+  | {
+      /** Where pressing the row goes, for example the expense's page. */
+      href: string;
+      onPress?: undefined;
+    }
+  | {
+      /** What pressing it does, when it has no page of its own (a row still to be imported). */
+      onPress: () => void;
+      href?: undefined;
+    }
+);
 
 /**
  * One amount in a list (spec 003, research R15): an expense, a bill or an
- * income entry. The whole row is a link at least 44 px tall. The amount sits
+ * income entry. The whole row is a link (or a button) at least 44 px tall. The amount sits
  * at the line's end and keeps its own direction, so "-₪50.00" reads the same
  * in Hebrew.
  */
@@ -52,15 +61,14 @@ export function MoneyRow({
   person,
   statuses = [],
   href,
+  onPress,
 }: MoneyRowProps) {
-  return (
-    <Link
-      href={href}
-      className={cn(
-        "flex min-h-11 items-center gap-3 rounded-md px-1 py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-        rowLook,
-      )}
-    >
+  const className = cn(
+    "flex min-h-11 items-center gap-3 rounded-md px-1 py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+    rowLook,
+  );
+  const content = (
+    <>
       {emoji ? <RowEmoji emoji={emoji} /> : null}
       <span className="flex min-w-0 flex-1 flex-col gap-1 text-start">
         <span className="truncate text-body text-foreground">
@@ -113,6 +121,15 @@ export function MoneyRow({
           </span>
         ) : null}
       </span>
+    </>
+  );
+  return href === undefined ? (
+    <button type="button" onClick={onPress} className={cn(className, "w-full")}>
+      {content}
+    </button>
+  ) : (
+    <Link href={href} className={className}>
+      {content}
     </Link>
   );
 }

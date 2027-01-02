@@ -54,7 +54,8 @@ describe("the money release switch", () => {
       expect(exported.length, file).toBeGreaterThan(0);
       for (const action of exported) {
         const name = action.slice(0, action.indexOf("("));
-        expect(action, `${file} ${name}`).toMatch(/await moneyAction\(/);
+        // `importAction()` starts with it; the import's own test below checks that.
+        expect(action, `${file} ${name}`).toMatch(/await (moneyAction\(|importAction\(\))/);
       }
     }
   });
@@ -185,10 +186,14 @@ describe("the money release switch", () => {
       .slice(1);
     expect(exported.length).toBeGreaterThan(0);
     for (const action of exported) {
-      expect(action).toMatch(
-        /await moneyAction\(IMPORT_PATH\);\s+if \(!\(await isReleased\("import"\)\)\) notFound\(\);/,
+      // Before anything else in the action's body.
+      expect(action.slice(action.indexOf("> {\n") + 3).trimStart()).toMatch(
+        /^(const \{[\w, ]+\} = )?await importAction\(\);/,
       );
     }
+    expect(source(join(MONEY, "import", "import-server.ts"))).toMatch(
+      /function importAction\(\) \{\s+const user = await moneyAction\(IMPORT_PATH\);\s+if \(!\(await isReleased\("import"\)\)\) notFound\(\);/,
+    );
     const settings = source(join(MONEY, "settings", "page.tsx"));
     expect(settings).toMatch(/const importing = await isReleased\("import"\);/);
     expect(settings).toMatch(/\{importing \? \(\s+<Card as="section">[\s\S]*?\/money\/import/);

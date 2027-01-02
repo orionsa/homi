@@ -60,6 +60,7 @@ Every screen is built from one shared library in `src/ui/`. Screens never restyl
 - 2026-12-01: The Homi logo files and the browser-tab icon (decision #35).
 - 2026-12-01: `Loader`, the Homi loader, shown while members-only screens load.
 - 2026-12-31: `SuggestingTextArea` (spec 014, T003): a text box for many lines with suggestions for the line the cursor is on and a button under it, for adding a whole shopping list. Shopping's three add fields use it (T004), so `Combobox` loses `onTextChange`, `keepTypedOnBlur`, `createFirst` and `maxSuggestions`, which only they used.
+- 2027-01-02: `SegmentedControl` can start with nothing chosen (`value` null), for a question the person has to answer (spec 015, T008). `MoneyRow` can be a button (`onPress`), for a row that isn't saved yet (T011).
 
 ## Foundation
 
@@ -176,7 +177,7 @@ While the new look is built, every component can be drawn in two designs: today'
 | `HeroPanel` | children | The look's own colour as a panel, around a `PeriodSwitcher` or an `AmountInput`, which take their colours from it. No colour in today's design |
 | `EventRow` | `title`, `when`, `location`, `participants`, `href` | One event in a list (spec 007, AC-6.5): the whole row is one link; no owner and no status (AC-6.7) |
 | `PhotoGrid` | `photos` (`id`, `url`, `label`, `removeLabel`), `onRemove`, `add` (`label`, `onAdd`, `disabled`), `closeLabel` | Photos on a task or an event (spec 007): three to a row, each opening full size in a sheet; remove buttons named by their photo |
-| `MoneyRow` | `amount` (agorot), `label`, `detail`, `emoji`, `person` (with `label`, the name shown beside the avatar), `statuses` (chips), `href` | One expense, bill or income in a list; the whole row is a link |
+| `MoneyRow` | `amount` (agorot), `label`, `detail`, `emoji`, `person` (with `label`, the name shown beside the avatar), `statuses` (chips), `href` or `onPress` | One expense, bill or income in a list; the whole row is a link, or a button when it has no page of its own |
 | `SummaryTiles` | `income`, `expenses`, `left` (agorot), `labels`, `expensesNote`, `estimatesMark` | The month at a glance; without `expenses`, two tiles side by side (the summary card has them, spec 012); a negative "what's left" keeps its sign, in the danger colour |
 | `NavDrawer` | `open`, `onOpenChange`, `title`, `closeLabel`, children (a `NavList`) | The navigation on phones (spec 006): from the start edge, at most 85% and 320 px wide. Focus starts on the current item and returns to the opener; Escape, a tap outside, the close button, a swipe of a third of its width and the back gesture close it; no slide with reduced motion |
 | `NavList` | `label` (the landmark's name), `items` (`id`, `label`, `icon` by name, `href`, `group`, `current`, `size` (large / small, in the new look), `count`), `houseName`, `houseEmoji`, `signOut` (`label`, `action`), `quickAdd`, `bell` | The navigation's content: logo and house, the parts of the app, the house's items, sign-out. Marks a tapped item at once and shows a spinner while it loads (`useLinkStatus`) |
@@ -192,7 +193,7 @@ While the new look is built, every component can be drawn in two designs: today'
 | `memberLabels(members)` | `{ id, displayName }[]` of one house's current members | `Map<id, label>`: the first word of each name, or the full name when another member has the same first word (letter case ignored) |
 | `DateInput`, `TimeInput` | house time zone, day/month/year | Dates |
 | `Select` | `label`, `options` (`value`, `label`; "" for none), `defaultValue`, `name`, `hint`, `error` | A choice from a list (who paid, the payment method), on the phone's own picker |
-| `SegmentedControl` | `legend`, `options` (two or three: `value`, `label`), `value`, `onChange`, `name` | Must / nice-to-have, "just this one" / "from now on"; radio buttons, the chosen one filled with the accent |
+| `SegmentedControl` | `legend`, `options` (two or three: `value`, `label`), `value` (null: nothing chosen yet), `onChange`, `name` | Must / nice-to-have, "just this one" / "from now on"; radio buttons, the chosen one filled with the accent |
 | `BottomSheet` | `open`, `title`, `closeLabel` | Quick add and pickers on phones |
 | `Dialog` | `title`, `confirmLabel`, `tone` | Confirmations (strong confirm for deleting a house) |
 | `Tabs` | `items` | Views inside a section |

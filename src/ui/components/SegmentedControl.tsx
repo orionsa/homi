@@ -15,7 +15,8 @@ export type SegmentedControlProps<T extends string> = {
   legend: string;
   /** Two or three choices, side by side. */
   options: readonly SegmentedOption<T>[];
-  value: T;
+  /** Null when nothing is chosen yet, for a question that has to be answered. */
+  value: T | null;
   onChange: (value: T) => void;
   /** For forms: the chosen value is sent under this name. */
   name?: string;

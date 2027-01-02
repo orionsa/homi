@@ -23,7 +23,7 @@ What a table was (AC-6.1).
 
 | Column | Type | Rule |
 | --- | --- | --- |
-| titles | text | The table's column titles, normalised and joined; 1–2,000 characters. Unique per house among live rows |
+| titles | text | The table's column titles, normalised and joined; 1–1,000 characters. Unique per house among live rows |
 | kind | text | `expenses`, `income`, `skip` |
 | columns | jsonb | For each of `date`, `amount`, `category`, `description`, `must`, `label`: the column's position, or absent. Checked with Zod when written and read |
 

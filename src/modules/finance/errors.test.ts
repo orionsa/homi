@@ -52,4 +52,10 @@ describe("finance errors", () => {
   it("a refund that's too large says how much is left", () => {
     expect(new FinanceError("refund-too-large", 1250).remaining).toBe(1250);
   });
+
+  it("015 AC-1.9 a deleted category says which one", () => {
+    expect(new FinanceError("category-gone", undefined, ["some-id"]).categoryIds).toEqual([
+      "some-id",
+    ]);
+  });
 });

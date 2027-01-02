@@ -24,7 +24,7 @@ export type ExpenseDetails = {
   payer: MemberLabel | null;
   paymentMethod: PaymentMethodInput | null;
   description: string | null;
-  /** Where it came from (AC-1.9): "manual", "recurring" (a bill) or "shopping" (a trip, spec 005). */
+  /** Where it came from (AC-1.9): "manual", "recurring" (a bill) or "shopping" (a trip, spec 005), "task" (spec 007) or "import" (an old spreadsheet, spec 015). */
   source: string;
   sourceId: string | null;
   /** For an expense from a recurring bill: the bill and the payment it confirmed (AC-1.9). */

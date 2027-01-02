@@ -108,12 +108,12 @@ No setup task: no new package, secret or Vercel setting.
 
 **Independent test**: `npm run test:db && npm run test:unit && npm run test:integration -- import` pass.
 
-- [ ] T003 Add the three import tables and the import's mark on expenses and income, in supabase/migrations/0051_import.sql
+- [x] T003 Add the three import tables and the import's mark on expenses and income, in supabase/migrations/0051_import.sql
   - **Blocked by**: T002 (merged, and the chooser confirmed)
   - **Covers**: AC-7.1 (database part)
   - **Files**:
     - supabase/migrations/0051_import.sql, supabase/tests/import.test.sql (new), src/lib/db/types.ts (regenerated with `npm run db:types`);
-    - tests/integration/isolation.test.ts, tests/integration/fixtures.ts, tests/e2e/fixtures.ts (the three tables and their clean-up);
+    - tests/integration/fixtures.ts (isolation.test.ts takes its tables from there), tests/e2e/fixtures.ts (the three tables and their clean-up);
     - docs/architecture/data-model.md, docs/runbooks/account-erasure.md (the line in [data-model.md](data-model.md#erasure)).
   - **Acceptance criteria**:
     - `finance.imports`, each field as data-model.md says: `imports.id`, `imports.google_file_id`, `imports.spreadsheet_name`, `imports.month`, `imports.expense_count`, `imports.income_count`.
@@ -127,12 +127,12 @@ No setup task: no new package, secret or Vercel setting.
   - **How to test manually**: nothing to see.
     1. On the preview, add an expense and a one-off income: both work as before.
 
-- [ ] T004 [P] [US1] Read a tab and find its tables, in src/lib/sheet-import/find-tables.ts
+- [x] T004 [P] [US1] Read a tab and find its tables, in src/lib/sheet-import/find-tables.ts
   - **Blocked by**: T002 (merged, and the chooser confirmed)
   - **Covers**: AC-1.3 (rules part), AC-1.4 (suggestions part), AC-1.7
   - **Files**:
-    - src/modules/google/client/sheet-reader.ts and sheet-reader.test.ts (`readTab`), tests/fakes/google-server.ts (cells and merges);
-    - src/lib/sheet-import/find-tables.ts, suggest-columns.ts and their tests (new), types.ts;
+    - src/modules/google/client/sheet-reader.ts and sheet-reader.test.ts (`readTab`), index.ts, tests/fakes/google-server.ts (cells and merges), tests/boundaries/import-reads-only.test.ts (the "too big" error);
+    - src/lib/sheet-import/find-tables.ts, suggest-columns.ts and their tests (new), read-cells.ts and text.ts (new, here and not in T005: telling titles from rows needs to read an amount), types.ts;
     - tests/fakes/old-sheets.ts (new: the three made-up sheets of [research R10](research.md#r10-testing)).
   - **Acceptance criteria**:
     - `readTab` asks Google only for what [research R3](research.md#r3-reading-the-sheet) lists, and refuses a tab over 3.5 MB instead of cutting it.
@@ -146,12 +146,13 @@ No setup task: no new package, secret or Vercel setting.
     - Unit: one simple table; unused drop-downs are empty rows; a table without titles; a cell with an error.
   - **How to test manually**: nothing to see; the tests are the check.
 
-- [ ] T005 [US1] [US3] Read the rows, find the unsure ones and build the preview, in src/lib/sheet-import/build-preview.ts
+- [x] T005 [US1] [US3] Read the rows, find the unsure ones and build the preview, in src/lib/sheet-import/build-preview.ts
   - **Blocked by**: T004
   - **Covers**: AC-1.5 (rules part), AC-1.6, AC-1.8 (rules part), AC-2.1 (rules part), AC-2.4 (rules part), AC-3.2, AC-3.3, AC-3.4, AC-3.6 (rules part), AC-3.7 (rules part), AC-3.8 (rules part), AC-3.9 (rules part), AC-3.10 (rules part)
   - **Files**:
-    - src/lib/sheet-import/read-cells.ts, old-names.ts, unsure.ts, build-preview.ts, index.ts and their tests (new);
-    - src/lib/months.ts and months.test.ts (the 120-month limit and the months that can be imported), src/modules/google/rules/export-range.ts (uses it).
+    - src/lib/sheet-import/read-rows.ts, old-names.ts, unsure.ts, build-preview.ts, index.ts and their tests (new; the rows' and decisions' tests are in build-preview.test.ts), and read-cells.test.ts for T004's read-cells.ts;
+    - src/lib/months.ts and months.test.ts (the 120-month limit and the months that can be imported), src/modules/google/rules/export-range.ts, src/modules/google/index.ts and src/app/(app)/(shell)/money/export/page.tsx (use it);
+    - specs/015-sheets-import/contracts/import.md (the functions as built).
   - **Acceptance criteria**:
     - The functions in [contracts/import.md](contracts/import.md#pure-functions-srclibsheet-import), by [research R3, R5](research.md#r3-reading-the-sheet), [R13 and R14](research.md#r13-one-month-chosen-by-the-adult).
     - Every row that isn't empty ends up in exactly one place: to import, to review, or left out with a reason (SC-003).
@@ -167,11 +168,11 @@ No setup task: no new package, secret or Vercel setting.
     - Unit: every row of the three made-up sheets is counted once; 1,000 rows are read within a second.
   - **How to test manually**: nothing to see; the tests are the check.
 
-- [ ] T006 [US1] Save an import whole or not at all, in src/modules/finance/commands/importMoney.ts
+- [x] T006 [US1] Save an import whole or not at all, in src/modules/finance/commands/importMoney.ts
   - **Blocked by**: T003, T005
   - **Covers**: AC-1.9 (server part), AC-1.11 (server part), AC-2.3 (server part), AC-2.5 (server part), AC-4.3 (server part), AC-7.2
   - **Files**:
-    - src/modules/finance/commands/importMoney.ts, import-answers.ts (new), schemas.ts, schemas.test.ts, errors.ts, errors.test.ts, index.ts, budget-alert-callers.test.ts;
+    - src/modules/finance/commands/importMoney.ts, import-answers.ts (new), schemas.ts, schemas.test.ts, errors.ts, errors.test.ts, categories.ts (new categories by name), members.ts, index.ts, budget-alert-callers.test.ts;
     - messages/he.json, messages/en.json (the new refusals);
     - tests/integration/import-save.test.ts (new), tests/integration/finance-access.test.ts.
   - **Acceptance criteria**:
@@ -186,10 +187,10 @@ No setup task: no new package, secret or Vercel setting.
     - Integration: sent twice, also at the same moment; two adults at once; a category deleted meanwhile is named; the current month, a month over 10 years back, 1,001 rows and day 31 in a 30-day month are refused; 1,000 rows within 20 seconds; the month's totals and each category's match (SC-002).
   - **How to test manually**: nothing to see; the tests are the check.
 
-- [ ] T007 [P] [US3] [US6] Add finance's answers for the import: remembered matches and likely repeats, in src/modules/finance/queries/findImportRepeats.ts
+- [x] T007 [P] [US3] [US6] Add finance's answers for the import: remembered matches and likely repeats, in src/modules/finance/queries/findImportRepeats.ts
   - **Blocked by**: T006
   - **Covers**: AC-3.7 (server part), AC-6.2 (server part)
-  - **Files**: src/modules/finance/queries/findImportRepeats.ts, getImportAnswers.ts (new), index.ts; tests/integration/import-answers.test.ts (new), tests/integration/finance-access.test.ts
+  - **Files**: src/modules/finance/queries/findImportRepeats.ts, getImportAnswers.ts (new), schemas.ts, index.ts; tests/integration/import-answers.test.ts (new), tests/integration/finance-access.test.ts
   - **Acceptance criteria**:
     - `findImportRepeats` follows [research R7](research.md#r7-likely-repeats), for one month, and says when that month was last imported, undone imports left out.
     - `getImportAnswers` follows [research R9](research.md#r9-remembered-answers): a match to a deleted category or a member who left isn't offered.
@@ -209,18 +210,19 @@ No setup task: no new package, secret or Vercel setting.
 
 **Independent test**: quickstart scenario 1, steps 2–5.
 
-- [ ] T008 [US1] Add the steps "Month and tab" and "Tables", in (shell)/money/import/new/ImportSteps.tsx
+- [x] T008 [US1] Add the steps "Month and tab" and "Tables", in (shell)/money/import/new/ImportSteps.tsx
   - **Blocked by**: T005, T007
   - **Covers**: AC-1.2, AC-1.3, AC-1.4, AC-1.5, AC-3.5
   - **Files**:
-    - (shell)/money/import/new/ImportSteps.tsx, MonthAndTab.tsx, TablesStep.tsx, import-answers.ts and import-answers.test.ts (new: the page's answers, step by step), page.tsx; actions.ts (`readTab`, `findRepeats`);
-    - messages/he.json, messages/en.json; src/ui/ and docs/architecture/ui-components.md only if a variant is missing (then in the gallery too);
-    - tests/e2e/import-steps.spec.ts (new), docs/architecture/architecture.md (change-log line).
+    - (shell)/money/import/new/ImportSteps.tsx, MonthAndTab.tsx, TablesStep.tsx, StepNav.tsx, import-answers.ts and import-answers.test.ts (new: the page's answers, step by step), page.tsx; actions.ts (`readTab`, `findRepeats`), import-server.ts;
+    - messages/he.json, messages/en.json; src/ui/components/SegmentedControl.tsx (it can start with nothing chosen, for T009 and T010), its gallery entry and docs/architecture/ui-components.md;
+    - src/lib/format.ts (a month's name alone); src/modules/finance/default-names.ts (the default categories' names in both languages, for T009);
+    - tests/e2e/import-steps.spec.ts, tests/e2e/import-world.ts (new: what the import's browser tests share), tests/fakes/google-server.ts (a test's own made-up tabs), tests/e2e/import.spec.ts, docs/architecture/architecture.md (change-log line).
   - **Acceptance criteria**:
     - Steps 1 and 2 of [contracts/import.md](contracts/import.md#the-steps-on-moneyimportnew). The month is empty until the adult chooses it, and nothing suggests one.
     - The chosen month is written on every step.
-    - Changing the month or tab asks first when later answers would be lost.
-    - Leaving asks first, then saves nothing and ends the access. Reloading warns.
+    - Changing the month or tab asks first when later answers would be lost. (Until the review, T010, no answer depends on the month.)
+    - Leaving asks first, then saves nothing and ends the access. Reloading warns. A link to another screen also asks, and the access then ends by itself within the hour.
     - On a phone a table is one card per column.
   - **Tests**:
     - Browser "015 AC-1.2 the adult chooses one tab, and a single tab is already chosen".
@@ -233,10 +235,10 @@ No setup task: no new package, secret or Vercel setting.
     2. Correct a table's first column, go on, and come back: the correction is still there.
     3. Repeat in Hebrew at 320 px wide.
 
-- [ ] T009 [US2] [US4] Add the step "Categories", with must or nice-to-have, income and the payer, in (shell)/money/import/new/MatchStep.tsx
+- [x] T009 [US2] [US4] Add the step "Categories", with must or nice-to-have, income and the payer, in (shell)/money/import/new/MatchStep.tsx
   - **Blocked by**: T008
   - **Covers**: AC-1.8, AC-1.11, AC-2.1, AC-2.2, AC-2.3, AC-2.4, AC-4.1, AC-4.2
-  - **Files**: (shell)/money/import/new/MatchStep.tsx, CategoryMatch.tsx, IncomeMatch.tsx (new), ImportSteps.tsx, import-answers.ts and its test; messages/he.json, messages/en.json; tests/e2e/import-steps.spec.ts
+  - **Files**: (shell)/money/import/new/MatchStep.tsx, CategoryMatch.tsx, IncomeMatch.tsx, match-parts.ts, import-matches.ts (what each old name is) and its test, import-house.ts (what the page knows about the house) (new), ImportSteps.tsx, page.tsx, import-answers.ts and its test; messages/he.json, messages/en.json; tests/e2e/import-steps.spec.ts, import-world.ts
   - **Acceptance criteria**:
     - Step 3 of [contracts/import.md](contracts/import.md#the-steps-on-moneyimportnew). Only an equal name is matched already; nothing else is guessed.
     - Every name needs an answer before going on, and the screen says how many are left.
@@ -260,10 +262,10 @@ No setup task: no new package, secret or Vercel setting.
 
 **Independent test**: quickstart scenarios 1 and 3.
 
-- [ ] T010 [US3] Add the step "Review" for unsure rows, in (shell)/money/import/new/ReviewStep.tsx
+- [x] T010 [US3] Add the step "Review" for unsure rows, in (shell)/money/import/new/ReviewStep.tsx
   - **Blocked by**: T009
   - **Covers**: AC-3.7, AC-3.9, AC-3.10
-  - **Files**: (shell)/money/import/new/ReviewStep.tsx, RowEditor.tsx (new), ImportSteps.tsx, import-answers.ts and its test; messages/he.json, messages/en.json; tests/e2e/import-review.spec.ts (new)
+  - **Files**: (shell)/money/import/new/ReviewStep.tsx, RowEditor.tsx, RowSays.tsx, import-review.ts (the decisions) and its test, PreviewStep.tsx (empty until T011) (new), ImportSteps.tsx, MonthAndTab.tsx (another month asks first once rows are decided), import-answers.ts and its test; messages/he.json, messages/en.json; tests/e2e/import-review.spec.ts (new)
   - **Acceptance criteria**:
     - Step 4 of [contracts/import.md](contracts/import.md#the-steps-on-moneyimportnew), by [research R14](research.md#r14-the-review). No row has a decision at first.
     - Each row shows what the sheet says, its row number and why it's unsure.
@@ -280,11 +282,12 @@ No setup task: no new package, secret or Vercel setting.
     3. Correct one, leave one out, import one as it is: now you can continue.
     4. Repeat in Hebrew at phone size.
 
-- [ ] T011 [US1] [US3] Add the preview and Import, in (shell)/money/import/new/PreviewStep.tsx
+- [x] T011 [US1] [US3] Add the preview and Import, in (shell)/money/import/new/PreviewStep.tsx
   - **Blocked by**: T010
   - **Covers**: AC-1.9, AC-1.10, AC-2.5, AC-3.1, AC-3.6, AC-3.8, AC-3.11, AC-4.3
   - **Files**:
-    - (shell)/money/import/new/PreviewStep.tsx, Done.tsx (new), ImportSteps.tsx, import-answers.ts and its test, page.tsx (the 60-second limit); actions.ts (`importRows`);
+    - (shell)/money/import/new/PreviewStep.tsx, Done.tsx, NoAnswer.tsx (a lost connection, or ended access), use-save-import.ts, import-to-save.ts (what's sent) and its test (new), ImportSteps.tsx, RowEditor.tsx, MatchStep.tsx, StepNav.tsx, page.tsx (the 60-second limit); actions.ts (`importRows`);
+    - src/ui/components/MoneyRow.tsx (a row can be a button), its gallery entry and docs/architecture/ui-components.md;
     - src/modules/finance/queries/getExpense.ts, queries/income.ts and the expense and income pages ("Came from an import");
     - messages/he.json, messages/en.json; tests/e2e/import-save.spec.ts (new); docs/product/finance.md, docs/architecture/architecture.md (change-log lines).
   - **Acceptance criteria**:
@@ -313,10 +316,10 @@ No setup task: no new package, secret or Vercel setting.
 
 **Independent test**: quickstart scenario 2.
 
-- [ ] T012 [US6] Fill in remembered answers and add "Import another month", in (shell)/money/import/new/ImportSteps.tsx
+- [x] T012 [US6] Fill in remembered answers and add "Import another month", in (shell)/money/import/new/ImportSteps.tsx
   - **Blocked by**: T011
   - **Covers**: AC-6.1, AC-6.2, AC-6.3
-  - **Files**: (shell)/money/import/new/ImportSteps.tsx, MonthAndTab.tsx, TablesStep.tsx, MatchStep.tsx, Done.tsx, import-answers.ts and its test; actions.ts (`loadAnswers`); messages/he.json, messages/en.json; tests/e2e/import-again.spec.ts (new); docs/architecture/architecture.md (change-log line)
+  - **Files**: (shell)/money/import/new/ImportSteps.tsx, MonthAndTab.tsx, TablesStep.tsx, MatchStep.tsx, CategoryMatch.tsx, IncomeMatch.tsx, Done.tsx, import-answers.ts, import-matches.ts, import-remembered.test.ts (new); actions.ts (`loadAnswers`); messages/he.json, messages/en.json; tests/e2e/import-again.spec.ts (new); docs/architecture/architecture.md (change-log line)
   - **Acceptance criteria**:
     - Filled-in answers are marked as remembered and can be changed. A step with nothing left to answer can be passed with one tap.
     - The month and the review's decisions are never remembered or filled in.
@@ -337,11 +340,12 @@ No setup task: no new package, secret or Vercel setting.
 
 **Independent test**: quickstart scenario 4.
 
-- [ ] T013 [US5] Undo an import on the server, in src/modules/finance/commands/undoImport.ts
+- [x] T013 [US5] Undo an import on the server, in src/modules/finance/commands/undoImport.ts
   - **Blocked by**: T011
   - **Covers**: AC-5.2 (server part), AC-5.3 (server part), AC-5.4
   - **Files**:
     - src/modules/finance/commands/undoImport.ts, queries/listImports.ts (new), queries/listDeleted.ts, commands/restoreExpense.ts, commands/incomeEntries.ts, errors.ts, index.ts;
+    - budget-alert-callers.test.ts; docs/architecture/architecture.md (change-log line);
     - tests/integration/import-undo.test.ts (new), tests/integration/finance-access.test.ts.
   - **Acceptance criteria**:
     - [Research R8](research.md#r8-undo): one transaction, soft delete, a second undo does nothing.

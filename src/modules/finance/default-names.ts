@@ -17,3 +17,13 @@ export function defaultCategoryKeyNamed(name: string): DefaultCategoryKey | null
   }
   return null;
 }
+
+/**
+ * The default categories' names in both languages, or only one category's: what
+ * an old spreadsheet may call it, and what a new category can't be called
+ * (spec 015, AC-2.2, AC-2.3).
+ */
+export const defaultCategoryNames = (key?: DefaultCategoryKey): string[] =>
+  [he, en].flatMap(({ financeCategories }) =>
+    key === undefined ? Object.values(financeCategories) : [financeCategories[key]],
+  );

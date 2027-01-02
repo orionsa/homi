@@ -14,3 +14,19 @@ export type SheetTabName = {
 };
 
 export type SpreadsheetTabs = { name: string; tabs: SheetTabName[] };
+
+/**
+ * One cell with something in it: what the sheet shows, and the number behind
+ * it when it is one. A date is Google's number of days since 30 December 1899.
+ */
+export type SheetCell = {
+  text: string;
+  number?: number;
+  kind: "text" | "number" | "date" | "error";
+};
+
+/** Cells merged into one. Rows and columns count from 0; `bottom` and `right` are the first ones outside. */
+export type SheetMerge = { top: number; bottom: number; left: number; right: number };
+
+/** All of one tab: its rows from the first, each up to its last filled cell. Empty cells are null. */
+export type SheetTab = { rows: (SheetCell | null)[][]; merges: SheetMerge[] };

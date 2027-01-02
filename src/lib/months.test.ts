@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import {
   addMonths,
+  canImportInto,
   firstDayOf,
+  importableMonths,
   isDay,
   isMonth,
   lastDayOf,
@@ -110,5 +112,21 @@ describe("month arithmetic", () => {
     expect(isDay("0000-01-01")).toBe(false);
     expect(isMonth("0001-01")).toBe(true);
     expect(() => firstDayOf("0000-01")).toThrow(RangeError);
+  });
+});
+
+describe("the months that past money can be imported into", () => {
+  it("015 AC-1.5 are over, and no further back than the export's ten years", () => {
+    const today = "2027-01-02";
+    expect(canImportInto("2027-02", today)).toBe("not-over");
+    expect(canImportInto("2027-01", today)).toBe("not-over");
+    expect(canImportInto("2026-12", today)).toBe("ok");
+    expect(canImportInto("2017-02", today)).toBe("ok");
+    expect(canImportInto("2017-01", today)).toBe("too-old");
+    expect(canImportInto("0026-01", today)).toBe("too-old");
+
+    const months = importableMonths(today);
+    expect([months[0], months.at(-1), months.length]).toEqual(["2026-12", "2017-02", 119]);
+    expect(months.every((month) => canImportInto(month, today) === "ok")).toBe(true);
   });
 });

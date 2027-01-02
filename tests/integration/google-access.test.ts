@@ -173,6 +173,7 @@ describe("google access", () => {
       "sealVisit",
       "sheetReader",
       "signState",
+      "TabTooBigError",
     ];
     const functions = Object.entries(google)
       .filter(([, value]) => typeof value === "function")

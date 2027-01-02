@@ -82,6 +82,12 @@ export function formatMonth(month: string, locale: string): string {
   }).format(firstDay);
 }
 
+/** A month's name alone, from its number: 3 is "March", "מרץ" (spec 015). */
+export const formatMonthName = (monthNumber: number, locale: string): string =>
+  new Intl.DateTimeFormat(locale, { month: "long", timeZone: "UTC" }).format(
+    new Date(Date.UTC(2000, monthNumber - 1, 1)),
+  );
+
 /**
  * A day's name in the person's language: "Tuesday", "יום שלישי", or short,
  * "Tue". Read in UTC, as `formatMonth` is, so the day never shifts.

@@ -27,6 +27,9 @@ import type { AddressInfo } from "node:net";
 
 import { z } from "zod";
 
+import type { SheetTab } from "../../src/lib/sheet-import/types.ts";
+import { FIRST_MONTH, PROBLEMS, SECOND_MONTH } from "./old-sheets.ts";
+
 const DRIVE_FILE = "https://www.googleapis.com/auth/drive.file";
 const SPREADSHEET = "application/vnd.google-apps.spreadsheet";
 const CALENDAR = "https://www.googleapis.com/auth/calendar.app.created";
@@ -192,6 +195,8 @@ export type FakeTab = {
   chart?: boolean;
   metadata: z.infer<typeof markerSchema>[];
   rows: FakeCell[][];
+  /** What a person typed in a tab of their own, for the import to read (spec 015). */
+  typed?: SheetTab;
 };
 export type FakeSpreadsheet = {
   id: string;
@@ -247,7 +252,7 @@ export type FakeGoogle = {
   addSpreadsheet(input: {
     owner: string;
     title: string;
-    tabs: readonly { title: string; hidden?: boolean; chart?: boolean }[];
+    tabs: readonly { title: string; hidden?: boolean; chart?: boolean; typed?: SheetTab }[];
   }): string;
   /** The person chooses it for Homi, as in Google's file chooser. */
   choose(fileId: string): void;
@@ -484,6 +489,21 @@ export async function startFakeGoogle({
     const sheet = /^\/v4\/spreadsheets\/([\w-]+)$/.exec(pathname);
     if (request.method === "GET" && sheet) {
       const file = own(sheet[1]!);
+      const range = url.searchParams.get("ranges");
+      if (range !== null) {
+        // One tab's cells, by its quoted title (spec 015, research R3).
+        const title = /^'((?:[^']|'')*)'$/.exec(range)?.[1]?.replaceAll("''", "'");
+        const tab = file.tabs.find((each) => each.title === title && !each.chart);
+        if (!tab) throw new Refusal(400, "badRequest");
+        return {
+          sheets: [
+            {
+              properties: tab.sheetId ? { sheetId: tab.sheetId } : {},
+              ...cellsOfTab(tab.typed ?? { rows: [], merges: [] }),
+            },
+          ],
+        };
+      }
       return {
         properties: { title: file.title },
         sheets: file.tabs.map((tab) => ({
@@ -729,14 +749,25 @@ export async function startFakeGoogle({
     if (account && accountMode) setAccountMode(account, accountMode);
     const email = form.get("withdraw");
     if (email) withdraw(email);
+    // A spreadsheet of the test's own, or new contents for its tabs: a JSON list of them.
+    const tabs = JSON.parse(form.get("tabs") ?? "[]") as { title: string; typed: SheetTab }[];
+    const title = form.get("title") ?? "Old money 2026";
+    const existing = [...spreadsheets.values()].find((each) => each.title === title);
+    for (const tab of existing?.tabs ?? []) {
+      const change = tabs.find((each) => each.title === tab.title);
+      if (change) tab.typed = change.typed;
+    }
+    if (tabs.length > 0 && !existing) {
+      addSpreadsheet({ owner: account ?? "dana.drive@example.com", title, tabs });
+    }
     if (form.has("sample")) {
       addSpreadsheet({
         owner: account ?? "dana.drive@example.com",
-        title: form.get("title") ?? "Old money 2026",
+        title,
         tabs: [
-          { title: "January 2026" },
-          { title: "February 2026" },
-          { title: "Old", hidden: true },
+          { title: "January 2026", typed: FIRST_MONTH },
+          { title: "February 2026", typed: SECOND_MONTH },
+          { title: "Old", hidden: true, typed: PROBLEMS },
         ],
       });
     }
@@ -893,6 +924,38 @@ export async function startFakeGoogle({
       server.closeAllConnections();
       await new Promise((resolve) => server.close(resolve));
     },
+  };
+}
+
+/** A tab's cells as Google sends them: what's zero or empty is left out. */
+function cellsOfTab({ rows, merges }: SheetTab): object {
+  const rowData = rows.map((row) => {
+    const values = row.map((cell) => {
+      if (cell === null) return {};
+      if (cell.kind === "error") {
+        return { formattedValue: cell.text, effectiveValue: { errorValue: { type: "REF" } } };
+      }
+      return {
+        formattedValue: cell.text,
+        effectiveValue:
+          cell.number === undefined ? { stringValue: cell.text } : { numberValue: cell.number },
+        ...(cell.kind === "date" ? { effectiveFormat: { numberFormat: { type: "DATE" } } } : {}),
+      };
+    });
+    return values.length > 0 ? { values } : {};
+  });
+  return {
+    ...(merges.length > 0
+      ? {
+          merges: merges.map(({ top, bottom, left, right }) => ({
+            ...(top ? { startRowIndex: top } : {}),
+            endRowIndex: bottom,
+            ...(left ? { startColumnIndex: left } : {}),
+            endColumnIndex: right,
+          })),
+        }
+      : {}),
+    data: [rowData.length > 0 ? { rowData } : {}],
   };
 }
 

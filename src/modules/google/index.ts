@@ -5,7 +5,7 @@
 export { chooseSpreadsheetAddress, consentAddress } from "./client/consent";
 export { GoogleCallError, type GoogleClient, type GoogleGrant } from "./client/google-client";
 export { httpGoogleClient } from "./client/http";
-export { sheetReader, type SheetReader } from "./client/sheet-reader";
+export { sheetReader, TabTooBigError, type SheetReader } from "./client/sheet-reader";
 export { googleSettings, type GoogleSettings } from "./client/settings";
 export { connectCalendar } from "./commands/calendar/connect";
 export { disconnectCalendar } from "./commands/calendar/disconnect";
@@ -29,7 +29,6 @@ export {
   type CalendarScreen,
 } from "./queries/calendar-screen";
 export { getExportScreen, type ExportScreen } from "./queries/export-screen";
-export { MAX_MONTHS } from "./rules/export-range";
 export { GOOGLE_ERROR_CODES, GoogleError, isGoogleError, type GoogleErrorCode } from "./errors";
 export {
   isFixedTestHost,

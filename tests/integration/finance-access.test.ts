@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 import { sql } from "kysely";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -5,6 +7,7 @@ import { withUserTransaction, type SignedInUser, type Transaction } from "@/lib/
 import { addMonths, monthOf, todayIn } from "@/lib/months";
 import * as finance from "@/modules/finance";
 import { FinanceError } from "@/modules/finance";
+import { getCurrentMember } from "@/modules/identity";
 
 import { Fixtures, requireSupabaseApi, type TestMember } from "./fixtures";
 
@@ -36,6 +39,7 @@ type Records = {
   tag: string;
   store: string;
   category: string;
+  imported: string;
 };
 
 /** The first colour none of the caller's categories has (decision #91: a colour each). */
@@ -78,7 +82,21 @@ async function recordsIn(
       startsMonth: T,
     });
     const entry = await finance.addOneOffIncome(tx, { amount: 500, memberId: null });
-    return { expense, refund, bill, income, entry, tag, store, category };
+    const imported = randomUUID();
+    await finance.importMoney(tx, {
+      id: imported,
+      spreadsheet: { fileId: "made-up-spreadsheet-id-0002", name: "Access import" },
+      month: addMonths(T, -2),
+      payerId: (await getCurrentMember(tx))!.member.id,
+      newCategories: [],
+      expenses: [
+        { amount: 100, day: 1, category: { id: categories.car! }, isMust: true, description: "" },
+      ],
+      incomes: [],
+      layouts: [],
+      matches: [],
+    });
+    return { expense, refund, bill, income, entry, tag, store, category, imported };
   });
 }
 
@@ -110,6 +128,11 @@ const lists: Record<string, (tx: Transaction) => Promise<unknown>> = {
   listTags: (tx) => finance.listTags(tx),
   // Spec 011, T003: every month at once, for the Google Sheets export.
   getMonthsForExport: (tx) => finance.getMonthsForExport(tx, { to: T }),
+  // Spec 015, T007: what an import asks about its month, and its remembered answers.
+  findImportRepeats: (tx) => finance.findImportRepeats(tx, T),
+  listImports: (tx) => finance.listImports(tx),
+  getImportAnswers: (tx) =>
+    finance.getImportAnswers(tx, { names: [{ kind: "income", oldName: "a" }] }),
 };
 
 /**
@@ -159,6 +182,8 @@ const changes: [
   ["setCategoryHidden", (tx, r) => finance.setCategoryHidden(tx, r.category, true)],
   ["deleteCategory", (tx, r) => finance.deleteCategory(tx, r.category)],
   ["restoreCategory", (tx, r) => finance.restoreCategory(tx, r.category)],
+  // Spec 015, T013.
+  ["undoImport", (tx, r) => finance.undoImport(tx, r.imported)],
   ["endIncomeOf", (tx, _r, me) => finance.endIncomeOf(tx, me)],
 ];
 
@@ -197,6 +222,24 @@ const creates: [string, (tx: Transaction, cats: Record<string, string>) => Promi
         color: await freeColour(tx),
       }),
   ],
+  // Spec 015, T006: a past month from an old spreadsheet.
+  [
+    "importMoney",
+    async (tx, cats) =>
+      finance.importMoney(tx, {
+        id: randomUUID(),
+        spreadsheet: { fileId: "made-up-spreadsheet-id-0001", name: "Made up" },
+        month: addMonths(T, -1),
+        payerId: (await getCurrentMember(tx))?.member.id ?? randomUUID(),
+        newCategories: [],
+        expenses: [
+          { amount: 100, day: 1, category: { id: cats.car! }, isMust: true, description: "" },
+        ],
+        incomes: [],
+        layouts: [],
+        matches: [],
+      }),
+  ],
   ["setUpHouseMoney", (tx) => finance.setUpHouseMoney(tx)],
 ];
 
@@ -215,6 +258,9 @@ async function fingerprint(houseId: string): Promise<string> {
       union all select 't' || id || name || coalesce(archived_at::text, '') from finance.tags where house_id = ${houseId}
       union all select 's' || id || name || hidden from finance.stores where house_id = ${houseId}
       union all select 'c' || id || coalesce(name, '') || emoji || hidden || sort_order from finance.categories where house_id = ${houseId}
+      union all select 'g' || id || month || coalesce(deleted_at::text, '') from finance.imports where house_id = ${houseId}
+      union all select 'l' || id || titles || kind || columns from finance.import_layouts where house_id = ${houseId}
+      union all select 'o' || id || kind || old_name || skip from finance.import_matches where house_id = ${houseId}
     ) everything`.execute(fixtures.db);
   return rows[0]?.t ?? "";
 }

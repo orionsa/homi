@@ -175,6 +175,53 @@ export interface FinanceExpenseTags {
   updated_by: string | null;
 }
 
+export interface FinanceImportLayouts {
+  columns: Json;
+  created_at: Generated<Timestamp>;
+  created_by: string | null;
+  deleted_at: Timestamp | null;
+  deleted_by: string | null;
+  house_id: string;
+  id: Generated<string>;
+  kind: string;
+  titles: string;
+  updated_at: Generated<Timestamp>;
+  updated_by: string | null;
+}
+
+export interface FinanceImportMatches {
+  category_id: string | null;
+  created_at: Generated<Timestamp>;
+  created_by: string | null;
+  deleted_at: Timestamp | null;
+  deleted_by: string | null;
+  house_id: string;
+  id: Generated<string>;
+  is_must: boolean | null;
+  kind: string;
+  member_id: string | null;
+  old_name: string;
+  skip: Generated<boolean>;
+  updated_at: Generated<Timestamp>;
+  updated_by: string | null;
+}
+
+export interface FinanceImports {
+  created_at: Generated<Timestamp>;
+  created_by: string | null;
+  deleted_at: Timestamp | null;
+  deleted_by: string | null;
+  expense_count: number;
+  google_file_id: string;
+  house_id: string;
+  id: Generated<string>;
+  income_count: number;
+  month: Timestamp;
+  spreadsheet_name: string;
+  updated_at: Generated<Timestamp>;
+  updated_by: string | null;
+}
+
 export interface FinanceIncomeEntries {
   amount: Int8;
   created_at: Generated<Timestamp>;
@@ -184,6 +231,7 @@ export interface FinanceIncomeEntries {
   description: string | null;
   house_id: string;
   id: Generated<string>;
+  import_id: string | null;
   income_id: string | null;
   member_id: string | null;
   month: Timestamp;
@@ -937,6 +985,9 @@ export interface DB {
   "finance.expense_months": FinanceExpenseMonths;
   "finance.expense_tags": FinanceExpenseTags;
   "finance.expenses": FinanceExpenses;
+  "finance.import_layouts": FinanceImportLayouts;
+  "finance.import_matches": FinanceImportMatches;
+  "finance.imports": FinanceImports;
   "finance.income_entries": FinanceIncomeEntries;
   "finance.income_versions": FinanceIncomeVersions;
   "finance.incomes": FinanceIncomes;
