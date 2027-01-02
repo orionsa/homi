@@ -1,0 +1,99 @@
+# Contracts: pages, actions and module functions
+
+## Addresses
+
+All behind the `finance` and `import` switches, for adults and admins. Anyone else gets "not found".
+
+| Address | What |
+| --- | --- |
+| `/money/settings` | New row "Import from Google Sheets" |
+| `/money/import` | "Choose a spreadsheet", and the list of imports with Undo |
+| `/google/connect?for=import` | Goes to Google's file chooser |
+| `/google/callback` | As today; for an `import` visit it sets the cookie and goes to `/money/import/new`. Cancelled, refused, no file or more than one: `/money/import?connect=cancelled` |
+| `/money/import/new` | The steps. Without a valid cookie, back to `/money/import` with "Choose the spreadsheet again" |
+
+Without the Google settings, `/money/import` says it isn't set up, and the list and Undo still work.
+
+## The steps on `/money/import/new`
+
+| Step | Shows | Next when |
+| --- | --- | --- |
+| 1. Month and tab | The spreadsheet's name; the month and year, empty until chosen, with "already imported on..." if it was; the tabs, one to choose | Both are chosen |
+| 2. Tables | Each table found, with its titles and first rows; expenses, income or not to import; columns | Every table to import has what it needs |
+| 3. Categories | Each old name with its rows and sum, and its category. Then must or nice-to-have values, income lines, and the payer | Every name is answered |
+| 4. Review | The unsure rows by reason, what the sheet says in each, and for each: import as it is, correct, leave out; the same for a whole group. Skipped when there are none | Every row has a decision |
+| 5. Preview | The month's totals, its rows (each can be corrected or left out), rows left out and why, sheet totals | At least one row |
+| Done | What was imported, "Import another month", "Finish" | |
+
+The chosen month is written on every step, and on the Import button.
+
+On a phone, a table is shown as one card per column, with its title and three example values, instead of a wide grid. Answers known from before are filled in, and a step with nothing left to answer says so and can be passed with one tap.
+
+## Server actions (`money/import/actions.ts`)
+
+Every input is checked with Zod. Each returns `{ ok: true, ... }` or `{ ok: false, error }`, where `error` is a key in the message files.
+
+| Action | Input | Result | Refusals |
+| --- | --- | --- | --- |
+| `readTab` | tab id | the tab's cells and merges | `access-ended`, `file-gone`, `too-big`, `google-unavailable` |
+| `loadAnswers` | tables' titles, old names by kind | remembered layouts and matches | |
+| `findRepeats` | month | counts by category and amount; and by member and amount; when the month was last imported | |
+| `importRows` | `ImportInput` | counts; the cookie stays, for "Import another month" | `category-gone` (with names), `member-gone`, `too-many-categories`, `name-taken`, `too-many-rows`, `month-not-over`, `too-old`, `invalid` |
+| `leaveImport` | | clears the cookie ("Finish", or leaving) | |
+| `undoImport` | import id | | `not-found` |
+
+## Module `google`
+
+```ts
+// client
+chooseSpreadsheetAddress(settings, { redirectUri, state, verifier }): string
+GoogleClient.exchangeForVisit(code, verifier, redirectUri): Promise<{ accessToken; expiresAt; allowed }>
+
+// client/sheet-reader.ts: all the import can do with a chosen file. GET requests only.
+SheetReader.listTabs(accessToken, fileId): Promise<{ name; tabs: { id; title; hidden }[] }>
+SheetReader.readTab(accessToken, fileId, tabId): Promise<SheetTab>
+
+// rules: the cookie's value
+sealVisit({ accessToken, fileId, memberId, expiresAt }, key): string
+openVisit(value, { memberId, now }, key): { accessToken; fileId } | null
+```
+
+`ConnectPurpose` gains `import`. No command, table or audit entry. The import's actions never get `GoogleClient`, which can write ([research R12](../research.md#r12-never-writing-to-a-chosen-sheet)).
+
+## Module `finance`
+
+```ts
+importMoney(tx, input: ImportInput): Promise<ImportResult>
+undoImport(tx, importId): Promise<void>
+listImports(tx): Promise<ImportSummary[]>        // newest first, undone ones included, with "changed since"
+getImportAnswers(tx, asked): Promise<ImportAnswers>
+findImportRepeats(tx, month): Promise<ImportRepeats>
+```
+
+`ImportInput`:
+
+| Field | Rule |
+| --- | --- |
+| `id` | uuid made by the page |
+| `spreadsheet` | `{ fileId, name }`; the action takes `fileId` from the cookie, not from the page |
+| `month` | the chosen month: over, and within 120 months |
+| `payerId` | an active adult |
+| `newCategories` | `{ ref, name }[]`, at most 24 |
+| `expenses` | `{ amount, day, category: { id } or { ref }, isMust, description }[]` |
+| `incomes` | `{ amount, memberId or null, description }[]` |
+| `layouts`, `matches` | the answers to remember |
+
+`getExpense` and the income queries also say that a row came from an import. `listDeleted`, `restoreExpense` and `restoreIncomeEntry` follow [research R8](../research.md#r8-undo).
+
+## Pure functions (`src/lib/sheet-import/`)
+
+| Function | Does | Criteria |
+| --- | --- | --- |
+| `findTables(tab)` | Tables, titles, merged values | AC-1.3, AC-1.7 |
+| `suggestColumns(table)` | Kind and columns from titles | AC-1.4 |
+| `readDay(cell, month)`, `readAmount(cell)` | One cell: the value, or why it's unsure | AC-1.5, AC-1.6, AC-3.4 |
+| `oldNames(tables)` | Distinct names with rows and sums | AC-2.1, AC-2.4 |
+| `suggestMust(value)` | Must or nice-to-have, where clear | AC-1.8 |
+| `findUnsure(rows, repeats)` | The review's groups | AC-3.7, AC-3.9 |
+| `applyDecision(row, decision)` | Import, correct or leave out; refuses an invalid amount or day | AC-3.10, AC-3.11 |
+| `buildPreview(tables, answers, decisions, month)` | Rows to import, rows left out with reasons, totals | AC-3.1 to AC-3.3, AC-3.6, AC-3.8 |
