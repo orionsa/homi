@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { notFound, redirect } from "next/navigation";
 
+import { withUserTransaction } from "@/lib/db/transaction";
 import { todayIn } from "@/lib/months";
 import { requireReleased } from "@/lib/release";
 import { Button, Card, Text } from "@/ui";
@@ -9,6 +10,7 @@ import { moneyPage } from "../../money-server";
 import { MoneyScreen } from "../../MoneyScreen";
 import { leaveImportAction } from "../actions";
 import { IMPORT_PATH, readChosenSpreadsheet } from "../import-server";
+import { importHouse } from "./import-house";
 import { ImportSteps } from "./ImportSteps";
 
 /**
@@ -17,7 +19,7 @@ import { ImportSteps } from "./ImportSteps";
  * Without access to a spreadsheet it goes back to the screen that starts one.
  */
 export default async function NewImportPage() {
-  const { member, house } = await moneyPage();
+  const { user, member, house } = await moneyPage();
   await requireReleased("import");
   if (member.role === "kid") notFound();
   const chosen = await readChosenSpreadsheet(member.id);
@@ -26,10 +28,16 @@ export default async function NewImportPage() {
   const title = t("title");
   if (chosen.kind === "ok" && chosen.tabs.length > 0) {
     const { fileId, name, tabs } = chosen;
+    const inHomi = await withUserTransaction(user, (tx) => importHouse(tx, member.id));
     return (
       <MoneyScreen title={title} section="settings" back={IMPORT_PATH} form>
         {/* Another spreadsheet starts again from nothing. */}
-        <ImportSteps key={fileId} file={{ fileId, name, tabs }} today={todayIn(house.timeZone)} />
+        <ImportSteps
+          key={fileId}
+          file={{ fileId, name, tabs }}
+          today={todayIn(house.timeZone)}
+          house={inHomi}
+        />
       </MoneyScreen>
     );
   }

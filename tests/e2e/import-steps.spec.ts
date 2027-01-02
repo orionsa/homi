@@ -1,20 +1,23 @@
-import type { Page } from "@playwright/test";
+import type { Page, TestInfo } from "@playwright/test";
 
 import { FIRST_MONTH, tabOf } from "../fakes/old-sheets";
-import { expect, test } from "./fixtures";
+import { expect, hideCategory, test, type E2eNewcomer } from "./fixtures";
 import { axeViolations } from "./gallery-checks";
 import {
   addSheet,
+  answerNames,
   chooseMonthAndTab,
   expectFitsNarrowPhone,
   goBack,
   goOn,
+  languageOf,
   messagesOf,
   moneyHouse,
+  oldName,
   startImport,
 } from "./import-world";
 
-// Spec 015: the import's steps up to the matching, with made-up spreadsheets
+// Spec 015: the import's steps up to the review, with made-up spreadsheets
 // and the fake Google (tests/e2e/import-world.ts).
 
 const tableCard = (page: Page, number: number, columns: RegExp) =>
@@ -196,4 +199,136 @@ test("a tab with nothing to read says so", async ({ page, newcomer, outsider }, 
   );
   await chooseMonthAndTab(page, testInfo, "2026-01", "Empty");
   await expect(page.getByText(t.noTables)).toBeVisible();
+});
+
+/** Signs in and goes as far as the old names of the first month. */
+async function toNames(page: Page, testInfo: TestInfo, who: E2eNewcomer): Promise<void> {
+  await startImport(page, testInfo, who, await addSheet(page));
+  await chooseMonthAndTab(page, testInfo, "2026-01", "January 2026");
+  await goOn(page, testInfo);
+  await expect(
+    page.getByRole("heading", { name: messagesOf(testInfo).import.matchTitle }),
+  ).toBeVisible();
+}
+
+test("015 AC-2.1 each old name shows its rows and money, and AC-2.2 an equal name is matched, others aren't guessed", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const t = messagesOf(testInfo);
+  const house = await moneyHouse(testInfo, newcomer, outsider);
+  await hideCategory(house.houseId, "loans");
+  await toNames(page, testInfo, newcomer);
+
+  // Written in two ways, with more spaces: one name, two rows, ₪310.50 and ₪42.
+  await expect(oldName(page, "סופר/פארם")).toHaveCount(1);
+  await expect(page.getByText(/2.*352\.50/)).toBeVisible();
+  // Equal to one of the house's categories, also when the screen is in English.
+  const equal = oldName(page, "אוכל בחוץ");
+  await expect(equal.locator("option:checked")).toHaveText(t.financeCategories.food_out);
+  await expect(oldName(page, "דיור").locator("option:checked")).toHaveText(
+    t.financeCategories.housing,
+  );
+  for (const name of ["סופר/פארם", "דלק/רכב", "תקשורת"]) {
+    await expect(oldName(page, name)).toHaveValue("");
+  }
+  // And it can be changed.
+  await equal.selectOption({ label: t.financeCategories.leisure });
+  await expect(equal.locator("option:checked")).toHaveText(t.financeCategories.leisure);
+  // Hidden ones are offered too, and marked.
+  await expect(
+    oldName(page, "תקשורת").locator("option", { hasText: t.financeCategories.loans }),
+  ).toHaveText(languageOf(testInfo) === "he" ? /\(מוסתרת\)/ : /\(hidden\)/);
+});
+
+test("015 AC-2.3 a name goes to a category, a new one or nowhere, and AC-2.4 No category is matched like a name", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const t = messagesOf(testInfo);
+  await moneyHouse(testInfo, newcomer, outsider);
+  await toNames(page, testInfo, newcomer);
+  await goOn(page, testInfo);
+  // Four without an answer: three names, and the row without one.
+  await expect(page.getByText(t.import.chooseThis)).toHaveCount(4);
+  await expect(page.getByRole("heading", { name: t.import.matchTitle })).toBeVisible();
+  expect(await axeViolations(page)).toEqual([]);
+  await expectFitsNarrowPhone(page);
+
+  await oldName(page, t.import.noCategory).selectOption({ label: t.financeCategories.other });
+  await oldName(page, "תקשורת").selectOption({ label: t.import.dontImport });
+  await oldName(page, "דלק/רכב").selectOption({ label: t.import.newCategory });
+  const newName = page.getByLabel(t.import.newCategoryName);
+  await expect(newName).toHaveValue("דלק/רכב");
+  await newName.fill(t.financeCategories.car);
+  await expect(page.getByText(t.import.nameProblems.taken)).toBeVisible();
+  await newName.fill("Fuel");
+  // Another name can go to the same new one.
+  const shared = oldName(page, "סופר/פארם");
+  const fuel = await shared.locator("option", { hasText: "Fuel" }).getAttribute("value");
+  await shared.selectOption(fuel);
+  await expect(page.getByText(t.import.chooseThis)).toHaveCount(0);
+  await expect(newName).toHaveCount(1);
+  expect(await axeViolations(page)).toEqual([]);
+});
+
+test("015 AC-1.8 each must or nice-to-have value is set once, and AC-1.11 one payer, me by default", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const t = messagesOf(testInfo).import;
+  const house = await moneyHouse(testInfo, newcomer, outsider);
+  await toNames(page, testInfo, newcomer);
+  // Three different values, suggested, and changeable.
+  const luxury = page.getByRole("group", { name: /מותרות/ });
+  await expect(page.getByRole("region", { name: t.mustTitle }).getByRole("group")).toHaveCount(3);
+  await expect(luxury.getByLabel(t.niceToHave, { exact: true })).toBeChecked();
+  await luxury.getByText(t.must, { exact: true }).click();
+  await expect(luxury.getByLabel(t.must, { exact: true })).toBeChecked();
+
+  const payer = page.getByLabel(t.payer, { exact: true });
+  await expect(payer.locator("option:checked")).toHaveText(house.adminName);
+  await payer.selectOption({ label: house.adultName });
+  // Back and forth: the answers are still there (AC-3.5).
+  await goBack(page, testInfo);
+  await goOn(page, testInfo);
+  await expect(payer.locator("option:checked")).toHaveText(house.adultName);
+  await expect(luxury.getByLabel(t.must, { exact: true })).toBeChecked();
+});
+
+test("015 AC-4.1 no income line is ticked at first", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const t = messagesOf(testInfo).import;
+  await moneyHouse(testInfo, newcomer, outsider);
+  await toNames(page, testInfo, newcomer);
+  const income = page.getByRole("region", { name: t.incomeTitle });
+  await expect(income.getByRole("checkbox")).toHaveCount(4);
+  for (const line of await income.getByRole("checkbox").all()) await expect(line).not.toBeChecked();
+  // Answering all the names is enough to go on: unticked lines are answered.
+  await answerNames(page, testInfo);
+  await expect(page.getByText(/^(Everything has an answer|לכול יש תשובה)/)).toBeVisible();
+});
+
+test("015 AC-4.2 a ticked line has a member, me by default", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const house = await moneyHouse(testInfo, newcomer, outsider);
+  await toNames(page, testInfo, newcomer);
+  const income = page.getByRole("region", { name: messagesOf(testInfo).import.incomeTitle });
+  await income.getByRole("checkbox", { name: "משכורת דנה" }).click();
+  const whose = income.getByRole("combobox");
+  await expect(whose).toHaveCount(1);
+  await expect(whose.locator("option:checked")).toHaveText(house.adminName);
+  await whose.selectOption({ label: house.adultName });
+  await income.getByRole("checkbox", { name: "משכורת עומר" }).click();
+  await expect(whose).toHaveCount(2);
+  await expect(whose.first().locator("option:checked")).toHaveText(house.adultName);
 });

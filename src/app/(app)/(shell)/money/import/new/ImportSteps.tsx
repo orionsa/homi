@@ -2,7 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { formatMonth } from "@/lib/format";
 import type { Day } from "@/lib/months";
@@ -18,6 +18,8 @@ import {
   type ImportFile,
   type Step,
 } from "./import-answers";
+import { matchingOf, type ImportHouse } from "./import-matches";
+import { MatchStep } from "./MatchStep";
 import { MonthAndTab } from "./MonthAndTab";
 import { TablesStep } from "./TablesStep";
 
@@ -29,14 +31,26 @@ import { TablesStep } from "./TablesStep";
  * The step is in the address (`?step=`), so the phone's own Back goes one step
  * back. After a reload the answers are gone, and the first step shows.
  */
-export function ImportSteps({ file, today }: { file: ImportFile; today: Day }) {
+export function ImportSteps({
+  file,
+  today,
+  house,
+}: {
+  file: ImportFile;
+  today: Day;
+  house: ImportHouse;
+}) {
   const t = useTranslations("import");
   const locale = useLocale();
-  const [answers, setAnswers] = useState(() => firstAnswers(file.tabs));
+  const [answers, setAnswers] = useState(() => firstAnswers(file.tabs, house.me));
   const [leaving, setLeaving] = useState(false);
   const [left, setLeft] = useState(false);
   const step = stepShown(answers, useSearchParams().get("step"));
   const month = monthChosen(answers);
+  const matching = useMemo(
+    () => (month === null ? null : matchingOf(answers, month, house)),
+    [answers, month, house],
+  );
 
   const isDirty = !left && (month !== null || answers.tab !== null);
   useUnsavedChanges(isDirty, `${t("leaveTitle")} ${t("leaveText")}`);
@@ -85,7 +99,12 @@ export function ImportSteps({ file, today }: { file: ImportFile; today: Day }) {
       {step === "start" ? (
         <MonthAndTab {...common} file={file} today={today} onNext={() => go("tables")} />
       ) : null}
-      {step === "tables" ? <TablesStep {...common} onBack={back} /> : null}
+      {step === "tables" ? (
+        <TablesStep {...common} onBack={back} onNext={() => go("match")} />
+      ) : null}
+      {step === "match" && matching ? (
+        <MatchStep {...common} house={house} matching={matching} onBack={back} />
+      ) : null}
 
       <div className="flex flex-wrap gap-2">
         <Button variant="secondary" onClick={() => setLeaving(true)}>

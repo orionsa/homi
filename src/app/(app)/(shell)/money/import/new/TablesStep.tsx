@@ -37,7 +37,7 @@ export function TablesStep({
   answers: Answers;
   onChange: (answers: Answers) => void;
   onBack: () => void;
-  onNext?: () => void;
+  onNext: () => void;
 }) {
   const t = useTranslations("import");
   const [asked, setAsked] = useState(false);
@@ -75,10 +75,9 @@ export function TablesStep({
         onBack={onBack}
         onNext={() => {
           setAsked(true);
-          if (ready) onNext?.();
+          if (ready) onNext();
         }}
       />
-      {onNext ? null : <Text tone="muted">{t("comingNext")}</Text>}
     </>
   );
 }

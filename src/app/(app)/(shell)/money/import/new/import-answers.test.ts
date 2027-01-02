@@ -23,11 +23,11 @@ import {
 
 const MONTHS = importableMonths("2026-05-10");
 const TABS = [{ id: 0 }, { id: 7 }];
-const read = () => withTab(chooseTab(firstAnswers(TABS), 7), FIRST_MONTH);
+const read = () => withTab(chooseTab(firstAnswers(TABS, "dana"), 7), FIRST_MONTH);
 
 describe("the month and the tab", () => {
   it("015 AC-1.5 the month starts empty, and only months that are over can be chosen", () => {
-    const answers = firstAnswers(TABS);
+    const answers = firstAnswers(TABS, "dana");
     expect(monthChosen(answers)).toBeNull();
     expect(monthsIn(MONTHS, 2026)).toEqual([1, 2, 3, 4]);
     expect(monthsIn(MONTHS, 2016)).toEqual([6, 7, 8, 9, 10, 11, 12]);
@@ -39,8 +39,8 @@ describe("the month and the tab", () => {
   });
 
   it("015 AC-1.2 a single tab is already chosen", () => {
-    expect(firstAnswers([{ id: 7 }]).tabId).toBe(7);
-    expect(firstAnswers(TABS).tabId).toBeNull();
+    expect(firstAnswers([{ id: 7 }], "dana").tabId).toBe(7);
+    expect(firstAnswers(TABS, "dana").tabId).toBeNull();
   });
 
   it("015 AC-3.5 another tab loses the tables' answers only when there are some", () => {
@@ -77,7 +77,7 @@ describe("the tables", () => {
       ["Notes", "Date", "Category", "Amount", "Who", "Salary"],
       ["x", 1, "Home", 20, "Dana", 900],
     ]);
-    const answers = withTab(firstAnswers([{ id: 0 }]), tab);
+    const answers = withTab(firstAnswers([{ id: 0 }], "dana"), tab);
     expect(answers.tables).toHaveLength(1);
     const corrected = correctShape(answers, 0, { firstColumn: 1, lastColumn: 3 });
     expect(corrected.tables[0]).toMatchObject({
@@ -113,9 +113,11 @@ describe("the tables", () => {
 });
 
 it("a step is shown only when the ones before it are answered", () => {
-  expect(stepShown(firstAnswers(TABS), "tables")).toBe("start");
+  expect(stepShown(firstAnswers(TABS, "dana"), "tables")).toBe("start");
   const answers = { ...read(), year: 2026, monthNumber: 1 };
   expect(stepShown(answers, "tables")).toBe("tables");
+  expect(stepShown(answers, "match")).toBe("match");
+  expect(stepShown(chooseColumn(answers, 0, "amount", null), "match")).toBe("tables");
   expect(stepShown(answers, null)).toBe("start");
   expect(stepShown(answers, "nonsense")).toBe("start");
 });

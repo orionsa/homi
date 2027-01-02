@@ -4,6 +4,7 @@ import {
   suggestColumns,
   tableAt,
   withoutAbsent,
+  type CategoryTarget,
   type ColumnRole,
   type FoundTable,
   type ImportTable,
@@ -25,7 +26,7 @@ import {
 export type ImportFile = SpreadsheetTabs & { fileId: string };
 
 /** The steps in their order, as they're named in the page's address (`?step=`). */
-export const STEPS = ["start", "tables"] as const;
+export const STEPS = ["start", "tables", "match"] as const;
 export type Step = (typeof STEPS)[number];
 
 export type TableDraft = TableShape & TableAnswer;
@@ -40,16 +41,32 @@ export type Answers = {
   tables: TableDraft[];
   /** The adult changed something about the tables. */
   tablesChanged: boolean;
+  /** Step 3: what each old name is in Homi, by its key. Only what the adult chose themselves. */
+  categories: ReadonlyMap<string, CategoryTarget | "skip">;
+  newCategories: readonly NewCategory[];
+  must: ReadonlyMap<string, boolean>;
+  /** The ticked income lines, with whose each is. */
+  incomes: ReadonlyMap<string, { memberId: string | null }>;
+  /** Who paid all the expenses (AC-1.11). */
+  payerId: string;
 };
 
+/** A category this import will make, and only if it's imported (AC-2.5). */
+export type NewCategory = { ref: string; name: string };
+
 /** A spreadsheet with one tab has it chosen already (AC-1.2). */
-export const firstAnswers = (tabs: readonly { id: number }[]): Answers => ({
+export const firstAnswers = (tabs: readonly { id: number }[], me: string): Answers => ({
   year: null,
   monthNumber: null,
   tabId: tabs.length === 1 ? tabs[0]!.id : null,
   tab: null,
   tables: [],
   tablesChanged: false,
+  categories: new Map(),
+  newCategories: [],
+  must: new Map(),
+  incomes: new Map(),
+  payerId: me,
 });
 
 /** The chosen month, or null while the month or the year is missing. */
@@ -197,7 +214,7 @@ export function columnLetter(column: number): string {
 /** The furthest step that can be shown with these answers; an address can ask for any. */
 export function stepShown(answers: Answers, asked: string | null): Step {
   const wanted = Math.max(0, STEPS.indexOf(asked as Step));
-  const done = [monthChosen(answers) !== null && answers.tab !== null];
+  const done = [monthChosen(answers) !== null && answers.tab !== null, tablesReady(answers)];
   const firstOpen = done.indexOf(false);
   return STEPS[firstOpen === -1 ? wanted : Math.min(wanted, firstOpen)]!;
 }

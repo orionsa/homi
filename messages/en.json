@@ -2441,7 +2441,8 @@
     "step": "Step {current} of {total}: {name}",
     "stepNames": {
       "start": "month and tab",
-      "tables": "tables"
+      "tables": "tables",
+      "match": "categories"
     },
     "from": "Import from",
     "noMonth": "No month is chosen yet.",
@@ -2509,7 +2510,37 @@
     "firstColumn": "First column",
     "lastColumn": "Last column",
     "titleRow": "Row with the titles",
-    "noTitles": "No titles"
+    "noTitles": "No titles",
+    "matchTitle": "What's each thing called in Homi?",
+    "namesLeft": "{count, plural, =0 {Everything has an answer.} one {One more needs an answer.} other {# more need an answer.}}",
+    "rowsAndSum": "{count, plural, one {One row} other {# rows}} · {sum}",
+    "categoriesTitle": "Categories",
+    "categoriesText": "Choose where each old name goes in Homi. Homi doesn't guess.",
+    "categoriesFull": "Your house has all 24 categories it can have, so you can't add a new one here. Use one of them, or delete one in Money settings first.",
+    "noCategory": "No category",
+    "dontImport": "Don't import",
+    "hiddenCategory": "{name} (hidden)",
+    "newCategory": "New category…",
+    "newCategoryNamed": "New: {name}",
+    "newCategoryName": "Name of the new category",
+    "matchedByName": "{rows} · the same name",
+    "nameProblems": {
+      "empty": "Give it a name",
+      "taken": "That name is already in use. Choose that category, or another name."
+    },
+    "mustTitle": "Must or nice-to-have",
+    "mustText": "Say what each word in the sheet means. An empty cell means must.",
+    "mustValue": "{value} ({count, plural, one {one row} other {# rows}})",
+    "must": "Must",
+    "niceToHave": "Nice-to-have",
+    "incomeTitle": "Income",
+    "incomeText": "Tick only the lines that are income. Leave totals and balances unticked.",
+    "noLabel": "No name",
+    "whose": "Whose is {name}?",
+    "household": "The household",
+    "payerTitle": "Who paid?",
+    "payer": "Paid by",
+    "payerText": "One person for all the expenses in this import."
   },
   "googleCalendar": {
     "title": "Google Calendar",

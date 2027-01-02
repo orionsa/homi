@@ -2441,7 +2441,8 @@
     "step": "שלב {current} מתוך {total}: {name}",
     "stepNames": {
       "start": "חודש ולשונית",
-      "tables": "טבלאות"
+      "tables": "טבלאות",
+      "match": "קטגוריות"
     },
     "from": "ייבוא מתוך",
     "noMonth": "עוד לא נבחר חודש.",
@@ -2509,7 +2510,37 @@
     "firstColumn": "עמודה ראשונה",
     "lastColumn": "עמודה אחרונה",
     "titleRow": "השורה של הכותרות",
-    "noTitles": "אין כותרות"
+    "noTitles": "אין כותרות",
+    "matchTitle": "איך קוראים לכל דבר בהומי?",
+    "namesLeft": "{count, plural, =0 {לכול יש תשובה.} one {עוד אחד מחכה לתשובה.} other {עוד # מחכים לתשובה.}}",
+    "rowsAndSum": "{count, plural, one {שורה אחת} other {# שורות}} · {sum}",
+    "categoriesTitle": "קטגוריות",
+    "categoriesText": "בחרו לאן כל שם ישן הולך בהומי. הומי לא מנחשת.",
+    "categoriesFull": "בבית כבר יש 24 קטגוריות, וזה המקסימום, אז אי אפשר להוסיף כאן קטגוריה חדשה. אפשר לבחור אחת מהן, או קודם למחוק אחת בהגדרות הכסף.",
+    "noCategory": "ללא קטגוריה",
+    "dontImport": "לא לייבא",
+    "hiddenCategory": "{name} (מוסתרת)",
+    "newCategory": "קטגוריה חדשה…",
+    "newCategoryNamed": "חדשה: {name}",
+    "newCategoryName": "שם הקטגוריה החדשה",
+    "matchedByName": "{rows} · אותו שם",
+    "nameProblems": {
+      "empty": "צריך לתת לה שם",
+      "taken": "השם הזה כבר בשימוש. אפשר לבחור את הקטגוריה ההיא, או שם אחר."
+    },
+    "mustTitle": "הכרחי או לא הכרחי",
+    "mustText": "מה אומרת כל מילה בגיליון? תא ריק אומר הכרחי.",
+    "mustValue": "{value} ({count, plural, one {שורה אחת} other {# שורות}})",
+    "must": "הכרחי",
+    "niceToHave": "לא הכרחי",
+    "incomeTitle": "הכנסות",
+    "incomeText": "סמנו רק שורות שהן הכנסה. סיכומים ויתרות משאירים לא מסומנים.",
+    "noLabel": "ללא שם",
+    "whose": "של מי {name}?",
+    "household": "של הבית",
+    "payerTitle": "מי שילם?",
+    "payer": "שולם על ידי",
+    "payerText": "אדם אחד לכל ההוצאות בייבוא הזה."
   },
   "googleCalendar": {
     "title": "סנכרון ל־Google Calendar",

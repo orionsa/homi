@@ -235,10 +235,10 @@ No setup task: no new package, secret or Vercel setting.
     2. Correct a table's first column, go on, and come back: the correction is still there.
     3. Repeat in Hebrew at 320 px wide.
 
-- [ ] T009 [US2] [US4] Add the step "Categories", with must or nice-to-have, income and the payer, in (shell)/money/import/new/MatchStep.tsx
+- [x] T009 [US2] [US4] Add the step "Categories", with must or nice-to-have, income and the payer, in (shell)/money/import/new/MatchStep.tsx
   - **Blocked by**: T008
   - **Covers**: AC-1.8, AC-1.11, AC-2.1, AC-2.2, AC-2.3, AC-2.4, AC-4.1, AC-4.2
-  - **Files**: (shell)/money/import/new/MatchStep.tsx, CategoryMatch.tsx, IncomeMatch.tsx (new), ImportSteps.tsx, import-answers.ts and its test; messages/he.json, messages/en.json; tests/e2e/import-steps.spec.ts
+  - **Files**: (shell)/money/import/new/MatchStep.tsx, CategoryMatch.tsx, IncomeMatch.tsx, match-parts.ts, import-matches.ts (what each old name is) and its test, import-house.ts (what the page knows about the house) (new), ImportSteps.tsx, page.tsx, import-answers.ts and its test; messages/he.json, messages/en.json; tests/e2e/import-steps.spec.ts, import-world.ts
   - **Acceptance criteria**:
     - Step 3 of [contracts/import.md](contracts/import.md#the-steps-on-moneyimportnew). Only an equal name is matched already; nothing else is guessed.
     - Every name needs an answer before going on, and the screen says how many are left.

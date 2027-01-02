@@ -1,4 +1,4 @@
-import type { Page, TestInfo } from "@playwright/test";
+import type { Locator, Page, TestInfo } from "@playwright/test";
 
 import type { SheetTab } from "../../src/lib/sheet-import";
 import {
@@ -93,6 +93,31 @@ export async function chooseMonthAndTab(
   if (tab) await page.getByLabel(t.tab, { exact: true }).selectOption({ label: tab });
   await goOn(page, testInfo);
   await expect(page.getByRole("heading", { name: t.tablesTitle })).toBeVisible();
+}
+
+/** The choice for one old name of the sheet. */
+export const oldName = (page: Page, name: string): Locator =>
+  page
+    .locator("li")
+    .filter({ has: page.getByRole("combobox", { name: new RegExp(`^\\W?${name}\\W?$`, "u") }) })
+    .getByRole("combobox");
+
+/** Step 3: every old name of the first month that has no answer yet goes to a category. */
+export async function answerNames(
+  page: Page,
+  testInfo: TestInfo,
+  answers?: Record<string, string>,
+): Promise<void> {
+  const t = messagesOf(testInfo);
+  const names = answers ?? {
+    "סופר/פארם": t.financeCategories.supermarket,
+    "דלק/רכב": t.financeCategories.car,
+    תקשורת: t.financeCategories.bills,
+    [t.import.noCategory]: t.financeCategories.gifts_events,
+  };
+  for (const [name, category] of Object.entries(names)) {
+    await oldName(page, name).selectOption({ label: category });
+  }
 }
 
 /** "Continue". */

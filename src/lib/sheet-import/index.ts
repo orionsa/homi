@@ -7,6 +7,6 @@ export * from "./old-names";
 export { daysIn, readAmount, readDay, type ReadAmount, type ReadDay } from "./read-cells";
 export * from "./read-rows";
 export * from "./suggest-columns";
-export { nameKey } from "./text";
+export { cut, nameKey } from "./text";
 export type * from "./types";
 export * from "./unsure";
