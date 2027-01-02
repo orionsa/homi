@@ -20,6 +20,7 @@ import {
   moneyRecordsOf,
   seedMoneyIn,
   softDeleteIn,
+  turnOnAssistantFor,
   type E2eNewcomer,
 } from "../fixtures";
 import { dayIn, todayAt } from "../house-clock";
@@ -84,6 +85,7 @@ export async function houseWithScreens(
   const house = await houseOfTwo("Look screens house", newcomer, outsider, language);
   const { houseId, adminId, adultId } = house;
   await addDefaultCategories(houseId);
+  await turnOnAssistantFor(houseId);
   await seedMoneyIn(house);
   const records = await moneyRecordsOf(houseId);
   const month = addMonths(thisMonth(), 1);
@@ -208,7 +210,9 @@ export async function houseWithScreens(
     "/profile": "/profile",
     "/profile/notifications": "/profile/notifications",
     "/profile/google-calendar": "/profile/google-calendar",
+    "/profile/telegram": "/profile/telegram",
     "/settings/house": "/settings/house",
+    "/settings/house/assistant": "/settings/house/assistant",
     "/settings/house/notifications": "/settings/house/notifications",
     "/setup/members": "/setup/members",
     "/setup/money": "/setup/money",

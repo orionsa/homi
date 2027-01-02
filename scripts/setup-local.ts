@@ -8,7 +8,8 @@
  * 2. Writes .env.local with the local addresses and keys, and a generated
  *    TEST_USER_PASSWORD and JOB_SECRET. Running it again keeps the password
  *    and job secret already there, and any other lines you added. Points the
- *    export at the fake Google (npm run fake:google), unless you set real ones.
+ *    export at the fake Google (npm run fake:google), and the assistant at the
+ *    fake Telegram and AI (npm run fake:telegram), unless you set real ones.
  * 3. Applies any new migrations and seeds the test houses and logins.
  *
  * Nothing secret is printed. .env.local is never committed (.gitignore).
@@ -75,6 +76,38 @@ export function withFakeGoogle(
   };
 }
 
+/** Where `npm run fake:telegram` listens: its page, and the fake AI. */
+export const FAKE_TELEGRAM_PORT = 3011;
+export const FAKE_AI_PORT = 3012;
+
+/**
+ * The settings for the fake Telegram and the fake AI (spec 016), with made-up
+ * keys. Assistant settings already there are left as they are: they may be real.
+ */
+export function withFakeAssistant(
+  settings: Record<string, string>,
+  newSecret: () => string,
+): Record<string, string> {
+  if (
+    Object.entries(settings).some(
+      ([name, value]) => (name.startsWith("TELEGRAM_") || name.startsWith("AI_")) && value,
+    )
+  ) {
+    return settings;
+  }
+  return {
+    ...settings,
+    TELEGRAM_BOT_TOKEN: `1000:${newSecret()}`,
+    TELEGRAM_BOT_USERNAME: "homi_fake_bot",
+    TELEGRAM_WEBHOOK_SECRET: newSecret(),
+    TELEGRAM_API_URL: `http://127.0.0.1:${FAKE_TELEGRAM_PORT}`,
+    AI_BASE_URL: `http://127.0.0.1:${FAKE_AI_PORT}/v1`,
+    AI_API_KEY: newSecret(),
+    AI_MODEL: "fake",
+    AI_PROVIDER_NAME: "Fake AI",
+  };
+}
+
 export function envFileContent(settings: Record<string, string>): string {
   const lines = Object.entries(settings).map(([name, value]) => `${name}=${value}`);
   return [
@@ -103,14 +136,17 @@ async function main(): Promise<void> {
 
   console.log(`2/3 Writing ${ENV_FILE}…`);
   const existing = existsSync(ENV_FILE) ? parseEnv(readFileSync(ENV_FILE, "utf8")) : {};
-  const settings = withFakeGoogle(
-    mergeLocalSettings(
-      existing as Record<string, string>,
-      localAppSettings(localStatus(), generateSecret()),
+  const settings = withFakeAssistant(
+    withFakeGoogle(
+      mergeLocalSettings(
+        existing as Record<string, string>,
+        localAppSettings(localStatus(), generateSecret()),
+        generateSecret,
+      ),
       generateSecret,
+      () => randomBytes(32).toString("base64"),
     ),
     generateSecret,
-    () => randomBytes(32).toString("base64"),
   );
   writeFileSync(ENV_FILE, envFileContent(settings), { mode: 0o600 });
 

@@ -8,6 +8,7 @@ import {
   DOCUMENTS_TABLES,
   FINANCE_TABLES,
   Fixtures,
+  ASSISTANT_TABLES,
   GOOGLE_TABLES,
   NOTIFICATIONS_TABLES,
   requireSupabaseApi,
@@ -17,6 +18,7 @@ import {
   type DocumentsTable,
   type FinanceRow,
   type FinanceTable,
+  type AssistantTable,
   type GoogleTable,
   type NotificationsTable,
   type ShoppingTable,
@@ -1010,5 +1012,90 @@ describe("house isolation: google calendar (spec 013)", () => {
         ),
       ).rejects.toThrow(/permission denied/);
     }
+  });
+});
+
+// Spec 016, T003 (AC-5.1): the assistant's tables. Whether the house uses it is
+// readable to its adults; everything else only to the person it's about. Links
+// are written only by the database's own functions.
+describe("house isolation: assistant (spec 016)", () => {
+  let rowsOfB: Record<AssistantTable, FinanceRow>;
+  let removedFromB: TestMember;
+  let otherInB: TestMember;
+
+  beforeAll(async () => {
+    otherInB = await fixtures.memberWithLogin(memberB.houseId, "admin", "Assistant B");
+    rowsOfB = await fixtures.assistantRowsIn(memberB.houseId, otherInB.memberId);
+    removedFromB = await fixtures.removedMemberWithLogin(memberB.houseId, "Assistant B removed");
+  });
+
+  it("016 AC-5.1 a member of House A can't read, change or add to House B's assistant rows", async () => {
+    await withUserTransaction(
+      memberA.user,
+      async (tx) => {
+        for (const table of ASSISTANT_TABLES) {
+          const found = await sql`
+            select id from ${sql.table(table)}
+            where house_id = ${memberB.houseId} or id = ${rowsOfB[table].id}`.execute(tx);
+          expect(found.rows, table).toEqual([]);
+          if (table === "assistant.telegram_links") continue;
+          const updated = await sql`
+            update ${sql.table(table)} set deleted_at = now() where id = ${rowsOfB[table].id}`.execute(
+            tx,
+          );
+          expect(updated.numAffectedRows, table).toBe(0n);
+        }
+      },
+      fixtures.db,
+    );
+    for (const table of ASSISTANT_TABLES) {
+      await expect(
+        withUserTransaction(
+          memberA.user,
+          (tx) =>
+            tx
+              .insertInto(table)
+              .values(rowsOfB[table].values as never)
+              .execute(),
+          fixtures.db,
+        ),
+        table,
+      ).rejects.toThrow(/row-level security|permission denied/);
+    }
+  });
+
+  it("016 AC-5.7 the house's other adults, a newcomer and a removed member see nobody's messages", async () => {
+    const newcomer = await fixtures.loginWithoutHouse();
+    for (const user of [memberB.user, newcomer, removedFromB.user]) {
+      await withUserTransaction(
+        user,
+        async (tx) => {
+          for (const table of ASSISTANT_TABLES) {
+            if (table === "assistant.house_settings" && user === memberB.user) continue;
+            const found = await sql`select id from ${sql.table(table)}`.execute(tx);
+            expect(found.rows, table).toEqual([]);
+          }
+          const entries = await sql`
+            select id from platform.audit_log
+            where table_name like 'assistant.%' and table_name <> 'assistant.house_settings'`.execute(
+            tx,
+          );
+          expect(entries.rows).toEqual([]);
+        },
+        fixtures.db,
+      );
+    }
+  });
+
+  it("016 AC-5.1 the REST API exposes no assistant rows", async () => {
+    const token = await signIn(memberB);
+    const read = await fetch(`${inject("supabaseUrl")}/rest/v1/messages`, {
+      headers: {
+        apikey: inject("anonKey"),
+        Authorization: `Bearer ${token}`,
+        "Accept-Profile": "assistant",
+      },
+    });
+    expect(read.status).toBe(406);
   });
 });

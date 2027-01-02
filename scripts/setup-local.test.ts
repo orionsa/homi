@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 
+import { parseEnv } from "../src/lib/env.ts";
 import {
   envFileContent,
   generateSecret,
   mergeLocalSettings,
+  withFakeAssistant,
   withFakeGoogle,
 } from "./setup-local.ts";
 
@@ -55,6 +57,27 @@ describe("setup-local", () => {
     expect(withFakeGoogle(added, never, never)).toBe(added);
     const real = { GOOGLE_DRIVE_CLIENT_ID: "mine" };
     expect(withFakeGoogle(real, never, never)).toBe(real);
+  });
+
+  it("016 FR-014 adds the fake Telegram and AI, and never touches real ones", () => {
+    const added = withFakeAssistant({ HOMI_ENV: "local", AI_API_KEY: "" }, generateSecret);
+    // What the app itself asks of them.
+    expect(() =>
+      parseEnv({
+        ...added,
+        NEXT_PUBLIC_APP_URL: "http://localhost:3000",
+        NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:54321",
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: "made-up",
+        SUPABASE_SERVICE_ROLE_KEY: "made-up",
+        DATABASE_URL: "postgresql://local",
+        JOB_SECRET: generateSecret(),
+      }),
+    ).not.toThrow();
+    expect(added.TELEGRAM_API_URL).toBe("http://127.0.0.1:3011");
+    const never = () => expect.unreachable("nothing should be made");
+    expect(withFakeAssistant(added, never)).toBe(added);
+    const real = { AI_API_KEY: "mine" };
+    expect(withFakeAssistant(real, never)).toBe(real);
   });
 
   it("writes NAME=value lines under a do-not-commit note", () => {

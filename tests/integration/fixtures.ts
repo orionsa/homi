@@ -7,7 +7,7 @@
  * for its own connection only (session_replication_role = replica), removes
  * exactly what the file created, and removes the logins.
  */
-import { randomBytes, randomUUID } from "node:crypto";
+import { randomBytes, randomInt, randomUUID } from "node:crypto";
 
 import { sql } from "kysely";
 import { inject } from "vitest";
@@ -99,6 +99,18 @@ export const GOOGLE_TABLES = [
 ] as const;
 
 export type GoogleTable = (typeof GOOGLE_TABLES)[number];
+
+/** Every assistant table (spec 016, data-model.md), in an order that respects their references. */
+export const ASSISTANT_TABLES = [
+  "assistant.house_settings",
+  "assistant.telegram_links",
+  "assistant.connect_links",
+  "assistant.messages",
+  "assistant.message_results",
+  "assistant.open_questions",
+] as const;
+
+export type AssistantTable = (typeof ASSISTANT_TABLES)[number];
 
 /** One row in a finance table: its id, and the columns that made it (house_id included). */
 export type FinanceRow = { id: string; values: Record<string, unknown> };
@@ -593,6 +605,60 @@ export class Fixtures {
     return rows;
   }
 
+  /**
+   * One row in every assistant table of a house (spec 016), written directly, so
+   * tests can try to read and change them as someone else. They belong to
+   * `memberId`, an active adult of that house.
+   */
+  async assistantRowsIn(
+    houseId: string,
+    memberId: string,
+  ): Promise<Record<AssistantTable, FinanceRow>> {
+    const rows = {} as Record<AssistantTable, FinanceRow>;
+    const add = (table: AssistantTable, values: Record<string, unknown>) => {
+      rows[table] = { id: randomUUID(), values: { house_id: houseId, ...values } };
+      return rows[table].id;
+    };
+    const number = () => randomInt(1, 2 ** 47);
+    add("assistant.house_settings", { is_on: true });
+    add("assistant.telegram_links", {
+      member_id: memberId,
+      telegram_user_id: number(),
+      telegram_name: "@isolation",
+    });
+    add("assistant.connect_links", {
+      member_id: memberId,
+      code_hash: randomBytes(32).toString("hex"),
+    });
+    const message = add("assistant.messages", {
+      member_id: memberId,
+      chat_id: number(),
+      message_id: number(),
+    });
+    add("assistant.message_results", {
+      message_id: message,
+      position: 0,
+      kind: "task",
+      record_id: randomUUID(),
+    });
+    add("assistant.open_questions", {
+      member_id: memberId,
+      message_id: message,
+      asks_for: "time",
+      waiting: sql`'[]'::jsonb`,
+    });
+
+    await this.db.transaction().execute(async (tx) => {
+      for (const table of ASSISTANT_TABLES) {
+        await tx
+          .insertInto(table)
+          .values({ id: rows[table].id, ...rows[table].values } as never)
+          .execute();
+      }
+    });
+    return rows;
+  }
+
   /** Puts an email on the allowlist of people who may create a house (spec 002). */
   async allowHouseCreation(email: string): Promise<void> {
     await sql`insert into platform.house_creators (email) values (${email.toLowerCase()})`.execute(
@@ -659,6 +725,11 @@ export class Fixtures {
           await sql`delete from integration_household.household_notes where house_id = any(${this.houses}::uuid[])`
             .execute(connection)
             .catch(() => undefined);
+          for (const table of [...ASSISTANT_TABLES].reverse()) {
+            await sql`delete from ${sql.table(table)} where house_id = any(${this.houses}::uuid[])`.execute(
+              connection,
+            );
+          }
           for (const table of [...GOOGLE_TABLES].reverse()) {
             await sql`delete from ${sql.table(table)} where house_id = any(${this.houses}::uuid[])`.execute(
               connection,

@@ -80,6 +80,7 @@ export {
   type BillPeriodDetails,
   type BillPeriodView,
 } from "./queries/getBill";
+export { isExpenseUntouched } from "./queries/isExpenseUntouched";
 export { getExpense, type ExpenseDetails } from "./queries/getExpense";
 export {
   getIncomeEntry,

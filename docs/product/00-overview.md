@@ -11,6 +11,7 @@ This is the main product document. It holds the vision, the rules shared by ever
 - 2026-12-04: Tags on expenses and refunds linked to an expense, both in phase 1, milestone 2 ([finance.md](finance.md#tags)) (product owner).
 - 2026-12-07: Money moved ahead of the everyday features: milestone 1 is now houses and money, milestone 2 daily use (spec 003) (product owner).
 - 2026-12-22: Phase 1 ends with the dashboard and documents. The weekly digest and small celebrations move to a new phase 3, after some real use (themes and dark mode were built in phase 1). Phase 2 starts with export to Google Sheets, then Google Calendar sync, then import from Google Sheets (product owner).
+- 2027-01-02: Phase 3 gets an assistant in Telegram: write in your own words and Homi adds it ([assistant.md](assistant.md), spec 016). "Quick add by typing a sentence" moves there from "Later" (product owner).
 
 ## The problem
 
@@ -144,12 +145,13 @@ Then, in an order still to choose:
 
 **Phase 3: changes after real use**
 
-What the house asks for once it has lived with Homi for a while, plus two things held back for it:
+What the house asks for once it has lived with Homi for a while (so far, the assistant), plus two things held back for it:
 
+- An assistant in Telegram that adds what you write to it ([assistant.md](assistant.md), spec 016)
 - Weekly digest ([notifications.md](notifications.md#weekly-digest))
 - Small celebrations ([ui-ux.md](ui-ux.md#personalization))
 
-**Later, if needed:** more than one currency, confirming attendance at events, yearly events (birthdays, anniversaries), events shared with another house, quick add by typing a sentence ("Dentist for Noam Tuesday 16:00").
+**Later, if needed:** more than one currency, confirming attendance at events, yearly events (birthdays, anniversaries), events shared with another house.
 
 **Not planned:** points or allowance for kids' chores.
 

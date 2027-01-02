@@ -53,6 +53,16 @@ describe("redactText", () => {
     expect(redactText("/join")).toBe("/join");
   });
 
+  it("016 AC-5.7 the bot's key and the AI's key never reach the log", () => {
+    // Put together here, so the secret scanner doesn't take them for real ones.
+    const made = "Ab3-xyz_".repeat(5);
+    const address = `https://api.telegram.example/bot12345678:${made}/sendMessage`;
+    expect(redactText(address)).toBe(`https://api.telegram.example/${REDACTED}/sendMessage`);
+    expect(redactText(`key AIza${made} refused`)).toBe(`key ${REDACTED} refused`);
+    // Times and dates stay.
+    expect(redactText("2027-01-02 16:30 to 17:45")).toBe("2027-01-02 16:30 to 17:45");
+  });
+
   it("011 AC-6.6 Google's tokens, codes and secrets never reach the log", () => {
     // Put together here, so the secret scanner doesn't take them for real ones.
     const made = "Ab3-xyz_".repeat(4);

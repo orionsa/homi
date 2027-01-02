@@ -60,6 +60,7 @@ Every screen is built from one shared library in `src/ui/`. Screens never restyl
 - 2026-12-01: The Homi logo files and the browser-tab icon (decision #35).
 - 2026-12-01: `Loader`, the Homi loader, shown while members-only screens load.
 - 2026-12-31: `SuggestingTextArea` (spec 014, T003): a text box for many lines with suggestions for the line the cursor is on and a button under it, for adding a whole shopping list. Shopping's three add fields use it (T004), so `Combobox` loses `onTextChange`, `keepTypedOnBlur`, `createFirst` and `maxSuggestions`, which only they used.
+- 2027-01-02: `QrCode` (spec 016): a code to scan, drawn as SVG by Homi itself; `--scan-ink` and `--scan-paper` keep it dark on white in dark mode too.
 
 ## Foundation
 
@@ -152,6 +153,7 @@ While the new look is built, every component can be drawn in two designs: today'
 | `MemberRow` | `name` (full: the avatar), `label` (the text next to it, from `memberLabels`; defaults to `name`), `color`, `photoUrl`, `detail` (for example the role, on the same line), `href` (the whole row becomes a link) | The members screen |
 | `Input`, `TextArea` | `label`, `hint`, `error` | Forms |
 | `SuggestingTextArea` | `label`, `hint`, `error`, `value`, `onChange`, `suggestions` (names), `onPick` (which one, for which line), `onLineChange` (the line the cursor is on), `submitLabel`, `onSubmit`, `submitDisabled`, `busy` | Shopping's add field (spec 014): many lines, one per item, with a button under it. Enter makes a line; it grows to eight lines, then scrolls; suggestions for the cursor's line open below the button, reached with the down arrow from the last line |
+| `QrCode` | `path`, `size` (both from `src/lib/qr.ts`), `label` (required, read out by screen readers) | A code to scan with the phone: connecting Telegram from a computer |
 | `Loader` | `label` (required, read out by screen readers) | While a screen loads (`src/app/(app)/(shell)/loading.tsx`) |
 | `AmountInput` | `label`, `errorMessage` (one per `parseShekels` reason), `defaultValue` (agorot), `onValueChange` (agorot or null), `name`, `required`, `autoFocus` | Money entry: the decimal keypad, "₪" at the start, typed left to right; never a fraction. A refused amount says why once the person leaves the field |
 | `CategoryPicker` | `legend`, `categories` (`id`, `name`, `emoji`, `color`), `value`, `onChange`, `name` | Choosing an expense's category: a grid of emoji and name, radio buttons; hidden categories are left out by the caller |

@@ -45,6 +45,10 @@
      must be visible (3:1) against the page. */
   --border: light-dark(#e5e7eb, #2e333d);
   --input: light-dark(#6b7280, #7c8493);
+  /* A code to scan (QrCode): dark on white in both themes, because many
+     cameras can't read it the other way round. */
+  --scan-paper: #ffffff;
+  --scan-ink: #111827;
   /* The dimmed layer behind a bottom sheet or dialog. */
   --overlay: light-dark(rgb(17 24 39 / 0.5), rgb(0 0 0 / 0.7));
   /* Focus rings use the house accent. */

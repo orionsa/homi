@@ -30,7 +30,7 @@ describe("local Supabase helpers", () => {
     const args = codegenArgs();
     const pattern = args[args.indexOf("--include-pattern") + 1];
     expect(pattern).toBe(
-      "{platform,identity,tasks,finance,shopping,documents,notifications,google}.*",
+      "{platform,identity,tasks,finance,shopping,documents,notifications,google,assistant}.*",
     );
     expect(args).toContain("src/lib/db/types.ts");
   });

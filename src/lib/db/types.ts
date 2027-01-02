@@ -26,6 +26,107 @@ export type JsonValue = JsonArray | JsonObject | JsonPrimitive;
 
 export type Timestamp = ColumnType<Date, Date | string, Date | string>;
 
+export interface AssistantConnectLinks {
+  code_hash: string;
+  created_at: Generated<Timestamp>;
+  created_by: string | null;
+  deleted_at: Timestamp | null;
+  deleted_by: string | null;
+  expires_at: Generated<Timestamp>;
+  house_id: string;
+  id: Generated<string>;
+  member_id: string;
+  updated_at: Generated<Timestamp>;
+  updated_by: string | null;
+  used_at: Timestamp | null;
+}
+
+export interface AssistantHouseSettings {
+  created_at: Generated<Timestamp>;
+  created_by: string | null;
+  deleted_at: Timestamp | null;
+  deleted_by: string | null;
+  house_id: string;
+  id: Generated<string>;
+  is_on: Generated<boolean>;
+  updated_at: Generated<Timestamp>;
+  updated_by: string | null;
+}
+
+export interface AssistantMessageResults {
+  created_at: Generated<Timestamp>;
+  created_by: string | null;
+  deleted_at: Timestamp | null;
+  deleted_by: string | null;
+  house_id: string;
+  id: Generated<string>;
+  kind: string;
+  message_id: string;
+  position: number;
+  previous_quantity: string | null;
+  record_id: string;
+  saved_at: Generated<Timestamp>;
+  updated_at: Generated<Timestamp>;
+  updated_by: string | null;
+}
+
+export interface AssistantMessages {
+  answer_message_id: Int8 | null;
+  attempts: Generated<number>;
+  chat_id: Int8;
+  claimed_at: Generated<Timestamp>;
+  created_at: Generated<Timestamp>;
+  created_by: string | null;
+  deleted_at: Timestamp | null;
+  deleted_by: string | null;
+  house_id: string;
+  id: Generated<string>;
+  member_id: string;
+  message_id: Int8;
+  notes: Generated<string[]>;
+  outcome: string | null;
+  state: Generated<string>;
+  undone_at: Timestamp | null;
+  updated_at: Generated<Timestamp>;
+  updated_by: string | null;
+  used_ai: Generated<boolean>;
+}
+
+export interface AssistantOpenQuestions {
+  asks_for: string;
+  closed_at: Timestamp | null;
+  created_at: Generated<Timestamp>;
+  created_by: string | null;
+  deleted_at: Timestamp | null;
+  deleted_by: string | null;
+  expires_at: Generated<Timestamp>;
+  house_id: string;
+  id: Generated<string>;
+  member_id: string;
+  message_id: string;
+  question_message_id: Int8 | null;
+  updated_at: Generated<Timestamp>;
+  updated_by: string | null;
+  waiting: Json | null;
+}
+
+export interface AssistantTelegramLinks {
+  created_at: Generated<Timestamp>;
+  created_by: string | null;
+  deleted_at: Timestamp | null;
+  deleted_by: string | null;
+  ended_at: Timestamp | null;
+  ended_reason: string | null;
+  house_id: string;
+  id: Generated<string>;
+  linked_at: Generated<Timestamp>;
+  member_id: string;
+  telegram_name: string;
+  telegram_user_id: Int8;
+  updated_at: Generated<Timestamp>;
+  updated_by: string | null;
+}
+
 export interface DocumentsDocuments {
   car_label: string | null;
   created_at: Generated<Timestamp>;
@@ -928,6 +1029,12 @@ export interface TasksTasks {
 }
 
 export interface DB {
+  "assistant.connect_links": AssistantConnectLinks;
+  "assistant.house_settings": AssistantHouseSettings;
+  "assistant.message_results": AssistantMessageResults;
+  "assistant.messages": AssistantMessages;
+  "assistant.open_questions": AssistantOpenQuestions;
+  "assistant.telegram_links": AssistantTelegramLinks;
   "documents.documents": DocumentsDocuments;
   "documents.renewal_snoozes": DocumentsRenewalSnoozes;
   "finance.budget_alerts_sent": FinanceBudgetAlertsSent;

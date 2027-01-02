@@ -33,6 +33,8 @@ describe("messages", () => {
   it("Hebrew texts are in Hebrew", () => {
     // Language names are written in their own language in both files ("English").
     const ownLanguage = new Set(["profile.languages.en"]);
+    // "{day}, {time}" puts values together and has no words of its own.
+    const hasWords = (text: string) => /\p{L}/u.test(text.replace(/\{\w+\}/g, ""));
     const entries = (messages: object, prefix = ""): [string, unknown][] =>
       Object.entries(messages).flatMap(([key, value]) =>
         typeof value === "object" && value !== null
@@ -40,7 +42,7 @@ describe("messages", () => {
           : [[`${prefix}${key}`, value] as [string, unknown]],
       );
     for (const [key, value] of entries(he)) {
-      if (ownLanguage.has(key)) continue;
+      if (ownLanguage.has(key) || !hasWords(value as string)) continue;
       expect(value as string, key).toMatch(/[֐-׿]/);
     }
   });

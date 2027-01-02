@@ -70,6 +70,16 @@ describe("checkVercelEnv", () => {
     ]);
   });
 
+  it("016 FR-014 the assistant's keys have to be Sensitive once they're set", () => {
+    const keys = ["TELEGRAM_BOT_TOKEN", "TELEGRAM_WEBHOOK_SECRET", "AI_API_KEY"];
+    const assistant = (type: "sensitive" | "encrypted") =>
+      keys.map((key) => env(key, "preview", type));
+    expect(checkVercelEnv([...correct, ...assistant("sensitive")], values, TEST_REF)).toEqual([]);
+    expect(checkVercelEnv([...correct, ...assistant("encrypted")], values, TEST_REF)).toEqual(
+      keys.map((key) => `${key} isn't marked Sensitive (preview).`),
+    );
+  });
+
   it("AC-2.2 preview environment points at the test project", () => {
     expect(checkVercelEnv(correct, values, TEST_REF)).toEqual([]);
   });

@@ -28,7 +28,9 @@ insert into identity.members (id, house_id, user_id, display_name, color, role) 
 
 select is_empty(
   $$ select jobname, schedule from cron.job
-     where schedule !~ '^[0-9]+ [^ ]+ [^ ]+ [^ ]+ [^ ]+$' and platform.has_job_work(jobname) $$,
+     where schedule !~ '^[0-9]+ [^ ]+ [^ ]+ [^ ]+ [^ ]+$' and platform.has_job_work(jobname)
+       -- The one schedule that never calls the app; checked at the end.
+       and jobname <> 'assistant-forget' $$,
   'a job that runs more than once an hour has a question in platform.has_job_work');
 
 -- Counts every day as a full one, and any hour field but a single hour as every hour.
@@ -36,7 +38,7 @@ select cmp_ok(
   (select sum(
      case when schedule ~ '^[0-9]+ [^ ]+ [^ ]+ [^ ]+ [^ ]+$' then 1 else 60 end
      * case when split_part(schedule, ' ', 2) ~ '^[0-9]+$' then 1 else 24 end)
-   from cron.job where platform.has_job_work(jobname)),
+   from cron.job where platform.has_job_work(jobname) and jobname <> 'assistant-forget'),
   '<=', 200::bigint, 'with nothing due, the timer calls the app at most 200 times a day');
 
 -- ---- notifications-send -----------------------------------------------------------------
@@ -164,8 +166,19 @@ select is_empty(
   'only the database''s owner may ask or call');
 
 select is_empty(
-  $$ select jobname from cron.job where command <> format('select platform.call_job_when_due(%L)', jobname) $$,
+  $$ select jobname from cron.job
+     where command <> format('select platform.call_job_when_due(%L)', jobname)
+       and jobname <> 'assistant-forget' $$,
   'every schedule goes through platform.call_job_when_due');
+
+-- The exception (spec 016, research R9; decision #122): it works inside the database.
+select is(
+  (select command from cron.job where jobname = 'assistant-forget'),
+  'select assistant.forget_expired()', 'the schedule that forgets questions runs one function');
+select ok(
+  (select prosrc !~* 'call_job|net\.|http' from pg_proc
+   where oid = 'assistant.forget_expired()'::regprocedure),
+  'and that function never calls the app');
 
 select * from finish();
 rollback;

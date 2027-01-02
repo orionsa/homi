@@ -169,8 +169,9 @@ export const config = {
   // Everything except Next.js's own files and static files (images, icons, the
   // manifest), the service worker, which a signed-out phone must still get (spec 008, R2), and
   // the scheduled jobs: nobody is signed in there, they check their own secret, and they run
-  // often enough for this to count against Vercel's free plan (decision #110).
+  // often enough for this to count against Vercel's free plan (decision #110). Telegram's calls
+  // (spec 016) are left out for the same reasons.
   matcher: [
-    "/((?!api/jobs/|_next/static|_next/image|favicon\\.ico|sw\\.js$|.*\\.(?:png|jpg|jpeg|svg|ico|webp|webmanifest|txt)$).*)",
+    "/((?!api/jobs/|api/telegram$|_next/static|_next/image|favicon\\.ico|sw\\.js$|.*\\.(?:png|jpg|jpeg|svg|ico|webp|webmanifest|txt)$).*)",
   ],
 };

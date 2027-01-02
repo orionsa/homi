@@ -33,6 +33,7 @@ The tables behind Homi, one Postgres schema per module. This is the design-level
 - 2026-12-26: google, planned for spec 013: `calendar_connections`, `calendar_tokens`, `calendar_entries` (plan; decisions #107–#109; not yet built).
 - 2026-12-26: google, built with spec 013 T001: `calendar_connections`, `calendar_tokens` and `calendar_entries` (migration 0045), with the `calendar` release switch. No signed-in person writes them directly: connecting and disconnecting go through the schema's own functions.
 - 2026-12-26: Calendar sync's later migrations (spec 013, T008–T013): the job's timer (0046); the `calendar_sync_stopped` notification type, about a `calendar` (0047); and `google.erase_member` for the calendar's tables, with `google.erase_removed_calendar` for a connection that waited for its calendar's removal (0048).
+- 2027-01-02: assistant, new for spec 016: `house_settings`, `telegram_links`, `connect_links`, `messages`, `message_results`, `open_questions`, with the `assistant` release switch (migration 0051; decisions #117–#122).
 
 ## Conventions (every table)
 
@@ -169,6 +170,19 @@ Where a renewal stands (later, open, waiting for a new date, cancelled) is worke
 | `calendar_entries` | member, connection, the task or event, Google's entry id, a hash of what was sent |
 
 Every google table is readable only by its own member. Exact rules: [spec 011 data-model.md](../../specs/011-sheets-export/data-model.md), [spec 013 data-model.md](../../specs/013-calendar-sync/data-model.md).
+
+## assistant
+
+| Table | Key fields |
+| --- | --- |
+| `house_settings` | whether the assistant is on (one row per house; none means off) |
+| `telegram_links` | member, Telegram's number and name for the account, linked at, ended at and why |
+| `connect_links` | member, the code's hash, expires at, used at |
+| `messages` | member, Telegram's chat and message numbers (together unique), state, outcome, notes as codes, whether the AI read it, the answer's number, undone at. Never the text |
+| `message_results` | message, kind, the record's id, its last-changed time when saved, an item's earlier quantity, the order |
+| `open_questions` | member, message, what it asks for, `waiting` (null once closed), expires at, closed at |
+
+A member reads only their own rows, apart from the house's setting. `waiting` is the only place words from a message are kept; it's left out of the audit log and the backup. Exact rules: [spec 016 data-model.md](../../specs/016-telegram-assistant/data-model.md).
 
 ## platform
 

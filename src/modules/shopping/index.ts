@@ -21,12 +21,15 @@ export {
   saveRegularItem,
 } from "./commands/regularItems";
 export { removeItem, restoreItem } from "./commands/removeItem";
+export { restoreQuantity } from "./commands/restoreQuantity";
 export { saveShoppingSetup } from "./commands/saveShoppingSetup";
 export { setChecked } from "./commands/setChecked";
 export { setUpHouseShopping } from "./commands/setUpHouseShopping";
 export { updateItem } from "./commands/updateItem";
 export type { TripItem } from "./items";
 export { getCurrentTrip, type CurrentTrip, type ShownItem } from "./queries/getCurrentTrip";
+export { getItems, type FoundItem } from "./queries/getItems";
+export { isItemUntouched } from "./queries/isItemUntouched";
 export { getListSettings, type ListSettings, type RegularItem } from "./queries/getListSettings";
 export { listDeleted, type DeletedList } from "./queries/listDeleted";
 export { listEnded } from "./queries/listEnded";

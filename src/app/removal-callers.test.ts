@@ -90,6 +90,23 @@ describe("removing a member", () => {
     }
   });
 
+  it("016 AC-5.5 every one of them disconnects Telegram first, in the same transaction", () => {
+    const leaving = callersOf(/\b(removeMember|leaveHouse)\(/);
+    expect(leaving.length).toBeGreaterThanOrEqual(2);
+    for (const { path, source } of leaving) {
+      const releasing = source.indexOf("releaseTelegram(tx");
+      expect(releasing, path).toBeGreaterThan(-1);
+      expect(releasing, path).toBeLessThan(source.search(/\b(removeMember|leaveHouse)\(/));
+    }
+    const deleting = callersOf(/\bdeleteHouse\(/);
+    expect(deleting.length).toBeGreaterThanOrEqual(1);
+    for (const { path, source } of deleting) {
+      const releasing = source.indexOf("releaseTelegrams(tx)");
+      expect(releasing, path).toBeGreaterThan(-1);
+      expect(releasing, path).toBeLessThan(source.search(/\bdeleteHouse\(/));
+    }
+  });
+
   it("013 AC-6.2 each of them removes the Homi calendars from Google once it's done", () => {
     const callers = callersOf(/\b(removeMember|leaveHouse|deleteHouse)\(/);
     expect(callers.length).toBeGreaterThanOrEqual(3);

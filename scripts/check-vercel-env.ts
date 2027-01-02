@@ -56,6 +56,10 @@ export const SECRETS = new Set([
   // Spec 011: optional, so not in PREVIEW_REQUIRED, but secret once set.
   "GOOGLE_DRIVE_CLIENT_SECRET",
   "GOOGLE_TOKEN_KEY",
+  // Spec 016: the same.
+  "TELEGRAM_BOT_TOKEN",
+  "TELEGRAM_WEBHOOK_SECRET",
+  "AI_API_KEY",
 ]);
 
 /** The only values this check reads. Neither is secret. */

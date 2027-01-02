@@ -4,6 +4,7 @@ Anyone with a Google account can sign in to Homi. This document covers the pages
 
 ## Change log
 
+- 2027-01-02: The assistant (spec 016): what goes to Telegram and to the AI service, what Homi keeps, and what erasing removes. "Homi doesn't share data" now says it shares only with the services listed, and only for what people use it for. **The page's wording waits for the product owner's approval.**
 - 2026-12-26: Google Calendar sync: Homi can use only the calendar it makes, what it puts there, how to stop, and what erasing removes (spec 013, accepted with the spec; plan).
 - 2026-12-22: Export to Google Sheets: an adult who connects Google Drive lets Homi use only the files it creates there; the house's money goes into a spreadsheet in their own Drive; how to stop; erasing removes Homi's access (spec 011, accepted with the spec; plan).
 - 2026-12-19: Documents: what Homi keeps (never a scan of an ID document), and erasing removes a person's own documents (spec 010, accepted with the spec; plan).
@@ -30,11 +31,12 @@ The product owner approves the final wording. The page must state these facts, a
 
 - From Google, when you sign in: your name, email address and profile picture.
 - What your household enters: tasks, events, shopping lists, money (expenses, income, budgets) and documents (names, expiry dates, notes and an optional file such as a policy PDF; for passports, ID cards and driving licences only the expiry date, never a scan).
+- If you connect Telegram: your Telegram account's number and name, and which messages you sent the bot (when, and what each added). Not their text: its words are kept only while the bot waits for an answer, for under an hour.
 - Cookies: only the ones that keep you signed in.
 
 **Who can see it:** only the members of your house, as their role allows ([roles](houses-and-members.md#roles)).
 
-**What Homi never does:** show ads, sell or share your data, or run analytics or tracking. Adding any of these needs this document and the privacy page updated first.
+**What Homi never does:** show ads, sell your data, or run analytics or tracking. It shares data only with the services below, and only to do what you use it for. Adding any of these needs this document and the privacy page updated first.
 
 **Who stores and processes it**
 
@@ -43,6 +45,10 @@ The product owner approves the final wording. The page must state these facts, a
 - **Google:** sign-in, and Google Drive holds the encrypted nightly backups. If an adult exports the money to Google Sheets, Google also stores that spreadsheet in their own Drive: Homi can use only the files it created there, never their other files. Homi keeps its access encrypted, and forgets it when they disconnect, leave the house or erase their account; the spreadsheet is theirs and stays in their Drive. If an adult connects Google Calendar (phase 2, once released), Homi can use only the "Homi" calendar it makes there, never their other calendars. It puts in the titles, times and locations of their appointments and events, with a link to Homi. When they disconnect, leave the house or erase their account, Homi removes that calendar and forgets its access; if Google can't be reached, it tries for up to 24 hours.
 - **GitHub Actions:** runs the nightly backup job.
 - **Apple, Google, Mozilla or Microsoft push services:** carry phone and browser notifications to your device, depending on which phone or browser you use. Each notification is encrypted for your device only, so they can't read it. A notification shows a short text (a task's title, a name, an amount), which can appear on your lock screen; you choose which notifications you get, in your settings.
+- **Telegram** ([assistant](assistant.md)), for an adult who connects it: carries the messages between them and the bot and keeps them in the chat. They aren't end-to-end encrypted, so Telegram can read them.
+- **The AI service** (Google to begin with; the page shows the name in the settings), for a house where an admin turned the assistant on: gets each message an adult writes to the bot, with the date and time, the members' names, and the names of shopping lists, expense categories and stores. Nothing else: no emails, existing tasks, expenses, totals or documents. People there may read it and use it to improve its products.
+
+The points about Telegram and the AI service show only where the assistant is set up.
 
 **Logs:** the server's logs hold no personal data. Vercel keeps them for 1 hour, Supabase for 1 day.
 
@@ -90,6 +96,7 @@ Someone asks by email to the contact address. The product owner erases the accou
 - **The account and profile:** sign-in, name, email, photo, colour and settings.
 - **Their Google Sheets export:** Homi's access to their Drive and its record of their spreadsheets. The spreadsheets in their own Drive aren't Homi's and stay.
 - **Their Google Calendar connection:** the "Homi" calendar in their Google account, Homi's access and its record of what it sent. If Google can't be reached, this takes up to 24 hours.
+- **Their Telegram connection:** the account's number and name, and the record of their messages to the bot. What those messages added follows the rules below. The chat itself is in Telegram, where they can delete it.
 - **Their own documents:** documents that were theirs (their passport, their driving licence) are removed with their files. Renewal tasks already done stay, anonymised like other tasks.
 - **Records in a house others still use stay, anonymised.** Tasks they created or were assigned, events, shopping items, and expenses or income they paid stay, but show **"Deleted member"** instead of their name and photo. House totals and history stay correct.
 - **"Who changed what" history:** the entries stay, showing "Deleted member", and their name, email and photo are removed from the saved before-and-after copies.

@@ -23,6 +23,16 @@ Every setting the app and its workflows read. Values never appear in the reposit
 | `GOOGLE_DRIVE_CLIENT_SECRET` | No | generated | that client's secret | the same | Secret, Sensitive on Vercel |
 | `GOOGLE_TOKEN_KEY` | No | generated | its own key | its own, different key | Secret, Sensitive on Vercel. 32 random bytes in base64; encrypts each adult's access to their Drive and signs the round trip to Google |
 | `GOOGLE_ACCOUNTS_URL`, `GOOGLE_API_URL` | No | the fake Google's address | not set | not set | Spec 011. Where the fake Google is (`npm run fake:google`); both or none. Refused anywhere but a local run |
+| `TELEGRAM_BOT_TOKEN` | No | generated, for the fake Telegram | the test bot's key | the production bot's key | Spec 016. Secret, Sensitive on Vercel. Optional everywhere, but all seven assistant settings or none. docs/runbooks/assistant.md |
+| `TELEGRAM_BOT_USERNAME` | No | the fake bot's | the test bot's | the production bot's | Without `@`. In the link that opens the bot |
+| `TELEGRAM_WEBHOOK_SECRET` | No | generated | its own | its own, different | Secret, Sensitive on Vercel. Telegram sends it with every call |
+| `AI_BASE_URL` | No | the fake AI's address | the AI service's OpenAI-style address | the same | Must start with `https://` outside a local run |
+| `AI_API_KEY` | No | generated | the test project's key | the production project's key | Secret, Sensitive on Vercel |
+| `AI_MODEL` | No | `fake` | the model's name | the same | Measured with `npm run assistant:check` before it changes |
+| `AI_PROVIDER_NAME` | No | the fake's | the company's name, "Google" | the same | Shown in the note before turning on and on the privacy page |
+| `TELEGRAM_API_URL` | No | the fake Telegram's address | not set | not set | Where the fake Telegram is (`npm run fake:telegram`). Refused anywhere but a local run |
+
+`VERCEL_AUTOMATION_BYPASS_SECRET` isn't read by the app: only `npm run telegram:connect` uses it, from the owner's computer, for an address behind Vercel's protection.
 
 ## GitHub Actions secrets and variables
 

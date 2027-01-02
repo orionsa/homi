@@ -28,6 +28,10 @@ const SENSITIVE_TEXT: [RegExp, string][] = [
   [/\bya29\.[\w.-]+/g, REDACTED],
   [/(?<![\w/.:])[14]\/\/?0[\w-]{10,}/g, REDACTED],
   [/\bGOCSPX-[\w-]+/g, REDACTED],
+  // A Telegram bot's token, which is part of every Bot API address (spec 016).
+  [/\b(?:bot)?\d{3,20}:[A-Za-z0-9_-]{20,}/g, REDACTED],
+  // Google's API keys, as AI Studio makes them (spec 016).
+  [/\bAIza[\w-]{20,}/g, REDACTED],
   // What Google sends back with the person: the code and the signed state.
   [/(\/google\/callback\?)[^\s"']+/g, `$1${REDACTED}`],
   // The password in a connection string (between the user name's colon and the @).
