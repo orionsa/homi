@@ -24,6 +24,7 @@ export const FEATURES = [
   "look",
   "calendar",
   "import",
+  "assistant",
 ] as const;
 
 export type Feature = (typeof FEATURES)[number];

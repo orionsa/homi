@@ -26,6 +26,7 @@ export const HOMI_SCHEMAS = [
   "documents",
   "notifications",
   "google",
+  "assistant",
 ];
 
 export function codegenArgs(): string[] {

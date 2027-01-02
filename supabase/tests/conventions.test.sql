@@ -77,6 +77,9 @@ begin
           when t in (to_regclass('google.drive_tokens'), to_regclass('google.calendar_tokens'))
                and trigger_name = 'write_audit_log' then
             n.nspname = 'google' and p.proname = 'write_token_audit'
+          -- And a third (spec 016, research R9): a message's words, which the log leaves out.
+          when t = to_regclass('assistant.open_questions') and trigger_name = 'write_audit_log' then
+            n.nspname = 'assistant' and p.proname = 'write_question_audit'
           else
             n.nspname = 'platform' and p.proname = case trigger_name
               when 'block_truncate' then 'block_hard_delete' else trigger_name end
@@ -104,7 +107,7 @@ create view pg_temp.household_tables as
   select c.oid::regclass as t
   from pg_class c
   join pg_namespace n on n.oid = c.relnamespace
-  where n.nspname in ('identity', 'tasks', 'finance', 'shopping', 'documents', 'notifications', 'google')
+  where n.nspname in ('identity', 'tasks', 'finance', 'shopping', 'documents', 'notifications', 'google', 'assistant')
     and c.relkind in ('r', 'p');
 
 select ok((select count(*) from pg_temp.household_tables) >= 2,
