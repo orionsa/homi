@@ -749,10 +749,21 @@ export async function startFakeGoogle({
     if (account && accountMode) setAccountMode(account, accountMode);
     const email = form.get("withdraw");
     if (email) withdraw(email);
+    // A spreadsheet of the test's own, or new contents for its tabs: a JSON list of them.
+    const tabs = JSON.parse(form.get("tabs") ?? "[]") as { title: string; typed: SheetTab }[];
+    const title = form.get("title") ?? "Old money 2026";
+    const existing = [...spreadsheets.values()].find((each) => each.title === title);
+    for (const tab of existing?.tabs ?? []) {
+      const change = tabs.find((each) => each.title === tab.title);
+      if (change) tab.typed = change.typed;
+    }
+    if (tabs.length > 0 && !existing) {
+      addSpreadsheet({ owner: account ?? "dana.drive@example.com", title, tabs });
+    }
     if (form.has("sample")) {
       addSpreadsheet({
         owner: account ?? "dana.drive@example.com",
-        title: form.get("title") ?? "Old money 2026",
+        title,
         tabs: [
           { title: "January 2026", typed: FIRST_MONTH },
           { title: "February 2026", typed: SECOND_MONTH },

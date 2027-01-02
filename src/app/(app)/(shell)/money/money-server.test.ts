@@ -62,14 +62,17 @@ describe("after a money change", () => {
       // Finishing a shopping trip adds money expenses (spec 005).
       join(process.cwd(), "src/app/(app)/(shell)/shopping/lists/[id]/finish/actions.ts"),
     ];
+    // Spec 015: these only read.
+    const reading = ["findRepeatsAction"];
     let saving = 0;
     for (const file of actions) {
       for (const action of readFileSync(file, "utf8")
         .split(/\nexport async function /)
         .slice(1)) {
         if (!action.includes("withUserTransaction")) continue;
-        saving += 1;
         const name = action.slice(0, action.indexOf("("));
+        if (reading.includes(name)) continue;
+        saving += 1;
         expect(action, `${file} ${name}`).toMatch(/await afterMoneyChange\(\);/);
       }
     }

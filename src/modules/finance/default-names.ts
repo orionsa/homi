@@ -17,3 +17,7 @@ export function defaultCategoryKeyNamed(name: string): DefaultCategoryKey | null
   }
   return null;
 }
+
+/** A default category's name in both languages, as a house may have written it elsewhere (spec 015, AC-2.2). */
+export const defaultCategoryNames = (key: DefaultCategoryKey): string[] =>
+  [he, en].map((messages) => messages.financeCategories[key]);

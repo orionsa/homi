@@ -36,6 +36,7 @@ export { confirmBillPeriod, type ConfirmResult } from "./commands/confirmBillPer
 export { createBill } from "./commands/createBill";
 export { confirmPastBillPeriods } from "./commands/confirmPastBillPeriods";
 export { importMoney, type ImportResult } from "./commands/importMoney";
+export { defaultCategoryNames } from "./default-names";
 export { createExpense } from "./commands/createExpense";
 export { createShoppingExpenses, type ShoppingExpenses } from "./commands/createShoppingExpenses";
 export {

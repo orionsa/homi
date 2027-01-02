@@ -60,6 +60,7 @@ Every screen is built from one shared library in `src/ui/`. Screens never restyl
 - 2026-12-01: The Homi logo files and the browser-tab icon (decision #35).
 - 2026-12-01: `Loader`, the Homi loader, shown while members-only screens load.
 - 2026-12-31: `SuggestingTextArea` (spec 014, T003): a text box for many lines with suggestions for the line the cursor is on and a button under it, for adding a whole shopping list. Shopping's three add fields use it (T004), so `Combobox` loses `onTextChange`, `keepTypedOnBlur`, `createFirst` and `maxSuggestions`, which only they used.
+- 2027-01-02: `SegmentedControl` can start with nothing chosen (`value` null), for a question the person has to answer (spec 015, T008).
 
 ## Foundation
 
@@ -192,7 +193,7 @@ While the new look is built, every component can be drawn in two designs: today'
 | `memberLabels(members)` | `{ id, displayName }[]` of one house's current members | `Map<id, label>`: the first word of each name, or the full name when another member has the same first word (letter case ignored) |
 | `DateInput`, `TimeInput` | house time zone, day/month/year | Dates |
 | `Select` | `label`, `options` (`value`, `label`; "" for none), `defaultValue`, `name`, `hint`, `error` | A choice from a list (who paid, the payment method), on the phone's own picker |
-| `SegmentedControl` | `legend`, `options` (two or three: `value`, `label`), `value`, `onChange`, `name` | Must / nice-to-have, "just this one" / "from now on"; radio buttons, the chosen one filled with the accent |
+| `SegmentedControl` | `legend`, `options` (two or three: `value`, `label`), `value` (null: nothing chosen yet), `onChange`, `name` | Must / nice-to-have, "just this one" / "from now on"; radio buttons, the chosen one filled with the accent |
 | `BottomSheet` | `open`, `title`, `closeLabel` | Quick add and pickers on phones |
 | `Dialog` | `title`, `confirmLabel`, `tone` | Confirmations (strong confirm for deleting a house) |
 | `Tabs` | `items` | Views inside a section |

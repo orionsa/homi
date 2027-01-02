@@ -2,6 +2,7 @@ import type { Page, TestInfo } from "@playwright/test";
 
 import { expect, houseOfTwo, test, type E2eNewcomer } from "./fixtures";
 import { axeViolations } from "./gallery-checks";
+import { addSheet, inGoogle } from "./import-world";
 import { clearCookiesKeepingDesign, isHebrew, signInTo } from "./helpers";
 
 // Spec 015: importing from Google Sheets, with the fake Google
@@ -17,7 +18,8 @@ const TEXT = {
     chooseAnother: "בחירת גיליון אחר",
     cancelled: /לא נבחר גיליון/,
     again: /הגישה של הומי לגיליון הסתיימה/,
-    hidden: /\(מוסתרת\)/,
+    tab: "לשונית",
+    hidden: /Old.*\(מוסתרת\)/,
     ended: /Google כבר לא נותן להומי/,
     gone: /הוא נמחק/,
     unavailable: /Google לא ענה/,
@@ -35,7 +37,8 @@ const TEXT = {
     chooseAnother: "Choose another spreadsheet",
     cancelled: /No spreadsheet was chosen/,
     again: /access to the spreadsheet is over/,
-    hidden: /\(hidden\)/,
+    tab: "Tab",
+    hidden: /Old.*\(hidden\)/,
     ended: /Google no longer lets Homi read it/,
     gone: /It was deleted/,
     unavailable: /Google didn't answer/,
@@ -49,20 +52,6 @@ const TEXT = {
 };
 const textOf = (testInfo: TestInfo) => TEXT[isHebrew(testInfo.project.use.locale) ? "he" : "en"];
 const NEW = "**/money/import/new";
-
-/** Where the browser tests' fake Google listens (playwright.config.ts). */
-const FAKE_GOOGLE = "http://127.0.0.1:3102";
-async function inGoogle(page: Page, form: Record<string, string>): Promise<void> {
-  expect((await page.request.post(`${FAKE_GOOGLE}/control`, { form })).ok()).toBe(true);
-}
-
-/** A spreadsheet the person made: two months, and a hidden tab. */
-async function addSheet(page: Page) {
-  const id = crypto.randomUUID();
-  const sheet = { title: `Old money ${id}`, account: `sheets-${id}@example.com` };
-  await inGoogle(page, { sample: "1", ...sheet });
-  return sheet;
-}
 
 const house = (testInfo: TestInfo, admin: E2eNewcomer, adult: E2eNewcomer) =>
   houseOfTwo("Import house", admin, adult, isHebrew(testInfo.project.use.locale) ? "he" : "en");
@@ -96,10 +85,11 @@ test("015 AC-1.1 the adult chooses one spreadsheet on Google's page and Homi sho
 
   await choose(page, text.choose, sheet.title);
   await expect(page.getByRole("heading", { name: sheet.title })).toBeVisible();
-  for (const tab of ["January 2026", "February 2026"]) {
-    await expect(page.getByText(tab, { exact: true })).toBeVisible();
-  }
-  await expect(page.getByText(text.hidden)).toBeVisible();
+  const tabs = page.getByLabel(text.tab, { exact: true }).locator("option");
+  await expect(tabs).toHaveCount(4);
+  await expect(tabs.nth(1)).toHaveText("January 2026");
+  await expect(tabs.nth(2)).toHaveText("February 2026");
+  await expect(tabs.nth(3)).toHaveText(text.hidden);
   expect(await axeViolations(page)).toEqual([]);
   // Nothing sticks out on a narrow phone.
   await page.setViewportSize({ width: 320, height: 740 });

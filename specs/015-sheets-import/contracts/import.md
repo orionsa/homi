@@ -31,11 +31,13 @@ On a phone, a table is shown as one card per column, with its title and three ex
 
 ## Server actions (`money/import/actions.ts`)
 
-Every input is checked with Zod. Each returns `{ ok: true, ... }` or `{ ok: false, error }`, where `error` is a key in the message files.
+Every input is checked with Zod. An action that can be refused returns `{ ok: true, ... }` or `{ ok: false, problem }`, where `problem` is a key in the message files.
+
+The page also sends the id of the spreadsheet it shows. It's only compared with the cookie's: if another one was chosen in a second window, the answer is `otherFile`. What's read and saved always comes from the cookie.
 
 | Action | Input | Result | Refusals |
 | --- | --- | --- | --- |
-| `readTab` | tab id | the tab's cells and merges | `access-ended`, `file-gone`, `too-big`, `google-unavailable` |
+| `readTab` | spreadsheet id, tab id | the tab's cells and merges | `ended`, `gone`, `tooBig`, `unavailable`, `otherFile` |
 | `loadAnswers` | tables' titles, old names by kind | remembered layouts and matches | |
 | `findRepeats` | month | counts by category and amount; and by member and amount; when the month was last imported | |
 | `importRows` | `ImportInput` | counts; the cookie stays, for "Import another month" | `category-gone` (with names), `invalid-member`, `too-many-categories`, `name-taken`, `too-many-rows`, `month-not-over`, `too-old`, `invalid` |

@@ -210,18 +210,19 @@ No setup task: no new package, secret or Vercel setting.
 
 **Independent test**: quickstart scenario 1, steps 2–5.
 
-- [ ] T008 [US1] Add the steps "Month and tab" and "Tables", in (shell)/money/import/new/ImportSteps.tsx
+- [x] T008 [US1] Add the steps "Month and tab" and "Tables", in (shell)/money/import/new/ImportSteps.tsx
   - **Blocked by**: T005, T007
   - **Covers**: AC-1.2, AC-1.3, AC-1.4, AC-1.5, AC-3.5
   - **Files**:
-    - (shell)/money/import/new/ImportSteps.tsx, MonthAndTab.tsx, TablesStep.tsx, import-answers.ts and import-answers.test.ts (new: the page's answers, step by step), page.tsx; actions.ts (`readTab`, `findRepeats`);
-    - messages/he.json, messages/en.json; src/ui/ and docs/architecture/ui-components.md only if a variant is missing (then in the gallery too);
-    - tests/e2e/import-steps.spec.ts (new), docs/architecture/architecture.md (change-log line).
+    - (shell)/money/import/new/ImportSteps.tsx, MonthAndTab.tsx, TablesStep.tsx, StepNav.tsx, import-answers.ts and import-answers.test.ts (new: the page's answers, step by step), page.tsx; actions.ts (`readTab`, `findRepeats`), import-server.ts;
+    - messages/he.json, messages/en.json; src/ui/components/SegmentedControl.tsx (it can start with nothing chosen, for T009 and T010), its gallery entry and docs/architecture/ui-components.md;
+    - src/lib/format.ts (a month's name alone); src/modules/finance/default-names.ts (the default categories' names in both languages, for T009);
+    - tests/e2e/import-steps.spec.ts, tests/e2e/import-world.ts (new: what the import's browser tests share), tests/fakes/google-server.ts (a test's own made-up tabs), tests/e2e/import.spec.ts, docs/architecture/architecture.md (change-log line).
   - **Acceptance criteria**:
     - Steps 1 and 2 of [contracts/import.md](contracts/import.md#the-steps-on-moneyimportnew). The month is empty until the adult chooses it, and nothing suggests one.
     - The chosen month is written on every step.
-    - Changing the month or tab asks first when later answers would be lost.
-    - Leaving asks first, then saves nothing and ends the access. Reloading warns.
+    - Changing the month or tab asks first when later answers would be lost. (Until the review, T010, no answer depends on the month.)
+    - Leaving asks first, then saves nothing and ends the access. Reloading warns. A link to another screen also asks, and the access then ends by itself within the hour.
     - On a phone a table is one card per column.
   - **Tests**:
     - Browser "015 AC-1.2 the adult chooses one tab, and a single tab is already chosen".

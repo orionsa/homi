@@ -141,11 +141,12 @@ export function CategoryPickerSection() {
   );
 }
 
-/** SegmentedControl: must or nice-to-have, "just this one" or "from now on", three choices, disabled. */
+/** SegmentedControl: must or nice-to-have, "just this one" or "from now on", three choices, disabled, nothing chosen yet. */
 export function SegmentedControlSection() {
   const t = useTranslations("gallery");
   const money = useTranslations("money");
   const [must, setMust] = useState<"must" | "nice">("must");
+  const [unanswered, setUnanswered] = useState<"must" | "nice" | null>(null);
   const [scope, setScope] = useState<"this" | "fromNow">("this");
   const [period, setPeriod] = useState<"month" | "quarter" | "year">("quarter");
   return (
@@ -189,6 +190,15 @@ export function SegmentedControlSection() {
             value="nice"
             onChange={() => {}}
             disabled
+          />
+          <SegmentedControl
+            legend={money("mustOrNice")}
+            options={[
+              { value: "must", label: money("status.must") },
+              { value: "nice", label: money("status.niceToHave") },
+            ]}
+            value={unanswered}
+            onChange={setUnanswered}
           />
         </div>
       </GalleryRow>
