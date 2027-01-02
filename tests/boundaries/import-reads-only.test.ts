@@ -18,6 +18,7 @@ const ALLOWED = new Set([
   "openVisit",
   "sheetReader",
   "SheetReader",
+  "TabTooBigError",
 ]);
 
 /** What a file does that the import may not. */

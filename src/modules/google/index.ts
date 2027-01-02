@@ -5,7 +5,7 @@
 export { chooseSpreadsheetAddress, consentAddress } from "./client/consent";
 export { GoogleCallError, type GoogleClient, type GoogleGrant } from "./client/google-client";
 export { httpGoogleClient } from "./client/http";
-export { sheetReader, type SheetReader } from "./client/sheet-reader";
+export { sheetReader, TabTooBigError, type SheetReader } from "./client/sheet-reader";
 export { googleSettings, type GoogleSettings } from "./client/settings";
 export { connectCalendar } from "./commands/calendar/connect";
 export { disconnectCalendar } from "./commands/calendar/disconnect";

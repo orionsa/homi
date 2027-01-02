@@ -127,12 +127,12 @@ No setup task: no new package, secret or Vercel setting.
   - **How to test manually**: nothing to see.
     1. On the preview, add an expense and a one-off income: both work as before.
 
-- [ ] T004 [P] [US1] Read a tab and find its tables, in src/lib/sheet-import/find-tables.ts
+- [x] T004 [P] [US1] Read a tab and find its tables, in src/lib/sheet-import/find-tables.ts
   - **Blocked by**: T002 (merged, and the chooser confirmed)
   - **Covers**: AC-1.3 (rules part), AC-1.4 (suggestions part), AC-1.7
   - **Files**:
-    - src/modules/google/client/sheet-reader.ts and sheet-reader.test.ts (`readTab`), tests/fakes/google-server.ts (cells and merges);
-    - src/lib/sheet-import/find-tables.ts, suggest-columns.ts and their tests (new), types.ts;
+    - src/modules/google/client/sheet-reader.ts and sheet-reader.test.ts (`readTab`), index.ts, tests/fakes/google-server.ts (cells and merges), tests/boundaries/import-reads-only.test.ts (the "too big" error);
+    - src/lib/sheet-import/find-tables.ts, suggest-columns.ts and their tests (new), read-cells.ts and text.ts (new, here and not in T005: telling titles from rows needs to read an amount), types.ts;
     - tests/fakes/old-sheets.ts (new: the three made-up sheets of [research R10](research.md#r10-testing)).
   - **Acceptance criteria**:
     - `readTab` asks Google only for what [research R3](research.md#r3-reading-the-sheet) lists, and refuses a tab over 3.5 MB instead of cutting it.
