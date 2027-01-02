@@ -73,6 +73,16 @@ const DOCUMENTS_TABLES_REFERRING_FIRST = [
   "documents.documents",
 ] as const;
 
+/** Every assistant table (spec 016), the ones that refer to others first. Fixed names, never input. */
+const ASSISTANT_TABLES_REFERRING_FIRST = [
+  "assistant.open_questions",
+  "assistant.message_results",
+  "assistant.messages",
+  "assistant.connect_links",
+  "assistant.telegram_links",
+  "assistant.house_settings",
+] as const;
+
 /** Every google table (specs 011 and 013), the ones that refer to others first. Fixed names, never input. */
 const GOOGLE_TABLES_REFERRING_FIRST = [
   "google.calendar_entries",
@@ -227,6 +237,10 @@ export async function removeNewcomer(newcomer: E2eNewcomer): Promise<void> {
         await tx`delete from platform.audit_log where house_id = any(${houses})`;
         // Spec 011: a house made in a test may have Google records.
         for (const table of GOOGLE_TABLES_REFERRING_FIRST) {
+          await tx.unsafe(`delete from ${table} where house_id = any($1)`, [houses]);
+        }
+        // Spec 016: a house made in a test may use the assistant.
+        for (const table of ASSISTANT_TABLES_REFERRING_FIRST) {
           await tx.unsafe(`delete from ${table} where house_id = any($1)`, [houses]);
         }
         // Spec 010: a house made in a test may have documents.

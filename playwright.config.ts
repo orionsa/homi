@@ -50,6 +50,22 @@ const localPushKeys = generateVAPIDKeys();
 const FAKE_GOOGLE_PORT = 3102;
 const FAKE_GOOGLE_URL = `http://127.0.0.1:${FAKE_GOOGLE_PORT}`;
 
+// Stand-ins for Telegram and the AI (spec 016, research R13). The bot's key and
+// the webhook's secret are made for this run, for the app and the fakes alike.
+const FAKE_TELEGRAM_PORT = 3103;
+const FAKE_AI_PORT = 3104;
+const fakeAssistant = {
+  TELEGRAM_BOT_TOKEN: `${process.pid}:${randomBytes(24).toString("hex")}`,
+  TELEGRAM_BOT_USERNAME: "homi_fake_bot",
+  TELEGRAM_WEBHOOK_SECRET: randomBytes(32).toString("hex"),
+  TELEGRAM_API_URL: `http://127.0.0.1:${FAKE_TELEGRAM_PORT}`,
+  AI_BASE_URL: `http://127.0.0.1:${FAKE_AI_PORT}/v1`,
+  AI_API_KEY: randomBytes(16).toString("hex"),
+  AI_MODEL: "fake",
+  AI_PROVIDER_NAME: "Fake AI",
+};
+const noAssistant = Object.fromEntries(Object.keys(fakeAssistant).map((name) => [name, ""]));
+
 const phones = [
   { name: "phone-ios", device: devices["iPhone 15"] },
   { name: "phone-android", device: devices["Pixel 7"] },
@@ -143,6 +159,12 @@ export default defineConfig({
       reuseExistingServer: false,
     },
     {
+      command: `npm run fake:telegram -- --port ${FAKE_TELEGRAM_PORT} --ai-port ${FAKE_AI_PORT} --app ${APP_URL}`,
+      url: fakeAssistant.TELEGRAM_API_URL,
+      reuseExistingServer: false,
+      env: fakeAssistant,
+    },
+    {
       command: `npm run build && npm run start -- --port ${PORT}`,
       url: `${APP_URL}/api/health`,
       // Always build and start this code fresh. If something already answers on
@@ -163,6 +185,7 @@ export default defineConfig({
         GOOGLE_TOKEN_KEY: randomBytes(32).toString("base64"),
         GOOGLE_ACCOUNTS_URL: FAKE_GOOGLE_URL,
         GOOGLE_API_URL: FAKE_GOOGLE_URL,
+        ...fakeAssistant,
       },
       timeout: 240_000,
     },
@@ -182,6 +205,8 @@ export default defineConfig({
         GOOGLE_TOKEN_KEY: "",
         GOOGLE_ACCOUNTS_URL: "",
         GOOGLE_API_URL: "",
+        // Nor the fake Telegram and AI.
+        ...noAssistant,
         NEXT_PUBLIC_VAPID_PUBLIC_KEY: productionPushKeys.publicKey,
         VAPID_PRIVATE_KEY: productionPushKeys.privateKey,
         VAPID_SUBJECT: "https://localhost",
