@@ -187,10 +187,10 @@ No setup task: no new package, secret or Vercel setting.
     - Integration: sent twice, also at the same moment; two adults at once; a category deleted meanwhile is named; the current month, a month over 10 years back, 1,001 rows and day 31 in a 30-day month are refused; 1,000 rows within 20 seconds; the month's totals and each category's match (SC-002).
   - **How to test manually**: nothing to see; the tests are the check.
 
-- [ ] T007 [P] [US3] [US6] Add finance's answers for the import: remembered matches and likely repeats, in src/modules/finance/queries/findImportRepeats.ts
+- [x] T007 [P] [US3] [US6] Add finance's answers for the import: remembered matches and likely repeats, in src/modules/finance/queries/findImportRepeats.ts
   - **Blocked by**: T006
   - **Covers**: AC-3.7 (server part), AC-6.2 (server part)
-  - **Files**: src/modules/finance/queries/findImportRepeats.ts, getImportAnswers.ts (new), index.ts; tests/integration/import-answers.test.ts (new), tests/integration/finance-access.test.ts
+  - **Files**: src/modules/finance/queries/findImportRepeats.ts, getImportAnswers.ts (new), schemas.ts, index.ts; tests/integration/import-answers.test.ts (new), tests/integration/finance-access.test.ts
   - **Acceptance criteria**:
     - `findImportRepeats` follows [research R7](research.md#r7-likely-repeats), for one month, and says when that month was last imported, undone imports left out.
     - `getImportAnswers` follows [research R9](research.md#r9-remembered-answers): a match to a deleted category or a member who left isn't offered.

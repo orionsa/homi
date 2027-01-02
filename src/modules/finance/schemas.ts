@@ -408,6 +408,16 @@ const importMatchSchema = z.discriminatedUnion("kind", [
 ]);
 export type ImportMatch = z.infer<typeof importMatchSchema>;
 
+/** What the page asks to be reminded of: its tables' titles and its old names (spec 015, AC-6.1, AC-6.2). */
+export const importAnswersAskedSchema = z.object({
+  titles: z.string().max(2_000).array().max(50),
+  names: z
+    .object({ kind: z.enum(["category", "must", "income"]), oldName: oldNameSchema })
+    .array()
+    .max(3_000),
+});
+export type ImportAnswersAsked = z.input<typeof importAnswersAskedSchema>;
+
 /**
  * One past month from an old spreadsheet (spec 015, contracts/import.md). A row
  * has only a day, so it can't be in another month; whether the month has that

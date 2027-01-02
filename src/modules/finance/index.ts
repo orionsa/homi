@@ -91,6 +91,8 @@ export {
   type RecurringIncome,
 } from "./queries/income";
 export { getRefund, type RefundDetails } from "./queries/getRefund";
+export { findImportRepeats } from "./queries/findImportRepeats";
+export { getImportAnswers, type ImportAnswers } from "./queries/getImportAnswers";
 export { listBills } from "./queries/listBills";
 export { getBillLinks, type BillLink } from "./queries/getBillLinks";
 export {
@@ -203,6 +205,9 @@ export {
   importSchema,
   MAX_IMPORT_ROWS,
   type ImportInput,
+  type ImportAnswersAsked,
+  type ImportMatch,
+  importAnswersAskedSchema,
   EXPENSE_SOURCES,
   expenseOriginSchema,
   type ExpenseOrigin,

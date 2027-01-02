@@ -113,6 +113,10 @@ const lists: Record<string, (tx: Transaction) => Promise<unknown>> = {
   listTags: (tx) => finance.listTags(tx),
   // Spec 011, T003: every month at once, for the Google Sheets export.
   getMonthsForExport: (tx) => finance.getMonthsForExport(tx, { to: T }),
+  // Spec 015, T007: what an import asks about its month, and its remembered answers.
+  findImportRepeats: (tx) => finance.findImportRepeats(tx, T),
+  getImportAnswers: (tx) =>
+    finance.getImportAnswers(tx, { titles: ["date"], names: [{ kind: "income", oldName: "a" }] }),
 };
 
 /**

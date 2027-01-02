@@ -67,7 +67,7 @@ importMoney(tx, input: ImportInput): Promise<ImportResult>
 undoImport(tx, importId): Promise<void>
 listImports(tx): Promise<ImportSummary[]>        // newest first, undone ones included, with "changed since"
 getImportAnswers(tx, asked): Promise<ImportAnswers>
-findImportRepeats(tx, month): Promise<ImportRepeats>
+findImportRepeats(tx, month): Promise<ImportRepeats & { lastImportedAt }>
 ```
 
 `ImportInput`:
