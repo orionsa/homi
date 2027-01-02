@@ -3,6 +3,7 @@ import {
   findTables,
   suggestColumns,
   tableAt,
+  titlesKey,
   withoutAbsent,
   type CategoryTarget,
   type ColumnRole,
@@ -31,7 +32,24 @@ export type ImportFile = SpreadsheetTabs & { fileId: string };
 export const STEPS = ["start", "tables", "match", "review", "preview"] as const;
 export type Step = (typeof STEPS)[number];
 
-export type TableDraft = TableShape & TableAnswer;
+/** `remembered`: filled in as in an earlier import (AC-6.1), and not changed since. */
+export type TableDraft = TableShape & TableAnswer & { remembered: boolean };
+
+/** What an earlier import answered about the names in these tables (AC-6.2). */
+export type Remembered = {
+  categories: ReadonlyMap<string, CategoryTarget | "skip">;
+  must: ReadonlyMap<string, boolean>;
+  incomes: ReadonlyMap<string, IncomeAnswer>;
+};
+/** Whose income a line is, or that it isn't imported. */
+export type IncomeAnswer = { memberId: string | null } | "skip";
+
+/** Remembered answers as the server sends them. */
+export type KnownLayout = TableAnswer & { titles: string };
+export type KnownMatch =
+  | { kind: "category"; oldName: string; to: CategoryTarget | "skip" }
+  | { kind: "must"; oldName: string; isMust: boolean }
+  | { kind: "income"; oldName: string; to: IncomeAnswer };
 
 export type Answers = {
   /** Empty until the adult chooses them: nothing suggests a month (AC-1.5). */
@@ -47,8 +65,10 @@ export type Answers = {
   categories: ReadonlyMap<string, CategoryTarget | "skip">;
   newCategories: readonly NewCategory[];
   must: ReadonlyMap<string, boolean>;
-  /** The ticked income lines, with whose each is. */
-  incomes: ReadonlyMap<string, { memberId: string | null }>;
+  /** The income lines the adult ticked, with whose each is, or unticked. */
+  incomes: ReadonlyMap<string, IncomeAnswer>;
+  /** What the same names were in an earlier import. What the adult chose now comes first. */
+  remembered: Remembered;
   /** Who paid all the expenses (AC-1.11). */
   payerId: string;
   /** What's already in Homi in the month, looked up when the matching is done (AC-3.7). */
@@ -75,6 +95,7 @@ export const firstAnswers = (tabs: readonly { id: number }[], me: string): Answe
   newCategories: [],
   must: new Map(),
   incomes: new Map(),
+  remembered: { categories: new Map(), must: new Map(), incomes: new Map() },
   payerId: me,
   repeats: null,
   decisions: new Map(),
@@ -127,12 +148,48 @@ export const chooseTab = (answers: Answers, tabId: number | null): Answers =>
 export const wouldLoseByTab = (answers: Answers): boolean =>
   answers.tablesChanged || answers.decisions.size > 0;
 
-/** The tab's cells, with the tables Homi finds in it and what they probably are. */
-export const withTab = (answers: Answers, tab: SheetTab): Answers => ({
+/** How many tables' answers can be remembered at once. */
+export const MAX_TABLES = 50;
+
+/** The column titles of the tables Homi finds in a tab, to ask whether they were imported before. */
+export const titlesIn = (tab: SheetTab): string[] =>
+  [...new Set(findTables(tab).flatMap((table) => titlesKey(table) ?? []))].slice(0, MAX_TABLES);
+
+/**
+ * The tab's cells, with the tables Homi finds in it and what each is: as in an
+ * earlier import of a table with the same titles (AC-6.1), or what it probably is.
+ */
+export const withTab = (
+  answers: Answers,
+  tab: SheetTab,
+  known: readonly KnownLayout[] = [],
+): Answers => ({
   ...answers,
   tab,
-  tables: findTables(tab).map((table) => draftOf(table)),
+  tables: findTables(tab).map((table) => {
+    const titles = titlesKey(table);
+    const before = titles === null ? undefined : known.find((each) => each.titles === titles);
+    return before
+      ? { ...draftOf(table), kind: before.kind, columns: before.columns, remembered: true }
+      : draftOf(table);
+  }),
   tablesChanged: false,
+});
+
+/** Keeps what an earlier import answered about these tables' names (AC-6.2). */
+export const withRemembered = (answers: Answers, known: readonly KnownMatch[]): Answers => ({
+  ...answers,
+  remembered: {
+    categories: new Map(
+      known.flatMap((each) => (each.kind === "category" ? [[each.oldName, each.to]] : [])),
+    ),
+    must: new Map(
+      known.flatMap((each) => (each.kind === "must" ? [[each.oldName, each.isMust]] : [])),
+    ),
+    incomes: new Map(
+      known.flatMap((each) => (each.kind === "income" ? [[each.oldName, each.to]] : [])),
+    ),
+  },
 });
 
 const draftOf = (table: FoundTable): TableDraft => ({
@@ -140,11 +197,12 @@ const draftOf = (table: FoundTable): TableDraft => ({
   lastColumn: table.lastColumn,
   titleRow: table.titleRow,
   ...suggestColumns(table),
+  remembered: false,
 });
 
 const replace = (answers: Answers, index: number, table: TableDraft): Answers => ({
   ...answers,
-  tables: answers.tables.map((each, at) => (at === index ? table : each)),
+  tables: answers.tables.map((each, at) => (at === index ? { ...table, remembered: false } : each)),
   tablesChanged: true,
 });
 

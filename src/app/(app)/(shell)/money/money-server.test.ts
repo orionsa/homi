@@ -63,7 +63,7 @@ describe("after a money change", () => {
       join(process.cwd(), "src/app/(app)/(shell)/shopping/lists/[id]/finish/actions.ts"),
     ];
     // Spec 015: these only read.
-    const reading = ["findRepeatsAction"];
+    const reading = ["findRepeatsAction", "loadAnswersAction"];
     let saving = 0;
     for (const file of actions) {
       for (const action of readFileSync(file, "utf8")

@@ -33,11 +33,16 @@ export function TablesStep({
   onChange,
   onBack,
   onNext,
+  loading,
+  failed,
 }: {
   answers: Answers;
   onChange: (answers: Answers) => void;
   onBack: () => void;
   onNext: () => void;
+  /** Going on looks up what the same names were in an earlier import. */
+  loading: boolean;
+  failed: boolean;
 }) {
   const t = useTranslations("import");
   const [asked, setAsked] = useState(false);
@@ -70,8 +75,11 @@ export function TablesStep({
                     ? "oneTableNeeded"
                     : "columnsNeeded",
                 )
-              : undefined
+              : failed
+                ? t("problems.offline")
+                : undefined
         }
+        loading={loading}
         onBack={onBack}
         onNext={() => {
           setAsked(true);
@@ -125,6 +133,7 @@ function TableCard({
             })}
           </Text>
           <Text tone="muted">{t("tableRows", { count: table.rows.length })}</Text>
+          {draft.remembered ? <Text>{t("rememberedTable")}</Text> : null}
         </div>
 
         <ul

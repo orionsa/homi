@@ -7,13 +7,14 @@ import { formatMonthName, isolate } from "@/lib/format";
 import { importableMonths, type Day, type Month } from "@/lib/months";
 import { Button, Card, Dialog, Select, Text } from "@/ui";
 
-import { findRepeatsAction, readTabAction, type ReadProblem } from "../actions";
+import { findRepeatsAction, loadAnswersAction, readTabAction, type ReadProblem } from "../actions";
 import {
   chooseMonth,
   chooseTab,
   chooseYear,
   monthChosen,
   monthsIn,
+  titlesIn,
   withTab,
   wouldLoseByMonth,
   wouldLoseByTab,
@@ -93,10 +94,16 @@ export function MonthAndTab({
     const read = await readTabAction({ fileId: file.fileId, tabId: answers.tabId }).catch(
       () => null,
     );
+    // Whether tables like these were imported before (AC-6.1).
+    const titles = read?.ok ? titlesIn(read.tab) : [];
+    const known =
+      titles.length === 0
+        ? { layouts: [] }
+        : await loadAnswersAction({ titles, names: [] }).catch(() => null);
     setReading(false);
-    if (read === null) return setProblem("offline");
+    if (read === null || known === null) return setProblem("offline");
     if (!read.ok) return setProblem(read.problem);
-    onChange(withTab(answers, read.tab));
+    onChange(withTab(answers, read.tab, known.layouts));
     onNext();
   }
 

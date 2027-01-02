@@ -65,7 +65,7 @@ export function MatchStep({
               </Text>
               <Text tone="muted">{t("mustText")}</Text>
             </div>
-            {must.map(({ key, value, rows, isMust }) => (
+            {must.map(({ key, value, rows, isMust, remembered }) => (
               <div key={key} className="flex flex-col gap-1">
                 <SegmentedControl
                   legend={t("mustValue", { value: isolate(value), count: rows })}
@@ -76,6 +76,11 @@ export function MatchStep({
                   value={isMust === null ? null : isMust ? "must" : "nice"}
                   onChange={(chosen) => onChange(matchMust(answers, key, chosen === "must"))}
                 />
+                {remembered ? (
+                  <Text variant="caption" tone="muted">
+                    {t("rememberedValue")}
+                  </Text>
+                ) : null}
                 {asked && isMust === null ? <Text tone="danger">{t("chooseThis")}</Text> : null}
               </div>
             ))}

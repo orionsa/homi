@@ -11,10 +11,14 @@ import { formatDate } from "@/lib/format";
 import { cut, type ImportRepeats, type SheetTab } from "@/lib/sheet-import";
 import {
   findImportRepeats,
+  getImportAnswers,
   importMoney,
   isFinanceError,
   monthSchema,
   type FinanceErrorCode,
+  type ImportAnswersAsked,
+  type ImportLayout,
+  type ImportMatch,
   type ImportInput,
   type ImportResult,
 } from "@/modules/finance";
@@ -22,6 +26,8 @@ import { TabTooBigError } from "@/modules/google";
 
 import { afterMoneyChange, moneyErrorOf } from "../money-server";
 import { currentVisit, IMPORT_PATH, importAction, whyUnreadable } from "./import-server";
+import { importHouse } from "./new/import-house";
+import type { ImportHouse } from "./new/import-matches";
 
 /**
  * The import's actions (spec 015; contracts/import.md). Behind the `finance`
@@ -68,6 +74,20 @@ export async function findRepeatsAction(
     repeats: { expenses, incomes },
     lastImportedOn: lastImportedAt ? formatDate(lastImportedAt, house.timeZone) : null,
   };
+}
+
+/**
+ * What the house answered in earlier imports about these tables and old names
+ * (AC-6.1, AC-6.2), with the house's categories and adults as they are now.
+ */
+export async function loadAnswersAction(
+  asked: ImportAnswersAsked,
+): Promise<{ layouts: ImportLayout[]; matches: ImportMatch[]; house: ImportHouse }> {
+  const { user, member } = await importAction();
+  return withUserTransaction(user, async (tx) => ({
+    ...(await getImportAnswers(tx, asked)),
+    house: await importHouse(tx, member.id),
+  }));
 }
 
 /** What the page sends: everything but the spreadsheet's id, which comes from the cookie. */

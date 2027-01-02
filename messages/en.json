@@ -2629,7 +2629,11 @@
     "noAnswerTitle": "Homi doesn't know if it was saved",
     "noAnswerText": "The connection was lost after you tapped Import. Try again: nothing can be imported twice.",
     "chooseInNewTab": "Your answers are still here. Choose the same spreadsheet again in the new window, close it, come back here and try again.",
-    "leaveUnknownText": "It may already have been saved. You'll see it in that month in Money."
+    "leaveUnknownText": "It may already have been saved. You'll see it in that month in Money.",
+    "rememberedTable": "Filled in as last time. You can change it.",
+    "asLastTime": "{rows} · as last time",
+    "rememberedValue": "As last time",
+    "anotherMonth": "Import another month"
   },
   "googleCalendar": {
     "title": "Google Calendar",

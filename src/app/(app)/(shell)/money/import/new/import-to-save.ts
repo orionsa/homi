@@ -2,7 +2,7 @@ import type { Month } from "@/lib/months";
 import { titlesKey, type ImportRow } from "@/lib/sheet-import";
 
 import type { ImportToSave } from "../actions";
-import { importTables, type Answers, type ImportFile } from "./import-answers";
+import { importTables, MAX_TABLES, type Answers, type ImportFile } from "./import-answers";
 import type { Matching } from "./import-matches";
 import type { Review } from "./import-review";
 
@@ -52,10 +52,12 @@ export function importToSave({
       memberId: row.memberId,
       description: row.description,
     })),
-    layouts: importTables(answers).flatMap(({ table, kind, columns }) => {
-      const titles = titlesKey(table);
-      return titles === null ? [] : [{ titles, kind, columns }];
-    }),
+    layouts: importTables(answers)
+      .flatMap(({ table, kind, columns }) => {
+        const titles = titlesKey(table);
+        return titles === null ? [] : [{ titles, kind, columns }];
+      })
+      .slice(0, MAX_TABLES),
     matches: [
       ...matching.categories.flatMap(({ key, to }) =>
         to === null || (to !== "skip" && "ref" in to && !needed.has(to.ref))

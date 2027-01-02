@@ -9,13 +9,14 @@ import type { Day } from "@/lib/months";
 import { useUnsavedChanges } from "@/lib/use-unsaved-changes";
 import { Button, Card, Dialog, Steps, Text } from "@/ui";
 
-import { findRepeatsAction, leaveImportAction } from "../actions";
+import { findRepeatsAction, leaveImportAction, loadAnswersAction } from "../actions";
 import { Done } from "./Done";
 import {
   firstAnswers,
   monthChosen,
   STEPS,
   stepShown,
+  withRemembered,
   type ImportFile,
   type Step,
 } from "./import-answers";
@@ -30,6 +31,9 @@ import { ReviewStep } from "./ReviewStep";
 import { TablesStep } from "./TablesStep";
 import { useSaveImport } from "./use-save-import";
 
+/** How many names can be asked about at once; a month has far fewer. */
+const MAX_NAMES = 3_000;
+
 /**
  * The steps of an import (spec 015, contracts/import.md "The steps"; research
  * R4). Everything the adult answers is kept here, in the page, until Import:
@@ -38,21 +42,40 @@ import { useSaveImport } from "./use-save-import";
  * The step is in the address (`?step=`), so the phone's own Back goes one step
  * back. After a reload the answers are gone, and the first step shows.
  */
-export function ImportSteps({
+export function ImportSteps(props: StepsProps) {
+  // Another month starts from nothing, with the same spreadsheet (AC-6.3):
+  // no month, tab or decision is carried over (FR-006).
+  const [round, setRound] = useState(0);
+  return (
+    <OneImport
+      key={round}
+      {...props}
+      onAnother={() => {
+        window.history.pushState(null, "", "?step=start");
+        setRound(round + 1);
+      }}
+    />
+  );
+}
+
+type StepsProps = { file: ImportFile; today: Day; house: ImportHouse };
+
+function OneImport({
   file,
   today,
-  house: inHomi,
-}: {
-  file: ImportFile;
-  today: Day;
-  house: ImportHouse;
-}) {
+  house: atFirst,
+  onAnother,
+}: StepsProps & { onAnother: () => void }) {
   const t = useTranslations("import");
   const errors = useTranslations("financeErrors");
   const locale = useLocale();
-  const [answers, setAnswers] = useState(() => firstAnswers(file.tabs, inHomi.me));
+  const [answers, setAnswers] = useState(() => firstAnswers(file.tabs, atFirst.me));
   const [leaving, setLeaving] = useState(false);
   const [left, setLeft] = useState(false);
+  /** The house as it is now: categories can have changed since the page was opened. */
+  const [houseNow, setHouseNow] = useState<ImportHouse | null>(null);
+  const inHomi = houseNow ?? atFirst;
+  const [remembering, setRemembering] = useState<"no" | "yes" | "failed">("no");
   const [lookingUp, setLookingUp] = useState<"no" | "yes" | "failed">("no");
   const [id] = useState(() => crypto.randomUUID());
   const { saving, unanswered, send } = useSaveImport();
@@ -108,6 +131,23 @@ export function ImportSteps({
   };
   const common = { answers, onChange: setAnswers };
 
+  /** Looks up what these tables' names were in an earlier import, and goes on to them. */
+  async function toMatch() {
+    if (matching === null) return;
+    setRemembering("yes");
+    const names = [
+      ...matching.categories.map(({ key }) => ({ kind: "category" as const, oldName: key })),
+      ...matching.must.map(({ key }) => ({ kind: "must" as const, oldName: key })),
+      ...matching.incomes.map(({ key }) => ({ kind: "income" as const, oldName: key })),
+    ].slice(0, MAX_NAMES);
+    const known = await loadAnswersAction({ titles: [], names }).catch(() => null);
+    setRemembering(known ? "no" : "failed");
+    if (!known) return;
+    setHouseNow(known.house);
+    setAnswers((now) => withRemembered(now, known.matches));
+    go("match");
+  }
+
   /** Looks up what's already in Homi, each time anew, and goes on to the rows that need a decision. */
   async function toReview() {
     if (month === null) return;
@@ -134,7 +174,9 @@ export function ImportSteps({
       })
     : undefined;
 
-  if (saving.phase === "done") return <Done month={saving.month} result={saving.result} />;
+  if (saving.phase === "done") {
+    return <Done month={saving.month} result={saving.result} onAnother={onAnother} />;
+  }
   const sending = saving.phase === "sending";
   return (
     <div ref={top} tabIndex={-1} className="flex flex-col gap-6 outline-none">
@@ -170,7 +212,13 @@ export function ImportSteps({
             <MonthAndTab {...common} file={file} today={today} onNext={() => go("tables")} />
           ) : null}
           {step === "tables" ? (
-            <TablesStep {...common} onBack={back} onNext={() => go("match")} />
+            <TablesStep
+              {...common}
+              onBack={back}
+              onNext={() => void toMatch()}
+              loading={remembering === "yes"}
+              failed={remembering === "failed"}
+            />
           ) : null}
           {step === "match" && matching ? (
             <MatchStep

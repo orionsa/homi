@@ -316,10 +316,10 @@ No setup task: no new package, secret or Vercel setting.
 
 **Independent test**: quickstart scenario 2.
 
-- [ ] T012 [US6] Fill in remembered answers and add "Import another month", in (shell)/money/import/new/ImportSteps.tsx
+- [x] T012 [US6] Fill in remembered answers and add "Import another month", in (shell)/money/import/new/ImportSteps.tsx
   - **Blocked by**: T011
   - **Covers**: AC-6.1, AC-6.2, AC-6.3
-  - **Files**: (shell)/money/import/new/ImportSteps.tsx, MonthAndTab.tsx, TablesStep.tsx, MatchStep.tsx, Done.tsx, import-answers.ts and its test; actions.ts (`loadAnswers`); messages/he.json, messages/en.json; tests/e2e/import-again.spec.ts (new); docs/architecture/architecture.md (change-log line)
+  - **Files**: (shell)/money/import/new/ImportSteps.tsx, MonthAndTab.tsx, TablesStep.tsx, MatchStep.tsx, CategoryMatch.tsx, IncomeMatch.tsx, Done.tsx, import-answers.ts, import-matches.ts, import-remembered.test.ts (new); actions.ts (`loadAnswers`); messages/he.json, messages/en.json; tests/e2e/import-again.spec.ts (new); docs/architecture/architecture.md (change-log line)
   - **Acceptance criteria**:
     - Filled-in answers are marked as remembered and can be changed. A step with nothing left to answer can be passed with one tap.
     - The month and the review's decisions are never remembered or filled in.

@@ -44,11 +44,11 @@ export const MAX_CATEGORIES = 24;
 /** The longest name a category can have, as finance's own rule. */
 export const MAX_CATEGORY_NAME = 30;
 
-/** How an old name got its answer; null while it has none. */
-export type Source = "chosen" | "equal" | null;
+/** How an old name got its answer; null while it has none. `remembered`: as in an earlier import. */
+export type Source = "chosen" | "remembered" | "equal" | null;
 export type CategoryMatch = OldName & { to: CategoryTarget | "skip" | null; source: Source };
-export type MustMatch = MustValue & { isMust: boolean | null };
-export type IncomeMatch = OldName & { to: { memberId: string | null } | null };
+export type MustMatch = MustValue & { isMust: boolean | null; remembered: boolean };
+export type IncomeMatch = OldName & { to: { memberId: string | null } | null; remembered: boolean };
 
 export type Matching = {
   rows: ReadRow[];
@@ -73,12 +73,19 @@ export function matchingOf(answers: Answers, month: Month, house: ImportHouse): 
   const categories = oldCategories(rows).map((old) => categoryMatch(answers, house, old));
   const must = mustValues(rows).map((value) => ({
     ...value,
-    isMust: answers.must.get(value.key) ?? value.suggested,
+    isMust:
+      answers.must.get(value.key) ?? answers.remembered.must.get(value.key) ?? value.suggested,
+    remembered: !answers.must.has(value.key) && answers.remembered.must.has(value.key),
   }));
-  const incomes = incomeLines(rows).map((line) => ({
-    ...line,
-    to: answers.incomes.get(line.key) ?? null,
-  }));
+  const incomes = incomeLines(rows).map((line) => {
+    const chosen = answers.incomes.get(line.key);
+    const to = chosen ?? answers.remembered.incomes.get(line.key) ?? "skip";
+    return {
+      ...line,
+      to: to === "skip" ? null : to,
+      remembered: chosen === undefined && answers.remembered.incomes.has(line.key),
+    };
+  });
 
   const used = new Set(
     categories.flatMap(({ to }) => (to !== null && to !== "skip" && "ref" in to ? [to.ref] : [])),
@@ -115,6 +122,10 @@ function categoryMatch(answers: Answers, house: ImportHouse, old: OldName): Cate
   if (chosen !== undefined && stillThere(chosen, house)) {
     return { ...old, to: chosen, source: "chosen" };
   }
+  const before = answers.remembered.categories.get(old.key);
+  if (before !== undefined && stillThere(before, house)) {
+    return { ...old, to: before, source: "remembered" };
+  }
   // Only an equal name is matched by itself (AC-2.2); a row without one never is (AC-2.4).
   const equal =
     old.key === ""
@@ -141,12 +152,8 @@ function nameProblem(
   return taken ? "taken" : null;
 }
 
-const changed = <V>(map: ReadonlyMap<string, V>, key: string, value: V | null) => {
-  const next = new Map(map);
-  if (value === null) next.delete(key);
-  else next.set(key, value);
-  return next;
-};
+const changed = <V>(map: ReadonlyMap<string, V>, key: string, value: V) =>
+  new Map(map).set(key, value);
 
 /** Says what an old name is. */
 export const matchCategory = (
@@ -178,4 +185,4 @@ export const matchIncome = (
   answers: Answers,
   key: string,
   to: { memberId: string | null } | null,
-): Answers => ({ ...answers, incomes: changed(answers.incomes, key, to) });
+): Answers => ({ ...answers, incomes: changed(answers.incomes, key, to ?? "skip") });

@@ -20,7 +20,8 @@ const NEW = "new";
 
 /**
  * Every old category name with its rows and money, and its category in Homi
- * (spec 015, AC-2.1 to AC-2.4). Only an equal name is matched already.
+ * (spec 015, AC-2.1 to AC-2.4). Only an equal name, or one
+ * from an earlier import, is matched already.
  */
 export function CategoryMatches({ answers, onChange, house, matching, showErrors }: MatchProps) {
   const t = useTranslations("import");
@@ -76,7 +77,9 @@ export function CategoryMatches({ answers, onChange, house, matching, showErrors
                   hint={
                     old.source === "equal"
                       ? t("matchedByName", { rows: rowsAndSum(old) })
-                      : rowsAndSum(old)
+                      : old.source === "remembered"
+                        ? t("asLastTime", { rows: rowsAndSum(old) })
+                        : rowsAndSum(old)
                   }
                   error={showErrors && old.to === null ? t("chooseThis") : undefined}
                   value={valueOf(old.to)}

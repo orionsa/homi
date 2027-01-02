@@ -53,7 +53,7 @@ function IncomeLine({ line, answers, onChange, house }: MatchProps & { line: Inc
         />
         <div className="ms-8">
           <Text variant="caption" tone="muted" id={detailsId}>
-            {rowsAndSum(line)}
+            {line.remembered ? t("asLastTime", { rows: rowsAndSum(line) }) : rowsAndSum(line)}
           </Text>
         </div>
       </div>

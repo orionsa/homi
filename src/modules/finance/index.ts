@@ -207,6 +207,7 @@ export {
   MAX_IMPORT_ROWS,
   type ImportInput,
   type ImportAnswersAsked,
+  type ImportLayout,
   type ImportMatch,
   importAnswersAskedSchema,
   EXPENSE_SOURCES,

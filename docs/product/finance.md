@@ -170,6 +170,8 @@ Any adult can bring a past month from an old spreadsheet in their own Google Dri
 
 Imported expenses and income are ordinary ones, marked "Came from an import". They start no recurring bill or income and send no budget alerts.
 
+**The next month is quicker:** "Import another month" goes on with the same spreadsheet. Tables with the same column titles and names matched before are filled in as last time, marked so, and can be changed. The month and the decisions about rows are never remembered. A name whose category was deleted, or whose member left, has to be matched again.
+
 ## Phase 2
 
 - A "what actually left the account" view of each month.
