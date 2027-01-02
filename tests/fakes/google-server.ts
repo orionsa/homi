@@ -7,6 +7,9 @@
  *   account can see, unique tab names, and a `batchUpdate` that applies whole
  *   or not at all. A calendar entry's id can't be used twice, not even after it
  *   was deleted. A request in a shape Google wouldn't take is refused.
+ * - **The file chooser** (spec 015): with `trigger_onepick`, its screen lists
+ *   spreadsheets to choose from. A file a person made (`addSpreadsheet`) stays
+ *   invisible to Homi until it's chosen there, and the access given is short.
  * - **Told to misbehave**: `mode` makes every API call busy, failing or slow, or
  *   (`losing`) does the work and hangs up without an answer;
  *   `setAccountMode` does so for one account, and can keep its calls waiting
@@ -25,6 +28,7 @@ import type { AddressInfo } from "node:net";
 import { z } from "zod";
 
 const DRIVE_FILE = "https://www.googleapis.com/auth/drive.file";
+const SPREADSHEET = "application/vnd.google-apps.spreadsheet";
 const CALENDAR = "https://www.googleapis.com/auth/calendar.app.created";
 
 /** Text only the fake writes, so a test can prove it reached no log or screen. */
@@ -182,6 +186,10 @@ export type FakeTab = {
   rightToLeft: boolean;
   rowCount: number;
   columnCount: number;
+  /** Hidden in Google Sheets. */
+  hidden?: boolean;
+  /** A chart on a tab of its own, which has no cells. */
+  chart?: boolean;
   metadata: z.infer<typeof markerSchema>[];
   rows: FakeCell[][];
 };
@@ -191,11 +199,13 @@ export type FakeSpreadsheet = {
   /** The Google account whose Drive it's in. */
   owner: string;
   trashed: boolean;
+  /** Homi may use it: it made the file, or the person chose it for Homi. */
+  open: boolean;
   tabs: FakeTab[];
 };
 
 type Grant = { email: string; scope: string };
-type Code = Grant & { redirectUri: string; challenge: string };
+type Code = Grant & { redirectUri: string; challenge: string; short: boolean };
 export type FakeMode = "ok" | "busy" | "failing" | "slow" | "losing";
 const MODES: readonly FakeMode[] = ["ok", "busy", "failing", "slow", "losing"];
 /** One answer to give instead of the real one: a status, with Google's reason. */
@@ -230,7 +240,17 @@ export type FakeGoogle = {
     files?: boolean;
     /** The Calendar permission ticked. False when left out. */
     calendar?: boolean;
+    /** From the file chooser: access for an hour, with no lasting part. */
+    short?: boolean;
   }): string;
+  /** The person makes a spreadsheet of their own, which Homi can't see until it's chosen. Returns its id. */
+  addSpreadsheet(input: {
+    owner: string;
+    title: string;
+    tabs: readonly { title: string; hidden?: boolean; chart?: boolean }[];
+  }): string;
+  /** The person chooses it for Homi, as in Google's file chooser. */
+  choose(fileId: string): void;
   /** The person takes Homi's access away in their Google account. */
   withdraw(email: string): void;
   trash(fileId: string): void;
@@ -291,15 +311,16 @@ export async function startFakeGoogle({
     challenge,
     files = true,
     calendar = false,
+    short = false,
   }) => {
     const code = `fake-code-${random()}`;
     codes.set(code, {
       email,
       redirectUri,
       challenge,
+      short,
       scope: [
-        "openid",
-        "email",
+        ...(short ? [] : ["openid", "email"]),
         ...(files ? [DRIVE_FILE] : []),
         ...(calendar ? [CALENDAR] : []),
       ].join(" "),
@@ -319,6 +340,27 @@ export async function startFakeGoogle({
     const file = spreadsheets.get(fileId);
     if (!file) throw new Error(`The fake Google has no file ${fileId}`);
     return file;
+  };
+
+  const addSpreadsheet: FakeGoogle["addSpreadsheet"] = ({ owner, title, tabs }) => {
+    const id = `fake${random()}`;
+    spreadsheets.set(id, {
+      id,
+      title,
+      owner,
+      trashed: false,
+      open: false,
+      tabs: tabs.map((tab, sheetId) => ({
+        ...tab,
+        sheetId,
+        rightToLeft: false,
+        rowCount: 1000,
+        columnCount: 26,
+        metadata: [],
+        rows: [],
+      })),
+    });
+    return id;
   };
 
   const knownEntry = (calendarId: string, entryId: string) => {
@@ -370,6 +412,7 @@ export async function startFakeGoogle({
     if (grant.redirectUri !== form.get("redirect_uri")) {
       throw new Refusal(400, "redirect_uri_mismatch");
     }
+    if (grant.short) return { ...newAccess(grant), token_type: "Bearer" };
     const refreshToken = `fake-refresh-${random()}`;
     refreshTokens.set(refreshToken, grant);
     const part = (value: unknown) => Buffer.from(JSON.stringify(value)).toString("base64url");
@@ -407,7 +450,7 @@ export async function startFakeGoogle({
     const own = (fileId: string) => {
       const file = spreadsheets.get(fileId);
       // Another account's file looks like no file at all.
-      if (!file || file.owner !== grant.email) throw new Refusal(404, "notFound");
+      if (!file || !file.open || file.owner !== grant.email) throw new Refusal(404, "notFound");
       return file;
     };
     const { pathname } = url;
@@ -426,6 +469,7 @@ export async function startFakeGoogle({
         title: input.properties.title,
         owner: grant.email,
         trashed: false,
+        open: true,
         tabs,
       });
       return { spreadsheetId: id };
@@ -439,12 +483,16 @@ export async function startFakeGoogle({
     }
     const sheet = /^\/v4\/spreadsheets\/([\w-]+)$/.exec(pathname);
     if (request.method === "GET" && sheet) {
+      const file = own(sheet[1]!);
       return {
-        sheets: own(sheet[1]!).tabs.map((tab) => ({
+        properties: { title: file.title },
+        sheets: file.tabs.map((tab) => ({
           // Like Google, a zero id is left out, and so is an empty list.
           properties: {
             ...(tab.sheetId ? { sheetId: tab.sheetId } : {}),
             title: tab.title,
+            sheetType: tab.chart ? "OBJECT" : "GRID",
+            ...(tab.hidden ? { hidden: true } : {}),
             gridProperties: { rowCount: tab.rowCount, columnCount: tab.columnCount },
           },
           ...(tab.metadata.length > 0 ? { developerMetadata: tab.metadata } : {}),
@@ -453,7 +501,9 @@ export async function startFakeGoogle({
     }
     // Only for scripts/check-google-calendar.ts: does the access still work?
     if (request.method === "GET" && pathname === "/drive/v3/files") {
-      const files = [...spreadsheets.values()].filter((each) => each.owner === grant.email);
+      const files = [...spreadsheets.values()].filter(
+        (each) => each.open && each.owner === grant.email,
+      );
       return { files: files.map(({ id }) => ({ id })) };
     }
     const file = /^\/drive\/v3\/files\/([\w-]+)$/.exec(pathname);
@@ -537,6 +587,7 @@ export async function startFakeGoogle({
     const hidden = ["redirect_uri", "state", "code_challenge"]
       .map((name) => `<input type="hidden" name="${name}" value="${escape(query.get(name)!)}">`)
       .join("");
+    if (query.get("trigger_onepick") === "true") return chooserPage(query, hidden, response);
     const asked = query.get("scope")!.split(" ");
     const permissions = [
       { scope: DRIVE_FILE, name: "files", label: "Files Homi creates in Google Drive" },
@@ -561,6 +612,28 @@ export async function startFakeGoogle({
     );
   }
 
+  /** Google's file chooser: every spreadsheet, and Choose or Cancel. */
+  function chooserPage(query: URLSearchParams, hidden: string, response: ServerResponse): void {
+    const problem = chooserProblem(query);
+    if (problem) return page(response, "Fake Google", `<p>${escape(problem)}</p>`, 400);
+    const files = [...spreadsheets.values()]
+      .reverse()
+      .map(
+        (file) =>
+          `<p><label><input name="file" type="checkbox" value="${file.id}"> ${escape(file.title)} (${escape(file.owner)})</label></p>`,
+      );
+    page(
+      response,
+      "Fake Google",
+      `<p>Choose a file for Homi</p>
+      <form action="/consent" method="get">${hidden}
+        ${files.join("") || "<p>No spreadsheets yet: make one on the fake Google's first page</p>"}
+        <button name="answer" value="choose">Choose</button>
+        <button name="answer" value="cancel">Cancel</button>
+      </form>`,
+    );
+  }
+
   function consentAnswer(url: URL, response: ServerResponse): void {
     const query = url.searchParams;
     const redirectUri = query.get("redirect_uri") ?? "";
@@ -575,6 +648,20 @@ export async function startFakeGoogle({
         calendar: query.get("calendar") === "1",
       });
       back.searchParams.set("code", code);
+    } else if (query.get("answer") === "choose") {
+      const files = query.getAll("file").map(known);
+      for (const file of files) file.open = true;
+      const code = issueCode({
+        email: files[0]?.owner ?? "",
+        redirectUri,
+        challenge: query.get("code_challenge") ?? "",
+        files: query.get("files") !== "0",
+        short: true,
+      });
+      back.searchParams.set("code", code);
+      if (files.length > 0) {
+        back.searchParams.set("picked_file_ids", files.map(({ id }) => id).join(","));
+      }
     } else {
       back.searchParams.set("error", "access_denied");
     }
@@ -612,7 +699,8 @@ export async function startFakeGoogle({
       "Fake Google",
       `<form action="/control" method="post">
         <p>Answers now: <strong>${mode}</strong> ${MODES.map((each) => button("mode", each, each)).join(" ")}</p>
-        <h2>Spreadsheets</h2><ul>${files.join("") || "<li>None yet</li>"}</ul>
+        <h2>Spreadsheets</h2>
+        <p>${button("sample", "1", "Make a spreadsheet of your own")}</p><ul>${files.join("") || "<li>None yet</li>"}</ul>
         <h2>Calendars</h2><ul>${withCalendars.join("") || "<li>None yet</li>"}</ul>
       </form>`,
     );
@@ -641,6 +729,20 @@ export async function startFakeGoogle({
     if (account && accountMode) setAccountMode(account, accountMode);
     const email = form.get("withdraw");
     if (email) withdraw(email);
+    if (form.has("sample")) {
+      addSpreadsheet({
+        owner: account ?? "dana.drive@example.com",
+        title: form.get("title") ?? "Old money 2026",
+        tabs: [
+          { title: "January 2026" },
+          { title: "February 2026" },
+          { title: "Old", hidden: true },
+        ],
+      });
+    }
+    // For the browser tests: deleted for good, by its name.
+    const gone = [...spreadsheets.values()].find((each) => each.title === form.get("remove"));
+    if (gone) spreadsheets.delete(gone.id);
     const [calendarId, entryId] = (form.get("changeEntry") ?? form.get("deleteEntry") ?? "").split(
       "|",
     );
@@ -749,6 +851,10 @@ export async function startFakeGoogle({
     },
     setAccountMode,
     issueCode,
+    addSpreadsheet,
+    choose: (fileId) => {
+      known(fileId).open = true;
+    },
     withdraw,
     trash: (fileId) => {
       known(fileId).trashed = true;
@@ -854,6 +960,15 @@ function consentProblem(query: URLSearchParams): string | null {
   for (const name of ["client_id", "scope", "state", "code_challenge"]) {
     if (!query.get(name)) return `${name} is missing`;
   }
+  return null;
+}
+
+/** What Google asks of an app that wants its file chooser (spec 015, research R1). */
+function chooserProblem(query: URLSearchParams): string | null {
+  if (query.get("scope") !== DRIVE_FILE) return "The chooser takes the drive.file scope alone";
+  if (query.get("prompt") !== "consent") return "The chooser needs prompt=consent";
+  if (query.get("access_type") !== "online") return "Homi asks for short access only";
+  if (query.get("mimetypes") !== SPREADSHEET) return "Homi asks for spreadsheets only";
   return null;
 }
 

@@ -2,9 +2,10 @@
 // spreadsheets Homi made for them and their runs (spec 011), and their own
 // connection to Google Calendar (spec 013; contracts/google-module.md of both).
 // Other code imports only from here ("@/modules/google").
-export { consentAddress } from "./client/consent";
+export { chooseSpreadsheetAddress, consentAddress } from "./client/consent";
 export { GoogleCallError, type GoogleClient, type GoogleGrant } from "./client/google-client";
 export { httpGoogleClient } from "./client/http";
+export { sheetReader, type SheetReader } from "./client/sheet-reader";
 export { googleSettings, type GoogleSettings } from "./client/settings";
 export { connectCalendar } from "./commands/calendar/connect";
 export { disconnectCalendar } from "./commands/calendar/disconnect";
@@ -38,6 +39,8 @@ export {
   sameValue,
   signState,
   STATE_MINUTES,
+  type ConnectionPurpose,
   type ConnectPurpose,
   type ConnectState,
 } from "./rules/state";
+export { openVisit, sealVisit, VISIT_MINUTES, type Visit } from "./rules/visit";

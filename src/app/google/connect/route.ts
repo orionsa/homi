@@ -5,7 +5,13 @@ import type { NextRequest } from "next/server";
 import { getMembership } from "@/lib/auth";
 import { parseEnv } from "@/lib/env";
 import { log } from "@/lib/log";
-import { consentAddress, googleSettings, signState, type ConnectPurpose } from "@/modules/google";
+import {
+  chooseSpreadsheetAddress,
+  consentAddress,
+  googleSettings,
+  signState,
+  type ConnectPurpose,
+} from "@/modules/google";
 
 import {
   isVisitReleased,
@@ -16,18 +22,20 @@ import {
   setCookies,
 } from "../round-trip";
 
-/** What the visit is for: `?for=calendar`, or the export without it. Null for anything else. */
+/** What the visit is for: `?for=calendar`, `?for=import`, or the export without it. Null for anything else. */
 function purposeAsked(request: NextRequest): ConnectPurpose | null {
   const asked = request.nextUrl.searchParams.getAll("for");
   if (asked.length === 0) return "drive";
-  return asked.length === 1 && asked[0] === "calendar" ? "calendar" : null;
+  const [only, ...more] = asked;
+  return more.length === 0 && (only === "calendar" || only === "import") ? only : null;
 }
 
 /**
  * "Connect Google Drive" (spec 011, AC-1.2) and "Connect Google Calendar"
- * (spec 013, AC-1.2; contracts/routes.md of both): remembers two random values
- * in the browser and sends the person to Google's screen, which asks for that
- * one permission. For a signed-in adult; anyone else gets "not found".
+ * (spec 013, AC-1.2; contracts/routes.md of both), and "Choose a spreadsheet"
+ * (spec 015, AC-1.1): remembers two random values in the browser and sends the
+ * person to Google's screen, which asks for that one permission, or to
+ * Google's file chooser. For a signed-in adult; anyone else gets "not found".
  */
 export async function GET(request: NextRequest) {
   const env = parseEnv(process.env);
@@ -58,11 +66,10 @@ export async function GET(request: NextRequest) {
     settings.tokenKey,
     new Date(),
   );
-  const address = consentAddress(settings, {
-    purpose,
-    redirectUri,
-    state,
-    verifier,
-  });
+  const visit = { redirectUri, state, verifier };
+  const address =
+    purpose === "import"
+      ? chooseSpreadsheetAddress(settings, visit)
+      : consentAddress(settings, { purpose, ...visit });
   return setCookies(redirectTo(address), env, { nonce, verifier });
 }

@@ -6,6 +6,7 @@ import { describeError, log } from "@/lib/log";
 
 import { GoogleCallError } from "@/modules/google/client/google-client";
 import { httpGoogleClient } from "@/modules/google/client/http";
+import { sheetReader } from "@/modules/google/client/sheet-reader";
 import { googleSettings } from "@/modules/google/client/settings";
 import type { CalendarEntry } from "@/modules/google/rules/calendar-entry";
 import type { Tab, Workbook } from "@/modules/google/rules/workbook";
@@ -556,5 +557,61 @@ describe("the settings", () => {
       "https://www.googleapis.com/drive/v3/files",
       "https://www.googleapis.com/calendar/v3/calendars",
     ]);
+  });
+});
+
+describe("a visit to choose a spreadsheet (spec 015)", () => {
+  const visitOf = (email = DANA, files = true) =>
+    client().exchangeForVisit(
+      fake.issueCode({ email, redirectUri: REDIRECT, challenge: CHALLENGE, files, short: true }),
+      VERIFIER,
+      REDIRECT,
+    );
+  const reader = () => sheetReader(settings(), { waitsMs: [5, 10] });
+  const sheetOf = (owner = DANA) =>
+    fake.addSpreadsheet({
+      owner,
+      title: "Old money 2026",
+      tabs: [{ title: "January 2026" }, { title: "Chart", chart: true }],
+    });
+
+  it("015 AC-7.3 gives access of about an hour and nothing lasting", async () => {
+    const visit = await visitOf();
+    expect(visit).toEqual({
+      accessToken: expect.stringMatching(/^fake-access-/),
+      expiresAt: expect.any(Date),
+      allowed: true,
+    });
+    const minutes = (visit.expiresAt.getTime() - Date.now()) / 60_000;
+    expect(minutes).toBeGreaterThan(58);
+    expect(minutes).toBeLessThanOrEqual(60);
+    // Even if Google sends something lasting, it isn't passed on.
+    const lasting = await client().exchangeForVisit(
+      fake.issueCode({ email: DANA, redirectUri: REDIRECT, challenge: CHALLENGE }),
+      VERIFIER,
+      REDIRECT,
+    );
+    expect(JSON.stringify(lasting)).not.toContain("fake-refresh");
+    expect((await visitOf(DANA, false)).allowed).toBe(false);
+  });
+
+  it("015 AC-1.1 only a chosen file can be read", async () => {
+    const { accessToken } = await visitOf();
+    const [chosen, other, noams] = [sheetOf(), sheetOf(), sheetOf(NOAM)];
+    fake.choose(chosen);
+    fake.choose(noams);
+    expect(await reader().listTabs(accessToken, chosen)).toEqual({
+      name: "Old money 2026",
+      tabs: [{ id: 0, title: "January 2026", hidden: false }],
+    });
+    for (const closed of [other, noams]) {
+      expect(await failureOf(reader().listTabs(accessToken, closed))).toMatchObject({
+        kind: "gone",
+      });
+    }
+    fake.withdraw(DANA);
+    expect(await failureOf(reader().listTabs(accessToken, chosen))).toMatchObject({
+      kind: "access_lost",
+    });
   });
 });

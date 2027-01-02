@@ -23,6 +23,7 @@ export const FEATURES = [
   "export",
   "look",
   "calendar",
+  "import",
 ] as const;
 
 export type Feature = (typeof FEATURES)[number];

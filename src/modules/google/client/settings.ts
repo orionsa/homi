@@ -1,16 +1,19 @@
 import type { Env } from "@/lib/env";
 
-import type { ConnectPurpose } from "../rules/state";
+import type { ConnectionPurpose } from "../rules/state";
 import { tokenKeyFrom } from "../rules/token-crypto";
 
-/** The one Drive permission Homi asks for: the files it makes itself (AC-6.2). */
+/**
+ * The one Drive permission Homi asks for: the files it makes itself (AC-6.2),
+ * and a spreadsheet the adult chooses for an import (spec 015, research R1).
+ */
 export const DRIVE_FILE_SCOPE = "https://www.googleapis.com/auth/drive.file";
 
 /** The one Calendar permission: calendars Homi makes, and what's in them (spec 013, AC-6.4). */
 export const CALENDAR_SCOPE = "https://www.googleapis.com/auth/calendar.app.created";
 
 /** The permission each kind of connection stands on. */
-export const PERMISSIONS: Record<ConnectPurpose, string> = {
+export const PERMISSIONS: Record<ConnectionPurpose, string> = {
   drive: DRIVE_FILE_SCOPE,
   calendar: CALENDAR_SCOPE,
 };

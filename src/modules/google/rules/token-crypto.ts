@@ -13,9 +13,12 @@ import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
  * longer opens.
  */
 
-/** Whose token it is, and what it's for: the Sheets export's Drive, or the calendar. */
+/**
+ * Whose token it is, and what it's for: the Sheets export's Drive, the
+ * calendar, or one import's short access (spec 015, rules/visit.ts).
+ */
 export type TokenBinding = {
-  purpose: "drive" | "calendar";
+  purpose: "drive" | "calendar" | "import";
   connectionId: string;
   memberId: string;
 };
