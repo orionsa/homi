@@ -53,7 +53,7 @@ export function MemberRow({ name, label, color, photoUrl, detail, href }: Member
     <Link
       href={href}
       className={cn(
-        "flex min-h-11 items-center gap-3 rounded-md py-1 hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+        "flex min-h-11 items-center gap-3 rounded-md py-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         rowLook,
       )}
     >

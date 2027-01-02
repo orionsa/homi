@@ -38,9 +38,9 @@
   --card-foreground: light-dark(#111827, #f3f4f6);
   --muted: light-dark(#f3f4f6, #23272f);
   --muted-foreground: light-dark(#4b5563, #a8afbb);
-  /* A row under the pointer, when it has chips or an emoji's tile filled with
-     --muted: a colour of its own, so they stay visible. */
-  --hover: light-dark(#e5e7eb, #2e333d);
+  /* A row or card under the pointer: a colour of its own, because its chips
+     and its icon's tile are filled with --muted and must stay visible. */
+  --hover: light-dark(#dcfcf3, #2e333d);
   /* Lines: --border separates areas; --input outlines form fields, so it
      must be visible (3:1) against the page. */
   --border: light-dark(#e5e7eb, #2e333d);

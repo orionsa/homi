@@ -1,7 +1,17 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 
-import { addKidTo, expect, houseOfTwo, test, type E2eHouse, type E2eNewcomer } from "../fixtures";
+import {
+  addDocumentTo,
+  addKidTo,
+  addTaskTo,
+  expect,
+  houseOfTwo,
+  test,
+  type E2eHouse,
+  type E2eNewcomer,
+} from "../fixtures";
 import { isHebrew, signInWithForm } from "../helpers";
+import { dayIn } from "../house-clock";
 import { moneyHouse, moneyScreensOf, seededExpensePath } from "./money-screens";
 
 // Spec 006, T004: the screens at phone and computer widths (AC-2.2–AC-2.5,
@@ -406,29 +416,49 @@ test.describe("006 money's layouts", () => {
     }
   });
 
-  test("2027-01-02 a hovered expense keeps its chips and emoji visible", async ({
+  test("2027-01-02 a hovered row keeps its chips and icon visible, on Money and on Today", async ({
     page,
     newcomer,
     outsider,
   }, testInfo) => {
     test.skip(!testInfo.project.name.startsWith("desktop"), "Phones have no pointer to hover.");
     const hebrew = isHebrew(testInfo.project.use.locale);
-    await moneyHouse("בית הריחוף", newcomer, outsider, hebrew ? "he" : "en");
-    await signIn(page, newcomer, "/money");
-    const row = page
-      .locator("#other-expenses")
-      .locator("xpath=..")
-      .getByRole("link")
-      .filter({ hasText: hebrew ? "לא הכרחי" : "Nice-to-have" })
-      .first();
-    const fill = (target: typeof row) =>
+    const house = await moneyHouse("בית הריחוף", newcomer, outsider, hebrew ? "he" : "en");
+    await addTaskTo(house.houseId, {
+      title: "Overdue task",
+      dueOn: "2026-01-01",
+      status: "accepted",
+      assigneeId: house.adminId,
+    });
+    await addDocumentTo(house.houseId, {
+      name: "Home insurance",
+      type: "insurance",
+      expiresOn: dayIn(10),
+    });
+    const fill = (target: Locator) =>
       target.evaluate((element) => getComputedStyle(element).backgroundColor);
-    const atRest = await fill(row);
-    await row.hover();
-    await expect.poll(() => fill(row)).not.toBe(atRest);
-    const chip = row.getByText(hebrew ? "לא הכרחי" : "Nice-to-have", { exact: true }).locator("..");
-    expect(await fill(chip)).not.toBe(await fill(row));
-    expect(await fill(row.locator("span").first())).not.toBe(await fill(row));
+    const seen: string[] = [];
+    await signIn(page, newcomer, "/money");
+    for (const [path, name] of [
+      ["/money", "Falafel"],
+      ["/", "Overdue task"],
+      ["/", "Home insurance"],
+    ] as const) {
+      await page.goto(path);
+      await screenReady(page, path);
+      const row = page.getByTestId("page-body").getByRole("link").filter({ hasText: name }).first();
+      const atRest = await fill(row);
+      await row.hover();
+      await expect.poll(() => fill(row), name).not.toBe(atRest);
+      const hovered = await fill(row);
+      seen.push(hovered);
+      const inside = await row
+        .locator("span")
+        .evaluateAll((spans) => spans.map((span) => getComputedStyle(span).backgroundColor));
+      expect(inside, name).not.toContain(hovered);
+    }
+    // The same colour everywhere.
+    expect(new Set(seen).size).toBe(1);
   });
 
   test("006 AC-4.1 money rows show the payer's first name", async ({

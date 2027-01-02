@@ -149,7 +149,7 @@ describe("palettes and member colours meet AA contrast in light and dark", () =>
   });
 
   it("2027-01-02 text is readable on a hovered row, whose chips stay visible", () => {
-    const text = ["--foreground", "--muted-foreground"];
+    const text = ["--foreground", "--muted-foreground", "--accent", "--warning"];
     const pairs = text.map((each) => ({ text: each, on: "--hover" }));
     expect(
       failures(

@@ -5,7 +5,7 @@ Every screen is built from one shared library in `src/ui/`. Screens never restyl
 ## Change log
 
 - 2026-11-30: First version.
-- 2027-01-02: New `--hover` colour (`bg-hover`) behind a hovered or pressed `MoneyRow`, because `--muted` also fills its chips and its emoji's tile, which disappeared. `/money/bills` has `Columns`, with the category pie beside the list.
+- 2027-01-02: New `--hover` colour (`bg-hover`) behind every hovered or pressed row and card (`rowLook`, a pressable `Card`, chart rows, calendar days), because `--muted` also fills their chips and icon tiles, which disappeared. Buttons, tabs, the menu and the trend chart's columns keep `--muted`. `/money/bills` has `Columns`, with the category pie beside the list.
 - 2026-12-25: Google Sans is preloaded instead of Noto Sans (spec 012, T014).
 - 2026-12-25: `LookPicker` (spec 012, T013): the house's two looks as one choice, native radio buttons like `PalettePicker`, each a small page in its own colours with a check on the chosen one. The house forms show it in the new look, and `PalettePicker` in today's design.
 - 2026-12-25: Events, Documents and Notifications in the new look (spec 012, T009): each notification is a card, for its buttons. A fact on `SummaryCard` with no letters in it, such as "18:00–19:30", runs in the page's direction, as it does on a row.
@@ -76,7 +76,7 @@ All colours, radii, spacing and type sizes are CSS variables, so themes change w
 
 | Token group | Examples | Source |
 | --- | --- | --- |
-| Surface and text | `--background`, `--foreground`, `--muted`, `--hover`, `--border` | Light and dark sets. `--hover` is behind a hovered row that has `--muted` chips or an emoji's tile |
+| Surface and text | `--background`, `--foreground`, `--muted`, `--hover`, `--border` | Light and dark sets. `--hover` is behind a hovered or pressed row or card, never `--muted`, which fills its chips and icon tile |
 | House accent | `--accent`, `--accent-foreground` | The house's chosen palette (ready-made palettes that pass contrast checks in both modes) |
 | Member colours | `--member-1` … `--member-12` | A fixed palette; each member picks one |
 | Status | `--success`, `--warning`, `--danger`, `--info` | Fixed |
