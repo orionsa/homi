@@ -1,10 +1,8 @@
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { withUserTransaction } from "@/lib/db/transaction";
-import { formatDay } from "@/lib/format";
 import { getDesign } from "@/lib/look";
 import { isMonth, monthOf, todayIn } from "@/lib/months";
-import { photoUrl } from "@/lib/photos/paths";
 import { isReleased } from "@/lib/release";
 import {
   addMissingIncome,
@@ -21,12 +19,8 @@ import {
   Columns,
   EmptyState,
   isCategoryColor,
-  isMemberColor,
   ListSection,
-  MoneyRow,
-  type MoneyRowStatus,
   MonthSwitcher,
-  RowList,
   Text,
 } from "@/ui";
 
@@ -38,6 +32,7 @@ import { WaitingBills } from "./bills/WaitingBills";
 import { categoryNamer, moneyPage } from "./money-server";
 import { memberLabeler } from "./member-label";
 import { MoneyScreen } from "./MoneyScreen";
+import { isRecurring, MonthExpenses } from "./MonthExpenses";
 import { monthViewHref, type MonthView } from "./month-view";
 
 /**
@@ -50,7 +45,8 @@ import { monthViewHref, type MonthView } from "./month-view";
  * - must and nice-to-have (AC-2.5), and "By category", largest first
  *   (AC-2.4); tapping a category shows only its expenses (`&category=<id>`);
  * - the month's expenses, newest date first, unpaid bills marked "expected"
- *   or "estimate" (AC-1.5).
+ *   or "estimate" (AC-1.5), in two cards: the recurring ones at the bottom
+ *   and all the others above them (the product owner, 2027-01-02).
  *
  * Spec 006 (AC-2.3): from 1024 px the list sits beside the totals, "must or
  * nice", "by category" and bills waiting; on phones the totals come first.
@@ -112,6 +108,8 @@ export default async function MoneyPage({
       ? params.category
       : null;
   const shown = chosen ? items.filter((item) => item.categoryId === chosen) : items;
+  const other = shown.filter((item) => !isRecurring(item));
+  const recurring = shown.filter(isRecurring);
 
   // Moving between months keeps the filter and the comparison (owner, 2026-12-19).
   const view: MonthView = {
@@ -127,6 +125,15 @@ export default async function MoneyPage({
       name: category ? nameOf(category) : "",
       color: category && isCategoryColor(category.color) ? category.color : ("muted" as const),
     };
+  };
+
+  // What both cards of expenses need to draw their rows.
+  const rows = {
+    categoryOf: (id: string) => {
+      const category = categoryById.get(id);
+      return { name: category ? nameOf(category) : "", emoji: category?.emoji };
+    },
+    labelOf,
   };
 
   return (
@@ -152,7 +159,7 @@ export default async function MoneyPage({
         main={
           <>
             <Trend trend={dashboard.trend} locale={locale} view={view} />
-            <ListSection title={t("listTitle")} id="month-expenses" gap="md">
+            <ListSection title={t("listTitle")} id="month-expenses" gap="md" loose>
               {chosen ? (
                 <div className="flex flex-wrap items-center gap-2">
                   <Text tone="muted">
@@ -182,54 +189,20 @@ export default async function MoneyPage({
                   title={chosen ? t("listEmptyFiltered") : t("listEmpty")}
                 />
               ) : (
-                <RowList lines={false}>
-                  {shown.map((item) => {
-                    const category = categoryById.get(item.categoryId);
-                    const categoryName = category ? nameOf(category) : "";
-                    const statuses: MoneyRowStatus[] = [];
-                    if (item.kind === "bill") {
-                      statuses.push(
-                        item.status === "expected"
-                          ? { label: t("status.expected"), tone: "info" }
-                          : { label: t("status.estimate"), tone: "estimate" },
-                      );
-                    }
-                    if (!item.isMust)
-                      statuses.push({ label: t("status.niceToHave"), tone: "neutral" });
-                    if (item.kind === "expense" && item.refunded) {
-                      statuses.push({ label: t("status.refunded"), tone: "success" });
-                    }
-                    if (item.payer?.former) {
-                      statuses.push({ label: t("status.formerMember"), tone: "neutral" });
-                    }
-                    return (
-                      <li key={item.id}>
-                        <MoneyRow
-                          amount={item.amount}
-                          label={item.description ?? categoryName}
-                          detail={`${formatDay(item.paidOn)} · ${categoryName}`}
-                          emoji={category?.emoji}
-                          person={
-                            item.payer
-                              ? {
-                                  name: item.payer.name,
-                                  label: labelOf({ id: item.paidBy, name: item.payer.name }),
-                                  color: isMemberColor(item.payer.color) ? item.payer.color : 1,
-                                  photoUrl: photoUrl(item.payer.photoPath),
-                                }
-                              : undefined
-                          }
-                          statuses={statuses}
-                          href={
-                            item.kind === "bill"
-                              ? `/money/bills/${item.billId}/${item.dueMonth}`
-                              : `/money/expenses/${item.id}`
-                          }
-                        />
-                      </li>
-                    );
-                  })}
-                </RowList>
+                <>
+                  <MonthExpenses
+                    id="other-expenses"
+                    title={t("listOther")}
+                    items={other}
+                    {...rows}
+                  />
+                  <MonthExpenses
+                    id="recurring-expenses"
+                    title={t("listRecurring")}
+                    items={recurring}
+                    {...rows}
+                  />
+                </>
               )}
             </ListSection>
           </>

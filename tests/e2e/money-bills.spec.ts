@@ -36,6 +36,7 @@ const TEXT = {
     save: "שמירת התשלום",
     added: "התשלום נוסף",
     bills_: "חשבונות",
+    all: "הכול",
     subscriptions: "מנויים",
     waiting: "תשלומים שמחכים לך",
     paid: "שולם",
@@ -66,6 +67,7 @@ const TEXT = {
     save: "Save bill",
     added: "Bill added",
     bills_: "Bills",
+    all: "All",
     subscriptions: "Subscriptions",
     waiting: "Bills waiting for you",
     paid: "Paid",
@@ -196,6 +198,51 @@ test("003 AC-3.11 the bills list", async ({ page, newcomer, outsider }, testInfo
   await expect(row).toContainText(text.monthly);
   await expect(row).toContainText(text.next(shown(firstDue)));
   await expect(row).toContainText(text.fixed);
+});
+
+test("2027-01-02 the bills per month by category, and the list of one category", async ({
+  page,
+  newcomer,
+  outsider,
+}, testInfo) => {
+  const text = TEXT[languageOf(testInfo)];
+  const house = await moneyHouse(newcomer, outsider, testInfo);
+  const bill = { payerId: house.adminId, firstDueOn: `${addMonths(thisMonth(), 1)}-05` };
+  await addBillTo(house.houseId, {
+    ...bill,
+    name: "Streaming",
+    amount: 4990,
+    category: "subscriptions",
+    frequency: "monthly",
+    isFixed: true,
+  });
+  await addBillTo(house.houseId, {
+    ...bill,
+    name: "Electricity",
+    amount: 84000,
+    category: "bills",
+    frequency: "bimonthly",
+    isFixed: false,
+  });
+  await signInTo(page, newcomer, "/money/bills");
+  const pie = page.locator("section[aria-labelledby=by-category]");
+  const slices = pie.locator("li[data-slice]");
+  // ₪840 every 2 months is ₪420 a month; a variable amount is drawn as an estimate.
+  await expect(slices).toHaveCount(2);
+  await expect(slices.nth(0)).toContainText(text.bills_);
+  await expect(slices.nth(0)).toContainText("₪420.00");
+  await expect(slices.nth(1)).toContainText("₪49.90");
+  await expect(pie.locator('path[data-part="estimate"]')).toHaveCount(1);
+
+  const rows = page.locator("#bills-list").getByRole("listitem");
+  await expect(rows).toHaveCount(2);
+  await slices.nth(1).getByRole("link").click();
+  await expect(page).toHaveURL(/category=/);
+  await expect(rows).toHaveCount(1);
+  await expect(rows).toContainText("Streaming");
+  await expect(slices).toHaveCount(2);
+  await page.locator("#bills-list").getByRole("link", { name: text.all, exact: true }).click();
+  await expect(rows).toHaveCount(2);
 });
 
 test("003 AC-3.6 the waiting card on home and money", async ({

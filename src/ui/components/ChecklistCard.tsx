@@ -39,7 +39,7 @@ export function ChecklistCard({ title, steps }: ChecklistCardProps) {
             <li key={step.key}>
               <Link
                 href={step.href}
-                className="flex min-h-11 items-center justify-between gap-2 rounded-md text-start text-body text-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                className="flex min-h-11 items-center justify-between gap-2 rounded-md text-start text-body text-foreground hover:bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
                 <span>{step.label}</span>
                 <ChevronRight

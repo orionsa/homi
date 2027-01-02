@@ -26,7 +26,7 @@ export function Card({ padding = "md", onPress, as = "div", labelledBy, children
         asChild
         className={cn(
           paddingClass[padding],
-          "min-h-11 w-full text-start hover:bg-muted look:active:bg-muted",
+          "min-h-11 w-full text-start hover:bg-hover look:active:bg-hover",
         )}
       >
         <button type="button" onClick={onPress}>

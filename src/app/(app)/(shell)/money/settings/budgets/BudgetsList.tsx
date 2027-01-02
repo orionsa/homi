@@ -100,7 +100,7 @@ function BudgetRow({
         type="button"
         onClick={() => onEdit(item)}
         aria-label={t("edit", { name: item.name, amount })}
-        className="flex min-h-11 w-full items-center gap-3 rounded-md px-1 py-2 text-start hover:bg-muted look:rounded-lg look:active:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        className="flex min-h-11 w-full items-center gap-3 rounded-md px-1 py-2 text-start hover:bg-hover look:rounded-lg look:active:bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       >
         <RowEmoji emoji={item.emoji} />
         <span className="flex min-w-0 flex-1 items-center gap-2">

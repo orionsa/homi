@@ -103,7 +103,7 @@ export function CalendarMonth({
                 onClick={() => setOpenDay(day.day)}
                 aria-current={isToday ? "date" : undefined}
                 className={cn(
-                  "flex min-h-24 min-w-0 flex-col gap-0.5 pb-1 text-start hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
+                  "flex min-h-24 min-w-0 flex-col gap-0.5 pb-1 text-start hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
                   !day.inMonth && "bg-muted/50 look:bg-transparent",
                   "look:rounded-md",
                 )}
