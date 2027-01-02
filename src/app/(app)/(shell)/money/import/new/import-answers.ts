@@ -6,7 +6,9 @@ import {
   withoutAbsent,
   type CategoryTarget,
   type ColumnRole,
+  type Decision,
   type FoundTable,
+  type ImportRepeats,
   type ImportTable,
   type SheetTab,
   type SpreadsheetTabs,
@@ -26,7 +28,7 @@ import {
 export type ImportFile = SpreadsheetTabs & { fileId: string };
 
 /** The steps in their order, as they're named in the page's address (`?step=`). */
-export const STEPS = ["start", "tables", "match"] as const;
+export const STEPS = ["start", "tables", "match", "review", "preview"] as const;
 export type Step = (typeof STEPS)[number];
 
 export type TableDraft = TableShape & TableAnswer;
@@ -49,7 +51,14 @@ export type Answers = {
   incomes: ReadonlyMap<string, { memberId: string | null }>;
   /** Who paid all the expenses (AC-1.11). */
   payerId: string;
+  /** What's already in Homi in the month, looked up when the matching is done (AC-3.7). */
+  repeats: (ImportRepeats & { month: Month }) | null;
+  /** What the adult decided about rows, by the row's key (AC-3.10, AC-3.11). */
+  decisions: ReadonlyMap<string, MadeDecision>;
 };
+
+/** A decision, with what the row looked like then: a row that changed since is asked about again. */
+export type MadeDecision = { decision: Decision; seen: string };
 
 /** A category this import will make, and only if it's imported (AC-2.5). */
 export type NewCategory = { ref: string; name: string };
@@ -67,6 +76,8 @@ export const firstAnswers = (tabs: readonly { id: number }[], me: string): Answe
   must: new Map(),
   incomes: new Map(),
   payerId: me,
+  repeats: null,
+  decisions: new Map(),
 });
 
 /** The chosen month, or null while the month or the year is missing. */
@@ -79,28 +90,42 @@ export const monthsIn = (importable: readonly Month[], year: number | null): num
     (month) => year === null || importable.includes(`${year}-${String(month).padStart(2, "0")}`),
   );
 
+const NO_REVIEW = { repeats: null, decisions: new Map<string, MadeDecision>() };
+
+/** The decisions were about rows in the last month, so another one starts the review again. */
+const inMonth = (before: Answers, after: Answers): Answers =>
+  monthChosen(before) === monthChosen(after) ? after : { ...after, ...NO_REVIEW };
+
+export const chooseMonth = (answers: Answers, monthNumber: number | null): Answers =>
+  inMonth(answers, { ...answers, monthNumber });
+
 /** A year that doesn't have the chosen month (it isn't over yet) leaves the month to be chosen again. */
 export const chooseYear = (
   answers: Answers,
   year: number | null,
   importable: readonly Month[],
-): Answers => ({
-  ...answers,
-  year,
-  monthNumber:
-    answers.monthNumber !== null && monthsIn(importable, year).includes(answers.monthNumber)
-      ? answers.monthNumber
-      : null,
-});
+): Answers =>
+  inMonth(answers, {
+    ...answers,
+    year,
+    monthNumber:
+      answers.monthNumber !== null && monthsIn(importable, year).includes(answers.monthNumber)
+        ? answers.monthNumber
+        : null,
+  });
+
+/** Whether choosing another month would lose something the adult decided. */
+export const wouldLoseByMonth = (answers: Answers): boolean => answers.decisions.size > 0;
 
 /** Another tab has other tables, so what was said about the last one's is gone. */
 export const chooseTab = (answers: Answers, tabId: number | null): Answers =>
   tabId === answers.tabId
     ? answers
-    : { ...answers, tabId, tab: null, tables: [], tablesChanged: false };
+    : { ...answers, ...NO_REVIEW, tabId, tab: null, tables: [], tablesChanged: false };
 
 /** Whether choosing another tab would lose something the adult answered. */
-export const wouldLoseByTab = (answers: Answers): boolean => answers.tablesChanged;
+export const wouldLoseByTab = (answers: Answers): boolean =>
+  answers.tablesChanged || answers.decisions.size > 0;
 
 /** The tab's cells, with the tables Homi finds in it and what they probably are. */
 export const withTab = (answers: Answers, tab: SheetTab): Answers => ({
@@ -211,10 +236,33 @@ export function columnLetter(column: number): string {
   return column < 26 ? last : columnLetter(Math.floor(column / 26) - 1) + last;
 }
 
-/** The furthest step that can be shown with these answers; an address can ask for any. */
-export function stepShown(answers: Answers, asked: string | null): Step {
+/**
+ * The furthest step that can be shown with these answers; an address can ask
+ * for any. With nothing to review, the preview comes instead (AC-3.9).
+ */
+export function stepShown(
+  answers: Answers,
+  asked: string | null,
+  {
+    namesLeft = null,
+    toReview = null,
+    undecided = null,
+  }: {
+    /** How many old names have no answer; null while it isn't known. */
+    namesLeft?: number | null;
+    /** How many rows Homi isn't sure about, decided or not; null before they're looked up. */
+    toReview?: number | null;
+    undecided?: number | null;
+  } = {},
+): Step {
   const wanted = Math.max(0, STEPS.indexOf(asked as Step));
-  const done = [monthChosen(answers) !== null && answers.tab !== null, tablesReady(answers)];
+  const done = [
+    monthChosen(answers) !== null && answers.tab !== null,
+    tablesReady(answers),
+    namesLeft === 0 && toReview !== null,
+    undecided === 0,
+  ];
   const firstOpen = done.indexOf(false);
-  return STEPS[firstOpen === -1 ? wanted : Math.min(wanted, firstOpen)]!;
+  const step = STEPS[firstOpen === -1 ? wanted : Math.min(wanted, firstOpen)]!;
+  return step === "review" && toReview === 0 ? "preview" : step;
 }

@@ -15,6 +15,7 @@ import {
   moneyHouse,
   oldName,
   startImport,
+  toNames,
 } from "./import-world";
 
 // Spec 015: the import's steps up to the review, with made-up spreadsheets
@@ -201,15 +202,8 @@ test("a tab with nothing to read says so", async ({ page, newcomer, outsider }, 
   await expect(page.getByText(t.noTables)).toBeVisible();
 });
 
-/** Signs in and goes as far as the old names of the first month. */
-async function toNames(page: Page, testInfo: TestInfo, who: E2eNewcomer): Promise<void> {
-  await startImport(page, testInfo, who, await addSheet(page));
-  await chooseMonthAndTab(page, testInfo, "2026-01", "January 2026");
-  await goOn(page, testInfo);
-  await expect(
-    page.getByRole("heading", { name: messagesOf(testInfo).import.matchTitle }),
-  ).toBeVisible();
-}
+const firstNames = async (page: Page, testInfo: TestInfo, who: E2eNewcomer) =>
+  toNames(page, testInfo, who, { sheet: await addSheet(page), tab: "January 2026" });
 
 test("015 AC-2.1 each old name shows its rows and money, and AC-2.2 an equal name is matched, others aren't guessed", async ({
   page,
@@ -219,7 +213,7 @@ test("015 AC-2.1 each old name shows its rows and money, and AC-2.2 an equal nam
   const t = messagesOf(testInfo);
   const house = await moneyHouse(testInfo, newcomer, outsider);
   await hideCategory(house.houseId, "loans");
-  await toNames(page, testInfo, newcomer);
+  await firstNames(page, testInfo, newcomer);
 
   // Written in two ways, with more spaces: one name, two rows, ₪310.50 and ₪42.
   await expect(oldName(page, "סופר/פארם")).toHaveCount(1);
@@ -249,7 +243,7 @@ test("015 AC-2.3 a name goes to a category, a new one or nowhere, and AC-2.4 No 
 }, testInfo) => {
   const t = messagesOf(testInfo);
   await moneyHouse(testInfo, newcomer, outsider);
-  await toNames(page, testInfo, newcomer);
+  await firstNames(page, testInfo, newcomer);
   await goOn(page, testInfo);
   // Four without an answer: three names, and the row without one.
   await expect(page.getByText(t.import.chooseThis)).toHaveCount(4);
@@ -281,7 +275,7 @@ test("015 AC-1.8 each must or nice-to-have value is set once, and AC-1.11 one pa
 }, testInfo) => {
   const t = messagesOf(testInfo).import;
   const house = await moneyHouse(testInfo, newcomer, outsider);
-  await toNames(page, testInfo, newcomer);
+  await firstNames(page, testInfo, newcomer);
   // Three different values, suggested, and changeable.
   const luxury = page.getByRole("group", { name: /מותרות/ });
   await expect(page.getByRole("region", { name: t.mustTitle }).getByRole("group")).toHaveCount(3);
@@ -306,7 +300,7 @@ test("015 AC-4.1 no income line is ticked at first", async ({
 }, testInfo) => {
   const t = messagesOf(testInfo).import;
   await moneyHouse(testInfo, newcomer, outsider);
-  await toNames(page, testInfo, newcomer);
+  await firstNames(page, testInfo, newcomer);
   const income = page.getByRole("region", { name: t.incomeTitle });
   await expect(income.getByRole("checkbox")).toHaveCount(4);
   for (const line of await income.getByRole("checkbox").all()) await expect(line).not.toBeChecked();
@@ -321,7 +315,7 @@ test("015 AC-4.2 a ticked line has a member, me by default", async ({
   outsider,
 }, testInfo) => {
   const house = await moneyHouse(testInfo, newcomer, outsider);
-  await toNames(page, testInfo, newcomer);
+  await firstNames(page, testInfo, newcomer);
   const income = page.getByRole("region", { name: messagesOf(testInfo).import.incomeTitle });
   await income.getByRole("checkbox", { name: "משכורת דנה" }).click();
   const whose = income.getByRole("combobox");

@@ -19,8 +19,16 @@ import { StepNav } from "./StepNav";
 export function MatchStep({
   onBack,
   onNext,
+  loading,
+  failed,
   ...props
-}: Omit<MatchProps, "showErrors"> & { onBack: () => void; onNext?: () => void }) {
+}: Omit<MatchProps, "showErrors"> & {
+  onBack: () => void;
+  onNext: () => void;
+  /** Going on looks up what's already in Homi in that month. */
+  loading: boolean;
+  failed: boolean;
+}) {
   const t = useTranslations("import");
   const [asked, setAsked] = useState(false);
   const { answers, onChange, house, matching } = props;
@@ -87,14 +95,20 @@ export function MatchStep({
       ) : null}
 
       <StepNav
-        problem={asked && left > 0 ? t("namesLeft", { count: left }) : undefined}
+        problem={
+          asked && left > 0
+            ? t("namesLeft", { count: left })
+            : failed
+              ? t("problems.offline")
+              : undefined
+        }
+        loading={loading}
         onBack={onBack}
         onNext={() => {
           setAsked(true);
-          if (left === 0) onNext?.();
+          if (left === 0) onNext();
         }}
       />
-      {onNext ? null : <Text tone="muted">{t("comingNext")}</Text>}
     </>
   );
 }

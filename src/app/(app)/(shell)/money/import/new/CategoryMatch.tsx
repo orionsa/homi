@@ -12,7 +12,7 @@ import {
   renameCategory,
   type CategoryMatch,
 } from "./import-matches";
-import { useRowsAndSum, type MatchProps } from "./match-parts";
+import { useCategoryName, useRowsAndSum, type MatchProps } from "./match-parts";
 
 /** The values of the choices that aren't a category; an id or a ref never looks like them. */
 const SKIP = "skip";
@@ -25,19 +25,14 @@ const NEW = "new";
 export function CategoryMatches({ answers, onChange, house, matching, showErrors }: MatchProps) {
   const t = useTranslations("import");
   const rowsAndSum = useRowsAndSum();
+  const nameOf = useCategoryName(house, matching);
   const { categories, newCategories, nameProblems, canAdd } = matching;
 
   const options = (old: CategoryMatch) => [
     ...(old.to === null ? [{ value: "", label: t("choosePlease") }] : []),
     { value: SKIP, label: t("dontImport") },
-    ...house.categories.map(({ id, name, hidden }) => ({
-      value: id,
-      label: hidden ? t("hiddenCategory", { name: isolate(name) }) : name,
-    })),
-    ...newCategories.map(({ ref, name }) => ({
-      value: ref,
-      label: t("newCategoryNamed", { name: isolate(name) }),
-    })),
+    ...house.categories.map(({ id }) => ({ value: id, label: nameOf({ id }) })),
+    ...newCategories.map(({ ref }) => ({ value: ref, label: nameOf({ ref }) })),
     ...(canAdd ? [{ value: NEW, label: t("newCategory") }] : []),
   ];
 

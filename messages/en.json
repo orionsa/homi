@@ -2442,7 +2442,9 @@
     "stepNames": {
       "start": "month and tab",
       "tables": "tables",
-      "match": "categories"
+      "match": "categories",
+      "review": "rows to check",
+      "preview": "preview"
     },
     "from": "Import from",
     "noMonth": "No month is chosen yet.",
@@ -2469,8 +2471,7 @@
     "monthAndTabNeeded": "Choose the month, the year and the tab first.",
     "chooseAgain": "Choose it again",
     "otherTabTitle": "Choose another tab?",
-    "otherTabText": "What you answered about this tab's tables will be lost.",
-    "otherTabConfirm": "Choose another",
+    "otherTabText": "What you answered about this tab will be lost.",
     "cancel": "Cancel",
     "next": "Continue",
     "back": "Back",
@@ -2540,7 +2541,65 @@
     "household": "The household",
     "payerTitle": "Who paid?",
     "payer": "Paid by",
-    "payerText": "One person for all the expenses in this import."
+    "payerText": "One person for all the expenses in this import.",
+    "otherMonthTitle": "Choose another month?",
+    "otherMonthText": "What you decided about the rows will be lost.",
+    "changeAnyway": "Change it",
+    "reviewTitle": "Rows to check",
+    "reviewText": "Homi isn't sure about these. Decide about each one. Whatever you correct changes only here, never in the sheet.",
+    "rowsLeft": "{count, plural, =0 {Every row has a decision.} one {One row still needs a decision.} other {# rows still need a decision.}}",
+    "reasons": {
+      "unreadable-amount": {
+        "title": "The amount can't be read",
+        "text": "Correct the amount, or leave the row out."
+      },
+      "negative": {
+        "title": "The amount is below zero",
+        "text": "Homi has no negative expenses or income. Correct the amount, or leave the row out."
+      },
+      "currency": {
+        "title": "Another currency",
+        "text": "Type the amount in shekels, or leave the row out."
+      },
+      "impossible-day": {
+        "title": "No such day",
+        "text": "The chosen month doesn't have this day. Correct the day, or leave the row out."
+      },
+      "other-month": {
+        "title": "A date in another month",
+        "text": "Imported as it is, it goes into the chosen month, on the same day."
+      },
+      "lone": {
+        "title": "Only an amount",
+        "text": "There's nothing beside the amount. It may be a total."
+      },
+      "repeat": {
+        "title": "Already in Homi?",
+        "text": "Homi has something with the same amount, in the same place, in this month."
+      }
+    },
+    "importAll": "Import all {count} as they are",
+    "leaveAll": "Leave all {count} out",
+    "showMore": "Show more ({count})",
+    "rowOf": "Row {number}, table {table}",
+    "whatToDo": "What to do with row {number}?",
+    "asItIs": "Import as it is",
+    "correct": "Correct",
+    "leaveOut": "Leave out",
+    "correctedTo": "Will be imported as",
+    "dayNumber": "day {day}",
+    "changeCorrection": "Change",
+    "sheetSays": "What the sheet says",
+    "untitled": "No title",
+    "sheetStays": "The sheet itself won't change.",
+    "correctRow": "Correct row {number}",
+    "close": "Close",
+    "whoseIncome": "Whose income",
+    "day": "Day of the month",
+    "description": "Description",
+    "saveCorrection": "Save the correction",
+    "previewTitle": "Preview",
+    "alsoUnsure": "Also: {reasons}"
   },
   "googleCalendar": {
     "title": "Google Calendar",

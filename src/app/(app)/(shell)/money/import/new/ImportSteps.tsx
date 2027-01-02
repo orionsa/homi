@@ -9,7 +9,7 @@ import type { Day } from "@/lib/months";
 import { useUnsavedChanges } from "@/lib/use-unsaved-changes";
 import { Button, Card, Dialog, Steps, Text } from "@/ui";
 
-import { leaveImportAction } from "../actions";
+import { findRepeatsAction, leaveImportAction } from "../actions";
 import {
   firstAnswers,
   monthChosen,
@@ -19,8 +19,11 @@ import {
   type Step,
 } from "./import-answers";
 import { matchingOf, type ImportHouse } from "./import-matches";
+import { reviewOf } from "./import-review";
 import { MatchStep } from "./MatchStep";
 import { MonthAndTab } from "./MonthAndTab";
+import { PreviewStep } from "./PreviewStep";
+import { ReviewStep } from "./ReviewStep";
 import { TablesStep } from "./TablesStep";
 
 /**
@@ -45,12 +48,21 @@ export function ImportSteps({
   const [answers, setAnswers] = useState(() => firstAnswers(file.tabs, house.me));
   const [leaving, setLeaving] = useState(false);
   const [left, setLeft] = useState(false);
-  const step = stepShown(answers, useSearchParams().get("step"));
+  const [lookingUp, setLookingUp] = useState<"no" | "yes" | "failed">("no");
   const month = monthChosen(answers);
   const matching = useMemo(
     () => (month === null ? null : matchingOf(answers, month, house)),
     [answers, month, house],
   );
+  const review = useMemo(
+    () => (month === null || matching === null ? null : reviewOf(answers, month, house, matching)),
+    [answers, month, house, matching],
+  );
+  const step = stepShown(answers, useSearchParams().get("step"), {
+    namesLeft: matching?.left,
+    toReview: review?.groups.length,
+    undecided: review?.preview.undecided.length,
+  });
 
   const isDirty = !left && (month !== null || answers.tab !== null);
   useUnsavedChanges(isDirty, `${t("leaveTitle")} ${t("leaveText")}`);
@@ -66,8 +78,22 @@ export function ImportSteps({
   }, [step]);
 
   const go = (to: Step) => window.history.pushState(null, "", `?step=${to}`);
-  const back = () => go(STEPS[STEPS.indexOf(step) - 1]!);
+  const back = () => {
+    const before = STEPS[STEPS.indexOf(step) - 1]!;
+    go(before === "review" && review?.groups.length === 0 ? "match" : before);
+  };
   const common = { answers, onChange: setAnswers };
+
+  /** Looks up what's already in Homi, each time anew, and goes on to the rows that need a decision. */
+  async function toReview() {
+    if (month === null) return;
+    setLookingUp("yes");
+    const found = await findRepeatsAction(month).catch(() => null);
+    setLookingUp(found ? "no" : "failed");
+    if (!found) return;
+    setAnswers((now) => ({ ...now, repeats: { ...found.repeats, month } }));
+    go("review");
+  }
 
   async function leave() {
     setLeft(true);
@@ -103,8 +129,28 @@ export function ImportSteps({
         <TablesStep {...common} onBack={back} onNext={() => go("match")} />
       ) : null}
       {step === "match" && matching ? (
-        <MatchStep {...common} house={house} matching={matching} onBack={back} />
+        <MatchStep
+          {...common}
+          house={house}
+          matching={matching}
+          onBack={back}
+          onNext={() => void toReview()}
+          loading={lookingUp === "yes"}
+          failed={lookingUp === "failed"}
+        />
       ) : null}
+      {step === "review" && month !== null && matching && review ? (
+        <ReviewStep
+          {...common}
+          month={month}
+          house={house}
+          matching={matching}
+          review={review}
+          onBack={back}
+          onNext={() => go("preview")}
+        />
+      ) : null}
+      {step === "preview" ? <PreviewStep /> : null}
 
       <div className="flex flex-wrap gap-2">
         <Button variant="secondary" onClick={() => setLeaving(true)}>

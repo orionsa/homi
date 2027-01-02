@@ -133,3 +133,30 @@ export async function expectFitsNarrowPhone(page: Page): Promise<void> {
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   await page.setViewportSize(before);
 }
+
+/** Signs in and goes as far as the old names of a month. */
+export async function toNames(
+  page: Page,
+  testInfo: TestInfo,
+  who: E2eNewcomer,
+  { sheet, month = "2026-01", tab }: { sheet: Sheet; month?: string; tab?: string },
+): Promise<void> {
+  await startImport(page, testInfo, who, sheet);
+  await chooseMonthAndTab(page, testInfo, month, tab);
+  await goOn(page, testInfo);
+  await expect(
+    page.getByRole("heading", { name: messagesOf(testInfo).import.matchTitle }),
+  ).toBeVisible();
+}
+
+/** One unsure row in the review, by its number in the sheet. */
+export const unsureRow = (page: Page, number: number): Locator =>
+  page.getByRole("listitem").filter({ hasText: new RegExp(`(Row|שורה) ${number},`) });
+
+/** Says what to do with it. */
+export const decideRow = (
+  page: Page,
+  testInfo: TestInfo,
+  number: number,
+  what: "asItIs" | "correct" | "leaveOut",
+) => unsureRow(page, number).getByText(messagesOf(testInfo).import[what], { exact: true }).click();

@@ -9,11 +9,13 @@ import { Button, Card, Dialog, Select, Text } from "@/ui";
 
 import { findRepeatsAction, readTabAction, type ReadProblem } from "../actions";
 import {
+  chooseMonth,
   chooseTab,
   chooseYear,
   monthChosen,
   monthsIn,
   withTab,
+  wouldLoseByMonth,
   wouldLoseByTab,
   type Answers,
   type ImportFile,
@@ -45,7 +47,8 @@ export function MonthAndTab({
   const [asked, setAsked] = useState(false);
   const [reading, setReading] = useState(false);
   const [problem, setProblem] = useState<ReadProblem | "offline" | null>(null);
-  const [otherTab, setOtherTab] = useState<number | null>(null);
+  /** A change that would lose answers, waiting for a yes. */
+  const [waiting, setWaiting] = useState<{ about: "tab" | "month"; next: Answers } | null>(null);
   const [imported, setImported] = useState<{ month: Month; on: string } | null>(null);
 
   const importable = importableMonths(today);
@@ -55,6 +58,7 @@ export function MonthAndTab({
   /** The latest month asked about, so that a slow answer about another isn't shown. */
   const asking = useRef<Month | null>(null);
   async function change(next: Answers) {
+    setWaiting(null);
     onChange(next);
     const chosen = monthChosen(next);
     if (chosen === month) return;
@@ -68,10 +72,16 @@ export function MonthAndTab({
     }
   }
 
+  function changeMonth(next: Answers) {
+    if (wouldLoseByMonth(answers)) setWaiting({ about: "month", next });
+    else void change(next);
+  }
+
   function changeTab(tabId: number | null) {
     setProblem(null);
-    if (tabId !== answers.tabId && wouldLoseByTab(answers)) setOtherTab(tabId);
-    else onChange(chooseTab(answers, tabId));
+    const next = chooseTab(answers, tabId);
+    if (wouldLoseByTab(answers)) setWaiting({ about: "tab", next });
+    else onChange(next);
   }
 
   async function next() {
@@ -115,10 +125,7 @@ export function MonthAndTab({
                 })),
               ]}
               onChange={({ target }) =>
-                void change({
-                  ...answers,
-                  monthNumber: target.value === "" ? null : Number(target.value),
-                })
+                changeMonth(chooseMonth(answers, target.value === "" ? null : Number(target.value)))
               }
             />
             <Select
@@ -131,7 +138,7 @@ export function MonthAndTab({
                 ...years.map((year) => ({ value: String(year), label: String(year) })),
               ]}
               onChange={({ target }) =>
-                void change(
+                changeMonth(
                   chooseYear(
                     answers,
                     target.value === "" ? null : Number(target.value),
@@ -193,15 +200,14 @@ export function MonthAndTab({
         </div>
       ) : null}
       <Dialog
-        open={otherTab !== null}
-        onOpenChange={(open) => (open ? undefined : setOtherTab(null))}
-        title={t("otherTabTitle")}
-        description={t("otherTabText")}
-        confirmLabel={t("otherTabConfirm")}
+        open={waiting !== null}
+        onOpenChange={(open) => (open ? undefined : setWaiting(null))}
+        title={t(waiting?.about === "month" ? "otherMonthTitle" : "otherTabTitle")}
+        description={t(waiting?.about === "month" ? "otherMonthText" : "otherTabText")}
+        confirmLabel={t("changeAnyway")}
         cancelLabel={t("cancel")}
         onConfirm={() => {
-          onChange(chooseTab(answers, otherTab));
-          setOtherTab(null);
+          if (waiting) void change(waiting.next);
         }}
       />
     </>

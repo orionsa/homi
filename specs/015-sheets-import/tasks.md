@@ -262,10 +262,10 @@ No setup task: no new package, secret or Vercel setting.
 
 **Independent test**: quickstart scenarios 1 and 3.
 
-- [ ] T010 [US3] Add the step "Review" for unsure rows, in (shell)/money/import/new/ReviewStep.tsx
+- [x] T010 [US3] Add the step "Review" for unsure rows, in (shell)/money/import/new/ReviewStep.tsx
   - **Blocked by**: T009
   - **Covers**: AC-3.7, AC-3.9, AC-3.10
-  - **Files**: (shell)/money/import/new/ReviewStep.tsx, RowEditor.tsx (new), ImportSteps.tsx, import-answers.ts and its test; messages/he.json, messages/en.json; tests/e2e/import-review.spec.ts (new)
+  - **Files**: (shell)/money/import/new/ReviewStep.tsx, RowEditor.tsx, RowSays.tsx, import-review.ts (the decisions) and its test, PreviewStep.tsx (empty until T011) (new), ImportSteps.tsx, MonthAndTab.tsx (another month asks first once rows are decided), import-answers.ts and its test; messages/he.json, messages/en.json; tests/e2e/import-review.spec.ts (new)
   - **Acceptance criteria**:
     - Step 4 of [contracts/import.md](contracts/import.md#the-steps-on-moneyimportnew), by [research R14](research.md#r14-the-review). No row has a decision at first.
     - Each row shows what the sheet says, its row number and why it's unsure.
