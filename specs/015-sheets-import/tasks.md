@@ -42,27 +42,30 @@ No setup task: no new package, secret or Vercel setting.
 
 **Independent test**: quickstart scenario 1, step 1, on the preview.
 
-- [ ] T001 Add the `import` switch, the read-only sheet client, the short access and the fake chooser, in src/modules/google/client/sheet-reader.ts
+- [x] T001 Add the `import` switch, the read-only sheet client, the short access and the fake chooser, in src/modules/google/client/sheet-reader.ts
   - **Blocked by**: none
-  - **Covers**: AC-7.3 (access part), AC-7.5 (client part)
+  - **Covers**: AC-1.1 (round-trip part), AC-7.1 (round-trip part), AC-7.3 (access part), AC-7.5 (client part)
   - **Files**:
     - supabase/migrations/0050_import_switch.sql (new: the switch's row, off), src/lib/release-switches.ts, tests/integration/release.test.ts;
-    - src/modules/google/client/sheet-reader.ts and sheet-reader.test.ts (new), client/consent.ts, client/google-client.ts, client/http.ts, client/settings.ts and their tests;
-    - src/modules/google/rules/visit.ts and visit.test.ts (new), rules/state.ts and state.test.ts, index.ts;
+    - src/modules/google/client/sheet-reader.ts and sheet-reader.test.ts (new), client/send.ts (new: how a request is sent, moved out of http.ts so both clients share it), client/consent.ts, client/google-client.ts, client/http.ts, client/settings.ts and their tests;
+    - src/modules/google/rules/visit.ts and visit.test.ts (new), rules/state.ts and state.test.ts, rules/token-crypto.ts, index.ts;
+    - src/app/google/round-trip.ts, connect/route.ts, callback/route.ts (here and not in T002: the third kind of visit doesn't compile without them);
     - src/lib/sheet-import/types.ts (new: the shape of a tab and a cell, which both the module and the page use);
-    - tests/fakes/google-server.ts, tests/integration/google-client.test.ts; tests/boundaries/ (the new guard);
+    - tests/fakes/google-server.ts, tests/integration/google-client.test.ts, import-visit.test.ts (new), google-access.test.ts; tests/boundaries/import-reads-only.test.ts (new: the guard);
     - docs/architecture/architecture.md (change-log line), docs/architecture/decisions.md (the redirect chooser; the short access in a cookie; the read-only client).
   - **Acceptance criteria**:
     - `SheetReader` has `listTabs` and, from T004, `readTab`, and can send only GET. It offers ordinary grid tabs and marks hidden ones ([research R3](research.md#r3-reading-the-sheet)).
     - `chooseSpreadsheetAddress` has exactly the parameters in [research R1](research.md#r1-choosing-the-spreadsheet-on-googles-own-page); `exchangeForVisit` asks for no lasting access and returns none, even if Google sends one.
     - `sealVisit` and `openVisit` follow [research R2](research.md#r2-access-for-an-hour-never-stored-on-the-server): a changed, expired or someone else's value opens as nothing, and a stored Drive token can't pass for one. A value over 3,800 characters is refused.
-    - The guard fails when a file of the import (`(shell)/money/import/`, `src/lib/sheet-import/`) uses `GoogleClient`.
+    - The guard fails when a file of the import (`(shell)/money/import/`, `src/lib/sheet-import/`) uses anything of the google module that can write, or calls an address itself.
+    - The signed `state` of an import can be read and passed on by the code already on the fixed test address, so the chooser can be tried on a preview before it's merged.
     - The fake Google has the chooser, can cancel, refuse and expire, and keeps a list of every request with its method and file.
     - The export and the calendar connect exactly as before.
   - **Tests**:
     - Unit "015 AC-7.5 the sheet reader sends only GET requests".
     - Boundary "015 AC-7.5 the import can't reach the client that writes", with a sample file that breaks the rule.
     - Unit "015 AC-7.3 the short access ends, and is only its member's".
+    - Integration "015 AC-1.1 the chosen file's access goes into the adult's own cookie, and nothing is saved", "015 AC-7.1 only an adult of the house can start or open an import"; and cancelled, no file, two files, an old `state`, a preview.
     - Unit: the chooser's address; `state` with the third purpose, and old ones still read; no token, code or file id in any log line or error.
   - **How to test manually**: nothing to see yet.
     1. On the preview, connect Google Drive in "Export to Google Sheets" and export once: it works as before.
@@ -71,10 +74,9 @@ No setup task: no new package, secret or Vercel setting.
   - **Blocked by**: T001
   - **Covers**: AC-1.1, AC-7.1 (pages part), AC-7.3 (screen part)
   - **Files**:
-    - src/app/google/round-trip.ts, connect/route.ts, callback/route.ts;
     - (shell)/money/import/page.tsx, new/page.tsx, import-server.ts, actions.ts (new; `leaveImport`), (shell)/money/settings/page.tsx;
     - messages/he.json, messages/en.json ("import");
-    - tests/e2e/import.spec.ts (new), tests/e2e/google-callback.spec.ts; tests/integration/import-visit.test.ts (new);
+    - tests/e2e/import.spec.ts (new), src/app/(app)/(shell)/money/release-gate.test.ts;
     - docs/runbooks/accounts-setup.md (turning on "Google Picker API", if it's needed), docs/pre-production-checks.md, docs/architecture/architecture.md (change-log line).
   - **Acceptance criteria**:
     - The addresses and refusals in [contracts/import.md](contracts/import.md#addresses). Money settings has the row "Import from Google Sheets".
@@ -86,8 +88,8 @@ No setup task: no new package, secret or Vercel setting.
   - **Tests**:
     - Browser "015 AC-1.1 the adult chooses one spreadsheet on Google's page and Homi shows its tabs", with and without the export connected; the export's rows in the database are unchanged.
     - Browser "015 AC-7.3 ended access and a deleted file say so and offer to choose again".
-    - Integration "015 AC-7.1 only an adult of the house can start or open an import".
-    - Browser: cancelled, refused, no file, two files, another member's answer, an old `state`.
+    - Browser "015 AC-7.1 another member's access doesn't open the import's pages".
+    - Browser: cancelled.
   - **How to test manually** (preview link, real Google, a made-up spreadsheet from the [quickstart](quickstart.md#setup)):
     1. Money → Settings → "Import from Google Sheets" → "Choose a spreadsheet". Google's page opens and offers only spreadsheets. If Google says an API is off, follow the pull request's steps to turn on "Google Picker API" (free) and try again.
     2. Cancel: you're back in Homi, which says nothing was chosen.

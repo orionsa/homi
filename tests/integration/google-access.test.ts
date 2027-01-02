@@ -156,6 +156,7 @@ describe("google access", () => {
     const job = ["refreshDue", "removeCalendars", "syncCalendars"];
     // Without the database: addresses, settings, Google's client, rules and errors.
     const without = [
+      "chooseSpreadsheetAddress",
       "consentAddress",
       "fromDatabaseError",
       "GoogleCallError",
@@ -165,9 +166,12 @@ describe("google access", () => {
       "isFixedTestHost",
       "isGoogleError",
       "isProjectPreview",
+      "openVisit",
       "purposeOf",
       "readState",
       "sameValue",
+      "sealVisit",
+      "sheetReader",
       "signState",
     ];
     const functions = Object.entries(google)

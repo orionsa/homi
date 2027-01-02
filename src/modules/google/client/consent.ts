@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 
-import type { ConnectPurpose } from "../rules/state";
-import { PERMISSIONS, type GoogleSettings } from "./settings";
+import type { ConnectionPurpose } from "../rules/state";
+import { DRIVE_FILE_SCOPE, PERMISSIONS, type GoogleSettings } from "./settings";
 
 /**
  * The address of Google's own screen, where the person agrees (spec 011,
@@ -21,7 +21,7 @@ export function consentAddress(
     redirectUri,
     state,
     verifier,
-  }: { purpose: ConnectPurpose; redirectUri: string; state: string; verifier: string },
+  }: { purpose: ConnectionPurpose; redirectUri: string; state: string; verifier: string },
 ): string {
   const url = new URL(settings.consentUrl);
   url.search = new URLSearchParams({
@@ -31,6 +31,36 @@ export function consentAddress(
     scope: [PERMISSIONS[purpose], "openid", "email"].join(" "),
     access_type: "offline",
     prompt: "consent select_account",
+    state,
+    code_challenge: createHash("sha256").update(verifier).digest("base64url"),
+    code_challenge_method: "S256",
+  }).toString();
+  return url.href;
+}
+
+/** A Google Sheets file: the only kind the chooser offers. */
+const SPREADSHEET = "application/vnd.google-apps.spreadsheet";
+
+/**
+ * The address of Google's own file chooser (spec 015, research R1), where the
+ * adult picks one spreadsheet to import from. Google allows no other
+ * permission beside `drive.file` here, so Homi doesn't learn the account's
+ * address. `online` asks for access of about an hour and nothing lasting.
+ */
+export function chooseSpreadsheetAddress(
+  settings: Pick<GoogleSettings, "clientId" | "consentUrl">,
+  { redirectUri, state, verifier }: { redirectUri: string; state: string; verifier: string },
+): string {
+  const url = new URL(settings.consentUrl);
+  url.search = new URLSearchParams({
+    client_id: settings.clientId,
+    redirect_uri: redirectUri,
+    response_type: "code",
+    scope: DRIVE_FILE_SCOPE,
+    access_type: "online",
+    prompt: "consent",
+    trigger_onepick: "true",
+    mimetypes: SPREADSHEET,
     state,
     code_challenge: createHash("sha256").update(verifier).digest("base64url"),
     code_challenge_method: "S256",

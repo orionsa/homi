@@ -18,9 +18,11 @@ import { z } from "zod";
 /** How long a person has on Google's screen. The two cookies last as long. */
 export const STATE_MINUTES = 10;
 
-/** What a visit to Google's screen is for: the Sheets export, or Calendar sync. */
-export const CONNECT_PURPOSES = ["drive", "calendar"] as const;
-export type ConnectPurpose = (typeof CONNECT_PURPOSES)[number];
+/** The lasting connections a visit to Google's screen can make: the Sheets export's, or Calendar sync's. */
+export const CONNECTION_PURPOSES = ["drive", "calendar"] as const;
+export type ConnectionPurpose = (typeof CONNECTION_PURPOSES)[number];
+/** What a visit is for: one of those, or choosing a spreadsheet to import, which connects nothing (spec 015). */
+export type ConnectPurpose = ConnectionPurpose | "import";
 
 const payloadSchema = z.object({
   /** The random value that must match the cookie. */
@@ -30,7 +32,15 @@ const payloadSchema = z.object({
   /** The address the person started from: scheme and host only. */
   origin: z.url().max(300),
   /** Left out before spec 013, when there was only the export. */
-  purpose: z.enum(CONNECT_PURPOSES).default("drive"),
+  purpose: z.enum(CONNECTION_PURPOSES).default("drive"),
+  /**
+   * Set when the visit chooses a spreadsheet to import. Written beside
+   * `purpose: "drive"`, whose permission it uses, and not as a third purpose:
+   * a preview's answer comes through the fixed test address, which runs the
+   * code of the last merge. That code ignores a field it doesn't know and
+   * passes the answer on, but would refuse a purpose it doesn't know.
+   */
+  choosing: z.literal(true).optional(),
   /** When it was signed, in milliseconds. */
   at: z.number().int(),
 });
@@ -57,7 +67,13 @@ export function signState(
   now: Date,
 ): string {
   const payload = Buffer.from(
-    JSON.stringify({ nonce, memberId, origin, purpose, at: now.getTime() }),
+    JSON.stringify({
+      nonce,
+      memberId,
+      origin,
+      ...(purpose === "import" ? { purpose: "drive", choosing: true } : { purpose }),
+      at: now.getTime(),
+    }),
   ).toString("base64url");
   return `${payload}.${signatureOf(payload, tokenKey).toString("base64url")}`;
 }
@@ -85,8 +101,8 @@ export function readState(state: string, tokenKey: Buffer, now: Date): ConnectSt
   const age = now.getTime() - signed.at;
   // A little early is another server's clock; more than that isn't ours.
   if (age > STATE_MINUTES * 60_000 || age < -60_000) return null;
-  const { nonce, memberId, origin, purpose } = signed;
-  return { nonce, memberId, origin, purpose };
+  const { nonce, memberId, origin } = signed;
+  return { nonce, memberId, origin, purpose: visitOf(signed) };
 }
 
 /**
@@ -94,8 +110,12 @@ export function readState(state: string, tokenKey: Buffer, now: Date): ConnectSt
  * the person returns to. A `state` that isn't ours counts as the export's.
  */
 export function purposeOf(state: string, tokenKey: Buffer): ConnectPurpose {
-  return readSigned(state, tokenKey)?.purpose ?? "drive";
+  const signed = readSigned(state, tokenKey);
+  return signed ? visitOf(signed) : "drive";
 }
+
+const visitOf = ({ purpose, choosing }: z.infer<typeof payloadSchema>): ConnectPurpose =>
+  choosing ? "import" : purpose;
 
 /** Whether two random values are the same, without showing how much of them matches. */
 export function sameValue(a: string, b: string): boolean {

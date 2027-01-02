@@ -143,6 +143,7 @@ Homi is one Next.js app on Vercel, backed by Supabase, organised as a modular mo
 - 2026-12-29: "Processor-time budget": rules for anything that calls the app by itself, with two checks in `supabase/tests/job_calls.test.sql` (decision #111), and a runbook for a paused Vercel account.
 - 2026-12-31: A shopping item's group is remembered for its name (spec 014, T001): `groupsOfNames` in `src/modules/shopping/known-items.ts` is the one rule for adding and suggesting (the list's regular item, else the newest item of that name not under "Other", removed ones included). A group given on a list also reaches that list's regular item while it's under "Other". No migration.
 - 2027-01-01: Opening the money screen, Income or the year view first adds recurring income that's missing (`addMissingIncome`, decision #113); the hourly `finance-income` job stays for what reads money without a screen, such as the spreadsheet. `addDueIncome` now reads which months are there and writes only the missing ones. No migration, and no new scheduled calls.
+- 2027-01-02: Import from Google Sheets, first part (spec 015, T001), behind the `import` switch, off (migration 0050): `/google/connect?for=import` opens Google's file chooser, and the callback puts access to the chosen file in an encrypted cookie for under an hour; nothing is saved on the server (decisions #114, #115). The import reads through `sheetReader`, which can only send GET (#116). How a request to Google is sent and its errors sorted moved from `http.ts` to `send.ts`, for both clients.
 
 ## At a glance
 
