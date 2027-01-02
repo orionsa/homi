@@ -4,7 +4,7 @@
 
 **Created**: 2027-01-02
 
-**Status**: Draft, waiting for the product owner's approval
+**Status**: Approved by the product owner on 2027-01-02, with every "default assumed" point accepted
 
 **Input**: User description: "The app isn't user friendly enough and there's no reason to use it like this. Ideally there would be some kind of bot we could talk to, and it adds everything by itself." Product owner's decisions on 2027-01-02: see [Clarifications](#clarifications).
 
